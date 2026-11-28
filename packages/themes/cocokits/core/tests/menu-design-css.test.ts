@@ -111,7 +111,7 @@ describe('menu design match: rules', () => {
     expect(item).toContain('font-weight: var(--cck-menu-item-font-weight)');
   });
 
-  it('colours an icon with the icon colour, and fades a disabled item with its icon as a whole', () => {
+  it('colors an icon with the icon color, and fades a disabled item with its icon as a whole', () => {
     const icon = '.cck-menu__item > .cck-svg-icon:not([data-cck-color])';
     expect(declarationsOf(css, icon)).toContain('color: var(--cck-menu-item-icon-color)');
     const disabled = declarationsOf(css, '.cck-menu__item[data-disabled]') ?? '';

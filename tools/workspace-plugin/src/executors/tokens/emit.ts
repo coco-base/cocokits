@@ -96,7 +96,7 @@ function atRoot(collection: Collection, mode: string): boolean {
 
 /**
  * A `:root` block may alias a multi-mode Theme collection: the value follows that collection's mode where both
- * markers sit on one element (a brand marker beside the colour-mode marker, or on the root). A collection without a
+ * markers sit on one element (a brand marker beside the color-mode marker, or on the root). A collection without a
  * `:root` block has no value there, so an alias into it from `:root` would resolve to nothing.
  */
 function checkAlias(entry: Entry, mode: string, target: Entry | undefined, ref: string): void {

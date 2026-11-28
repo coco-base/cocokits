@@ -122,7 +122,7 @@ interface SvgIconComponent {
  * throws. Native `span` props pass through, and `ref` reaches the `<span>`.
  *
  * Unstyled, the browser sizes an `<svg>` that has a `viewBox` and no size to its default. The icons draw in
- * `currentColor`, so they take the text colour. Size `.cck-svg-icon__svg`.
+ * `currentColor`, so they take the text color. Size `.cck-svg-icon__svg`.
  *
  * @example
  * import { IconProvider } from '@cocokits/react-core';

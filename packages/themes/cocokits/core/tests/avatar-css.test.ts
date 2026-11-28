@@ -76,7 +76,7 @@ describe('avatar output', () => {
     expect(structureTokenOf('.cck-avatar-label', 'avatar-label-name-font-weight')).toBe(ref('font-weight-medium'));
   });
 
-  it('colours the fallback with the container pair of its option and the description with text/3 in regular weight', () => {
+  it('colors the fallback with the container pair of its option and the description with text/3 in regular weight', () => {
     expect(structureTokenOf('.cck-avatar', 'avatar-fallback-bg')).toBe(ref('container'));
     expect(structureTokenOf('.cck-avatar', 'avatar-fallback-text-color')).toBe(ref('on-container'));
     expect(structureTokenOf('.cck-avatar-label', 'avatar-label-description-color')).toBe(ref('text-3'));
@@ -112,7 +112,7 @@ describe('avatar shape', () => {
     );
   });
 
-  it('fills the root with a covering image and a centred, coloured fallback', () => {
+  it('fills the root with a covering image and a centred, colored fallback', () => {
     const image = declarationsOf(stylesCss, '.cck-avatar__image') ?? '';
     expect(image).toContain('display: block');
     expect(image).toContain('object-fit: cover');
@@ -187,7 +187,7 @@ describe('avatar label', () => {
     expect(declarationsOf(stylesCss, '.cck-avatar-label__text')).not.toContain('gap:');
   });
 
-  it('colours the name and the description', () => {
+  it('colors the name and the description', () => {
     expect(declarationsOf(stylesCss, '.cck-avatar-label__name')).toContain('color: var(--cck-avatar-label-name-color)');
     expect(declarationsOf(stylesCss, '.cck-avatar-label__description')).toContain(
       'color: var(--cck-avatar-label-description-color)',

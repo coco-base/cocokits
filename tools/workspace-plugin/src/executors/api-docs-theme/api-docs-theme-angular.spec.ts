@@ -99,7 +99,7 @@ export class CckMenuTheme {
  */
 @Directive({ selector: 'cck-menu-item, cck-menu-checkbox-item, cck-menu-radio-item, cck-menu-sub-trigger' })
 export class CckMenuItemTheme {
-  /** Colour of the item. */
+  /** Color of the item. */
   readonly color = input<'danger' | null>();
 }
 

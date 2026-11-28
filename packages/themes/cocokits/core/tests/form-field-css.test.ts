@@ -247,7 +247,7 @@ describe('the box of the input wrapper', () => {
     expect(scss).not.toMatch(/(^|\n)\s*\[data-/);
   });
 
-  it('shows invalid by the border colour and focus colour only, and read-only by a fill', () => {
+  it('shows invalid by the border color and focus color only, and read-only by a fill', () => {
     const invalid = declarationsInList(stylesCss, INVALID) ?? '';
     expect(invalid).toContain('--_focus: var(--cck-form-field-invalid-border-color)');
     expect(invalid).not.toMatch(/box-shadow|outline|border-width|border-style/);
@@ -404,7 +404,7 @@ describe('a Select that is the control, with a Prefix or Suffix beside it', () =
 });
 
 describe('the required marker', () => {
-  it('has a colour and a logical gap from its tokens', () => {
+  it('has a color and a logical gap from its tokens', () => {
     const marker = declarationsOf(stylesCss, '.cck-label__required-marker') ?? '';
     expect(marker).toContain('color: var(--cck-label-required-marker-color)');
     expect(marker).toContain('margin-inline-start: var(--cck-label-required-marker-gap)');

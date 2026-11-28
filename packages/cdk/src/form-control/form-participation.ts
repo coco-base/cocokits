@@ -72,7 +72,7 @@ export interface FormParticipation {
  * @param options - The element, how to read the value, and the callbacks.
  * @returns The handle. Call `destroy()` when the element goes away.
  * @example
- * const input = document.querySelector<HTMLInputElement>('input[name="colour"]')!;
+ * const input = document.querySelector<HTMLInputElement>('input[name="color"]')!;
  * let value = 'red';
  * const participation = createFormParticipation({
  *   element: input,

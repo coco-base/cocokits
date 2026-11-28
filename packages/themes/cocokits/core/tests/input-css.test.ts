@@ -53,7 +53,7 @@ describe('standalone input box', () => {
     expect(declarationsOf(css, '.cck-input::placeholder')).toContain('color: var(--cck-input-placeholder-color)');
   });
 
-  it('shows invalid by the border colour only, and read-only by a fill with a dashed border in forced colors', () => {
+  it('shows invalid by the border color only, and read-only by a fill with a dashed border in forced colors', () => {
     const invalid = declarationsOf(css, invalidSelector) ?? '';
     expect(invalid).toContain('border-color: var(--cck-input-invalid-border-color)');
     expect(invalid).toContain('--_focus: var(--cck-input-invalid-border-color)');
@@ -74,7 +74,7 @@ describe('standalone input box', () => {
     expect(forced).not.toContain('invalid-border-width');
   });
 
-  it('draws a 3px focus halo at 20% of the focus colour', () => {
+  it('draws a 3px focus halo at 20% of the focus color', () => {
     expect(structureTokenOf('.cck-input', 'input-focus-color')).toBe(ref('focus-2'));
     expect(structureTokenOf('.cck-input', 'input-focus-ring-width')).toBe(ref('size-3'));
     expect(structureTokenOf('.cck-input', 'input-focus-ring-mix')).toBe(ref('opacity-20'));

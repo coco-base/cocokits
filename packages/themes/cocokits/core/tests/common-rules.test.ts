@@ -122,7 +122,7 @@ describe('focus', () => {
   });
 });
 
-describe('invalid: only the colour of the existing 1px border changes', () => {
+describe('invalid: only the color of the existing 1px border changes', () => {
   const rules = [...styles.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{([^{}]*)\}/g)].filter((match) =>
     match[1].includes('[data-invalid]'),
   );
@@ -131,7 +131,7 @@ describe('invalid: only the colour of the existing 1px border changes', () => {
     expect(rules.length).toBeGreaterThanOrEqual(7);
   });
 
-  it.each(rules.map((match) => [match[1], match[2]] as const))('%s sets only a border colour', (_selector, body) => {
+  it.each(rules.map((match) => [match[1], match[2]] as const))('%s sets only a border color', (_selector, body) => {
     expect(body).not.toMatch(/box-shadow|outline|border-width|border-style|border:/);
     expect(body).toMatch(/border-color: var\(--cck-[\w-]+-invalid-border-color\)/);
   });
@@ -296,7 +296,7 @@ describe('container and hover', () => {
     'Popover__content / Structure#close-hover-bg',
   ];
 
-  it('has no hover colour token besides the neutral surface of a row and of a plain Close', () => {
+  it('has no hover color token besides the neutral surface of a row and of a plain Close', () => {
     const hoverBg = allTokens.filter((t) => t.name.endsWith('hover-bg'));
     expect(hoverBg.map((t) => `${t.collection}#${t.name}`).sort()).toEqual(SURFACE_FILLS);
     for (const t of hoverBg) expect(t.valuesByMode).toEqual({ Default: '{Theme / Color#surface/2}' });
@@ -347,13 +347,13 @@ describe('disabled', () => {
     expect(valuesByMode).toEqual({ Default: '{Theme / Opacity#opacity-50}' });
   });
 
-  it('has no disabled colour token on the Component tier', () => {
-    const colours = allTokens.filter(
+  it('has no disabled color token on the Component tier', () => {
+    const colors = allTokens.filter(
       (t) =>
         t.collection !== 'Theme / Color' &&
         /disabled-(bg|text-color|border-color|label-color|icon-color|mark-color|color)$/.test(t.name),
     );
-    expect(colours.map((t) => `${t.collection}#${t.name}`)).toEqual([]);
+    expect(colors.map((t) => `${t.collection}#${t.name}`)).toEqual([]);
   });
 });
 
@@ -388,7 +388,7 @@ describe('hover of the choice controls, the Chip and the Tabs', () => {
     expect(collection('Chip / Structure').tokens.some((t) => t.name === 'remove-hover-bg')).toBe(false);
   });
 
-  it('tints the chip remove button with its ink, which no colour token holds', () => {
+  it('tints the chip remove button with its ink, which no color token holds', () => {
     const sheet = read('dist', 'components', 'chip.css');
     expect(declarationsOf(sheet, '.cck-chip__remove:hover')).toContain(
       'background-color: color-mix(in srgb, var(--_ink) var(--cck-chip-hover-mix), transparent)',

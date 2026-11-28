@@ -79,7 +79,7 @@ describe('dialog design match', () => {
     expect(rule).toContain('inline-size: calc(100% - 2 * var(--cck-dialog-viewport-margin))');
   });
 
-  it('draws a plain Close as a borderless square of at least close-size, with its own colour, radius and icon size', () => {
+  it('draws a plain Close as a borderless square of at least close-size, with its own color, radius and icon size', () => {
     const rule = declarationsOf(css, CLOSE) ?? '';
     expect(rule).toContain('display: inline-flex');
     expect(rule).toContain('border: 0');

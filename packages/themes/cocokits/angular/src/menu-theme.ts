@@ -76,7 +76,7 @@ export class CckMenuTheme {
 })
 export class CckMenuItemTheme {
   /**
-   * Colour of the item: the text colour, or the danger colour for an action that cannot be undone.
+   * Color of the item: the text color, or the danger color for an action that cannot be undone.
    */
   readonly color = input<CckMenuItemColor | null>();
 }

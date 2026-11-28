@@ -9,7 +9,7 @@ export interface Icon {
   readonly viewBox: string;
   /**
    * The markup inside the `<svg>`; any tags are allowed (`path`, `g`, `circle`, ...). Paint with `currentColor` so
-   * the CSS `color` of the page colours the icon.
+   * the CSS `color` of the page colors the icon.
    */
   readonly body: string;
 }
