@@ -38,7 +38,7 @@ export const tabsOptions: TabsOptions = {
     values: themeActiveColorModes,
     default: TABS_DEFAULT_COLOR,
     partNames: ['root'],
-    description: 'Colour family of the indicator.',
+    description: 'Color family of the indicator.',
   },
   size: rootSize(tabsSizeModes, tabsSizeDefaultMode, 'Height, padding and text of the triggers.'),
   headerAlign: {

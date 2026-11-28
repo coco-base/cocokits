@@ -65,7 +65,7 @@ describe('cocokitsThemeConfig avatar, avatar group and avatar label', () => {
   });
 
   it('describes the color option in plain words', () => {
-    expect(avatar.color.description).toBe('Colour of the fallback; the default is neutral.');
+    expect(avatar.color.description).toBe('Color of the fallback; the default is neutral.');
   });
 
   it('gives the avatar a color option from the Active Color modes, neutral by default', () => {

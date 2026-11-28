@@ -11,7 +11,7 @@
 // indent is padding on the Label, not a margin on a component root; the feedback wrapper is an
 // internal part, so it may take a margin. A zone sets `display`, so it restates its `[hidden]`.
 // The box looks like a standalone Input: the same fill, border, shadow and states. Its focus is the border in the
-// focus colour and a halo; `--_focus` is that colour, which an invalid field replaces. `--_radius` is the corner of
+// focus color and a halo; `--_focus` is that color, which an invalid field replaces. `--_radius` is the corner of
 // the box and of the zones attached to it. A Textarea box and a Chip list box have the corner of the standalone
 // control: the radius of the box, at most half the height of a one-line box.
 $controls: '> .cck-input, > .cck-textarea, > .cck-chip-list';

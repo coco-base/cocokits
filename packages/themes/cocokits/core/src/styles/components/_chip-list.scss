@@ -8,8 +8,8 @@
 // from the border. Inside a FormField input wrapper the wrapper draws the box
 // (_form-field.scss) and the list is borderless. State rules keep the specificity of the base rule (`:where()`), so
 // the wrapper reset below always wins and source order decides between the states. The list sets
-// `display`, so it restates its `[hidden]`. Focus is the border in the focus colour and a halo around the box, while
-// its text box has the focus; `--_focus` is that colour, which an invalid list replaces.
+// `display`, so it restates its `[hidden]`. Focus is the border in the focus color and a halo around the box, while
+// its text box has the focus; `--_focus` is that color, which an invalid list replaces.
 @mixin rules {
   .cck-chip-list {
     --_focus: var(--cck-chip-list-focus-color);

@@ -88,7 +88,7 @@ $thumb-end: calc(100% - var(--cck-switch-thumb-size) - var(--cck-switch-thumb-of
     border-radius: var(--cck-switch-track-radius);
   }
 
-  // The border is transparent at rest; the invalid and the read-only state colour it.
+  // The border is transparent at rest; the invalid and the read-only state color it.
   .cck-switch__track::before {
     content: '';
     position: absolute;
@@ -186,7 +186,7 @@ $thumb-end: calc(100% - var(--cck-switch-thumb-size) - var(--cck-switch-thumb-of
     background-color: state.layer(var(--_fill), var(--_ink), var(--cck-switch-active-mix));
   }
 
-  // Invalid changes only the colour of the border.
+  // Invalid changes only the color of the border.
   #{$root}#{$invalid} #{$pill} {
     border-color: var(--cck-switch-track-invalid-border-color);
   }
@@ -211,7 +211,7 @@ $thumb-end: calc(100% - var(--cck-switch-thumb-size) - var(--cck-switch-thumb-of
     outline-offset: var(--cck-switch-focus-offset);
   }
 
-  // The colours of the pill and the thumb fade between states and the thumb slides; the mixin holds the
+  // The colors of the pill and the thumb fade between states and the thumb slides; the mixin holds the
   // reduced-motion guard.
   .cck-switch__track::before {
     @include state.transition(background-color, border-color);

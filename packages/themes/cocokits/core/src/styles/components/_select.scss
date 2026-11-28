@@ -8,7 +8,7 @@
 // `--cck-select-content-max-height` (default 220px) and by the space left in the viewport. Motion keys off
 // `data-state` and `data-side` and runs only with `prefers-reduced-motion: no-preference`. State rules on the
 // trigger use `:where()`, so source order decides between them. The trigger is a field box: its focus, and its open
-// state, is the border in the focus colour and a halo; `--_focus` is that colour, which an invalid Select replaces.
+// state, is the border in the focus color and a halo; `--_focus` is that color, which an invalid Select replaces.
 // The list is a floating surface of rows: the highlight fill shows the active row and a check marks the selected one.
 @use '../state';
 @use '_select-parts' as parts;
@@ -297,7 +297,7 @@
     opacity: var(--cck-select-option-disabled-opacity);
   }
 
-  // A border line (not a background), so forced colors keep it: the border colour is a system colour there. It
+  // A border line (not a background), so forced colors keep it: the border color is a system color there. It
   // runs from edge to edge of the list, through the list's padding.
   .cck-select__separator {
     box-sizing: border-box;

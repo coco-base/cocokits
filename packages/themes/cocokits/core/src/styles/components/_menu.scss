@@ -49,7 +49,7 @@ $secondary: '.cck-menu__item-supporting-text, .cck-menu__item-shortcut';
       margin-block: var(--cck-menu-separator-margin-block);
       margin-inline: calc(-1 * var(--cck-menu-padding));
 
-      // A separator with the default strength takes the colour of the panel border; `light` and `dark` keep theirs.
+      // A separator with the default strength takes the color of the panel border; `light` and `dark` keep theirs.
       &:not([data-color='light'], [data-color='dark']) {
         border-color: var(--cck-menu-separator-color);
       }
@@ -101,7 +101,7 @@ $secondary: '.cck-menu__item-supporting-text, .cck-menu__item-shortcut';
       cursor: not-allowed;
     }
 
-    // An icon in the item takes the icon size and colour unless it has its own `size` or `color`.
+    // An icon in the item takes the icon size and color unless it has its own `size` or `color`.
     > .cck-svg-icon {
       flex: none;
 

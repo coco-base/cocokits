@@ -1,6 +1,6 @@
 // Badge rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
-// Reads only its own --cck-badge-* tokens: a solid counter in the colour family of its `color` option, or a dot when
-// it is empty. On a host (a direct child of a BadgeContainer) it gets a ring in the surface colour, which parts it
+// Reads only its own --cck-badge-* tokens: a solid counter in the color family of its `color` option, or a dot when
+// it is empty. On a host (a direct child of a BadgeContainer) it gets a ring in the surface color, which parts it
 // from the host under it.
 @mixin rules {
   .cck-badge {

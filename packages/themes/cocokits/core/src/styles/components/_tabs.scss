@@ -6,12 +6,12 @@
 // below the root is reached through child combinators: a Tabs in a panel of another Tabs keeps its own options. The
 // one indicator is drawn from the box the base writes on it (`--active-tab-left`, `--active-tab-top`,
 // `--active-tab-width`, `--active-tab-height`, in px, relative to the padding box of the list); the items sit above
-// it. A tab at rest is muted text; hover and selection give it the main text colour, and the indicator alone marks
+// it. A tab at rest is muted text; hover and selection give it the main text color, and the indicator alone marks
 // the selected one. The pointer switches the slide of the indicator on, so the first placement after mount never
 // slides in from the corner.
 // The variants whose indicator is a filled block behind the selected label.
 $filled: ':is([data-variant="border"], [data-variant="fill"], [data-variant="basic"])';
-// The filled variants whose block is a tint of the colour family; the block of `fill` is a neutral card.
+// The filled variants whose block is a tint of the color family; the block of `fill` is a neutral card.
 $tinted: ':is([data-variant="border"], [data-variant="basic"])';
 // The variants whose list is a box around the tabs.
 $boxed: ':is([data-variant="border"], [data-variant="fill"])';
@@ -151,17 +151,17 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
   }
 
   // On the grey list of `fill` the muted label is under 4.5:1 (WCAG 1.4.3), so a tab at rest there takes a darker
-  // text colour. Before the hover and selected rules, so both still win.
+  // text color. Before the hover and selected rules, so both still win.
   #{$root}[data-variant='fill'] > .cck-#{$block}__list > .cck-#{$block}__#{$item} {
     color: var(--cck-tabs-fill-label-color);
   }
 
-  // Disabled is excluded, so it keeps its resting colour.
+  // Disabled is excluded, so it keeps its resting color.
   #{$trigger}:hover:not([data-disabled], :disabled) {
     color: var(--cck-tabs-hover-label-color);
   }
 
-  // The selected label is the main text colour in every variant: the colour family belongs to the indicator.
+  // The selected label is the main text color in every variant: the color family belongs to the indicator.
   #{$trigger}[#{$selected}] {
     color: var(--cck-tabs-selected-label-color);
   }
@@ -220,7 +220,7 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
     background-color: var(--cck-tabs-indicator-line-color);
   }
 
-  // The neutral line is the main text colour: the neutral family colour is too pale on the page.
+  // The neutral line is the main text color: the neutral family color is too pale on the page.
   #{$root}[data-variant='line'][data-cck-color='neutral'] > .cck-#{$block}__list > .cck-#{$block}__indicator::after {
     background-color: var(--cck-tabs-indicator-line-neutral-color);
   }
@@ -283,7 +283,7 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
       color: HighlightText;
     }
 
-    // Forced colours drop shadows, so the list line is a real border; the indicator stays inside the padding box.
+    // Forced colors drop shadows, so the list line is a real border; the indicator stays inside the padding box.
     #{$root}[data-variant='line'] > .cck-#{$block}__list {
       border-block-end: var(--cck-tabs-line-width) solid CanvasText;
       box-shadow: none;

@@ -2,7 +2,7 @@
 
 // Button rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
 // Reads only its own --cck-button-* tokens. Each variant sets a fill and an ink; hover and press mix the ink into the
-// fill (`state.layer`), so every colour family and both colour modes get their states from one rule.
+// fill (`state.layer`), so every color family and both color modes get their states from one rule.
 @mixin rules {
   .cck-button {
     --_fill: transparent;

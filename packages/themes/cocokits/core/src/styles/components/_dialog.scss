@@ -155,7 +155,7 @@
     outline-offset: var(--cck-dialog-focus-offset);
   }
 
-  // Muted at rest; hover gives it the highlight fill and the main text colour, a press the stronger fill. A text
+  // Muted at rest; hover gives it the highlight fill and the main text color, a press the stronger fill. A text
   // label in it is a medium control label.
   .cck-dialog__close:not(.cck-button, .cck-icon-button) {
     box-sizing: border-box;

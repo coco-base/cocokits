@@ -6,7 +6,7 @@
 // layer takes from the field. The Input sets no `display`,
 // so the native `hidden` attribute needs no restatement. State rules keep the specificity of the
 // base rule (`:where()`), so the wrapper reset below always wins and source order decides between
-// the states. Focus is the border in the focus colour and a halo around the box; `--_focus` is that colour, which
+// the states. Focus is the border in the focus color and a halo around the box; `--_focus` is that color, which
 // an invalid Input replaces.
 @mixin rules {
   .cck-input {

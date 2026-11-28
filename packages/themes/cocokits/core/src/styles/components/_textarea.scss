@@ -7,7 +7,7 @@
 // Textarea sets no `display`,
 // so the native `hidden` attribute needs no restatement. State rules keep the specificity of the
 // base rule (`:where()`), so the wrapper reset below always wins and source order decides between
-// the states. Focus is the border in the focus colour and a halo around the box; `--_focus` is that colour, which
+// the states. Focus is the border in the focus color and a halo around the box; `--_focus` is that color, which
 // an invalid Textarea replaces.
 
 // The three columns and rows of the dots of the resize grip: the first sits at the inset from the start of the

@@ -55,13 +55,13 @@ const ACCORDION_VARIANTS = ['default', 'group', 'basic'] as const;
 const ACCORDION_TOGGLE_POSITIONS = ['after', 'before'] as const;
 /** The look of the track: a contained pill with the thumb inside, or a thin rail with the thumb on it. */
 const SWITCH_VARIANTS = ['contained', 'rail'] as const;
-/** The Active Color families without neutral: its checked track is the colour of the unchecked track. */
+/** The Active Color families without neutral: its checked track is the color of the unchecked track. */
 const SWITCH_COLORS = ['brand', 'info', 'success', 'warning', 'danger', 'contrast'] as const;
 /** Which mark an option of the Select list shows; no token collection holds it. */
 const SELECT_INDICATORS = ['checkmark', 'checkbox', 'none'] as const;
 /** Where the label sits against the box or track; no token collection holds it. */
 const LABEL_POSITIONS = ['after', 'before'] as const;
-/** The strength of the line is a border colour, not an Active Color family, so no token collection holds it. */
+/** The strength of the line is a border color, not an Active Color family, so no token collection holds it. */
 const DIVIDER_COLORS = ['light', 'default', 'dark'] as const;
 /** The grip of the Textarea: `true` and `vertical` resize the height, then the width or both; `false` shows none. */
 const TEXTAREA_RESIZES = [true, false, 'vertical', 'horizontal', 'both'] as const;
@@ -233,7 +233,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
         values: themeActiveColorModes,
         default: themeActiveColorDefaultMode,
         partNames: ['root'],
-        description: 'Seven colours.',
+        description: 'Seven colors.',
       },
       size: rootSize(badgeSizeModes, badgeSizeDefaultMode, 'Four sizes.'),
     },
@@ -254,7 +254,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
         values: DIVIDER_COLORS,
         default: 'default',
         partNames: ['root'],
-        description: 'Strength of the line: a light, the default or a dark border colour.',
+        description: 'Strength of the line: a light, the default or a dark border color.',
       },
     },
     button: {
@@ -270,7 +270,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
         values: themeActiveColorModes,
         default: themeActiveColorDefaultMode,
         partNames: ['root'],
-        description: 'Colour family of the button.',
+        description: 'Color family of the button.',
       },
       size: rootSize(buttonSizeModes, buttonSizeDefaultMode, 'Minimum height, padding and text.'),
     },
@@ -281,7 +281,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
         values: themeActiveColorModes,
         default: themeActiveColorDefaultMode,
         partNames: ['root'],
-        description: 'Colour family of the checked state.',
+        description: 'Color family of the checked state.',
       },
       labelPosition: {
         attrName: 'label-position',
@@ -335,7 +335,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
         values: themeActiveColorModes,
         default: themeActiveColorDefaultMode,
         partNames: ['root'],
-        description: 'Colour family of the button.',
+        description: 'Color family of the button.',
       },
       size: rootSize(iconButtonSizeModes, iconButtonSizeDefaultMode, 'Side of the square and size of the icon.'),
       rounded: {
@@ -366,7 +366,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
         values: themeActiveColorModes,
         default: themeActiveColorDefaultMode,
         partNames: ['root'],
-        description: 'Colour family of the checked state.',
+        description: 'Color family of the checked state.',
       },
       labelPosition: {
         attrName: 'label-position',
@@ -411,7 +411,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
         values: SWITCH_COLORS,
         default: 'brand',
         partNames: ['root'],
-        description: 'Colour family of the checked state.',
+        description: 'Color family of the checked state.',
       },
       labelPosition: {
         attrName: 'label-position',
@@ -434,7 +434,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
         values: themeActiveColorModes,
         default: null,
         partNames: ['root'],
-        description: 'Colour family. Without it the icon takes the colour of the text around it.',
+        description: 'Color family. Without it the icon takes the color of the text around it.',
       },
       rtlMirror: {
         attrName: 'rtl-mirror',

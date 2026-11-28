@@ -4,7 +4,7 @@
 // The theme options sit on the root (`data-variant`, `data-size`, `data-toggle-position`, `data-hide-toggle`), so every
 // part below the root is reached through child combinators: an Accordion inside a content keeps its own options.
 // The content sets no `display`, so the native `hidden` hides it. The chevron is the `indicator` part, the last child of
-// the trigger, holding the theme's icon (`components.accordion.icons`); it is muted at rest, takes the label colour
+// the trigger, holding the theme's icon (`components.accordion.icons`); it is muted at rest, takes the label color
 // while the trigger is hovered, and one icon is turned when the item is open. The content animates its height over
 // `--accordion-content-height`, which the base writes after mount; while it is unset (the first render) both ends of
 // the keyframes are invalid and resolve to `auto`, so nothing moves. The space above and below the content is a
@@ -182,7 +182,7 @@ $inner-radius: calc(var(--cck-accordion-radius) - var(--cck-accordion-border-wid
     font-size: var(--cck-accordion-icon-size);
   }
 
-  // The icon box: its font size is the icon size, and the icon (1em) takes the box's colour.
+  // The icon box: its font size is the icon size, and the icon (1em) takes the box's color.
   #{$indicator} {
     box-sizing: border-box;
     flex: none;
@@ -217,7 +217,7 @@ $inner-radius: calc(var(--cck-accordion-radius) - var(--cck-accordion-border-wid
     display: none;
   }
 
-  // Hover, never on a disabled trigger: the chevron takes the label colour, and a boxed trigger highlights.
+  // Hover, never on a disabled trigger: the chevron takes the label color, and a boxed trigger highlights.
   #{$trigger}:hover:not([data-disabled]) > .cck-accordion__indicator {
     color: var(--cck-accordion-trigger-color);
   }

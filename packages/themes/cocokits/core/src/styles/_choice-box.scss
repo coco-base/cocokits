@@ -158,7 +158,7 @@
   }
 }
 
-// Hover of an editable box: an empty box darkens its border, a filled box mixes the mark colour into its fill.
+// Hover of an editable box: an empty box darkens its border, a filled box mixes the mark color into its fill.
 // Press mixes more of it; the press rule follows the hover rule, so it wins while the pointer is down.
 // `$idle` lists the root facts that keep the resting look (a Checkbox passes the read-only one).
 @mixin hover($block, $facts: '[data-checked]', $idle: '[data-disabled]') {
