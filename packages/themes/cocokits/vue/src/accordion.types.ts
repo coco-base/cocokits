@@ -1,4 +1,4 @@
-import type { AccordionRootProps as BaseAccordionRootProps } from '@cocokits/vue/accordion';
+import type { AccordionRootProps as BaseAccordionRootProps, AccordionType } from '@cocokits/vue/accordion';
 import type { CocokitsThemeConfig } from '@cocokits/theme-cocokits';
 
 type AccordionOptions = CocokitsThemeConfig['components']['accordion'];
@@ -27,7 +27,7 @@ export type AccordionHideToggle = AccordionOptions['hideToggle']['values'][numbe
  * </AccordionRoot>
  * @cckPart root
  */
-export interface AccordionRootProps extends BaseAccordionRootProps {
+export interface AccordionRootProps<K extends AccordionType = AccordionType> extends BaseAccordionRootProps<K> {
   /**
    * Look of the sections: separate bordered items, one bordered group, or no chrome.
    */

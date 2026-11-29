@@ -1,4 +1,4 @@
-import type { ChipListProps as BaseChipListProps } from '@cocokits/vue/chip-list';
+import type { ChipListEntry, ChipListProps as BaseChipListProps } from '@cocokits/vue/chip-list';
 import type { CocokitsThemeConfig } from '@cocokits/theme-cocokits';
 
 type ChipListOptions = CocokitsThemeConfig['components']['chip-list'];
@@ -16,7 +16,7 @@ export type ChipListSize = ChipListOptions['size']['values'][number];
  * <ChipList v-model="toppings" size="lg" aria-label="Toppings" />
  * @cckPart root
  */
-export interface ChipListProps extends BaseChipListProps {
+export interface ChipListProps<T extends ChipListEntry = string> extends BaseChipListProps<T> {
   /**
    * Height of its text box and its row. Inside a `FormField` it takes the size of the field.
    */
