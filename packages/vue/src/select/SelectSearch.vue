@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   computed,
+  inject,
   mergeProps,
   onBeforeUnmount,
   onMounted,
@@ -14,7 +15,7 @@ import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { toVueListeners } from '../internal/listeners';
 import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
-import { useSelectContext } from './select.context';
+import { SELECT_CLOSED_KEY, useSelectContext } from './select.context';
 import type { SelectSearchProps } from './select-parts.types';
 
 defineOptions({ name: 'CckSelectSearch', inheritAttrs: false });
@@ -70,13 +71,16 @@ const priorityAttrs = ['type', 'role', 'aria-expanded', 'aria-controls', 'aria-a
 
 // The Root moves the focus here when the list opens.
 // Without `filter` the search is hidden, so it takes no focus and the Select does not know it.
+// A search in the closed list, which is held off the document, is not the one to focus.
+const closed = inject(SELECT_CLOSED_KEY, false);
 onMounted(() => {
+  if (closed) return;
   watchEffect(() => {
     ctx.searchElement.value = ctx.filter.value ? (rootElementOf(root.value) as HTMLElement | null) : null;
   });
 });
 onBeforeUnmount(() => {
-  ctx.searchElement.value = null;
+  if (!closed) ctx.searchElement.value = null;
 });
 </script>
 

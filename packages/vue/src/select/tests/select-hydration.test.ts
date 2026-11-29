@@ -19,7 +19,8 @@ afterEach(() => {
 
 function makeApp(props: Record<string, unknown>): App {
   return createSSRApp({
-    render: () => h('div', [selectRoot(props, { items: () => [item('Cake'), item('Burger')] })]),
+    render: () =>
+      h('div', [selectRoot(props, { items: () => [item('Cake'), item('Burger'), item('production', 'Production')] })]),
   });
 }
 
@@ -49,6 +50,16 @@ describe('Select hydration', () => {
   it('hydrates the label of items without a mismatch', async () => {
     const { container } = await hydrate({ modelValue: 'burger', items: { burger: 'Burger' }, name: 'dish' });
     expect(container.querySelector('.cck-select__value')?.textContent).toBe('Burger');
+  });
+
+  it('hydrates the value as text, then shows the option text after mount', async () => {
+    // AC5 (d): the value `production` has the option text "Production".
+    const { container, serverHtml } = await hydrate({ modelValue: 'production', name: 'dish' });
+    expect(serverHtml).toContain('<span class="cck-select__value"><!--[-->production<!--]--></span>');
+    expect(serverHtml).not.toContain('role="option"');
+    await settle();
+    expect(container.querySelector('.cck-select__value')?.textContent).toBe('Production');
+    expect(document.querySelector('[role="option"]')).toBeNull();
   });
 
   it('hydrates an open Select without a mismatch and mounts its list after hydration', async () => {

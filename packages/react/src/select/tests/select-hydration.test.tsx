@@ -67,6 +67,26 @@ describe('Select hydration', () => {
     expect(container.querySelector('.cck-select__value')?.textContent).toBe('Pizza');
   });
 
+  it('hydrates the value as text, then shows the option text after mount, with no list in the document', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const ui = (
+      <Dishes defaultValue="production">
+        <Opt value="production">Production</Opt>
+      </Dishes>
+    );
+    const container = document.body.appendChild(document.createElement('div'));
+    container.innerHTML = renderToString(ui);
+    expect(container.querySelector('.cck-select__value')?.textContent).toBe('production');
+    render(ui, { container, hydrate: true });
+    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(container.querySelector('.cck-select__value')?.textContent).toBe('Production');
+    });
+    expect(document.querySelectorAll('[role="option"], [role="listbox"]')).toHaveLength(0);
+  });
+
   it('hydrates a multiple Select with a count and a search without a mismatch', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const ui = (

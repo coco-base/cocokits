@@ -192,17 +192,24 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
   const isDisabled = disabled === true || participation.fieldsetDisabled;
   const interactive = isInteractive(isDisabled, readOnly, field);
   const isOpen = model.open && interactive;
-  const registry = useSelectRegistry<T | null>(isOpen);
+  const same = (a: T | null, b: T | null): boolean =>
+    isItemEqualToValue && a !== null && b !== null ? isItemEqualToValue(a, b) : Object.is(a, b);
+  const registry = useSelectRegistry<T | null>(isOpen, same);
   const presence = useSelectPresence(isOpen);
 
   const entries = normalizeItems(items);
-  const same = (a: T | null, b: T | null): boolean =>
-    isItemEqualToValue && a !== null && b !== null ? isItemEqualToValue(a, b) : Object.is(a, b);
-  // The trigger text of a value: its `items` label, else `itemToStringLabel`, else `String`. No item registers it.
+  // The text of the option that holds the value, from the open list or the closed one, which is off the document.
+  const optionText = (value: T | null): string | undefined => {
+    const option = [...registry.registry, ...registry.closed].find((candidate) => same(candidate.value, value));
+    const text = option?.text;
+    return text === '' ? undefined : text;
+  };
+  // The trigger text of a value: its `items` label, else `itemToStringLabel`, else its option text, else `String`.
   const labelOf = (value: T | null): string => {
     const entry = entries.find((candidate) => same(candidate.value, value));
     if (entry) return entry.label;
-    return itemToStringLabel && value !== null ? itemToStringLabel(value) : String(value);
+    if (itemToStringLabel && value !== null) return itemToStringLabel(value);
+    return optionText(value) ?? String(value);
   };
 
   const baseState: SelectState<T | null> = {
@@ -375,6 +382,8 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     valueText,
     groupItemKeys: registry.groupItemKeys,
     registerItem: registry.registerItem,
+    setClosedOption: registry.setClosedOption,
+    removeClosedOption: registry.removeClosedOption,
   };
   const elementRef = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
   const rootRef = useMergedRef<HTMLElement>(ref, elementRef, undefined);

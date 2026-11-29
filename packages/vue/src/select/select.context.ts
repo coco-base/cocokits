@@ -31,6 +31,9 @@ export interface SelectItemRegistration<T> {
   readonly select: (event: Event) => boolean;
 }
 
+/** What an option held off the document (a closed Select) tells the Root: its value and its text, for the trigger. */
+export type SelectClosedRegistration<T> = Pick<SelectItemRegistration<T>, 'key' | 'value' | 'text'>;
+
 /** The `aria-*` attributes the trigger was given; the list is named like the trigger. */
 export interface SelectTriggerAria {
   readonly label: string | undefined;
@@ -104,6 +107,11 @@ export interface SelectContextValue<T = unknown> {
   readonly valueChangeMatters: (previous: T, next: T) => boolean;
   /** Registers (or updates) an item; returns the function that removes it. */
   readonly registerItem: (item: SelectItemRegistration<T>) => () => void;
+  /**
+   * Registers (or updates) an item of the closed list, which is held off the document: its text reaches the trigger and
+   * nothing else. Returns the function that removes it.
+   */
+  readonly registerClosedItem: (item: SelectClosedRegistration<T>) => () => void;
 }
 
 /** Injection key of the select context. Not exported from any entry point. */
@@ -124,6 +132,12 @@ export interface SelectGroupContext {
 /** Injection key of the group context. Not exported from any entry point. */
 export const SELECT_GROUP_KEY: InjectionKey<SelectGroupContext> = Symbol('cck-select-group');
 
+/**
+ * Set to `true` around the list of a closed Select, which is held off the document. Its parts register nothing the
+ * open list uses. Not exported from any entry point.
+ */
+export const SELECT_CLOSED_KEY: InjectionKey<boolean> = Symbol('cck-select-closed');
+
 /** What an item gives its text part. Not exported from any entry point. */
 export interface SelectItemContext {
   /** The registration key of the item. */
@@ -134,6 +148,8 @@ export interface SelectItemContext {
   readonly describe: () => () => void;
   /** Tells the item which element holds its text; `null` on unmount. */
   readonly setTextElement: (element: HTMLElement | null) => void;
+  /** Tells the item that its text part rendered again, so the trigger can read the new text. */
+  readonly textChanged: () => void;
   /** Whether the item is selected: its indicator then holds its icon. */
   readonly selected: ComputedRef<boolean>;
 }

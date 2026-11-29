@@ -5,6 +5,7 @@ import {
   mergeProps,
   onBeforeUnmount,
   onMounted,
+  onUpdated,
   useAttrs,
   useTemplateRef,
   type ComponentPublicInstance,
@@ -39,6 +40,9 @@ const bound = computed(() => mergeProps(themeAttrs.value.optionContent, attrs, {
 // The item reads the text of this element when type-to-search needs it.
 onMounted(() => {
   item?.setTextElement(rootElementOf(root.value) as HTMLElement | null);
+});
+onUpdated(() => {
+  item?.textChanged();
 });
 onBeforeUnmount(() => {
   item?.setTextElement(null);

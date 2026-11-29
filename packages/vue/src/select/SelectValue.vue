@@ -24,7 +24,7 @@ defineSlots<{
    */
   default?(props: {
     /**
-     * The label of each selected value, in the order of the values. A label comes from the `items` of the root, then from `itemToStringLabel`, then from the value as text.
+     * The label of each selected value, in the order of the values. A label comes from the `items` of the root, then from `itemToStringLabel`. Then it is the text of the selected option, known after the page has loaded, and last the value as text.
      * @cckSemantic none
      * @cckParity Slot prop.
      */

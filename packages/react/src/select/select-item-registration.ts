@@ -1,3 +1,16 @@
+/**
+ * What an item of the closed list tells the Root: only its value and its text, for the trigger text. The closed list
+ * is never in the document, so keyboard, highlight and type-ahead do not read it.
+ */
+export interface SelectClosedOption<T> {
+  /** The registration key, as {@link SelectItemRegistration.key}. */
+  readonly key: string;
+  /** The item's value at the last commit. */
+  readonly value: T;
+  /** The `textValue` of the item, else the text of its `Select.ItemText`, as it was at the last commit. */
+  readonly text: string;
+}
+
 /** What an item tells the Root about itself. */
 export interface SelectItemRegistration<T> {
   /** The registration key, never derived from the value. */

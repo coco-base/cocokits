@@ -54,6 +54,18 @@ describe('Select on the server', () => {
     expect(html).not.toContain('cck-select__placeholder');
   });
 
+  it('renders the value as text, not the option text, and no option of the closed list', () => {
+    const html = renderToString(
+      <Dishes defaultValue="production">
+        <Opt value="production">Production</Opt>
+      </Dishes>,
+    );
+    expect(html).toMatch(/cck-select__value[^>]*>production</);
+    expect(html).not.toContain('Production');
+    expect(html).not.toContain('role="option"');
+    expect(html).not.toContain('role="listbox"');
+  });
+
   it('renders the value as text without items, and itemToStringLabel when given', () => {
     expect(renderToString(<Dishes defaultValue="steak" />)).toMatch(/cck-select__value[^>]*>steak</);
     expect(renderToString(<Dishes defaultValue="steak" itemToStringLabel={(value) => value.toUpperCase()} />)).toMatch(

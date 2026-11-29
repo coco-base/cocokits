@@ -6,7 +6,7 @@ import { hasInteractiveContent } from '@cocokits/utils';
 import { isDevelopment } from '../internal/dev';
 import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
-import { SelectGroupContext, SelectItemContext, useSelectContext } from './select-context';
+import { SelectClosedContext, SelectGroupContext, SelectItemContext, useSelectContext } from './select-context';
 import type { SelectRenderProps } from './select.types';
 import type { SelectItemComponent, SelectItemProps } from './select-parts.types';
 import { useSelectPartProps } from './use-select-part';
@@ -39,7 +39,8 @@ function SelectItemImpl<T = string>({
       setDescriptions((count) => count - 1);
     };
   }, []);
-  const { registerItem } = context;
+  const { registerItem, setClosedOption, removeClosedOption } = context;
+  const closed = useContext(SelectClosedContext);
 
   // The Root reads the value and the text through this ref, so a new object with the same meaning (an inline
   // `value={{ ... }}`) needs no registry update. Declared first: it runs before the registration below.
@@ -48,11 +49,29 @@ function SelectItemImpl<T = string>({
     latest.current = { value, textValue };
   });
 
+  // In the closed list (off the document) the item tells the Root its value and text, for the trigger text only.
+  // The text is read at each commit and changes the registry only when it differs.
+  useIsomorphicLayoutEffect(() => {
+    if (!closed) return undefined;
+    return () => {
+      removeClosedOption(key);
+    };
+  }, [closed, key, removeClosedOption]);
+  useIsomorphicLayoutEffect(() => {
+    if (!closed) return;
+    setClosedOption({
+      key,
+      value: latest.current.value,
+      text: latest.current.textValue ?? textElement.current?.textContent ?? '',
+    });
+  });
+
   // Registers once per key, and again when the disabled fact or the id changes; the Root keeps the items in
-  // document order. Only the DOM node is registered: the Root renders no label from an item.
+  // document order. Only the DOM node is registered: the Root renders no label from an item. The closed list is not
+  // registered here: its items are never in the document, so no key or pointer reaches them.
   useIsomorphicLayoutEffect(() => {
     const node = element.current;
-    if (!node) return undefined;
+    if (!node || closed) return undefined;
     return registerItem({
       key,
       element: node,
@@ -67,7 +86,7 @@ function SelectItemImpl<T = string>({
         return latest.current.textValue ?? textElement.current?.textContent;
       },
     });
-  }, [registerItem, key, isDisabled, id, hasDescription, groupKey]);
+  }, [registerItem, key, isDisabled, id, hasDescription, groupKey, closed]);
 
   useEffect(() => {
     if (!isDevelopment()) return;

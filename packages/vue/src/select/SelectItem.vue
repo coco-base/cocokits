@@ -19,7 +19,7 @@ import { isDevelopment, Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { toVueListeners } from '../internal/listeners';
 import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
-import { SELECT_GROUP_KEY, SELECT_ITEM_KEY, useSelectContext } from './select.context';
+import { SELECT_CLOSED_KEY, SELECT_GROUP_KEY, SELECT_ITEM_KEY, useSelectContext } from './select.context';
 import type { SelectItemEmits, SelectItemProps } from './select-list.types';
 
 defineOptions({ name: 'CckSelectItem', inheritAttrs: false });
@@ -48,6 +48,8 @@ defineSlots<{
 
 const ctx = useSelectContext<T>('SelectItem');
 const group = inject(SELECT_GROUP_KEY, undefined);
+// An item of a closed list is held off the document: it tells the Root its text and takes no part in the keys.
+const closed = inject(SELECT_CLOSED_KEY, false);
 const themeAttrs = useThemeAttrs(selectAnatomy);
 const attrs = useAttrs();
 const key = useId();
@@ -81,6 +83,7 @@ provide(SELECT_ITEM_KEY, {
   setTextElement: (next: HTMLElement | null) => {
     textElement.value = next;
   },
+  textChanged: registerClosed,
   selected: computed(() => machine.value['aria-selected'] === 'true'),
 });
 
@@ -114,8 +117,23 @@ function select(original: Event): boolean {
 let payload = props.value;
 const revision = shallowRef(0);
 let unregister: (() => void) | undefined;
+let unregisterClosed: (() => void) | undefined;
+/** Tells the Root the value and the text of an item of the closed list; again when the text part rendered again. */
+function registerClosed(): void {
+  if (!closed) return;
+  unregisterClosed = ctx.registerClosedItem({
+    key,
+    get value() {
+      Reflect.get(revision, 'value'); // tracked, as in `register`
+      return payload;
+    },
+    get text() {
+      return textOf();
+    },
+  });
+}
 function register(): void {
-  if (!element.value) return;
+  if (closed || !element.value) return;
   unregister = ctx.registerItem({
     key,
     element: element.value,
@@ -137,6 +155,7 @@ let leaveGroup: (() => void) | undefined;
 onMounted(() => {
   leaveGroup = group?.addKey(key);
   register();
+  registerClosed();
   if (isDevelopment() && element.value && hasInteractiveContent(element.value)) {
     console.warn(
       'CocoKits: a <SelectItem> holds a focusable or interactive element. An item is not interactive: use plain text and markup.',
@@ -155,6 +174,7 @@ watch(
 watch([isDisabled, element], register, { flush: 'post' });
 onBeforeUnmount(() => {
   unregister?.();
+  unregisterClosed?.();
   leaveGroup?.();
 });
 </script>
