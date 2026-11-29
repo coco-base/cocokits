@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, type ReactElement } from 'react';
+import { createRef, useState, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ChipList, type ChipListChangeDetails, type ChipListEntry } from '../index';
+import { ChipList, type ChipListChangeDetails, type ChipListEntry, type ChipListItem } from '../index';
 import { chipTexts, chips, Controlled, listRoot, removeOf, textbox } from './fixtures';
 
 afterEach(() => {
@@ -308,5 +308,44 @@ describe('ChipList focus when a remove button goes away', () => {
     if (after === 'input') expect(document.activeElement).toBe(textbox());
     else if (after === 'body') expect(document.activeElement).toBe(document.body);
     else expect(document.activeElement).toBe(target);
+  });
+});
+
+describe('ChipList value types', () => {
+  it('takes a string state back with no cast and keeps the item type of an entry state', () => {
+    function Strings(): ReactElement {
+      const [tags, setTags] = useState<readonly string[]>(['a']);
+      return <ChipList aria-label="Tags" value={tags} onValueChange={setTags} />;
+    }
+    function Items(): ReactElement {
+      const [tags, setTags] = useState<readonly ChipListItem[]>([{ value: 'a' }]);
+      // @ts-expect-error the user can type text, so the value is not a list of items only
+      return <ChipList aria-label="Tags" value={tags} onValueChange={setTags} />;
+    }
+    function Entries(): ReactElement {
+      const [tags, setTags] = useState<readonly ChipListEntry[]>(['a', { value: 'b' }]);
+      return <ChipList<ChipListItem> aria-label="Tags" value={tags} onValueChange={setTags} />;
+    }
+    function Typed(): ReactElement {
+      return (
+        <ChipList<ChipListItem>
+          aria-label="Tags"
+          defaultValue={[{ value: 'a' }, 'b']}
+          onValueChange={(next) => {
+            const first: ChipListEntry | undefined = next[0];
+            expect(first).toBeDefined();
+          }}
+        />
+      );
+    }
+    render(
+      <>
+        <Strings />
+        <Items />
+        <Entries />
+        <Typed />
+      </>,
+    );
+    expect(screen.getAllByRole('textbox')).toHaveLength(4);
   });
 });

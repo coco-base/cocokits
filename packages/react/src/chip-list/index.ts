@@ -7,4 +7,5 @@ export type {
   ChipListItem,
   ChipListProps,
   ChipListRenderProps,
+  ChipListValue,
 } from './chip-list.types';
