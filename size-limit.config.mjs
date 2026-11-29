@@ -168,7 +168,7 @@ const entries = [
   { name: '@cocokits/angular/avatar-group', path: 'dist/packages/angular/fesm2022/cocokits-angular-avatar-group.mjs', limit: '760 B' },
   { name: '@cocokits/machines/chip', path: 'packages/machines/dist/chip/index.js', limit: '1450 B' },
   { name: '@cocokits/machines/chip-list', path: 'packages/machines/dist/chip-list/index.js', limit: '2580 B' },
-  { name: '@cocokits/vue/chip', path: 'packages/vue/dist/chip/index.js', limit: '2020 B' },
+  { name: '@cocokits/vue/chip', path: 'packages/vue/dist/chip/index.js', limit: '2490 B' },
   { name: '@cocokits/vue/chip-list', path: 'packages/vue/dist/chip-list/index.js', limit: '4450 B' },
   { name: '@cocokits/react/chip', path: 'packages/react/dist/chip/index.js', limit: '2840 B' },
   { name: '@cocokits/react/chip-list', path: 'packages/react/dist/chip-list/index.js', limit: '4890 B' },

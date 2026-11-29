@@ -14,8 +14,11 @@ import type { AsTag } from '@cocokits/vue-core';
  * The button is named "Remove" and the text of the chip, for example "Remove Pizza". `removeLabel` replaces the whole
  * name. A disabled chip renders no remove button.
  *
- * The icon of the button is the icon the theme names for the part `remove`, else `close`. When your code removes a
- * standalone chip, move the focus yourself, for example to the next chip or to the control that added it.
+ * The icon of the button is the icon the theme names for the part `remove`, else `close`. A chip outside a `ChipList`
+ * that leaves the page while it holds focus passes the focus on. The target is the first enabled button of the next
+ * chip with the same parent. Without one, it is the previous chip, then the last tabbable element before the chip,
+ * then the first one after it. Nothing moves when you keep the chip, or when focus is elsewhere. A `ChipList` moves
+ * the focus of its own chips.
  *
  * @example
  * <Chip removable @remove="remove('Pizza')">Pizza</Chip>

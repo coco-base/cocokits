@@ -4,6 +4,7 @@ import {
   h,
   mergeProps,
   nextTick,
+  provide,
   ref,
   shallowRef,
   useAttrs,
@@ -28,6 +29,7 @@ import {
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import { Primitive, useFormParticipation, useThemeAttrs } from '@cocokits/vue-core';
 import { Chip } from '../chip';
+import { CHIP_IN_LIST_KEY } from '../internal/chip-in-list';
 import { useFormFieldContext } from '../internal/form-field-context';
 import { formHiddenEntries, formHiddenInputs } from '../internal/form-hidden-inputs';
 import { Nodes } from '../internal/own-content';
@@ -88,6 +90,8 @@ const model = useChipListModel(props, startValue);
 const mountValue: readonly ChipListEntry[] = [...(model.value ?? [])];
 const current = computed<readonly ChipListEntry[]>(() => model.value ?? []);
 
+// The chips of the list never move the focus themselves after they leave: the list does.
+provide(CHIP_IN_LIST_KEY, true);
 const attrs = useAttrs();
 const field = useFormFieldContext();
 const themeAttrs = useThemeAttrs(chipListAnatomy);
