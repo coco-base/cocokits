@@ -1,8 +1,8 @@
 import type { Component } from 'vue';
 import type { AsTag } from '@cocokits/vue-core';
-import type { ChipListEntry, ChipListItem } from '@cocokits/machines/chip-list';
+import type { ChipListEntry, ChipListItem, ChipListValue } from '@cocokits/machines/chip-list';
 
-export type { ChipListEntry, ChipListItem };
+export type { ChipListEntry, ChipListItem, ChipListValue };
 
 /**
  * A text box for entering several values. Each value the user confirms with Enter becomes a removable chip in front
@@ -26,13 +26,16 @@ export type { ChipListEntry, ChipListItem };
  * restores `defaultValue`. `required` blocks a submit while the list is empty, and the text box carries
  * `aria-required`. The text box itself never has a name.
  *
+ * @typeParam T - The type of the entries you give: `string`, or `ChipListItem` or a type that extends it. Vue takes it
+ * from the state you bind. The value also holds the texts the user types, as strings. When not set, it is `string`.
+ *
  * @example
  * <ChipList v-model="toppings" name="toppings" aria-label="Toppings" />
  *
  * @cckPart root
  * @cckPart input
  */
-export interface ChipListProps {
+export interface ChipListProps<T extends ChipListEntry = string> {
   /**
    * The `id` of the text box. When not set, the text box has no id outside a FormField and `<fieldId>-control`
    * inside one. The Label of the field follows the id you set.
@@ -153,7 +156,7 @@ export interface ChipListProps {
    * @cckParity Bound with `v-model`.
    * @defaultValue []
    */
-  readonly modelValue?: readonly ChipListEntry[] | undefined;
+  readonly modelValue?: ChipListValue<T> | undefined;
   /**
    * The modifiers of `v-model`. The framework fills it. The component declares it so the modifiers do not reach the
    * native element.
@@ -171,7 +174,7 @@ export interface ChipListProps {
    * @cckParity The value the component starts with.
    * @defaultValue []
    */
-  readonly defaultValue?: readonly ChipListEntry[] | undefined;
+  readonly defaultValue?: ChipListValue<T> | undefined;
   /**
    * The tag or component to render as the root. The text box is always a native `<input>`. It is ignored with
    * `asChild`.
@@ -192,8 +195,12 @@ export interface ChipListProps {
   readonly asChild?: boolean | undefined;
 }
 
-/** The events of the ChipList. */
-export interface ChipListEmits {
+/**
+ * The events of the ChipList.
+ *
+ * @typeParam T - The type of the entries. When not set, it is `string`.
+ */
+export interface ChipListEmits<T extends ChipListEntry = string> {
   /**
    * Emits the new entries for `v-model` when the user adds, removes or toggles a chip, and when a reset of the form
    * restores the default. It is the only change event, and it carries the entries only.
@@ -205,5 +212,5 @@ export interface ChipListEmits {
    * @cckSemantic chip-list.valueChange
    * @cckParity The `update:modelValue` event is the only change event; it carries the value only.
    */
-  'update:modelValue': [value: ChipListEntry[]];
+  'update:modelValue': [value: (T | string)[]];
 }

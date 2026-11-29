@@ -20,6 +20,7 @@ import {
   removeChipListValue,
   toggleChipListItem,
   type ChipListEntry,
+  type ChipListValue,
 } from '@cocokits/machines/chip-list';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import { toReactProps, useFormParticipation, useThemeAttrs } from '@cocokits/react-core';
@@ -39,12 +40,12 @@ import { useChipListFocus } from './use-chip-list-focus';
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = [...formFieldStateAttrs];
 
-const NO_VALUES: readonly ChipListEntry[] = [];
+const NO_VALUES: readonly never[] = [];
 
 const NAME_FIX =
   'Put the list in a FormField with a Label, or add an aria-label, or an aria-labelledby that points to an element with text.';
 
-function ChipListImpl({
+function ChipListImpl<T extends ChipListEntry = string>({
   value,
   defaultValue,
   onValueChange,
@@ -68,14 +69,14 @@ function ChipListImpl({
   render,
   ref,
   ...rest
-}: ChipListProps): ReactElement {
+}: ChipListProps<T>): ReactElement {
   const themeAttrs = useThemeAttrs(chipListAnatomy);
   const field = useFormFieldContext();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const elementRef = isValidElement<{ ref?: Ref<HTMLElement> }>(render) ? render.props.ref : undefined;
   const rootElement = useRef<HTMLElement | null>(null);
   const [mountValue] = useState(() => value ?? defaultValue ?? NO_VALUES);
-  const [list, setList] = useControllableState<readonly ChipListEntry[], ChipListChangeDetails>({
+  const [list, setList] = useControllableState<ChipListValue<T>, ChipListChangeDetails>({
     value,
     defaultValue: defaultValue ?? NO_VALUES,
     onChange: onValueChange,
@@ -299,7 +300,7 @@ function ChipListImpl({
 
 /** The {@link ChipList} component and its `displayName`. */
 interface ChipListComponent {
-  (props: ChipListProps): ReactElement;
+  <T extends ChipListEntry = string>(props: ChipListProps<T>): ReactElement;
   displayName: string;
 }
 
@@ -331,6 +332,8 @@ interface ChipListComponent {
  *
  * @example
  * <ChipList aria-label="Toppings" name="toppings" defaultValue={['Pizza']} placeholder="Add a topping" />
+ * @typeParam T - The type of the entries you give: `string` (the default) or `ChipListItem`. The value also holds the texts
+ * the user types, so its type is `ChipListValue<T>`.
  * @cckPart root
  * @cckPart input
  * @param props - The ChipList props.

@@ -15,7 +15,7 @@ describe('field-error output', () => {
     expect(blocks.join('')).not.toContain('--cck-field-error-');
   });
 
-  it('colours the text with the danger text token and sets text-xs', () => {
+  it('colors the text with the danger text token and sets text-xs', () => {
     expect(tokensCss).toMatch(/--cck-field-error-text-color: var\(--cck-danger-text\)/);
     expect(tokensCss).toMatch(/--cck-field-error-font-size: var\(--cck-text-xs-font-size\)/);
     expect(tokensCss).toMatch(/--cck-field-error-line-height: var\(--cck-text-xs-line-height\)/);

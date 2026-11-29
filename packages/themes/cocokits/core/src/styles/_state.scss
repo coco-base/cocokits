@@ -1,7 +1,7 @@
 // State helpers shared by the component styles.
 //
-// A state layer mixes the ink of a control (its text or icon colour) into its fill. One rule then gives hover and
-// press to every colour family and both colour modes, and the amount is a token (`Theme / Opacity`), so no colour
+// A state layer mixes the ink of a control (its text or icon color) into its fill. One rule then gives hover and
+// press to every color family and both color modes, and the amount is a token (`Theme / Opacity`), so no color
 // token per state is needed.
 
 /// A fill with `$amount` of `$ink` mixed in: the hover or pressed fill of a solid or tinted control.
@@ -18,7 +18,7 @@
 /// button. A Tooltip opens nothing the button controls, so its trigger class is not one of them.
 $overlay-triggers: '.cck-menu__trigger, .cck-menu__sub-trigger, .cck-popover__trigger, .cck-dialog__trigger';
 
-/// How long a colour, border or shadow takes to follow a state change.
+/// How long a color, border or shadow takes to follow a state change.
 $duration: 150ms;
 $easing: cubic-bezier(0.4, 0, 0.2, 1);
 

@@ -26,6 +26,12 @@ const EXCEPTIONS = [
     reason: 'A template-only test component: the decorator is its only content.',
   },
   {
+    files: ['packages/vue/src/accordion/AccordionRoot.vue', 'packages/themes/cocokits/vue/src/AccordionRoot.vue'],
+    rules: ['@typescript-eslint/no-unnecessary-type-arguments'],
+    reason:
+      'In a generic SFC the rule reads the type parameter K as its constraint, which equals the default, and reports <K>; dropping it makes the component non-generic (spec B1, AccordionRoot generic on type).',
+  },
+  {
     files: ['packages/utils/tests/has-accessible-name.test.ts'],
     rules: ['@typescript-eslint/no-implied-eval', '@typescript-eslint/no-unsafe-call'],
     reason:

@@ -76,7 +76,7 @@ describe('standalone textarea box', () => {
     expect(declarationsOf(css, '.cck-textarea::placeholder')).toContain('color: var(--cck-textarea-placeholder-color)');
   });
 
-  it('shows invalid by the border colour only, and read-only by a fill with a dashed border in forced colors', () => {
+  it('shows invalid by the border color only, and read-only by a fill with a dashed border in forced colors', () => {
     expect(declarationsOf(css, INVALID)).not.toMatch(/box-shadow|outline|border-width/);
     expect(declarationsOf(css, INVALID)).toContain('--_focus: var(--cck-textarea-invalid-border-color)');
     expect(declarationsOf(css, '.cck-textarea:where([data-readonly])')).not.toContain('border-style');

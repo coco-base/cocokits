@@ -187,8 +187,8 @@ describe('accordion output', () => {
     expect(rest).toContain('cursor: not-allowed');
   });
 
-  // The chevron keeps its own colour and the forced-colors block has no rule for the chevron of a disabled trigger, so
-  // the browser picks its colour: it may show CanvasText while the label shows GrayText. A forced-colors rule for the
+  // The chevron keeps its own color and the forced-colors block has no rule for the chevron of a disabled trigger, so
+  // the browser picks its color: it may show CanvasText while the label shows GrayText. A forced-colors rule for the
   // chevron would make it follow the label.
   it('keeps its own color on the chevron and sets none for a disabled trigger in forced colors', () => {
     expect(declarationsOf(css, indicator)).toContain('color: var(--cck-accordion-icon-color)');

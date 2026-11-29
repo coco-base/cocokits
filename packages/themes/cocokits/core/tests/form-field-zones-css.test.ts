@@ -56,7 +56,7 @@ describe('the zones', () => {
     }
   });
 
-  it('fades the affix text of a disabled field with the box it sits in, with no colour of its own', () => {
+  it('fades the affix text of a disabled field with the box it sits in, with no color of its own', () => {
     expect(declarationsInList(stylesCss, `${DISABLED} > .cck-form-field__wrapper > ${BOX}`)).toContain(
       'opacity: var(--cck-form-field-disabled-opacity)',
     );

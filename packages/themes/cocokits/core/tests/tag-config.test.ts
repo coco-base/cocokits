@@ -17,7 +17,7 @@ describe('cocokitsThemeConfig tag', () => {
     expectTypeOf(tag.variant.values).toEqualTypeOf<readonly ['soft', 'solid', 'outline']>();
   });
 
-  it('takes the colours from the Active Color modes, neutral by default', () => {
+  it('takes the colors from the Active Color modes, neutral by default', () => {
     expect(tag.color).toMatchObject({ attrName: 'cck-color', default: 'neutral', partNames: ['root'] });
     expect(tag.color.values).toBe(themeActiveColorModes);
   });

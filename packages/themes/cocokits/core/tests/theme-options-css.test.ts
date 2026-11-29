@@ -138,7 +138,7 @@ describe('new size modes', () => {
 });
 
 describe('avatar color', () => {
-  it('colours the fallback with the Active Color container of its marker', () => {
+  it('colors the fallback with the Active Color container of its marker', () => {
     expect(structureTokenOf('.cck-avatar', 'avatar-fallback-bg')).toBe(ref('container'));
     expect(structureTokenOf('.cck-avatar', 'avatar-fallback-text-color')).toBe(ref('on-container'));
   });

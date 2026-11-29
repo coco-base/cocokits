@@ -30,7 +30,7 @@ export const tagOptions: TagOptions = {
     values: themeActiveColorModes,
     default: 'neutral',
     partNames: ['root'],
-    description: 'Colour family of the label, for a status or a category.',
+    description: 'Color family of the label, for a status or a category.',
   },
   size: rootSize(tagSizeModes, tagSizeDefaultMode, 'Height, padding, text and icon size.'),
   dot: {
@@ -38,6 +38,6 @@ export const tagOptions: TagOptions = {
     values: BOOLEAN_VALUES,
     default: false,
     partNames: ['root'],
-    description: 'Shows a small dot in the text colour before the content.',
+    description: 'Shows a small dot in the text color before the content.',
   },
 };

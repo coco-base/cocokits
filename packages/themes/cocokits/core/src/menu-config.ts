@@ -2,7 +2,7 @@ import type { Option } from './option-types';
 import { menuContentSizeDefaultMode, menuContentSizeModes } from './generated/token-modes';
 import type { ThemeIconName } from './theme-icons';
 
-/** The colour of a Menu item: the text colour, or the danger colour for an action that cannot be undone. */
+/** The color of a Menu item: the text color, or the danger color for an action that cannot be undone. */
 const MENU_ITEM_COLORS = ['default', 'danger'] as const;
 /** The Menu parts that are an item: the plain item, the checkbox item, the radio item and the sub-trigger. */
 const MENU_ITEM_PARTS = ['item', 'checkboxItem', 'radioItem', 'subTrigger'] as const;
@@ -32,7 +32,7 @@ export const menuOptions: MenuOptions = {
     values: MENU_ITEM_COLORS,
     default: 'default',
     partNames: MENU_ITEM_PARTS,
-    description: 'Colour of the item: the text colour, or the danger colour for an action that cannot be undone.',
+    description: 'Color of the item: the text color, or the danger color for an action that cannot be undone.',
   },
   icons: { itemIndicator: 'check' },
 };

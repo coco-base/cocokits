@@ -19,7 +19,7 @@ export type MenuItemColor = MenuOptions['color']['values'][number];
 /** The cocokits `color` of an item. */
 interface MenuItemColorProp {
   /**
-   * Colour of the item: the text colour, or the danger colour for an action that cannot be undone.
+   * Color of the item: the text color, or the danger color for an action that cannot be undone.
    */
   readonly color?: MenuItemColor | null | undefined;
 }

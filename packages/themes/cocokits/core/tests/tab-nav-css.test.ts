@@ -73,7 +73,7 @@ describe('tab-nav output', () => {
     }
   });
 
-  it('slides the indicator and fades the label only without a reduced-motion preference; hover colours the label', () => {
+  it('slides the indicator and fades the label only without a reduced-motion preference; hover colors the label', () => {
     const outside = css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n {2}\}\n/g, '');
     expect(css).toContain('@media (prefers-reduced-motion: no-preference)');
     expect(outside).not.toContain('transition');

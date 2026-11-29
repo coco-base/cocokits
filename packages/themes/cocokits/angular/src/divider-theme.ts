@@ -17,7 +17,7 @@ export type CckDividerColor = DividerOptions['color']['values'][number];
  * renders.
  *
  * It has no margin. The layout around it, such as a `gap`, sets the space. Where the line is the only cue of a
- * grouping, use `color="dark"`, the one strength that reaches a 3:1 contrast in both colour modes.
+ * grouping, use `color="dark"`, the one strength that reaches a 3:1 contrast in both color modes.
  *
  * @example
  * <hr cckDivider size="lg" color="dark" />

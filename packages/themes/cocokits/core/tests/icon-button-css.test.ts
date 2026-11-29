@@ -195,7 +195,7 @@ describe('icon-button design match', () => {
     expect(structureTokenOf(ROOT, name)).toBe(ref(alias));
   });
 
-  it('keeps no colour token per state', () => {
+  it('keeps no color token per state', () => {
     for (const name of ['hover-bg', 'solid-hover-bg', 'disabled-bg', 'disabled-icon-color', 'outline-icon-color'])
       expect(tokensCss, name).not.toContain(`--cck-icon-button-${name}:`);
   });

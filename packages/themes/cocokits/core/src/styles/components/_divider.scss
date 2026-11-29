@@ -1,6 +1,6 @@
 // Divider rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
 // The line is a border, not a background: forced colors keep a border visible. The rule sets the style, width and
-// colour of every border side itself, so the obsolete `size` and `color` attributes that may stay on the `hr`
+// color of every border side itself, so the obsolete `size` and `color` attributes that may stay on the `hr`
 // and the UA `hr` styles change nothing. The root has no margin; the layout around it sets the space.
 @mixin rules {
   .cck-divider {

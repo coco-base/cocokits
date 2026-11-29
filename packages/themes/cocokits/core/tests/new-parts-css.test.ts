@@ -52,7 +52,7 @@ describe('chip check and selected chip', () => {
     );
   });
 
-  it('fills a selected chip with the brand colour, in :where() so the disabled look wins by source order', () => {
+  it('fills a selected chip with the brand color, in :where() so the disabled look wins by source order', () => {
     const selector = '.cck-chip:where(:has(> .cck-chip__content-wrapper[data-selected]))';
     const selected = rule(selector, read('dist', 'components', 'chip.css').split('@media (forced-colors')[0]);
     expect(selected).toContain('--_fill: var(--cck-chip-selected-bg)');
@@ -113,7 +113,7 @@ describe('menu parts', () => {
     },
   );
 
-  it('marks a checked item by its check only, in text/1, and colours the danger item danger/text', () => {
+  it('marks a checked item by its check only, in text/1, and colors the danger item danger/text', () => {
     expect(structureTokenOf(content, 'menu-item-selected-bg')).toBeUndefined();
     expect(structureTokenOf(content, 'menu-item-indicator-color')).toBe(ref('text-1'));
     expect(rule('.cck-menu__item-indicator')).toContain('color: var(--cck-menu-item-indicator-color)');
@@ -162,7 +162,7 @@ describe('menu parts', () => {
     expect(rule('.cck-menu__radio-group')).toContain('flex-direction: column');
   });
 
-  it('has a colour option on the four item parts and a size option on both contents', () => {
+  it('has a color option on the four item parts and a size option on both contents', () => {
     const { size, color, icons } = cocokitsThemeConfig.components.menu;
     expect(size.partNames).toEqual(['content', 'subContent']);
     expect(color.attrName).toBe('color');
@@ -198,7 +198,7 @@ describe('select parts', () => {
     expect(structureTokenOf(content, 'select-header-padding-inline')).toBe(ref('spacing-5'));
   });
 
-  it('draws the search with no box of its own and colours the header divider while it has focus', () => {
+  it('draws the search with no box of its own and colors the header divider while it has focus', () => {
     const search = rule('.cck-select__search');
     expect(search).toContain('border: 0');
     expect(search).toContain('background-color: transparent');

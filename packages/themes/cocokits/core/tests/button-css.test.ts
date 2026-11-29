@@ -185,7 +185,7 @@ describe('button output', () => {
     expect(readThemeFile('dist', 'components', 'button.css')).toMatch(/\.cck-button\[hidden\]\s*\{\s*display: none/);
   });
 
-  it('fades its colours only without a reduced-motion preference', () => {
+  it('fades its colors only without a reduced-motion preference', () => {
     const css = readThemeFile('dist', 'components', 'button.css');
     expect(reducedMotionBlocks(css).join('\n')).toMatch(
       /\.cck-button \{\s*transition-property: background-color, border-color, color, box-shadow;/,
@@ -238,7 +238,7 @@ describe('button design match', () => {
     expect(structureTokenOf('.cck-button', name)).toBe(ref(alias));
   });
 
-  it('keeps no colour token per state and no minimum width', () => {
+  it('keeps no color token per state and no minimum width', () => {
     for (const name of ['hover-bg', 'solid-hover-bg', 'disabled-bg', 'disabled-label-color', 'min-inline-size'])
       expect(tokensCss, name).not.toContain(`--cck-button-${name}:`);
   });

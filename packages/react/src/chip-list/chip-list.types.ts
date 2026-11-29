@@ -1,9 +1,9 @@
 import type { ComponentPropsWithRef, HTMLAttributes, Ref, RefCallback } from 'react';
-import type { ChipListChangeReason, ChipListEntry, ChipListItem } from '@cocokits/machines/chip-list';
+import type { ChipListChangeReason, ChipListEntry, ChipListItem, ChipListValue } from '@cocokits/machines/chip-list';
 import type { ChangeDetails } from '@cocokits/shared';
 import type { RenderProp } from '../internal/render-element';
 
-export type { ChipListChangeReason, ChipListEntry, ChipListItem };
+export type { ChipListChangeReason, ChipListEntry, ChipListItem, ChipListValue };
 
 /** What `onValueChange` receives besides the list: the `reason` and the `event` behind the change. */
 export type ChipListChangeDetails = ChangeDetails<ChipListChangeReason>;
@@ -41,10 +41,10 @@ export interface ChipListElement extends HTMLElement {
 }
 
 /**
- * Props of the {@link ChipList}. Native `div` props pass through to the root, and `ref` reaches it. `id`,
+ * Props of the {@link ChipList}, over the entries of type `T` (default `string`). Native `div` props pass through to the root, and `ref` reaches it. `id`,
  * `aria-label`, `aria-labelledby`, `aria-describedby` and `placeholder` go to the text box.
  */
-export interface ChipListProps extends Omit<
+export interface ChipListProps<T extends ChipListEntry = string> extends Omit<
   ComponentPropsWithRef<'div'>,
   | 'ref'
   | 'children'
@@ -76,7 +76,7 @@ export interface ChipListProps extends Omit<
    * @cckSemantic chip-list.value
    * @defaultValue []
    */
-  readonly value?: readonly ChipListEntry[] | undefined;
+  readonly value?: ChipListValue<T> | undefined;
   /**
    * The start values of a list that you do not control with `value`. A form reset restores them.
    *
@@ -85,20 +85,20 @@ export interface ChipListProps extends Omit<
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
    */
-  readonly defaultValue?: readonly ChipListEntry[] | undefined;
+  readonly defaultValue?: ChipListValue<T> | undefined;
   /**
    * Called after the user adds or removes a value, toggles a selectable chip, and after a form reset. It receives the new list and a details
    * object with the `reason` and the `event`. It is never called when you change `value` yourself, and not when
    * the user adds a text that is empty or already in the list.
    *
    * @example
-   * const [tags, setTags] = useState<readonly ChipListEntry[]>([]);
+   * const [tags, setTags] = useState<readonly string[]>([]);
    * <ChipList aria-label="Tags" value={tags} onValueChange={(next) => setTags(next)} />
    *
    * @cckSemantic chip-list.valueChange
    * @cckParity The change callback of this component.
    */
-  readonly onValueChange?: ((value: readonly ChipListEntry[], details: ChipListChangeDetails) => void) | undefined;
+  readonly onValueChange?: ((value: ChipListValue<T>, details: ChipListChangeDetails) => void) | undefined;
   /**
    * The name of the form entries. With a `name`, `FormData` has one entry per chip. When not set, the form does not
    * send the list.

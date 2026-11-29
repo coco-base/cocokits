@@ -71,7 +71,7 @@ describe('tag sizes', () => {
   });
 });
 
-describe('tag variants and colour', () => {
+describe('tag variants and color', () => {
   it('takes the corner from radius-md and the weight from medium', () => {
     expect(own('radius')).toBe(ref('radius-md'));
     expect(own('font-weight')).toBe(ref('font-weight-medium'));
@@ -90,7 +90,7 @@ describe('tag variants and colour', () => {
     expect(declarations).toContain(`color: var(--cck-tag-${variant}-text-color)`);
   });
 
-  it('draws outline as a border in the edge colour with no fill', () => {
+  it('draws outline as a border in the edge color with no fill', () => {
     expect(own('outline-border-color')).toBe(ref('edge'));
     expect(own('outline-text-color')).toBe(ref('on-container'));
     const declarations = rule('.cck-tag[data-variant=outline]');
@@ -99,7 +99,7 @@ describe('tag variants and colour', () => {
     expect(declarations).not.toContain('background');
   });
 
-  it('reads every colour from the Active Color family, so all seven colours need no rule of their own', () => {
+  it('reads every color from the Active Color family, so all seven colors need no rule of their own', () => {
     expect(entryCss).not.toContain('data-cck-color');
     expect(tokensCss).toContain('[data-cck-color=success]');
   });
@@ -110,7 +110,7 @@ describe('tag variants and colour', () => {
 });
 
 describe('tag dot and icon', () => {
-  it('draws the dot as a ::before in the text colour, sized by the dot token', () => {
+  it('draws the dot as a ::before in the text color, sized by the dot token', () => {
     const dot = rule('.cck-tag[data-dot]::before');
     expect(dot).toContain('content: ""');
     expect(dot).toContain('box-sizing: border-box');

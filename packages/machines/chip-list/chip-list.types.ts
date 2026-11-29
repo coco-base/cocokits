@@ -33,6 +33,12 @@ export interface ChipListItem {
 /** One entry of the value list: a string, or a {@link ChipListItem}. */
 export type ChipListEntry = string | ChipListItem;
 
+/**
+ * The value of a Chip List over entries of type `T`: the entries the reader gave plus the texts the user types.
+ * With the default `string` it is `readonly string[]`.
+ */
+export type ChipListValue<T extends ChipListEntry = string> = readonly (T | string)[];
+
 /** What the list gives one chip: the same facts for a string and for an item object. */
 export interface ChipListChipFacts {
   /** The text of the chip and the string the form submits. */

@@ -19,7 +19,7 @@ function escapeAttribute(value: string): string {
  *
  * The component always owns the `svg` element. An icon that is registered eagerly is in the server HTML. A lazy icon and an `svg` string are drawn after the first render. A name that is not registered renders an empty `svg`, and in development logs an error.
  *
- * Without the theme CSS the browser gives the `svg` its default size: size `.cck-svg-icon__svg`. The icons of `@cocokits/icons` paint in `currentColor`, so they take the text colour.
+ * Without the theme CSS the browser gives the `svg` its default size: size `.cck-svg-icon__svg`. The icons of `@cocokits/icons` paint in `currentColor`, so they take the text color.
  *
  * @example
  * <cck-svg-icon iconName="check" />

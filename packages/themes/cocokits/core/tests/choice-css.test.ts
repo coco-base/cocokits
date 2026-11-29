@@ -213,7 +213,7 @@ describe('filled controls', () => {
     expect(cssOf(block)).toMatch(/\[data-readonly\][^{]*\{[^}]*border-style: dashed;[^}]*background-clip: padding-box/);
   });
 
-  it('the checkbox and the switch change only the border colour when invalid, also on a filled control', () => {
+  it('the checkbox and the switch change only the border color when invalid, also on a filled control', () => {
     for (const block of ['checkbox', 'switch'] as const) {
       const css = cssOf(block);
       expect(css).not.toContain('box-shadow: inset');
@@ -264,7 +264,7 @@ describe('checkbox look', () => {
     );
   });
 
-  it('keeps the tick colour when disabled, and HighlightText on the Highlight fill or GrayText in forced colors', () => {
+  it('keeps the tick color when disabled, and HighlightText on the Highlight fill or GrayText in forced colors', () => {
     const normal = css.slice(0, css.indexOf('@media'));
     expect(normal).not.toMatch(/\[data-disabled\][^{]*__background \{\s*color:/);
     const forced = forcedOf(css);
@@ -275,7 +275,7 @@ describe('checkbox look', () => {
     expect(forced).toMatch(/\[data-disabled\][^{]*__background \{[^}]*color: GrayText/);
   });
 
-  it('shows invalid by the border colour only and read-only with a dashed border', () => {
+  it('shows invalid by the border color only and read-only with a dashed border', () => {
     expect(declarationsOf(css, box('[data-invalid]):where([data-touched], [data-submitted]'))?.trim()).toBe(
       'border-color: var(--cck-checkbox-box-invalid-border-color);',
     );
@@ -332,7 +332,7 @@ describe('radio look', () => {
     expect(css).not.toMatch(/data-readonly|data-indeterminate/);
   });
 
-  it('shows an invalid group by the border colour of its radios only', () => {
+  it('shows an invalid group by the border color of its radios only', () => {
     const rule = declarationsOf(
       css,
       '.cck-radio-group:where([data-invalid]) > .cck-radio > .cck-radio__wrapper > .cck-radio__input-wrapper > .cck-radio__background',
@@ -363,7 +363,7 @@ describe('switch look', () => {
     expect(declarationsOf(css, '.cck-switch__track::before')).toContain('block-size: var(--cck-switch-track-height)');
   });
 
-  it('shows invalid by the border colour only and read-only with a dashed border in border/3', () => {
+  it('shows invalid by the border color only and read-only with a dashed border in border/3', () => {
     expect(css).not.toContain('box-shadow: inset');
     expect(css).toMatch(/\[data-readonly\][^{]*\{[^}]*border-style: dashed/);
     expect(css).toMatch(/\[data-readonly\][^{]*\{[^}]*border-color: var\(--cck-switch-track-readonly-border-color\)/);

@@ -8,7 +8,7 @@
 // box of a multiple list, the leading part, the text, then the check of a single list (`order`). A description inside
 // the option's text is a second line (stacked); next to the text it is a line of its own under the row.
 @mixin rules {
-  // The other selected values of a multiple Select: "+N" after the first value, in the placeholder colour.
+  // The other selected values of a multiple Select: "+N" after the first value, in the placeholder color.
   .cck-select__count {
     box-sizing: border-box;
     flex: none;
@@ -57,7 +57,7 @@
     padding-inline: var(--cck-select-header-padding-inline);
     border-block-end: var(--cck-select-content-border-width) solid var(--cck-select-content-border-color);
 
-    // The header is the box of the search: its divider takes the focus colour while the search has the focus.
+    // The header is the box of the search: its divider takes the focus color while the search has the focus.
     &:has(> .cck-select__search:focus-visible) {
       border-block-end-color: var(--cck-select-search-focus-color);
     }
@@ -94,7 +94,7 @@
       opacity: 1;
     }
 
-    // The clear button of the search: a cross of two lines in the colour of the header icon, in place of the
+    // The clear button of the search: a cross of two lines in the color of the header icon, in place of the
     // browser's own button.
     &::-webkit-search-cancel-button {
       appearance: none;

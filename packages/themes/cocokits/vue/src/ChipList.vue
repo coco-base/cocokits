@@ -1,6 +1,6 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends ChipListEntry = string">
 import { inject, useTemplateRef } from 'vue';
-import { ChipList as BaseChipList, type ChipListEmits } from '@cocokits/vue/chip-list';
+import { ChipList as BaseChipList, type ChipListEmits, type ChipListEntry } from '@cocokits/vue/chip-list';
 import { provideThemeOptions } from '@cocokits/vue-core';
 import { resolveInheritedValue } from '@cocokits/theme-cocokits';
 import { forwardModels } from './forward-models';
@@ -10,7 +10,7 @@ import type { ChipListProps } from './chip-list.types';
 defineOptions({ name: 'ChipList' });
 
 // `undefined` lets the base decide each default.
-const props = withDefaults(defineProps<ChipListProps>(), {
+const props = withDefaults(defineProps<ChipListProps<T>>(), {
   id: undefined,
   ariaDescribedby: undefined,
   ariaLabel: undefined,
@@ -35,7 +35,7 @@ const props = withDefaults(defineProps<ChipListProps>(), {
   asChild: undefined,
   size: undefined,
 });
-const emit = defineEmits<ChipListEmits>();
+const emit = defineEmits<ChipListEmits<T>>();
 
 defineSlots<{
   /** The one child the root merges onto, used with `asChild` only. When not set, the list renders its own element. */
@@ -44,7 +44,7 @@ defineSlots<{
 
 // The base decides between controlled, local state and the start value: it gets the model only as the consumer wrote it.
 const models = forwardModels(props, {
-  modelValue: (value: string[]) => {
+  modelValue: (value: T[]) => {
     emit('update:modelValue', value);
   },
 });

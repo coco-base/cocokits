@@ -1,5 +1,9 @@
-<script setup lang="ts">
-import { AccordionRoot as BaseAccordionRoot, type AccordionRootEmits } from '@cocokits/vue/accordion';
+<script setup lang="ts" generic="K extends AccordionType = AccordionType">
+import {
+  AccordionRoot as BaseAccordionRoot,
+  type AccordionRootEmits,
+  type AccordionType,
+} from '@cocokits/vue/accordion';
 import { provideThemeOptions } from '@cocokits/vue-core';
 import type { AccordionRootProps } from './accordion.types';
 import { forwardModels } from './forward-models';
@@ -7,7 +11,7 @@ import { forwardModels } from './forward-models';
 defineOptions({ name: 'AccordionRoot' });
 
 // `undefined` lets the base decide each default.
-const props = withDefaults(defineProps<AccordionRootProps>(), {
+const props = withDefaults(defineProps<AccordionRootProps<K>>(), {
   modelValue: undefined,
   defaultValue: undefined,
   type: undefined,
@@ -23,7 +27,7 @@ const props = withDefaults(defineProps<AccordionRootProps>(), {
   togglePosition: undefined,
   hideToggle: undefined,
 });
-const emit = defineEmits<AccordionRootEmits>();
+const emit = defineEmits<AccordionRootEmits<K>>();
 
 defineSlots<{
   /** The items. It receives `modelValue`. */
@@ -36,13 +40,13 @@ defineSlots<{
      * @cckParity Slot prop: the model of the root.
      * @remarks Slot prop: the model of the root.
      */
-    modelValue: string | string[] | undefined;
+    modelValue: K extends 'multiple' ? string[] : string | undefined;
   }): unknown;
 }>();
 
 // The base root decides between controlled, local state and `defaultValue`: it gets the model only as the consumer wrote it.
 const models = forwardModels(props, {
-  modelValue: (value: string | string[] | undefined) => {
+  modelValue: (value: K extends 'multiple' ? string[] : string | undefined) => {
     emit('update:modelValue', value);
   },
 });

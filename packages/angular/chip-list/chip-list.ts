@@ -32,30 +32,36 @@ import {
   removeChipListValue,
   toggleChipListItem,
   type ChipListChangeReason,
+  type ChipListEntry,
   type ChipListFocusTarget,
-  type ChipListItem,
+  type ChipListValue,
 } from '@cocokits/machines/chip-list';
 import type { ValueChangeDetails } from '@cocokits/shared';
 import { hasAccessibleName, visuallyHiddenStyleText } from '@cocokits/utils';
 
-export type { ChipListChangeReason, ChipListItem } from '@cocokits/machines/chip-list';
+export type { ChipListChangeReason, ChipListEntry, ChipListItem, ChipListValue } from '@cocokits/machines/chip-list';
 
-/** One entry of the value: a text, or a {@link ChipListItem} with its own options. */
-export type ChipListEntry = string | ChipListItem;
-
-/** The `value`, the `reason` and the `event` of a change. The `valueChangeDetails` output sends them. */
-export type ChipListChangeDetails = ValueChangeDetails<readonly ChipListEntry[], ChipListChangeReason>;
+/**
+ * The `value`, the `reason` and the `event` of a change. The `valueChangeDetails` output sends them.
+ * @typeParam T - The entry type of the list, as in `CckChipList`.
+ */
+export type ChipListChangeDetails<T extends ChipListEntry = string> = ValueChangeDetails<
+  ChipListValue<T>,
+  ChipListChangeReason
+>;
 
 /**
  * A text box for entering several values. Each value the user types and confirms with Enter becomes a removable chip in front of the text box. Inside a `cck-form-field` it is the control of the field.
  *
- * The value is a list, in the order the entries were added. An entry is a text, or a `ChipListItem` with `value`, `removable`, `disabled` and `selected`. A text is a removable chip with no options. An item with `selected` set is selectable: a press on it toggles `selected`. It is a model: use `[(value)]` to read and change it, `[value]` to only set it, or no binding. The list shows one chip for each entry, so it needs no content, and the chips take the size of the list through the theme. An entry you set that has duplicates or empty texts is shown as it is; only what the user types is checked.
+ * The value is a list, in the order the entries were added. The list is generic over its entries. With a state of `readonly string[]` the value is `readonly string[]`. With a state of `readonly ChipListItem[]` the entries are `ChipListItem`. The value also holds the texts the user types, so its type is `ChipListValue<T>`. An entry is a text, or a `ChipListItem` with `value`, `removable`, `disabled` and `selected`. A text is a removable chip with no options. An item with `selected` set is selectable: a press on it toggles `selected`. It is a model: use `[(value)]` to read and change it, `[value]` to only set it, or no binding. The list shows one chip for each entry, so it needs no content, and the chips take the size of the list through the theme. An entry you set that has duplicates or empty texts is shown as it is; only what the user types is checked.
  *
  * Enter adds the text, trimmed, unless the list has it already, and keeps the form from submitting. Enter with no text submits the form as usual. With `addOnBlur`, leaving the text box adds the text too. Each remove button and each toggle is a tab stop before the text box. Backspace in an empty text box moves the focus to the last chip. Backspace or Delete on a focused chip removes it, unless it is not removable or is disabled. The focus moves to the previous chip (Delete: the next one), else to the text box. Removing a chip with its button moves the focus to the text box.
  *
  * The chip list works with Signal Forms. Through `ngNoCva` it also works with `formControlName`, `[formControl]` and `ngModel`. With a `name`, it makes one hidden native input for each value, so `FormData`, `required`, `form` and reset work. While `required` and empty, one empty hidden input blocks the submit; the blocked submit moves the focus to the text box. The text box has no `name` of its own.
  *
  * Name the list with the label of its field, `aria-label` or `aria-labelledby`. `id`, `aria-label`, `aria-labelledby`, `aria-describedby` and `placeholder` go to the text box, and every other attribute stays on the root.
+ *
+ * @typeParam T - The entry type of the list: `string`, or a subtype of `ChipListItem`. It follows the state you bind. When not set, it is `string`.
  *
  * @example
  * <cck-chip-list [(value)]="dishes" placeholder="Add a dish" aria-label="Dishes" />
@@ -136,7 +142,10 @@ export type ChipListChangeDetails = ValueChangeDetails<readonly ChipListEntry[],
     }
   `,
 })
-export class CckChipList extends CckFormControlBase implements FormValueControl<readonly ChipListEntry[]> {
+export class CckChipList<T extends ChipListEntry = string>
+  extends CckFormControlBase
+  implements FormValueControl<ChipListValue<T>>
+{
   /**
    * The values, in the order they were added. Each one is a chip.
    *
@@ -149,17 +158,17 @@ export class CckChipList extends CckFormControlBase implements FormValueControl<
    * @cckSemantic chip-list.value
    * @defaultValue []
    */
-  readonly value = model<readonly ChipListEntry[]>([]);
+  readonly value = model<ChipListValue<T>>([]);
 
   /**
    * Emits after the user adds or removes a value, toggles a selectable chip, and after a form reset. It sends the new `value`, the `reason` (`'add'`, `'remove'`, `'toggle'` or `'form-reset'`) and the `event`.
    * @remarks It never emits when the parent or a forms library changes the value. An added text that is empty or already in the list changes nothing and emits nothing.
    * @example
    * <cck-chip-list aria-label="Dishes" (valueChangeDetails)="onChange($event.value, $event.reason)" />
-   * <!-- In the class: onChange(dishes: readonly ChipListEntry[], reason: ChipListChangeReason) { console.log(dishes, reason); } -->
+   * <!-- In the class: onChange(dishes: readonly string[], reason: ChipListChangeReason) { console.log(dishes, reason); } -->
    * @cckSemantic chip-list.valueChange
    */
-  readonly valueChangeDetails = output<ChipListChangeDetails>();
+  readonly valueChangeDetails = output<ChipListChangeDetails<T>>();
 
   /**
    * The `name` that `FormData` sends, once for each value. When not set, the name is the path of the bound forms control, or empty without a forms library. Without a name, no hidden input is made.
@@ -228,7 +237,7 @@ export class CckChipList extends CckFormControlBase implements FormValueControl<
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('input');
   private readonly injector = inject(Injector);
-  private mountValue: readonly ChipListEntry[] = [];
+  private mountValue: ChipListValue<T> = [];
   private chipAction: { readonly kind: 'remove' | 'toggle'; readonly index: number } | null = null;
 
   /** Whether a submit was blocked because the list is required and empty. The next value change clears it. */
@@ -420,7 +429,7 @@ export class CckChipList extends CckFormControlBase implements FormValueControl<
     );
   }
 
-  private commit(value: readonly ChipListEntry[], reason: ChipListChangeReason, event: Event | null): void {
+  private commit(value: ChipListValue<T>, reason: ChipListChangeReason, event: Event | null): void {
     this.value.set(value);
     this.dirtyState.set(true);
     this.valueChangeDetails.emit({ value, reason, event });

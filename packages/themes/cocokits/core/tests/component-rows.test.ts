@@ -53,11 +53,11 @@ describe('plain-words descriptions (avatar-08, badge-04, -05, button-10)', () =>
   const { avatar, badge, button } = cocokitsThemeConfig.components;
 
   it.each([
-    ['avatar color', avatar.color.description, 'Colour of the fallback; the default is neutral.'],
-    ['badge color', badge.color.description, 'Seven colours.'],
+    ['avatar color', avatar.color.description, 'Color of the fallback; the default is neutral.'],
+    ['badge color', badge.color.description, 'Seven colors.'],
     ['badge size', badge.size.description, 'Four sizes.'],
     ['badge variant', badge.variant.description, 'Pill or small radius.'],
-    ['button color', button.color.description, 'Colour family of the button.'],
+    ['button color', button.color.description, 'Color family of the button.'],
     ['radio size', cocokitsThemeConfig.components.radio.size.description, 'Size of the radio.'],
   ])('%s reads %j', (_name, description, expected) => {
     expect(description).toBe(expected);

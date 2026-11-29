@@ -460,6 +460,10 @@ defineExpose({
   /**
    * The trigger element. `null` before mount.
    *
+   * @example
+   * <SelectRoot ref="select" v-model="dish"><SelectTrigger aria-label="Dish" /></SelectRoot>
+   * <!-- In the script: const select = useTemplateRef('select'); then select.value?.element is the trigger. -->
+   *
    * @cckSemantic none
    * @cckParity Templates reach the DOM node through the component ref.
    */

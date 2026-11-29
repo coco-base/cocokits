@@ -35,7 +35,7 @@ describe('divider output', () => {
     ['light', 'border-1'],
     ['default', 'border-2'],
     ['dark', 'border-3'],
-  ])('maps the %s colour to the %s token', (name, token) => {
+  ])('maps the %s color to the %s token', (name, token) => {
     expect(tokensCss).toContain(`--cck-divider-color-${name}: var(--cck-${token})`);
     if (name !== 'default') {
       expect(rule(`.cck-divider[data-color=${name}]`)).toContain(`border-color: var(--cck-divider-color-${name})`);

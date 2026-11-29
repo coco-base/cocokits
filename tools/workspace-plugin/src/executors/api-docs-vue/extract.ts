@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import ts from 'typescript';
 import { loadPackage } from '../load-module';
+import { readExposedOfGenericComponents } from './generic-exposed';
 import { srcEntryPointsOf } from '../api-docs-common/entries';
 import {
   aliasResolverAt,
@@ -283,6 +284,16 @@ export const typesFilesOf = (dir: string): string[] =>
 export function extractVueApiDocs(root: string, projectRoot: string, tsConfig: string): ApiDocJson[] {
   const entries = srcEntryPointsOf(projectRoot);
   if (entries.length === 0) throw new Error(`${projectRoot} has no Vue entry point (src/<name>/index.ts)`);
+  const restore = readExposedOfGenericComponents(root);
+  try {
+    return extractEntries(root, tsConfig, entries);
+  } finally {
+    restore();
+  }
+}
+
+/** Extracts the docs of the entry points with the patched helper in place. */
+function extractEntries(root: string, tsConfig: string, entries: ReturnType<typeof srcEntryPointsOf>): ApiDocJson[] {
   const { createChecker } = loadPackage(root, 'vue-component-meta') as MetaModule;
   const checker = createChecker(posix(tsConfig), { forceUseTs: true, schema: { ignore: [] } });
   const problems: string[] = [];

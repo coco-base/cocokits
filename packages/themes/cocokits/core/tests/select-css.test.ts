@@ -140,14 +140,14 @@ describe('select output', () => {
     );
   });
 
-  it('shows invalid by the border colour, read-only with a fill, disabled over invalid with opacity', () => {
+  it('shows invalid by the border color, read-only with a fill, disabled over invalid with opacity', () => {
     const own = css.slice(0, css.indexOf('@media (forced-colors: active)'));
     // The trigger gets `aria-invalid` only after a blur or a submit, so a required Select shows nothing at load.
     expect(declarationsOf(css, '.cck-select:where([data-invalid]) > .cck-select__trigger')).toBeUndefined();
     const invalid =
       declarationsOf(css, '.cck-select:where([data-invalid]) > .cck-select__trigger:where([aria-invalid=true])') ?? '';
     expect(invalid).toContain('border-color: var(--cck-select-invalid-border-color)');
-    // The focus border and halo of an invalid trigger take the invalid colour.
+    // The focus border and halo of an invalid trigger take the invalid color.
     expect(invalid).toContain('--_focus: var(--cck-select-invalid-border-color)');
     expect(invalid).not.toMatch(/box-shadow|outline|border-width|border-style/);
     expect(css).not.toContain('box-shadow: inset');
@@ -204,7 +204,7 @@ describe('select separator', () => {
     expect(rule).not.toContain('background');
   });
 
-  it('keeps the line in forced colors with a system colour', () => {
+  it('keeps the line in forced colors with a system color', () => {
     const forced = css.split('@media (forced-colors: active)')[1] ?? '';
     expect(forced).toMatch(/\.cck-select__separator\s*\{[^}]*border-block-start-color: CanvasText/);
   });

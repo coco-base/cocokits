@@ -22,7 +22,7 @@ export interface LabelActivation {
  * @param control - The labelable control, for example a `button`.
  * @returns The handle. Call `destroy()` when the control goes away.
  * @example
- * const button = document.querySelector<HTMLButtonElement>('#colour')!;
+ * const button = document.querySelector<HTMLButtonElement>('#color')!;
  * const activation = trackLabelActivation(button);
  * button.addEventListener('click', () => {
  *   if (activation.consume()) button.focus();

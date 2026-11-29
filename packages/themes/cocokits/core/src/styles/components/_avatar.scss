@@ -1,5 +1,5 @@
 // Avatar rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
-// The root owns the edge and the font; the fallback inherits the font and adds the colours.
+// The root owns the edge and the font; the fallback inherits the font and adds the colors.
 @mixin rules {
   .cck-avatar {
     box-sizing: border-box;

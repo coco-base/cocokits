@@ -42,7 +42,7 @@ describe('optionParents', () => {
   );
 });
 
-/** The sheet without its forced-colors media blocks, which only restore system colours. */
+/** The sheet without its forced-colors media blocks, which only restore system colors. */
 function withoutForcedColors(sheet: string): string {
   const marker = '@media (forced-colors: active)';
   let out = sheet;
@@ -135,7 +135,7 @@ const RESETS: Readonly<Record<string, readonly string[] | undefined>> = {
   'badge-container badge': ['box-shadow'],
   // Read-only is a state of the list, like the faded list above: its chips take the read-only fill.
   'chip-list chip': ['background-color'],
-  // The Menu draws a bare Divider in its own separator colour (Menu content and sub-content).
+  // The Menu draws a bare Divider in its own separator color (Menu content and sub-content).
   'menu divider': ['border-color'],
 };
 

@@ -83,7 +83,7 @@ describe('tabs output', () => {
     expect(css).toContain('transition-property: color;');
   });
 
-  it('uses :hover to colour the label of an enabled tab and to switch the slide on, with no pressed look', () => {
+  it('uses :hover to color the label of an enabled tab and to switch the slide on, with no pressed look', () => {
     const hovers = source.split('\n').filter((line) => line.includes(':hover'));
     expect(hovers).toHaveLength(2);
     expect(source).toContain('#{$trigger}:hover:not([data-disabled], :disabled) {');
@@ -259,7 +259,7 @@ describe('tabs design match', () => {
     );
   });
 
-  it('colours the label at rest, then the selected label after the hover rule, so it wins', () => {
+  it('colors the label at rest, then the selected label after the hover rule, so it wins', () => {
     expect(declarationsOf(css, triggers)).toContain('color: var(--cck-tabs-label-color)');
     expect(declarationsOf(css, `${triggers}[data-selected]`)).toContain('color: var(--cck-tabs-selected-label-color)');
     expect(css.indexOf(`${triggers}:hover:not([data-disabled], :disabled) {`)).toBeLessThan(
@@ -270,7 +270,7 @@ describe('tabs design match', () => {
   it.each([
     ['tabs', 'trigger', 'data-selected', css],
     ['tab-nav', 'link', 'data-active', navCss],
-  ])('colours the %s %s of a fill list before the hover and %s rules, so both win', (block, part, selected, sheet) => {
+  ])('colors the %s %s of a fill list before the hover and %s rules, so both win', (block, part, selected, sheet) => {
     const trigger = `.cck-${block} > .cck-${block}__list > .cck-${block}__${part}`;
     const fill = `.cck-${block}[data-variant=fill] > .cck-${block}__list > .cck-${block}__${part}`;
     expect(declarationsOf(sheet, fill)).toContain('color: var(--cck-tabs-fill-label-color)');
@@ -312,7 +312,7 @@ describe('tabs design match', () => {
     expect(source).toContain('@mixin panel-rules($block)');
   });
 
-  it('draws the neutral line indicator in its own colour, keeps the list on one row and scrolls it', () => {
+  it('draws the neutral line indicator in its own color, keeps the list on one row and scrolls it', () => {
     expect(
       declarationsOf(
         css,

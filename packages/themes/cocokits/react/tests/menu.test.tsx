@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 const options = cocokitsThemeConfig.components.menu;
-/** The parts that take the item colour: the four kinds of item. */
+/** The parts that take the item color: the four kinds of item. */
 const THEMED_ITEMS = ['Item', 'CheckboxItem', 'RadioItem', 'SubTrigger'] as const;
 const example = (props: Partial<MenuContentProps> = {}): ReactElement => (
   <Menu.Root>

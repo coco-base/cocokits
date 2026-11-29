@@ -1,6 +1,6 @@
 // Tag rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
-// Reads only its own --cck-tag-* tokens. A static label: each variant sets a fill, a border and a text colour from the
-// colour family of its `color` option; it has no hover, focus or pressed look and no pointer cursor.
+// Reads only its own --cck-tag-* tokens. A static label: each variant sets a fill, a border and a text color from the
+// color family of its `color` option; it has no hover, focus or pressed look and no pointer cursor.
 @mixin rules {
   .cck-tag {
     box-sizing: border-box;
@@ -40,7 +40,7 @@
       color: var(--cck-tag-outline-text-color);
     }
 
-    // The dot is drawn by the theme, so the base renders no extra element; it takes the text colour.
+    // The dot is drawn by the theme, so the base renders no extra element; it takes the text color.
     &[data-dot]::before {
       content: '';
       box-sizing: border-box;
@@ -57,7 +57,7 @@
     }
   }
 
-  // Forced colors remove the fills, so a border keeps the label shape and a system colour keeps the dot.
+  // Forced colors remove the fills, so a border keeps the label shape and a system color keeps the dot.
   @media (forced-colors: active) {
     .cck-tag {
       border-color: CanvasText;

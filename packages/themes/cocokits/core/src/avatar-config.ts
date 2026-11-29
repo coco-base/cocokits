@@ -51,7 +51,7 @@ export const avatarComponents: AvatarComponentsConfig = {
       values: themeActiveColorModes,
       default: AVATAR_DEFAULT_COLOR,
       partNames: ['root'],
-      description: 'Colour of the fallback; the default is neutral.',
+      description: 'Color of the fallback; the default is neutral.',
     },
     shape: {
       attrName: 'shape',

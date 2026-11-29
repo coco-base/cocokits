@@ -42,7 +42,7 @@ $invalid: ':where([data-invalid]):where([data-touched], [data-submitted])';
   @include box.checked($block, $facts, $mark: false);
   @include box.hover($block, $facts, '[data-disabled], [data-readonly]');
 
-  // A filled read-only box keeps the resting border colour, so the dashes show on the fill.
+  // A filled read-only box keeps the resting border color, so the dashes show on the fill.
   .cck-checkbox:where([data-readonly]):where(#{$facts}) #{box.box($block)} {
     border-color: var(--cck-checkbox-box-border-color);
   }
@@ -54,7 +54,7 @@ $invalid: ':where([data-invalid]):where([data-touched], [data-submitted])';
     opacity: 1;
   }
 
-  // Invalid changes only the colour of the existing 1px border.
+  // Invalid changes only the color of the existing 1px border.
   .cck-checkbox#{$invalid} #{box.box($block)} {
     border-color: var(--cck-checkbox-box-invalid-border-color);
   }
@@ -72,7 +72,7 @@ $invalid: ':where([data-invalid]):where([data-touched], [data-submitted])';
   @include box.motion($block);
 
   @include box.forced($block, $facts) {
-    // The checked box is Highlight, so the tick takes the contrasting system colour (the dash does the same).
+    // The checked box is Highlight, so the tick takes the contrasting system color (the dash does the same).
     .cck-checkbox:where([data-checked]) #{box.box($block)} {
       color: HighlightText;
     }

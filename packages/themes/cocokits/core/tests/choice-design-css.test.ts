@@ -160,7 +160,7 @@ describe('switch design match', () => {
     expect(declarationsOf(css, '.cck-switch[data-variant=rail]')).toContain('--cck-switch-thumb-offset: 0px');
   });
 
-  it('drops the thumb shadow when disabled, and colours the forced-colors thumb CanvasText or GrayText', () => {
+  it('drops the thumb shadow when disabled, and colors the forced-colors thumb CanvasText or GrayText', () => {
     expect(
       declarationsOf(css, `${SWITCH_DISABLED} > .cck-switch__label > .cck-switch__track > .cck-switch__thumb`),
     ).toContain('box-shadow: none');

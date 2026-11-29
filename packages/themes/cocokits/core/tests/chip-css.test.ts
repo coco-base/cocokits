@@ -97,7 +97,7 @@ describe('chip box', () => {
     }
   });
 
-  it('fades the disabled chip with the disabled opacity and keeps its colours', () => {
+  it('fades the disabled chip with the disabled opacity and keeps its colors', () => {
     const rule = declarationsOf(chipCss, '.cck-chip[data-disabled]') ?? '';
     expect(rule).toContain('opacity: var(--cck-chip-disabled-opacity)');
     expect(rule).toContain('cursor: not-allowed');
@@ -380,7 +380,7 @@ describe('chip forced colors and selectors', () => {
       expect(declarationsInList(forced(chipCss), selector), selector).toContain('outline-color: Highlight');
   });
 
-  it('keeps the list border and greys the disabled one; an invalid list only changes the colour', () => {
+  it('keeps the list border and greys the disabled one; an invalid list only changes the color', () => {
     const css = forced(listCss, LIST_FORCED);
     expect(declarationsOf(css, '.cck-chip-list')).toContain('border-color: CanvasText');
     expect(css).not.toContain('invalid');
@@ -447,7 +447,7 @@ describe('chip design match', () => {
     for (const mode of MODES) expect(size(mode, 'gap'), mode).toBeUndefined();
   });
 
-  it('has no colour token per state: no border, disabled or hover colour', () => {
+  it('has no color token per state: no border, disabled or hover color', () => {
     for (const name of ['border-color', 'selected-border-color', 'disabled-bg', 'disabled-border-color'])
       expect(tokensCss, name).not.toContain(`--cck-chip-${name}:`);
     expect(tokensCss).not.toMatch(/--cck-chip-[\w-]*(hover-bg|disabled-text-color)/);

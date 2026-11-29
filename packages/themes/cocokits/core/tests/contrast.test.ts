@@ -56,7 +56,7 @@ const TEXT_FLOOR: Partial<Record<string, number>> = {
   'Menu supporting text and shortcut on the highlight and checked fill': 4.3,
   'Menu danger item on the highlight': 3.9,
 };
-/** Pairs below 3:1 (WCAG 1.4.11): the Yellow and Green focus colour on the surfaces, and the Yellow Select check. */
+/** Pairs below 3:1 (WCAG 1.4.11): the Yellow and Green focus color on the surfaces, and the Yellow Select check. */
 const NON_TEXT_FLOOR: Partial<Record<string, number>> = {
   'Select check': 1.7,
   'field active outline': 1.9,
