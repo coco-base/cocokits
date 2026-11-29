@@ -373,8 +373,17 @@ export interface MenuItemLeadingProps {
 }
 
 /**
- * What comes after the text of an item, such as an icon. It renders a `<span>` that assistive technology does not
- * see.
+ * What comes after the text of an item, such as an icon or a count. It renders a `<span>`. Its text joins the name of
+ * the item: "Comments" with a count of 12 is named "Comments 12".
+ *
+ * @remarks An icon in it stays out of the name when the icon is hidden from assistive technology, as `SvgIcon` is
+ * without a title.
+ *
+ * @example
+ * <MenuItem>
+ *   Comments
+ *   <MenuItemTrailing>12</MenuItemTrailing>
+ * </MenuItem>
  *
  * @cckPart itemTrailing
  */

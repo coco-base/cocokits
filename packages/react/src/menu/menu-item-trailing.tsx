@@ -14,13 +14,17 @@ function MenuItemTrailingImpl({ render, ref, ...rest }: MenuSpanProps): ReactEle
 }
 
 /**
- * The content after the text of an item, such as an icon or a count. It renders a decorative `<span aria-
- * hidden="true">`, so the text of the item names the item.
+ * The content after the text of an item, such as an icon or a count. It renders a `<span>`. Its text joins the
+ * name of the item: "Comments" with a count of 12 is named "Comments 12".
+ *
+ * @remarks
+ * An icon in it stays out of the name when the icon is hidden from assistive technology, as `SvgIcon` is without a
+ * title.
  *
  * @example
  * <Menu.Item>
- *   <Menu.ItemTrailing>...</Menu.ItemTrailing>
- *   Edit
+ *   Comments
+ *   <Menu.ItemTrailing>12</Menu.ItemTrailing>
  * </Menu.Item>
  * @cckPart itemTrailing
  * @param props - The ItemTrailing props.

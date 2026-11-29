@@ -12,7 +12,8 @@ function groupProps(entry: MenuGroupEntry, className: string): MenuGroupProps {
 
 /**
  * Computes the props of the groups and of the parts inside an item: the group and its label, the radio group, the
- * item indicator, leading, trailing, supporting text and shortcut. Pure.
+ * item indicator, leading, trailing, supporting text and shortcut. Pure. The leading and the indicator are hidden from assistive
+ * technology; the trailing text is part of the name of its item.
  *
  * @param menuId - The id of the menu, from the adapter.
  * @returns The props of each part (a function where the part depends on an entry).
@@ -29,7 +30,7 @@ export function getMenuItemContentParts(menuId: string): MenuItemContentParts {
       'data-state': entry.checked === true ? 'checked' : 'unchecked',
     }),
     itemLeading: { class: classes.itemLeading, 'aria-hidden': 'true' },
-    itemTrailing: { class: classes.itemTrailing, 'aria-hidden': 'true' },
+    itemTrailing: { class: classes.itemTrailing },
     itemSupportingText: (entry) => ({
       class: classes.itemSupportingText,
       id: menuItemDescriptionId(menuId, entry.key),

@@ -103,6 +103,7 @@ describe('emitted modules keep their "use client"', () => {
       'internal/form-hidden-inputs.js',
       'internal/overlay-arrow.js',
       'internal/radio-group-context.js',
+      'internal/shared-trigger.js',
       'internal/use-button-element.js',
       'internal/use-checked-state.js',
       'internal/use-choice-control.js',

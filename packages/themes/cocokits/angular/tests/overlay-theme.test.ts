@@ -64,7 +64,9 @@ class DialogHost {
   imports: [...CckTooltipImports, CckTooltipTheme, CckTooltipContentTheme],
   template: `
     <button [cckTooltipTriggerFor]="richTip" [tooltipSize]="$any(size())" type="button">Copy</button>
-    <ng-template #richTip><cck-tooltip-content>Copies the link</cck-tooltip-content></ng-template>
+    <ng-template #richTip
+      ><cck-tooltip-content><span>Copies the link</span></cck-tooltip-content></ng-template
+    >
   `,
 })
 class TooltipHost {
@@ -215,7 +217,9 @@ describe.each(overlays)('the $name size of the Angular theme', (overlay) => {
     >
       Save
     </button>
-    <ng-template #saved><cck-tooltip-content>Saved</cck-tooltip-content></ng-template>
+    <ng-template #saved
+      ><cck-tooltip-content><span>Saved</span></cck-tooltip-content></ng-template
+    >
   `,
 })
 class SameElement {

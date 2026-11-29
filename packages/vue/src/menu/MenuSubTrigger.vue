@@ -14,6 +14,7 @@ import {
 import { deepActiveElement } from '@cocokits/cdk/focus';
 import { getMenuProps, menuAnatomy, type MenuEvent } from '@cocokits/machines/menu';
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
+import { useAuthoredTriggerId } from '../internal/tooltip-trigger-share';
 import { vueProps } from './menu-props';
 import { useMenuSubContext } from './menu.context';
 import type { MenuSubTriggerProps } from './menu-sub.types';
@@ -37,7 +38,7 @@ const { parent, menu } = sub;
 const themeAttrs = useThemeAttrs(menuAnatomy);
 const attrs = useAttrs();
 const key = useId();
-const authoredId = computed(() => (typeof attrs.id === 'string' ? attrs.id : undefined));
+const authoredId = useAuthoredTriggerId(attrs);
 
 /** The events about the submenu go to it; the others are the parent menu's, as for any item. */
 function send(event: MenuEvent): void {

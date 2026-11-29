@@ -31,7 +31,9 @@ afterEach(() => {
       <cck-popover-content aria-label="Share link">
         <p>Anyone with the link can view.</p>
         <button [cckTooltipTriggerFor]="richTip">Copy</button>
-        <ng-template #richTip><cck-tooltip-content>Copy the link</cck-tooltip-content></ng-template>
+        <ng-template #richTip
+          ><cck-tooltip-content><span>Copy the link</span></cck-tooltip-content></ng-template
+        >
       </cck-popover-content>
     </ng-template>
   `,

@@ -15,7 +15,7 @@ describe('Tooltip data attributes', () => {
     const user = userEvent.setup();
     await render(
       `<button [cckTooltipTriggerFor]="richTip">Copy</button>
-      <ng-template #richTip><cck-tooltip-content>Copies</cck-tooltip-content></ng-template>`,
+      <ng-template #richTip><cck-tooltip-content><span>Copies</span></cck-tooltip-content></ng-template>`,
       { imports: [...CckTooltipImports] },
     );
     await user.tab();

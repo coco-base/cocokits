@@ -23,7 +23,7 @@ const { classes } = tooltipAnatomy;
       Copy
     </button>
     <ng-template #richTip>
-      <cck-tooltip-content [side]="side()" [align]="align()">Copy the link</cck-tooltip-content>
+      <cck-tooltip-content [side]="side()" [align]="align()"><span>Copy the link</span></cck-tooltip-content>
     </ng-template>
     <p id="empty">Empty space</p>
   `,
@@ -87,7 +87,7 @@ describe('Tooltip', () => {
       const user = setup();
       await render(
         `<button [cckTooltipTriggerFor]="richTip" aria-label="Copy" aria-describedby="mine">x</button>
-         <ng-template #richTip><cck-tooltip-content>Tip</cck-tooltip-content></ng-template>`,
+         <ng-template #richTip><cck-tooltip-content><span>Tip</span></cck-tooltip-content></ng-template>`,
         { imports: [...CckTooltipImports] },
       );
       await user.tab();
@@ -330,7 +330,7 @@ describe('Tooltip', () => {
   describe('diagnostics and cleanup', () => {
     it('throws a clear error for a part outside the template of a trigger', async () => {
       await expect(
-        render(`<cck-tooltip-content>Orphan</cck-tooltip-content>`, { imports: [...CckTooltipImports] }),
+        render(`<cck-tooltip-content><span>Orphan</span></cck-tooltip-content>`, { imports: [...CckTooltipImports] }),
       ).rejects.toThrow(/cckTooltipContent must be placed inside the template of a cckTooltipTriggerFor/);
     });
 
@@ -350,7 +350,7 @@ describe('Tooltip', () => {
       <ng-template #popover>
         <cck-popover-content aria-label="Share panel">
           <button [cckTooltipTriggerFor]="richTip" aria-label="Copy link">Copy</button>
-          <ng-template #richTip><cck-tooltip-content>Copy the link</cck-tooltip-content></ng-template>
+          <ng-template #richTip><cck-tooltip-content><span>Copy the link</span></cck-tooltip-content></ng-template>
         </cck-popover-content>
       </ng-template>`;
     const imports = [...CckPopoverImports, ...CckTooltipImports];

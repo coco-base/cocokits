@@ -54,17 +54,21 @@ export class CckMenuItemLeading {
 }
 
 /**
- * Content after the text of an item, such as an icon. It is decorative, so it has `aria-hidden`.
+ * Content after the text of an item, such as a count or an icon. Its text joins the name of the item.
+ *
+ * @remarks An item "Comments" with a badge of 12 is named "Comments 12". An icon in it stays out of the name, because the icon is hidden itself. Type-ahead still matches the text of the item first.
  *
  * @example
  * <cck-menu-item>Share<cck-menu-item-trailing><cck-svg-icon iconName="chevron-right" /></cck-menu-item-trailing></cck-menu-item>
+ * @example
+ * <cck-menu-item>Comments<cck-menu-item-trailing><cck-badge>12</cck-badge></cck-menu-item-trailing></cck-menu-item>
  * @cckPart itemTrailing
- * @cckSlot default - The icon. When not set, the part is empty.
+ * @cckSlot default - The count or icon. When not set, the part is empty.
  */
 @Directive({
   selector: 'cck-menu-item-trailing',
   exportAs: 'cckMenuItemTrailing',
-  host: { '[class]': 'props().class', '[attr.aria-hidden]': 'props()["aria-hidden"]' },
+  host: { '[class]': 'props().class' },
 })
 export class CckMenuItemTrailing {
   private readonly root = injectCckMenu('ItemTrailing');

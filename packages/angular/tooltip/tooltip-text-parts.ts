@@ -6,10 +6,13 @@ import { injectCckTooltip } from './tooltip';
  * The first line of a tooltip with more than one line: a short heading, usually bold. It is part of the tooltip text, so the trigger is described by the title and the description together.
  *
  * @example
- * <cck-tooltip-content>
- *   <cck-tooltip-title>Autosave</cck-tooltip-title>
- *   <cck-tooltip-description>Changes are saved as you type.</cck-tooltip-description>
- * </cck-tooltip-content>
+ * <button type="button" [cckTooltipTriggerFor]="copyLink">Copy</button>
+ * <ng-template #copyLink>
+ *   <cck-tooltip-content>
+ *     <cck-tooltip-title>Copy link</cck-tooltip-title>
+ *     <cck-tooltip-description>Copies the address to the clipboard.</cck-tooltip-description>
+ *   </cck-tooltip-content>
+ * </ng-template>
  * @cckPart title
  * @cckSlot default - The text of the title. When not set, the title is empty.
  */
@@ -31,10 +34,13 @@ export class CckTooltipTitle {
  * The explanation under the title of a tooltip, in a smaller size. It is part of the tooltip text, so the trigger is described by the title and the description together.
  *
  * @example
- * <cck-tooltip-content>
- *   <cck-tooltip-title>Autosave</cck-tooltip-title>
- *   <cck-tooltip-description>Changes are saved as you type.</cck-tooltip-description>
- * </cck-tooltip-content>
+ * <button type="button" [cckTooltipTriggerFor]="copyLink">Copy</button>
+ * <ng-template #copyLink>
+ *   <cck-tooltip-content>
+ *     <cck-tooltip-title>Copy link</cck-tooltip-title>
+ *     <cck-tooltip-description>Copies the address to the clipboard.</cck-tooltip-description>
+ *   </cck-tooltip-content>
+ * </ng-template>
  * @cckPart description
  * @cckSlot default - The text of the description. When not set, the description is empty.
  */

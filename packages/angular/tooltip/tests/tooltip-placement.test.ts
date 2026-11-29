@@ -21,7 +21,7 @@ vi.mock('@cocokits/cdk/positioning', async (importOriginal) => {
   template: `
     <button [cckTooltipTriggerFor]="richTip">Copy</button>
     <ng-template #richTip>
-      <cck-tooltip-content [side]="side()" [align]="align()">Text</cck-tooltip-content>
+      <cck-tooltip-content [side]="side()" [align]="align()"><span>Text</span></cck-tooltip-content>
     </ng-template>
   `,
 })

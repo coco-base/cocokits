@@ -14,7 +14,8 @@ export const tooltipMeta: ComponentMeta<'root' | 'trigger' | 'content' | 'title'
   dataAttrDetails: {
     'data-state': {
       values: ['open', 'closed'],
-      setWhen: 'Always set: `open` while the tooltip is shown, `closed` otherwise.',
+      setWhen:
+        "Always set: `open` while the tooltip is shown, `closed` otherwise. Not written on an element that is also a Menu, sub-menu, Popover or Dialog trigger: there the overlay trigger's `data-state` stays.",
     },
     'data-side': {
       values: ['top', 'bottom', 'start', 'end'],

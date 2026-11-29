@@ -2,7 +2,7 @@
 import { cleanup } from '@testing-library/vue';
 import { h, nextTick, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TooltipContent, TooltipRoot, TooltipTrigger } from '../index';
+import { TooltipArrow, TooltipContent, TooltipDescription, TooltipRoot, TooltipTitle, TooltipTrigger } from '../index';
 import {
   accessibleDescription,
   elementById,
@@ -79,6 +79,28 @@ describe('Tooltip description', () => {
     expect(tooltipDescription()).toBeNull();
     expect(trigger().getAttribute('aria-describedby')).toBe(tooltipContent()?.id);
     expect(tooltipContent()?.hasAttribute('aria-hidden')).toBe(false);
+  });
+
+  it.each([
+    {
+      title: 'a title and a description, the text beside them ignored',
+      content: () => [
+        h(TooltipTitle, null, () => 'Autosave'),
+        ' beside ',
+        h(TooltipDescription, null, () => 'Saves every minute'),
+      ],
+      description: 'Autosave Saves every minute',
+    },
+    { title: 'text only, trimmed', content: () => '  Copy the link  ', description: 'Copy the link' },
+    { title: 'an arrow beside the text', content: () => ['Copy the link', h(TooltipArrow)], description: undefined },
+    { title: 'a strong element', content: () => h('strong', 'Copy'), description: undefined },
+    { title: 'a kbd element beside the text', content: () => ['Press ', h('kbd', 'K')], description: undefined },
+    { title: 'nothing', content: () => undefined, description: undefined },
+  ])('describes the trigger while closed with $title', async ({ content, description }) => {
+    mountView(view({ label: () => 'Label', content }));
+    await settle();
+    expect(tooltipDescription()?.textContent).toBe(description);
+    expect(trigger().hasAttribute('aria-describedby')).toBe(description !== undefined);
   });
 
   it('is suppressed when the text equals the trigger label', async () => {

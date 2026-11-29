@@ -19,7 +19,7 @@ describe('Tooltip accessibility', () => {
     const user = userEvent.setup();
     await render(
       `<button [cckTooltipTriggerFor]="richTip" aria-label="Copy link">Copy</button>
-      <ng-template #richTip><cck-tooltip-content>Copies the link to the clipboard</cck-tooltip-content></ng-template>`,
+      <ng-template #richTip><cck-tooltip-content><span>Copies the link to the clipboard</span></cck-tooltip-content></ng-template>`,
       { imports: [...CckTooltipImports] },
     );
     expect((await axe(document.body, noPageLandmarks)).violations).toEqual([]);

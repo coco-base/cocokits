@@ -8,7 +8,9 @@ import { stubOverlayApis } from './overlay-stubs';
   imports: [...CckTooltipImports],
   template: `
     <button [cckTooltipTriggerFor]="richTip" aria-label="Copy link">Copy</button>
-    <ng-template #richTip><cck-tooltip-content>Copy the link</cck-tooltip-content></ng-template>
+    <ng-template #richTip
+      ><cck-tooltip-content><span>Copy the link</span></cck-tooltip-content></ng-template
+    >
   `,
 })
 class Host {

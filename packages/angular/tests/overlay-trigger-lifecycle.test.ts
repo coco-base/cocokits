@@ -120,13 +120,13 @@ describe.each(OVERLAYS)('a $name trigger removed with @if while its overlay is o
 
 describe('Tooltip triggers', () => {
   const tip = (label: string): string =>
-    `<ng-template #${label.toLowerCase()}><cck-tooltip-content>${label} tip</cck-tooltip-content></ng-template>`;
+    `<ng-template #${label.toLowerCase()}><cck-tooltip-content><span>${label} tip</span></cck-tooltip-content></ng-template>`;
 
   it('gives each of two triggers of one template its own tooltip: hiding one leaves the other', async () => {
     const { fixture } = await render(
       `<button type="button" [cckTooltipTriggerFor]="shared">A</button>
       <button type="button" [cckTooltipTriggerFor]="shared">B</button>
-      <ng-template #shared><cck-tooltip-content>Shared tip</cck-tooltip-content></ng-template>`,
+      <ng-template #shared><cck-tooltip-content><span>Shared tip</span></cck-tooltip-content></ng-template>`,
       { imports },
     );
     const [a, b] = fixture.debugElement

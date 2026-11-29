@@ -1,11 +1,12 @@
 'use client';
 
-import { isValidElement, type FocusEvent, type PointerEvent, type ReactElement, type Ref } from 'react';
+import { isValidElement, useContext, type FocusEvent, type PointerEvent, type ReactElement, type Ref } from 'react';
 import { getTooltipProps, tooltipAnatomy } from '@cocokits/machines/tooltip';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { useElementKind } from '../internal/button-kind';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
+import { OverlayTriggerContext, TooltipTriggerIdContext } from '../internal/shared-trigger';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useTooltipContext } from './tooltip-context';
@@ -18,11 +19,15 @@ interface ElementProps {
 /** The attributes that state the tooltip; a consumer value can never replace them. */
 const RESERVED = ['data-state'];
 
+/** What an overlay trigger on the same element keeps: the tooltip writes neither of them there. */
+const OVERLAY_OWNED = ['data-state', 'id'];
+
 /** The handlers the machine owns; they are re-created below with the native event. */
 const HANDLERS = ['onPointerEnter', 'onPointerLeave', 'onPointerDown', 'onFocus', 'onBlur'];
 
 function TooltipTriggerImpl({ render, nativeButton = true, ref, ...rest }: TooltipTriggerProps): ReactElement {
   const context = useTooltipContext('Tooltip.Trigger');
+  const underOverlay = useContext(OverlayTriggerContext);
   const themeAttrs = useThemeAttrs(tooltipAnatomy).trigger;
   const { trigger } = getTooltipProps(
     {
@@ -53,7 +58,7 @@ function TooltipTriggerImpl({ render, nativeButton = true, ref, ...rest }: Toolt
 
   const ours = {
     ...themeAttrs,
-    ...withoutReserved(toReactProps(trigger), HANDLERS),
+    ...withoutReserved(toReactProps(trigger), underOverlay ? [...HANDLERS, ...OVERLAY_OWNED] : HANDLERS),
     ...(nativeButton ? { type: 'button' } : { tabIndex: 0 }),
     'aria-describedby': describedBy,
     onPointerEnter: (event: PointerEvent<HTMLElement>) => {
@@ -75,9 +80,13 @@ function TooltipTriggerImpl({ render, nativeButton = true, ref, ...rest }: Toolt
   };
   const props = mergeProps(
     ours,
-    withoutReserved(rest, [...RESERVED, 'aria-describedby']),
+    withoutReserved(rest, underOverlay ? ['aria-describedby'] : [...RESERVED, 'aria-describedby']),
   ) as unknown as TooltipRenderProps;
-  return renderElement<TooltipRenderProps, TooltipState>(render, 'button', props, { open: context.open });
+  return (
+    <TooltipTriggerIdContext value={trigger.id}>
+      {renderElement<TooltipRenderProps, TooltipState>(render, 'button', props, { open: context.open })}
+    </TooltipTriggerIdContext>
+  );
 }
 
 /**
