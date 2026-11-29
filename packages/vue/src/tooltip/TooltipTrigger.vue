@@ -14,6 +14,8 @@ import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { buttonPartKind } from '../internal/button-part';
 import { idOf } from '../internal/id-of';
 import { toVueListeners } from '../internal/listeners';
+import { isOverlayTrigger, provideTooltipTriggerId } from '../internal/tooltip-trigger-share';
+import { omit } from '../internal/record';
 import { useTooltipContext } from './tooltip.context';
 import type { TooltipTriggerProps } from './tooltip.types';
 
@@ -48,6 +50,8 @@ const machine = computed(
       ctx.send,
     ).trigger,
 );
+// An overlay trigger that this one is merged onto, or merges onto, owns `data-state` and `id`.
+provideTooltipTriggerId(() => machine.value.id);
 // The tooltip adds its content id to the description the author wrote.
 const describedBy = computed(
   () => [attrs['aria-describedby'], machine.value['aria-describedby']].filter(Boolean).join(' ') || undefined,
@@ -58,7 +62,8 @@ const describedBy = computed(
 const kind = computed(() => buttonPartKind(props.as, props.asChild));
 const bound = computed(() => {
   const { id } = attrs;
-  const rest = toVueListeners(machine.value);
+  const listeners = toVueListeners(machine.value);
+  const rest = isOverlayTrigger(attrs) ? omit(listeners, 'data-state') : listeners;
   return mergeProps(
     themeAttrs.value.trigger,
     kind.value === 'non-native' ? { tabindex: 0 } : {},

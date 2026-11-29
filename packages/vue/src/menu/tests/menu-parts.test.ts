@@ -4,6 +4,8 @@ import { cleanup, screen } from '@testing-library/vue';
 import { h, ref, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
+import { Badge } from '../../badge';
+import { SvgIcon } from '../../svg-icon';
 import {
   MenuCheckboxItem,
   MenuGroup,
@@ -224,11 +226,11 @@ describe('Menu item parts and groups (menu-06)', () => {
     }
   });
 
-  it('hides leading and trailing from assistive technology and describes the item by the supporting text', async () => {
+  it('hides the leading part from assistive technology and describes the item by the supporting text', async () => {
     mountView(menuView({ items: parts }));
     await open();
     expect(document.querySelector('.cck-menu__item-leading')?.getAttribute('aria-hidden')).toBe('true');
-    expect(document.querySelector('.cck-menu__item-trailing')?.getAttribute('aria-hidden')).toBe('true');
+    expect(document.querySelector('.cck-menu__item-trailing')?.hasAttribute('aria-hidden')).toBe(false);
     const support = document.querySelector('.cck-menu__item-supporting-text');
     const rename = document.querySelector('.cck-menu__item');
     expect(support?.id).toBeTruthy();
@@ -236,6 +238,38 @@ describe('Menu item parts and groups (menu-06)', () => {
     expect(screen.getByRole('menuitem', { description: 'Change the name' })).toBe(rename);
     const second = screen.getByRole('menuitem', { name: 'Delete' });
     expect(second.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it.each([
+    { title: 'a Badge of 12', trailing: () => h(Badge, { content: 12 }), name: 'Comments 12' },
+    { title: 'a hidden Badge', trailing: () => h(Badge, { content: 12, hide: true }), name: 'Comments' },
+    { title: 'an icon', trailing: () => h(SvgIcon, { iconName: 'chevron-right' }), name: 'Comments' },
+  ])('names an item with $title in its trailing part', async ({ trailing, name }) => {
+    mountView(
+      menuView({
+        items: () => [
+          // The theme lays the part out as a flex item, which sets the name apart from the text: `display` stands for it.
+          h(MenuItem, null, () => ['Comments', h(MenuItemTrailing, { style: 'display: block' }, trailing)]),
+          h(MenuItem, null, () => 'Other'),
+        ],
+      }),
+    );
+    await open();
+    expect(screen.getByRole('menuitem', { name })).toBeTruthy();
+  });
+
+  it('reaches an item with a trailing count by its text, with type-ahead', async () => {
+    mountView(
+      menuView({
+        items: () => [
+          h(MenuItem, null, () => 'Other'),
+          h(MenuItem, null, () => ['Comments', h(MenuItemTrailing, null, () => h(Badge, { content: 12 }))]),
+        ],
+      }),
+    );
+    await open();
+    await press('c');
+    expect(document.activeElement?.textContent).toContain('Comments');
   });
 
   it('has no axe violations with every part', async () => {

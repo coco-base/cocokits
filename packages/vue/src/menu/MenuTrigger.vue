@@ -2,6 +2,7 @@
 import { computed, mergeProps, onBeforeUnmount, useAttrs, watchEffect, type ComponentPublicInstance } from 'vue';
 import { getMenuProps, menuAnatomy } from '@cocokits/machines/menu';
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
+import { useAuthoredTriggerId } from '../internal/tooltip-trigger-share';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { vueProps } from './menu-props';
 import { useMenuContext } from './menu.context';
@@ -24,7 +25,7 @@ defineSlots<{
 const ctx = useMenuContext('MenuTrigger');
 const themeAttrs = useThemeAttrs(menuAnatomy);
 const attrs = useAttrs();
-const authoredId = computed(() => (typeof attrs.id === 'string' ? attrs.id : undefined));
+const authoredId = useAuthoredTriggerId(attrs);
 const machine = computed(() => getMenuProps({ ...ctx.state.value, triggerId: authoredId.value }, ctx.send).trigger);
 const bound = computed(() => mergeProps(themeAttrs.value.trigger, attrs, vueProps(machine.value)));
 // The state markers win over an `asChild` child's own props; its own `id` stays, like one on the part.

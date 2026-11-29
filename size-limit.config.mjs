@@ -111,7 +111,7 @@ const entries = [
   { name: '@cocokits/vue/dialog', path: 'packages/vue/dist/dialog/index.js', limit: '4860 B' },
   { name: '@cocokits/angular/tooltip', path: 'dist/packages/angular/fesm2022/cocokits-angular-tooltip.mjs', limit: '5480 B' },
   { name: '@cocokits/react/tooltip', path: 'packages/react/dist/tooltip/index.js', limit: '4870 B' },
-  { name: '@cocokits/vue/tooltip', path: 'packages/vue/dist/tooltip/index.js', limit: '4730 B' },
+  { name: '@cocokits/vue/tooltip', path: 'packages/vue/dist/tooltip/index.js', limit: '5250 B' },
   { name: '@cocokits/angular/tabs', path: 'dist/packages/angular/fesm2022/cocokits-angular-tabs.mjs', limit: '4470 B' },
   { name: '@cocokits/react/tabs', path: 'packages/react/dist/tabs/index.js', limit: '3900 B' },
   { name: '@cocokits/vue/tabs', path: 'packages/vue/dist/tabs/index.js', limit: '3320 B' },
