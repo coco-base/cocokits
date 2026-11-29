@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { CckAttrs, checkNameWhenAttached, injectFormParticipation, themeAttrs } from '@cocokits/angular-core';
-import { CckChip } from '@cocokits/angular/chip';
+import { CCK_CHIP_LIST_ITEM, CckChip } from '@cocokits/angular/chip';
 import { CckFormControlBase, handleHiddenInputInvalid, hiddenInputEntries } from '@cocokits/angular/form-control';
 import { chipAnatomy } from '@cocokits/machines/chip';
 import {
@@ -74,6 +74,7 @@ export type ChipListChangeDetails<T extends ChipListEntry = string> = ValueChang
   exportAs: 'cckChipList',
   encapsulation: ViewEncapsulation.None,
   imports: [CckAttrs, CckChip],
+  viewProviders: [{ provide: CCK_CHIP_LIST_ITEM, useValue: true }],
   host: {
     '[attr.name]': 'null',
     '[attr.form]': 'null',

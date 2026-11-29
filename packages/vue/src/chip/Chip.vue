@@ -1,7 +1,27 @@
 <script setup lang="ts">
-import { computed, h, useAttrs, useId, useSlots, useTemplateRef, type ComponentPublicInstance, type VNode } from 'vue';
-import { chipAnatomy, getChipProps } from '@cocokits/machines/chip';
+import {
+  computed,
+  h,
+  inject,
+  mergeProps,
+  nextTick,
+  onBeforeUnmount,
+  useAttrs,
+  useId,
+  useSlots,
+  useTemplateRef,
+  type ComponentPublicInstance,
+  type VNode,
+} from 'vue';
+import {
+  chipAnatomy,
+  getChipFocusAfterRemove,
+  getChipPlace,
+  getChipProps,
+  type ChipPlace,
+} from '@cocokits/machines/chip';
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
+import { CHIP_IN_LIST_KEY } from '../internal/chip-in-list';
 import { Nodes } from '../internal/own-content';
 import { useDefaultModel } from '../internal/use-default-model';
 import { omit } from '../internal/record';
@@ -54,16 +74,59 @@ const parts = computed(() =>
   }),
 );
 
-/** The attrs are not reactive, so the template reads them through a function. The machine's facts win. */
-const rootBound = (): Record<string, unknown> => ({
-  ...omit(attrs, 'class', 'id', 'data-disabled'),
-  ...themeAttrs.value.root,
-  ...omit(parts.value.root, 'class'),
-  class: [parts.value.root.class, attrs.class],
+const root = useTemplateRef<ComponentPublicInstance>('root');
+
+// A chip a Chip List renders tracks nothing: the list moves the focus. A standalone chip keeps where it sat while
+// focus is inside it, because removing a focused node fires no reliable `focusout`.
+const inList = inject(CHIP_IN_LIST_KEY, false);
+let focusInside = false;
+let place: ChipPlace | undefined;
+
+function recordPlace(): void {
+  const element = rootElementOf(root.value);
+  if (element) place = getChipPlace(element);
+}
+
+function onFocusin(): void {
+  focusInside = true;
+  recordPlace();
+}
+
+function onFocusout(event: FocusEvent): void {
+  const element = rootElementOf(root.value);
+  if (event.relatedTarget instanceof Node) {
+    if (!element?.contains(event.relatedTarget)) focusInside = false;
+    return;
+  }
+  // Focus went nowhere: the chip is still in the page and holds no focus, or it is leaving with it.
+  queueMicrotask(() => {
+    if (element?.isConnected === true && !element.contains(element.ownerDocument.activeElement)) focusInside = false;
+  });
+}
+
+// The chip leaves while focus is in it: once the update has removed it, focus goes to the target next to its place.
+onBeforeUnmount(() => {
+  if (inList || !focusInside || !place) return;
+  const left = place;
+  focusInside = false;
+  void nextTick(() => {
+    getChipFocusAfterRemove(left)?.focus();
+  });
 });
+
+/** The attrs are not reactive, so the template reads them through a function. The machine's facts win. */
+const rootBound = (): Record<string, unknown> =>
+  mergeProps(
+    omit(attrs, 'class', 'id', 'data-disabled'),
+    themeAttrs.value.root,
+    omit(parts.value.root, 'class'),
+    inList ? {} : { onFocusin, onFocusout },
+    { class: [parts.value.root.class, attrs.class] },
+  );
 
 /** The remove button, a native button; a disabled chip never gets here, but the guard keeps the promise. */
 function onRemove(): void {
+  recordPlace();
   if (props.disabled !== true) emit('remove');
 }
 
@@ -89,8 +152,6 @@ function tree(content: VNode[] = []): VNode[] {
       : []),
   ];
 }
-
-const root = useTemplateRef<ComponentPublicInstance>('root');
 
 defineExpose({
   /**

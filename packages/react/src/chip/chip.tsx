@@ -1,11 +1,19 @@
 'use client';
 
-import { isValidElement, useId, type ReactElement, type Ref } from 'react';
-import { chipAnatomy, getChipProps } from '@cocokits/machines/chip';
+import { isValidElement, useContext, useId, useRef, type ReactElement, type Ref } from 'react';
+import {
+  chipAnatomy,
+  getChipFocusAfterRemove,
+  getChipPlace,
+  getChipProps,
+  type ChipPlace,
+} from '@cocokits/machines/chip';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
+import { ChipListContext } from '../internal/chip-list-context';
 import { useControllableState } from '../internal/use-controllable-state';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
+import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { usePartIcon } from '../internal/use-part-icon';
 import { SvgIcon } from '../svg-icon';
@@ -13,6 +21,50 @@ import type { ChipChangeDetails, ChipProps, ChipRenderProps } from './chip.types
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = ['data-disabled'];
+
+/**
+ * Moves the focus when a chip that is not in a ChipList leaves the page while focus is inside it. Focus inside is
+ * tracked with `focusin` and `focusout`, since removing a focused node fires no reliable `focusout`. The place is
+ * recorded on `focusin` and by `recordPlace`, so it is current when the author removes the chip.
+ */
+function useFocusAfterLeave(root: { readonly current: HTMLElement | null }): () => void {
+  const inList = useContext(ChipListContext);
+  const place = useRef<ChipPlace | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    const element = root.current;
+    if (inList || !element) return undefined;
+    let inside = false;
+    const onFocusIn = (): void => {
+      inside = true;
+      place.current = getChipPlace(element);
+    };
+    const onFocusOut = (event: FocusEvent): void => {
+      if (event.relatedTarget instanceof Node) {
+        if (!element.contains(event.relatedTarget)) inside = false;
+        return;
+      }
+      // Focus went nowhere: the chip is still in the page and holds no focus, or it is leaving with it.
+      queueMicrotask(() => {
+        if (element.isConnected && !element.contains(element.ownerDocument.activeElement)) inside = false;
+      });
+    };
+    element.addEventListener('focusin', onFocusIn);
+    element.addEventListener('focusout', onFocusOut);
+    return () => {
+      element.removeEventListener('focusin', onFocusIn);
+      element.removeEventListener('focusout', onFocusOut);
+      const left = place.current;
+      if (!inside || !left) return;
+      // The cleanup runs before the node is detached, so the target is found once the commit has finished.
+      queueMicrotask(() => {
+        if (!element.isConnected) getChipFocusAfterRemove(left)?.focus();
+      });
+    };
+  }, [inList, root]);
+  return () => {
+    if (root.current) place.current = getChipPlace(root.current);
+  };
+}
 
 function ChipImpl({
   removable = false,
@@ -42,7 +94,9 @@ function ChipImpl({
   const iconName = usePartIcon(chipAnatomy, 'remove', undefined, parts.remove !== null);
   const checkName = usePartIcon(chipAnatomy, 'check', undefined, parts.check !== null);
   const elementRef = isValidElement<{ ref?: Ref<HTMLElement> }>(render) ? render.props.ref : undefined;
-  const rootRef = useMergedRef<HTMLElement>(ref, elementRef, undefined);
+  const rootElement = useRef<HTMLElement | null>(null);
+  const recordPlace = useFocusAfterLeave(rootElement);
+  const rootRef = useMergedRef<HTMLElement>(ref, elementRef, rootElement);
   const root = mergeProps(
     {
       ...themeAttrs.root,
@@ -75,6 +129,7 @@ function ChipImpl({
               {...themeAttrs.remove}
               {...toReactProps(parts.remove)}
               onClick={() => {
+                recordPlace();
                 onRemove?.();
               }}
             >
@@ -110,6 +165,7 @@ interface ChipComponent {
  * toggle, never inside it.
  *
  * The chip does not remove itself. Handle `onRemove` and drop the value from your data.
+ * When you remove a chip that holds the focus, the focus moves to a neighbor chip. It never drops to the page body.
  *
  * @example
  * <Chip removable onRemove={() => undefined}>

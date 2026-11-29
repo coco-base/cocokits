@@ -104,7 +104,11 @@ export interface ChipProps extends Omit<ComponentPropsWithRef<'div'>, 'children'
    *   Pizza
    * </Chip>
    * @remarks
-   * A chip that leaves the DOM keeps no focus. Move the focus to the next chip or to the control that added it.
+   * A chip outside a `ChipList` that leaves the page while it holds focus passes the focus on. The target is the
+   * first enabled button of the next chip with the same parent.
+   * Without one, it is the previous chip, then the last tabbable element before the chip, then the first one after
+   * it. Nothing moves when you keep the chip, or when focus is elsewhere. A `ChipList` moves the focus of its own
+   * chips.
    * @cckSemantic chip.remove
    * @cckParity The remove event of this component.
    */
