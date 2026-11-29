@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { REPO, scratchArea } from '../api-docs-common/testing/scratch';
 import type { ApiDocJson } from '../api-docs-common/types';
@@ -7,6 +8,7 @@ import { extractVueApiDocs } from './extract';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures');
 const fixture = (name: string): string => readFileSync(join(FIXTURES, `${name}.txt`), 'utf8');
+const requireFromRepo = createRequire(join(REPO, 'package.json'));
 const area = scratchArea('api-docs-vue-doc-fields');
 
 function extract(
@@ -156,6 +158,28 @@ describe('extractVueApiDocs: an @ that is no tag', () => {
       (prop) => prop.name === 'mixed',
     );
     expect(mixed?.description).toBe('First. Use @click here. Second.');
+  });
+
+  it('lists the exposed methods of a generic component', () => {
+    const part = extract('at-sign-generic', 'at-sign', undefined, (text) =>
+      text.replace('<script setup lang="ts">', '<script setup lang="ts" generic="T extends string = string">'),
+    ).parts[0];
+    expect(part?.methods.map((method) => method.name)).toEqual(['focus']);
+  });
+
+  it('leaves the helper of vue-component-meta as it was after an extraction, also after a failure', () => {
+    const helpers = requireFromRepo(join(dirname(requireFromRepo.resolve('vue-component-meta')), 'lib', 'helpers')) as {
+      inferComponentExposed: unknown;
+    };
+    const original = helpers.inferComponentExposed;
+    extract('restore-ok', 'at-sign');
+    expect(helpers.inferComponentExposed).toBe(original);
+    expect(() =>
+      extract('restore-fails', 'at-sign', undefined, (text) =>
+        text.replace('defineExpose({', 'defineExpose({ plain: () => undefined,'),
+      ),
+    ).toThrow(/no TSDoc description/);
+    expect(helpers.inferComponentExposed).toBe(original);
   });
 
   it('reports an exposed member that has no comment, and does not read the checker text for it', () => {
