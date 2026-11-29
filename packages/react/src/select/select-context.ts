@@ -5,7 +5,7 @@ import type { FormFieldControlContext } from '@cocokits/machines/form-field';
 import type { selectAnatomy, SelectEvent, SelectItem, SelectParts, SelectState } from '@cocokits/machines/select';
 import type { ThemeAttrsByPart } from '@cocokits/shared';
 import type { DismissHandlers } from '../internal/dismiss-handlers';
-import type { SelectItemRegistration } from './select-item-registration';
+import type { SelectClosedOption, SelectItemRegistration } from './select-item-registration';
 import type { SelectTriggerHandlers } from './use-select-trigger';
 
 /** The `aria-*` attributes the trigger was given; the list is named like the trigger. */
@@ -68,7 +68,14 @@ export interface SelectContextValue<T = unknown> {
   readonly groupItemKeys: (groupKey: string) => readonly string[];
   /** Registers (or updates) an item; returns the function that removes it. */
   readonly registerItem: (item: SelectItemRegistration<T>) => () => void;
+  /** Adds an item of the closed list, or updates its text. */
+  readonly setClosedOption: (option: SelectClosedOption<T>) => void;
+  /** Removes the item of the closed list that has this key. */
+  readonly removeClosedOption: (key: string) => void;
 }
+
+/** `true` inside the closed list, which renders off the document after mount; its items feed the trigger text only. */
+export const SelectClosedContext: Context<boolean> = createContext(false);
 
 /** The context of the Root. */
 export const SelectContext: Context<SelectContextValue | null> = createContext<SelectContextValue | null>(null);

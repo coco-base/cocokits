@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -239,5 +239,147 @@ describe('Select labels from the trigger', () => {
     await user.click(trigger());
     const list = await screen.findByRole('listbox', { name: 'Meal' });
     expect(list.getAttribute('aria-labelledby')).toBe('name');
+  });
+});
+
+describe('Select closed text from the selected option', () => {
+  const optionsInDocument = (): number =>
+    document.querySelectorAll('[role="option"], [role="listbox"], .cck-select__option, .cck-select__content').length;
+
+  it('shows the text of the selected option while closed, with no list and no option in the document', async () => {
+    render(
+      <Dishes defaultValue="production">
+        <Opt value="staging">Staging</Opt>
+        <Opt value="production">Production</Opt>
+      </Dishes>,
+    );
+    await waitFor(() => {
+      expect(valueText()).toBe('Production');
+    });
+    expect(optionsInDocument()).toBe(0);
+  });
+
+  it('shows the textValue before the text of the item, and each label of a multiple Select', async () => {
+    render(
+      <Dishes multiple defaultValue={['a', 'b']}>
+        <Select.Item value="a" textValue="First">
+          <Select.ItemText>Alpha</Select.ItemText>
+        </Select.Item>
+        <Opt value="b">Beta</Opt>
+      </Dishes>,
+    );
+    await waitFor(() => {
+      expect(valueText()).toBe('First');
+    });
+    expect(trigger().querySelector('.cck-select__count')?.textContent).toBe('+1');
+    expect(optionsInDocument()).toBe(0);
+  });
+
+  it('keeps the text while the list opens and closes again', async () => {
+    const user = userEvent.setup();
+    render(
+      <Dishes defaultValue="production">
+        <Opt value="staging">Staging</Opt>
+        <Opt value="production">Production</Opt>
+      </Dishes>,
+    );
+    await waitFor(() => {
+      expect(valueText()).toBe('Production');
+    });
+    await user.click(trigger());
+    await screen.findByRole('listbox');
+    expect(valueText()).toBe('Production');
+    await user.click(screen.getByRole('option', { name: 'Staging' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('listbox')).toBeNull();
+    });
+    expect(valueText()).toBe('Staging');
+    expect(optionsInDocument()).toBe(0);
+  });
+
+  it.each([
+    { source: 'the items label', props: { items: [{ value: 'production', label: 'From items' }] }, text: 'From items' },
+    {
+      source: 'itemToStringLabel',
+      props: { itemToStringLabel: (value: string) => `Label ${value}` },
+      text: 'Label production',
+    },
+  ])('lets $source win over the text of the option', async ({ props, text }) => {
+    render(
+      <Dishes defaultValue="production" {...props}>
+        <Opt value="production">Production</Opt>
+      </Dishes>,
+    );
+    await waitFor(() => {
+      expect(optionsInDocument()).toBe(0);
+    });
+    expect(valueText()).toBe(text);
+  });
+
+  // Spec B2, source 4: the text of the selected option, as it registers itself, follows the item's value.
+  it('shows the text of the option after its value changes while the list is closed', async () => {
+    function Harness({ itemValue }: { readonly itemValue: string }): ReactElement {
+      return (
+        <Dishes value="production" onValueChange={vi.fn()}>
+          <Opt value={itemValue}>Production</Opt>
+        </Dishes>
+      );
+    }
+    const { rerender } = render(<Harness itemValue="staging" />);
+    await waitFor(() => {
+      expect(optionsInDocument()).toBe(0);
+    });
+    expect(valueText()).toBe('production');
+    rerender(<Harness itemValue="production" />);
+    await waitFor(() => {
+      expect(valueText()).toBe('Production');
+    });
+  });
+
+  it('settles after a bounded number of renders with an inline object value', async () => {
+    const renders = vi.fn();
+    function Probe(): null {
+      renders();
+      return null;
+    }
+    interface Dish {
+      readonly id: number;
+    }
+    render(
+      <Dishes<Dish>
+        defaultValue={{ id: 1 }}
+        isItemEqualToValue={(a, b) => a.id === b.id}
+        itemToStringValue={(dish) => String(dish.id)}
+      >
+        <Probe />
+        <Opt<Dish> value={{ id: 1 }}>One</Opt>
+      </Dishes>,
+    );
+    await waitFor(() => {
+      expect(valueText()).toBe('One');
+    });
+    const settled = renders.mock.calls.length;
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(renders.mock.calls.length).toBe(settled);
+    expect(settled).toBeLessThan(10);
+  });
+
+  it('lets the children of Select.Value win over the text of the option', async () => {
+    render(
+      <Select.Root defaultValue="production">
+        <Select.Trigger aria-label="Stage">
+          <Select.Value>Chosen</Select.Value>
+        </Select.Trigger>
+        <Select.Content>
+          <Opt value="production">Production</Opt>
+        </Select.Content>
+      </Select.Root>,
+    );
+    await waitFor(() => {
+      expect(optionsInDocument()).toBe(0);
+    });
+    expect(valueText()).toBe('Chosen');
   });
 });

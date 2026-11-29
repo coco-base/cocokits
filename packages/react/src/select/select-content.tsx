@@ -1,6 +1,7 @@
 'use client';
 
 import { useContext, useRef, useState, type MouseEvent, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { createTriggerDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
 import { startOverlayPosition, type OverlayAlign, type OverlaySide } from '@cocokits/cdk/positioning';
 import { selectAnatomy } from '@cocokits/machines/select';
@@ -10,7 +11,7 @@ import { DismissLayerContext } from '../internal/dismiss-layer-context';
 import { renderElement } from '../internal/render-element';
 import { usePositioningOptions } from '../internal/use-positioning-options';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
-import { useSelectContext, type SelectContextValue } from './select-context';
+import { SelectClosedContext, useSelectContext, type SelectContextValue } from './select-context';
 import type { SelectPart, SelectRenderProps } from './select.types';
 import type { SelectContentProps } from './select-parts.types';
 import { useSelectPartProps } from './use-select-part';
@@ -183,21 +184,46 @@ function SelectContentLayer({
   );
 }
 
+/**
+ * The fragment that holds the items while the list is closed: created after mount in the browser, never attached to the
+ * document, so the server render and the first client render do not have it.
+ */
+function useClosedFragment(): DocumentFragment | null {
+  const [fragment, setFragment] = useState<DocumentFragment | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    setFragment(document.createDocumentFragment());
+    return () => {
+      setFragment(null);
+    };
+  }, []);
+  return fragment;
+}
+
 function SelectContentImpl(props: SelectContentProps): ReactElement {
   const { keepMounted, trigger } = useSelectContext<unknown>('Select.Content');
+  const fragment = useClosedFragment();
+  const present = (keepMounted || props.forceMount === true) && trigger !== null;
   return (
-    <Portal open={(keepMounted || props.forceMount === true) && trigger !== null} getTrigger={() => trigger}>
-      <SelectContentLayer {...props} />
-    </Portal>
+    <>
+      <Portal open={present} getTrigger={() => trigger}>
+        <SelectContentLayer {...props} />
+      </Portal>
+      {!present &&
+        fragment &&
+        createPortal(<SelectClosedContext value>{props.children}</SelectClosedContext>, fragment)}
+    </>
   );
 }
 
 /**
- * The list of items. It renders a `<div role="listbox">` in the overlay container, outside the parent of the Select. It renders nothing while the Select is closed, unless `forceMount` is set.
+ * The list of items. It renders a `<div role="listbox">` in the overlay container, outside the parent of the Select. It renders nothing in the document while the Select is closed, unless `forceMount` is set.
  *
  * It opens on `side` and `align`, and flips and shifts to stay in view. It reports where it is as `data-side` and `data-align`. The focus stays on the trigger; the highlighted item is its `aria-activedescendant`. Put `Select.Item`, `Select.Group` and `Select.Separator` elements inside it.
  *
  * To keep the list open, use `onEscapeKeyDown` and `onPointerDownOutside` with `event.preventDefault()`, or `details.cancel()` in `onOpenChange`. A focus leave is never refused: it chooses the highlighted item of a single Select and closes the list.
+ *
+ * @remarks
+ * After mount, a closed list renders its items into a `DocumentFragment` that is never attached to the document. The trigger then shows the text of the selected item. No listbox, option or option id is in the page, and none on the server.
  *
  * @example
  * <Select.Content side="bottom">

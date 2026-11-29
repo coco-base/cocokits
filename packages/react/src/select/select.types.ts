@@ -192,16 +192,16 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
    */
   readonly filter?: boolean | undefined;
   /**
-   * The labels that the trigger shows, as data. Pass a list of `{ value, label }` entries, or, for text values, an object from value to label. When not set, the trigger shows the text from `itemToStringLabel`, or the value as text.
+   * The labels that the trigger shows, as data. Pass a list of `{ value, label }` entries, or, for text values, an object from value to label. When not set, the trigger shows the text from `itemToStringLabel`, then the text of the selected option, then the value as text.
    *
-   * The trigger shows the label of the first selected value, and `Select.Value` shows `+N` for the others. The labels are in the server render, because no part reports its text to the Select. The text of an item should be equal to its label. A closed Select also uses these entries to match a browser autofill.
+   * The trigger shows the label of the first selected value, and `Select.Value` shows `+N` for the others. The text of an option is known only after the page has loaded. Use `items` or `itemToStringLabel` to have the text in the server render. The text of an item should be equal to its label. A closed Select also uses these entries to match a browser autofill.
    *
    * @cckSemantic select.items
    * @cckParity Not available in every framework.
    */
   readonly items?: SelectItems<T> | undefined;
   /**
-   * A function that turns a value into the text that the trigger shows when `items` has no label for it. It also gives the type-to-search text of an item that has no text. When not set, the value is turned into text with `String`.
+   * A function that turns a value into the text that the trigger shows when `items` has no label for it. It also gives the type-to-search text of an item that has no text. When not set, the trigger shows the text of the selected option, known after the page has loaded, then the value as text with `String`.
    * @cckSemantic select.itemToStringLabel
    * @cckParity Not available in every framework.
    * @defaultValue String

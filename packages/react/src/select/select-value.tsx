@@ -44,7 +44,11 @@ function SelectValueImpl<V = unknown>({
 /**
  * The text that the trigger shows. It renders a `<span>` with the placeholder while nothing is selected, and with the label of the first selected value otherwise. It also renders the count of the other selected values, a `<span>` with `+N`, after the value, while two or more values are selected.
  *
- * The labels come from the `items` of the Root, then from `itemToStringLabel`, then from the value as text. So they are in the server render. Give it children to show something else. Native `span` props pass through.
+ * The labels come from the `items` of the Root, then `itemToStringLabel`, then the text of the selected item, then the value as text. Give it children to show something else. Native `span` props pass through.
+ *
+ * @remarks
+ * The item text is known after mount.
+ * The server render uses the other sources.
  *
  * @example
  * <Select.Value placeholder="Choose a dish" />
