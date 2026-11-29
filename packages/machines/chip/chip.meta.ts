@@ -19,7 +19,8 @@ export const chipMeta: ComponentMeta<'root' | 'contentWrapper' | 'check' | 'remo
     {
       key: 'Enter, Space',
       context: 'remove button',
-      action: 'Asks to remove the chip (native button activation). The chip never removes itself.',
+      action:
+        'Asks to remove the chip (native button activation). The chip never removes itself. When the author removes a standalone chip that holds focus, focus moves to the next chip, else the previous one, else the tabbable element before or after it.',
     },
   ],
   defaultElements: { root: 'div', contentWrapper: 'span', check: 'span', remove: 'button' },

@@ -81,3 +81,11 @@ export interface ChipParts {
   /** The remove button props; `null` while the chip is not removable or is disabled. */
   readonly remove: ChipRemoveProps | null;
 }
+
+/** Where a chip sat: its parent element and the element before it (`null` when it was first). */
+export interface ChipPlace {
+  /** The parent element of the chip. */
+  readonly parent: Element;
+  /** The element before the chip, `null` when the chip was the first child. */
+  readonly previous: Element | null;
+}
