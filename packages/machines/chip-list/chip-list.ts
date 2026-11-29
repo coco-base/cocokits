@@ -7,6 +7,7 @@ import type {
   ChipListKeyEvent,
   ChipListParts,
   ChipListProps,
+  ChipListValue,
 } from './chip-list.types';
 
 /** The text of an entry: the string itself, or the `value` of an item object. */
@@ -39,12 +40,13 @@ function isFocusable(entry: ChipListEntry): boolean {
 /**
  * Adds a typed text to a list of entries. Pure: it never changes the list it gets.
  *
+ * @typeParam T - The entry type of the list.
  * @param value - The current entries.
  * @param text - The text the user confirmed. It is trimmed.
  * @returns The list with the text, as a string, at the end; the same list, unchanged, when the trimmed text is
  * empty or already the value of an entry (compare by reference to know whether anything changed).
  */
-export function addChipListValue(value: readonly ChipListEntry[], text: string): readonly ChipListEntry[] {
+export function addChipListValue<T extends ChipListEntry>(value: readonly T[], text: string): ChipListValue<T> {
   const trimmed = text.trim();
   return trimmed === '' || value.some((entry) => textOf(entry) === trimmed) ? value : [...value, trimmed];
 }
@@ -53,12 +55,13 @@ export function addChipListValue(value: readonly ChipListEntry[], text: string):
  * Removes the entry at one position. Pure: it never changes the list it gets. Only that position goes, so with
  * two equal values the other one stays. An entry that is not removable or is disabled stays.
  *
+ * @typeParam T - The entry type of the list.
  * @param value - The current entries.
  * @param index - The position of the chip whose remove button was activated.
  * @returns The list without that entry; the same list, unchanged, when `index` is not a position in it or the
  * entry cannot be removed.
  */
-export function removeChipListValue(value: readonly ChipListEntry[], index: number): readonly ChipListEntry[] {
+export function removeChipListValue<T extends ChipListEntry>(value: readonly T[], index: number): readonly T[] {
   const entry = Number.isInteger(index) ? value[index] : undefined;
   if (entry === undefined) return value;
   const chip = getChipListChipFacts(entry);
@@ -68,16 +71,18 @@ export function removeChipListValue(value: readonly ChipListEntry[], index: numb
 /**
  * Toggles the `selected` of the entry at one position. Pure: it never changes the list it gets.
  *
+ * @typeParam T - The entry type of the list; a subtype of {@link ChipListItem} keeps its extra fields.
  * @param value - The current entries.
  * @param index - The position of the selectable chip that was pressed.
  * @returns The list with that item replaced by a copy with `selected` flipped; the same list, unchanged, when
  * `index` is not a position, or the entry is a string, not selectable or disabled.
  */
-export function toggleChipListItem(value: readonly ChipListEntry[], index: number): readonly ChipListEntry[] {
-  const entry = Number.isInteger(index) ? value[index] : undefined;
+export function toggleChipListItem<T extends ChipListEntry>(value: readonly T[], index: number): readonly T[] {
+  const entry: ChipListEntry | undefined = Number.isInteger(index) ? value[index] : undefined;
   if (entry === undefined || typeof entry === 'string') return value;
   if (entry.selected === undefined || entry.disabled === true) return value;
-  return value.map((candidate, i) => (i === index ? { ...entry, selected: !entry.selected } : candidate));
+  // The copy of an item of the subtype `T` keeps every field it has, so it is still a `T`.
+  return value.map((candidate, i) => (i === index ? ({ ...entry, selected: !entry.selected } as T) : candidate));
 }
 
 const hasModifier = (event: ChipListKeyEvent): boolean =>

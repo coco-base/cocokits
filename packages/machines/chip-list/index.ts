@@ -22,4 +22,5 @@ export type {
   ChipListParts,
   ChipListProps,
   ChipListRootProps,
+  ChipListValue,
 } from './chip-list.types';
