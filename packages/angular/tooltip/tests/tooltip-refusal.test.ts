@@ -12,7 +12,9 @@ import { stubOverlayApis } from './overlay-stubs';
     <button [cckTooltipTriggerFor]="richTip" [cckTooltipDisableClose]="disableClose()" aria-label="Copy link">
       Copy
     </button>
-    <ng-template #richTip><cck-tooltip-content>Copy the link</cck-tooltip-content></ng-template>
+    <ng-template #richTip
+      ><cck-tooltip-content><span>Copy the link</span></cck-tooltip-content></ng-template
+    >
   `,
 })
 class Host {

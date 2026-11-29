@@ -54,7 +54,7 @@ const toDelay = (value: unknown): number | undefined => (value == null ? undefin
  *
  * An element with `cckTooltip` that has only an icon needs `aria-label` or `aria-labelledby`.
  *
- * For rich content, put `[cckTooltipTriggerFor]` on the focusable element and give it an `ng-template` with a `cck-tooltip-content`. That trigger applies this root, so write the root's inputs, like `cckTooltipShowDelay`, on the same element. The rich form has no text of its own: the title and the description of the content describe the trigger.
+ * For rich content, put `[cckTooltipTriggerFor]` on the focusable element and give it an `ng-template` with a `cck-tooltip-content`. That trigger applies this root, so write the root's inputs, like `cckTooltipShowDelay`, on the same element. The rich form has no text of its own. The title and the description of the content describe the trigger, or the text of a content with no element.
  *
  * The tooltip opens after `cckTooltipShowDelay` on a mouse or pen hover, and at once on keyboard focus. A touch never opens it. It closes after `cckTooltipHideDelay` when the pointer leaves, and at once on blur, Escape, a press on the trigger or a scroll.
  *

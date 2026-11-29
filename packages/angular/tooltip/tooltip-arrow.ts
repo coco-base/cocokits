@@ -10,10 +10,13 @@ import { injectCckTooltip } from './tooltip';
  * When the content moves too far along its edge, the arrow cannot point at the trigger, and it gets `hidden`. The `hidden` attribute does not hide an `svg`, so hide that with CSS.
  *
  * @example
- * <cck-tooltip-content>
- *   <cck-tooltip-arrow></cck-tooltip-arrow>
- *   Copy link
- * </cck-tooltip-content>
+ * <button type="button" [cckTooltipTriggerFor]="copyLink">Copy</button>
+ * <ng-template #copyLink>
+ *   <cck-tooltip-content>
+ *     <cck-tooltip-arrow></cck-tooltip-arrow>
+ *     Copy link
+ *   </cck-tooltip-content>
+ * </ng-template>
  * @cckPart arrow
  * @cckSlot default - Your own SVG shapes, like a `polygon`, in place of the triangle. When not set, the arrow shows a triangle.
  */

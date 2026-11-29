@@ -27,7 +27,9 @@ import { CckTooltip, CckTooltipImports } from '../tooltip';
       Tooltip
     </button>
     <ng-template #richTip>
-      <cck-tooltip-content>Text {{ label() }}</cck-tooltip-content>
+      <cck-tooltip-content
+        ><span>Text {{ label() }}</span></cck-tooltip-content
+      >
     </ng-template>
     <cck-select aria-label="Select">
       <cck-select-option value="a">A {{ label() }}</cck-select-option>

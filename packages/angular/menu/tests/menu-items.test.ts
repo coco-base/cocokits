@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { menuAnatomy } from '@cocokits/machines/menu';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CckBadgeImports } from '../../badge';
 import { CckMenuImports } from '../index';
 import { stubOverlayApis } from './overlay-stubs';
 import { trigger } from './queries';
@@ -66,6 +67,30 @@ class Host {
 })
 class Indicators {
   readonly grid = true;
+}
+
+@Component({
+  imports: [...CckMenuImports, ...CckBadgeImports],
+  template: `
+    <button [cckMenuTriggerFor]="menu">Actions</button>
+    <ng-template #menu>
+      <cck-menu-content>
+        <cck-menu-item>Edit</cck-menu-item>
+        <cck-menu-item>
+          Comments
+          <cck-menu-item-trailing><cck-badge [content]="12" [hide]="hideBadge()" /></cck-menu-item-trailing>
+        </cck-menu-item>
+        <cck-menu-item
+          >Share<cck-menu-item-trailing
+            ><svg aria-hidden="true"><title>Go</title></svg></cck-menu-item-trailing
+          ></cck-menu-item
+        >
+      </cck-menu-content>
+    </ng-template>
+  `,
+})
+class TrailingCount {
+  readonly hideBadge = signal(false);
 }
 
 const openMenu = async (user = userEvent.setup()): Promise<ReturnType<typeof userEvent.setup>> => {
@@ -154,11 +179,37 @@ describe('Menu checkbox and radio items', () => {
     expect(rename.hasAttribute('aria-describedby')).toBe(true);
   });
 
-  it('marks the leading and trailing content decorative and renders the shortcut text', async () => {
+  it('hides the leading content from assistive technology, not the trailing, and renders the shortcut text', async () => {
     await render(Host);
     await openMenu();
     expect(document.querySelector(`.${classes.itemLeading}`)?.getAttribute('aria-hidden')).toBe('true');
-    expect(document.querySelector(`.${classes.itemTrailing}`)?.getAttribute('aria-hidden')).toBe('true');
+    expect(document.querySelector(`.${classes.itemTrailing}`)?.hasAttribute('aria-hidden')).toBe(false);
     expect(document.querySelector(`.${classes.itemShortcut}`)?.textContent).toBe('F2');
+  });
+});
+
+describe('Menu item name with a trailing part', () => {
+  beforeEach(stubOverlayApis);
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('adds the trailing text to the name, drops it with the badge hidden, and ignores an icon', async () => {
+    const { fixture } = await render(TrailingCount);
+    await openMenu();
+    expect(screen.getByRole('menuitem', { name: 'Comments 12' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Share' })).toBeTruthy();
+    fixture.componentInstance.hideBadge.set(true);
+    fixture.detectChanges();
+    expect(screen.getByRole('menuitem', { name: 'Comments' })).toBeTruthy();
+  });
+
+  it('still reaches the item by type-ahead on its text', async () => {
+    await render(TrailingCount);
+    const user = await openMenu();
+    await user.keyboard('c');
+    await waitFor(() => {
+      expect(screen.getByRole('menuitem', { name: 'Comments 12' })).toBe(document.activeElement);
+    });
   });
 });
