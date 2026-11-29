@@ -6,6 +6,7 @@ import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { nonNativeButtonProps, useElementKind } from '../internal/button-kind';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
+import { OverlayTriggerScope, useWithoutTooltipId } from '../internal/shared-trigger';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { usePopoverContext } from './popover-context';
 import type { PopoverPart, PopoverRenderProps, PopoverState, PopoverTriggerProps } from './popover.types';
@@ -17,7 +18,8 @@ interface ElementProps {
 /** The attributes that state the open state; a consumer value can never replace them. */
 const RESERVED = ['aria-expanded', 'aria-controls', 'aria-haspopup', 'data-state'];
 
-function PopoverTriggerImpl({ render, nativeButton = true, ref, ...rest }: PopoverTriggerProps): ReactElement {
+function PopoverTriggerImpl({ render, nativeButton = true, ref, ...restProps }: PopoverTriggerProps): ReactElement {
+  const rest = useWithoutTooltipId(restProps);
   const context = usePopoverContext('Popover.Trigger');
   const themeAttrs = useThemeAttrs(popoverAnatomy).trigger;
   const { trigger } = getPopoverProps(
@@ -42,7 +44,11 @@ function PopoverTriggerImpl({ render, nativeButton = true, ref, ...rest }: Popov
     ref: mergedRef,
   };
   const props = mergeProps(ours, withoutReserved(rest, RESERVED)) as unknown as PopoverRenderProps;
-  return renderElement<PopoverRenderProps, PopoverState>(render, 'button', props, { open: context.open });
+  return (
+    <OverlayTriggerScope>
+      {renderElement<PopoverRenderProps, PopoverState>(render, 'button', props, { open: context.open })}
+    </OverlayTriggerScope>
+  );
 }
 
 /**

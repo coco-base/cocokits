@@ -6,6 +6,7 @@ import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { nonNativeButtonProps, useElementKind } from '../internal/button-kind';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
+import { OverlayTriggerScope, useWithoutTooltipId } from '../internal/shared-trigger';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
@@ -22,7 +23,8 @@ const RESERVED = ['id', 'aria-expanded', 'aria-controls', 'aria-haspopup', 'data
 const UNNAMED_FIX =
   'Put text inside it, or add an aria-label or an aria-labelledby that points to an element with text.';
 
-function MenuTriggerImpl({ render, nativeButton = true, ref, ...rest }: MenuTriggerProps): ReactElement {
+function MenuTriggerImpl({ render, nativeButton = true, ref, ...restProps }: MenuTriggerProps): ReactElement {
+  const rest = useWithoutTooltipId(restProps);
   const context = useMenuContext('Menu.Trigger');
   const themeAttrs = useThemeAttrs(menuAnatomy).trigger;
   const { setTriggerId } = context;
@@ -64,7 +66,11 @@ function MenuTriggerImpl({ render, nativeButton = true, ref, ...rest }: MenuTrig
     ref: mergedRef,
   };
   const props = mergeProps(ours, withoutReserved(rest, RESERVED)) as unknown as MenuRenderProps;
-  return renderElement<MenuRenderProps, MenuState>(render, 'button', props, { open: context.open });
+  return (
+    <OverlayTriggerScope>
+      {renderElement<MenuRenderProps, MenuState>(render, 'button', props, { open: context.open })}
+    </OverlayTriggerScope>
+  );
 }
 
 /**

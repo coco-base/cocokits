@@ -6,6 +6,7 @@ import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { nonNativeButtonProps, useElementKind } from '../internal/button-kind';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
+import { OverlayTriggerScope, useWithoutTooltipId } from '../internal/shared-trigger';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useDialogContext } from './dialog-context';
 import type { DialogPart, DialogRenderProps, DialogState, DialogTriggerProps } from './dialog.types';
@@ -17,7 +18,8 @@ interface ElementProps {
 /** The attributes that state the open state; a consumer value can never replace them. */
 const RESERVED = ['aria-expanded', 'aria-controls', 'aria-haspopup', 'data-state'];
 
-function DialogTriggerImpl({ render, nativeButton = true, ref, ...rest }: DialogTriggerProps): ReactElement {
+function DialogTriggerImpl({ render, nativeButton = true, ref, ...restProps }: DialogTriggerProps): ReactElement {
+  const rest = useWithoutTooltipId(restProps);
   const context = useDialogContext('Dialog.Trigger');
   const themeAttrs = useThemeAttrs(dialogAnatomy).trigger;
   const { trigger } = getDialogProps(
@@ -47,7 +49,11 @@ function DialogTriggerImpl({ render, nativeButton = true, ref, ...rest }: Dialog
     ref: mergedRef,
   };
   const props = mergeProps(ours, withoutReserved(rest, RESERVED)) as unknown as DialogRenderProps;
-  return renderElement<DialogRenderProps, DialogState>(render, 'button', props, { open: context.open });
+  return (
+    <OverlayTriggerScope>
+      {renderElement<DialogRenderProps, DialogState>(render, 'button', props, { open: context.open })}
+    </OverlayTriggerScope>
+  );
 }
 
 /**

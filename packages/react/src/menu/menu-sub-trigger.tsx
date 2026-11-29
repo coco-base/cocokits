@@ -14,6 +14,7 @@ import { getMenuProps, menuAnatomy, type MenuEvent } from '@cocokits/machines/me
 import { toReactProps, useDirection, useThemeAttrs } from '@cocokits/react-core';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
+import { OverlayTriggerScope, useWithoutTooltipId } from '../internal/shared-trigger';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useMenuContext } from './menu-context';
@@ -38,7 +39,8 @@ const RESERVED = [
   'data-disabled',
 ];
 
-function MenuSubTriggerImpl({ disabled = false, render, ref, ...rest }: MenuSubTriggerProps): ReactElement {
+function MenuSubTriggerImpl({ disabled = false, render, ref, ...restProps }: MenuSubTriggerProps): ReactElement {
+  const rest = useWithoutTooltipId(restProps);
   const parent = useMenuContext('Menu.SubTrigger');
   const sub = useMenuSubContext('Menu.SubTrigger');
   const dir = useDirection();
@@ -105,7 +107,11 @@ function MenuSubTriggerImpl({ disabled = false, render, ref, ...rest }: MenuSubT
     ref: mergedRef,
   };
   const props = mergeProps(ours, withoutReserved(rest, RESERVED)) as unknown as MenuRenderProps;
-  return renderElement<MenuRenderProps, MenuItemState>(render, 'div', props, { open: sub.open, disabled });
+  return (
+    <OverlayTriggerScope>
+      {renderElement<MenuRenderProps, MenuItemState>(render, 'div', props, { open: sub.open, disabled })}
+    </OverlayTriggerScope>
+  );
 }
 
 /**

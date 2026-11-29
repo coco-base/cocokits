@@ -3,6 +3,8 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Badge } from '../../badge';
+import { SvgIcon } from '../../svg-icon';
 import { Menu, type MenuItemChangeDetails } from '../index';
 import { expectFocus, menu, stubTopLayer, trigger } from './fixtures';
 
@@ -270,7 +272,7 @@ describe('Menu group and item parts', () => {
     expect(screen.getAllByRole('menuitem')).toHaveLength(3);
   });
 
-  it('renders leading, trailing and shortcut as spans, the first two hidden from assistive technology', async () => {
+  it('renders leading, trailing and shortcut as spans, only the leading hidden from assistive technology', async () => {
     render(
       <Menu.Root>
         <Menu.Trigger>Actions</Menu.Trigger>
@@ -287,7 +289,7 @@ describe('Menu group and item parts', () => {
     await open();
     const rows = [
       ['L', 'cck-menu__item-leading', 'true'],
-      ['T', 'cck-menu__item-trailing', 'true'],
+      ['T', 'cck-menu__item-trailing', null],
       ['Ctrl+S', 'cck-menu__item-shortcut', null],
     ] as const;
     for (const [text, className, hidden] of rows) {
@@ -296,6 +298,42 @@ describe('Menu group and item parts', () => {
       expect(part.className).toBe(className);
       expect(part.getAttribute('aria-hidden')).toBe(hidden);
     }
+  });
+
+  it.each([
+    { row: 'a count', trailing: <Badge key="count" content={12} />, name: 'Comments 12' },
+    { row: 'a hidden count', trailing: <Badge key="hidden" content={12} hide />, name: 'Comments' },
+    { row: 'an icon only', trailing: <SvgIcon key="icon" iconName="chevron-right" />, name: 'Comments' },
+  ])('names the item with the text of its trailing part: $row', async ({ trailing, name }) => {
+    render(
+      <Menu.Root>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Content>
+          <Menu.Item>
+            Comments <Menu.ItemTrailing>{trailing}</Menu.ItemTrailing>
+          </Menu.Item>
+        </Menu.Content>
+      </Menu.Root>,
+    );
+    await open();
+    expect(screen.getByRole('menuitem', { name })).toBeTruthy();
+  });
+
+  it('reaches the item with a trailing count by typing its first letter', async () => {
+    render(
+      <Menu.Root>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Content>
+          <Menu.Item>Edit</Menu.Item>
+          <Menu.Item>
+            Comments <Menu.ItemTrailing>12</Menu.ItemTrailing>
+          </Menu.Item>
+        </Menu.Content>
+      </Menu.Root>,
+    );
+    await open();
+    await userEvent.keyboard('c');
+    await expectFocus(screen.getByRole('menuitem', { name: 'Comments 12' }));
   });
 
   it('describes the item by its supporting text only while the text is mounted', async () => {
