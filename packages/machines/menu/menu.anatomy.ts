@@ -71,7 +71,8 @@ export const menuAnatomy: Anatomy<
     },
     itemTrailing: {
       name: 'Item trailing',
-      description: 'Decorative: an icon or a picture after the text of an item. The text of the item names it.',
+      description:
+        'A count, a badge, an icon or a picture after the text of an item. Its text joins the name of the item after the item text, as in "Comments 12"; an icon in it stays out of the name.',
     },
     itemSupportingText: {
       name: 'Item supporting text',

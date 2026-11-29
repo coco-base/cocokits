@@ -216,9 +216,9 @@ describe('radio group, group and label (menu-05, -06)', () => {
 describe('parts inside an item (menu-06)', () => {
   const parts = getMenuProps(opened(), vi.fn());
 
-  it('hides the leading and trailing from assistive technology', () => {
+  it('hides the leading from assistive technology and leaves the trailing text in the name of the item', () => {
     expect(parts.itemLeading).toEqual({ class: 'cck-menu__item-leading', 'aria-hidden': 'true' });
-    expect(parts.itemTrailing).toEqual({ class: 'cck-menu__item-trailing', 'aria-hidden': 'true' });
+    expect(parts.itemTrailing).toEqual({ class: 'cck-menu__item-trailing' });
   });
 
   it('renders the shortcut as text of the item, not hidden', () => {

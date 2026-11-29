@@ -4,7 +4,7 @@ export interface MenuExtraPartProps {
   readonly class: string;
 }
 
-/** Props of a decorative part: the item leading, trailing and the indicator. */
+/** Props of a decorative part: the item leading and the indicator. */
 export interface MenuDecorativeProps extends MenuExtraPartProps {
   /** Always `'true'`: the text of the item names it, an icon-only item is named by its `aria-label`. */
   readonly 'aria-hidden': 'true';
@@ -57,7 +57,7 @@ export interface MenuItemContentParts {
   /** The decorative content before the text of an item. */
   readonly itemLeading: MenuDecorativeProps;
   /** The decorative content after the text of an item. */
-  readonly itemTrailing: MenuDecorativeProps;
+  readonly itemTrailing: MenuExtraPartProps;
   /** The props of the supporting text of the item with this key. */
   readonly itemSupportingText: (entry: { readonly key: string }) => MenuSupportingTextProps;
   /** The keyboard shortcut text of an item. */
