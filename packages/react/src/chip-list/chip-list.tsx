@@ -25,6 +25,7 @@ import {
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import { toReactProps, useFormParticipation, useThemeAttrs } from '@cocokits/react-core';
 import { Chip } from '../chip';
+import { ChipListContext } from '../internal/chip-list-context';
 import { useFormFieldContext } from '../internal/form-field-context';
 import { FormHiddenInputs } from '../internal/form-hidden-inputs';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
@@ -246,7 +247,7 @@ function ChipListImpl<T extends ChipListEntry = string>({
         setTouchedState(true);
       },
       children: (
-        <>
+        <ChipListContext value>
           {list.map((entry, index) => {
             const chip = parts.chip(entry);
             return (
@@ -290,7 +291,7 @@ function ChipListImpl<T extends ChipListEntry = string>({
             onBlur={onInputBlur}
           />
           <FormHiddenInputs input={parts.formInput} multiple form={form} onInvalid={onInvalid} />
-        </>
+        </ChipListContext>
       ),
     },
     withoutReserved(rest, RESERVED),

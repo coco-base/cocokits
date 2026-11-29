@@ -97,6 +97,7 @@ describe('emitted modules keep their "use client"', () => {
       'input/input.js',
       'internal/button-kind.js',
       'internal/checkbox-group-context.js',
+      'internal/chip-list-context.js',
       'internal/dismiss-layer-context.js',
       'internal/form-field-context.js',
       'internal/form-hidden-inputs.js',
