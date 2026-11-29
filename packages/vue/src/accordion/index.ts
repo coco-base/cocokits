@@ -13,4 +13,5 @@ export type {
   AccordionRootProps,
   AccordionTriggerProps,
   AccordionType,
+  AccordionValueOf,
 } from './accordion.types';

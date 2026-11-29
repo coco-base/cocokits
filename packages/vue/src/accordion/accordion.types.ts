@@ -5,6 +5,16 @@ import type { AccordionChangeReason, AccordionOrientation, AccordionType } from 
 export type { AccordionChangeReason, AccordionOrientation, AccordionType };
 
 /**
+ * The open value of an accordion of type `K`: `multiple` holds a list of item values, `single` holds one value or
+ * `undefined` for none. Without a type, it is any of them.
+ *
+ * @typeParam K - The `type` of the accordion. When not set, it is `AccordionType`.
+ */
+export type AccordionValueOf<K extends AccordionType = AccordionType> = K extends 'multiple'
+  ? readonly string[]
+  : string | undefined;
+
+/**
  * Holds the open items of the accordion. It renders a `<div>` around the items.
  *
  * Bind the open items with `v-model`. The value is a string in `single` mode and a list of strings in `multiple`
@@ -18,9 +28,12 @@ export type { AccordionChangeReason, AccordionOrientation, AccordionType };
  *   </AccordionItem>
  * </AccordionRoot>
  *
+ * @typeParam K - The `type` of the accordion. `multiple` makes the value a list and `single` makes it one value. Vue
+ * takes it from the `type` you set; without a `type` it is `AccordionType`.
+ *
  * @cckPart root
  */
-export interface AccordionRootProps {
+export interface AccordionRootProps<K extends AccordionType = AccordionType> {
   /**
    * The open items, bound with `v-model`. In `single` mode it is the `value` of the open item, or `undefined` when
    * none is open. In `multiple` mode it is a list of values.
@@ -33,7 +46,7 @@ export interface AccordionRootProps {
    * @defaultValue []
    * @cckParity Bound with `v-model`.
    */
-  readonly modelValue?: string | readonly string[] | undefined;
+  readonly modelValue?: AccordionValueOf<K> | undefined;
   /**
    * The modifiers of `v-model`, as in `v-model.trim`. The framework fills it. The component declares it so the
    * modifiers do not reach the DOM.
@@ -52,7 +65,7 @@ export interface AccordionRootProps {
    * @cckSemantic none
    * @cckParity The value the component starts with.
    */
-  readonly defaultValue?: string | readonly string[] | undefined;
+  readonly defaultValue?: AccordionValueOf<K> | undefined;
   /**
    * How many items can be open at the same time. When not set, the type follows the value: a list means
    * `multiple`, and anything else means `single`.
@@ -61,7 +74,7 @@ export interface AccordionRootProps {
    * @cckParity Not available in every framework.
    * @defaultValue 'single'
    */
-  readonly type?: AccordionType | undefined;
+  readonly type?: K | undefined;
   /**
    * Whether the open item can be closed again in `single` mode. When not set, a click on the open item does
    * nothing, and its trigger gets `aria-disabled="true"`. In `multiple` mode an item always closes.
@@ -131,8 +144,13 @@ export interface AccordionRootProps {
   readonly asChild?: boolean | undefined;
 }
 
-/** The events of the AccordionRoot. */
-export interface AccordionRootEmits {
+/**
+ * The events of the AccordionRoot.
+ *
+ * @typeParam K - The `type` of the accordion. Vue takes it from the `type` you set; without a `type` it is
+ * `AccordionType`.
+ */
+export interface AccordionRootEmits<K extends AccordionType = AccordionType> {
   /**
    * Emits the new value for `v-model` when the user opens or closes an item. A value written by the parent emits
    * nothing.
@@ -140,10 +158,15 @@ export interface AccordionRootEmits {
    * In `single` mode the value is a string, or `undefined` when the last item closes. In `multiple` mode it is a
    * list. The event carries no reason.
    *
+   * @example
+   * <AccordionRoot :model-value="open" type="multiple" @update:model-value="(value) => (open = value)">
+   *   ...
+   * </AccordionRoot>
+   *
    * @cckSemantic accordion.valueChange
    * @cckParity The `update:modelValue` event is the only change event; it carries no reason.
    */
-  'update:modelValue': [value: string | string[] | undefined];
+  'update:modelValue': [value: K extends 'multiple' ? string[] : string | undefined];
 }
 
 /**

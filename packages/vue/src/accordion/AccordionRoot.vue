@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="K extends AccordionType = AccordionType">
 import {
   computed,
   getCurrentInstance,
@@ -22,13 +22,13 @@ import {
 } from '@cocokits/machines/accordion';
 import { containsDeep, sortByDomOrder } from '@cocokits/utils';
 import { isPropWritten, Primitive, provideDirection, useDirection, useThemeAttrs } from '@cocokits/vue-core';
-import { useDefaultModel } from '../internal/use-default-model';
 import { ACCORDION_KEY, type AccordionRegistration } from './accordion.context';
-import type { AccordionRootEmits, AccordionRootProps } from './accordion.types';
+import { emitAccordionValue, useAccordionModel } from './use-accordion-model';
+import type { AccordionRootEmits, AccordionRootProps, AccordionType } from './accordion.types';
 
 defineOptions({ name: 'CckAccordionRoot', inheritAttrs: false });
 
-const props = withDefaults(defineProps<AccordionRootProps>(), {
+const props = withDefaults(defineProps<AccordionRootProps<K>>(), {
   modelValue: undefined,
   defaultValue: undefined,
   type: undefined,
@@ -40,7 +40,7 @@ const props = withDefaults(defineProps<AccordionRootProps>(), {
   as: 'div',
   asChild: false,
 });
-const emit = defineEmits<AccordionRootEmits>();
+const emit = defineEmits<AccordionRootEmits<K>>();
 defineSlots<{
   /**
    * The items of the accordion. The slot gives you the open value. When not set, the accordion has no items.
@@ -59,7 +59,7 @@ defineSlots<{
      * @cckSemantic none
      * @cckParity Slot prop: the model of the root.
      */
-    modelValue: string | string[] | undefined;
+    modelValue: K extends 'multiple' ? string[] : string | undefined;
   }): unknown;
 }>();
 
@@ -68,7 +68,7 @@ const themeAttrs = useThemeAttrs(accordionAnatomy);
 // The own `dir` is the direction of the subtree, as a provider would set it: keys and nested parts.
 const direction = useDirection(() => props.dir);
 provideDirection(direction);
-const model = useDefaultModel(props, 'modelValue', props.defaultValue);
+const model = useAccordionModel(props);
 const instance = getCurrentInstance();
 // A single accordion the user emptied. The model cannot say it: an unbound `undefined` reads as `defaultValue`.
 const emptied = shallowRef(false);
@@ -151,7 +151,7 @@ function dispatch(event: AccordionEvent): void {
     if (type.value === 'single' && next.length === 0) {
       // `single` reports `undefined` when the last item closes.
       emptied.value = true;
-      emit('update:modelValue', undefined);
+      emitAccordionValue(emit, undefined);
     } else {
       emptied.value = false;
       model.value = type.value === 'multiple' ? next : next[0]; // emits update:modelValue
@@ -203,7 +203,12 @@ provide(ACCORDION_KEY, {
 const bound = computed(() =>
   mergeProps(themeAttrs.value.root, attrs, { dir: props.dir }, { ...getAccordionProps(state.value) }),
 );
-const slotValue = computed(() => (type.value === 'multiple' ? [...keys.value] : keys.value[0]));
+const slotValue = computed(
+  () =>
+    (type.value === 'multiple' ? [...keys.value] : keys.value[0]) as K extends 'multiple'
+      ? string[]
+      : string | undefined,
+);
 </script>
 
 <template>

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends ChipListEntry = string">
 import {
   computed,
   h,
@@ -33,15 +33,15 @@ import { formHiddenEntries, formHiddenInputs } from '../internal/form-hidden-inp
 import { Nodes } from '../internal/own-content';
 import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
-import { useDefaultModel } from '../internal/use-default-model';
 import { useFieldControl } from '../internal/use-field-control';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import type { ChipListEmits, ChipListProps } from './chip-list.types';
+import { useChipListModel } from './use-chip-list-model';
 
 defineOptions({ name: 'CckChipList', inheritAttrs: false });
 
 // A Boolean prop that is absent would be `false`; `undefined` lets the field's and the fieldset's facts decide.
-const props = withDefaults(defineProps<ChipListProps>(), {
+const props = withDefaults(defineProps<ChipListProps<T>>(), {
   id: undefined,
   ariaDescribedby: undefined,
   ariaLabel: undefined,
@@ -64,7 +64,7 @@ const props = withDefaults(defineProps<ChipListProps>(), {
   as: 'div',
   asChild: false,
 });
-defineEmits<ChipListEmits>();
+defineEmits<ChipListEmits<T>>();
 
 defineSlots<{
   /**
@@ -84,7 +84,7 @@ defineSlots<{
 }>();
 
 const startValue: readonly ChipListEntry[] = props.defaultValue ?? [];
-const model = useDefaultModel(props, 'modelValue', startValue);
+const model = useChipListModel(props, startValue);
 const mountValue: readonly ChipListEntry[] = [...(model.value ?? [])];
 const current = computed<readonly ChipListEntry[]>(() => model.value ?? []);
 
