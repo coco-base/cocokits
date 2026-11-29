@@ -6,7 +6,12 @@ import { item, selectRoot } from './fixtures';
 function app(props: Record<string, unknown> = {}) {
   return createSSRApp({
     render: () =>
-      h('div', [selectRoot({ placeholder: 'Choose', ...props }, { items: () => [item('Cake'), item('Pizza')] })]),
+      h('div', [
+        selectRoot(
+          { placeholder: 'Choose', ...props },
+          { items: () => [item('Cake'), item('Pizza'), item('production', 'Production')] },
+        ),
+      ]),
   });
 }
 
@@ -57,6 +62,15 @@ describe('Select server render', () => {
     const html = await renderToString(app({ modelValue: 'cake', items: { cake: 'Cake', pizza: 'Pizza' } }));
     expect(html).toContain('<span class="cck-select__value"><!--[-->Cake<!--]--></span>');
     expect(html).not.toContain('role="option"');
+  });
+
+  it('renders the value as text on the server: the option text comes after mount, from options kept off the page', async () => {
+    // AC5 (d): the value `production` has the option text "Production", so the server text is the value.
+    const html = await renderToString(app({ modelValue: 'production' }));
+    expect(html).toContain('<span class="cck-select__value"><!--[-->production<!--]--></span>');
+    expect(html).not.toContain('Production');
+    expect(html).not.toContain('role="option"');
+    expect(html).not.toContain('role="listbox"');
   });
 
   it('falls back to itemToStringLabel and then to the value as text', async () => {

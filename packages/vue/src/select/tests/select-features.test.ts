@@ -356,11 +356,6 @@ describe('Select labels from data', () => {
     );
     expect(valueText()).toBe('CAKE');
   });
-
-  it('registers no text with the root: a closed Select shows the value without items', () => {
-    mountView(() => selectRoot({ modelValue: 'cake' }, { items: () => [item('cake', 'Cake')] }));
-    expect(valueText()).toBe('cake');
-  });
 });
 
 describe('Select custom value', () => {

@@ -1,7 +1,7 @@
-import { computed, shallowRef, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue';
+import { computed, nextTick, shallowRef, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import type { SelectItem } from '@cocokits/machines/select';
 import { sortByDomOrder } from '@cocokits/utils';
-import type { SelectItemRegistration } from './select.context';
+import type { SelectClosedRegistration, SelectItemRegistration } from './select.context';
 
 /** What {@link useSelectRegistry} returns. */
 export interface SelectRegistry<T> {
@@ -11,6 +11,10 @@ export interface SelectRegistry<T> {
   readonly items: ComputedRef<readonly SelectItem<T>[]>;
   /** Registers (or updates) an option; returns the function that removes it. */
   readonly registerItem: (option: SelectItemRegistration<T>) => () => void;
+  /** The options of the closed list, held off the document: only their text is read, by the trigger. */
+  readonly closed: ShallowRef<readonly SelectClosedRegistration<T>[]>;
+  /** Registers (or updates) a closed option; returns the function that removes it. */
+  readonly registerClosedItem: (option: SelectClosedRegistration<T>) => () => void;
 }
 
 // The value is read live from the option (see SelectItem), so only the element and the disabled fact can
@@ -36,6 +40,18 @@ export function useSelectRegistry<T>(isOpen: Readonly<Ref<boolean>>): SelectRegi
     else if (!isSame(current[index], option)) registry.value = current.map((at, i) => (i === index ? option : at));
     return () => {
       registry.value = registry.value.filter((candidate) => candidate.key !== option.key);
+    };
+  }
+
+  const closed = shallowRef<readonly SelectClosedRegistration<T>[]>([]);
+
+  function registerClosedItem(option: SelectClosedRegistration<T>): () => void {
+    closed.value = [...closed.value.filter((candidate) => candidate.key !== option.key), option];
+    // After the update that swapped the closed list for the open one, so the text never falls back in between.
+    return () => {
+      void nextTick(() => {
+        if (closed.value.includes(option)) closed.value = closed.value.filter((candidate) => candidate !== option);
+      });
     };
   }
 
@@ -71,5 +87,5 @@ export function useSelectRegistry<T>(isOpen: Readonly<Ref<boolean>>): SelectRegi
     { flush: 'post' },
   );
 
-  return { registry, items, registerItem };
+  return { registry, items, registerItem, closed, registerClosedItem };
 }

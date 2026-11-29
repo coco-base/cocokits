@@ -18,6 +18,7 @@ import { dismissRefused } from '../internal/dismiss-handlers';
 import { DISMISS_LAYER_KEY } from '../internal/dismiss-layer';
 import { toVueListeners } from '../internal/listeners';
 import { rootElementOf } from '../internal/root-element';
+import { SelectClosedList } from './select-closed-list';
 import { useSelectContext } from './select.context';
 import type { SelectContentEmits, SelectContentProps } from './select-list.types';
 
@@ -75,6 +76,9 @@ const placement = shallowRef<{ side: OverlaySide; align: OverlayAlign } | null>(
 const presenceGone = shallowRef(true);
 // Whether the client rendered the component: the server and the first client render hold no list.
 const clientMounted = shallowRef(false);
+// Where the list sits while the Select is closed: a fragment that is never in the document, so the options tell the
+// trigger their text. It exists after mount only, so the server and the first client render match.
+const closedHome = shallowRef<DocumentFragment | null>(null);
 // Whether the anchor is fully hidden by its clipping ancestors; only reported with `hideWhenDetached`.
 const anchorHidden = shallowRef(false);
 function syncMounted(): void {
@@ -130,6 +134,7 @@ const presence = createPresence({
   },
 });
 onMounted(() => {
+  closedHome.value = document.createDocumentFragment();
   clientMounted.value = true;
   syncMounted();
   // Nothing is mounted on the server or in the first client render, so the markup matches.
@@ -228,6 +233,9 @@ watch(
 </script>
 
 <template>
+  <Teleport v-if="closedHome && !ctx.mounted.value && !forceMount" :to="closedHome">
+    <SelectClosedList><slot /></SelectClosedList>
+  </Teleport>
   <Portal :open="ctx.mounted.value" :get-trigger="() => ctx.triggerElement.value">
     <Primitive :ref="setContent" v-bind="bound" :as="as" :as-child="asChild" :priority-attrs="priorityAttrs">
       <slot />

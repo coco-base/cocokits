@@ -162,18 +162,30 @@ const interactive = computed(
   () => ![isDisabled.value, props.readonly, field?.own.value.disabled, field?.own.value.readOnly].some(Boolean),
 );
 const isOpen = computed(() => openModel.value === true && interactive.value);
-const { registry, items, registerItem } = useSelectRegistry<T>(isOpen);
+const { registry, items, registerItem, closed, registerClosedItem } = useSelectRegistry<T>(isOpen);
 const { query, searchElement, focusTrigger, focusTriggerSoon } = useSelectSearch({
   isOpen,
   filter: () => props.filter === true,
   triggerElement,
 });
 
-/** The trigger text of a value: its `items` label, else `itemToStringLabel`, else `String`. No item registers it. */
+/** The text of the option of a value, as it registered itself, open or closed; none while it has no text. */
+function optionText(value: T): string | undefined {
+  const text = [...registry.value, ...closed.value].find(
+    (option) => same(option.value, value) && option.text?.trim(),
+  )?.text;
+  return text?.trim();
+}
+
+/**
+ * The trigger text of a value: its `items` label, else `itemToStringLabel`, else the text of its option (the list
+ * holds the options off the document while it is closed), else `String`.
+ */
 function labelOf(value: T): string {
   const entry = entries.value.find((candidate) => same(candidate.value, value));
   if (entry) return entry.label;
-  return props.itemToStringLabel ? props.itemToStringLabel(value) : String(value);
+  if (props.itemToStringLabel) return props.itemToStringLabel(value);
+  return optionText(value) ?? String(value);
 }
 
 const baseState = computed<SelectState<T>>(() => ({
@@ -412,6 +424,7 @@ provideSelect({
     focusOutHeld = hold;
   },
   registerItem,
+  registerClosedItem,
   valueChangeMatters: (previous: T, next: T) => {
     return !same(previous, next) && chosen().some((value) => same(value, previous) || same(value, next));
   },
