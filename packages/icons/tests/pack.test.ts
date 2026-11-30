@@ -73,6 +73,19 @@ describe('@cocokits/icons pack', () => {
   });
 });
 
+describe('@cocokits/icons even-odd outlines', () => {
+  it.each(pack)('%s sets no fill rule other than even-odd', (_name, icon) => {
+    expect(icon.body).not.toMatch(/(fill|clip)-rule="nonzero"/);
+  });
+
+  it.each(['eye', 'eyeOff', 'micOff', 'more', 'phone'])('%sIcon is drawn with even-odd outlines', (name) => {
+    const icon = pack.find(([exported]) => exported === `${name}Icon`)?.[1];
+    if (!icon) throw new Error(`${name}Icon is not in the pack`);
+    expect(icon.body).toContain('fill-rule="evenodd"');
+    expect(icon.body.match(/<path /g)).toHaveLength(1);
+  });
+});
+
 describe('@cocokits/icons base icons and defaults', () => {
   it('holds the four base icons', () => {
     expect(Object.keys(entry.baseIcons)).toEqual(['chevron-down', 'check', 'minus', 'close']);
