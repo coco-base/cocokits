@@ -36,8 +36,11 @@ describe.each(BLOCKS)('%s output', (block) => {
   });
 
   it('emits its tokens on the component class and never on :root', () => {
-    expect(tokensCss).toContain(`${root}[data-size=sm] {`);
-    expect(tokensCss).toContain(`${root}, ${root}[data-size=md] {`);
+    // The Hint right after the control gets the same variables (`alsoNextTo`), so its indent can read them.
+    expect(tokensCss).toContain(`${root}[data-size=sm], ${root}[data-size=sm] + .cck-hint {`);
+    expect(tokensCss).toContain(
+      `${root}, ${root}[data-size=md], ${root} + .cck-hint, ${root}[data-size=md] + .cck-hint {`,
+    );
     const onRoot = tokensCss
       .split('  }')
       .filter((b) => b.includes(':root'))

@@ -5,6 +5,7 @@
       "name": "Checkbox / Size",
       "tier": 3,
       "prefix": "checkbox",
+      "alsoNextTo": ["hint"],
       "defaultMode": "md",
       "modes": ["sm", "md", "lg"],
       "tokens": [
@@ -20,6 +21,7 @@
       "name": "Checkbox / Structure",
       "tier": 3,
       "prefix": "checkbox",
+      "alsoNextTo": ["hint"],
       "defaultMode": "Default",
       "modes": ["Default"],
       "tokens": [

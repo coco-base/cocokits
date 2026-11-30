@@ -270,7 +270,8 @@ $thumb-end: calc(100% - var(--cck-switch-thumb-size) - var(--cck-switch-thumb-of
   }
 
   // A Hint right after the switch starts where the label text starts: the track and the gap. The rail variant has its
-  // own, narrower track. With the label before the track the Hint is not indented.
+  // own, narrower track. With the label before the track the Hint is not indented. The Hint is a sibling, so the
+  // tokens of the switch are also emitted on it (`alsoNextTo` of the switch's token collections).
   .cck-switch:where(:not([data-label-position='before'])):not([data-variant='rail']) + .cck-hint {
     margin-inline-start: calc(var(--cck-switch-track-width) + var(--cck-switch-gap));
   }

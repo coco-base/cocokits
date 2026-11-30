@@ -28,7 +28,8 @@ $block: 'radio';
   @include box.forced($block);
 
   // A Hint right after the control starts where the label text starts: the box and the gap. With the label before
-  // the control the Hint has no control before its text, so it is not indented.
+  // the control the Hint has no control before its text, so it is not indented. The Hint is a sibling, so the tokens
+  // of the control are also emitted on it (`alsoNextTo` of the control's token collections).
   .cck-radio:where(:not([data-label-position='before'])) + .cck-hint {
     margin-inline-start: calc(var(--cck-radio-box-size) + var(--cck-radio-gap));
   }

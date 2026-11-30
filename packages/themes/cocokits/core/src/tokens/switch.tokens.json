@@ -5,6 +5,7 @@
       "name": "Switch / Size",
       "tier": 3,
       "prefix": "switch",
+      "alsoNextTo": ["hint"],
       "defaultMode": "md",
       "modes": ["sm", "md", "lg"],
       "tokens": [
@@ -23,6 +24,7 @@
       "name": "Switch / Structure",
       "tier": 3,
       "prefix": "switch",
+      "alsoNextTo": ["hint"],
       "defaultMode": "Default",
       "modes": ["Default"],
       "tokens": [
