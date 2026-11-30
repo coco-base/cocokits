@@ -42,3 +42,8 @@ export { diamondsIcon } from './diamonds';
 export { resizeIcon } from './resize';
 export { houseIcon } from './house';
 export { chevronUpDownIcon } from './chevron-up-down';
+export { eyeIcon } from './eye';
+export { eyeOffIcon } from './eye-off';
+export { phoneIcon } from './phone';
+export { micOffIcon } from './mic-off';
+export { moreIcon } from './more';

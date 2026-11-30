@@ -49,14 +49,19 @@ const NAMES = [
   'resize',
   'house',
   'chevron-up-down',
+  'eye',
+  'eye-off',
+  'phone',
+  'mic-off',
+  'more',
 ];
 
 const camel = (name: string): string => name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()) + 'Icon';
 
 describe('@cocokits/icons pack', () => {
-  it('exports exactly the 44 icons, one per name', () => {
+  it('exports exactly the 49 icons, one per name', () => {
     expect(pack.map(([name]) => name).sort()).toEqual(NAMES.map(camel).sort());
-    expect(NAMES).toHaveLength(44);
+    expect(NAMES).toHaveLength(49);
   });
 
   it.each(pack)('%s has a viewBox and a body that paints with currentColor only', (_name, icon) => {
