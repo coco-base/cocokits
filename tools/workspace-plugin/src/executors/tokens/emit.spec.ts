@@ -265,8 +265,14 @@ describe('tier 3 component tokens', () => {
     expect(emitTokens(shared, 'css')).toContain('  .cck-button, .cck-button__sub-bar {');
   });
 
-  it('emits a collection with alsoNextTo for the adjacent sibling that follows the block', () => {
-    const next = file(core, color, active, { ...size3, alsoNextTo: ['hint'] }, { ...structure3, alsoNextTo: ['hint'] });
+  it('emits a collection with adjacentSiblingBlockNames for the adjacent sibling that follows the block', () => {
+    const next = file(
+      core,
+      color,
+      active,
+      { ...size3, adjacentSiblingBlockNames: ['hint'] },
+      { ...structure3, adjacentSiblingBlockNames: ['hint'] },
+    );
     const css = emitTokens(next, 'css');
     expect(css).toContain('  .cck-button[data-size="sm"], .cck-button[data-size="sm"] + .cck-hint {');
     expect(css).toContain(
@@ -275,9 +281,9 @@ describe('tier 3 component tokens', () => {
     expect(css).toContain('  .cck-button, .cck-button + .cck-hint {\n    --cck-button-bg: var(--cck-color);');
   });
 
-  it('refuses an alsoNextTo entry that is not a block slug', () => {
-    const bad = file(core, color, active, { ...structure3, alsoNextTo: ['Hint{'] });
-    expect(() => emitTokens(bad, 'css')).toThrow(/alsoNextTo.*"Hint\{".*block slug/);
+  it('refuses an adjacentSiblingBlockNames entry that is not a block slug', () => {
+    const bad = file(core, color, active, { ...structure3, adjacentSiblingBlockNames: ['Hint{'] });
+    expect(() => emitTokens(bad, 'css')).toThrow(/adjacentSiblingBlockNames.*"Hint\{".*block slug/);
   });
 
   it('refuses an alsoFor entry that is not a block slug', () => {

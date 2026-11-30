@@ -36,7 +36,7 @@ describe.each(BLOCKS)('%s output', (block) => {
   });
 
   it('emits its tokens on the component class and never on :root', () => {
-    // The Hint right after the control gets the same variables (`alsoNextTo`), so its indent can read them.
+    // The Hint right after the control gets the same variables (`adjacentSiblingBlockNames`), so its indent can read them.
     expect(tokensCss).toContain(`${root}[data-size=sm], ${root}[data-size=sm] + .cck-hint {`);
     expect(tokensCss).toContain(
       `${root}, ${root}[data-size=md], ${root} + .cck-hint, ${root}[data-size=md] + .cck-hint {`,

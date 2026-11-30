@@ -13,7 +13,16 @@ const CLASS_PREFIX = 'cck';
 const UNITS = ['px', 'rem', 'em', '%', 'unitless'];
 const ALIAS = /^\{([^#}]+)#([^}]+)\}$/;
 /** The fields of a collection. Anything else fails the build, so no consumer's data hides in the token JSON. */
-const COLLECTION_FIELDS = ['name', 'tier', 'prefix', 'defaultMode', 'modes', 'tokens', 'alsoFor', 'alsoNextTo'];
+const COLLECTION_FIELDS = [
+  'name',
+  'tier',
+  'prefix',
+  'defaultMode',
+  'modes',
+  'tokens',
+  'alsoFor',
+  'adjacentSiblingBlockNames',
+];
 
 interface Entry {
   collection: Collection;
@@ -61,7 +70,7 @@ function checkFields(collection: Collection): void {
       `${collection.name}: unknown collection field ${fields} (allowed: ${COLLECTION_FIELDS.join(', ')})`,
     );
   }
-  for (const field of ['alsoFor', 'alsoNextTo'] as const) {
+  for (const field of ['alsoFor', 'adjacentSiblingBlockNames'] as const) {
     for (const block of collection[field] ?? []) {
       if (!BLOCK_SLUG.test(block)) {
         throw new Error(
@@ -139,14 +148,14 @@ const markerValue = (mode: string): string => slug(mode);
 /**
  * Tier 3: `.cck-<block>` for Structure, `.cck-<block>[data-<part>="<mode>"]` for the rest (default mode also bare).
  * A collection with `alsoFor` is emitted for those blocks too (same variables, so a second block shares the tokens).
- * With `alsoNextTo` it is also emitted for the adjacent sibling `.cck-<block>` that follows the block (`.cck-radio +
+ * With `adjacentSiblingBlockNames` it is also emitted for the adjacent sibling `.cck-<block>` that follows the block (`.cck-radio +
  * .cck-hint`), because a sibling does not inherit what the block sets on itself.
  */
 function componentSelectorsOf(collection: Collection, mode: string, prefix: string): string {
   const attrName = attrNameOf(collection, prefix);
   const blocks = [componentOf(collection), ...(collection.alsoFor ?? [])];
   const roots = blocks.map((block) => ({ root: `.${CLASS_PREFIX}-${block}`, next: '' }));
-  for (const block of collection.alsoNextTo ?? []) {
+  for (const block of collection.adjacentSiblingBlockNames ?? []) {
     roots.push({ root: `.${CLASS_PREFIX}-${componentOf(collection)}`, next: ` + .${CLASS_PREFIX}-${block}` });
   }
   return roots

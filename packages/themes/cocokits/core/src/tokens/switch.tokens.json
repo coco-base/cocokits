@@ -5,7 +5,7 @@
       "name": "Switch / Size",
       "tier": 3,
       "prefix": "switch",
-      "alsoNextTo": ["hint"],
+      "adjacentSiblingBlockNames": ["hint"],
       "defaultMode": "md",
       "modes": ["sm", "md", "lg"],
       "tokens": [
@@ -24,7 +24,7 @@
       "name": "Switch / Structure",
       "tier": 3,
       "prefix": "switch",
-      "alsoNextTo": ["hint"],
+      "adjacentSiblingBlockNames": ["hint"],
       "defaultMode": "Default",
       "modes": ["Default"],
       "tokens": [

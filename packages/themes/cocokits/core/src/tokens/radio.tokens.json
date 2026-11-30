@@ -5,7 +5,7 @@
       "name": "Radio / Size",
       "tier": 3,
       "prefix": "radio",
-      "alsoNextTo": ["hint"],
+      "adjacentSiblingBlockNames": ["hint"],
       "defaultMode": "md",
       "modes": ["sm", "md", "lg"],
       "tokens": [
@@ -21,7 +21,7 @@
       "name": "Radio / Structure",
       "tier": 3,
       "prefix": "radio",
-      "alsoNextTo": ["hint"],
+      "adjacentSiblingBlockNames": ["hint"],
       "defaultMode": "Default",
       "modes": ["Default"],
       "tokens": [
