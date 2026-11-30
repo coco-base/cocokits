@@ -86,8 +86,8 @@ $invalid: ':where([data-invalid]):where([data-touched], [data-submitted])';
 
   // A Hint right after the control starts where the label text starts: the box and the gap. With the label before
   // the control the Hint has no control before its text, so it is not indented. The Hint is a sibling, so the tokens
-  // of the control are also emitted on it (`alsoNextTo` of the control's token collections).
+  // of the control are also emitted on it (`adjacentSiblingBlockNames` of the control's token collections).
   .cck-checkbox:where(:not([data-label-position='before'])) + .cck-hint {
-    margin-inline-start: calc(var(--cck-checkbox-box-size) + var(--cck-checkbox-gap));
+    padding-inline-start: calc(var(--cck-checkbox-box-size) + var(--cck-checkbox-gap));
   }
 }
