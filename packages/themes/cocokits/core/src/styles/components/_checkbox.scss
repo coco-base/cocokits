@@ -83,4 +83,10 @@ $invalid: ':where([data-invalid]):where([data-touched], [data-submitted])';
       color: GrayText;
     }
   }
+
+  // A Hint right after the control starts where the label text starts: the box and the gap. With the label before
+  // the control the Hint has no control before its text, so it is not indented.
+  .cck-checkbox:where(:not([data-label-position='before'])) + .cck-hint {
+    margin-inline-start: calc(var(--cck-checkbox-box-size) + var(--cck-checkbox-gap));
+  }
 }
