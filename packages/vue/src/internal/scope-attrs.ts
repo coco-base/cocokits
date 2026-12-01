@@ -4,17 +4,33 @@ import { Comment, getCurrentInstance, isVNode, type ComponentInternalInstance, t
 const DEV_ROOT_FRAGMENT_FLAG = 2048;
 
 /**
- * The root vnode of a component's `subTree`, as Vue's `setScopeId` finds it: the one vnode child of a dev root
- * fragment that is not a comment (a `v-if` placeholder comment counts), else the `subTree` itself.
+ * The one vnode among `children` that is not a comment (a `v-if` placeholder comment counts), as Vue's
+ * `filterSingleRoot` finds it; none when there are two or more, or a child that is not a vnode. When that vnode is
+ * itself a dev root fragment, the search goes on in its children.
+ */
+function filterSingleRoot(children: unknown[]): VNode | undefined {
+  let singleRoot: VNode | undefined;
+  for (const child of children) {
+    if (!isVNode(child)) return undefined;
+    if (child.type === Comment && child.children !== 'v-if') continue;
+    if (singleRoot) return undefined;
+    singleRoot = child;
+    if (isDevRootFragment(singleRoot)) return filterSingleRoot(Array.isArray(child.children) ? child.children : []);
+  }
+  return singleRoot;
+}
+
+function isDevRootFragment(vnode: VNode): boolean {
+  return vnode.patchFlag > 0 && (vnode.patchFlag & DEV_ROOT_FRAGMENT_FLAG) !== 0;
+}
+
+/**
+ * The root vnode of a component's `subTree`, as Vue's `setScopeId` finds it: for a dev root fragment, the single
+ * vnode among its children, however many dev root fragments are nested; else, or when there is none, the `subTree`.
  */
 function singleRootOf(subTree: VNode): VNode {
-  if (!(subTree.patchFlag > 0 && subTree.patchFlag & DEV_ROOT_FRAGMENT_FLAG)) return subTree;
-  const children = Array.isArray(subTree.children) ? subTree.children : [];
-  const candidates = children.filter(
-    (child) => !(isVNode(child) && child.type === Comment && child.children !== 'v-if'),
-  );
-  const [only] = candidates;
-  return candidates.length === 1 && isVNode(only) ? only : subTree;
+  if (!isDevRootFragment(subTree)) return subTree;
+  return filterSingleRoot(Array.isArray(subTree.children) ? subTree.children : []) ?? subTree;
 }
 
 /** Whether `root` is a `Suspense` that holds `vnode` as its content or its fallback, as Vue's `setScopeId` checks. */

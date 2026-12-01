@@ -67,6 +67,27 @@ const FragmentWrapper = defineComponent({
       ),
 });
 
+/** A wrapper whose root is a dev root fragment around another one, which holds the part. */
+const NestedFragmentWrapper = defineComponent({
+  inheritAttrs: false,
+  setup:
+    (_, { slots, attrs }) =>
+    () =>
+      createVNode(
+        Fragment,
+        null,
+        [
+          createVNode(
+            Fragment,
+            null,
+            [createCommentVNode('note'), h(MenuContent, attrs, () => slots.default?.())],
+            DEV_ROOT_FRAGMENT_FLAG,
+          ),
+        ],
+        DEV_ROOT_FRAGMENT_FLAG,
+      ),
+});
+
 /** A wrapper whose root is a `Suspense` that holds the part. */
 const SuspenseWrapper = defineComponent({
   inheritAttrs: false,
@@ -108,6 +129,14 @@ const rows: readonly { partName: string; build: () => VNode }[] = [
       part(MenuRoot, { open: true }, () => [
         part(MenuTrigger, null, () => 'Open'),
         part(FragmentWrapper, mine, () => item()),
+      ]),
+  },
+  {
+    partName: 'MenuContent through a root fragment in a root fragment',
+    build: () =>
+      part(MenuRoot, { open: true }, () => [
+        part(MenuTrigger, null, () => 'Open'),
+        part(NestedFragmentWrapper, mine, () => item()),
       ]),
   },
   {
