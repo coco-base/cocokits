@@ -1,7 +1,18 @@
 // @vitest-environment jsdom
 import { cleanup, render, waitFor } from '@testing-library/vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, createTextVNode, h, withCtx, type Component, type VNode } from 'vue';
+import {
+  Fragment,
+  Suspense,
+  createCommentVNode,
+  createTextVNode,
+  createVNode,
+  defineComponent,
+  h,
+  withCtx,
+  type Component,
+  type VNode,
+} from 'vue';
 import { DialogContent, DialogRoot, DialogTrigger } from '../../dialog/index';
 import {
   MenuContent,
@@ -39,35 +50,77 @@ function part(type: unknown, props: Record<string, unknown> | null, slot: () => 
   return h(type as Component, props, { default: withCtx(nodes) });
 }
 
+/** The patch flag Vue gives a fragment that is the root of a dev render (`PatchFlags.DEV_ROOT_FRAGMENT`). */
+const DEV_ROOT_FRAGMENT_FLAG = 2048;
+
+/** A wrapper whose root is a dev root fragment: a comment and the part, as a template with a comment gives. */
+const FragmentWrapper = defineComponent({
+  inheritAttrs: false,
+  setup:
+    (_, { slots, attrs }) =>
+    () =>
+      createVNode(
+        Fragment,
+        null,
+        [createCommentVNode('note'), h(MenuContent, attrs, () => slots.default?.())],
+        DEV_ROOT_FRAGMENT_FLAG,
+      ),
+});
+
+/** A wrapper whose root is a `Suspense` that holds the part. */
+const SuspenseWrapper = defineComponent({
+  inheritAttrs: false,
+  setup:
+    (_, { slots, attrs }) =>
+    () =>
+      h(Suspense, null, { default: () => h(MenuContent, attrs, () => slots.default?.()) }),
+});
+
 const mine = { class: 'options' };
 const item = (): VNode => part(MenuItem, null, () => 'Edit');
 
 /** One row per part: the part, open, inside the parts that hold it, with the author's class `options`. */
-const rows: readonly (readonly [string, () => VNode])[] = [
-  [
-    'DialogContent',
-    () =>
+const rows: readonly { partName: string; build: () => VNode }[] = [
+  {
+    partName: 'DialogContent',
+    build: () =>
       part(DialogRoot, { open: true }, () => [
         part(DialogTrigger, null, () => 'Open'),
         part(DialogContent, mine, () => 'text'),
       ]),
-  ],
-  [
-    'MenuContent',
-    () =>
+  },
+  {
+    partName: 'MenuContent',
+    build: () =>
       part(MenuRoot, { open: true }, () => [
         part(MenuTrigger, null, () => 'Open'),
         part(MenuContent, mine, () => item()),
       ]),
-  ],
-  [
-    'MenuContent through a single-root wrapper',
-    () =>
+  },
+  {
+    partName: 'MenuContent through a single-root wrapper',
+    build: () =>
       part(MenuRoot, { open: true }, () => [part(MenuTrigger, null, () => 'Open'), part(Wrapper, mine, () => item())]),
-  ],
-  [
-    'MenuSubContent',
-    () =>
+  },
+  {
+    partName: 'MenuContent through a root fragment',
+    build: () =>
+      part(MenuRoot, { open: true }, () => [
+        part(MenuTrigger, null, () => 'Open'),
+        part(FragmentWrapper, mine, () => item()),
+      ]),
+  },
+  {
+    partName: 'MenuContent through a Suspense root',
+    build: () =>
+      part(MenuRoot, { open: true }, () => [
+        part(MenuTrigger, null, () => 'Open'),
+        part(SuspenseWrapper, mine, () => item()),
+      ]),
+  },
+  {
+    partName: 'MenuSubContent',
+    build: () =>
       part(MenuRoot, { open: true }, () => [
         part(MenuTrigger, null, () => 'Open'),
         part(MenuContent, null, () =>
@@ -77,31 +130,31 @@ const rows: readonly (readonly [string, () => VNode])[] = [
           ]),
         ),
       ]),
-  ],
-  [
-    'PopoverContent',
-    () =>
+  },
+  {
+    partName: 'PopoverContent',
+    build: () =>
       part(PopoverRoot, { open: true }, () => [
         part(PopoverTrigger, null, () => 'Open'),
         part(PopoverContent, { ...mine, 'aria-label': 'Share' }, () => 'text'),
       ]),
-  ],
-  [
-    'SelectContent',
-    () =>
+  },
+  {
+    partName: 'SelectContent',
+    build: () =>
       part(SelectRoot, { open: true }, () => [
         part(SelectTrigger, { 'aria-label': 'Dish' }, () => []),
         part(SelectContent, mine, () => part(SelectItem as Component, { value: 'a' }, () => 'A')),
       ]),
-  ],
-  [
-    'TooltipContent',
-    () =>
+  },
+  {
+    partName: 'TooltipContent',
+    build: () =>
       part(TooltipRoot, { open: true }, () => [
         part(TooltipTrigger, { 'aria-label': 'Copy' }, () => 'Copy'),
         part(TooltipContent, mine, () => 'Copy the link'),
       ]),
-  ],
+  },
 ];
 
 /** An owner as a compiled `<style scoped>` SFC is: `__scopeId` and the slots in `withCtx`. */
@@ -113,7 +166,7 @@ function scopedOwner(build: () => VNode): Component {
 }
 
 describe('the scope attribute of the author on overlay content', () => {
-  it.each(rows)('%s carries the data-v attribute of a scoped owner', async (_name, build) => {
+  it.each(rows)('$partName carries the data-v attribute of a scoped owner', async ({ build }) => {
     render(scopedOwner(build));
     await waitFor(() => {
       expect(document.querySelector('.options')).not.toBeNull();
@@ -122,7 +175,7 @@ describe('the scope attribute of the author on overlay content', () => {
   });
 
   it('adds none when the owner is not scoped', async () => {
-    const build = rows.find(([name]) => name === 'PopoverContent')?.[1];
+    const build = rows.find((row) => row.partName === 'PopoverContent')?.build;
     if (!build) throw new Error('No popover row');
     render(defineComponent({ setup: () => build }));
     await waitFor(() => {
