@@ -27,6 +27,7 @@ import { DISMISS_LAYER_KEY } from '../internal/dismiss-layer';
 import { toVueListeners } from '../internal/listeners';
 import { useOverlayPositioning } from '../internal/overlay-positioning';
 import { rootElementOf } from '../internal/root-element';
+import { useScopeAttrs } from '../internal/scope-attrs';
 import { warnWithoutTrigger } from '../internal/trigger-warning';
 import TooltipDescription from './TooltipDescription.vue';
 import TooltipTitle from './TooltipTitle.vue';
@@ -126,6 +127,7 @@ warnWithoutTrigger(
 const themeAttrs = useThemeAttrs(tooltipAnatomy);
 const direction = useDirection();
 const attrs = useAttrs();
+const scopeAttrs = useScopeAttrs();
 const slots = useSlots();
 
 // The description outlives the content: this part is set up while the tooltip is closed, its layer is not rendered.
@@ -172,6 +174,7 @@ const bound = computed(() =>
   mergeProps(
     themeAttrs.value.content,
     attrs,
+    scopeAttrs,
     toVueListeners(machine.value),
     anchorHidden.value ? { hidden: true } : {},
   ),

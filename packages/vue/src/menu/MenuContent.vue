@@ -30,6 +30,7 @@ import { dismissRefused } from '../internal/dismiss-handlers';
 import { DISMISS_LAYER_KEY } from '../internal/dismiss-layer';
 import { useOverlayPositioning } from '../internal/overlay-positioning';
 import { rootElementOf } from '../internal/root-element';
+import { useScopeAttrs } from '../internal/scope-attrs';
 import { warnWithoutTrigger } from '../internal/trigger-warning';
 import { vueProps } from './menu-props';
 import { useMenuContext } from './menu.context';
@@ -70,6 +71,7 @@ warnWithoutTrigger(
 const themeAttrs = useThemeAttrs(menuAnatomy);
 const direction = useDirection();
 const attrs = useAttrs();
+const scopeAttrs = useScopeAttrs();
 
 // The side and alignment after flip and shift; the requested ones until the first measure.
 const placement = shallowRef<{ side: OverlaySide; align: OverlayAlign } | null>(null);
@@ -96,7 +98,7 @@ const machine = computed(
 );
 
 const bound = computed(() =>
-  mergeProps(themeAttrs.value.content, attrs, {
+  mergeProps(themeAttrs.value.content, attrs, scopeAttrs, {
     ...vueProps(machine.value),
   }),
 );

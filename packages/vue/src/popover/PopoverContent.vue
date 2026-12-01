@@ -39,6 +39,7 @@ import { dismissRefused } from '../internal/dismiss-handlers';
 import { DISMISS_LAYER_KEY } from '../internal/dismiss-layer';
 import { useOverlayPositioning } from '../internal/overlay-positioning';
 import { rootElementOf } from '../internal/root-element';
+import { useScopeAttrs } from '../internal/scope-attrs';
 import { warnWithoutTrigger } from '../internal/trigger-warning';
 import { usePopoverContext } from './popover.context';
 import type { PopoverContentEmits, PopoverContentProps } from './popover.types';
@@ -93,6 +94,7 @@ const themeAttrs = useThemeAttrs(popoverAnatomy);
 const direction = useDirection(() => props.dir);
 provideDirection(direction);
 const attrs = useAttrs();
+const scopeAttrs = useScopeAttrs();
 
 // The side and alignment after flip and shift; the requested ones until the first measure.
 const placement = shallowRef<{ side: OverlaySide; align: OverlayAlign } | null>(null);
@@ -128,7 +130,7 @@ const machine = computed(
       ctx.send,
     ).content,
 );
-const bound = computed(() => mergeProps(themeAttrs.value.content, attrs, { ...machine.value }));
+const bound = computed(() => mergeProps(themeAttrs.value.content, attrs, scopeAttrs, { ...machine.value }));
 const priorityAttrs = ['id', 'role', 'tabindex', 'data-state', 'data-side', 'data-align', 'hidden'];
 
 const startGuard = useTemplateRef<HTMLElement>('startGuard');

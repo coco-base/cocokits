@@ -18,6 +18,7 @@ import { dismissRefused } from '../internal/dismiss-handlers';
 import { DISMISS_LAYER_KEY } from '../internal/dismiss-layer';
 import { toVueListeners } from '../internal/listeners';
 import { rootElementOf } from '../internal/root-element';
+import { useScopeAttrs } from '../internal/scope-attrs';
 import { SelectClosedList } from './select-closed-list';
 import { useSelectContext } from './select.context';
 import type { SelectContentEmits, SelectContentProps } from './select-list.types';
@@ -69,6 +70,7 @@ const themeAttrs = useThemeAttrs(selectAnatomy);
 const direction = useDirection(() => props.dir);
 provideDirection(direction);
 const attrs = useAttrs();
+const scopeAttrs = useScopeAttrs();
 
 // The side and alignment after flip and shift; the requested ones until the first measure.
 const placement = shallowRef<{ side: OverlaySide; align: OverlayAlign } | null>(null);
@@ -98,6 +100,7 @@ const bound = computed(() =>
   mergeProps(
     themeAttrs.value.content,
     attrs,
+    scopeAttrs,
     Object.fromEntries(Object.entries(toVueListeners(machine.value)).filter(([, value]) => value !== undefined)),
   ),
 );
