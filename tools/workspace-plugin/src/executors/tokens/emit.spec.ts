@@ -265,6 +265,27 @@ describe('tier 3 component tokens', () => {
     expect(emitTokens(shared, 'css')).toContain('  .cck-button, .cck-button__sub-bar {');
   });
 
+  it('emits a collection with adjacentSiblingBlockNames for the adjacent sibling that follows the block', () => {
+    const next = file(
+      core,
+      color,
+      active,
+      { ...size3, adjacentSiblingBlockNames: ['hint'] },
+      { ...structure3, adjacentSiblingBlockNames: ['hint'] },
+    );
+    const css = emitTokens(next, 'css');
+    expect(css).toContain('  .cck-button[data-size="sm"], .cck-button[data-size="sm"] + .cck-hint {');
+    expect(css).toContain(
+      '  .cck-button, .cck-button[data-size="md"], .cck-button + .cck-hint, .cck-button[data-size="md"] + .cck-hint {',
+    );
+    expect(css).toContain('  .cck-button, .cck-button + .cck-hint {\n    --cck-button-bg: var(--cck-color);');
+  });
+
+  it('refuses an adjacentSiblingBlockNames entry that is not a block slug', () => {
+    const bad = file(core, color, active, { ...structure3, adjacentSiblingBlockNames: ['Hint{'] });
+    expect(() => emitTokens(bad, 'css')).toThrow(/adjacentSiblingBlockNames.*"Hint\{".*block slug/);
+  });
+
   it('refuses an alsoFor entry that is not a block slug', () => {
     const bad = file(core, color, active, { ...structure3, alsoFor: ['Button Bar{'] });
     expect(() => emitTokens(bad, 'css')).toThrow(/alsoFor.*"Button Bar\{".*block slug/);

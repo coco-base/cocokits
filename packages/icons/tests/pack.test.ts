@@ -49,14 +49,19 @@ const NAMES = [
   'resize',
   'house',
   'chevron-up-down',
+  'eye',
+  'eye-off',
+  'phone',
+  'mic-off',
+  'more',
 ];
 
 const camel = (name: string): string => name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()) + 'Icon';
 
 describe('@cocokits/icons pack', () => {
-  it('exports exactly the 44 icons, one per name', () => {
+  it('exports exactly the 49 icons, one per name', () => {
     expect(pack.map(([name]) => name).sort()).toEqual(NAMES.map(camel).sort());
-    expect(NAMES).toHaveLength(44);
+    expect(NAMES).toHaveLength(49);
   });
 
   it.each(pack)('%s has a viewBox and a body that paints with currentColor only', (_name, icon) => {
@@ -65,6 +70,19 @@ describe('@cocokits/icons pack', () => {
     expect(icon.body).toContain('fill="currentColor"');
     expect(icon.body).not.toMatch(/#[0-9a-f]{3,8}|rgb|hsl|stroke=/i);
     expect(icon.body.match(/fill="([^"]*)"/g)?.every((fill) => fill === 'fill="currentColor"')).toBe(true);
+  });
+});
+
+describe('@cocokits/icons even-odd outlines', () => {
+  it.each(pack)('%s sets no fill rule other than even-odd', (_name, icon) => {
+    expect(icon.body).not.toMatch(/(fill|clip)-rule="nonzero"/);
+  });
+
+  it.each(['eye', 'eyeOff', 'micOff', 'more', 'phone'])('%sIcon is drawn with even-odd outlines', (name) => {
+    const icon = pack.find(([exported]) => exported === `${name}Icon`)?.[1];
+    if (!icon) throw new Error(`${name}Icon is not in the pack`);
+    expect(icon.body).toContain('fill-rule="evenodd"');
+    expect(icon.body.match(/<path /g)).toHaveLength(1);
   });
 });
 

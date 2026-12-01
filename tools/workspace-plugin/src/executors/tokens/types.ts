@@ -16,6 +16,8 @@ export interface Collection {
   modes: string[];
   /** Tier 3: further blocks (`tab-nav`) that read the same variables; the collection is emitted for them too. */
   alsoFor?: string[];
+  /** Tier 3: blocks (`hint`) that follow this block as its adjacent sibling and read its variables (`.cck-radio + .cck-hint`). */
+  adjacentSiblingBlockNames?: string[];
   tokens: Token[];
 }
 
