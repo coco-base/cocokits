@@ -321,6 +321,17 @@ export interface SelectRootEmits<T = string, M extends boolean = false> {
    * @cckParity The `update:open` event is the only change event; it carries no reason.
    */
   'update:open': [open: boolean];
+  /**
+   * Emits when the focus leaves the Select, not while it moves from the trigger into its open list. Vue's own `blur`
+   * does not bubble, so `@blur` on this component would otherwise never fire. It carries the `blur` event of the trigger.
+   *
+   * @example
+   * <SelectRoot v-model="dish" @blur="touched = true">...</SelectRoot>
+   *
+   * @cckSemantic none
+   * @cckParity The native `blur` does not bubble; this event reports it once, when the focus leaves.
+   */
+  blur: [event: FocusEvent];
 }
 
 /**

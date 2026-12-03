@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
-import { cleanup, screen, waitFor } from '@testing-library/vue';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/vue';
 import { h, nextTick, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { selectAnatomy } from '@cocokits/machines/select';
@@ -14,6 +14,7 @@ import {
   must,
   nextTask,
   selectRoot,
+  selectView,
   settle,
   stubOverlayBrowser,
   trigger,
@@ -388,5 +389,28 @@ describe('Select touched, dirty and submitted from the owner', () => {
     trigger().focus();
     await user.tab();
     expect(trigger().hasAttribute('aria-invalid')).toBe(false);
+  });
+});
+
+describe('Select blur event', () => {
+  it('emits blur once with the focusout of the trigger when the focus leaves the Select', async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    mountView(selectView({ onBlur }, { items: options }));
+    trigger().focus();
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.tab();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onBlur.mock.calls[0]?.[0]).toBeInstanceOf(FocusEvent);
+  });
+
+  it('does not emit blur while the focus moves from the trigger into its open list', async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    mountView(selectView({ onBlur, filter: true }, { items: options }));
+    await user.click(trigger());
+    const list = await screen.findByRole('listbox');
+    await fireEvent.blur(trigger(), { relatedTarget: list });
+    expect(onBlur).not.toHaveBeenCalled();
   });
 });

@@ -75,7 +75,7 @@ const props = withDefaults(defineProps<SelectRootProps<T, M>>(), {
   dir: undefined,
   asChild: false,
 });
-defineEmits<SelectRootEmits<T, M>>();
+const emit = defineEmits<SelectRootEmits<T, M>>();
 defineSlots<{
   /**
    * The trigger and the list. The slot gives you the value and the open state. When not set, nothing shows.
@@ -342,6 +342,7 @@ const triggerHandlers: SelectTriggerHandlers = {
     typeahead.reset();
     focused.value = false;
     touched.value = true;
+    if (!contentElement.value?.contains(event.relatedTarget as Node | null)) emit('blur', event);
   },
 };
 

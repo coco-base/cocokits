@@ -116,6 +116,7 @@ defineExpose({
     :name="name"
     :form="form"
     :dir="dir"
+    @blur="emit('blur', $event)"
   >
     <template #default="slotProps">
       <slot v-bind="slotProps" />

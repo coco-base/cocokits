@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/vue';
-import { h } from 'vue';
+import { h, type Component } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ChipList, Radio, RadioGroup } from '../src/index';
+import { ChipList, Radio, RadioGroup, SelectRoot } from '../src/index';
+import { themed } from './helpers';
+import { selectParts } from './select-parts';
 
 afterEach(cleanup);
 
@@ -24,6 +26,15 @@ describe('blur of the themed groups', () => {
     const input = screen.getByRole('textbox');
     await fireEvent.focusIn(input);
     await fireEvent.focusOut(input, { relatedTarget: null });
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it('forwards the blur of the select once when the focus leaves it', async () => {
+    const onBlur = vi.fn();
+    render(themed(() => h(SelectRoot as Component, { onBlur }, () => selectParts())));
+    const trigger = screen.getByRole('combobox');
+    await fireEvent.focus(trigger);
+    await fireEvent.blur(trigger, { relatedTarget: null });
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
 });
