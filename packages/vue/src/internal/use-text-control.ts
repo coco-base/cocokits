@@ -162,8 +162,9 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
     class: attrs.class,
   });
 
-  watch(participation.submitted, (submitted) => {
-    if (submitted) submittedCleared.value = false;
+  // Every submit counts, also while `submitted` was already `true` before it.
+  watch(participation.submits, () => {
+    submittedCleared.value = false;
   });
 
   onMounted(() => {
