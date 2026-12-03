@@ -33,6 +33,8 @@ export function toggleCheckboxGroupValue(value: readonly string[], item: string,
 export function getCheckboxGroupProps(state: CheckboxGroupProps, field?: FormFieldControlContext): CheckboxGroupParts {
   const filled = (state.value ?? []).length > 0;
   const { root, control } = getFormFieldControlProps({ ...state, filled }, field);
+  // Required with nothing checked is invalid, as a required radio group is; the field shows its error from it.
+  const invalid = control.invalid === true || (control.required === true && !filled);
   const ariaLabelledBy = groupLabelledBy(state, field);
   const ariaLabel = state.ariaLabel === '' ? undefined : state.ariaLabel;
   return {
@@ -44,10 +46,12 @@ export function getCheckboxGroupProps(state: CheckboxGroupProps, field?: FormFie
       'aria-labelledby': ariaLabelledBy,
       'aria-describedby': root['aria-describedby'],
       'data-disabled': dataAttr(root.disabled === true),
+      'data-required': root['data-required'],
+      'data-invalid': dataAttr(invalid),
       'data-orientation': state.orientation ?? 'vertical',
     },
     checkbox: { name: root.name, disabled: root.disabled },
     named: ariaLabel !== undefined || ariaLabelledBy !== undefined,
-    control: { ...control, group: true },
+    control: { ...control, invalid, group: true },
   };
 }

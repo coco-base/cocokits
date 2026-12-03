@@ -47,6 +47,10 @@ export interface CheckboxGroupRootProps {
   readonly 'aria-describedby'?: string | undefined;
   /** Present (empty) while disabled, by the group or by its field. */
   readonly 'data-disabled'?: '' | undefined;
+  /** Present (empty) while required, by the group or by its field. */
+  readonly 'data-required'?: '' | undefined;
+  /** Present (empty) while invalid: the `invalid` fact, or required with nothing checked. */
+  readonly 'data-invalid'?: '' | undefined;
   /** Always set: `vertical` or `horizontal`. */
   readonly 'data-orientation': CheckboxGroupOrientation;
 }
