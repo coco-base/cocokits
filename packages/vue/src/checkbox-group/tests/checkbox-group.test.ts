@@ -239,4 +239,38 @@ describe('CheckboxGroup submitted', () => {
     await nextTick();
     expect(document.querySelector('.cck-form-field')?.hasAttribute('data-submitted')).toBe(false);
   });
+
+  it('forgets the submit and the touch when the owner sets the value from outside, as a Reset button does', async () => {
+    const value = ref<string[]>([]);
+    mountView(() =>
+      h('form', { novalidate: true, onSubmit: stopSubmit }, [
+        h(FormField, { required: true }, () =>
+          toppings({
+            modelValue: value.value,
+            'onUpdate:modelValue': (next: string[]) => {
+              value.value = next;
+            },
+          }),
+        ),
+      ]),
+    );
+    await nextFrame();
+    const field = (): Element | null => document.querySelector('.cck-form-field');
+    document.querySelector('form')?.requestSubmit();
+    await nextTick();
+    expect(field()?.hasAttribute('data-submitted')).toBe(true);
+    // The user checks a box: the submit stays.
+    await userEvent.setup().click(must(boxes()[0]));
+    expect(value.value).toEqual(['cheese']);
+    expect(field()?.hasAttribute('data-submitted')).toBe(true);
+    // The author resets the value from a `type="button"`.
+    value.value = [];
+    await nextTick();
+    await nextTick();
+    expect(field()?.hasAttribute('data-submitted')).toBe(false);
+    // A new submit shows it again.
+    document.querySelector('form')?.requestSubmit();
+    await nextTick();
+    expect(field()?.hasAttribute('data-submitted')).toBe(true);
+  });
 });

@@ -64,7 +64,9 @@ const focused = ref(false);
 const touched = ref(false);
 const dirty = ref(false);
 // The owner form was submitted since its last reset.
-const submitted = useGroupSubmitted(element);
+const groupSubmitted = useGroupSubmitted(element, model, () => {
+  touched.value = false;
+});
 
 const stringOf = (attr: unknown): string | undefined => (typeof attr === 'string' ? attr : undefined);
 
@@ -87,7 +89,7 @@ const parts = computed(() =>
       ariaLabelledBy: stringOf(attrs['aria-labelledby']),
       ariaDescribedBy: stringOf(attrs['aria-describedby']),
       touched: touched.value,
-      submitted: submitted.value,
+      submitted: groupSubmitted.submitted.value,
       dirty: dirty.value,
       focused: focused.value,
     },
@@ -107,7 +109,9 @@ provide(CHECKBOX_GROUP_KEY, {
     const next = toggleCheckboxGroupValue(value.value, item, checked);
     if (next === value.value) return;
     dirty.value = true;
-    model.value = [...next]; // emits update:modelValue
+    groupSubmitted.ownWrite(() => {
+      model.value = [...next]; // emits update:modelValue
+    });
   },
 });
 

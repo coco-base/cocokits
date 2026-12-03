@@ -26,6 +26,9 @@ const props = withDefaults(defineProps<SelectRootProps<T, M>>(), {
   readonly: undefined,
   required: undefined,
   invalid: undefined,
+  touched: undefined,
+  dirty: undefined,
+  submitted: undefined,
   name: undefined,
   form: undefined,
   dir: undefined,
@@ -107,6 +110,9 @@ defineExpose({
     :readonly="readonly"
     :required="required"
     :invalid="invalid"
+    :touched="touched"
+    :dirty="dirty"
+    :submitted="submitted"
     :name="name"
     :form="form"
     :dir="dir"

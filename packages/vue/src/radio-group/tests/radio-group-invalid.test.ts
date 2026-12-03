@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
-import { createSSRApp, h, nextTick, type VNode } from 'vue';
+import { createSSRApp, h, nextTick, ref, type VNode } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { groupView, mountView, type GroupViewOptions } from './fixtures';
@@ -111,5 +111,39 @@ describe('RadioGroup submitted and blur', () => {
     await user.tab();
     expect(onBlur).toHaveBeenCalledTimes(1);
     expect(onBlur.mock.calls[0]?.[0]).toBeInstanceOf(FocusEvent);
+  });
+
+  it('forgets a submit when the owner passes touched back to false or sets the value from outside', async () => {
+    const touched = ref(true);
+    const value = ref<string | null>(null);
+    const group = groupView({
+      group: {
+        required: true,
+        get touched() {
+          return touched.value;
+        },
+        get modelValue() {
+          return value.value;
+        },
+        'onUpdate:modelValue': (next: string | null) => (value.value = next),
+      },
+    });
+    mountView(() => h('form', { novalidate: true, onSubmit: stopSubmit }, group()));
+    await nextTick();
+    document.querySelector('form')?.requestSubmit();
+    await nextTick();
+    touched.value = false;
+    await nextTick();
+    await nextTick();
+    expect(root().hasAttribute('data-invalid')).toBe(false);
+    document.querySelector('form')?.requestSubmit();
+    await nextTick();
+    expect(root().hasAttribute('data-invalid')).toBe(true);
+    value.value = 'pro';
+    await nextTick();
+    value.value = null;
+    await nextTick();
+    await nextTick();
+    expect(root().hasAttribute('data-invalid')).toBe(false);
   });
 });

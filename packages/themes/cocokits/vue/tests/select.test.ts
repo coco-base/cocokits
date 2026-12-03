@@ -4,7 +4,7 @@ import { h, nextTick, ref, type Component, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SelectItem as BaseSelectItem } from '@cocokits/vue/select';
 import { cocokitsThemeConfig } from '@cocokits/theme-cocokits';
-import { SelectGroup, SelectItem, SelectRoot } from '../src/index';
+import { FormField, SelectGroup, SelectItem, SelectRoot } from '../src/index';
 import { selectParts, type PartsOptions } from './select-parts';
 import { themed } from './helpers';
 
@@ -123,5 +123,42 @@ describe('theme select', () => {
     render(themed(() => h(SelectRoot as Component, { ref: select }, () => selectParts())));
     await nextTick();
     expect(select.value?.element).toBe(screen.getByRole('combobox'));
+  });
+
+  it('passes touched, dirty and submitted to the base: the owner takes the submit back with `submitted` false', async () => {
+    for (const name of ['touched', 'dirty', 'submitted']) {
+      expect(Object.keys((SelectRoot as Component & { props: object }).props)).toContain(name);
+    }
+    const submitted = ref(false);
+    const { container } = render(
+      themed(() =>
+        h(
+          'form',
+          {
+            novalidate: true,
+            onSubmit: (event: Event) => {
+              event.preventDefault();
+            },
+          },
+          [
+            h(FormField as Component, null, () =>
+              h(SelectRoot as Component, { required: true, submitted: submitted.value, touched: false }, () =>
+                selectParts(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await nextTick();
+    const field = (): Element | null => container.querySelector('.cck-form-field');
+    container.querySelector('form')?.requestSubmit();
+    submitted.value = true;
+    await nextTick();
+    expect(field()?.hasAttribute('data-submitted')).toBe(true);
+    submitted.value = false;
+    await nextTick();
+    await nextTick();
+    expect(field()?.hasAttribute('data-submitted')).toBe(false);
   });
 });

@@ -76,6 +76,7 @@ provide(radioGroupThemeKey, values);
     :dir="dir"
     :as="as"
     :as-child="asChild"
+    @blur="(event: FocusEvent) => emit('blur', event)"
   >
     <slot />
   </BaseRadioGroup>

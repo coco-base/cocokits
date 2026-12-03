@@ -10,6 +10,7 @@ import {
   useAttrs,
   useId,
   useTemplateRef,
+  watch,
   type ComponentPublicInstance,
 } from 'vue';
 import {
@@ -82,7 +83,19 @@ const touchedState = shallowRef(false);
 // Set when a radio blocked a submit of the owner form; a form reset clears it.
 const blocked = shallowRef(false);
 // The owner form was submitted (also a `novalidate` one, which blocks nothing); a form reset clears it.
-const formSubmitted = useGroupSubmitted(element);
+const groupSubmitted = useGroupSubmitted(element, model, () => {
+  touchedState.value = false;
+  blocked.value = false;
+});
+// The owner takes `touched` back from `true` to `false`: it starts over, so the submit is forgotten too.
+watch(
+  () => props.touched,
+  (touched, was) => {
+    if (was !== true || touched !== false) return;
+    groupSubmitted.clear();
+    blocked.value = false;
+  },
+);
 const stringOf = (attr: unknown): string | undefined => (typeof attr === 'string' ? attr : undefined);
 
 const registry = new Set<RadioGroupRegistration>();
@@ -98,7 +111,7 @@ const state = computed<RadioGroupState>(() => ({
   disabled: props.disabled,
   required: props.required,
   touched: props.touched ?? touchedState.value,
-  submitted: blocked.value || formSubmitted.value,
+  submitted: blocked.value || groupSubmitted.submitted.value,
   form: props.form,
   orientation: props.orientation,
   loop: props.loop,
@@ -168,7 +181,9 @@ function syncAll(): void {
 }
 
 function setValue(value: string | null): void {
-  model.value = value; // emits update:modelValue
+  groupSubmitted.ownWrite(() => {
+    model.value = value; // emits update:modelValue
+  });
   syncAll();
 }
 
