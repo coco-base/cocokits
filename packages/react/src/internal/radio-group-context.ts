@@ -20,6 +20,8 @@ export interface RadioGroupContextValue {
   readonly setValue: (value: string, details: ChoiceControlChangeDetails) => void;
   /** Restores the value the group had at mount after a reset of the owner form; once per reset event. */
   readonly reset: (event: Event | null) => void;
+  /** A radio tells the group that its owner form was submitted, also when the form has `novalidate`. */
+  readonly submit: () => void;
   /** Registers a radio; returns the function that unregisters it. */
   readonly register: (read: () => RadioGroupRegistration) => () => void;
   /** Lists the radios again, for a radio whose `value` or `disabled` changed. */

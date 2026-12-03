@@ -52,6 +52,8 @@ function CheckboxGroupImpl({
   const elementRef = useRef<HTMLElement | null>(null);
   // What a form reset restores: the list at mount.
   const [mountValue] = useState<readonly string[]>(() => valueProp ?? defaultValue ?? NO_VALUE);
+  // Set when the owner form was submitted, also with `novalidate`; a form reset clears it.
+  const [submitted, setSubmitted] = useState(false);
   const lastReset = useRef<Event | null>(null);
   const [value, setValue] = useControllableState<readonly string[], CheckboxGroupChangeDetails>({
     value: valueProp,
@@ -75,6 +77,7 @@ function CheckboxGroupImpl({
       name,
       disabled,
       hidden,
+      submitted,
     },
     field ? { ids: primary ? field.ids : undefined, state: field.own, hasLabel: field.hasLabel } : undefined,
   );
@@ -99,10 +102,14 @@ function CheckboxGroupImpl({
     toggle: (item, checked, details) => {
       setValue(toggleCheckboxGroupValue(value, item, checked), details);
     },
+    submit: () => {
+      setSubmitted(true);
+    },
     reset: (event) => {
       // Every checkbox of the group reports the same reset; the group answers it once.
       if (event !== null && lastReset.current === event) return;
       lastReset.current = event;
+      setSubmitted(false);
       setValue(mountValue, { reason: 'form-reset', event });
     },
   };

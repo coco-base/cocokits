@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { useState, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Checkbox } from '../../checkbox';
+import { FieldError } from '../../field-error';
 import { FormField } from '../../form-field';
 import { Input } from '../../input';
 import { Label } from '../../label';
@@ -225,5 +226,42 @@ describe('CheckboxGroup name warning', () => {
     render(<Pizza {...props} />);
     await frame();
     expect(warn).toHaveBeenCalledTimes(calls);
+  });
+});
+
+describe('CheckboxGroup required and invalid', () => {
+  it('renders data-required and data-invalid for a required field with nothing checked', () => {
+    render(
+      <FormField label={<Label>Toppings</Label>} required>
+        <Pizza aria-label={undefined} />
+      </FormField>,
+    );
+    expect(group().hasAttribute('data-required')).toBe(true);
+    expect(group().hasAttribute('data-invalid')).toBe(true);
+  });
+
+  it('clears data-invalid when a value is checked', async () => {
+    render(
+      <FormField label={<Label>Toppings</Label>} required>
+        <Pizza aria-label={undefined} />
+      </FormField>,
+    );
+    await userEvent.click(box('Cheese'));
+    expect(group().hasAttribute('data-required')).toBe(true);
+    expect(group().hasAttribute('data-invalid')).toBe(false);
+  });
+
+  it('shows the error of its field after a submit of a novalidate form with no touch', async () => {
+    render(
+      <form noValidate>
+        <FormField label={<Label>Toppings</Label>} required error={<FieldError>Pick one.</FieldError>}>
+          <Pizza aria-label={undefined} />
+        </FormField>
+        <button type="submit">go</button>
+      </form>,
+    );
+    expect(screen.queryByText('Pick one.')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'go' }));
+    expect(screen.getByText('Pick one.')).toBeTruthy();
   });
 });

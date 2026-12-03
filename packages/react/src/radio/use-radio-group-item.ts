@@ -66,6 +66,8 @@ export interface RadioGroupItemOptions {
   readonly form: string | undefined;
   /** The input element ref. */
   readonly elementRef: RefObject<HTMLInputElement | null>;
+  /** Whether the owner form was submitted since the last reset. */
+  readonly submitted: boolean;
 }
 
 /**
@@ -77,7 +79,7 @@ export interface RadioGroupItemOptions {
  * @returns The facts for the input.
  */
 export function useRadioGroupItem(options: RadioGroupItemOptions): RadioItemFacts {
-  const { group, itemValue, name, disabled, required, form, elementRef } = options;
+  const { group, itemValue, name, disabled, required, form, elementRef, submitted } = options;
   // What the group reads when it lists its radios; set before the registration below runs.
   const registration = useRef<RadioGroupRegistration>({ element: null });
   useIsomorphicLayoutEffect(() => {
@@ -95,6 +97,12 @@ export function useRadioGroupItem(options: RadioGroupItemOptions): RadioItemFact
   useIsomorphicLayoutEffect(() => {
     refresh?.();
   });
+
+  // A `novalidate` form blocks nothing, so the group learns of a submit here and not from `invalid`.
+  const submit = group?.submit;
+  useEffect(() => {
+    if (submitted) submit?.();
+  }, [submitted, submit]);
 
   const inGroup = group !== null;
   useEffect(() => {

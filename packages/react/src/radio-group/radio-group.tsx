@@ -101,7 +101,7 @@ function RadioGroupImpl({
   });
   // Set when the focus leaves the group; a `touched` you pass wins.
   const [touchedState, setTouchedState] = useState(false);
-  // Set when a radio blocked a submit of the owner form; a form reset clears it.
+  // Set when the owner form was submitted or a radio blocked it; a form reset clears it.
   const [submitted, setSubmitted] = useState(false);
   const [items, setItems] = useState<readonly RadioGroupItem[]>([]);
   const [mounted, setMounted] = useState(false);
@@ -225,6 +225,10 @@ function RadioGroupImpl({
     element(result.activate)?.click();
   };
 
+  const submit = useCallback((): void => {
+    setSubmitted(true);
+  }, []);
+
   const reset = useCallback(
     (event: Event | null): void => {
       // Every radio of the group reports the same reset; the group answers it once.
@@ -248,10 +252,11 @@ function RadioGroupImpl({
         setValue(next, details);
       },
       reset,
+      submit,
       register,
       refresh,
     }),
-    [machineState, fieldContext, current, setValue, reset, register, refresh],
+    [machineState, fieldContext, current, setValue, reset, submit, register, refresh],
   );
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {

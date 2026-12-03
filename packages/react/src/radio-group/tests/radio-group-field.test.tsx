@@ -144,4 +144,23 @@ describe('RadioGroup and a blocked submit', () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
     expect(group().hasAttribute('aria-invalid')).toBe(false);
   });
+
+  it('shows the invalid state after a submit of a novalidate form with no touch, and a reset clears it', async () => {
+    const { container } = render(
+      <form noValidate>
+        <Plans aria-label="Plan" required />
+        <button type="submit">go</button>
+      </form>,
+    );
+    const form = container.querySelector('form');
+    if (!form) throw new Error('No form rendered.');
+    expect(group().hasAttribute('aria-invalid')).toBe(false);
+    await userEvent.click(screen.getByRole('button', { name: 'go' }));
+    expect(group().getAttribute('aria-invalid')).toBe('true');
+    act(() => {
+      form.reset();
+    });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(group().hasAttribute('aria-invalid')).toBe(false);
+  });
 });
