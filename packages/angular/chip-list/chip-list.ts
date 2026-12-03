@@ -93,7 +93,7 @@ export type ChipListChangeDetails<T extends ChipListEntry = string> = ValueChang
     '(focusout)': 'onFocusOut($event)',
   },
   template: `
-    @for (entry of value(); track $index) {
+    @for (entry of items(); track $index) {
       @let chip = parts().chip(entry);
       <cck-chip
         [removable]="chip.removable"
@@ -238,6 +238,10 @@ export class CckChipList<T extends ChipListEntry = string>
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('input');
   private readonly injector = inject(Injector);
+  /** The value as a list: `ngModel` first writes `null` and `undefined` into the model. */
+  private readonly items = computed(
+    (): ChipListValue<T> => (this.value() as ChipListValue<T> | null | undefined) ?? [],
+  );
   private mountValue: ChipListValue<T> = [];
   private chipAction: { readonly kind: 'remove' | 'toggle'; readonly index: number } | null = null;
 
@@ -259,7 +263,7 @@ export class CckChipList<T extends ChipListEntry = string>
       {
         ...this.facts(),
         id: this.id(),
-        value: this.value(),
+        value: this.items(),
         draft: this.draft(),
         placeholder: this.placeholder(),
         ...(blocked ? { invalid: true, submitted: true } : {}),
@@ -273,7 +277,7 @@ export class CckChipList<T extends ChipListEntry = string>
   constructor() {
     super();
     afterNextRender(() => {
-      this.mountValue = this.value();
+      this.mountValue = this.items();
     });
     checkNameWhenAttached(
       () => this.inputRef().nativeElement,
@@ -284,7 +288,7 @@ export class CckChipList<T extends ChipListEntry = string>
     // Runs before the view updates, while the focused remove button is still in the document: the focus goes to the
     // text box when the button goes away (its position is no longer in the value) or the list turns read-only.
     effect(() => {
-      const length = this.value().length;
+      const length = this.items().length;
       const { disabled, readOnly } = this.parts().control;
       untracked(() => {
         const remove = '.' + chipAnatomy.classes.remove;
@@ -335,7 +339,7 @@ export class CckChipList<T extends ChipListEntry = string>
   }
 
   protected onKeyDown(event: KeyboardEvent): void {
-    const last = getChipListBackspaceTarget(event, this.draft(), this.value());
+    const last = getChipListBackspaceTarget(event, this.draft(), this.items());
     if (last !== null && !this.parts().chipDisabled) {
       event.preventDefault();
       this.chipStop(last)?.focus();
@@ -372,7 +376,7 @@ export class CckChipList<T extends ChipListEntry = string>
     const action = this.chipAction;
     this.chipAction = null;
     if (action === null) return;
-    const value = this.value();
+    const value = this.items();
     const next =
       action.kind === 'remove' ? removeChipListValue(value, action.index) : toggleChipListItem(value, action.index);
     if (next !== value) this.commit(next, action.kind, event);
@@ -382,7 +386,7 @@ export class CckChipList<T extends ChipListEntry = string>
   protected onChipKeyDown(event: KeyboardEvent, index: number): void {
     const key = getChipListRemoveKey(event);
     if (key === null) return;
-    const value = this.value();
+    const value = this.items();
     const next = removeChipListValue(value, index);
     if (next === value) return;
     event.preventDefault();
@@ -400,7 +404,7 @@ export class CckChipList<T extends ChipListEntry = string>
 
   /** Adds the typed text, if it is new, and clears the text box either way. */
   private add(event: Event): void {
-    const value = this.value();
+    const value = this.items();
     const next = addChipListValue(value, this.draft());
     this.draft.set('');
     if (next !== value) this.commit(next, 'add', event);

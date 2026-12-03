@@ -23,6 +23,7 @@ import type {
   FormFieldControlState,
 } from '@cocokits/machines/form-field';
 import type { Subscription } from 'rxjs';
+import { addDirectiveValidators } from './directive-validators';
 
 /**
  * What a form control needs from its machine: the facts on its root, and the report for the field.
@@ -341,6 +342,7 @@ export abstract class CckFormControlBase {
     const next = control instanceof AbstractControl ? control : undefined;
     if (next === this.watched) return;
     this.watched = next;
+    addDirectiveValidators(this.ngControl);
     this.resetWatch?.unsubscribe();
     this.resetWatch = next?.events.subscribe((event) => {
       if (event instanceof FormResetEvent) this.clearSubmitted();

@@ -153,6 +153,8 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
         }
       : undefined;
   });
+  /** The value as a list: `ngModel` first writes `null` and `undefined` into the model. @internal */
+  readonly _checked = computed((): readonly string[] => (this.value() as readonly string[] | null | undefined) ?? []);
   private mountValue: readonly string[] = [];
   private lastReset: Event | undefined;
 
@@ -163,7 +165,7 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
         id: this.written.id,
         name: this.name() || undefined,
         disabled: this.disabled(),
-        value: this.value(),
+        value: this._checked(),
         orientation: this.orientation(),
         ariaLabel: this.written.ariaLabel,
         ariaLabelledBy: this.written.ariaLabelledBy,
@@ -176,7 +178,7 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   constructor() {
     this.control?.report(computed(() => this._parts().control));
     afterNextRender(() => {
-      this.mountValue = untracked(this.value);
+      this.mountValue = untracked(this._checked);
       if (typeof ngDevMode !== 'undefined' && !ngDevMode) return;
       if (!untracked(this._parts).named) console.warn(CHECKBOX_GROUP_NAME_WARNING);
     });
@@ -191,8 +193,8 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
    * @internal
    */
   _userChanged(item: string, checked: boolean, event: Event): void {
-    const next = toggleCheckboxGroupValue(this.value(), item, checked);
-    if (next === this.value()) return;
+    const next = toggleCheckboxGroupValue(this._checked(), item, checked);
+    if (next === this._checked()) return;
     this.value.set(next);
     this.valueChangeDetails.emit({ value: next, reason: 'user', event });
   }
@@ -207,7 +209,7 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   _formReset(event: Event): void {
     if (this.lastReset === event) return;
     this.lastReset = event;
-    if (this.value() === this.mountValue) return;
+    if (this._checked() === this.mountValue) return;
     this.value.set(this.mountValue);
     this.valueChangeDetails.emit({ value: this.mountValue, reason: 'form-reset', event });
   }

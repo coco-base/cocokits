@@ -130,7 +130,7 @@ export class CckCheckbox extends CckCheckControlBase {
     return getCheckboxProps(
       {
         ...state,
-        checked: key !== undefined && group.value().includes(key),
+        checked: key !== undefined && group._checked().includes(key),
         name: (state.name ?? '') === '' ? name : state.name,
         disabled: state.disabled === true || disabled === true,
       },
