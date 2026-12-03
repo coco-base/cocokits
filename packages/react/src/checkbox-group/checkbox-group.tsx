@@ -1,6 +1,16 @@
 'use client';
 
-import { isValidElement, useEffect, useId, useRef, useState, type ReactElement, type Ref } from 'react';
+import {
+  isValidElement,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FocusEvent,
+  type ReactElement,
+  type Ref,
+} from 'react';
 import {
   CHECKBOX_GROUP_NAME_WARNING,
   checkboxGroupAnatomy,
@@ -8,6 +18,7 @@ import {
   toggleCheckboxGroupValue,
 } from '@cocokits/machines/checkbox-group';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
+import { composeEventHandlers } from '../internal/compose-event-handlers';
 import { CheckboxGroupContext, type CheckboxGroupContextValue } from '../internal/checkbox-group-context';
 import { isDevelopment } from '../internal/dev';
 import { FormFieldContext, useFormFieldContext } from '../internal/form-field-context';
@@ -16,6 +27,7 @@ import { renderElement } from '../internal/render-element';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useMergedRef } from '../internal/use-merged-ref';
+import { useStartOver } from '../internal/use-start-over';
 import type {
   CheckboxGroupChangeDetails,
   CheckboxGroupProps,
@@ -28,6 +40,9 @@ interface ElementProps {
 }
 
 const NO_VALUE: readonly string[] = [];
+
+const sameList = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length === b.length && a.every((item, index) => item === b[index]);
 
 function CheckboxGroupImpl({
   value: valueProp,
@@ -54,6 +69,8 @@ function CheckboxGroupImpl({
   const [mountValue] = useState<readonly string[]>(() => valueProp ?? defaultValue ?? NO_VALUE);
   // Set when the owner form was submitted, also with `novalidate`; a form reset clears it.
   const [submitted, setSubmitted] = useState(false);
+  // Set when the focus leaves the group.
+  const [touched, setTouched] = useState(false);
   const lastReset = useRef<Event | null>(null);
   const [value, setValue] = useControllableState<readonly string[], CheckboxGroupChangeDetails>({
     value: valueProp,
@@ -61,6 +78,14 @@ function CheckboxGroupImpl({
     onChange: onValueChange,
     name: '<CheckboxGroup value>',
   });
+  const startOver = useStartOver(
+    value,
+    sameList,
+    useCallback(() => {
+      setTouched(false);
+      setSubmitted(false);
+    }, []),
+  );
   const primary = useControlClaim(
     field,
     elementRef,
@@ -77,6 +102,7 @@ function CheckboxGroupImpl({
       name,
       disabled,
       hidden,
+      touched,
       submitted,
     },
     field ? { ids: primary ? field.ids : undefined, state: field.own, hasLabel: field.hasLabel } : undefined,
@@ -95,21 +121,28 @@ function CheckboxGroupImpl({
     };
   }, [named]);
 
+  const submit = useCallback((): void => {
+    setSubmitted(true);
+  }, []);
+
   // The React Compiler memoizes the value; it changes only with the list and the two facts.
   const context: CheckboxGroupContextValue = {
     value,
     facts: parts.checkbox,
+    epoch: startOver.epoch,
     toggle: (item, checked, details) => {
-      setValue(toggleCheckboxGroupValue(value, item, checked), details);
+      const next = toggleCheckboxGroupValue(value, item, checked);
+      startOver.own(next);
+      setValue(next, details);
     },
-    submit: () => {
-      setSubmitted(true);
-    },
+    submit,
     reset: (event) => {
       // Every checkbox of the group reports the same reset; the group answers it once.
       if (event !== null && lastReset.current === event) return;
       lastReset.current = event;
+      setTouched(false);
       setSubmitted(false);
+      startOver.own(mountValue);
       setValue(mountValue, { reason: 'form-reset', event });
     },
   };
@@ -118,7 +151,14 @@ function CheckboxGroupImpl({
   const mergedRef = useMergedRef<HTMLElement>(ref, elementProp, elementRef);
   const props = mergeProps(
     { ...themeAttrs, ...toReactProps(parts.root), ref: mergedRef },
-    { ...rest, hidden, children },
+    {
+      ...rest,
+      onBlur: composeEventHandlers(rest.onBlur, (event: FocusEvent<HTMLElement>) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setTouched(true);
+      }),
+      hidden,
+      children,
+    },
   ) as unknown as CheckboxGroupRenderProps;
   const state: CheckboxGroupState = {
     value,

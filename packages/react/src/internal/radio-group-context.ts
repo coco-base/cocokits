@@ -16,6 +16,8 @@ export interface RadioGroupContextValue {
   readonly value: string | null;
   /** The facts of one radio: checked, name, disabled, required, form and the tab stop. */
   readonly facts: (item: RadioGroupItem) => RadioGroupRadioFacts;
+  /** Counts the times the group started over; a radio clears its own submit when it changes. */
+  readonly epoch: number;
   /** Sets the group value after a user check; reports through `onValueChange`. */
   readonly setValue: (value: string, details: ChoiceControlChangeDetails) => void;
   /** Restores the value the group had at mount after a reset of the owner form; once per reset event. */

@@ -10,6 +10,8 @@ export interface CheckboxGroupContextValue {
   readonly value: readonly string[];
   /** What every checkbox gets from the group: `name` and `disabled`. */
   readonly facts: CheckboxGroupCheckboxFacts;
+  /** Counts the times the group started over; a checkbox clears its own submit when it changes. */
+  readonly epoch: number;
   /** Adds or removes one value after a user change; reports through `onValueChange`. */
   readonly toggle: (item: string, checked: boolean, details: ChoiceControlChangeDetails) => void;
   /** A checkbox tells the group that its owner form was submitted. */

@@ -37,6 +37,7 @@ import { useControlClaim, useControlReport } from '../internal/use-field-control
 import { useControllableState } from '../internal/use-controllable-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
+import { useStartOver } from '../internal/use-start-over';
 import type {
   RadioGroupChangeDetails,
   RadioGroupProps,
@@ -103,6 +104,14 @@ function RadioGroupImpl({
   const [touchedState, setTouchedState] = useState(false);
   // Set when the owner form was submitted or a radio blocked it; a form reset clears it.
   const [submitted, setSubmitted] = useState(false);
+  const { epoch, own } = useStartOver(
+    value ?? null,
+    Object.is,
+    useCallback(() => {
+      setTouchedState(false);
+      setSubmitted(false);
+    }, []),
+  );
   const [items, setItems] = useState<readonly RadioGroupItem[]>([]);
   const [mounted, setMounted] = useState(false);
   // A mutable set the radios fill in their layout effects; state, not a ref, so the key handler can read it.
@@ -236,9 +245,10 @@ function RadioGroupImpl({
       lastReset.current = event;
       setTouchedState(false);
       setSubmitted(false);
+      own(mountValue);
       setValue(mountValue, { reason: 'form-reset', event });
     },
-    [setValue, mountValue],
+    [setValue, mountValue, own],
   );
 
   // The rendered props send nothing; the key handler sends through `dispatch`.
@@ -248,7 +258,9 @@ function RadioGroupImpl({
     () => ({
       value: current,
       facts: (item) => getRadioGroupProps(machineState, ignore, fieldContext).radio(item),
+      epoch: epoch,
       setValue: (next, details) => {
+        own(next);
         setValue(next, details);
       },
       reset,
@@ -256,7 +268,7 @@ function RadioGroupImpl({
       register,
       refresh,
     }),
-    [machineState, fieldContext, current, setValue, reset, submit, register, refresh],
+    [machineState, fieldContext, current, setValue, own, epoch, reset, submit, register, refresh],
   );
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {

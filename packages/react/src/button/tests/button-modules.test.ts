@@ -115,6 +115,7 @@ describe('emitted modules keep their "use client"', () => {
       'internal/use-modal-at-open.js',
       'internal/use-part-icon.js',
       'internal/use-positioning-options.js',
+      'internal/use-start-over.js',
       'internal/use-text-control.js',
       'internal/use-trigger-warning.js',
       'internal/use-unnamed-warning.js',
