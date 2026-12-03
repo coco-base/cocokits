@@ -8,14 +8,14 @@ import {
   DestroyRef,
   inject,
   input,
+  linkedSignal,
   model,
   output,
-  signal,
   untracked,
   type Signal,
 } from '@angular/core';
 import { AbstractControl, FormResetEvent, NgControl } from '@angular/forms';
-import type { FormValueControl } from '@angular/forms/signals';
+import { FORM_FIELD, type FormValueControl } from '@angular/forms/signals';
 import { themeAttrs } from '@cocokits/angular-core';
 import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE, addDirectiveValidators } from '@cocokits/angular/form-control';
 import { CckFormField } from '@cocokits/angular/form-field';
@@ -140,9 +140,16 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
-  private readonly touchedState = signal(false);
-  /** Set when the owner form was submitted; a form reset clears it. */
-  private readonly submitted = signal(false);
+  /** The Signal Forms binding of the element, when there is one. */
+  private readonly formField = inject(FORM_FIELD, { self: true, optional: true });
+  /** Whether Signal Forms marked the field touched; a reset of the signal form clears it. */
+  private readonly fieldTouched = computed(() => this.formField?.state().touched() ?? false);
+  private readonly touchedState = linkedSignal(() => this.fieldTouched());
+  /** Set when the owner form was submitted; a form reset, native or of Signal Forms, clears it. */
+  private readonly submitted = linkedSignal<boolean, boolean>({
+    source: this.fieldTouched,
+    computation: (touched, previous) => touched && (previous?.value ?? false),
+  });
   private watched: AbstractControl | undefined;
   private resetWatch: Subscription | undefined;
   private readonly field = inject(CckFormField, { optional: true });
