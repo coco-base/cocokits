@@ -110,8 +110,7 @@ export class CckTooltip {
    * @example
    * <button type="button" [cckTooltipTriggerFor]="copy" [(cckTooltipOpen)]="open">Copy</button>
    * <ng-template #copy><cck-tooltip-content>Copy the link</cck-tooltip-content></ng-template>
-   * @cckParity Only this framework has this member; it is the open state of `show()` and `hide()`.
-   * @cckSemantic none
+   * @cckSemantic tooltip.open
    * @defaultValue false
    */
   readonly open = model(false, { alias: 'cckTooltipOpen' });

@@ -1,19 +1,23 @@
 import {
   Directive,
   ElementRef,
+  afterEveryRender,
   afterNextRender,
   booleanAttribute,
   computed,
+  DestroyRef,
   inject,
   input,
   model,
   output,
+  signal,
   untracked,
   type Signal,
 } from '@angular/core';
+import { AbstractControl, FormResetEvent, NgControl } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { themeAttrs } from '@cocokits/angular-core';
-import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE } from '@cocokits/angular/form-control';
+import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE, addDirectiveValidators } from '@cocokits/angular/form-control';
 import { CckFormField } from '@cocokits/angular/form-field';
 import {
   CHECKBOX_GROUP_NAME_WARNING,
@@ -26,6 +30,7 @@ import {
 } from '@cocokits/machines/checkbox-group';
 import type { FormFieldControlContext } from '@cocokits/machines/form-field';
 import type { ValueChangeDetails } from '@cocokits/shared';
+import type { Subscription } from 'rxjs';
 
 /** Why the value of a Checkbox group changed. */
 export type CheckboxGroupChangeReason = MachineChangeReason;
@@ -134,6 +139,12 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   readonly _theme = themeAttrs(checkboxGroupAnatomy);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly ngControl = inject(NgControl, { self: true, optional: true });
+  private readonly touchedState = signal(false);
+  /** Set when the owner form was submitted; a form reset clears it. */
+  private readonly submitted = signal(false);
+  private watched: AbstractControl | undefined;
+  private resetWatch: Subscription | undefined;
   private readonly field = inject(CckFormField, { optional: true });
   private readonly control = inject(CCK_FIELD_ZONE, { optional: true }) ? undefined : this.field?._register(() => null);
   /** The attributes the author wrote on the element; they name and describe the group. */
@@ -165,6 +176,8 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
         id: this.written.id,
         name: this.name() || undefined,
         disabled: this.disabled(),
+        touched: this.touchedState(),
+        submitted: this.submitted(),
         value: this._checked(),
         orientation: this.orientation(),
         ariaLabel: this.written.ariaLabel,
@@ -177,6 +190,14 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
 
   constructor() {
     this.control?.report(computed(() => this._parts().control));
+    afterEveryRender({
+      read: () => {
+        this.watchControl();
+      },
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.resetWatch?.unsubscribe();
+    });
     afterNextRender(() => {
       this.mountValue = untracked(this._checked);
       if (typeof ngDevMode !== 'undefined' && !ngDevMode) return;
@@ -209,13 +230,44 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   _formReset(event: Event): void {
     if (this.lastReset === event) return;
     this.lastReset = event;
+    this.clearState();
     if (this._checked() === this.mountValue) return;
     this.value.set(this.mountValue);
     this.valueChangeDetails.emit({ value: this.mountValue, reason: 'form-reset', event });
   }
 
+  /**
+   * A checkbox of the group reports whether the owner form was submitted since the last reset.
+   *
+   * @param submitted - Whether a submit was attempted.
+   * @internal
+   */
+  _setSubmitted(submitted: boolean): void {
+    this.submitted.set(submitted);
+  }
+
   protected onFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget;
-    if (!(next instanceof Node && this.host.contains(next))) this.touch.emit();
+    if (next instanceof Node && this.host.contains(next)) return;
+    this.touchedState.set(true);
+    this.touch.emit();
+  }
+
+  private clearState(): void {
+    this.touchedState.set(false);
+    this.submitted.set(false);
+  }
+
+  /** Adds the validators of the directives to a bound control, and follows its reset events. */
+  private watchControl(): void {
+    const control = this.ngControl?.control;
+    const next = control instanceof AbstractControl ? control : undefined;
+    if (next === this.watched) return;
+    this.watched = next;
+    addDirectiveValidators(this.ngControl);
+    this.resetWatch?.unsubscribe();
+    this.resetWatch = next?.events.subscribe((event) => {
+      if (event instanceof FormResetEvent) this.clearState();
+    });
   }
 }
