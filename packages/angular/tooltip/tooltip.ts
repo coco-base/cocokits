@@ -8,8 +8,10 @@ import {
   afterRenderEffect,
   booleanAttribute,
   computed,
+  effect,
   inject,
   input,
+  model,
   numberAttribute,
   signal,
   untracked,
@@ -60,8 +62,13 @@ const toDelay = (value: unknown): number | undefined => (value == null ? undefin
  *
  * @remarks With a text, the trigger is described by a hidden copy of the text, also while the tooltip is closed.
  *
+ * To open it from code, bind `[(cckTooltipOpen)]`, or call `show()`, `hide()` and `toggle()`. Both work with both forms.
+ *
  * @example
  * <button cckTooltip="Copy link" type="button">Copy</button>
+ * @example
+ * <button cckTooltip="Copy link" type="button" [(cckTooltipOpen)]="open">Copy</button>
+ * <!-- In the class: open = signal(false); -->
  * @example
  * <button type="button" [cckTooltipTriggerFor]="copy">Copy</button>
  * <ng-template #copy>
@@ -94,6 +101,20 @@ export class CckTooltip {
    * @cckShortForm
    */
   readonly message = input('', { alias: 'cckTooltip', transform: toText });
+
+  /**
+   * Whether the tooltip is shown. Set it to show or hide the tooltip at once. The tooltip writes it when it opens or closes itself: on hover, focus, Escape, a press, a scroll or after a delay.
+   * @remarks The name has the `cckTooltip` prefix, so the `[(open)]` of a popover or menu trigger on the same element never sets it. A disabled tooltip stays closed and writes `false`.
+   * @example
+   * <button cckTooltip="Copy link" type="button" [(cckTooltipOpen)]="open">Copy</button>
+   * @example
+   * <button type="button" [cckTooltipTriggerFor]="copy" [(cckTooltipOpen)]="open">Copy</button>
+   * <ng-template #copy><cck-tooltip-content>Copy the link</cck-tooltip-content></ng-template>
+   * @cckParity Only this framework has this member; it is the open state of `show()` and `hide()`.
+   * @cckSemantic none
+   * @defaultValue false
+   */
+  readonly open = model(false, { alias: 'cckTooltipOpen' });
 
   /**
    * How long the tooltip waits to show after a mouse or pen hover, in milliseconds. Keyboard focus shows it at once.
@@ -202,7 +223,9 @@ export class CckTooltip {
   private readonly text = computed(() => this.message().trim());
   /** Whether there is something to show: a template, or a message. */
   private readonly hasContent = computed(() => this._template() !== null || this.text() !== '');
-  private readonly isOpen = signal(false);
+  private readonly isOpen = this.open;
+  /** The state the dismiss layer and the origin follow, so the model can be set from outside. */
+  private applied = false;
   /** The point the open tooltip was opened at, when it was opened with one. */
   private readonly origin = signal<TooltipOrigin | null>(null);
   /** The point the next opening uses; set by a pointer entering, a focus or `show()`. */
@@ -310,6 +333,14 @@ export class CckTooltip {
       }
     });
 
+    // The parent sets the model: it opens and closes the tooltip like a hover that needs no delay.
+    effect(() => {
+      const open = this.open();
+      untracked(() => {
+        this.apply(open);
+      });
+    });
+
     const hasBubble = computed(() => this._template() === null && this.text() !== '');
     this.overlay = createTooltipOverlay({
       shown: this.shown,
@@ -411,16 +442,24 @@ export class CckTooltip {
     if (next.schedule) this.change(next.schedule.open, next.schedule.delay);
   }
 
+  /** Follows the state: the origin and the dismiss layer of an opening, once per change. */
+  private apply(open: boolean): void {
+    if (this.applied === open) return;
+    this.applied = open;
+    if (open) {
+      this.origin.set(this.nextOrigin);
+      this.overlay.startDismissLayer();
+    } else this.overlay.stopDismissLayer();
+  }
+
   /** Cancels the pending change, then applies `open` after `delay` milliseconds (at once for `0`). */
   private change(open: boolean, delay: number): void {
     this.cancel();
     const apply = (): void => {
       this.timer = undefined;
       if (this.isOpen() === open || this.disabled()) return;
-      if (open) this.origin.set(this.nextOrigin);
       this.isOpen.set(open);
-      if (open) this.overlay.startDismissLayer();
-      else this.overlay.stopDismissLayer();
+      this.apply(open);
     };
     // The delay timer starts outside the zone; only its callback, which writes state, comes back in.
     if (delay > 0) {
