@@ -42,6 +42,7 @@ import {
   type SelectTriggerHandlers,
 } from './select.context';
 import type { SelectRootEmits, SelectRootProps, SelectValueOf } from './select.types';
+import { watchRejectionReset } from './use-rejection-reset';
 import { useSelectHighlight } from './use-select-highlight';
 import { useSelectModel } from './use-select-model';
 import { useSelectRegistry } from './use-select-registry';
@@ -354,9 +355,7 @@ function onInvalid(event: Event): void {
   }, 0);
 }
 
-watch(model, () => {
-  rejected.value = false;
-});
+watchRejectionReset(rejected, model, () => [props.touched, props.submitted]);
 
 /**
  * A browser autofill wrote to the hidden input of a single Select: it picks the enabled item whose form string it

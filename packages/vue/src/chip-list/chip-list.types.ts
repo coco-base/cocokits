@@ -213,4 +213,15 @@ export interface ChipListEmits<T extends ChipListEntry = string> {
    * @cckParity The `update:modelValue` event is the only change event; it carries the value only.
    */
   'update:modelValue': [value: (T | string)[]];
+  /**
+   * Emits when the focus leaves the list, not while it moves between its parts. Vue's own `blur` does not bubble,
+   * so `@blur` on this component would otherwise never fire for an inner control. It carries the `focusout` event.
+   *
+   * @example
+   * <ChipList v-model="value" aria-label="Toppings" @blur="touched = true" />
+   *
+   * @cckSemantic none
+   * @cckParity The native `focusout` bubbles; this event reports it once, when the focus leaves.
+   */
+  blur: [event: FocusEvent];
 }

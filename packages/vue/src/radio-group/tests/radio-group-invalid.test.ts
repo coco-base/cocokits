@@ -3,7 +3,7 @@ import { cleanup } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
 import { createSSRApp, h, nextTick, type VNode } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { groupView, mountView, type GroupViewOptions } from './fixtures';
 
 afterEach(cleanup);
@@ -78,5 +78,38 @@ describe('RadioGroup touched by the user', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     await nextTick();
     expect(root().hasAttribute('data-invalid')).toBe(false);
+  });
+});
+
+const stopSubmit = (event: Event): void => {
+  event.preventDefault();
+};
+
+describe('RadioGroup submitted and blur', () => {
+  it('shows the invalid state after a submit of a novalidate form with no touch, and clears it on reset', async () => {
+    const group = groupView({ group: { required: true } });
+    mountView(() => h('form', { novalidate: true, onSubmit: stopSubmit }, group()));
+    await nextTick();
+    expect(root().hasAttribute('data-invalid')).toBe(false);
+    document.querySelector('form')?.requestSubmit();
+    await nextTick();
+    expect(root().getAttribute('aria-invalid')).toBe('true');
+    document.querySelector('form')?.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
+    expect(root().hasAttribute('data-invalid')).toBe(false);
+  });
+
+  it('emits blur once when the focus leaves the group, not while it moves inside', async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    mountView(groupView({ group: { required: true, touched: false, onBlur } }));
+    await user.tab();
+    await user.tab();
+    expect(root().contains(document.activeElement)).toBe(true);
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.tab();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onBlur.mock.calls[0]?.[0]).toBeInstanceOf(FocusEvent);
   });
 });

@@ -42,7 +42,8 @@ describe('CheckboxGroup contract (checkbox-06)', () => {
   });
 
   it('renders only the data attributes of the meta', () => {
-    mountView(() => toppings({ disabled: true, orientation: 'horizontal' }));
+    // Required with nothing checked is also invalid, so the root carries all four attributes.
+    mountView(() => h(FormField, { required: true }, () => toppings({ disabled: true, orientation: 'horizontal' })));
     expect(
       group()
         .getAttributeNames()
@@ -216,5 +217,26 @@ describe('CheckboxGroup in a FormField', () => {
     expect(screen.getByRole('textbox', { name: 'Other' }).id).not.toBe('f-control');
     expect(screen.getByRole('group', { name: 'Toppings' })).toBe(group());
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+const stopSubmit = (event: Event): void => {
+  event.preventDefault();
+};
+
+describe('CheckboxGroup submitted', () => {
+  it('reports a submit of the owner form to its field, and a reset clears it', async () => {
+    mountView(() =>
+      h('form', { novalidate: true, onSubmit: stopSubmit }, [h(FormField, { required: true }, () => toppings())]),
+    );
+    await nextFrame();
+    expect(document.querySelector('.cck-form-field')?.hasAttribute('data-submitted')).toBe(false);
+    document.querySelector('form')?.requestSubmit();
+    await nextTick();
+    expect(document.querySelector('.cck-form-field')?.hasAttribute('data-submitted')).toBe(true);
+    document.querySelector('form')?.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
+    expect(document.querySelector('.cck-form-field')?.hasAttribute('data-submitted')).toBe(false);
   });
 });

@@ -23,6 +23,7 @@ import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useFieldControl } from '../internal/use-field-control';
+import { useGroupSubmitted } from '../internal/use-group-submitted';
 import type { CheckboxGroupEmits, CheckboxGroupProps } from './checkbox-group.types';
 
 defineOptions({ name: 'CckCheckboxGroup', inheritAttrs: false });
@@ -62,6 +63,8 @@ const element = computed(() => rootElementOf(root.value) as HTMLElement | null);
 const focused = ref(false);
 const touched = ref(false);
 const dirty = ref(false);
+// The owner form was submitted since its last reset.
+const submitted = useGroupSubmitted(element);
 
 const stringOf = (attr: unknown): string | undefined => (typeof attr === 'string' ? attr : undefined);
 
@@ -84,6 +87,7 @@ const parts = computed(() =>
       ariaLabelledBy: stringOf(attrs['aria-labelledby']),
       ariaDescribedBy: stringOf(attrs['aria-describedby']),
       touched: touched.value,
+      submitted: submitted.value,
       dirty: dirty.value,
       focused: focused.value,
     },

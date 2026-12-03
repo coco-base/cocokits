@@ -166,6 +166,22 @@ describe('Select native participation', () => {
       expect(messageOf()).toBe('');
     });
 
+    it('clears when the owner resets touched and submitted, with the value unchanged', async () => {
+      const facts = ref<Record<string, boolean>>({ touched: true, submitted: true });
+      const { container } = mountView(() =>
+        h('form', { onSubmit: submitHandler() }, [
+          selectRoot({ name: 'dish', required: true, ...facts.value }, { items: options }),
+        ]),
+      );
+      must(container.querySelector('form')).requestSubmit();
+      await nextTask();
+      expect(trigger().getAttribute('aria-invalid')).toBe('true');
+      facts.value = { touched: false, submitted: false };
+      await nextTick();
+      expect(trigger().hasAttribute('aria-invalid')).toBe(false);
+      expect(rootOf()?.hasAttribute('data-invalid')).toBe(false);
+    });
+
     it('keeps a consumer invalid prop after the flag clears', async () => {
       const { container } = formView({ required: true, invalid: true });
       const form = must(container.querySelector('form'));

@@ -29,6 +29,7 @@ import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useFieldControl } from '../internal/use-field-control';
+import { useGroupSubmitted } from '../internal/use-group-submitted';
 import type { RadioGroupEmits, RadioGroupProps } from './radio-group.types';
 
 defineOptions({ name: 'CckRadioGroup', inheritAttrs: false });
@@ -48,7 +49,7 @@ const props = withDefaults(defineProps<RadioGroupProps>(), {
   asChild: false,
 });
 // `update:modelValue` is emitted by the model.
-defineEmits<RadioGroupEmits>();
+const emit = defineEmits<RadioGroupEmits>();
 defineSlots<{
   /**
    * The radios, in any markup. When not set, the group is empty.
@@ -79,7 +80,9 @@ const element = computed(() => rootElementOf(root.value) as HTMLElement | null);
 // Set when the focus leaves the group; a `touched` you pass wins. A form reset clears it.
 const touchedState = shallowRef(false);
 // Set when a radio blocked a submit of the owner form; a form reset clears it.
-const submitted = shallowRef(false);
+const blocked = shallowRef(false);
+// The owner form was submitted (also a `novalidate` one, which blocks nothing); a form reset clears it.
+const formSubmitted = useGroupSubmitted(element);
 const stringOf = (attr: unknown): string | undefined => (typeof attr === 'string' ? attr : undefined);
 
 const registry = new Set<RadioGroupRegistration>();
@@ -95,7 +98,7 @@ const state = computed<RadioGroupState>(() => ({
   disabled: props.disabled,
   required: props.required,
   touched: props.touched ?? touchedState.value,
-  submitted: submitted.value,
+  submitted: blocked.value || formSubmitted.value,
   form: props.form,
   orientation: props.orientation,
   loop: props.loop,
@@ -182,7 +185,7 @@ function formReset(event: Event): void {
   if (event === lastReset) return;
   lastReset = event;
   touchedState.value = false;
-  submitted.value = false;
+  blocked.value = false;
   if ((model.value ?? null) === mountValue) syncAll();
   else setValue(mountValue);
 }
@@ -232,11 +235,12 @@ function onKeydown(event: KeyboardEvent): void {
 }
 // `invalid` does not bubble: the group listens in the capture phase for a submit its radios blocked.
 function onInvalidCapture(): void {
-  submitted.value = true;
+  blocked.value = true;
 }
 function onFocusout(event: FocusEvent): void {
   if (event.relatedTarget instanceof Node && element.value?.contains(event.relatedTarget)) return;
   touchedState.value = true;
+  emit('blur', event);
 }
 // The element renders the author's `dir` only; the resolved direction drives the keys, not the markup.
 const bound = computed(() =>
