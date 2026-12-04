@@ -39,4 +39,17 @@ describe('CheckboxGroup on the server', () => {
     );
     expect(html).toContain('role="group"');
   });
+
+  it('renders data-required and data-invalid on a required group with nothing checked', () => {
+    const html = renderToString(
+      <FormField label={<Label>Toppings</Label>} required>
+        <CheckboxGroup>
+          <Checkbox value="a">A</Checkbox>
+        </CheckboxGroup>
+      </FormField>,
+    );
+    const root = /<div\b[^>]*role="group"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(root).toMatch(/\sdata-required(?=[\s>=])/);
+    expect(root).toMatch(/\sdata-invalid(?=[\s>=])/);
+  });
 });

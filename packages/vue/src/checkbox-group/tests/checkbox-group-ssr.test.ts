@@ -49,4 +49,11 @@ describe('CheckboxGroup on the server', () => {
     expect(html).toContain(`aria-labelledby="${String(labelId)}"`);
     expect(html).toContain('id="f-control"');
   });
+
+  it('renders data-required and data-invalid on a required group with nothing checked', async () => {
+    const html = await render(() => h(FormField, { required: true }, () => group()));
+    const root = /<div\b[^>]*role="group"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(root).toMatch(/\sdata-required(?=[\s>=])/);
+    expect(root).toMatch(/\sdata-invalid(?=[\s>=])/);
+  });
 });

@@ -52,6 +52,15 @@ describe('CheckboxGroup contract (checkbox-06)', () => {
     expect(group().getAttribute('data-orientation')).toBe('horizontal');
   });
 
+  it('clears data-invalid and keeps data-required when a box is checked in a required field', async () => {
+    mountView(() => h(FormField, { required: true }, () => toppings()));
+    expect(group().hasAttribute('data-required')).toBe(true);
+    expect(group().hasAttribute('data-invalid')).toBe(true);
+    await userEvent.setup().click(must(boxes()[0]));
+    expect(group().hasAttribute('data-required')).toBe(true);
+    expect(group().hasAttribute('data-invalid')).toBe(false);
+  });
+
   it('has no axe violations, alone and in a field', async () => {
     const { container } = mountView(() => toppings());
     expect((await axe(container)).violations).toEqual([]);

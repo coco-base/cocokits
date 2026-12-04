@@ -73,6 +73,8 @@ export type CheckboxGroupChangeDetails = ValueChangeDetails<readonly string[], C
     '[attr.aria-labelledby]': '_parts().root["aria-labelledby"] ?? null',
     '[attr.aria-describedby]': '_parts().root["aria-describedby"] ?? null',
     '[attr.data-disabled]': '_parts().root["data-disabled"] ?? null',
+    '[attr.data-required]': '_parts().root["data-required"] ?? null',
+    '[attr.data-invalid]': '_parts().root["data-invalid"] ?? null',
     '[attr.data-orientation]': '_parts().root["data-orientation"]',
     '[attr.name]': 'null',
     '[attr.disabled]': 'null',

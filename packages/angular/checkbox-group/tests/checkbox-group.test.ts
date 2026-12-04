@@ -169,4 +169,15 @@ describe('Checkbox group in a FormField', () => {
     expect(container.querySelector('cck-checkbox-group')?.hasAttribute('aria-labelledby')).toBe(false);
     expect(container.querySelector('cck-checkbox-group')?.getAttribute('aria-label')).toBe('Mine');
   });
+
+  it('sets data-required and data-invalid on a required group with nothing checked; checking one clears data-invalid', async () => {
+    const { container } = await render(field('required'), { imports });
+    const group = container.querySelector('cck-checkbox-group');
+    expect(group?.hasAttribute('data-required')).toBe(true);
+    expect(group?.hasAttribute('data-invalid')).toBe(true);
+    expect(group?.getAttribute('data-invalid')).toBe('');
+    await userEvent.setup().click(box('Ham'));
+    expect(group?.hasAttribute('data-required')).toBe(true);
+    expect(group?.hasAttribute('data-invalid')).toBe(false);
+  });
 });
