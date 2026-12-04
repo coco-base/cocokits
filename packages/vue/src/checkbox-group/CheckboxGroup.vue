@@ -40,7 +40,7 @@ const props = withDefaults(defineProps<CheckboxGroupProps>(), {
   as: 'div',
   asChild: false,
 });
-defineEmits<CheckboxGroupEmits>();
+const emit = defineEmits<CheckboxGroupEmits>();
 defineSlots<{
   /**
    * The checkboxes, in any markup. When not set, the group is empty.
@@ -134,6 +134,7 @@ function onFocusout(event: FocusEvent): void {
   if (event.relatedTarget instanceof Node && element.value?.contains(event.relatedTarget)) return;
   focused.value = false;
   touchedState.value = true;
+  emit('blur', event);
 }
 
 /** The machine's facts replace the same attribute of the author; the author's `class` joins the block class. */

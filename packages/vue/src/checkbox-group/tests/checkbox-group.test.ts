@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
-import { cleanup, screen } from '@testing-library/vue';
+import { cleanup, fireEvent, screen } from '@testing-library/vue';
 import { h, nextTick, ref, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -332,5 +332,35 @@ describe('CheckboxGroup submitted', () => {
     await nextTick();
     await nextTick();
     expect(shown().submitted).toBe(true);
+  });
+});
+
+describe('CheckboxGroup blur', () => {
+  it('emits blur once with the focusout event when the focus leaves the group, not while it moves inside', async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    mountView(() => h('div', [toppings({ onBlur }), h('button', 'after')]));
+    await user.tab();
+    await user.tab();
+    expect(group().contains(document.activeElement)).toBe(true);
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.tab();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onBlur.mock.calls[0]?.[0]).toBeInstanceOf(FocusEvent);
+  });
+
+  it('does not emit blur while the focus moves between the checkboxes', async () => {
+    const onBlur = vi.fn();
+    mountView(() => toppings({ onBlur }));
+    const [first, second] = boxes();
+    await fireEvent.focusOut(must(first), { relatedTarget: second });
+    expect(onBlur).not.toHaveBeenCalled();
+  });
+
+  it('does not fall through as a native blur listener on the root', () => {
+    const onBlur = vi.fn();
+    mountView(() => toppings({ onBlur }));
+    group().dispatchEvent(new FocusEvent('blur'));
+    expect(onBlur).not.toHaveBeenCalled();
   });
 });
