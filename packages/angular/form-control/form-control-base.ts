@@ -1,5 +1,4 @@
 import {
-  DestroyRef,
   Directive,
   InjectionToken,
   afterEveryRender,
@@ -12,7 +11,7 @@ import {
   signal,
   type Signal,
 } from '@angular/core';
-import { AbstractControl, FormResetEvent, NgControl } from '@angular/forms';
+import { NgControl } from '@angular/forms';
 import type { DisabledReason, ValidationError, WithOptionalFieldTree } from '@angular/forms/signals';
 import type { FormParticipationBinding } from '@cocokits/angular-core';
 import { CckFormField } from '@cocokits/angular/form-field';
@@ -22,8 +21,7 @@ import type {
   FormFieldControlRootProps,
   FormFieldControlState,
 } from '@cocokits/machines/form-field';
-import type { Subscription } from 'rxjs';
-import { injectDirectiveValidators } from './directive-validators';
+import { watchBoundControl } from './bound-control';
 
 /**
  * What a form control needs from its machine: the facts on its root, and the report for the field.
@@ -102,15 +100,16 @@ export type FormControlFacts = Omit<FormFieldControlProps, 'id' | 'filled'>;
 })
 export abstract class CckFormControlBase {
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
-  private readonly bindValidators = injectDirectiveValidators();
+  /** Validators of the directives and the reset events of the bound control; run after every render. */
+  private readonly watchControl = watchBoundControl(() => {
+    this.clearState();
+  });
   protected readonly field = inject(CCK_CONTROL_GROUP, { skipSelf: true, optional: true })
     ? null
     : inject(CckFormField, { optional: true });
   private readonly control = inject(CCK_FIELD_ZONE, { optional: true })
     ? undefined
     : this.field?._register(() => this.controlElement());
-  private watched: AbstractControl | undefined;
-  private resetWatch: Subscription | undefined;
 
   /**
    * Emits when the user leaves the control. Signal Forms listens to it to mark the field as touched.
@@ -267,9 +266,6 @@ export abstract class CckFormControlBase {
         this.watchControl();
       },
     });
-    inject(DestroyRef).onDestroy(() => {
-      this.resetWatch?.unsubscribe();
-    });
   }
 
   /**
@@ -336,22 +332,5 @@ export abstract class CckFormControlBase {
   private clearSubmitted(): void {
     this.submittedState.set(false);
     this.participation.clearSubmitted();
-  }
-
-  /**
-   * Follows the reset events of the bound `FormControl` (they clear touched, dirty and submitted), which fire for `FormControl.reset()`,
-   * `FormGroup.reset()` and `resetForm()` and not as DOM events. The control can change, so it is checked
-   * after every render.
-   */
-  private watchControl(): void {
-    const control = this.ngControl?.control;
-    const next = control instanceof AbstractControl ? control : undefined;
-    if (next === this.watched) return;
-    this.watched = next;
-    this.bindValidators();
-    this.resetWatch?.unsubscribe();
-    this.resetWatch = next?.events.subscribe((event) => {
-      if (event instanceof FormResetEvent) this.clearState();
-    });
   }
 }

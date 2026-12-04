@@ -14,10 +14,9 @@ import {
   untracked,
   type Signal,
 } from '@angular/core';
-import { NgControl } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { CckDirection, IdGenerator, sortByDomOrderOf, themeAttrs } from '@cocokits/angular-core';
-import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE, injectDirectiveValidators } from '@cocokits/angular/form-control';
+import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE, watchBoundControl } from '@cocokits/angular/form-control';
 import { CckFormField } from '@cocokits/angular/form-field';
 import type { FormFieldControlContext } from '@cocokits/machines/form-field';
 import {
@@ -230,9 +229,10 @@ export class CckRadioGroup implements FormValueControl<string | null> {
   private readonly generatedName = inject(IdGenerator).getId(radioGroupAnatomy.classes.root);
   private readonly direction = inject(CckDirection);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly ngControl = inject(NgControl, { self: true, optional: true });
-  private readonly bindValidators = injectDirectiveValidators();
-  private validated: unknown;
+  /** Validators of the directives and the reset events of the bound control; run after every render. */
+  private readonly watchControl = watchBoundControl(() => {
+    this.clearState();
+  });
   private readonly field = inject(CckFormField, { optional: true });
   private readonly control = inject(CCK_FIELD_ZONE, { optional: true }) ? undefined : this.field?._register(() => null);
   /** The attributes the author wrote on the element; they name and describe the group. */
@@ -298,13 +298,10 @@ export class CckRadioGroup implements FormValueControl<string | null> {
         if (sorted.some((radio, index) => radio !== current[index])) this.ordered.set(sorted);
       },
     });
-    // The bound control can change (`[formControl]`): bind its validators once per control.
+    // The bound control can change (`[formControl]`).
     afterEveryRender({
       read: () => {
-        const control = this.ngControl?.control;
-        if (control === this.validated) return;
-        this.validated = control;
-        this.bindValidators();
+        this.watchControl();
       },
     });
     afterNextRender(() => {
@@ -354,8 +351,7 @@ export class CckRadioGroup implements FormValueControl<string | null> {
   _formReset(event: Event): void {
     if (this.lastReset === event) return;
     this.lastReset = event;
-    this.submittedState.set(false);
-    this.touchedState.set(false);
+    this.clearState();
     if (this.value() === this.mountValue) return;
     this.value.set(this.mountValue);
     this.valueChangeDetails.emit({ value: this.mountValue, reason: 'form-reset', event });
@@ -382,6 +378,11 @@ export class CckRadioGroup implements FormValueControl<string | null> {
     if (next instanceof Node && this.host.contains(next)) return;
     this.touchedState.set(true);
     this.touch.emit();
+  }
+
+  private clearState(): void {
+    this.touchedState.set(false);
+    this.submittedState.set(false);
   }
 
   private send(event: RadioGroupEvent): void {

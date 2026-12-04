@@ -5,7 +5,6 @@ import {
   afterNextRender,
   booleanAttribute,
   computed,
-  DestroyRef,
   inject,
   input,
   linkedSignal,
@@ -14,10 +13,9 @@ import {
   untracked,
   type Signal,
 } from '@angular/core';
-import { AbstractControl, FormResetEvent, NgControl } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { themeAttrs } from '@cocokits/angular-core';
-import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE, injectDirectiveValidators } from '@cocokits/angular/form-control';
+import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE, watchBoundControl } from '@cocokits/angular/form-control';
 import { CckFormField } from '@cocokits/angular/form-field';
 import {
   CHECKBOX_GROUP_NAME_WARNING,
@@ -30,7 +28,6 @@ import {
 } from '@cocokits/machines/checkbox-group';
 import type { FormFieldControlContext } from '@cocokits/machines/form-field';
 import type { ValueChangeDetails } from '@cocokits/shared';
-import type { Subscription } from 'rxjs';
 
 /** Why the value of a Checkbox group changed. */
 export type CheckboxGroupChangeReason = MachineChangeReason;
@@ -170,16 +167,16 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   readonly _theme = themeAttrs(checkboxGroupAnatomy);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly ngControl = inject(NgControl, { self: true, optional: true });
-  private readonly bindValidators = injectDirectiveValidators();
+  /** Validators of the directives and the reset events of the bound control; run after every render. */
+  private readonly watchControl = watchBoundControl(() => {
+    this.clearState();
+  });
   private readonly touchedState = linkedSignal(() => this.touched());
   /** Set when the owner form was submitted; a form reset, native or of Signal Forms (`touched` off), clears it. */
   private readonly submittedState = linkedSignal<boolean, boolean>({
     source: this.touched,
     computation: (touched, previous) => touched && (previous?.value ?? false),
   });
-  private watched: AbstractControl | undefined;
-  private resetWatch: Subscription | undefined;
   private readonly field = inject(CckFormField, { optional: true });
   private readonly control = inject(CCK_FIELD_ZONE, { optional: true }) ? undefined : this.field?._register(() => null);
   /** The attributes the author wrote on the element; they name and describe the group. */
@@ -229,9 +226,6 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
       read: () => {
         this.watchControl();
       },
-    });
-    inject(DestroyRef).onDestroy(() => {
-      this.resetWatch?.unsubscribe();
     });
     afterNextRender(() => {
       this.mountValue = untracked(this._checked);
@@ -291,18 +285,5 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   private clearState(): void {
     this.touchedState.set(false);
     this.submittedState.set(false);
-  }
-
-  /** Adds the validators of the directives to a bound control, and follows its reset events. */
-  private watchControl(): void {
-    const control = this.ngControl?.control;
-    const next = control instanceof AbstractControl ? control : undefined;
-    if (next === this.watched) return;
-    this.watched = next;
-    this.bindValidators();
-    this.resetWatch?.unsubscribe();
-    this.resetWatch = next?.events.subscribe((event) => {
-      if (event instanceof FormResetEvent) this.clearState();
-    });
   }
 }
