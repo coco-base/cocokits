@@ -72,3 +72,41 @@ describe.each(Object.entries(bindings))('Checkbox group in a field with %s', (_n
     expect(state(container).hasAttribute('data-touched')).toBe(false);
   });
 });
+
+describe.each(Object.entries(bindings))('Checkbox group form state with %s', (_name, attributes) => {
+  const setup = () =>
+    render(form(attributes), { imports, componentProperties: { model: [], control: new FormControl<string[]>([]) } });
+  const error = (container: Element): string => container.querySelector('cck-field-error')?.textContent.trim() ?? '';
+
+  it('clears the error when the form is reset natively after the focus left', async () => {
+    const user = userEvent.setup();
+    const { container } = await setup();
+    screen.getByRole<HTMLInputElement>('checkbox', { name: 'Ham' }).focus();
+    await user.click(screen.getByRole('button', { name: 'after' }));
+    expect(error(container)).toBe('Pick one.');
+    container.querySelector('form')?.reset();
+    await waitFor(() => {
+      expect(error(container)).toBe('');
+    });
+  });
+
+  it('clears the error when the form is reset natively after a submit', async () => {
+    const user = userEvent.setup();
+    const { container } = await setup();
+    await user.click(screen.getByRole('button', { name: 'send' }));
+    expect(error(container)).toBe('Pick one.');
+    container.querySelector('form')?.reset();
+    await waitFor(() => {
+      expect(error(container)).toBe('');
+    });
+  });
+
+  it('keeps the error when the user changes the value after a submit', async () => {
+    const user = userEvent.setup();
+    const { container } = await setup();
+    await user.click(screen.getByRole('button', { name: 'send' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Ham' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Ham' }));
+    expect(error(container)).toBe('Pick one.');
+  });
+});

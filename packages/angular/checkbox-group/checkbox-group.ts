@@ -15,7 +15,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { AbstractControl, FormResetEvent, NgControl } from '@angular/forms';
-import { FORM_FIELD, type FormValueControl } from '@angular/forms/signals';
+import type { FormValueControl } from '@angular/forms/signals';
 import { themeAttrs } from '@cocokits/angular-core';
 import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE, injectDirectiveValidators } from '@cocokits/angular/form-control';
 import { CckFormField } from '@cocokits/angular/form-field';
@@ -79,6 +79,8 @@ export type CheckboxGroupChangeDetails = ValueChangeDetails<readonly string[], C
     '[attr.name]': 'null',
     '[attr.disabled]': 'null',
     '[attr.orientation]': 'null',
+    '[attr.touched]': 'null',
+    '[attr.submitted]': 'null',
     '[attr.value]': 'null',
   },
 })
@@ -129,6 +131,33 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   readonly orientation = input<CheckboxGroupOrientation>('vertical');
 
   /**
+   * Whether the user has left the group. Signal Forms sets this member. When not set, the group becomes touched after the focus left it once.
+   * @remarks A form reset clears what the group keeps itself. With controlled form state, set it back to `false` on your own reset.
+   * @cckSemantic checkbox-group.touched
+   * @cckGroup forms
+   * @defaultValue false
+   * @example
+   * <cck-checkbox-group aria-label="Toppings" [touched]="touched()" (touch)="touched.set(true)">
+   *   <cck-checkbox submitValue="ham">Ham</cck-checkbox>
+   * </cck-checkbox-group>
+   */
+  readonly touched = input(false, { transform: booleanAttribute });
+
+  /**
+   * Whether the user tried to submit the form that holds the group. When not set, a `submit` event of the form sets it and a form reset clears it.
+   * @remarks A value you give always wins, `false` too. With controlled form state, set it to `false` on your own reset. Signal Forms turns `touched` off on a reset, which clears what the group keeps itself.
+   * @cckSemantic checkbox-group.submitted
+   * @defaultValue false
+   * @example
+   * <cck-checkbox-group aria-label="Toppings" [submitted]="submitted()">
+   *   <cck-checkbox submitValue="ham">Ham</cck-checkbox>
+   * </cck-checkbox-group>
+   */
+  readonly submitted = input<boolean | undefined, unknown>(undefined, {
+    transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
+  });
+
+  /**
    * Emits when the focus leaves the group. Signal Forms listens to it to mark the field as touched.
    * @remarks It does not emit when the focus moves between the checkboxes.
    * @cckGroup forms
@@ -143,14 +172,10 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
   private readonly bindValidators = injectDirectiveValidators();
-  /** The Signal Forms binding of the element, when there is one. */
-  private readonly formField = inject(FORM_FIELD, { self: true, optional: true });
-  /** Whether Signal Forms marked the field touched; a reset of the signal form clears it. */
-  private readonly fieldTouched = computed(() => this.formField?.state().touched() ?? false);
-  private readonly touchedState = linkedSignal(() => this.fieldTouched());
-  /** Set when the owner form was submitted; a form reset, native or of Signal Forms, clears it. */
-  private readonly submitted = linkedSignal<boolean, boolean>({
-    source: this.fieldTouched,
+  private readonly touchedState = linkedSignal(() => this.touched());
+  /** Set when the owner form was submitted; a form reset, native or of Signal Forms (`touched` off), clears it. */
+  private readonly submittedState = linkedSignal<boolean, boolean>({
+    source: this.touched,
     computation: (touched, previous) => touched && (previous?.value ?? false),
   });
   private watched: AbstractControl | undefined;
@@ -187,7 +212,7 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
         name: this.name() || undefined,
         disabled: this.disabled(),
         touched: this.touchedState(),
-        submitted: this.submitted(),
+        submitted: this.submitted() ?? this.submittedState(),
         value: this._checked(),
         orientation: this.orientation(),
         ariaLabel: this.written.ariaLabel,
@@ -253,7 +278,7 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
    * @internal
    */
   _setSubmitted(submitted: boolean): void {
-    this.submitted.set(submitted);
+    this.submittedState.set(submitted);
   }
 
   protected onFocusOut(event: FocusEvent): void {
@@ -265,7 +290,7 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
 
   private clearState(): void {
     this.touchedState.set(false);
-    this.submitted.set(false);
+    this.submittedState.set(false);
   }
 
   /** Adds the validators of the directives to a bound control, and follows its reset events. */

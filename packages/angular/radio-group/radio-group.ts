@@ -97,6 +97,7 @@ export interface CckRadioGroupRegistration {
     '[attr.disabled]': 'null',
     '[attr.required]': 'null',
     '[attr.touched]': 'null',
+    '[attr.submitted]': 'null',
     '[attr.orientation]': 'null',
     '[attr.loop]': 'null',
     '[attr.aria-invalid]': '_parts().root["aria-invalid"] ?? null',
@@ -185,6 +186,20 @@ export class CckRadioGroup implements FormValueControl<string | null> {
   readonly touched = input(false, { transform: booleanAttribute });
 
   /**
+   * Whether the user tried to submit the form that holds the group. When not set, a blocked submit of the form sets it and a form reset clears it.
+   * @remarks A value you give always wins, `false` too. With controlled form state, set it to `false` on your own reset. Signal Forms turns `touched` off on a reset, which clears what the group keeps itself.
+   * @cckSemantic radio-group.submitted
+   * @defaultValue false
+   * @example
+   * <cck-radio-group aria-label="Plan" required [submitted]="submitted()">
+   *   <cck-radio submitValue="free">Free</cck-radio>
+   * </cck-radio-group>
+   */
+  readonly submitted = input<boolean | undefined, unknown>(undefined, {
+    transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
+  });
+
+  /**
    * Emits when the focus leaves the group. Signal Forms listens to it to mark the field as touched.
    * @remarks It does not emit when the focus moves between the radios.
    * @cckGroup forms
@@ -207,8 +222,11 @@ export class CckRadioGroup implements FormValueControl<string | null> {
   );
 
   private readonly touchedState = linkedSignal(() => this.touched());
-  /** Set when a radio blocked a submit of the owner form; a form reset clears it. */
-  private readonly submitted = signal(false);
+  /** Set when a radio blocked a submit of the owner form; a form reset, or `touched` off, clears it. */
+  private readonly submittedState = linkedSignal<boolean, boolean>({
+    source: this.touched,
+    computation: (touched, previous) => touched && (previous?.value ?? false),
+  });
   private readonly generatedName = inject(IdGenerator).getId(radioGroupAnatomy.classes.root);
   private readonly direction = inject(CckDirection);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -251,7 +269,7 @@ export class CckRadioGroup implements FormValueControl<string | null> {
     required: this.required(),
     form: this.form(),
     touched: this.touchedState(),
-    submitted: this.submitted(),
+    submitted: this.submitted() ?? this.submittedState(),
     orientation: this.orientation(),
     loop: this.loop(),
     dir: this.direction.dir(),
@@ -336,7 +354,7 @@ export class CckRadioGroup implements FormValueControl<string | null> {
   _formReset(event: Event): void {
     if (this.lastReset === event) return;
     this.lastReset = event;
-    this.submitted.set(false);
+    this.submittedState.set(false);
     this.touchedState.set(false);
     if (this.value() === this.mountValue) return;
     this.value.set(this.mountValue);
@@ -349,7 +367,7 @@ export class CckRadioGroup implements FormValueControl<string | null> {
    * @internal
    */
   _submitBlocked(): void {
-    this.submitted.set(true);
+    this.submittedState.set(true);
   }
 
   protected onKeyDown(event: KeyboardEvent): void {
