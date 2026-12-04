@@ -229,6 +229,12 @@ describe('CheckboxGroup in a FormField', () => {
   });
 });
 
+/** The form state the field of the group shows. */
+const shown = (): { touched: boolean; submitted: boolean } => {
+  const field = must(document.querySelector('.cck-form-field'));
+  return { touched: field.hasAttribute('data-touched'), submitted: field.hasAttribute('data-submitted') };
+};
+
 const stopSubmit = (event: Event): void => {
   event.preventDefault();
 };
@@ -249,7 +255,56 @@ describe('CheckboxGroup submitted', () => {
     expect(document.querySelector('.cck-form-field')?.hasAttribute('data-submitted')).toBe(false);
   });
 
-  it('forgets the submit and the touch when the owner sets the value from outside, as a Reset button does', async () => {
+  it('hides the error when the owner passes touched and submitted back to false with the value unchanged', async () => {
+    const touched = ref(true);
+    const submitted = ref(true);
+    mountView(() =>
+      h(FormField, { required: true }, () =>
+        toppings({ modelValue: [], touched: touched.value, submitted: submitted.value }),
+      ),
+    );
+    await nextFrame();
+    expect(shown()).toEqual({ touched: true, submitted: true });
+    touched.value = false;
+    submitted.value = false;
+    await nextTick();
+    expect(shown()).toEqual({ touched: false, submitted: false });
+  });
+
+  it('lets a passed touched and submitted win over the own state', async () => {
+    const user = userEvent.setup();
+    mountView(() =>
+      h('form', { novalidate: true, onSubmit: stopSubmit }, [
+        h(FormField, { required: true }, () => toppings({ touched: false, submitted: false })),
+        h('button', 'after'),
+      ]),
+    );
+    await nextFrame();
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    document.querySelector('form')?.requestSubmit();
+    await nextTick();
+    expect(shown()).toEqual({ touched: false, submitted: false });
+  });
+
+  it('clears its own touched on a native form reset', async () => {
+    const user = userEvent.setup();
+    mountView(() =>
+      h('form', null, [h(FormField, { required: true }, () => toppings()), h('button', { type: 'button' }, 'after')]),
+    );
+    await nextFrame();
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(shown().touched).toBe(true);
+    document.querySelector('form')?.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
+    expect(shown().touched).toBe(false);
+  });
+
+  it('keeps the submit when the user changes the list or the owner sets it from outside', async () => {
     const value = ref<string[]>([]);
     mountView(() =>
       h('form', { novalidate: true, onSubmit: stopSubmit }, [
@@ -264,22 +319,18 @@ describe('CheckboxGroup submitted', () => {
       ]),
     );
     await nextFrame();
-    const field = (): Element | null => document.querySelector('.cck-form-field');
     document.querySelector('form')?.requestSubmit();
     await nextTick();
-    expect(field()?.hasAttribute('data-submitted')).toBe(true);
-    // The user checks a box: the submit stays.
+    expect(shown().submitted).toBe(true);
     await userEvent.setup().click(must(boxes()[0]));
-    expect(value.value).toEqual(['cheese']);
-    expect(field()?.hasAttribute('data-submitted')).toBe(true);
-    // The author resets the value from a `type="button"`.
+    await userEvent.setup().click(must(boxes()[0]));
+    expect(value.value).toEqual([]);
+    expect(shown().submitted).toBe(true);
+    value.value = ['olives'];
+    await nextTick();
     value.value = [];
     await nextTick();
     await nextTick();
-    expect(field()?.hasAttribute('data-submitted')).toBe(false);
-    // A new submit shows it again.
-    document.querySelector('form')?.requestSubmit();
-    await nextTick();
-    expect(field()?.hasAttribute('data-submitted')).toBe(true);
+    expect(shown().submitted).toBe(true);
   });
 });

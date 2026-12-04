@@ -95,10 +95,26 @@ export interface RadioGroupProps {
    * @remarks The invalid state is `aria-invalid` and `data-invalid` on the root. Set `touched` to show it before the
    * user has moved, for example when the form was submitted.
    *
+   * @example
+   * <RadioGroup v-model="plan" :touched="form.touched" aria-label="Plan" />
+   *
    * @cckSemantic radio-group.touched
    * @defaultValue false
    */
   readonly touched?: boolean | undefined;
+  /**
+   * Whether the user tried to submit the form of the group. A required group with no value shows the invalid state
+   * once it is submitted. Bind it to the submit state of your forms library, and set it back to `false` with
+   * `touched` when your Reset button starts the form over. When not set, a `submit` event of the form sets it, a
+   * canceled one too, and a reset clears it.
+   *
+   * @example
+   * <RadioGroup v-model="plan" :touched="form.touched" :submitted="form.submitted" aria-label="Plan" />
+   *
+   * @cckSemantic radio-group.submitted
+   * @defaultValue false
+   */
+  readonly submitted?: boolean | undefined;
   /**
    * The id of the form that the radios belong to, for the radios that set no `form` of their own. Use it when the
    * group is outside its form. When not set, the form around the group owns the radios.

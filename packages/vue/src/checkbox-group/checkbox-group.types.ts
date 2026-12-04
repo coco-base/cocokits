@@ -72,6 +72,31 @@ export interface CheckboxGroupProps {
    */
   readonly disabled?: boolean | undefined;
   /**
+   * Whether the user has left the group. A required group with nothing checked shows the invalid state once it is
+   * touched. When not set, the group becomes touched after the focus left it once, and a form reset clears that.
+   *
+   * @remarks The invalid state is `data-invalid` on the root. Set `touched` to show it before the user has moved.
+   *
+   * @example
+   * <CheckboxGroup v-model="toppings" :touched="form.touched" aria-label="Toppings" />
+   *
+   * @cckSemantic checkbox-group.touched
+   * @defaultValue false
+   */
+  readonly touched?: boolean | undefined;
+  /**
+   * Whether the user tried to submit the form of the group. Bind it to the submit state of your forms library, and
+   * set it back to `false` with `touched` when your Reset button starts the form over. When not set, a `submit`
+   * event of the form sets it, a canceled one too, and a reset clears it.
+   *
+   * @example
+   * <CheckboxGroup v-model="toppings" :submitted="form.submitted" aria-label="Toppings" />
+   *
+   * @cckSemantic checkbox-group.submitted
+   * @defaultValue false
+   */
+  readonly submitted?: boolean | undefined;
+  /**
    * How the theme lays the checkboxes out.
    *
    * @remarks The root gets `data-orientation`.

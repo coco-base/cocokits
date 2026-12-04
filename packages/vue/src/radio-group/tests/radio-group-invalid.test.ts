@@ -113,15 +113,45 @@ describe('RadioGroup submitted and blur', () => {
     expect(onBlur.mock.calls[0]?.[0]).toBeInstanceOf(FocusEvent);
   });
 
-  it('forgets a submit when the owner passes touched back to false or sets the value from outside', async () => {
+  it('hides the error when the owner passes touched and submitted back to false with the value unchanged', async () => {
     const touched = ref(true);
+    const submitted = ref(true);
+    const group = groupView({
+      group: {
+        required: true,
+        modelValue: null,
+        get touched() {
+          return touched.value;
+        },
+        get submitted() {
+          return submitted.value;
+        },
+      },
+    });
+    mountView(() => h('form', { novalidate: true, onSubmit: stopSubmit }, group()));
+    await nextTick();
+    expect(root().hasAttribute('data-invalid')).toBe(true);
+    touched.value = false;
+    submitted.value = false;
+    await nextTick();
+    expect(root().hasAttribute('data-invalid')).toBe(false);
+    expect(root().hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('lets a passed submitted win over the submit of the form', async () => {
+    const group = groupView({ group: { required: true, submitted: false } });
+    mountView(() => h('form', { novalidate: true, onSubmit: stopSubmit }, group()));
+    await nextTick();
+    document.querySelector('form')?.requestSubmit();
+    await nextTick();
+    expect(root().hasAttribute('data-invalid')).toBe(false);
+  });
+
+  it('keeps the submit when the owner changes the value from outside', async () => {
     const value = ref<string | null>(null);
     const group = groupView({
       group: {
         required: true,
-        get touched() {
-          return touched.value;
-        },
         get modelValue() {
           return value.value;
         },
@@ -132,18 +162,20 @@ describe('RadioGroup submitted and blur', () => {
     await nextTick();
     document.querySelector('form')?.requestSubmit();
     await nextTick();
-    touched.value = false;
-    await nextTick();
-    await nextTick();
-    expect(root().hasAttribute('data-invalid')).toBe(false);
-    document.querySelector('form')?.requestSubmit();
-    await nextTick();
-    expect(root().hasAttribute('data-invalid')).toBe(true);
     value.value = 'pro';
     await nextTick();
     value.value = null;
     await nextTick();
     await nextTick();
-    expect(root().hasAttribute('data-invalid')).toBe(false);
+    expect(root().hasAttribute('data-invalid')).toBe(true);
+  });
+
+  it.each([
+    { submitted: true, invalid: true },
+    { submitted: false, invalid: false },
+  ])('renders submitted $submitted on the server as invalid $invalid', async ({ submitted, invalid }) => {
+    const html = await renderToString(createSSRApp({ render: groupView({ group: { required: true, submitted } }) }));
+    const tag = /<div\b[^>]*role="radiogroup"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(tag.includes('aria-invalid="true"')).toBe(invalid);
   });
 });

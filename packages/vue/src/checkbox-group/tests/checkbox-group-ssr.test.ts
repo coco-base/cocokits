@@ -56,4 +56,16 @@ describe('CheckboxGroup on the server', () => {
     expect(root).toMatch(/\sdata-required(?=[\s>=])/);
     expect(root).toMatch(/\sdata-invalid(?=[\s>=])/);
   });
+
+  // The group reports touched and submitted to its field on the client; the server HTML carries no such state, and
+  // the two props must not fall through to the root as attributes.
+  it.each([{ flag: 'touched' }, { flag: 'submitted' }])(
+    'declares $flag, so it is no attribute on the root',
+    async ({ flag }) => {
+      const html = await render(() => h(FormField, { required: true }, () => group({ [flag]: true })));
+      const root = /<div\b[^>]*role="group"[^>]*>/.exec(html)?.[0] ?? '';
+      expect(root).not.toContain(`${flag}=`);
+      expect(root).toMatch(/\sdata-invalid(?=[\s>=])/);
+    },
+  );
 });

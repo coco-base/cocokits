@@ -34,6 +34,8 @@ const props = withDefaults(defineProps<CheckboxGroupProps>(), {
   defaultValue: undefined,
   name: undefined,
   disabled: undefined,
+  touched: undefined,
+  submitted: undefined,
   orientation: undefined,
   as: 'div',
   asChild: false,
@@ -61,11 +63,12 @@ const themeAttrs = useThemeAttrs(checkboxGroupAnatomy);
 const root = useTemplateRef<ComponentPublicInstance>('root');
 const element = computed(() => rootElementOf(root.value) as HTMLElement | null);
 const focused = ref(false);
-const touched = ref(false);
+// Set when the focus leaves the group; a `touched` you pass wins. A form reset clears it.
+const touchedState = ref(false);
 const dirty = ref(false);
 // The owner form was submitted since its last reset.
-const groupSubmitted = useGroupSubmitted(element, model, () => {
-  touched.value = false;
+const formSubmitted = useGroupSubmitted(element, () => {
+  touchedState.value = false;
 });
 
 const stringOf = (attr: unknown): string | undefined => (typeof attr === 'string' ? attr : undefined);
@@ -88,8 +91,8 @@ const parts = computed(() =>
       ariaLabel: stringOf(attrs['aria-label']),
       ariaLabelledBy: stringOf(attrs['aria-labelledby']),
       ariaDescribedBy: stringOf(attrs['aria-describedby']),
-      touched: touched.value,
-      submitted: groupSubmitted.submitted.value,
+      touched: props.touched ?? touchedState.value,
+      submitted: props.submitted ?? formSubmitted.value,
       dirty: dirty.value,
       focused: focused.value,
     },
@@ -109,9 +112,7 @@ provide(CHECKBOX_GROUP_KEY, {
     const next = toggleCheckboxGroupValue(value.value, item, checked);
     if (next === value.value) return;
     dirty.value = true;
-    groupSubmitted.ownWrite(() => {
-      model.value = [...next]; // emits update:modelValue
-    });
+    model.value = [...next]; // emits update:modelValue
   },
 });
 
@@ -132,7 +133,7 @@ function onFocusin(): void {
 function onFocusout(event: FocusEvent): void {
   if (event.relatedTarget instanceof Node && element.value?.contains(event.relatedTarget)) return;
   focused.value = false;
-  touched.value = true;
+  touchedState.value = true;
 }
 
 /** The machine's facts replace the same attribute of the author; the author's `class` joins the block class. */
