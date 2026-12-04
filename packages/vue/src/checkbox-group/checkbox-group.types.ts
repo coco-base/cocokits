@@ -72,10 +72,12 @@ export interface CheckboxGroupProps {
    */
   readonly disabled?: boolean | undefined;
   /**
-   * Whether the user has left the group. A required group with nothing checked shows the invalid state once it is
-   * touched. When not set, the group becomes touched after the focus left it once, and a form reset clears that.
+   * Whether the user has left the group. A FormField around the group shows its error once the group is touched.
+   * When not set, the group becomes touched after the focus left it once, and a form reset clears that.
    *
-   * @remarks The invalid state is `data-invalid` on the root. Set `touched` to show it before the user has moved.
+   * @remarks The root has `data-invalid` at once while a required group has nothing checked, also in the server
+   * HTML. `touched` decides when the field shows its error (`data-touched` on the field), so set it to show the
+   * error before the user has moved.
    *
    * @example
    * <CheckboxGroup v-model="toppings" :touched="form.touched" aria-label="Toppings" />

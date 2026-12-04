@@ -57,10 +57,9 @@ describe('CheckboxGroup on the server', () => {
     expect(root).toMatch(/\sdata-invalid(?=[\s>=])/);
   });
 
-  // The group reports touched and submitted to its field on the client; the server HTML carries no such state, and
-  // the two props must not fall through to the root as attributes.
+  // The props are declared, so they leave no attribute on the root; the root carries the machine's `data-invalid`.
   it.each([{ flag: 'touched' }, { flag: 'submitted' }])(
-    'declares $flag, so it is no attribute on the root',
+    'declares $flag, so it leaves no attribute on the root, which keeps the machine data-invalid',
     async ({ flag }) => {
       const html = await render(() => h(FormField, { required: true }, () => group({ [flag]: true })));
       const root = /<div\b[^>]*role="group"[^>]*>/.exec(html)?.[0] ?? '';
