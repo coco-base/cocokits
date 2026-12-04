@@ -293,9 +293,7 @@ export abstract class CckFormControlBase {
    * @cckParity Part of the `FormUiControl` contract.
    */
   reset(): void {
-    this.touchedState.set(false);
-    this.dirtyState.set(false);
-    this.clearSubmitted();
+    this.clearState();
   }
 
   /** The native element that takes focus and that the FormField focuses; it may not exist yet. */
@@ -328,13 +326,20 @@ export abstract class CckFormControlBase {
     return named && path ? path : null;
   }
 
+  /** A blur and a reset can come in one turn, before a bound control's state reaches the inputs: clear the own state. */
+  private clearState(): void {
+    this.touchedState.set(false);
+    this.dirtyState.set(false);
+    this.clearSubmitted();
+  }
+
   private clearSubmitted(): void {
     this.submittedState.set(false);
     this.participation.clearSubmitted();
   }
 
   /**
-   * Follows the reset events of the bound `FormControl`, which fire for `FormControl.reset()`,
+   * Follows the reset events of the bound `FormControl` (they clear touched, dirty and submitted), which fire for `FormControl.reset()`,
    * `FormGroup.reset()` and `resetForm()` and not as DOM events. The control can change, so it is checked
    * after every render.
    */
@@ -346,7 +351,7 @@ export abstract class CckFormControlBase {
     this.bindValidators();
     this.resetWatch?.unsubscribe();
     this.resetWatch = next?.events.subscribe((event) => {
-      if (event instanceof FormResetEvent) this.clearSubmitted();
+      if (event instanceof FormResetEvent) this.clearState();
     });
   }
 }
