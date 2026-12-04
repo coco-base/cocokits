@@ -1,4 +1,4 @@
-import { watch, type Ref, type WatchSource } from 'vue';
+import { watch, type Ref, type ShallowRef, type WatchSource } from 'vue';
 
 /**
  * Drops the rejection of a blocked submit when it is over: the value changed, or the owner resets what it passes
@@ -20,4 +20,28 @@ export function watchRejectionReset(
   watch(flags, (next, prev) => {
     if (next.some((flag, index) => prev[index] === true && flag === false)) rejected.value = false;
   });
+}
+
+/**
+ * Takes the `invalid` event of the hidden input of a Select: the trigger shows the state and the browser's message
+ * until the value changes.
+ *
+ * @param event - The `invalid` event of the hidden input.
+ * @param rejected - The flag of the rejection; set to `true`.
+ * @param rejection - The message of the browser; set from the input.
+ * @param triggerElement - The trigger, which takes the focus back from the invalid input.
+ */
+export function rejectSubmit(
+  event: Event,
+  rejected: Ref<boolean>,
+  rejection: Ref<string>,
+  triggerElement: Readonly<ShallowRef<HTMLElement | null>>,
+): void {
+  rejected.value = true;
+  rejection.value = (event.target as HTMLInputElement).validationMessage;
+  // The browser focuses the invalid input right after the event, so the trigger takes the focus back after it.
+  triggerElement.value?.focus();
+  setTimeout(() => {
+    triggerElement.value?.focus();
+  }, 0);
 }

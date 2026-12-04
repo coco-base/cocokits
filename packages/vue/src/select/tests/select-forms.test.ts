@@ -7,6 +7,7 @@ import { selectAnatomy } from '@cocokits/machines/select';
 import { FormField } from '../../form-field';
 import { Hint } from '../../hint';
 import { Label } from '../../label';
+import { SelectHeader, SelectSearch } from '../index';
 import {
   gone,
   item,
@@ -412,5 +413,58 @@ describe('Select blur event', () => {
     const list = await screen.findByRole('listbox');
     await fireEvent.blur(trigger(), { relatedTarget: list });
     expect(onBlur).not.toHaveBeenCalled();
+  });
+
+  describe('with a search in the content', () => {
+    const dish = (): HTMLElement => screen.getByRole('combobox', { name: 'Dish' });
+    const search = (): HTMLInputElement => screen.getByRole<HTMLInputElement>('combobox', { name: 'Search' });
+    const opened = async (onBlur: () => void, rootProps: Record<string, unknown> = {}): Promise<void> => {
+      mountView(
+        selectView(
+          { onBlur, filter: true, ...rootProps },
+          { items: () => [h(SelectHeader, null, () => h(SelectSearch)), item('Cake'), item('Pizza')] },
+        ),
+      );
+      await userEvent.setup().click(dish());
+      await screen.findByRole('listbox');
+      await settle();
+    };
+
+    it('emits blur once when the focus leaves from the trigger to outside', async () => {
+      const onBlur = vi.fn();
+      await opened(onBlur);
+      await fireEvent.blur(dish(), { relatedTarget: document.body });
+      expect(onBlur).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not emit blur when the focus moves from the trigger to the search', async () => {
+      const onBlur = vi.fn();
+      await opened(onBlur);
+      await fireEvent.blur(dish(), { relatedTarget: search() });
+      expect(onBlur).not.toHaveBeenCalled();
+    });
+
+    it('emits blur once when the focus leaves from the search to outside', async () => {
+      const onBlur = vi.fn();
+      await opened(onBlur);
+      await fireEvent.focusOut(search(), { relatedTarget: document.body });
+      expect(onBlur).toHaveBeenCalledTimes(1);
+      expect(onBlur.mock.calls[0]?.[0]).toBeInstanceOf(FocusEvent);
+    });
+
+    it('does not emit blur when the focus moves from the search to the trigger', async () => {
+      const onBlur = vi.fn();
+      await opened(onBlur);
+      await fireEvent.focusOut(search(), { relatedTarget: dish() });
+      expect(onBlur).not.toHaveBeenCalled();
+    });
+
+    it('marks the Select touched when the focus leaves from the search, and not while it moves to the trigger', async () => {
+      await opened(vi.fn(), { invalid: true });
+      await fireEvent.focusOut(search(), { relatedTarget: dish() });
+      expect(dish().hasAttribute('aria-invalid')).toBe(false);
+      await fireEvent.focusOut(search(), { relatedTarget: document.body });
+      expect(dish().getAttribute('aria-invalid')).toBe('true');
+    });
   });
 });

@@ -42,8 +42,9 @@ import {
   type SelectTriggerHandlers,
 } from './select.context';
 import type { SelectRootEmits, SelectRootProps, SelectValueOf } from './select.types';
-import { watchRejectionReset } from './use-rejection-reset';
+import { rejectSubmit, watchRejectionReset } from './use-rejection-reset';
 import { useSelectHighlight } from './use-select-highlight';
+import { useSelectLeave } from './use-select-leave';
 import { useSelectModel } from './use-select-model';
 import { useSelectRegistry } from './use-select-registry';
 import { useSelectSearch } from './use-select-search';
@@ -164,6 +165,7 @@ const interactive = computed(
 );
 const isOpen = computed(() => openModel.value === true && interactive.value);
 const { registry, items, registerItem, closed, registerClosedItem } = useSelectRegistry<T>(isOpen);
+const leave = useSelectLeave({ triggerElement, contentElement, touched, emit });
 const { query, searchElement, focusTrigger, focusTriggerSoon } = useSelectSearch({
   isOpen,
   filter: () => props.filter === true,
@@ -341,19 +343,12 @@ const triggerHandlers: SelectTriggerHandlers = {
     if (!focusOutHeld) parts.value.trigger.onBlur(event);
     typeahead.reset();
     focused.value = false;
-    touched.value = true;
-    if (!contentElement.value?.contains(event.relatedTarget as Node | null)) emit('blur', event);
+    leave(event);
   },
 };
 
 function onInvalid(event: Event): void {
-  rejected.value = true;
-  rejection.value = (event.target as HTMLInputElement).validationMessage;
-  // The browser focuses the invalid input right after the event, so the trigger takes the focus back after it.
-  triggerElement.value?.focus();
-  setTimeout(() => {
-    triggerElement.value?.focus();
-  }, 0);
+  rejectSubmit(event, rejected, rejection, triggerElement);
 }
 
 watchRejectionReset(rejected, model, () => [props.touched, props.submitted]);
