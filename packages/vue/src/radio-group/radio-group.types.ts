@@ -103,10 +103,11 @@ export interface RadioGroupProps {
    */
   readonly touched?: boolean | undefined;
   /**
-   * Whether the user tried to submit the form of the group. A required group with no value shows the invalid state
-   * once it is submitted. Bind it to the submit state of your forms library, and set it back to `false` with
-   * `touched` when your Reset button starts the form over. When not set, a `submit` event of the form sets it, a
-   * canceled one too, and a reset clears it.
+   * Whether the user tried to submit the form of the group. Bind it to the submit state of your forms library.
+   * When not set, a `submit` event of the form sets it, and a reset clears it.
+   *
+   * @remarks A required group with no value shows the invalid state once it is submitted. A canceled submit counts
+   * too. Set it back to `false` with `touched` when your Reset button starts the form over.
    *
    * @example
    * <RadioGroup v-model="plan" :touched="form.touched" :submitted="form.submitted" aria-label="Plan" />

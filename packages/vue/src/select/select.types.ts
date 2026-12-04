@@ -322,9 +322,10 @@ export interface SelectRootEmits<T = string, M extends boolean = false> {
    */
   'update:open': [open: boolean];
   /**
-   * Emits once when the focus leaves the Select: the trigger and the open list, with its search, count as one place,
-   * so a move between them emits nothing. Vue's own `blur` does not bubble, so `@blur` on this component would
-   * otherwise never fire. It carries the `blur` or `focusout` event of the part the focus left.
+   * Emits once when the focus leaves the Select. The trigger and the open list, with its search, count as one place,
+   * so a move between them emits nothing. It carries the `blur` or `focusout` event of the part the focus left.
+   *
+   * @remarks Vue's own `blur` does not bubble, so `@blur` on this component would otherwise never fire.
    *
    * @example
    * <SelectRoot v-model="dish" @blur="touched = true">...</SelectRoot>
