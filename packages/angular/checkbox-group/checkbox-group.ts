@@ -17,7 +17,7 @@ import {
 import { AbstractControl, FormResetEvent, NgControl } from '@angular/forms';
 import { FORM_FIELD, type FormValueControl } from '@angular/forms/signals';
 import { themeAttrs } from '@cocokits/angular-core';
-import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE, addDirectiveValidators } from '@cocokits/angular/form-control';
+import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE, injectDirectiveValidators } from '@cocokits/angular/form-control';
 import { CckFormField } from '@cocokits/angular/form-field';
 import {
   CHECKBOX_GROUP_NAME_WARNING,
@@ -142,6 +142,7 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
+  private readonly bindValidators = injectDirectiveValidators();
   /** The Signal Forms binding of the element, when there is one. */
   private readonly formField = inject(FORM_FIELD, { self: true, optional: true });
   /** Whether Signal Forms marked the field touched; a reset of the signal form clears it. */
@@ -273,7 +274,7 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
     const next = control instanceof AbstractControl ? control : undefined;
     if (next === this.watched) return;
     this.watched = next;
-    addDirectiveValidators(this.ngControl);
+    this.bindValidators();
     this.resetWatch?.unsubscribe();
     this.resetWatch = next?.events.subscribe((event) => {
       if (event instanceof FormResetEvent) this.clearState();

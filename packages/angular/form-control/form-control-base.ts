@@ -23,7 +23,7 @@ import type {
   FormFieldControlState,
 } from '@cocokits/machines/form-field';
 import type { Subscription } from 'rxjs';
-import { addDirectiveValidators } from './directive-validators';
+import { injectDirectiveValidators } from './directive-validators';
 
 /**
  * What a form control needs from its machine: the facts on its root, and the report for the field.
@@ -102,6 +102,7 @@ export type FormControlFacts = Omit<FormFieldControlProps, 'id' | 'filled'>;
 })
 export abstract class CckFormControlBase {
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
+  private readonly bindValidators = injectDirectiveValidators();
   protected readonly field = inject(CCK_CONTROL_GROUP, { skipSelf: true, optional: true })
     ? null
     : inject(CckFormField, { optional: true });
@@ -342,7 +343,7 @@ export abstract class CckFormControlBase {
     const next = control instanceof AbstractControl ? control : undefined;
     if (next === this.watched) return;
     this.watched = next;
-    addDirectiveValidators(this.ngControl);
+    this.bindValidators();
     this.resetWatch?.unsubscribe();
     this.resetWatch = next?.events.subscribe((event) => {
       if (event instanceof FormResetEvent) this.clearSubmitted();

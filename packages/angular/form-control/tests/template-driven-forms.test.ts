@@ -63,7 +63,46 @@ class NullHost {
   tags: readonly string[] | undefined;
 }
 
+@Component({
+  imports,
+  template: `
+    <form #f="ngForm">
+      <input cckInput name="input" ngModel [required]="flag()" aria-label="Input" />
+      <textarea cckTextarea name="textarea" ngModel [required]="flag()" aria-label="Textarea"></textarea>
+      <cck-radio-group name="radio" ngModel [required]="flag()" aria-label="Radio group">
+        <cck-radio submitValue="a">A</cck-radio>
+      </cck-radio-group>
+      <cck-select name="select" ngModel [required]="flag()" aria-label="Select">
+        <cck-select-option value="a">A</cck-select-option>
+      </cck-select>
+      <cck-chip-list name="chips" [ngModel]="[]" [required]="flag()" aria-label="Chips" />
+      <cck-checkbox-group name="group" [ngModel]="[]" [required]="flag()" aria-label="Group">
+        <cck-checkbox submitValue="a">A</cck-checkbox>
+      </cck-checkbox-group>
+    </form>
+  `,
+})
+class ToggledRequiredHost {
+  readonly flag = signal(false);
+}
+
 describe('Template-driven forms (ngModel)', () => {
+  it.each(['input', 'textarea', 'radio', 'select', 'chips', 'group'])(
+    'validates again when `required` of %s changes and the value does not',
+    async (name) => {
+      const { fixture } = await render(ToggledRequiredHost);
+      await fixture.whenStable();
+      const form = fixture.debugElement.query((element) => element.name === 'form').injector.get(NgForm);
+      expect(form.controls[name].errors, 'off').toBeNull();
+      fixture.componentInstance.flag.set(true);
+      await fixture.whenStable();
+      expect(form.controls[name].errors, 'on').toEqual({ required: true });
+      fixture.componentInstance.flag.set(false);
+      await fixture.whenStable();
+      expect(form.controls[name].errors, 'off again').toBeNull();
+    },
+  );
+
   it('turns a `required` control invalid while it is empty and valid with a value', async () => {
     const { fixture } = await render(RequiredHost);
     await fixture.whenStable();

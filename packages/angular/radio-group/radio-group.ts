@@ -17,7 +17,7 @@ import {
 import { NgControl } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { CckDirection, IdGenerator, sortByDomOrderOf, themeAttrs } from '@cocokits/angular-core';
-import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE, addDirectiveValidators } from '@cocokits/angular/form-control';
+import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE, injectDirectiveValidators } from '@cocokits/angular/form-control';
 import { CckFormField } from '@cocokits/angular/form-field';
 import type { FormFieldControlContext } from '@cocokits/machines/form-field';
 import {
@@ -213,6 +213,8 @@ export class CckRadioGroup implements FormValueControl<string | null> {
   private readonly direction = inject(CckDirection);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
+  private readonly bindValidators = injectDirectiveValidators();
+  private validated: unknown;
   private readonly field = inject(CckFormField, { optional: true });
   private readonly control = inject(CCK_FIELD_ZONE, { optional: true }) ? undefined : this.field?._register(() => null);
   /** The attributes the author wrote on the element; they name and describe the group. */
@@ -276,7 +278,15 @@ export class CckRadioGroup implements FormValueControl<string | null> {
         const current = untracked(this.ordered);
         const sorted = sortByDomOrderOf(current, (radio) => radio.element);
         if (sorted.some((radio, index) => radio !== current[index])) this.ordered.set(sorted);
-        addDirectiveValidators(this.ngControl);
+      },
+    });
+    // The bound control can change (`[formControl]`): bind its validators once per control.
+    afterEveryRender({
+      read: () => {
+        const control = this.ngControl?.control;
+        if (control === this.validated) return;
+        this.validated = control;
+        this.bindValidators();
       },
     });
     afterNextRender(() => {
