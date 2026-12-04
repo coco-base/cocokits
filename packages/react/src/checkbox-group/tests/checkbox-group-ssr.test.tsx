@@ -40,7 +40,7 @@ describe('CheckboxGroup on the server', () => {
     expect(html).toContain('role="group"');
   });
 
-  it('renders data-required and data-invalid on a required group with nothing checked', () => {
+  it('renders the machine data-required and data-invalid on a required group with nothing checked', () => {
     const html = renderToString(
       <FormField label={<Label>Toppings</Label>} required>
         <CheckboxGroup>
@@ -53,7 +53,9 @@ describe('CheckboxGroup on the server', () => {
     expect(root).toMatch(/\sdata-invalid(?=[\s>=])/);
   });
 
-  it.each([['touched'], ['submitted']])('takes %s as a prop: it is no attribute of the root', (prop) => {
+  // The server HTML holds no field state: the FormField learns touched/submitted after mount, as
+  // for every control. This proves only that the props are declared and leave no attribute.
+  it.each([['touched'], ['submitted']])('declares %s as a prop and leaves no attribute on the root', (prop) => {
     const html = renderToString(
       <CheckboxGroup aria-label="Toppings" {...{ [prop]: true }}>
         <Checkbox value="a">A</Checkbox>
