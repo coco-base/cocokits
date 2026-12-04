@@ -52,4 +52,14 @@ describe('CheckboxGroup on the server', () => {
     expect(root).toMatch(/\sdata-required(?=[\s>=])/);
     expect(root).toMatch(/\sdata-invalid(?=[\s>=])/);
   });
+
+  it.each([['touched'], ['submitted']])('takes %s as a prop: it is no attribute of the root', (prop) => {
+    const html = renderToString(
+      <CheckboxGroup aria-label="Toppings" {...{ [prop]: true }}>
+        <Checkbox value="a">A</Checkbox>
+      </CheckboxGroup>,
+    );
+    const root = /<div\b[^>]*role="group"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(root).not.toContain(`${prop}=`);
+  });
 });

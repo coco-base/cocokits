@@ -119,6 +119,24 @@ export interface RadioGroupProps extends Omit<ComponentPropsWithRef<'div'>, 'col
    */
   readonly touched?: boolean | undefined;
   /**
+   * Whether the user has tried to submit the form. A value you pass wins: bind a
+   * form library state, and set it back to `false` in your Reset button.
+   *
+   * When not set, a `submit` event of the form sets it, also a canceled one, and a form reset clears it.
+   *
+   * @remarks
+   * The invalid state shows while the group is `required`, has no value and is submitted.
+   *
+   * @example
+   * <RadioGroup aria-label="Plan" required submitted={submitted}>
+   *   <Radio value="free">Free</Radio>
+   * </RadioGroup>
+   *
+   * @cckSemantic radio-group.submitted
+   * @defaultValue false
+   */
+  readonly submitted?: boolean | undefined;
+  /**
    * The `id` of the form that the radios belong to, for each radio without its own `form`. It is not written on the
    * root. When not set, the form around the group owns the radios.
    *

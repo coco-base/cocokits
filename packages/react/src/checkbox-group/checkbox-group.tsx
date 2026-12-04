@@ -27,7 +27,6 @@ import { renderElement } from '../internal/render-element';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useMergedRef } from '../internal/use-merged-ref';
-import { useStartOver } from '../internal/use-start-over';
 import type {
   CheckboxGroupChangeDetails,
   CheckboxGroupProps,
@@ -41,9 +40,6 @@ interface ElementProps {
 
 const NO_VALUE: readonly string[] = [];
 
-const sameList = (a: readonly string[], b: readonly string[]): boolean =>
-  a.length === b.length && a.every((item, index) => item === b[index]);
-
 function CheckboxGroupImpl({
   value: valueProp,
   defaultValue,
@@ -51,6 +47,8 @@ function CheckboxGroupImpl({
   name,
   disabled,
   orientation,
+  touched,
+  submitted,
   id,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
@@ -67,10 +65,10 @@ function CheckboxGroupImpl({
   const elementRef = useRef<HTMLElement | null>(null);
   // What a form reset restores: the list at mount.
   const [mountValue] = useState<readonly string[]>(() => valueProp ?? defaultValue ?? NO_VALUE);
-  // Set when the owner form was submitted, also with `novalidate`; a form reset clears it.
-  const [submitted, setSubmitted] = useState(false);
-  // Set when the focus leaves the group.
-  const [touched, setTouched] = useState(false);
+  // Set when the owner form was submitted, also with `novalidate`; a form reset clears it. A `submitted` you pass wins.
+  const [submittedState, setSubmittedState] = useState(false);
+  // Set when the focus leaves the group; a form reset clears it. A `touched` you pass wins.
+  const [touchedState, setTouchedState] = useState(false);
   const lastReset = useRef<Event | null>(null);
   const [value, setValue] = useControllableState<readonly string[], CheckboxGroupChangeDetails>({
     value: valueProp,
@@ -78,14 +76,6 @@ function CheckboxGroupImpl({
     onChange: onValueChange,
     name: '<CheckboxGroup value>',
   });
-  const startOver = useStartOver(
-    value,
-    sameList,
-    useCallback(() => {
-      setTouched(false);
-      setSubmitted(false);
-    }, []),
-  );
   const primary = useControlClaim(
     field,
     elementRef,
@@ -102,8 +92,8 @@ function CheckboxGroupImpl({
       name,
       disabled,
       hidden,
-      touched,
-      submitted,
+      touched: touched ?? touchedState,
+      submitted: submitted ?? submittedState,
     },
     field ? { ids: primary ? field.ids : undefined, state: field.own, hasLabel: field.hasLabel } : undefined,
   );
@@ -122,17 +112,15 @@ function CheckboxGroupImpl({
   }, [named]);
 
   const submit = useCallback((): void => {
-    setSubmitted(true);
+    setSubmittedState(true);
   }, []);
 
   // The React Compiler memoizes the value; it changes only with the list and the two facts.
   const context: CheckboxGroupContextValue = {
     value,
     facts: parts.checkbox,
-    epoch: startOver.epoch,
     toggle: (item, checked, details) => {
       const next = toggleCheckboxGroupValue(value, item, checked);
-      startOver.own(next);
       setValue(next, details);
     },
     submit,
@@ -140,9 +128,8 @@ function CheckboxGroupImpl({
       // Every checkbox of the group reports the same reset; the group answers it once.
       if (event !== null && lastReset.current === event) return;
       lastReset.current = event;
-      setTouched(false);
-      setSubmitted(false);
-      startOver.own(mountValue);
+      setTouchedState(false);
+      setSubmittedState(false);
       setValue(mountValue, { reason: 'form-reset', event });
     },
   };
@@ -154,7 +141,7 @@ function CheckboxGroupImpl({
     {
       ...rest,
       onBlur: composeEventHandlers(rest.onBlur, (event: FocusEvent<HTMLElement>) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setTouched(true);
+        if (!event.currentTarget.contains(event.relatedTarget)) setTouchedState(true);
       }),
       hidden,
       children,

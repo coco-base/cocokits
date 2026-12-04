@@ -8,7 +8,6 @@ import type { ChoiceControlChangeDetails, ChoiceRootProps } from '../internal/ch
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderChoiceRoot } from '../internal/render-choice-root';
 import { useMergedRef } from '../internal/use-merged-ref';
-import { useClearOnStartOver } from '../internal/use-start-over';
 import { usePartIcon } from '../internal/use-part-icon';
 import { choiceInputReserved, useChoiceControl } from '../internal/use-choice-control';
 import { SvgIcon } from '../svg-icon';
@@ -43,7 +42,7 @@ function CheckboxImpl({
   const itemValue = rest.value;
   const elementRef = useRef<HTMLInputElement | null>(null);
   const mergedRef = useMergedRef<HTMLInputElement>(ref, elementRef, undefined);
-  const { parts, inputProps, state, clearSubmitted } = useChoiceControl(
+  const { parts, inputProps, state } = useChoiceControl(
     {
       // Inside a group the list of the group is the truth, as the value of a RadioGroup is for its radios.
       ...(group && itemValue !== undefined
@@ -76,7 +75,6 @@ function CheckboxImpl({
   useEffect(() => {
     if (formSubmitted) submit?.();
   }, [formSubmitted, submit]);
-  useClearOnStartOver(group?.epoch, clearSubmitted);
   const tickName = usePartIcon(checkboxAnatomy, 'background', undefined, state.checked && !indeterminate);
   const root = mergeProps(
     {

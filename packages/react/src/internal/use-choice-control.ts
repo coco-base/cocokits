@@ -46,8 +46,6 @@ export interface ChoiceControl<P> {
   readonly inputProps: Record<string, unknown>;
   /** The state for the function form of `render`. */
   readonly state: ChoiceControlState;
-  /** Clears the submit fact, as a form reset does; the next submit of the owner form sets it again. */
-  readonly clearSubmitted: () => void;
 }
 
 /**
@@ -135,7 +133,6 @@ export function useChoiceControl<P extends ChoiceMachineParts>(
   >;
   return {
     parts,
-    clearSubmitted: model.participation.clearSubmitted,
     state: { ...facts, checked: model.checked },
     inputProps: {
       ...machineInputProps(parts.input),

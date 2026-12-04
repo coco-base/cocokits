@@ -10,7 +10,6 @@ import { machineInputProps, useCheckedState } from '../internal/use-checked-stat
 import { useRadioGroupContext } from '../internal/radio-group-context';
 import { choiceInputReserved } from '../internal/use-choice-control';
 import { useMergedRef } from '../internal/use-merged-ref';
-import { useClearOnStartOver } from '../internal/use-start-over';
 import type { RadioProps, RadioState } from './radio.types';
 import { radioCheckedModel, useRadioGroupItem } from './use-radio-group-item';
 
@@ -43,7 +42,6 @@ function RadioImpl({
     followGroup: true,
     readOnly: false,
   });
-  useClearOnStartOver(group?.epoch, model.participation.clearSubmitted);
   const item = useRadioGroupItem({
     group,
     itemValue,
