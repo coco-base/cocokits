@@ -380,6 +380,18 @@ export class CckRadioGroup implements FormValueControl<string | null> {
     this.touch.emit();
   }
 
+  /**
+   * Clears the touched and submitted state that the group keeps itself. Signal Forms calls it when the field resets.
+   * @example
+   * // group = viewChild.required(<your group class>)
+   * this.group().reset();
+   * @cckSemantic none
+   * @cckParity Part of the `FormUiControl` contract.
+   */
+  reset(): void {
+    this.clearState();
+  }
+
   private clearState(): void {
     this.touchedState.set(false);
     this.submittedState.set(false);

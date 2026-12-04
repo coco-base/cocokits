@@ -64,4 +64,18 @@ describe('Radio group with Signal Forms reset', () => {
       expect(error(container)).toBe('');
     });
   });
+
+  it('shows no error when the focus leaves and Reset is pressed in one turn', async () => {
+    const { container } = await render(Host);
+    const first = screen.getByRole<HTMLInputElement>('radio', { name: 'Free' });
+    first.focus();
+    // No render between the two: the field's touched goes true and false before the inputs change.
+    first.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    screen.getByRole<HTMLButtonElement>('button', { name: 'clear' }).click();
+    await waitFor(() => {
+      expect(error(container)).toBe('');
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(error(container)).toBe('');
+  });
 });
