@@ -23,6 +23,7 @@ import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useFieldControl } from '../internal/use-field-control';
+import { useGroupSubmitted } from '../internal/use-group-submitted';
 import type { CheckboxGroupEmits, CheckboxGroupProps } from './checkbox-group.types';
 
 defineOptions({ name: 'CckCheckboxGroup', inheritAttrs: false });
@@ -33,11 +34,13 @@ const props = withDefaults(defineProps<CheckboxGroupProps>(), {
   defaultValue: undefined,
   name: undefined,
   disabled: undefined,
+  touched: undefined,
+  submitted: undefined,
   orientation: undefined,
   as: 'div',
   asChild: false,
 });
-defineEmits<CheckboxGroupEmits>();
+const emit = defineEmits<CheckboxGroupEmits>();
 defineSlots<{
   /**
    * The checkboxes, in any markup. When not set, the group is empty.
@@ -60,8 +63,13 @@ const themeAttrs = useThemeAttrs(checkboxGroupAnatomy);
 const root = useTemplateRef<ComponentPublicInstance>('root');
 const element = computed(() => rootElementOf(root.value) as HTMLElement | null);
 const focused = ref(false);
-const touched = ref(false);
+// Set when the focus leaves the group; a `touched` you pass wins. A form reset clears it.
+const touchedState = ref(false);
 const dirty = ref(false);
+// The owner form was submitted since its last reset.
+const formSubmitted = useGroupSubmitted(element, () => {
+  touchedState.value = false;
+});
 
 const stringOf = (attr: unknown): string | undefined => (typeof attr === 'string' ? attr : undefined);
 
@@ -83,7 +91,8 @@ const parts = computed(() =>
       ariaLabel: stringOf(attrs['aria-label']),
       ariaLabelledBy: stringOf(attrs['aria-labelledby']),
       ariaDescribedBy: stringOf(attrs['aria-describedby']),
-      touched: touched.value,
+      touched: props.touched ?? touchedState.value,
+      submitted: props.submitted ?? formSubmitted.value,
       dirty: dirty.value,
       focused: focused.value,
     },
@@ -124,7 +133,8 @@ function onFocusin(): void {
 function onFocusout(event: FocusEvent): void {
   if (event.relatedTarget instanceof Node && element.value?.contains(event.relatedTarget)) return;
   focused.value = false;
-  touched.value = true;
+  touchedState.value = true;
+  emit('blur', event);
 }
 
 /** The machine's facts replace the same attribute of the author; the author's `class` joins the block class. */

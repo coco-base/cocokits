@@ -42,7 +42,9 @@ import {
   type SelectTriggerHandlers,
 } from './select.context';
 import type { SelectRootEmits, SelectRootProps, SelectValueOf } from './select.types';
+import { rejectSubmit, watchRejectionReset } from './use-rejection-reset';
 import { useSelectHighlight } from './use-select-highlight';
+import { useSelectLeave } from './use-select-leave';
 import { useSelectModel } from './use-select-model';
 import { useSelectRegistry } from './use-select-registry';
 import { useSelectSearch } from './use-select-search';
@@ -74,7 +76,7 @@ const props = withDefaults(defineProps<SelectRootProps<T, M>>(), {
   dir: undefined,
   asChild: false,
 });
-defineEmits<SelectRootEmits<T, M>>();
+const emit = defineEmits<SelectRootEmits<T, M>>();
 defineSlots<{
   /**
    * The trigger and the list. The slot gives you the value and the open state. When not set, nothing shows.
@@ -163,6 +165,7 @@ const interactive = computed(
 );
 const isOpen = computed(() => openModel.value === true && interactive.value);
 const { registry, items, registerItem, closed, registerClosedItem } = useSelectRegistry<T>(isOpen);
+const leave = useSelectLeave({ triggerElement, contentElement, touched, emit });
 const { query, searchElement, focusTrigger, focusTriggerSoon } = useSelectSearch({
   isOpen,
   filter: () => props.filter === true,
@@ -340,23 +343,15 @@ const triggerHandlers: SelectTriggerHandlers = {
     if (!focusOutHeld) parts.value.trigger.onBlur(event);
     typeahead.reset();
     focused.value = false;
-    touched.value = true;
+    leave(event);
   },
 };
 
 function onInvalid(event: Event): void {
-  rejected.value = true;
-  rejection.value = (event.target as HTMLInputElement).validationMessage;
-  // The browser focuses the invalid input right after the event, so the trigger takes the focus back after it.
-  triggerElement.value?.focus();
-  setTimeout(() => {
-    triggerElement.value?.focus();
-  }, 0);
+  rejectSubmit(event, rejected, rejection, triggerElement);
 }
 
-watch(model, () => {
-  rejected.value = false;
-});
+watchRejectionReset(rejected, model, () => [props.touched, props.submitted]);
 
 /**
  * A browser autofill wrote to the hidden input of a single Select: it picks the enabled item whose form string it

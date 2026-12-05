@@ -4,6 +4,7 @@ import {
   afterRenderEffect,
   booleanAttribute,
   computed,
+  effect,
   inject,
   input,
 } from '@angular/core';
@@ -130,7 +131,7 @@ export class CckCheckbox extends CckCheckControlBase {
     return getCheckboxProps(
       {
         ...state,
-        checked: key !== undefined && group.value().includes(key),
+        checked: key !== undefined && group._checked().includes(key),
         name: (state.name ?? '') === '' ? name : state.name,
         disabled: state.disabled === true || disabled === true,
       },
@@ -140,6 +141,9 @@ export class CckCheckbox extends CckCheckControlBase {
 
   constructor() {
     super();
+    effect(() => {
+      this.group?._setSubmitted(this.participation.submitted());
+    });
     afterRenderEffect(() => {
       const element = this.inputRef()?.nativeElement;
       if (element) element.indeterminate = this.indeterminate();

@@ -104,6 +104,7 @@ provideThemeOptions('chip-list', () => ({ size: size() }));
     :submitted="submitted"
     :as="as"
     :as-child="asChild"
+    @blur="(event: FocusEvent) => emit('blur', event)"
   >
     <slot />
   </BaseChipList>

@@ -178,6 +178,18 @@ describe('Input and the submit attempt', () => {
     expect(control().hasAttribute('aria-invalid')).toBe(false);
   });
 
+  it('marks a new submit after reset() cleared the submitted state', async () => {
+    const input = ref<{ reset: () => void } | null>(null);
+    mountView(() => h('form', null, [h(Input, { ref: input, required: true, invalid: true })]));
+    await fireEvent.submit(form());
+    expect(control().hasAttribute('data-submitted')).toBe(true);
+    input.value?.reset();
+    await nextTick();
+    expect(control().hasAttribute('data-submitted')).toBe(false);
+    await fireEvent.submit(form());
+    expect(control().hasAttribute('data-submitted')).toBe(true);
+  });
+
   it('does not mark anything for checkValidity()', () => {
     mountView(() => h('form', null, [h(Input, { required: true, invalid: true })]));
     form().checkValidity();

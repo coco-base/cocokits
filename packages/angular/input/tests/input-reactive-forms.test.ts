@@ -253,14 +253,13 @@ describe('Input with reactive forms', () => {
 });
 
 describe('Input with template-driven forms', () => {
-  // A tripwire for the documented limit: Angular 22 does not apply the validator directives
-  // (`required`, `minlength`, ...) to a control it binds through the custom-control path, so the attribute
-  // makes the Input `required` natively and in the field but not the `NgModel` invalid.
-  it('shows the required attribute but does not get an invalid control from it', async () => {
+  // Angular 22 does not apply the validator directives (`required`, `minlength`, ...) to a control it binds
+  // through the custom-control path; the Input adds them itself.
+  it('makes the NgModel invalid from the required attribute', async () => {
     const { fixture } = await render(TemplateHost);
     await fixture.whenStable();
     expect(textbox().required).toBe(true);
-    expect(fixture.componentInstance.ngForm().form.get('email')?.valid).toBe(true);
+    expect(fixture.componentInstance.ngForm().form.get('email')?.valid).toBe(false);
   });
 
   it('renders an unset ngModel empty, then follows the model and typing', async () => {

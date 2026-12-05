@@ -95,10 +95,27 @@ export interface RadioGroupProps {
    * @remarks The invalid state is `aria-invalid` and `data-invalid` on the root. Set `touched` to show it before the
    * user has moved, for example when the form was submitted.
    *
+   * @example
+   * <RadioGroup v-model="plan" :touched="form.touched" aria-label="Plan" />
+   *
    * @cckSemantic radio-group.touched
    * @defaultValue false
    */
   readonly touched?: boolean | undefined;
+  /**
+   * Whether the user tried to submit the form of the group. Bind it to the submit state of your forms library.
+   * When not set, a `submit` event of the form sets it, and a reset clears it.
+   *
+   * @remarks A required group with no value shows the invalid state once it is submitted. A canceled submit counts
+   * too. Set it back to `false` with `touched` when your Reset button starts the form over.
+   *
+   * @example
+   * <RadioGroup v-model="plan" :touched="form.touched" :submitted="form.submitted" aria-label="Plan" />
+   *
+   * @cckSemantic radio-group.submitted
+   * @defaultValue false
+   */
+  readonly submitted?: boolean | undefined;
   /**
    * The id of the form that the radios belong to, for the radios that set no `form` of their own. Use it when the
    * group is outside its form. When not set, the form around the group owns the radios.
@@ -164,4 +181,15 @@ export interface RadioGroupEmits {
    * @cckParity The `update:modelValue` event is the group's only change event; it carries the value only.
    */
   'update:modelValue': [value: string | null];
+  /**
+   * Emits when the focus leaves the group, not while it moves between its parts. Vue's own `blur` does not bubble,
+   * so `@blur` on this component would otherwise never fire for an inner control. It carries the `focusout` event.
+   *
+   * @example
+   * <RadioGroup v-model="value" aria-label="Plan" @blur="touched = true" />
+   *
+   * @cckSemantic none
+   * @cckParity The native `focusout` bubbles; this event reports it once, when the focus leaves.
+   */
+  blur: [event: FocusEvent];
 }

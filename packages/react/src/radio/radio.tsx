@@ -50,6 +50,7 @@ function RadioImpl({
     required,
     form: rest.form,
     elementRef,
+    submitted: model.participation.submitted,
   });
   const parts = getRadioProps({
     checked: model.checked,

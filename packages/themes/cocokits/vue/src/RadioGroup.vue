@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<RadioGroupProps>(), {
   disabled: undefined,
   required: undefined,
   touched: undefined,
+  submitted: undefined,
   form: undefined,
   orientation: undefined,
   loop: undefined,
@@ -70,12 +71,14 @@ provide(radioGroupThemeKey, values);
     :disabled="disabled"
     :required="required"
     :touched="touched"
+    :submitted="submitted"
     :form="form"
     :orientation="orientation"
     :loop="loop"
     :dir="dir"
     :as="as"
     :as-child="asChild"
+    @blur="(event: FocusEvent) => emit('blur', event)"
   >
     <slot />
   </BaseRadioGroup>

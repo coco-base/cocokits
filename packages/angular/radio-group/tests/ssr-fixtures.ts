@@ -1,4 +1,4 @@
-import { Component, destroyPlatform, provideZonelessChangeDetection } from '@angular/core';
+import { Component, destroyPlatform, provideZonelessChangeDetection, type Type } from '@angular/core';
 import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { CckRadioImports } from '@cocokits/angular/radio';
@@ -20,13 +20,27 @@ export class Root {
   protected readonly plan = 'pro';
 }
 
+/** A required group with no value; `submitted` is an input. */
+@Component({
+  selector: 'app-root',
+  imports: [CckRadioGroupImports, CckRadioImports],
+  template: `
+    <cck-radio-group aria-label="Seat" required [submitted]="on">
+      <cck-radio submitValue="aisle">Aisle</cck-radio>
+    </cck-radio-group>
+  `,
+})
+export class SubmittedRoot {
+  protected readonly on = true;
+}
+
 const document = '<html><head></head><body><app-root></app-root></body></html>';
 
 /**
- * Renders `Root` on the server and returns the full HTML. The dev-mode renderer reads `document`, so
+ * Renders `root` on the server and returns the full HTML. The dev-mode renderer reads `document`, so
  * `ngDevMode` is off during the render, and the DOM globals the server platform overwrites are restored.
  */
-export async function renderOnServer(): Promise<string> {
+export async function renderOnServer(root: Type<unknown> = Root): Promise<string> {
   destroyPlatform();
   const flags = globalThis as { ngDevMode?: unknown };
   const devMode = flags.ngDevMode;
@@ -36,7 +50,7 @@ export async function renderOnServer(): Promise<string> {
     return await renderApplication(
       (context) => {
         return bootstrapApplication(
-          Root,
+          root,
           {
             providers: [provideZonelessChangeDetection(), provideClientHydration(), provideServerRendering()],
           },

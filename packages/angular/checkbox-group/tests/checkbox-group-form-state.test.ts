@@ -1,0 +1,109 @@
+import { Component, signal } from '@angular/core';
+import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+import { CckCheckboxImports } from '@cocokits/angular/checkbox';
+import { CckFieldErrorImports } from '@cocokits/angular/field-error';
+import { CckFormFieldImports } from '@cocokits/angular/form-field';
+import { CckLabelImports } from '@cocokits/angular/label';
+import { describe, expect, it } from 'vitest';
+import { CckCheckboxGroupImports } from '../index';
+
+/** An author with controlled form state: the app holds `touched` and `submitted` and clears both on its Reset. */
+@Component({
+  imports: [
+    ...CckCheckboxGroupImports,
+    ...CckCheckboxImports,
+    ...CckFormFieldImports,
+    ...CckLabelImports,
+    ...CckFieldErrorImports,
+  ],
+  template: `
+    <form (submit)="submit($event)">
+      <cck-form-field required>
+        <label cckLabel>Toppings</label>
+        <cck-checkbox-group [touched]="touched()" [submitted]="submitted()" (touch)="touched.set(true)">
+          <cck-checkbox submitValue="ham">Ham</cck-checkbox>
+          <cck-checkbox submitValue="corn">Corn</cck-checkbox>
+        </cck-checkbox-group>
+        <cck-field-error>Pick one.</cck-field-error>
+      </cck-form-field>
+      <button type="submit">send</button>
+      <button type="button" (click)="startOver()">start over</button>
+      <button type="button">after</button>
+    </form>
+  `,
+})
+class Controlled {
+  readonly touched = signal(false);
+  readonly submitted = signal(false);
+
+  submit(event: Event): void {
+    event.preventDefault();
+    this.submitted.set(true);
+  }
+
+  startOver(): void {
+    this.touched.set(false);
+    this.submitted.set(false);
+  }
+}
+
+const error = (container: Element): string => container.querySelector('cck-field-error')?.textContent.trim() ?? '';
+
+describe('Checkbox group with controlled form state', () => {
+  it('shows the error after a submit, and hides it when touched and submitted go false with the value unchanged', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(Controlled);
+    await user.click(screen.getByRole('button', { name: 'send' }));
+    expect(error(container)).toBe('Pick one.');
+    await user.click(screen.getByRole('button', { name: 'start over' }));
+    expect(error(container)).toBe('');
+    const field = container.querySelector('cck-form-field');
+    expect(field?.hasAttribute('data-submitted')).toBe(false);
+    expect(field?.hasAttribute('data-touched')).toBe(false);
+  });
+
+  it('shows the error after the focus left, and hides it when touched and submitted go false', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(Controlled);
+    screen.getByRole<HTMLInputElement>('checkbox', { name: 'Ham' }).focus();
+    await user.click(screen.getByRole('button', { name: 'after' }));
+    expect(error(container)).toBe('Pick one.');
+    await user.click(screen.getByRole('button', { name: 'start over' }));
+    expect(error(container)).toBe('');
+  });
+
+  it('keeps the error when the user changes the value after a submit', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(Controlled);
+    await user.click(screen.getByRole('button', { name: 'send' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Ham' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Ham' }));
+    expect(error(container)).toBe('Pick one.');
+  });
+
+  it('lets a given submitted of false win over the own submit state', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(
+      `<form (submit)="$event.preventDefault()">
+        <cck-form-field required>
+          <label cckLabel>Toppings</label>
+          <cck-checkbox-group [submitted]="false"><cck-checkbox submitValue="ham">Ham</cck-checkbox></cck-checkbox-group>
+          <cck-field-error>Pick one.</cck-field-error>
+        </cck-form-field>
+        <button type="submit">send</button>
+      </form>`,
+      {
+        imports: [
+          ...CckCheckboxGroupImports,
+          ...CckCheckboxImports,
+          ...CckFormFieldImports,
+          ...CckLabelImports,
+          ...CckFieldErrorImports,
+        ],
+      },
+    );
+    await user.click(screen.getByRole('button', { name: 'send' }));
+    expect(error(container)).toBe('');
+  });
+});

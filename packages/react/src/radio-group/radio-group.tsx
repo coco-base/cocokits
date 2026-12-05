@@ -69,6 +69,7 @@ function RadioGroupImpl({
   disabled = false,
   required = false,
   touched,
+  submitted: submittedProp,
   form,
   orientation,
   loop = true,
@@ -101,8 +102,8 @@ function RadioGroupImpl({
   });
   // Set when the focus leaves the group; a `touched` you pass wins.
   const [touchedState, setTouchedState] = useState(false);
-  // Set when a radio blocked a submit of the owner form; a form reset clears it.
-  const [submitted, setSubmitted] = useState(false);
+  // Set when the owner form was submitted or a radio blocked it; a form reset clears it. A `submitted` you pass wins.
+  const [submittedState, setSubmittedState] = useState(false);
   const [items, setItems] = useState<readonly RadioGroupItem[]>([]);
   const [mounted, setMounted] = useState(false);
   // A mutable set the radios fill in their layout effects; state, not a ref, so the key handler can read it.
@@ -128,7 +129,7 @@ function RadioGroupImpl({
       disabled,
       required,
       touched: touched ?? touchedState,
-      submitted,
+      submitted: submittedProp ?? submittedState,
       form,
       orientation,
       loop,
@@ -147,7 +148,8 @@ function RadioGroupImpl({
       required,
       touched,
       touchedState,
-      submitted,
+      submittedProp,
+      submittedState,
       form,
       orientation,
       loop,
@@ -208,7 +210,7 @@ function RadioGroupImpl({
     const element = elementRef.current;
     if (!element) return undefined;
     const onInvalid = (): void => {
-      setSubmitted(true);
+      setSubmittedState(true);
     };
     element.addEventListener('invalid', onInvalid, true);
     return () => {
@@ -225,13 +227,17 @@ function RadioGroupImpl({
     element(result.activate)?.click();
   };
 
+  const submit = useCallback((): void => {
+    setSubmittedState(true);
+  }, []);
+
   const reset = useCallback(
     (event: Event | null): void => {
       // Every radio of the group reports the same reset; the group answers it once.
       if (event !== null && lastReset.current === event) return;
       lastReset.current = event;
       setTouchedState(false);
-      setSubmitted(false);
+      setSubmittedState(false);
       setValue(mountValue, { reason: 'form-reset', event });
     },
     [setValue, mountValue],
@@ -244,14 +250,13 @@ function RadioGroupImpl({
     () => ({
       value: current,
       facts: (item) => getRadioGroupProps(machineState, ignore, fieldContext).radio(item),
-      setValue: (next, details) => {
-        setValue(next, details);
-      },
+      setValue,
       reset,
+      submit,
       register,
       refresh,
     }),
-    [machineState, fieldContext, current, setValue, reset, register, refresh],
+    [machineState, fieldContext, current, setValue, reset, submit, register, refresh],
   );
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {

@@ -91,6 +91,17 @@ describe('useFormParticipation (vue)', () => {
     expect(state.submitted.value).toBe(false);
   });
 
+  it('counts every submit, also while submitted is already true', async () => {
+    const { state, form } = mountProbe({ model: () => 'm' });
+    await nextTick();
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+    });
+    form.requestSubmit();
+    form.requestSubmit();
+    expect(state.submits.value).toBe(2);
+  });
+
   it('cleans up when the input goes away, with the form staying in the document', async () => {
     const onReset = vi.fn();
     const { state, show, form } = mountProbe({ model: () => 'm', onReset });

@@ -45,6 +45,11 @@ $inner-radius: calc(var(--cck-accordion-radius) - var(--cck-accordion-border-wid
     align-items: flex-start;
   }
 
+  // In a group every item takes the height of the box, so the dividers between the items are equally tall.
+  #{$group-row} {
+    align-items: stretch;
+  }
+
   // The item is a tag, so it takes the block layout of a `div`; the theme restates the native `hidden`.
   .cck-accordion > .cck-accordion__item {
     box-sizing: border-box;

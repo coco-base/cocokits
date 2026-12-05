@@ -72,6 +72,35 @@ export interface CheckboxGroupProps {
    */
   readonly disabled?: boolean | undefined;
   /**
+   * Whether the user has left the group. A FormField around the group shows its error once the group is touched.
+   * When not set, the group becomes touched after the focus left it once, and a form reset clears that.
+   *
+   * @remarks The root has `data-invalid` at once while a required group has nothing checked, also in the server
+   * HTML. `touched` decides when the field shows its error (`data-touched` on the field), so set it to show the
+   * error before the user has moved.
+   *
+   * @example
+   * <CheckboxGroup v-model="toppings" :touched="form.touched" aria-label="Toppings" />
+   *
+   * @cckSemantic checkbox-group.touched
+   * @defaultValue false
+   */
+  readonly touched?: boolean | undefined;
+  /**
+   * Whether the user tried to submit the form of the group. Bind it to the submit state of your forms library.
+   * When not set, a `submit` event of the form sets it, and a reset clears it.
+   *
+   * @remarks A canceled submit counts too. Set it back to `false` with `touched` when your Reset button starts the
+   * form over.
+   *
+   * @example
+   * <CheckboxGroup v-model="toppings" :submitted="form.submitted" aria-label="Toppings" />
+   *
+   * @cckSemantic checkbox-group.submitted
+   * @defaultValue false
+   */
+  readonly submitted?: boolean | undefined;
+  /**
    * How the theme lays the checkboxes out.
    *
    * @remarks The root gets `data-orientation`.
@@ -110,4 +139,17 @@ export interface CheckboxGroupEmits {
    * @cckParity The `update:modelValue` event is the only change event; it carries the value only.
    */
   'update:modelValue': [value: string[]];
+  /**
+   * Emits once when the focus leaves the group, not while it moves between its checkboxes. It carries the `focusout`
+   * event.
+   *
+   * @remarks Vue's own `blur` does not bubble, so `@blur` on this component would otherwise never fire for a checkbox.
+   *
+   * @example
+   * <CheckboxGroup v-model="toppings" aria-label="Toppings" @blur="touched = true" />
+   *
+   * @cckSemantic none
+   * @cckParity The native `focusout` bubbles; this event reports it once, when the focus leaves.
+   */
+  blur: [event: FocusEvent];
 }

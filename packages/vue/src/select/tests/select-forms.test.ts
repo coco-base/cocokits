@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
-import { cleanup, screen, waitFor } from '@testing-library/vue';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/vue';
 import { h, nextTick, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { selectAnatomy } from '@cocokits/machines/select';
 import { FormField } from '../../form-field';
 import { Hint } from '../../hint';
 import { Label } from '../../label';
+import { SelectHeader, SelectSearch } from '../index';
 import {
   gone,
   item,
@@ -14,6 +15,7 @@ import {
   must,
   nextTask,
   selectRoot,
+  selectView,
   settle,
   stubOverlayBrowser,
   trigger,
@@ -164,6 +166,22 @@ describe('Select native participation', () => {
       expect(trigger().hasAttribute('aria-invalid')).toBe(false);
       expect(rootOf()?.hasAttribute('data-invalid')).toBe(false);
       expect(messageOf()).toBe('');
+    });
+
+    it('clears when the owner resets touched and submitted, with the value unchanged', async () => {
+      const facts = ref<Record<string, boolean>>({ touched: true, submitted: true });
+      const { container } = mountView(() =>
+        h('form', { onSubmit: submitHandler() }, [
+          selectRoot({ name: 'dish', required: true, ...facts.value }, { items: options }),
+        ]),
+      );
+      must(container.querySelector('form')).requestSubmit();
+      await nextTask();
+      expect(trigger().getAttribute('aria-invalid')).toBe('true');
+      facts.value = { touched: false, submitted: false };
+      await nextTick();
+      expect(trigger().hasAttribute('aria-invalid')).toBe(false);
+      expect(rootOf()?.hasAttribute('data-invalid')).toBe(false);
     });
 
     it('keeps a consumer invalid prop after the flag clears', async () => {
@@ -372,5 +390,81 @@ describe('Select touched, dirty and submitted from the owner', () => {
     trigger().focus();
     await user.tab();
     expect(trigger().hasAttribute('aria-invalid')).toBe(false);
+  });
+});
+
+describe('Select blur event', () => {
+  it('emits blur once with the focusout of the trigger when the focus leaves the Select', async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    mountView(selectView({ onBlur }, { items: options }));
+    trigger().focus();
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.tab();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onBlur.mock.calls[0]?.[0]).toBeInstanceOf(FocusEvent);
+  });
+
+  it('does not emit blur while the focus moves from the trigger into its open list', async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    mountView(selectView({ onBlur, filter: true }, { items: options }));
+    await user.click(trigger());
+    const list = await screen.findByRole('listbox');
+    await fireEvent.blur(trigger(), { relatedTarget: list });
+    expect(onBlur).not.toHaveBeenCalled();
+  });
+
+  describe('with a search in the content', () => {
+    const dish = (): HTMLElement => screen.getByRole('combobox', { name: 'Dish' });
+    const search = (): HTMLInputElement => screen.getByRole<HTMLInputElement>('combobox', { name: 'Search' });
+    const opened = async (onBlur: () => void, rootProps: Record<string, unknown> = {}): Promise<void> => {
+      mountView(
+        selectView(
+          { onBlur, filter: true, ...rootProps },
+          { items: () => [h(SelectHeader, null, () => h(SelectSearch)), item('Cake'), item('Pizza')] },
+        ),
+      );
+      await userEvent.setup().click(dish());
+      await screen.findByRole('listbox');
+      await settle();
+    };
+
+    it('emits blur once when the focus leaves from the trigger to outside', async () => {
+      const onBlur = vi.fn();
+      await opened(onBlur);
+      await fireEvent.blur(dish(), { relatedTarget: document.body });
+      expect(onBlur).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not emit blur when the focus moves from the trigger to the search', async () => {
+      const onBlur = vi.fn();
+      await opened(onBlur);
+      await fireEvent.blur(dish(), { relatedTarget: search() });
+      expect(onBlur).not.toHaveBeenCalled();
+    });
+
+    it('emits blur once when the focus leaves from the search to outside', async () => {
+      const onBlur = vi.fn();
+      await opened(onBlur);
+      await fireEvent.focusOut(search(), { relatedTarget: document.body });
+      expect(onBlur).toHaveBeenCalledTimes(1);
+      expect(onBlur.mock.calls[0]?.[0]).toBeInstanceOf(FocusEvent);
+    });
+
+    it('does not emit blur when the focus moves from the search to the trigger', async () => {
+      const onBlur = vi.fn();
+      await opened(onBlur);
+      await fireEvent.focusOut(search(), { relatedTarget: dish() });
+      expect(onBlur).not.toHaveBeenCalled();
+    });
+
+    it('marks the Select touched when the focus leaves from the search, and not while it moves to the trigger', async () => {
+      await opened(vi.fn(), { invalid: true });
+      await fireEvent.focusOut(search(), { relatedTarget: dish() });
+      expect(dish().hasAttribute('aria-invalid')).toBe(false);
+      await fireEvent.focusOut(search(), { relatedTarget: document.body });
+      expect(dish().getAttribute('aria-invalid')).toBe('true');
+    });
   });
 });

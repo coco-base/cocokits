@@ -222,3 +222,18 @@ describe('ChipList in a native form', () => {
     expect(entries('t')).toEqual([]);
   });
 });
+
+describe('ChipList blur', () => {
+  it('emits blur once when the focus leaves the list, not while it moves inside', async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    mountView(() => [list({ defaultValue: ['A'], onBlur }), h('button', 'after')]);
+    await user.tab();
+    await user.tab();
+    expect(document.activeElement).toBe(box());
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.tab();
+    expect(document.activeElement?.textContent).toBe('after');
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+});

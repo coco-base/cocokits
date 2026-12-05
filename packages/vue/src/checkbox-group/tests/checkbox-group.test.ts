@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
-import { cleanup, screen } from '@testing-library/vue';
+import { cleanup, fireEvent, screen } from '@testing-library/vue';
 import { h, nextTick, ref, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -42,13 +42,23 @@ describe('CheckboxGroup contract (checkbox-06)', () => {
   });
 
   it('renders only the data attributes of the meta', () => {
-    mountView(() => toppings({ disabled: true, orientation: 'horizontal' }));
+    // Required with nothing checked is also invalid, so the root carries all four attributes.
+    mountView(() => h(FormField, { required: true }, () => toppings({ disabled: true, orientation: 'horizontal' })));
     expect(
       group()
         .getAttributeNames()
         .filter((name) => name.startsWith('data-')),
     ).toEqual(expect.arrayContaining([...checkboxGroupMeta.dataAttrs.root]));
     expect(group().getAttribute('data-orientation')).toBe('horizontal');
+  });
+
+  it('clears data-invalid and keeps data-required when a box is checked in a required field', async () => {
+    mountView(() => h(FormField, { required: true }, () => toppings()));
+    expect(group().hasAttribute('data-required')).toBe(true);
+    expect(group().hasAttribute('data-invalid')).toBe(true);
+    await userEvent.setup().click(must(boxes()[0]));
+    expect(group().hasAttribute('data-required')).toBe(true);
+    expect(group().hasAttribute('data-invalid')).toBe(false);
   });
 
   it('has no axe violations, alone and in a field', async () => {
@@ -216,5 +226,141 @@ describe('CheckboxGroup in a FormField', () => {
     expect(screen.getByRole('textbox', { name: 'Other' }).id).not.toBe('f-control');
     expect(screen.getByRole('group', { name: 'Toppings' })).toBe(group());
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+/** The form state the field of the group shows. */
+const shown = (): { touched: boolean; submitted: boolean } => {
+  const field = must(document.querySelector('.cck-form-field'));
+  return { touched: field.hasAttribute('data-touched'), submitted: field.hasAttribute('data-submitted') };
+};
+
+const stopSubmit = (event: Event): void => {
+  event.preventDefault();
+};
+
+describe('CheckboxGroup submitted', () => {
+  it('reports a submit of the owner form to its field, and a reset clears it', async () => {
+    mountView(() =>
+      h('form', { novalidate: true, onSubmit: stopSubmit }, [h(FormField, { required: true }, () => toppings())]),
+    );
+    await nextFrame();
+    expect(document.querySelector('.cck-form-field')?.hasAttribute('data-submitted')).toBe(false);
+    document.querySelector('form')?.requestSubmit();
+    await nextTick();
+    expect(document.querySelector('.cck-form-field')?.hasAttribute('data-submitted')).toBe(true);
+    document.querySelector('form')?.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
+    expect(document.querySelector('.cck-form-field')?.hasAttribute('data-submitted')).toBe(false);
+  });
+
+  it('hides the error when the owner passes touched and submitted back to false with the value unchanged', async () => {
+    const touched = ref(true);
+    const submitted = ref(true);
+    mountView(() =>
+      h(FormField, { required: true }, () =>
+        toppings({ modelValue: [], touched: touched.value, submitted: submitted.value }),
+      ),
+    );
+    await nextFrame();
+    expect(shown()).toEqual({ touched: true, submitted: true });
+    touched.value = false;
+    submitted.value = false;
+    await nextTick();
+    expect(shown()).toEqual({ touched: false, submitted: false });
+  });
+
+  it('lets a passed touched and submitted win over the own state', async () => {
+    const user = userEvent.setup();
+    mountView(() =>
+      h('form', { novalidate: true, onSubmit: stopSubmit }, [
+        h(FormField, { required: true }, () => toppings({ touched: false, submitted: false })),
+        h('button', 'after'),
+      ]),
+    );
+    await nextFrame();
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    document.querySelector('form')?.requestSubmit();
+    await nextTick();
+    expect(shown()).toEqual({ touched: false, submitted: false });
+  });
+
+  it('clears its own touched on a native form reset', async () => {
+    const user = userEvent.setup();
+    mountView(() =>
+      h('form', null, [h(FormField, { required: true }, () => toppings()), h('button', { type: 'button' }, 'after')]),
+    );
+    await nextFrame();
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(shown().touched).toBe(true);
+    document.querySelector('form')?.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
+    expect(shown().touched).toBe(false);
+  });
+
+  it('keeps the submit when the user changes the list or the owner sets it from outside', async () => {
+    const value = ref<string[]>([]);
+    mountView(() =>
+      h('form', { novalidate: true, onSubmit: stopSubmit }, [
+        h(FormField, { required: true }, () =>
+          toppings({
+            modelValue: value.value,
+            'onUpdate:modelValue': (next: string[]) => {
+              value.value = next;
+            },
+          }),
+        ),
+      ]),
+    );
+    await nextFrame();
+    document.querySelector('form')?.requestSubmit();
+    await nextTick();
+    expect(shown().submitted).toBe(true);
+    await userEvent.setup().click(must(boxes()[0]));
+    await userEvent.setup().click(must(boxes()[0]));
+    expect(value.value).toEqual([]);
+    expect(shown().submitted).toBe(true);
+    value.value = ['olives'];
+    await nextTick();
+    value.value = [];
+    await nextTick();
+    await nextTick();
+    expect(shown().submitted).toBe(true);
+  });
+});
+
+describe('CheckboxGroup blur', () => {
+  it('emits blur once with the focusout event when the focus leaves the group, not while it moves inside', async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    mountView(() => h('div', [toppings({ onBlur }), h('button', 'after')]));
+    await user.tab();
+    await user.tab();
+    expect(group().contains(document.activeElement)).toBe(true);
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.tab();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onBlur.mock.calls[0]?.[0]).toBeInstanceOf(FocusEvent);
+  });
+
+  it('does not emit blur while the focus moves between the checkboxes', async () => {
+    const onBlur = vi.fn();
+    mountView(() => toppings({ onBlur }));
+    const [first, second] = boxes();
+    await fireEvent.focusOut(must(first), { relatedTarget: second });
+    expect(onBlur).not.toHaveBeenCalled();
+  });
+
+  it('does not fall through as a native blur listener on the root', () => {
+    const onBlur = vi.fn();
+    mountView(() => toppings({ onBlur }));
+    group().dispatchEvent(new FocusEvent('blur'));
+    expect(onBlur).not.toHaveBeenCalled();
   });
 });

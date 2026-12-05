@@ -109,6 +109,34 @@ export interface CheckboxGroupProps extends Omit<ComponentPropsWithRef<'div'>, '
    */
   readonly orientation?: CheckboxGroupOrientation | undefined;
   /**
+   * Whether the user has left the group. A value you pass wins. When not set, the group sets it after the focus
+   * first leaves it, and a form reset clears it.
+   *
+   * @example
+   * <CheckboxGroup aria-label="Toppings" touched={touched}>
+   *   <Checkbox value="cheese">Cheese</Checkbox>
+   * </CheckboxGroup>
+   *
+   * @cckSemantic checkbox-group.touched
+   * @defaultValue false
+   */
+  readonly touched?: boolean | undefined;
+  /**
+   * Whether the user has tried to submit the form. A value you pass wins: bind a
+   * form library state, and set it back to `false` in your Reset button.
+   *
+   * When not set, a `submit` event of the form sets it, also a canceled one, and a form reset clears it.
+   *
+   * @example
+   * <CheckboxGroup aria-label="Toppings" submitted={submitted}>
+   *   <Checkbox value="cheese">Cheese</Checkbox>
+   * </CheckboxGroup>
+   *
+   * @cckSemantic checkbox-group.submitted
+   * @defaultValue false
+   */
+  readonly submitted?: boolean | undefined;
+  /**
    * Replaces the `<div>` of the group. Pass an element, or a function of the merged props and the
    * {@link CheckboxGroupState}. The function must pass all props on, `ref` included, to one element.
    *

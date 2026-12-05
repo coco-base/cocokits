@@ -1,0 +1,86 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/vue';
+import { h, type Component } from 'vue';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ChipList, Radio, RadioGroup, SelectHeader, SelectRoot, SelectSearch } from '../src/index';
+import { themed } from './helpers';
+import { item, selectParts } from './select-parts';
+
+/** jsdom has no top layer: the stub shows a popover, so the list of a Select can open. */
+beforeEach(() => {
+  HTMLElement.prototype.showPopover = function (this: HTMLElement) {
+    this.style.display = 'block';
+  };
+  Element.prototype.scrollIntoView = vi.fn();
+});
+afterEach(cleanup);
+
+describe('blur of the themed groups', () => {
+  it('forwards the blur of the radio group once when the focus leaves it', async () => {
+    const onBlur = vi.fn();
+    render(() =>
+      h(RadioGroup, { ariaLabel: 'Plan', onBlur }, () => [h(Radio, { value: 'a' }), h(Radio, { value: 'b' })]),
+    );
+    const first = screen.getAllByRole('radio')[0];
+    await fireEvent.focusIn(first);
+    await fireEvent.focusOut(first, { relatedTarget: null });
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it('forwards the blur of the chip list once when the focus leaves it', async () => {
+    const onBlur = vi.fn();
+    render(() => h(ChipList, { ariaLabel: 'Toppings', onBlur }));
+    const input = screen.getByRole('textbox');
+    await fireEvent.focusIn(input);
+    await fireEvent.focusOut(input, { relatedTarget: null });
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it('forwards the blur of the select once when the focus leaves it', async () => {
+    const onBlur = vi.fn();
+    render(themed(() => h(SelectRoot as Component, { onBlur }, () => selectParts())));
+    const trigger = screen.getByRole('combobox');
+    await fireEvent.focus(trigger);
+    await fireEvent.blur(trigger, { relatedTarget: null });
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  describe('the select with a search', () => {
+    const open = async (onBlur: () => void): Promise<void> => {
+      render(
+        themed(() =>
+          h(SelectRoot as Component, { onBlur, filter: true }, () =>
+            selectParts({ items: () => [h(SelectHeader, null, () => h(SelectSearch)), item('Cake'), item('Pizza')] }),
+          ),
+        ),
+      );
+      await fireEvent.click(screen.getByRole('combobox', { name: 'Dish' }));
+      await screen.findByRole('listbox');
+    };
+    const dish = (): HTMLElement => screen.getByRole('combobox', { name: 'Dish' });
+    const search = (): HTMLElement => screen.getByRole('combobox', { name: 'Search' });
+
+    it('forwards one blur when the focus leaves from the trigger to outside', async () => {
+      const onBlur = vi.fn();
+      await open(onBlur);
+      await fireEvent.blur(dish(), { relatedTarget: document.body });
+      expect(onBlur).toHaveBeenCalledTimes(1);
+    });
+
+    it('forwards one blur when the focus leaves from the search to outside, and none to the trigger', async () => {
+      const onBlur = vi.fn();
+      await open(onBlur);
+      await fireEvent.focusOut(search(), { relatedTarget: dish() });
+      expect(onBlur).not.toHaveBeenCalled();
+      await fireEvent.focusOut(search(), { relatedTarget: document.body });
+      expect(onBlur).toHaveBeenCalledTimes(1);
+    });
+
+    it('forwards no blur when the focus moves from the trigger to the search', async () => {
+      const onBlur = vi.fn();
+      await open(onBlur);
+      await fireEvent.blur(dish(), { relatedTarget: search() });
+      expect(onBlur).not.toHaveBeenCalled();
+    });
+  });
+});

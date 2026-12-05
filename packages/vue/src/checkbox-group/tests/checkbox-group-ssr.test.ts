@@ -49,4 +49,22 @@ describe('CheckboxGroup on the server', () => {
     expect(html).toContain(`aria-labelledby="${String(labelId)}"`);
     expect(html).toContain('id="f-control"');
   });
+
+  it('renders data-required and data-invalid on a required group with nothing checked', async () => {
+    const html = await render(() => h(FormField, { required: true }, () => group()));
+    const root = /<div\b[^>]*role="group"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(root).toMatch(/\sdata-required(?=[\s>=])/);
+    expect(root).toMatch(/\sdata-invalid(?=[\s>=])/);
+  });
+
+  // The props are declared, so they leave no attribute on the root; the root carries the machine's `data-invalid`.
+  it.each([{ flag: 'touched' }, { flag: 'submitted' }])(
+    'declares $flag, so it leaves no attribute on the root, which keeps the machine data-invalid',
+    async ({ flag }) => {
+      const html = await render(() => h(FormField, { required: true }, () => group({ [flag]: true })));
+      const root = /<div\b[^>]*role="group"[^>]*>/.exec(html)?.[0] ?? '';
+      expect(root).not.toContain(`${flag}=`);
+      expect(root).toMatch(/\sdata-invalid(?=[\s>=])/);
+    },
+  );
 });

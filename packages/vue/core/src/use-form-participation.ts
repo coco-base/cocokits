@@ -41,6 +41,12 @@ export interface FormParticipationBinding {
   readonly fieldsetDisabled: Readonly<Ref<boolean>>;
   /** Whether the owner form was submitted since the last reset; `false` until then. */
   readonly submitted: Readonly<Ref<boolean>>;
+  /**
+   * How many submits of the owner form happened; it changes on every submit, also when `submitted` was already `true`.
+   *
+   * @internal
+   */
+  readonly submits: Readonly<Ref<number>>;
   /** Writes the model value (or `checked`) to the element when the two differ; does nothing before mount and after unmount. */
   readonly syncValue: () => void;
 }
@@ -56,6 +62,7 @@ export interface FormParticipationBinding {
 export function useFormParticipation(options: UseFormParticipationOptions): FormParticipationBinding {
   const fieldsetDisabled = ref(false);
   const submitted = ref(false);
+  const submits = ref(0);
   let instance: FormParticipation | undefined;
 
   watchEffect(
@@ -69,6 +76,7 @@ export function useFormParticipation(options: UseFormParticipationOptions): Form
         },
         onSubmittedChange: (value: boolean) => {
           submitted.value = value;
+          if (value) submits.value += 1;
         },
       };
       const participation =
@@ -89,5 +97,5 @@ export function useFormParticipation(options: UseFormParticipationOptions): Form
     { flush: 'post' },
   );
 
-  return { fieldsetDisabled, submitted, syncValue: () => instance?.syncValue() };
+  return { fieldsetDisabled, submitted, submits, syncValue: () => instance?.syncValue() };
 }

@@ -6,6 +6,8 @@ import { CckTooltip } from './tooltip';
  *
  * It applies the root: write the root's inputs, like `cckTooltipShowDelay` or `cckTooltipDisableClose`, on the same element, and reach `show()`, `hide()` and `toggle()` with `#tip="cckTooltip"`. Do not also write `cckTooltip` there.
  *
+ * Bind `[(cckTooltipOpen)]` to open and close it from code, next to a popover's own `[(open)]`.
+ *
  * A trigger with only an icon needs `aria-label` or `aria-labelledby`. Its name must not come from the tooltip.
  *
  * The title and the description of the content describe the trigger, also while the tooltip is closed. A content with only text describes the trigger with that text. A content with any other element, such as an arrow, or with nothing describes the trigger only while it is shown. A disabled button cannot get the focus, so it never shows a tooltip. Put the trigger on a focusable element around it.
@@ -30,7 +32,9 @@ import { CckTooltip } from './tooltip';
         'cckTooltipDisabled',
         'cckTooltipPositionAtOrigin',
         'cckTooltipDisableClose',
+        'cckTooltipOpen',
       ],
+      outputs: ['cckTooltipOpenChange'],
     },
   ],
 })

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type ReactElement } from 'react';
+import { useEffect, useRef, type ReactElement } from 'react';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { checkboxAnatomy, getCheckboxProps } from '@cocokits/machines/checkbox';
 import { useCheckboxGroupContext } from '../internal/checkbox-group-context';
@@ -70,6 +70,11 @@ function CheckboxImpl({
     },
     { componentName: 'Checkbox', elementRef, indeterminate, getParts: getCheckboxProps },
   );
+  const submit = group?.submit;
+  const formSubmitted = state.submitted;
+  useEffect(() => {
+    if (formSubmitted) submit?.();
+  }, [formSubmitted, submit]);
   const tickName = usePartIcon(checkboxAnatomy, 'background', undefined, state.checked && !indeterminate);
   const root = mergeProps(
     {

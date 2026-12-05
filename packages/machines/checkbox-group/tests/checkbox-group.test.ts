@@ -52,6 +52,33 @@ describe('getCheckboxGroupProps root', () => {
   });
 });
 
+describe('required and invalid', () => {
+  it('is invalid while required with nothing checked, and shows data-required and data-invalid', () => {
+    const { root, control } = getCheckboxGroupProps({ required: true, value: [] });
+    expect(root['data-required']).toBe('');
+    expect(root['data-invalid']).toBe('');
+    expect(control.required).toBe(true);
+    expect(control.invalid).toBe(true);
+  });
+
+  it('is valid once a value is checked', () => {
+    const { root, control } = getCheckboxGroupProps({ required: true, value: ['a'] });
+    expect(root['data-required']).toBe('');
+    expect(root['data-invalid']).toBeUndefined();
+    expect(control.invalid).toBeFalsy();
+  });
+
+  it('is invalid when the field is required and nothing is checked', () => {
+    const field = inField({ state: { required: true } });
+    expect(getCheckboxGroupProps({}, field).control.invalid).toBe(true);
+  });
+
+  it('is not invalid when it is not required, and keeps the invalid fact', () => {
+    expect(getCheckboxGroupProps({}).control.invalid).toBeFalsy();
+    expect(getCheckboxGroupProps({ invalid: true, value: ['a'] }).root['data-invalid']).toBe('');
+  });
+});
+
 describe('what the group gives each checkbox', () => {
   it.each([
     ['nothing', {}, {}],

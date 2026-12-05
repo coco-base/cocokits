@@ -12,6 +12,8 @@ export interface CheckboxGroupContextValue {
   readonly facts: CheckboxGroupCheckboxFacts;
   /** Adds or removes one value after a user change; reports through `onValueChange`. */
   readonly toggle: (item: string, checked: boolean, details: ChoiceControlChangeDetails) => void;
+  /** A checkbox tells the group that its owner form was submitted. */
+  readonly submit: () => void;
   /** Restores the value the group had at mount after a reset of the owner form; once per reset event. */
   readonly reset: (event: Event | null) => void;
 }

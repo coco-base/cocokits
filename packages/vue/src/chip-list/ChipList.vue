@@ -66,7 +66,7 @@ const props = withDefaults(defineProps<ChipListProps<T>>(), {
   as: 'div',
   asChild: false,
 });
-defineEmits<ChipListEmits<T>>();
+const emit = defineEmits<ChipListEmits<T>>();
 
 defineSlots<{
   /**
@@ -281,6 +281,7 @@ function onFocusout(event: FocusEvent): void {
   if (event.relatedTarget instanceof Node && container?.contains(event.relatedTarget)) return;
   focused.value = false;
   touchedState.value = true;
+  emit('blur', event);
 }
 
 /**
