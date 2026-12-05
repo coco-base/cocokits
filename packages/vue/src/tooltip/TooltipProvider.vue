@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { computed, provide } from 'vue';
+import { computed, inject, provide } from 'vue';
 import { createTooltipGroup } from '@cocokits/machines/tooltip';
+import { provideTooltipConfig, useTooltipConfig } from './tooltip.config';
 import { TOOLTIP_PROVIDER_KEY } from './tooltip.context';
+import type { TooltipConfig } from './tooltip.config';
 import type { TooltipProviderProps } from './tooltip.types';
 
 defineOptions({ name: 'CckTooltipProvider' });
 
+// Unset, a prop takes the value of the provider above it, then the app-wide `tooltip` key, then the built-in default.
 const props = withDefaults(defineProps<TooltipProviderProps>(), {
-  delayDuration: 700,
-  skipDelayDuration: 300,
-  disableHoverableContent: false,
-  disableClosingTrigger: false,
-  disabled: false,
+  delayDuration: undefined,
+  skipDelayDuration: undefined,
+  disableHoverableContent: undefined,
+  disableClosingTrigger: undefined,
+  disabled: undefined,
 });
 defineSlots<{
   /**
@@ -30,13 +33,21 @@ defineSlots<{
   default?(): unknown;
 }>();
 
+const parent = inject(TOOLTIP_PROVIDER_KEY, undefined);
+// The keys of the Tooltip config this provider sets; the tooltips below read them as the nearest provider.
+const own = (): TooltipConfig => ({
+  delayDuration: props.delayDuration,
+  skipDelayDuration: props.skipDelayDuration,
+  disableHoverableContent: props.disableHoverableContent,
+});
+const config = useTooltipConfig(own);
+provideTooltipConfig(own);
+
 // A new group when the window changes: the old one's open and close facts do not carry over.
-const group = computed(() => createTooltipGroup({ skipDelayDuration: props.skipDelayDuration }));
+const group = computed(() => createTooltipGroup({ skipDelayDuration: config.value.skipDelayDuration }));
 provide(TOOLTIP_PROVIDER_KEY, {
-  delayDuration: computed(() => props.delayDuration),
-  disableHoverableContent: computed(() => props.disableHoverableContent),
-  disableClosingTrigger: computed(() => props.disableClosingTrigger),
-  disabled: computed(() => props.disabled),
+  disableClosingTrigger: computed(() => props.disableClosingTrigger ?? parent?.disableClosingTrigger.value),
+  disabled: computed(() => props.disabled ?? parent?.disabled.value),
   group,
 });
 </script>
