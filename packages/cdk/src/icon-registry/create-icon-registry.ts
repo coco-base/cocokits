@@ -91,7 +91,7 @@ async function resolveLoaded(name: string, load: IconLoader): Promise<Icon | und
 }
 
 /**
- * Creates an icon registry. It starts with the base icons (`chevron-down`, `check`, `minus`, `close`).
+ * Creates an icon registry. It starts with the base icons of `@cocokits/icons` (`baseIcons`).
  * It looks a name up in the parent registry when it has none of its own.
  *
  * @remarks
