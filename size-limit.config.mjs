@@ -186,6 +186,8 @@ const entries = [
   { name: '@cocokits/angular/tag', path: 'dist/packages/angular/fesm2022/cocokits-angular-tag.mjs', limit: '740 B' },
   { name: '@cocokits/react/tag', path: 'packages/react/dist/tag/index.js', limit: '750 B' },
   { name: '@cocokits/vue/tag', path: 'packages/vue/dist/tag/index.js', limit: '640 B' },
+  { name: '@cocokits/cdk/i18n', path: 'packages/cdk/dist/i18n/index.js', limit: '2 kB' },
+  { name: '@cocokits/cdk/date', path: 'packages/cdk/dist/date/index.js', limit: '2 kB' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
