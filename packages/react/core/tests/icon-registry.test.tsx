@@ -36,6 +36,25 @@ describe('IconProvider and useIconRegistry', () => {
     expect(renderToString(<Probe name="heart" />)).toContain('data-has="false"');
   });
 
+  it.each([
+    'chevron-down',
+    'chevron-left',
+    'chevron-right',
+    'chevrons-left',
+    'chevrons-right',
+    'check',
+    'minus',
+    'plus',
+    'close',
+    'more',
+    'calendar',
+    'clock',
+  ])('draws the base icon %s without a provider', (name) => {
+    const html = renderToString(<Probe name={name} />);
+    expect(html).toContain('data-has="true"');
+    expect(html).not.toContain('data-body=""');
+  });
+
   it('refuses a register call without a provider, logs an error and registers nothing', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     let registry: Registry | undefined;

@@ -57,9 +57,10 @@ function register(
 
 /**
  * Provides the icon registry of an app or a subtree: the icons `SvgIcon` and the icon-holding parts can draw. It
- * makes one registry for each mounted tree, never a module-level one, so server renders never share icons. The four
- * base icons (`chevron-down`, `check`, `minus`, `close`) are always there. A nested provider adds to the outer one
- * and falls back to it.
+ * makes one registry for each mounted tree, never a module-level one, so server renders never share icons. The twelve
+ * base icons (`chevron-down`, `check`, `minus`, `close`, `chevron-left`, `chevron-right`, `chevrons-left`,
+ * `chevrons-right`, `calendar`, `clock`, `plus`, `more`) are always there. A nested provider adds to the outer one and
+ * falls back to it.
  *
  * `icons` and `lazyIcons` are registered when the provider is created, so the server render has them. A later change
  * of a record registers its new entries too: names are replaced, none is removed.
@@ -136,8 +137,9 @@ function readOnlyBaseRegistry(): IconRegistry {
  * Reads the icon registry of the nearest {@link IconProvider}, to register icons later with `registerIcons` or
  * `registerIcon`.
  *
- * Without a provider it returns a read-only registry of the four base icons: a register call logs a `CocoKits:`
- * error and does nothing.
+ * Without a provider it returns a read-only registry of the twelve base icons (`chevron-down`, `check`, `minus`,
+ * `close`, `chevron-left`, `chevron-right`, `chevrons-left`, `chevrons-right`, `calendar`, `clock`, `plus`, `more`): a
+ * register call logs a `CocoKits:` error and does nothing.
  *
  * Trusted content only: registered markup is inserted as it is, with no sanitising.
  *
