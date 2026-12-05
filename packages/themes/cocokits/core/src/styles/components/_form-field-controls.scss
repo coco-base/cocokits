@@ -1,0 +1,90 @@
+@use '../state';
+
+// The controls of a FormField, one per line, the selector parts built from them, and the look of the box the field
+// draws around them. A new control is one line in the list it joins, never a second copy of the selector.
+
+// Controls whose box the input wrapper draws: a native control of another kind keeps its own box.
+// prettier-ignore
+$box-controls: (
+  '.cck-input',
+  '.cck-textarea',
+  '.cck-chip-list',
+);
+
+// The controls that are a text box themselves: they take the press, the focus and the disabled state.
+// prettier-ignore
+$text-controls: (
+  '.cck-input',
+  '.cck-textarea',
+);
+
+// The controls that are a Leading or Trailing zone of their own.
+// prettier-ignore
+$attached-controls: (
+  '.cck-button',
+  '.cck-icon-button',
+  '.cck-select',
+);
+
+// The selectors of a list joined with a comma; `$prefix` goes before each (a child combinator, for example).
+@function join($selectors, $prefix: '') {
+  $result: '';
+  @each $selector in $selectors {
+    @if $result != '' {
+      $result: $result + ', ';
+    }
+    $result: $result + $prefix + $selector;
+  }
+  @return $result;
+}
+
+$controls: join($box-controls, '> ');
+$text-children: join($text-controls, '> ');
+$wrapper: '> .cck-form-field__wrapper > .cck-form-field__input-wrapper';
+$box: '.cck-form-field__input-wrapper:has(#{$controls})';
+// The text box of the control has the focus; a button inside the box shows its own ring.
+$focused: ':has(> :is(#{join($text-controls)}):focus-visible,' +
+  ' > .cck-chip-list > .cck-chip-list__input:focus-visible)';
+// The field is disabled by the fact its root renders, or natively: its control sits in a `<fieldset disabled>`, which
+// the root does not tell.
+$disabled: ':where([data-disabled], :has(#{$wrapper} > :is(#{join($text-controls)}):disabled,' +
+  ' #{$wrapper} > .cck-chip-list > .cck-chip-list__input:disabled,' +
+  ' #{$wrapper} > .cck-select > .cck-select__trigger:disabled))';
+// A control in a Leading or Trailing that is the zone: it draws the border of the zone and its own states.
+$attached: ':is(#{join($attached-controls)})';
+// A Select that is the control, with a Prefix or a Suffix beside it: the input wrapper draws one box around them.
+$select-affix: ':has(> .cck-select):has(> :is(.cck-prefix, .cck-suffix):not([hidden]))';
+$select-box: '.cck-form-field__input-wrapper#{$select-affix}';
+// That Select has the focus, or its list is open.
+$select-focused: ":has(> .cck-select > .cck-select__trigger:focus-visible, > .cck-select[data-state='open'])";
+
+// The look of the box, for a text control and for a Select with a Prefix or Suffix.
+@mixin box-look($radius, $padding-inline: var(--cck-form-field-padding-inline)) {
+  --_focus: var(--cck-form-field-focus-color);
+
+  min-block-size: var(--cck-form-field-height);
+  padding-inline: $padding-inline;
+  font-family: var(--cck-form-field-font-family);
+  font-size: var(--cck-form-field-font-size);
+  line-height: var(--cck-form-field-line-height);
+  letter-spacing: var(--cck-form-field-letter-spacing);
+  border: var(--cck-form-field-border-width) solid var(--cck-form-field-border-color);
+  border-radius: #{$radius};
+  background-color: var(--cck-form-field-bg);
+  box-shadow: var(--cck-form-field-shadow);
+
+  @include state.transition(background-color, border-color, box-shadow);
+
+  &:where(:hover) {
+    border-color: var(--cck-form-field-hover-border-color);
+  }
+}
+
+// The border and the halo of the box while its control has the focus, above the zones next to it.
+@mixin box-focus {
+  position: relative;
+  z-index: 1;
+  border-color: var(--_focus);
+  box-shadow: 0 0 0 var(--cck-form-field-focus-ring-width)
+    state.tint(var(--_focus), var(--cck-form-field-focus-ring-mix));
+}
