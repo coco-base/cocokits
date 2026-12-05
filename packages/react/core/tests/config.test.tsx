@@ -222,7 +222,7 @@ describe('a changed provider value reaches a mounted consumer', () => {
     });
     const config = useConfig();
     const locale = useLocale();
-    return <i data-read={`${config.a}/${config.labels.x}/${locale}`} />;
+    return <i data-read={`${config.a}/${config.labels.x ?? ''}/${locale}`} />;
   });
   const stableChildren = <Consumer />;
 

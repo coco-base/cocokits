@@ -25,7 +25,7 @@ const { ConfigProvider: PageProvider, useConfig } = createComponentConfig('page'
 function Page({ locale }: { readonly locale?: string | undefined }): ReactElement {
   const config = useConfig();
   const resolved = useLocale(locale);
-  return <p data-locale={resolved}>{`${config.title}:${config.labels.open}`}</p>;
+  return <p data-locale={resolved}>{`${config.title}:${config.labels.open ?? ''}`}</p>;
 }
 
 const app = (locale?: string): ReactElement => (

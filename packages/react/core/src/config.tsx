@@ -113,15 +113,23 @@ export function useLocale(locale?: string): string {
   return locale ?? appLocale ?? DEFAULT_LOCALE;
 }
 
-/** What {@link createComponentConfig} returns for the config type `C` and its defaults `D`. */
-export interface ComponentConfigTools<C extends object, D extends C> {
+/** A per-component provider: the keys of the config `C` as props, and `children`. It renders no element. */
+export type ComponentConfigProvider<C extends object> = (
+  props: Partial<C> & { readonly children?: ReactNode },
+) => ReactElement;
+
+/**
+ * What {@link createComponentConfig} returns for the config type `C` whose defaults hold the keys `K`: those keys are
+ * always set in the result.
+ */
+export interface ComponentConfigTools<C extends object, K extends keyof C> {
   /** The per-component provider: the keys of the config as props. It renders no element. */
-  readonly ConfigProvider: (props: Partial<C> & { readonly children?: ReactNode }) => ReactElement;
+  readonly ConfigProvider: ComponentConfigProvider<C>;
   /**
    * Reads the config of one component: the instance values, then the per-component providers from the nearest
    * outwards, then the app-wide provider, then the built-in defaults.
    */
-  readonly useConfig: (instanceValues?: Partial<C>) => C & D;
+  readonly useConfig: (instanceValues?: Partial<C>) => C & { readonly [P in K]-?: NonNullable<C[P]> };
 }
 
 /**
@@ -136,7 +144,7 @@ export interface ComponentConfigTools<C extends object, D extends C> {
 export function createComponentConfig<K extends keyof GlobalConfig, D extends NonNullable<GlobalConfig[K]>>(
   componentName: K,
   defaults: D,
-): ComponentConfigTools<NonNullable<GlobalConfig[K]>, D> {
+): ComponentConfigTools<NonNullable<GlobalConfig[K]>, keyof D & keyof NonNullable<GlobalConfig[K]>> {
   type C = NonNullable<GlobalConfig[K]>;
   const ComponentContext: Context<Partial<C> | undefined> = createContext<Partial<C> | undefined>(undefined);
 
@@ -149,11 +157,17 @@ export function createComponentConfig<K extends keyof GlobalConfig, D extends No
     return <ComponentContext value={merged}>{children}</ComponentContext>;
   }
 
-  function useConfig(instanceValues?: Partial<C>): C & D {
+  type Result = C & { readonly [P in keyof D & keyof C]-?: NonNullable<C[P]> };
+  function useConfig(instanceValues?: Partial<C>): Result {
     const provided = useContext(ComponentContext);
     const global = useContext(GlobalConfigContext)[componentName] as Partial<C> | undefined;
-    type Level = Partial<C & D> | undefined;
-    return mergeComponentConfig<C & D>(defaults, instanceValues as Level, provided as Level, global as Level);
+    type Level = Partial<Result> | undefined;
+    return mergeComponentConfig<Result>(
+      defaults as unknown as Result,
+      instanceValues as Level,
+      provided as Level,
+      global as Level,
+    );
   }
 
   return { ConfigProvider: ComponentConfigProvider, useConfig };
