@@ -58,16 +58,20 @@ describe('emitted react-core modules keep their "use client"', () => {
     expect(startsWithDirective(emitted.get('use-theme-config.js') ?? '')).toBe(true);
     expect(startsWithDirective(emitted.get('icon-registry.js') ?? '')).toBe(true);
     expect(startsWithDirective(emitted.get('use-form-participation.js') ?? '')).toBe(true);
+    expect(startsWithDirective(emitted.get('config.js') ?? '')).toBe(true);
+    expect(startsWithDirective(emitted.get('use-item-theme-attrs.js') ?? '')).toBe(true);
   });
 
   it('has it in no barrel and no pure module', () => {
     const withDirective = [...emitted].filter(([, code]) => startsWithDirective(code)).map(([name]) => name);
     expect(withDirective.sort()).toEqual([
+      'config.js',
       'direction.js',
       'icon-registry.js',
       'portal.js',
       'theme-context.js',
       'use-form-participation.js',
+      'use-item-theme-attrs.js',
       'use-theme-attrs.js',
       'use-theme-config.js',
     ]);
