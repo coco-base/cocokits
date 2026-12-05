@@ -9,15 +9,16 @@ const TABS_DEFAULTS = { activationMode: 'automatic', forceMount: false } satisfi
 const { ConfigProvider, useConfig } = createComponentConfig('tabs', TABS_DEFAULTS);
 
 /**
- * Gives the {@link TabsConfig} keys, as props, to every Tabs inside it. A provider inside another one takes each key
- * it leaves out from the one above. The props of the parts win over it, and it wins over the app-wide `tabs` key of
- * `ConfigProvider`. It renders no element.
+ * Gives the `TabsConfig` keys, as props, to every Tabs inside it. It renders no element.
+ *
+ * @remarks
+ * A provider inside another one takes each key it leaves out from the one above. The props of the Tabs win over it, and it wins over the app-wide `tabs` key of `ConfigProvider`.
  *
  * @example
  * <TabsConfigProvider activationMode="manual">
  *   <Tabs.Root>...</Tabs.Root>
  * </TabsConfigProvider>
- * @internal Not an anatomy part, so the API extraction skips it: the Configuration section of the page names it.
+ * @cckProvider
  * @param props - The config keys and the subtree.
  * @returns The children inside the provider.
  */

@@ -113,10 +113,21 @@ export function useLocale(locale?: string): string {
   return locale ?? appLocale ?? DEFAULT_LOCALE;
 }
 
+/** The `children` of a per-component provider. */
+export interface ComponentConfigChildren {
+  /**
+   * The subtree that reads the config. When not set, nothing renders.
+   *
+   * @example
+   * <TabsConfigProvider activationMode="manual">
+   *   <App />
+   * </TabsConfigProvider>
+   */
+  readonly children?: ReactNode;
+}
+
 /** A per-component provider: the keys of the config `C` as props, and `children`. It renders no element. */
-export type ComponentConfigProvider<C extends object> = (
-  props: Partial<C> & { readonly children?: ReactNode },
-) => ReactElement;
+export type ComponentConfigProvider<C extends object> = (props: Partial<C> & ComponentConfigChildren) => ReactElement;
 
 /**
  * What {@link createComponentConfig} returns for the config type `C` whose defaults hold the keys `K`: those keys are
@@ -148,10 +159,7 @@ export function createComponentConfig<K extends keyof GlobalConfig, D extends No
   type C = NonNullable<GlobalConfig[K]>;
   const ComponentContext: Context<Partial<C> | undefined> = createContext<Partial<C> | undefined>(undefined);
 
-  function ComponentConfigProvider({
-    children,
-    ...config
-  }: Partial<C> & { readonly children?: ReactNode }): ReactElement {
+  function ComponentConfigProvider({ children, ...config }: Partial<C> & ComponentConfigChildren): ReactElement {
     const outer = useContext(ComponentContext);
     const merged = useStableConfig(mergeOver<C>(config as unknown as Partial<C>, outer));
     return <ComponentContext value={merged}>{children}</ComponentContext>;

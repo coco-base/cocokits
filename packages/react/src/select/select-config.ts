@@ -9,15 +9,16 @@ const SELECT_DEFAULTS = { canSelectNullableOptions: false } satisfies SelectConf
 const { ConfigProvider, useConfig } = createComponentConfig('select', SELECT_DEFAULTS);
 
 /**
- * Gives the {@link SelectConfig} keys, as props, to every Select inside it. A provider inside another one takes each
- * key it leaves out from the one above. The props of a Select win over it, and it wins over the app-wide `select`
- * key of `ConfigProvider`. It renders no element.
+ * Gives the `SelectConfig` keys, as props, to every Select inside it. It renders no element.
+ *
+ * @remarks
+ * A provider inside another one takes each key it leaves out from the one above. The props of the Select win over it, and it wins over the app-wide `select` key of `ConfigProvider`.
  *
  * @example
  * <SelectConfigProvider typeaheadDebounceInterval={800}>
  *   <Select.Root>...</Select.Root>
  * </SelectConfigProvider>
- * @internal Not an anatomy part, so the API extraction skips it: the Configuration section of the page names it.
+ * @cckProvider
  * @param props - The config keys and the subtree.
  * @returns The children inside the provider.
  */
