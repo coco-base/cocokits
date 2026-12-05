@@ -1,3 +1,4 @@
+import { provideCckConfig } from '@cocokits/angular-core';
 import { describe, expect, it } from 'vitest';
 import * as dialog from '../dialog/index';
 import * as popover from '../popover/index';
@@ -20,5 +21,26 @@ describe('component config exports', () => {
     expect(names).toContain(token);
     expect(names).toContain(provider);
     expect(names.filter((name) => name.endsWith('DEFAULT_OPTIONS'))).toEqual([]);
+  });
+});
+
+describe('the app-wide config type', () => {
+  it('has the five component keys, and a wrong key or value is a type error', () => {
+    expect(
+      provideCckConfig({
+        locale: 'de-DE',
+        select: { canSelectNullableOptions: true },
+        tabs: { preserveContent: true },
+        dialog: { disableClose: true },
+        popover: { side: 'top' },
+        tooltip: { showDelay: 300 },
+      }),
+    ).toBeDefined();
+    // @ts-expect-error `tabz` is not a component key
+    expect(provideCckConfig({ tabz: {} })).toBeDefined();
+    // @ts-expect-error `preserveContent` is a boolean
+    expect(provideCckConfig({ tabs: { preserveContent: 'yes' } })).toBeDefined();
+    // @ts-expect-error `side` lists the sides
+    expect(provideCckConfig({ popover: { side: 'middle' } })).toBeDefined();
   });
 });
