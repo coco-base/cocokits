@@ -16,9 +16,7 @@ type ByFramework<T> = Map<string, T>;
 /**
  * Semantic ids a framework lacks by design, for a reason that is no single member. The Angular Accordion keeps its open
  * state on each item (the `expanded` model, tagged `none`) and is always vertical, collapsible and mounted, so React and
- * Vue have the root members and the item key that Angular has no input for. The Angular Tooltip has no
- * open model and no change output, which the playground controls still need for React and Vue (`tooltip.open`,
- * `tooltip.openChange`), so `none` would drop them. Angular selects a tab by its index, so the Angular tab and its section
+ * Vue have the root members and the item key that Angular has no input for. Angular selects a tab by its index, so the Angular tab and its section
  * have no value, and no `forceMount` (the root keeps every panel with `preserveContent`); the Angular nav takes the panel
  * directive itself, not its id. The Angular `ng-template[cckTabContent]` slot has no counterpart in React and Vue (the
  * content is the children), and neither has the default slot Angular copies onto the indicator it renders: the React and
@@ -46,8 +44,6 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'popover.content.forceMount',
     'tooltip.content.forceMount',
     'select.content.forceMount',
-    'tooltip.open',
-    'tooltip.openChange',
     'tabs.trigger.value',
     'tabs.panel.value',
     'tabs.panel.forceMount',
