@@ -54,14 +54,18 @@ const NAMES = [
   'phone',
   'mic-off',
   'more',
+  'chevrons-left',
+  'chevrons-right',
+  'calendar',
+  'clock',
 ];
 
 const camel = (name: string): string => name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()) + 'Icon';
 
 describe('@cocokits/icons pack', () => {
-  it('exports exactly the 49 icons, one per name', () => {
+  it('exports exactly the 53 icons, one per name', () => {
     expect(pack.map(([name]) => name).sort()).toEqual(NAMES.map(camel).sort());
-    expect(NAMES).toHaveLength(49);
+    expect(NAMES).toHaveLength(53);
   });
 
   it.each(pack)('%s has a viewBox and a body that paints with currentColor only', (_name, icon) => {
@@ -87,12 +91,32 @@ describe('@cocokits/icons even-odd outlines', () => {
 });
 
 describe('@cocokits/icons base icons and defaults', () => {
-  it('holds the four base icons', () => {
-    expect(Object.keys(entry.baseIcons)).toEqual(['chevron-down', 'check', 'minus', 'close']);
-    expect(entry.baseIcons['chevron-down']).toBe(entry.chevronDownIcon);
-    expect(entry.baseIcons.check).toBe(entry.checkIcon);
-    expect(entry.baseIcons.minus).toBe(entry.minusIcon);
-    expect(entry.baseIcons.close).toBe(entry.closeIcon);
+  it('holds the twelve base icons, each the pack icon of its name', () => {
+    const names = [
+      'chevron-down',
+      'chevron-left',
+      'chevron-right',
+      'chevrons-left',
+      'chevrons-right',
+      'check',
+      'minus',
+      'plus',
+      'close',
+      'more',
+      'calendar',
+      'clock',
+    ] as const;
+    expect(Object.keys(entry.baseIcons)).toEqual(names);
+    const packIcons = entry as unknown as Record<string, Icon>;
+    for (const name of names) expect(entry.baseIcons[name]).toBe(packIcons[camel(name)]);
+  });
+
+  it('draws the four new icons in the 24 by 24 view box, the double chevrons as two chevrons', () => {
+    for (const icon of [entry.calendarIcon, entry.clockIcon, entry.chevronsLeftIcon, entry.chevronsRightIcon]) {
+      expect(icon.viewBox).toBe('0 0 24 24');
+    }
+    expect(entry.chevronsLeftIcon.body.match(/M/g)).toHaveLength(2);
+    expect(entry.chevronsRightIcon.body.match(/M/g)).toHaveLength(2);
   });
 
   it('names a base icon for every default part icon', () => {
