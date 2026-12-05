@@ -1,7 +1,7 @@
 import { Component, provideZonelessChangeDetection, signal, viewChild } from '@angular/core';
 import { fireEvent, render } from '@testing-library/angular';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CckTooltip, CckTooltipImports, CCK_TOOLTIP_DEFAULT_OPTIONS } from '../index';
+import { CckTooltip, CckTooltipImports, CCK_TOOLTIP_CONFIG } from '../index';
 import { stubOverlayApis } from './overlay-stubs';
 import { closed, opened } from './queries';
 
@@ -113,7 +113,7 @@ describe('Tooltip positionAtOrigin default option', () => {
     const { fixture } = await render(Host, {
       providers: [
         provideZonelessChangeDetection(),
-        { provide: CCK_TOOLTIP_DEFAULT_OPTIONS, useValue: { showDelay: 0, hideDelay: 0, positionAtOrigin: true } },
+        { provide: CCK_TOOLTIP_CONFIG, useValue: { showDelay: 0, hideDelay: 0, positionAtOrigin: true } },
       ],
     });
     fixture.componentInstance.atOrigin.set(undefined);
@@ -127,7 +127,7 @@ describe('Tooltip positionAtOrigin default option', () => {
     const { fixture } = await render(Host, {
       providers: [
         provideZonelessChangeDetection(),
-        { provide: CCK_TOOLTIP_DEFAULT_OPTIONS, useValue: { showDelay: 0, hideDelay: 0, positionAtOrigin: true } },
+        { provide: CCK_TOOLTIP_CONFIG, useValue: { showDelay: 0, hideDelay: 0, positionAtOrigin: true } },
       ],
     });
     fixture.componentInstance.atOrigin.set(false);

@@ -9,7 +9,7 @@ import { CckDialogTitle } from './dialog-title';
 import { CckDialogTrigger } from './dialog-trigger';
 
 export { CckDialog } from './dialog';
-export { CCK_DIALOG_DEFAULT_OPTIONS, CckDialogConfig } from './dialog-config';
+export { CCK_DIALOG_CONFIG, CckDialogConfig, provideCckDialogConfig } from './dialog-config';
 export type { CckDialogAutoFocus, CckDialogRestoreFocus, CckDialogRole } from './dialog-config';
 export { CckDialogRoot } from './dialog-root';
 export type { DialogChangeDetails, DialogOpenChangeReason } from './dialog-root';

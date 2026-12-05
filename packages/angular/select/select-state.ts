@@ -1,5 +1,5 @@
 import { computed, inject, linkedSignal, signal, type Signal, type WritableSignal } from '@angular/core';
-import { IdGenerator } from '@cocokits/angular-core';
+import { IdGenerator, injectComponentConfig } from '@cocokits/angular-core';
 import { hiddenInputEntries } from '@cocokits/angular/form-control';
 import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
 import { createTypeahead } from '@cocokits/cdk/roving-focus';
@@ -19,11 +19,17 @@ import {
 import { sortSelectValues, toSelectItems } from './select-helpers';
 import {
   CCK_SELECT_CONFIG,
+  type CckSelectConfig,
   type CckSelectItem,
   type CckSelectOptionRef,
   type SelectOptionRegistration,
   type SelectTriggerContext,
 } from './select-types';
+
+/** The built-in config of a Select; the type-to-find pause stays with the cdk's own default. */
+const SELECT_DEFAULTS: CckSelectConfig & Required<Pick<CckSelectConfig, 'canSelectNullableOptions'>> = {
+  canSelectNullableOptions: false,
+};
 
 /** What {@link createSelectState} reads from the Select: its inputs and the facts of its form control. @internal */
 export interface SelectStateInputs<V> {
@@ -98,10 +104,11 @@ export interface SelectStateController<V> {
  */
 export function createSelectState<V>(inputs: SelectStateInputs<V>): SelectStateController<V> {
   const selectId = inject(IdGenerator).getId(selectAnatomy.classes.root);
-  const config = inject(CCK_SELECT_CONFIG, { optional: true });
-  const typeahead = computed(() =>
-    createTypeahead({ timeoutMs: inputs.typeaheadDebounceInterval() ?? config?.typeaheadDebounceInterval }),
-  );
+  const config = injectComponentConfig('select', CCK_SELECT_CONFIG, SELECT_DEFAULTS, () => ({
+    typeaheadDebounceInterval: inputs.typeaheadDebounceInterval(),
+    canSelectNullableOptions: inputs.canSelectNullableOptions(),
+  }));
+  const typeahead = computed(() => createTypeahead({ timeoutMs: config().typeaheadDebounceInterval }));
   const openState = signal(false);
   const mounted = signal(false);
   const placement = signal<{ side: OverlaySide; align: OverlayAlign } | null>(null);
@@ -130,7 +137,7 @@ export function createSelectState<V>(inputs: SelectStateInputs<V>): SelectStateC
     value: inputs.value() as CckSelectItem<V> | readonly CckSelectItem<V>[] | null | undefined,
     multiple: inputs.multiple(),
     itemToStringValue: inputs.itemToStringValue(),
-    canSelectNullableOptions: inputs.canSelectNullableOptions() ?? config?.canSelectNullableOptions ?? false,
+    canSelectNullableOptions: config().canSelectNullableOptions,
     orderValues: (values) => sortSelectValues(values, inputs.options(), inputs.compareWith(), inputs.sortComparator()),
     isItemEqual: inputs.compareWith(),
     labelledBy: inputs.ariaLabelledBy(),

@@ -1,4 +1,5 @@
-import { InjectionToken, type Signal } from '@angular/core';
+import { InjectionToken, type Provider, type Signal } from '@angular/core';
+import { provideComponentConfig } from '@cocokits/angular-core';
 import type { SelectOpenReason, SelectValueReason } from '@cocokits/machines/select';
 import type { ChangeDetails } from '@cocokits/shared';
 
@@ -73,27 +74,47 @@ export interface SelectOptionRegistration {
 }
 
 /**
- * The default values of every Select below the provider. Set them with `CCK_SELECT_CONFIG`.
+ * The configuration of every Select below the provider. Give it with `provideCckSelectConfig()`, `CCK_SELECT_CONFIG` or the
+ * `select` key of `provideCckConfig()`. An input on a Select wins over it, then the nearest provider, then the app-wide key, then the built-in default.
  */
 export interface CckSelectConfig {
   /**
    * How long a pause, in milliseconds, empties the type-to-find text. When not set, the pause is 500 milliseconds.
    * @defaultValue 500
    */
-  typeaheadDebounceInterval?: number;
+  typeaheadDebounceInterval?: number | undefined;
   /**
    * Whether an option with the value `null` or `undefined` is chosen like any other option. When not set, such an option clears a single Select.
    * @defaultValue false
    */
-  canSelectNullableOptions?: boolean;
+  canSelectNullableOptions?: boolean | undefined;
+}
+
+declare module '@cocokits/angular-core' {
+  interface CckGlobalConfig {
+    /** The configuration of every Select, app-wide. */
+    select?: CckSelectConfig | undefined;
+  }
 }
 
 /**
- * The default values for every Select below the provider. A value here replaces the built-in default. An input on a Select wins over it.
+ * The configuration of every Select below the provider. A raw `useValue` is the whole config of this level; use `provideCckSelectConfig()` to merge with the config above.
  * @example
  * @Component({
  *   providers: [{ provide: CCK_SELECT_CONFIG, useValue: { typeaheadDebounceInterval: 300 } }],
  * })
  * export class DishForm {}
  */
-export const CCK_SELECT_CONFIG = new InjectionToken<CckSelectConfig>('CCK_SELECT_CONFIG');
+export const CCK_SELECT_CONFIG = new InjectionToken<CckSelectConfig | Signal<CckSelectConfig>>('CCK_SELECT_CONFIG');
+
+/**
+ * Gives the configuration to every Select below it. It merges key by key over the config of a provider above.
+ *
+ * @param config - The config, or a `Signal` of it when it can change while the app runs.
+ * @returns The provider, for the app config or the `providers` of a component.
+ * @example
+ * providers: [provideCckSelectConfig({ typeaheadDebounceInterval: 300, canSelectNullableOptions: true })]
+ */
+export function provideCckSelectConfig(config: CckSelectConfig | Signal<CckSelectConfig>): Provider {
+  return provideComponentConfig(CCK_SELECT_CONFIG, config);
+}

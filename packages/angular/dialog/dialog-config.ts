@@ -1,5 +1,12 @@
-import { InjectionToken, type Binding, type Injector, type ViewContainerRef } from '@angular/core';
-import type { Direction } from '@cocokits/angular-core';
+import {
+  InjectionToken,
+  type Binding,
+  type Injector,
+  type Provider,
+  type Signal,
+  type ViewContainerRef,
+} from '@angular/core';
+import { provideComponentConfig, type Direction } from '@cocokits/angular-core';
 import type { DialogLength } from '@cocokits/machines/dialog';
 
 /**
@@ -29,7 +36,9 @@ export type CckDialogRole = 'dialog' | 'alertdialog';
 /**
  * The options of one `CckDialog.open` call: the behaviour and the accessibility of the dialog. The look, like the size and the place, belongs to the theme.
  *
- * The values of a new `CckDialogConfig` are the defaults. `CckDialog.open` merges your config over `CCK_DIALOG_DEFAULT_OPTIONS`, or over a new config when that token is not provided.
+ * The values of a new `CckDialogConfig` are the built-in defaults. `CckDialog.open` merges your config over the
+ * Dialog config of the providers (`provideCckDialogConfig()`, `CCK_DIALOG_CONFIG` or the `dialog` key of `provideCckConfig()`),
+ * and a key you leave out, or set to `undefined`, takes the value of the providers or the built-in default.
  *
  * @example
  * this.dialog.open(ConfirmDialog, { data: project, ariaLabel: 'Delete project', autoFocus: 'dialog' });
@@ -136,12 +145,34 @@ export class CckDialogConfig<D = unknown> {
   bindings?: Binding[] | undefined;
 }
 
+declare module '@cocokits/angular-core' {
+  interface CckGlobalConfig {
+    /** The defaults of every `CckDialog.open` call, app-wide. */
+    dialog?: CckDialogConfig | undefined;
+  }
+}
+
 /**
- * The defaults of every `CckDialog.open` call in your app. The config of each call is merged over it.
+ * The defaults of every `CckDialog.open` call. The config of each call is merged over it.
  *
- * @remarks Your value replaces the built-in defaults. So `{ disableClose: true }` leaves `autoFocus` and `restoreFocus` unset, and the focus does not move. Only `closeOnNavigation` still acts as `true`. To keep the defaults, spread a new config.
+ * @remarks A raw `useValue` is the whole config of this level; use `provideCckDialogConfig()` to merge with the config above. A key it leaves out keeps its built-in default.
  *
  * @example
- * providers: [{ provide: CCK_DIALOG_DEFAULT_OPTIONS, useValue: { ...new CckDialogConfig(), disableClose: true } }]
+ * providers: [{ provide: CCK_DIALOG_CONFIG, useValue: { disableClose: true } }]
  */
-export const CCK_DIALOG_DEFAULT_OPTIONS = new InjectionToken<CckDialogConfig>('CCK_DIALOG_DEFAULT_OPTIONS');
+export const CCK_DIALOG_CONFIG: InjectionToken<CckDialogConfig | Signal<CckDialogConfig>> = new InjectionToken<
+  CckDialogConfig | Signal<CckDialogConfig>
+>('CCK_DIALOG_CONFIG');
+
+/**
+ * Gives the defaults to every `CckDialog.open` call. It merges key by key over the config of a provider above.
+ * Give one key and the others keep their built-in defaults. Provide it where `CckDialog` is provided, in the app config for the root service.
+ *
+ * @param config - The config, or a `Signal` of it when it can change while the app runs.
+ * @returns The provider.
+ * @example
+ * providers: [provideCckDialogConfig({ disableClose: true })]
+ */
+export function provideCckDialogConfig(config: CckDialogConfig | Signal<CckDialogConfig>): Provider {
+  return provideComponentConfig(CCK_DIALOG_CONFIG, config);
+}

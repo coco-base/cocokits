@@ -18,7 +18,14 @@ import {
   type Signal,
   type TemplateRef,
 } from '@angular/core';
-import { CckDirection, IdGenerator, createOverlayOutlet, injectZoneBoundary, themeAttrs } from '@cocokits/angular-core';
+import {
+  CckDirection,
+  IdGenerator,
+  createOverlayOutlet,
+  injectComponentConfig,
+  injectZoneBoundary,
+  themeAttrs,
+} from '@cocokits/angular-core';
 import { trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus';
 import {
   getTooltipProps,
@@ -37,7 +44,7 @@ import { closeOnAncestorScroll } from './tooltip-scroll';
 import { describeTrigger } from './tooltip-description';
 import { templateText as templateTextOf } from './tooltip-template-text';
 import { bindTooltipHost } from './tooltip-host';
-import { CCK_TOOLTIP_DEFAULT_OPTIONS } from './tooltip-options';
+import { CCK_TOOLTIP_CONFIG, TOOLTIP_DEFAULTS } from './tooltip-config';
 import { createTooltipOverlay, type TooltipOverlay, type TooltipOrigin } from './tooltip-overlay';
 
 export type { TooltipContentRegistration } from './tooltip-bubble';
@@ -117,9 +124,9 @@ export class CckTooltip {
 
   /**
    * How long the tooltip waits to show after a mouse or pen hover, in milliseconds. Keyboard focus shows it at once.
-   * @defaultValue 0, from `CCK_TOOLTIP_DEFAULT_OPTIONS`
+   * @defaultValue 0, from the Tooltip config
    * @cckSemantic tooltip.delay
-   * @cckDefaultDiffers The delay belongs to the defaults token.
+   * @cckDefaultDiffers The delay belongs to the Tooltip config.
    */
   readonly showDelay = input<number | undefined, unknown>(undefined, {
     alias: 'cckTooltipShowDelay',
@@ -129,7 +136,7 @@ export class CckTooltip {
   /**
    * How long the tooltip waits to hide after the pointer leaves, in milliseconds.
    * @remarks While the pointer can move onto the content, the wait is at least 100 milliseconds. So the pointer can cross the gap.
-   * @defaultValue 0, from `CCK_TOOLTIP_DEFAULT_OPTIONS`
+   * @defaultValue 0, from the Tooltip config
    * @cckParity Only this framework has this member.
    * @cckSemantic none
    */
@@ -147,7 +154,7 @@ export class CckTooltip {
 
   /**
    * The side of the trigger where the tooltip prefers to open. `start` and `end` follow the text direction. The tooltip opens on the other side when there is no room.
-   * @defaultValue 'top', from `CCK_TOOLTIP_DEFAULT_OPTIONS`
+   * @defaultValue 'top', from the Tooltip config
    * @remarks In the rich form, set `side` on the `cck-tooltip-content`.
    * @cckSemantic none
    * @cckParity Only the one-attribute form has it.
@@ -157,7 +164,7 @@ export class CckTooltip {
 
   /**
    * How the tooltip lines up with the edge of the trigger.
-   * @defaultValue 'center', from `CCK_TOOLTIP_DEFAULT_OPTIONS`
+   * @defaultValue 'center', from the Tooltip config
    * @remarks In the rich form, set `align` on the `cck-tooltip-content`.
    * @cckSemantic none
    * @cckParity Only the one-attribute form has it.
@@ -168,7 +175,7 @@ export class CckTooltip {
   /**
    * Whether a tooltip that the pointer opens shows at the point where the pointer entered the trigger. A tooltip that keyboard focus opens still shows at the trigger.
    * @remarks `show()` without a point also places the tooltip at the trigger.
-   * @defaultValue false, from `CCK_TOOLTIP_DEFAULT_OPTIONS`
+   * @defaultValue false, from the Tooltip config
    * @cckParity Only this framework has this member.
    * @cckSemantic none
    */
@@ -231,7 +238,14 @@ export class CckTooltip {
   private nextOrigin: TooltipOrigin | null = null;
   private readonly description = signal<TooltipDescription>('none');
   private readonly tooltipId = inject(IdGenerator).getId(tooltipAnatomy.classes.root);
-  private readonly options = inject(CCK_TOOLTIP_DEFAULT_OPTIONS);
+  /** The config by the precedence rule: the inputs of this tooltip, the providers, then the built-in defaults. */
+  private readonly config = injectComponentConfig('tooltip', CCK_TOOLTIP_CONFIG, TOOLTIP_DEFAULTS, () => ({
+    showDelay: this.showDelay(),
+    hideDelay: this.hideDelay(),
+    positionAtOrigin: this.positionAtOrigin(),
+    side: this.side(),
+    align: this.align(),
+  }));
   private readonly injector = inject(Injector);
   private readonly renderer = inject(Renderer2);
   /** The portal, the layer and the content injector. The tooltip owns them, so another overlay on the trigger keeps its own. */
@@ -240,9 +254,7 @@ export class CckTooltip {
   private readonly zone = injectZoneBoundary();
   private readonly shown = computed(() => this.isOpen() && !this.disabled());
   /** The point the content is placed against: only with `positionAtOrigin` and an origin. */
-  private readonly anchorPoint = computed(() =>
-    (this.positionAtOrigin() ?? this.options.positionAtOrigin ?? false) ? this.origin() : null,
-  );
+  private readonly anchorPoint = computed(() => (this.config().positionAtOrigin ? this.origin() : null));
   private readonly overlay: TooltipOverlay;
   private focusVisible: FocusVisibleTracker | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -252,9 +264,9 @@ export class CckTooltip {
     open: this.isOpen(),
     mounted: this.overlay.mounted(),
     disabled: this.disabled(),
-    delay: this.showDelay() ?? this.options.showDelay,
-    closeDelay: this.hideDelay() ?? this.options.hideDelay,
-    disableHoverableContent: this.options.disableTooltipInteractivity ?? false,
+    delay: this.config().showDelay,
+    closeDelay: this.config().hideDelay,
+    disableHoverableContent: this.config().disableTooltipInteractivity,
     arrowHidden: this.overlay.arrowHidden(),
     description: this.description(),
     side: this.overlay.placement()?.side ?? this._content()?.side(),
@@ -289,8 +301,8 @@ export class CckTooltip {
     text: this.text,
     props: computed(() => this._parts().content),
     attrs: computed(() => this._theme().content),
-    side: computed(() => this.side() ?? this.options.side ?? 'top'),
-    align: computed(() => this.align() ?? this.options.align ?? 'center'),
+    side: computed(() => this.config().side),
+    align: computed(() => this.config().align),
     content: this._content,
   };
 
@@ -394,7 +406,7 @@ export class CckTooltip {
    * @cckParity Opens the tooltip with `show()`; there is no open state to bind.
    * @cckSemantic none
    */
-  show(delay: number = this.showDelay() ?? this.options.showDelay, origin?: TooltipOrigin): void {
+  show(delay: number = this.config().showDelay, origin?: TooltipOrigin): void {
     if (this.disabled() || !this.hasContent()) return;
     if (this.isOpen() && this.timer === undefined) return;
     this.nextOrigin = origin ?? null;
@@ -410,7 +422,7 @@ export class CckTooltip {
    * @cckParity Closes the tooltip with `hide()`; there is no open state to bind.
    * @cckSemantic none
    */
-  hide(delay: number = this.hideDelay() ?? this.options.hideDelay): void {
+  hide(delay: number = this.config().hideDelay): void {
     this.change(false, delay);
   }
 
