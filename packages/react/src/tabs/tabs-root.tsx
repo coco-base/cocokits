@@ -19,6 +19,7 @@ import { renderElement } from '../internal/render-element';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
+import { useTabsConfig } from './tabs-config';
 import { TabsContext, type TabsContextValue, type TabsRegistration } from './tabs-context';
 import type { TabsChangeDetails, TabsPart, TabsRenderProps, TabsRootProps, TabsState } from './tabs.types';
 
@@ -47,7 +48,7 @@ function TabsRootImpl({
   defaultValue,
   onValueChange,
   orientation = 'horizontal',
-  activationMode = 'automatic',
+  activationMode: activationModeProp,
   dir: dirProp,
   render,
   ref,
@@ -57,6 +58,7 @@ function TabsRootImpl({
   const id = useId();
   const inherited = useDirection();
   const dir = dirProp ?? inherited;
+  const { activationMode } = useTabsConfig({ activationMode: activationModeProp });
   const themeAttrs = useThemeAttrs(tabsAnatomy).root;
   const [value, setValue] = useControllableState<string | undefined, TabsChangeDetails>({
     value: valueProp,

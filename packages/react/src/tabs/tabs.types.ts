@@ -92,7 +92,8 @@ export interface TabsRootProps extends Omit<ComponentPropsWithRef<'div'>, 'color
    */
   readonly orientation?: TabsOrientation | undefined;
   /**
-   * When an arrow key selects the tab that it moves the focus to.
+   * When an arrow key selects the tab that it moves the focus to. When not set, the value of the nearest
+   * `TabsConfigProvider`, then of the app-wide `tabs` config, then `'automatic'`.
    *
    * @defaultValue 'automatic'
    */
@@ -241,7 +242,8 @@ export interface TabsContentProps extends Omit<ComponentPropsWithRef<'div'>, 'co
    * Whether the children stay rendered while the tab is not selected. The panel stays `hidden`, so the page looks
    * the same, and the children keep their state.
    *
-   * When not set, the children render only while the tab is selected.
+   * When not set, the value of the nearest `TabsConfigProvider` applies, then the app-wide `tabs` config. The default
+   * is `false`: the children render only while the tab is selected.
    *
    * @cckSemantic tabs.panel.forceMount
    * @cckParity Not available in every framework.

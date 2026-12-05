@@ -6,6 +6,7 @@ import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useMergedRef } from '../internal/use-merged-ref';
+import { useTabsConfig } from './tabs-config';
 import { useTabsContext } from './tabs-context';
 import type { TabsContentProps, TabsContentState, TabsPart, TabsRenderProps } from './tabs.types';
 
@@ -16,8 +17,16 @@ interface ElementProps {
 /** The attributes that state the tab; a consumer value can never replace them. */
 const RESERVED = ['id', 'role', 'aria-labelledby', 'tabIndex', 'hidden', 'data-orientation', 'data-selected'];
 
-function TabsContentImpl({ value, forceMount, render, ref, children, ...rest }: TabsContentProps): ReactElement {
+function TabsContentImpl({
+  value,
+  forceMount: forceMountProp,
+  render,
+  ref,
+  children,
+  ...rest
+}: TabsContentProps): ReactElement {
   const context = useTabsContext('Tabs.Content');
+  const { forceMount } = useTabsConfig({ forceMount: forceMountProp });
   const themeAttrs = useThemeAttrs(tabsAnatomy).panel;
   const parts = getTabsProps(context.state, context.dispatch);
   const panel = parts.panel({ value });
