@@ -1,6 +1,6 @@
-export { CCK_THEME, provideCckTheme, provideThemeOptions } from './theme-provider';
+export { CCK_THEME, provideCckTheme, provideInnerThemeOptions, provideThemeOptions } from './theme-provider';
 export type { CckThemeOptions, CckThemeOverrides, CckThemeState } from './theme-provider';
-export { themeAttrs } from './theme-attrs';
+export { itemThemeAttrs, themeAttrs } from './theme-attrs';
 export type { ThemeAttrsSignal } from './theme-attrs';
 export { CckIconRegistry, injectPartIconName, provideCckIcons } from './icon-registry';
 export type { CckIconsOptions } from './icon-registry';
@@ -28,3 +28,5 @@ export { CCK_OVERLAY_HOST, CCK_OVERLAY_TRIGGER, createOverlayOutlet, injectOverl
 export type { OverlayOutlet } from './overlay-outlet';
 export { injectZoneBoundary } from './zone-boundary';
 export type { ZoneBoundary } from './zone-boundary';
+export { CCK_CONFIG, injectComponentConfig, injectLocale, provideCckConfig, provideComponentConfig } from './config';
+export type { CckGlobalConfig } from './config';
