@@ -125,7 +125,8 @@ export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>
   readonly dayConfig?: ((day: CalendarDay) => CalendarDayConfig | undefined) | undefined;
   /**
    * The texts of the calendar, such as the names of the buttons. Each key replaces one text; the others keep the
-   * level below.
+   * level below. When not set, the nearest `CalendarConfigProvider`, then the app-wide `calendar` config, then the
+   * English texts apply.
    *
    * @example
    * <Calendar.Root labels={{ previousMonth: 'Vorheriger Monat', nextMonth: 'Naechster Monat' }} />
@@ -156,8 +157,11 @@ export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>
    */
   readonly fixedWeeks?: boolean | undefined;
   /**
-   * The locale of the names, the digits, the calendar, the week start and the weekend, such as `'de-DE'`. `'fa-IR'`
-   * shows the Persian calendar. The value stays a `Date`. When not set, the app-wide `locale`, then `'en-US'`.
+   * The locale of the names, the digits, the calendar, the week start and the weekend, such as `'de-DE'`. When not
+   * set, the app-wide `locale`, then `'en-US'` applies.
+   *
+   * @remarks
+   * `'fa-IR'` shows the Persian calendar. The value stays a `Date`.
    *
    * @cckSemantic calendar.locale
    */
@@ -213,10 +217,12 @@ export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>
 /** Props of the {@link CalendarRoot}: one day. */
 export interface CalendarRootProps extends CalendarRootBaseProps {
   /**
-   * The selected day. Setting it makes the calendar controlled. `null` means no day is selected. If you do not
-   * update it after `onValueChange`, the old day stays selected.
+   * The selected day. Setting it makes the calendar controlled. `null` means no day is selected.
    *
    * When not set, the calendar keeps its own value, which starts as `defaultValue`.
+   *
+   * @remarks
+   * If you do not update it after `onValueChange`, the old day stays selected.
    *
    * @cckSemantic calendar.value
    */
@@ -245,10 +251,12 @@ export interface CalendarRootProps extends CalendarRootBaseProps {
 /** Props of the {@link RangeCalendarRoot}: a start and an end day. */
 export interface RangeCalendarRootProps extends CalendarRootBaseProps {
   /**
-   * The selected range. Setting it makes the calendar controlled. `null` means no range is selected. If you do not
-   * update it after `onValueChange`, the old range stays selected.
+   * The selected range. Setting it makes the calendar controlled. `null` means no range is selected.
    *
    * When not set, the calendar keeps its own value, which starts as `defaultValue`.
+   *
+   * @remarks
+   * If you do not update it after `onValueChange`, the old range stays selected.
    *
    * @cckSemantic calendar.value
    */

@@ -42,9 +42,11 @@ function CalendarViewTriggerImpl({ render, ref, children, ...rest }: CalendarVie
  * The button that changes the view. It renders a `<button type="button">`. In the day view it opens the year view;
  * in the month and year views it returns to the day view.
  *
- * Its name is the label function of the period, such as "December 2026, choose month and year", so the visible text
- * is part of the name. When it has no content, it holds the heading and its icon. To render another element, use
- * `render` with a `<button>`. Native button props pass through, and `ref` reaches the element.
+ * Its name is the label function of the period, so the visible text is part of the name. In December 2026 it is
+ * `December 2026, choose month and year`. When it has no content, it holds the heading and its icon.
+ *
+ * To render another element, use `render` with a `<button>`. Native button props pass through, and `ref` reaches the
+ * element.
  *
  * @example
  * <Calendar.ViewTrigger>

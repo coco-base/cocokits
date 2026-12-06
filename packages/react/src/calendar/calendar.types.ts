@@ -90,6 +90,8 @@ export interface CalendarPagerProps extends Omit<ComponentPropsWithRef<'button'>
   /**
    * The content of the button. When not set, the button shows the icon of the theme.
    *
+   * @example
+   * <Calendar.PrevTrigger>Back</Calendar.PrevTrigger>
    * @cckSemantic calendar.pager.default
    */
   readonly children?: ReactNode | undefined;
@@ -115,6 +117,10 @@ export interface CalendarViewTriggerProps extends Omit<ComponentPropsWithRef<'bu
   /**
    * The content of the button. When not set, the button shows the heading and its icon.
    *
+   * @example
+   * <Calendar.ViewTrigger>
+   *   <Calendar.Heading />
+   * </Calendar.ViewTrigger>
    * @cckSemantic calendar.viewTrigger.default
    */
   readonly children?: ReactNode | undefined;
@@ -135,6 +141,8 @@ export interface CalendarHeadingProps extends Omit<ComponentPropsWithRef<'span'>
   /**
    * The visible text. When not set, the heading shows what the calendar shows, such as "December 2026".
    *
+   * @example
+   * <Calendar.Heading />
    * @cckSemantic calendar.heading.default
    */
   readonly children?: ReactNode | undefined;
@@ -155,6 +163,8 @@ export interface CalendarViewTriggerIconProps extends Omit<ComponentPropsWithRef
   /**
    * The icon. When not set, the span draws the icon of the theme.
    *
+   * @example
+   * <Calendar.ViewTriggerIcon>v</Calendar.ViewTriggerIcon>
    * @cckSemantic calendar.viewTriggerIcon.default
    */
   readonly children?: ReactNode | undefined;
@@ -224,6 +234,8 @@ export interface CalendarHeadCellProps extends Omit<ComponentPropsWithRef<'th'>,
   /**
    * The text of the weekday. When not set, the cell shows the weekday by `weekdayFormat`.
    *
+   * @example
+   * <Calendar.HeadCell>M</Calendar.HeadCell>
    * @cckSemantic calendar.headCell.default
    */
   readonly children?: ReactNode | undefined;
@@ -235,6 +247,10 @@ export interface CalendarCellProps extends Omit<ComponentPropsWithRef<'td'>, 'co
    * The content of the cell. When not set, the cell holds its button. A cell that has a description also renders
    * the hidden description after the content.
    *
+   * @example
+   * <Calendar.Cell>
+   *   <Calendar.CellTrigger />
+   * </Calendar.Cell>
    * @cckSemantic calendar.cell.default
    */
   readonly children?: ReactNode | undefined;

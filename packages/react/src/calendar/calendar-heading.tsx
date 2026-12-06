@@ -28,9 +28,9 @@ function CalendarHeadingImpl({ render, ref, children, ...rest }: CalendarHeading
 
 /**
  * The visible text of what the calendar shows, such as "December 2026". It renders a `<span>`. Its id names the grid
- * when one month is shown. It is not a live region: the calendar renders a hidden live text of its own.
+ * when one month is shown.
  *
- * Native `span` props pass through, and `ref` reaches the element.
+ * It is not a live region: the calendar renders a hidden live text of its own. Native `span` props pass through, and `ref` reaches the element.
  *
  * @example
  * <Calendar.Heading />

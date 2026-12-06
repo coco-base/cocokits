@@ -40,12 +40,14 @@ function CalendarCellImpl({ ref, children, ...rest }: CalendarCellProps): ReactE
 }
 
 /**
- * The cell of one day, month or year. It renders a `<td role="gridcell">` with `aria-selected`. It is `"true"` on the
- * selected day and on every day of the shown range, and `"false"` on every other, also when the calendar is disabled.
+ * The cell of one day, month or year. It renders a `<td role="gridcell">` with `aria-selected`. The value is `"true"` on
+ * the selected day and on every day of the shown range, and `"false"` on every other day.
  *
  * Place it inside `Calendar.GridBody`, which draws it once for each cell. When it has no children, it holds the cell
- * button. A cell with a description also holds the hidden description that the button points at. Native `td` props
- * pass through, and `ref` reaches the element.
+ * button.
+ *
+ * A cell with a description also holds the hidden description that the button points at. Native `td` props pass
+ * through, and `ref` reaches the element.
  *
  * @example
  * <Calendar.Cell>
