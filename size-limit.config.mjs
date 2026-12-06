@@ -190,6 +190,8 @@ const entries = [
   { name: '@cocokits/cdk/date', path: 'packages/cdk/dist/date/index.js', limit: '2 kB' },
   { name: '@cocokits/machines/date-field', path: 'packages/machines/dist/date-field/index.js', limit: '6790 B' },
   { name: '@cocokits/machines/time-field', path: 'packages/machines/dist/time-field/index.js', limit: '2030 B' },
+  { name: '@cocokits/angular/date-field', path: 'dist/packages/angular/fesm2022/cocokits-angular-date-field.mjs', limit: '2 kB' },
+  { name: '@cocokits/angular/time-field', path: 'dist/packages/angular/fesm2022/cocokits-angular-time-field.mjs', limit: '2 kB' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
