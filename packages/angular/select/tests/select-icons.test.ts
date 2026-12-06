@@ -17,6 +17,10 @@ const themeConfig = defineThemeConfig({
   components: { select: { icons: { dropdownIcon: 'plus', optionIndicator: 'heart' } } },
 });
 const registry = provideCckIcons({ icons: { plus: plusIcon, heart: heartIcon } });
+const unregisteredTheme = defineThemeConfig({
+  name: 'test',
+  components: { select: { icons: { dropdownIcon: 'not-registered' } } },
+});
 const themed = [provideCckTheme(themeConfig), registry];
 
 const template = `
@@ -117,11 +121,13 @@ describe('Select part icons', () => {
 
   it('draws the default and reports it when the theme names an icon that is not registered', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    await render(template, { imports, providers: [provideCckTheme(themeConfig)] });
+    await render(template, { imports, providers: [provideCckTheme(unregisteredTheme)] });
     expect(held(must(trigger().querySelector(`.${classes.dropdownIcon}`)))).toBe('chevron-down');
     const messages = (): string[] => error.mock.calls.map((call) => String(call[0]));
     await vi.waitFor(() => {
-      expect(messages().filter((message) => message.includes('"plus" for select.dropdownIcon'))).toHaveLength(1);
+      expect(messages().filter((message) => message.includes('"not-registered" for select.dropdownIcon'))).toHaveLength(
+        1,
+      );
     });
   });
 });
