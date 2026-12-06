@@ -45,7 +45,7 @@ interface FormFieldComponent {
 /**
  * The cocokits FormField. It lays out a label, a control and its hints, and supplies `size` and `width` to
  * the base FormField, which renders `data-size` on the root and on the input wrapper and `data-width` on the
- * root. The `Input`, `Textarea`, `ChipList` and `Select` inside it that set no `size` take the size of the field.
+ * root. Any sized form control inside it that sets no `size` takes the size of the field.
  * Each option resolves in order: the prop, then the `ThemeProvider` override, then the config default; `null`
  * removes the attribute. The theme needs a `ThemeProvider`.
  *
