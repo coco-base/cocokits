@@ -26,6 +26,8 @@ function cached<T>(cache: Map<string, T>, locale: string, options: object | unde
  * @param locale - A BCP 47 tag such as `de-DE`.
  * @param options - Options of `Intl.NumberFormat`.
  * @returns The formatted text.
+ * @example
+ * formatNumber(1234.5, 'de-DE'); // '1.234,5'
  */
 export function formatNumber(value: number, locale: string, options?: NumberFormatOptions): string {
   return cached(
@@ -48,6 +50,8 @@ function parserFor(locale: string, options: NumberFormatOptions | undefined): Nu
  * @param locale - A BCP 47 tag such as `de-DE`.
  * @param options - Options of `Intl.NumberFormat`.
  * @returns The number, or `null` for an empty text or no number.
+ * @example
+ * parseNumber('1.234,5', 'de-DE'); // 1234.5
  */
 export function parseNumber(text: string, locale: string, options?: NumberFormatOptions): number | null {
   if (text.trim() === '') return null;
@@ -63,6 +67,8 @@ export function parseNumber(text: string, locale: string, options?: NumberFormat
  * @param locale - A BCP 47 tag such as `de-DE`.
  * @param options - Options of `Intl.NumberFormat`, plus `minValue` and `maxValue` to rule out signs and a range.
  * @returns `true` when more typing can make the text a valid number.
+ * @example
+ * isPartialNumber('-', 'en-US'); // true
  */
 export function isPartialNumber(
   text: string,
