@@ -34,11 +34,13 @@ export type CckDialogRestoreFocus = boolean | string | HTMLElement;
 export type CckDialogRole = 'dialog' | 'alertdialog';
 
 /**
- * The options of one `CckDialog.open` call: the behaviour and the accessibility of the dialog. The look, like the size and the place, belongs to the theme.
+ * The options of a dialog: the behaviour and the accessibility. The look, like the size and the place, belongs to the theme.
  *
  * The values of a new `CckDialogConfig` are the built-in defaults. `CckDialog.open` merges your config over the
  * Dialog config of the providers (`provideCckDialogConfig()`, `CCK_DIALOG_CONFIG` or the `dialog` key of `provideCckConfig()`),
  * and a key you leave out, or set to `undefined`, takes the value of the providers or the built-in default.
+ * A dialog in a template (`cckDialogTriggerFor` or `ng-template cckDialog`) reads the same providers for the keys it
+ * has as inputs (`id`, `panelClass`, `data`, the aria keys and the bindings belong to `open()`), and an input you write wins.
  *
  * @example
  * this.dialog.open(ConfirmDialog, { data: project, ariaLabel: 'Delete project', autoFocus: 'dialog' });
@@ -147,13 +149,13 @@ export class CckDialogConfig<D = unknown> {
 
 declare module '@cocokits/angular-core' {
   interface CckGlobalConfig {
-    /** The defaults of every `CckDialog.open` call, app-wide. */
+    /** The defaults of every Dialog, in a template or from `CckDialog.open`, app-wide. */
     dialog?: CckDialogConfig | undefined;
   }
 }
 
 /**
- * The defaults of every `CckDialog.open` call. The config of each call is merged over it.
+ * The defaults of every Dialog, in a template or from `CckDialog.open`. The inputs of a template dialog and the config of each call are merged over it.
  *
  * @remarks A raw `useValue` is the whole config of this level; use `provideCckDialogConfig()` to merge with the config above. A key it leaves out keeps its built-in default.
  *
@@ -165,7 +167,7 @@ export const CCK_DIALOG_CONFIG: InjectionToken<CckDialogConfig | Signal<CckDialo
 >('CCK_DIALOG_CONFIG');
 
 /**
- * Gives the defaults to every `CckDialog.open` call. It merges key by key over the config of a provider above.
+ * Gives the defaults to every Dialog below it, in a template or from `CckDialog.open`. It merges key by key over the config of a provider above.
  * Give one key and the others keep their built-in defaults. Provide it where `CckDialog` is provided, in the app config for the root service.
  *
  * @param config - The config, or a `Signal` of it when it can change while the app runs.

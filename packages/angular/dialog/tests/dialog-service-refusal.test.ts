@@ -1,6 +1,7 @@
+import { TestBed } from '@angular/core/testing';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CckDialogConfig, type CckDialogRef } from '../index';
+import { CckDialogConfig, provideCckDialogConfig, type CckDialogRef } from '../index';
 import { stubOverlayApis } from './overlay-stubs';
 import { ServiceBody, ServicePlain, dialogElement, must, pressBackdrop, setup, settle } from './service-fixtures';
 
@@ -51,6 +52,19 @@ describe('disableClose', () => {
     const user = userEvent.setup();
     const { host } = await setup();
     const ref = host.service.open(ServicePlain, { disableClose: true });
+    await dialogElement();
+    ref.disableClose = false;
+    await user.keyboard('{Escape}');
+    await vi.waitFor(() => {
+      expect(ref.getState()).toBe('closed');
+    });
+  });
+
+  it('does not read a provider disableClose: the ref value decides, so Escape closes', async () => {
+    const user = userEvent.setup();
+    TestBed.configureTestingModule({ providers: [provideCckDialogConfig({ disableClose: true })] });
+    const { host } = await setup();
+    const ref = host.service.open(ServicePlain, { disableClose: false });
     await dialogElement();
     ref.disableClose = false;
     await user.keyboard('{Escape}');

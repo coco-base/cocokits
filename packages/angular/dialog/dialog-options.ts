@@ -3,6 +3,10 @@ import type { DialogLength } from '@cocokits/machines/dialog';
 import type { DialogChangeDetails } from './dialog-types';
 import type { CckDialogAutoFocus, CckDialogRestoreFocus, CckDialogRole } from './dialog-config';
 
+/** Keeps `undefined` (not set) and reads any other value as a boolean attribute. */
+const optionalBoolean = (value: unknown): boolean | undefined =>
+  value === undefined ? undefined : booleanAttribute(value);
+
 /**
  * The options of a dialog root that the `CckDialogConfig` also has: the kind of the dialog, the focus, the
  * navigation and the size members. It has no behaviour of its own; `CckDialogRoot` reads the inputs.
@@ -18,7 +22,7 @@ export abstract class CckDialogOptions {
    * @defaultValue false
    * @cckSemantic dialog.disableClose
    */
-  readonly disableClose = input(false, { transform: booleanAttribute });
+  readonly disableClose = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
 
   /**
    * A function that decides whether a close that the dialog starts happens. Return `false` to keep it open. When not set, every close happens.
@@ -38,7 +42,7 @@ export abstract class CckDialogOptions {
    * @cckSemantic dialog.modal
    * @cckParity Not available in every framework.
    */
-  readonly modal = input(true, { transform: booleanAttribute });
+  readonly modal = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
 
   /**
    * The role of the dialog. A native `<dialog>` has the role `dialog`, so only `'alertdialog'` is written. Use `'alertdialog'` for a message that needs an answer at once, and give it a `cck-dialog-description`.
@@ -46,7 +50,7 @@ export abstract class CckDialogOptions {
    * @cckSemantic dialog.role
    * @cckParity Not available in every framework.
    */
-  readonly role = input<CckDialogRole>('dialog');
+  readonly role = input<CckDialogRole | undefined>(undefined);
 
   /**
    * Which element gets the focus when the dialog opens. Any string other than the keywords is a selector, and the first element that matches it gets the focus.
@@ -54,7 +58,7 @@ export abstract class CckDialogOptions {
    * @cckSemantic dialog.autoFocus
    * @cckParity Not available in every framework.
    */
-  readonly autoFocus = input<CckDialogAutoFocus>('first-tabbable');
+  readonly autoFocus = input<CckDialogAutoFocus | undefined>(undefined);
 
   /**
    * Where the focus goes when the dialog closes. A string is a selector, and an element gets the focus itself. It moves only when the focus is still inside the dialog or on the page body.
@@ -62,7 +66,7 @@ export abstract class CckDialogOptions {
    * @cckSemantic dialog.restoreFocus
    * @cckParity Not available in every framework.
    */
-  readonly restoreFocus = input<CckDialogRestoreFocus>(true);
+  readonly restoreFocus = input<CckDialogRestoreFocus | undefined>(undefined);
 
   /**
    * When the dialog closes because the location changes. A close on navigation skips `disableClose` and `closePredicate`.
@@ -70,12 +74,12 @@ export abstract class CckDialogOptions {
    * @cckValue 'pop-state' - The dialog closes when the user goes back or forward in the history, or the hash changes.
    * @cckValue 'url-change' - The dialog closes on any change of the URL that `Location` reports.
    * @cckValue false - The dialog never closes on navigation.
-   * @remarks A dialog that the `CckDialog` service opens uses the config instead.
+   * @remarks When not set, it takes `provideCckDialogConfig()`, then the `dialog` key of `provideCckConfig()`, then the built-in default. A dialog that the `CckDialog` service opens uses the config of its `open()` call instead.
    * @defaultValue true
    * @cckSemantic dialog.closeOnNavigation
    * @cckParity Not available in every framework.
    */
-  readonly closeOnNavigation = input<boolean | 'pop-state' | 'url-change'>(true);
+  readonly closeOnNavigation = input<boolean | 'pop-state' | 'url-change' | undefined>(undefined);
 
   /**
    * The width of the dialog. A number is px, a string is any CSS length such as `'40rem'` or `'90vw'`. When not set, the theme decides the width.
