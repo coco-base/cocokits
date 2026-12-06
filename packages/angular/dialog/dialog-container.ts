@@ -18,6 +18,7 @@ import { applyAutoFocus } from './dialog-focus';
 import type { CckDialogRef } from './dialog-ref';
 import { CckDialogContent } from './dialog-content';
 import { CckDialogRoot } from './dialog-root';
+import { CCK_DIALOG_SERVICE_ROOT } from './dialog-root-config';
 import type { DialogChangeDetails } from './dialog-types';
 
 /**
@@ -30,6 +31,7 @@ import type { DialogChangeDetails } from './dialog-types';
 @Component({
   selector: 'cck-dialog-container',
   imports: [CckDialogContent],
+  providers: [{ provide: CCK_DIALOG_SERVICE_ROOT, useValue: true }],
   hostDirectives: [
     {
       directive: CckDialogRoot,

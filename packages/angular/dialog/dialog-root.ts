@@ -18,7 +18,13 @@ import {
   untracked,
   type Signal,
 } from '@angular/core';
-import { IdGenerator, createOverlayOutlet, injectZoneBoundary, themeAttrs } from '@cocokits/angular-core';
+import {
+  IdGenerator,
+  createOverlayOutlet,
+  injectComponentConfig,
+  injectZoneBoundary,
+  themeAttrs,
+} from '@cocokits/angular-core';
 import { createDismissLayer, type DismissIntent, type DismissLayer } from '@cocokits/cdk/dismissal';
 import { captureFocusReturn, scheduleFocus, type FocusReturn } from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
@@ -31,7 +37,10 @@ import {
   type DialogParts,
   type DialogState,
 } from '@cocokits/machines/dialog';
+import { mergeComponentConfig } from '@cocokits/shared';
 import { containsDeep } from '@cocokits/utils';
+import { CCK_DIALOG_CONFIG, type CckDialogConfig } from './dialog-config';
+import { CCK_DIALOG_SERVICE_ROOT, DIALOG_DEFAULTS } from './dialog-root-config';
 import { applyAutoFocus, deepActiveOrBody, restoreTarget } from './dialog-focus';
 import { DialogModal } from './dialog-modal';
 import { CckDialogOptions } from './dialog-options';
@@ -197,6 +206,26 @@ export class CckDialogRoot extends CckDialogOptions {
   /** Set by an open the Trigger made; the next capture reads it: such a dialog returns focus to the Trigger. */
   private openedByTrigger = false;
 
+  /** The values written on this root: the inputs that are set. */
+  private readonly instanceConfig = (): Partial<CckDialogConfig> => ({
+    disableClose: this.disableClose(),
+    modal: this.modal(),
+    role: this.role(),
+    autoFocus: this.autoFocus(),
+    restoreFocus: this.restoreFocus(),
+    closeOnNavigation: this.closeOnNavigation(),
+    width: this.width(),
+    height: this.height(),
+    minWidth: this.minWidth(),
+    minHeight: this.minHeight(),
+    maxWidth: this.maxWidth(),
+    maxHeight: this.maxHeight(),
+  });
+  /** The config of this dialog: the inputs, the provider, the app-wide `dialog` key, the built-in defaults. A service dialog skips the providers. */
+  private readonly config: Signal<CckDialogConfig> = inject(CCK_DIALOG_SERVICE_ROOT, { optional: true, self: true })
+    ? computed(() => mergeComponentConfig(DIALOG_DEFAULTS, this.instanceConfig()))
+    : injectComponentConfig('dialog', CCK_DIALOG_CONFIG, DIALOG_DEFAULTS, this.instanceConfig);
+
   private readonly state = computed<DialogState>(() => ({
     id: this.id,
     open: this.open(),
@@ -204,17 +233,17 @@ export class CckDialogRoot extends CckDialogOptions {
     hasTitle: this._titles().length > 0,
     titleId: this._titles()[0]?.(),
     hasDescription: this._descriptions() > 0,
-    role: this.role(),
-    width: this.width(),
-    height: this.height(),
-    minWidth: this.minWidth(),
-    minHeight: this.minHeight(),
-    maxWidth: this.maxWidth(),
-    maxHeight: this.maxHeight(),
+    role: this.config().role,
+    width: this.config().width,
+    height: this.config().height,
+    minWidth: this.config().minWidth,
+    minHeight: this.config().minHeight,
+    maxWidth: this.config().maxWidth,
+    maxHeight: this.config().maxHeight,
   }));
 
   /** Whether the native focusing steps focus the `<dialog>` itself: `autoFocus` is `'dialog'` or `false`. @internal */
-  readonly _autoFocusDialog = computed(() => this.autoFocus() === 'dialog' || this.autoFocus() === false);
+  readonly _autoFocusDialog = computed(() => this.config().autoFocus === 'dialog' || this.config().autoFocus === false);
 
   /** The props of every part. @internal */
   readonly _parts: Signal<DialogParts> = computed(() =>
@@ -235,7 +264,7 @@ export class CckDialogRoot extends CckDialogOptions {
 
     // A declarative dialog follows the location while it is open; the service watches the dialogs it opens.
     effect((onCleanup) => {
-      const mode = this.closeOnNavigation();
+      const mode = this.config().closeOnNavigation ?? true;
       if (!this.open() || this._hooks || !this.browser) return;
       untracked(() => {
         onCleanup(
@@ -254,9 +283,11 @@ export class CckDialogRoot extends CckDialogOptions {
         const byTrigger = this.openedByTrigger;
         this.openedByTrigger = false;
         if (!this._mounted()) {
-          this._modalNow.set(this.modal());
+          this._modalNow.set(this.config().modal ?? true);
           this.opener.set(this._trigger() ? null : deepActiveOrBody(this.doc));
-          const returnTo = this._hooks ? this._hooks.returnTo : restoreTarget(this.restoreFocus(), this.doc);
+          const returnTo = this._hooks
+            ? this._hooks.returnTo
+            : restoreTarget(this.config().restoreFocus ?? true, this.doc);
           this.openerReturn =
             returnTo === null
               ? null
@@ -301,7 +332,7 @@ export class CckDialogRoot extends CckDialogOptions {
           this._hooks?.beforeShow(dialog);
           this.show(dialog);
           if (this._hooks) this._hooks.shown(dialog);
-          else applyAutoFocus(dialog, untracked(this.autoFocus), this.renderer);
+          else applyAutoFocus(dialog, untracked(this.config).autoFocus, this.renderer);
         });
       },
     });
@@ -379,7 +410,7 @@ export class CckDialogRoot extends CckDialogOptions {
     const made = event.type === 'close';
     // A refused close keeps the layers below open too.
     if (made) this.send({ type: 'CONTENT.DISMISS', reason, event }, true);
-    else if (this.disableClose() || !this.send({ type: 'CONTENT.DISMISS', reason, event })) this.refuse(intent);
+    else if (this.config().disableClose || !this.send({ type: 'CONTENT.DISMISS', reason, event })) this.refuse(intent);
   }
 
   /**
@@ -406,7 +437,17 @@ export class CckDialogRoot extends CckDialogOptions {
   private beginOpen(open: boolean, reason: DialogChangeReason): void {
     this.openedByTrigger = open && reason === 'trigger';
     // The dismiss layer starts now, before the effect of the open reads `modal`.
-    if (open && !this._mounted()) this._modalNow.set(this.modal());
+    if (open && !this._mounted()) this._modalNow.set(this.config().modal ?? true);
+  }
+
+  /** Whether a close is refused: the `closePredicate` input alone, else the one of the config (the service form, without a component). */
+  private refuses(details: DialogChangeDetails): boolean {
+    const own = this.closePredicate();
+    if (own) return !own(details);
+    const config = this.config();
+    const result = details.reason === 'close' ? this._closeValue : undefined;
+    this._closeValue = undefined;
+    return config.closePredicate?.(result, config, null) === false;
   }
 
   /** Opens the native dialog the way this open period asks: `showModal()` or `show()`. */
@@ -426,7 +467,7 @@ export class CckDialogRoot extends CckDialogOptions {
     const next = transitionDialog(this.state(), event);
     if (!next) return false;
     const details: DialogChangeDetails = { reason: next.reason, event: event.event };
-    if (!next.open && !final && this.closePredicate()?.(details) === false) {
+    if (!next.open && !final && this.refuses(details)) {
       // A form already closed the native dialog: show it again.
       const dialog = this._content();
       if (event.type === 'CONTENT.CLOSE' && dialog?.isConnected && !dialog.open) this.show(dialog);
