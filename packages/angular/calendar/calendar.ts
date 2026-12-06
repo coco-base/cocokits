@@ -21,10 +21,21 @@ import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
  * value, so the server and the browser show the same month.
  * @example
  * <cck-calendar [(selected)]="date" min="2026-12-01" aria-label="Appointment date" />
- * <!-- In the class: readonly date = signal<Date | null>(null); -->
+ * <!-- In the class: readonly date = signal(new Date(2026, 11, 5)); -->
  * @example
  * <cck-calendar aria-label="Delivery day">
  *   <button cckCalendarCellTrigger *cckCalendarCellDef="let cell">{{ cell.text }}</button>
+ * </cck-calendar>
+ * @example
+ * <cck-calendar aria-label="Appointment date">
+ *   <ng-template cckCalendarHeader>
+ *     <button cckCalendarPrevTrigger></button>
+ *     <button cckCalendarViewTrigger>
+ *       <cck-calendar-heading />
+ *       <cck-calendar-view-trigger-icon />
+ *     </button>
+ *     <button cckCalendarNextTrigger></button>
+ *   </ng-template>
  * </cck-calendar>
  * @cckPart root
  * @cckPart header

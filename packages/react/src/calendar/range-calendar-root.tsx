@@ -18,14 +18,7 @@ function RangeCalendarRootImpl(props: RangeCalendarRootProps): ReactElement {
  * day unless `allowsNonContiguousRanges` is set. It takes the same parts as `Calendar.Root`.
  *
  * @example
- * <RangeCalendar.Root aria-label="Trip dates" numberOfMonths={2}>
- *   <RangeCalendar.Header>
- *     <RangeCalendar.PrevTrigger />
- *     <RangeCalendar.ViewTrigger />
- *     <RangeCalendar.NextTrigger />
- *   </RangeCalendar.Header>
- *   <RangeCalendar.Grid />
- * </RangeCalendar.Root>
+ * <RangeCalendar.Root aria-label="Trip dates" numberOfMonths={2} />
  * @cckPart root
  * @param props - The Root props.
  * @returns The rendered element inside the provider.

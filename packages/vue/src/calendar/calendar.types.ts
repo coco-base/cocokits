@@ -273,10 +273,22 @@ export interface CalendarRootBaseProps extends CalendarElementProps {
  * <CalendarRoot v-model="date" aria-label="Appointment date">
  *   <CalendarHeader>
  *     <CalendarPrev />
- *     <CalendarViewTrigger />
+ *     <CalendarViewTrigger>
+ *       <CalendarHeading />
+ *       <CalendarViewTriggerIcon />
+ *     </CalendarViewTrigger>
  *     <CalendarNext />
  *   </CalendarHeader>
- *   <CalendarGrid />
+ *   <CalendarGrid>
+ *     <CalendarGridHead>
+ *       <CalendarHeadCell />
+ *     </CalendarGridHead>
+ *     <CalendarGridBody>
+ *       <CalendarCell>
+ *         <CalendarCellTrigger />
+ *       </CalendarCell>
+ *     </CalendarGridBody>
+ *   </CalendarGrid>
  * </CalendarRoot>
  * @cckPart root
  */
