@@ -47,3 +47,7 @@ export { eyeOffIcon } from './eye-off';
 export { phoneIcon } from './phone';
 export { micOffIcon } from './mic-off';
 export { moreIcon } from './more';
+export { chevronsLeftIcon } from './chevrons-left';
+export { chevronsRightIcon } from './chevrons-right';
+export { calendarIcon } from './calendar';
+export { clockIcon } from './clock';

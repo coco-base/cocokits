@@ -5,7 +5,7 @@ import type { DialogEvent, DialogRole, DialogSize } from '@cocokits/machines/dia
 import type { DialogAutoFocus, DialogRestoreFocus } from './dialog.types';
 
 /** What the Root gives the content besides the open state. */
-export interface DialogConfig {
+export interface DialogContentConfig {
   readonly role: DialogRole | undefined;
   readonly autoFocus: DialogAutoFocus | undefined;
   readonly restoreFocus: DialogRestoreFocus;
@@ -23,7 +23,7 @@ export interface DialogContextValue {
   /** Whether the content must be rendered: open, or closed with its exit animation still running. */
   readonly keepMounted: boolean;
   /** The config the Root holds for the content: role, focus moves and size members. */
-  readonly config: DialogConfig;
+  readonly config: DialogContentConfig;
   /** Whether the dialog is modal (the `modal` prop of the Root). */
   readonly modal: boolean;
   /** Whether a Title is mounted. */

@@ -41,14 +41,16 @@ import { useOverlayPositioning } from '../internal/overlay-positioning';
 import { rootElementOf } from '../internal/root-element';
 import { useScopeAttrs } from '../internal/scope-attrs';
 import { warnWithoutTrigger } from '../internal/trigger-warning';
+import { usePopoverConfig } from './popover.config';
 import { usePopoverContext } from './popover.context';
 import type { PopoverContentEmits, PopoverContentProps } from './popover.types';
 
 defineOptions({ name: 'CckPopoverContent', inheritAttrs: false });
 
 const props = withDefaults(defineProps<PopoverContentProps>(), {
-  side: 'bottom',
-  align: 'center',
+  // Unset, these take the config: the app-wide key, then the built-in default.
+  side: undefined,
+  align: undefined,
   reference: undefined,
   forceMount: false,
   sideOffset: undefined,
@@ -68,6 +70,9 @@ const props = withDefaults(defineProps<PopoverContentProps>(), {
   as: 'div',
   asChild: false,
 });
+const config = usePopoverConfig(() => ({ side: props.side, align: props.align }));
+const resolvedSide = computed(() => config.value.side ?? 'bottom');
+const resolvedAlign = computed(() => config.value.align ?? 'center');
 const emit = defineEmits<PopoverContentEmits>();
 defineSlots<{
   /**
@@ -119,8 +124,8 @@ const machine = computed(
         id: ctx.id,
         open: ctx.open.value,
         mounted: ctx.mounted.value,
-        side: placement.value?.side ?? props.side,
-        align: placement.value?.align ?? props.align,
+        side: placement.value?.side ?? resolvedSide.value,
+        align: placement.value?.align ?? resolvedAlign.value,
         hasTitle: ctx.titles.value > 0,
         hasDescription: ctx.descriptions.value > 0,
         anchorHidden: anchorHidden.value,
@@ -275,8 +280,8 @@ watch(
   [
     ctx.open,
     ctx.contentElement,
-    () => props.side,
-    () => props.align,
+    resolvedSide,
+    resolvedAlign,
     ctx.triggerElement,
     ctx.anchor,
     () => props.reference,

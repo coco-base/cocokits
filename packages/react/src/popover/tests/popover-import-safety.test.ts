@@ -10,6 +10,7 @@ describe('@cocokits/react/popover import safety', () => {
       'PopoverAnchor',
       'PopoverArrow',
       'PopoverClose',
+      'PopoverConfigProvider',
       'PopoverContent',
       'PopoverDescription',
       'PopoverRoot',

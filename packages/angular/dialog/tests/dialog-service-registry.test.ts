@@ -4,7 +4,7 @@ import { Location } from '@angular/common';
 import userEvent from '@testing-library/user-event';
 import { render } from '@testing-library/angular';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CCK_DIALOG_DEFAULT_OPTIONS, CckDialog, CckDialogConfig } from '../index';
+import { CCK_DIALOG_CONFIG, CckDialog, CckDialogConfig } from '../index';
 import { stubOverlayApis } from './overlay-stubs';
 import { ServicePlain, dialogElement, setup, settle } from './service-fixtures';
 
@@ -151,16 +151,16 @@ describe('navigation', () => {
   });
 });
 
-describe('CCK_DIALOG_DEFAULT_OPTIONS', () => {
+describe('CCK_DIALOG_CONFIG', () => {
   async function withDefaults(options: Partial<CckDialogConfig>): Promise<{ service: CckDialog; opener: HTMLElement }> {
     TestBed.configureTestingModule({
-      providers: [{ provide: CCK_DIALOG_DEFAULT_OPTIONS, useValue: options }],
+      providers: [{ provide: CCK_DIALOG_CONFIG, useValue: options }],
     });
     const { host, opener } = await setup();
     return { service: host.service, opener };
   }
 
-  it('replaces the built-in defaults: Escape is refused, focus is not restored, and a popstate still closes', async () => {
+  it('keeps the other built-in defaults when a provider sets one key', async () => {
     const user = userEvent.setup();
     const { service, opener } = await withDefaults({ disableClose: true });
     const ref = service.open(ServicePlain);
@@ -170,17 +170,17 @@ describe('CCK_DIALOG_DEFAULT_OPTIONS', () => {
     expect(ref.getState()).toBe('open');
     popBack();
     await closed(ref);
-    await settle();
-    expect(document.activeElement).not.toBe(opener);
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(opener);
+    });
   });
 
-  it('acts as no navigation close when closeOnNavigation is present with undefined', async () => {
+  it('takes the built-in closeOnNavigation when the provider or the call sets it to undefined', async () => {
     const { service } = await withDefaults({ disableClose: true, closeOnNavigation: undefined });
-    const ref = service.open(ServicePlain);
+    const ref = service.open(ServicePlain, { closeOnNavigation: undefined });
     await dialogElement();
     popBack();
-    await settle();
-    expect(ref.getState()).toBe('open');
+    await closed(ref);
   });
 
   it('keeps the built-ins when the value spreads a new config, and restores focus', async () => {

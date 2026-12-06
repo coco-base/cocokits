@@ -2,7 +2,7 @@
 import { createApp, defineComponent, h, nextTick, ref, shallowRef, type Component } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { IconRegistry } from '@cocokits/cdk/icon-registry';
-import { checkIcon, chevronDownIcon, searchIcon, type Icon } from '@cocokits/icons';
+import { calendarIcon, checkIcon, chevronDownIcon, clockIcon, searchIcon, type Icon } from '@cocokits/icons';
 import { defineThemeConfig, type ThemeConfig } from '@cocokits/shared';
 import { IconProvider, ThemeProvider, useIconRegistry, useThemeConfig } from '../src/index';
 
@@ -33,6 +33,13 @@ describe('IconProvider and useIconRegistry', () => {
     mount(defineComponent({ setup: () => () => h(IconProvider, { icons: { search: searchIcon } }, () => h(Probe)) }));
     expect(seen[0]?.get('search')).toBe(searchIcon);
     expect(seen[0]?.get('check')).toBe(checkIcon);
+  });
+
+  it('draws the calendar and clock base icons without a provider', () => {
+    const seen: IconRegistry[] = [];
+    mount(probe(seen));
+    expect(seen[0]?.get('calendar')).toBe(calendarIcon);
+    expect(seen[0]?.get('clock')).toBe(clockIcon);
   });
 
   it('registers lazy icons and loads them once', async () => {

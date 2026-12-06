@@ -19,3 +19,6 @@ export const inheritable = <V extends readonly string[]>(
   values: V,
   description: string,
 ): OptionalOption<V> => ({ attrName, values, default: null, partNames: ['root'], description });
+
+/** Where the label sits against the box or track; no token collection holds it. */
+export const LABEL_POSITIONS = ['after', 'before'] as const;

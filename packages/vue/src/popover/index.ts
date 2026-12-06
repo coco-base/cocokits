@@ -6,6 +6,8 @@ export { default as PopoverTitle } from './PopoverTitle.vue';
 export { default as PopoverDescription } from './PopoverDescription.vue';
 export { default as PopoverClose } from './PopoverClose.vue';
 export { default as PopoverArrow } from './PopoverArrow.vue';
+export { providePopoverConfig } from './popover.config';
+export type { PopoverConfig } from './popover.config';
 export type {
   PopoverAnchorProps,
   PopoverArrowProps,

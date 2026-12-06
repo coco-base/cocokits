@@ -10,5 +10,9 @@ describe('react-core import safety', () => {
     expect(typeof mod.useThemeConfig).toBe('function');
     expect(typeof mod.IconProvider).toBe('function');
     expect(typeof mod.useIconRegistry).toBe('function');
+    expect(typeof mod.ConfigProvider).toBe('function');
+    expect(typeof mod.useLocale).toBe('function');
+    expect(typeof mod.createComponentConfig).toBe('function');
+    expect(typeof mod.useItemThemeAttrs).toBe('function');
   });
 });

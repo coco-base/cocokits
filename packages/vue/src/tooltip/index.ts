@@ -5,6 +5,7 @@ export { default as TooltipContent } from './TooltipContent.vue';
 export { default as TooltipTitle } from './TooltipTitle.vue';
 export { default as TooltipDescription } from './TooltipDescription.vue';
 export { default as TooltipArrow } from './TooltipArrow.vue';
+export type { TooltipConfig } from './tooltip.config';
 export type {
   TooltipArrowProps,
   TooltipChangeReason,

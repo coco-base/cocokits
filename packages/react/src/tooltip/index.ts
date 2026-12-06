@@ -6,6 +6,7 @@ export { TooltipContent } from './tooltip-content';
 export { TooltipArrow } from './tooltip-arrow';
 export { TooltipTitle } from './tooltip-title';
 export { TooltipDescription } from './tooltip-description';
+export type { TooltipConfig } from './tooltip-config.types';
 export type {
   TooltipAlign,
   TooltipArrowProps,

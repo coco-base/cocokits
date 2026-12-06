@@ -7,6 +7,7 @@ import { createDescription, type Description } from '@cocokits/cdk/portal';
 import { tooltipIds, transitionTooltip, type TooltipDescription, type TooltipEvent } from '@cocokits/machines/tooltip';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useTooltipConfig } from './tooltip-config';
 import { TooltipContext, type TooltipContextValue } from './tooltip-context';
 import { TooltipProviderContext } from './tooltip-provider-context';
 import type { TooltipChangeDetails, TooltipPart, TooltipRootProps } from './tooltip.types';
@@ -15,16 +16,17 @@ function TooltipRootImpl({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  delayDuration,
-  disableHoverableContent,
+  delayDuration: delayDurationProp,
+  disableHoverableContent: hoverableProp,
   disabled = false,
   children,
 }: TooltipRootProps): ReactElement {
   const id = useId();
-  const provider = useContext(TooltipProviderContext);
-  const delay = delayDuration ?? provider?.delayDuration ?? 700;
-  const hoverableOff = disableHoverableContent ?? provider?.disableHoverableContent ?? false;
-  const group = provider?.group;
+  const group = useContext(TooltipProviderContext)?.group;
+  const { delayDuration: delay, disableHoverableContent: hoverableOff } = useTooltipConfig({
+    delayDuration: delayDurationProp,
+    disableHoverableContent: hoverableProp,
+  });
   const [open, setOpen, setOpenQuietly] = useControllableState<boolean, TooltipChangeDetails>({
     value: openProp,
     defaultValue: defaultOpen,

@@ -13,8 +13,8 @@ export { CckPopoverArrow } from './popover-arrow';
 export { CckPopoverClose } from './popover-close';
 export { CckPopoverContent } from './popover-content';
 export { CckPopoverDescription } from './popover-description';
-export { CCK_POPOVER_DEFAULT_OPTIONS } from './popover-default-options';
-export type { CckPopoverDefaultOptions } from './popover-default-options';
+export { CCK_POPOVER_CONFIG, provideCckPopoverConfig } from './popover-config';
+export type { CckPopoverConfig } from './popover-config';
 export { CckPopoverTitle } from './popover-title';
 export { CckPopoverTrigger } from './popover-trigger';
 

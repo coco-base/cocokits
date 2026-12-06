@@ -31,14 +31,16 @@ import { useScopeAttrs } from '../internal/scope-attrs';
 import { warnWithoutTrigger } from '../internal/trigger-warning';
 import TooltipDescription from './TooltipDescription.vue';
 import TooltipTitle from './TooltipTitle.vue';
+import { useTooltipConfig } from './tooltip.config';
 import { useTooltipContext } from './tooltip.context';
 import type { TooltipContentEmits, TooltipContentProps } from './tooltip.types';
 
 defineOptions({ name: 'CckTooltipContent', inheritAttrs: false });
 
 const props = withDefaults(defineProps<TooltipContentProps>(), {
-  side: 'top',
-  align: 'center',
+  // Unset, these take the config: the app-wide key, then the built-in default.
+  side: undefined,
+  align: undefined,
   as: 'div',
   asChild: false,
   ariaLabel: undefined,
@@ -58,6 +60,9 @@ const props = withDefaults(defineProps<TooltipContentProps>(), {
   prioritizePosition: undefined,
   disableUpdateOnLayoutShift: undefined,
 });
+const config = useTooltipConfig(() => ({ side: props.side, align: props.align }));
+const resolvedSide = computed(() => config.value.side ?? 'top');
+const resolvedAlign = computed(() => config.value.align ?? 'center');
 const emit = defineEmits<TooltipContentEmits>();
 defineSlots<{
   /**
@@ -162,8 +167,8 @@ const machine = computed(
         id: ctx.id,
         open: ctx.open.value,
         mounted: ctx.mounted.value,
-        side: placement.value?.side ?? props.side,
-        align: placement.value?.align ?? props.align,
+        side: placement.value?.side ?? resolvedSide.value,
+        align: placement.value?.align ?? resolvedAlign.value,
         description: ctx.description.value,
         keptClosed: keptClosed.value,
       },
@@ -252,8 +257,8 @@ watch(
   [
     ctx.open,
     ctx.contentElement,
-    () => props.side,
-    () => props.align,
+    resolvedSide,
+    resolvedAlign,
     ctx.triggerElement,
     ctx.reference,
     ctx.arrowElement,

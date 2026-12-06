@@ -7,6 +7,7 @@ describe('@cocokits/react/tabs import safety', () => {
     const entry = await import('../index');
     expect(Object.keys(entry).sort()).toEqual([
       'Tabs',
+      'TabsConfigProvider',
       'TabsContent',
       'TabsIndicator',
       'TabsList',

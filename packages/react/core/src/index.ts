@@ -17,3 +17,12 @@ export { DirectionProvider, useDirection } from './direction';
 export type { Direction, DirectionProviderProps } from './direction';
 export { Portal } from './portal';
 export type { PortalProps } from './portal';
+export { ConfigProvider, createComponentConfig, useLocale } from './config';
+export type {
+  ComponentConfigChildren,
+  ComponentConfigProvider,
+  ComponentConfigTools,
+  ConfigProviderProps,
+  GlobalConfig,
+} from './config';
+export { useItemThemeAttrs } from './use-item-theme-attrs';

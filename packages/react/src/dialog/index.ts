@@ -1,5 +1,6 @@
 export { Dialog } from './dialog';
 export { DialogRoot } from './dialog-root';
+export { DialogConfigProvider } from './dialog-config';
 export { DialogTrigger } from './dialog-trigger';
 export { DialogContent } from './dialog-content';
 export { DialogTitle } from './dialog-title';
@@ -8,6 +9,7 @@ export { DialogClose } from './dialog-close';
 export { DialogHeader } from './dialog-header';
 export { DialogBody } from './dialog-body';
 export { DialogFooter } from './dialog-footer';
+export type { DialogConfig } from './dialog-config.types';
 export type {
   DialogAutoFocus,
   DialogChangeDetails,

@@ -11,7 +11,7 @@ function escapeAttribute(value: string): string {
 }
 
 /**
- * An SVG icon, drawn from a registered icon by its name (`iconName`) or from a full SVG string (`svg`). Register icons with `provideCckIcons`, or with `CckIconRegistry` later; the four base icons (`chevron-down`, `check`, `minus`, `close`) are always there.
+ * An SVG icon, drawn from a registered icon by its name (`iconName`) or from a full SVG string (`svg`). Register icons with `provideCckIcons`, or with `CckIconRegistry` later. Twelve base icons are always there (`chevron-down`, `chevron-left`, `chevron-right`, `chevrons-left`, `chevrons-right`, `check`, `minus`, `close`, `plus`, `more`, `calendar`, `clock`).
  *
  * The icon is hidden from screen readers. Give `label` to a meaningful icon: it becomes an image with that name. Inside a named button the icon stays hidden and the button carries the name.
  *

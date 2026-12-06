@@ -9,3 +9,6 @@ export { resolveThemeAttrs } from './resolve-theme-attrs';
 export type { ThemeAttrs, ThemeAttrsByPart, ThemeOptionValues } from './resolve-theme-attrs';
 export type { ModeCollection, ModeValue } from './mode-collection';
 export type { Direction } from './direction';
+export { mergeComponentConfig } from './component-config';
+export type { ComponentLabels, ItemConfig } from './component-config';
+export { resolveItemThemeAttrs } from './resolve-item-theme-attrs';

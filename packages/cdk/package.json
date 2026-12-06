@@ -22,6 +22,10 @@
       "types": "./dist/content-size/index.d.ts",
       "default": "./dist/content-size/index.js"
     },
+    "./date": {
+      "types": "./dist/date/index.d.ts",
+      "default": "./dist/date/index.js"
+    },
     "./dismissal": {
       "types": "./dist/dismissal/index.d.ts",
       "default": "./dist/dismissal/index.js"
@@ -33,6 +37,10 @@
     "./form-control": {
       "types": "./dist/form-control/index.d.ts",
       "default": "./dist/form-control/index.js"
+    },
+    "./i18n": {
+      "types": "./dist/i18n/index.d.ts",
+      "default": "./dist/i18n/index.js"
     },
     "./icon-registry": {
       "types": "./dist/icon-registry/index.d.ts",

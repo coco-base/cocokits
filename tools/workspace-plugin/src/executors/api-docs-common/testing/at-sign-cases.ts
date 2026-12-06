@@ -95,9 +95,9 @@ export const SOURCE_ROWS: readonly PackageRow[] = [
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/dialog/DialogRoot.vue:38',
+    name: 'vue/dialog/DialogRoot.vue:40',
     file: 'packages/vue/src/dialog/DialogRoot.vue',
-    line: 38,
+    line: 40,
     comment:
       '/**\n * The parts of the dialog: a trigger and the content. The slot gives you the open state and a close function. When\n * not set, the dialog has no parts.\n *\n * The root renders no element around them.\n *\n * @example\n * <DialogRoot #default="{ close }">\n *   <DialogTrigger>Delete project</DialogTrigger>\n *   <DialogContent>\n *     <DialogTitle>Delete project</DialogTitle>\n *     <button type="button" @click="remove(); close()">Delete</button>\n *   </DialogContent>\n * </DialogRoot>\n */',
     example:
@@ -198,9 +198,9 @@ export const SOURCE_ROWS: readonly PackageRow[] = [
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/select/select.types.ts:307',
+    name: 'vue/select/select.types.ts:321',
     file: 'packages/vue/src/select/select.types.ts',
-    line: 307,
+    line: 321,
     comment:
       '/**\n * Emits with the new value after the Select accepts a change. `v-model` listens to it. The value is one value or `null`, or a list with `multiple`.\n *\n * It carries the new value only, and no reason.\n *\n * @example\n * <SelectRoot :model-value="dish" @update:model-value="(value) => console.log(value)">\n *   ...\n * </SelectRoot>\n * @cckSemantic select.valueChange\n * @cckParity The `update:modelValue` event is the only change event; it carries no reason.\n */',
     example:
@@ -217,9 +217,9 @@ export const SOURCE_ROWS: readonly PackageRow[] = [
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/tooltip/tooltip.types.ts:257',
+    name: 'vue/tooltip/tooltip.types.ts:258',
     file: 'packages/vue/src/tooltip/tooltip.types.ts',
-    line: 257,
+    line: 258,
     comment:
       '/**\n * Emits before Escape closes the tooltip, with the keydown event. Call `preventDefault()` to keep the tooltip\n * shown.\n *\n * A tooltip must stay dismissible, so refuse Escape rarely and only while another way hides it, such as moving the\n * pointer or the focus away.\n *\n * @example\n * <TooltipContent @escape-key-down="(event) => saving && event.preventDefault()">Copy link</TooltipContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example:
@@ -227,20 +227,20 @@ export const SOURCE_ROWS: readonly PackageRow[] = [
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/tooltip/tooltip.types.ts:268',
+    name: 'vue/tooltip/tooltip.types.ts:269',
     file: 'packages/vue/src/tooltip/tooltip.types.ts',
-    line: 268,
+    line: 269,
     comment:
       '/**\n * Emits before a press outside closes the tooltip. The `detail.originalEvent` of the event is the press. Call\n * `preventDefault()` to keep the tooltip shown.\n *\n * @example\n * <TooltipContent @pointer-down-outside.prevent>Copy link</TooltipContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example: '<TooltipContent @pointer-down-outside.prevent>Copy link</TooltipContent>',
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'angular/select/select-types.ts:93',
+    name: 'angular/select/select-types.ts:102',
     file: 'packages/angular/select/select-types.ts',
-    line: 93,
+    line: 102,
     comment:
-      '/**\n * The default values for every Select below the provider. A value here replaces the built-in default. An input on a Select wins over it.\n * @example\n * @Component({\n *   providers: [{ provide: CCK_SELECT_CONFIG, useValue: { typeaheadDebounceInterval: 300 } }],\n * })\n * export class DishForm {}\n */',
+      '/**\n * The configuration of every Select below the provider. A raw `useValue` is the whole config of this level; use `provideCckSelectConfig()` to merge with the config above.\n * @example\n * @Component({\n *   providers: [{ provide: CCK_SELECT_CONFIG, useValue: { typeaheadDebounceInterval: 300 } }],\n * })\n * export class DishForm {}\n */',
     example:
       '@Component({\n  providers: [{ provide: CCK_SELECT_CONFIG, useValue: { typeaheadDebounceInterval: 300 } }],\n})\nexport class DishForm {}',
     others: [],

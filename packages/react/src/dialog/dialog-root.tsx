@@ -5,6 +5,7 @@ import { createPresence, type Presence } from '@cocokits/cdk/presence';
 import { transitionDialog, type DialogEvent } from '@cocokits/machines/dialog';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useDialogConfig } from './dialog-config';
 import { DialogContext, type DialogContextValue } from './dialog-context';
 import type { DialogChangeDetails, DialogPart, DialogRootProps } from './dialog.types';
 
@@ -12,22 +13,25 @@ function DialogRootImpl({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  modal = true,
-  disableClose = false,
-  closePredicate,
-  closeOnNavigation = true,
-  role,
-  autoFocus,
-  restoreFocus = true,
-  width,
-  height,
-  minWidth,
-  minHeight,
-  maxWidth,
-  maxHeight,
   children,
+  ...instance
 }: DialogRootProps): ReactElement {
   const id = useId();
+  const {
+    modal,
+    disableClose,
+    closePredicate,
+    closeOnNavigation,
+    role,
+    autoFocus,
+    restoreFocus,
+    width,
+    height,
+    minWidth,
+    minHeight,
+    maxWidth,
+    maxHeight,
+  } = useDialogConfig(instance);
   const [open, setOpen] = useControllableState<boolean, DialogChangeDetails>({
     value: openProp,
     defaultValue: defaultOpen,

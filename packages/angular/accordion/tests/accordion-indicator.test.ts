@@ -16,6 +16,10 @@ const themeConfig = defineThemeConfig({
   components: { accordion: { icons: { indicator: 'plus' } } },
 });
 const registry = provideCckIcons({ icons: { plus: plusIcon } });
+const unregisteredTheme = defineThemeConfig({
+  name: 'test',
+  components: { accordion: { icons: { indicator: 'not-registered' } } },
+});
 const themed = [provideCckTheme(themeConfig), registry];
 
 const template = `
@@ -75,13 +79,13 @@ describe('Accordion indicator', () => {
 
   it('holds the default icon and reports a theme icon that is not registered', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    await render(template, { imports, providers: [provideCckTheme(themeConfig)] });
+    await render(template, { imports, providers: [provideCckTheme(unregisteredTheme)] });
     const indicator = must(screen.getByRole('button', { name: 'Shipping' }).lastElementChild);
     expect(must(indicator.querySelector('.cck-svg-icon')).getAttribute('data-icon')).toBe('chevron-down');
     await vi.waitFor(() => {
       expect(error).toHaveBeenCalledTimes(2);
     });
-    expect(String(error.mock.calls[0]?.[0])).toContain('"plus" for accordion.indicator');
+    expect(String(error.mock.calls[0]?.[0])).toContain('"not-registered" for accordion.indicator');
     error.mockRestore();
   });
 

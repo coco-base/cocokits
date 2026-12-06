@@ -8,10 +8,10 @@ const external = (config) => ({ ...config, packages: 'external', tsconfigRaw: '{
 
 const entries = [
   { name: '@cocokits/utils', path: 'packages/utils/dist/index.js', limit: '2910 B' },
-  { name: '@cocokits/shared', path: 'packages/shared/dist/index.js', limit: '360 B' },
-  { name: '@cocokits/angular-core', path: 'dist/packages/angular-core/fesm2022/cocokits-angular-core.mjs', limit: '3220 B' },
-  { name: '@cocokits/react-core', path: 'packages/react/core/dist/index.js', limit: '1550 B' },
-  { name: '@cocokits/vue-core', path: 'packages/vue/core/dist/index.js', limit: '2350 B' },
+  { name: '@cocokits/shared', path: 'packages/shared/dist/index.js', limit: '640 B' },
+  { name: '@cocokits/angular-core', path: 'dist/packages/angular-core/fesm2022/cocokits-angular-core.mjs', limit: '3860 B' },
+  { name: '@cocokits/react-core', path: 'packages/react/core/dist/index.js', limit: '2240 B' },
+  { name: '@cocokits/vue-core', path: 'packages/vue/core/dist/index.js', limit: '2710 B' },
   { name: '@cocokits/theme-cocokits', path: 'packages/themes/cocokits/core/dist/index.js', limit: '3330 B' },
   { name: '@cocokits/theme-cocokits/styles.css', path: 'packages/themes/cocokits/core/dist/styles.css', limit: '20800 B' },
   { name: '@cocokits/theme-cocokits/tokens.css', path: 'packages/themes/cocokits/core/dist/tokens.css', limit: '7680 B' },
@@ -108,7 +108,7 @@ const entries = [
   { name: '@cocokits/vue/popover', path: 'packages/vue/dist/popover/index.js', limit: '5000 B' },
   { name: '@cocokits/angular/dialog', path: 'dist/packages/angular/fesm2022/cocokits-angular-dialog.mjs', limit: '8070 B' },
   { name: '@cocokits/react/dialog', path: 'packages/react/dist/dialog/index.js', limit: '4790 B' },
-  { name: '@cocokits/vue/dialog', path: 'packages/vue/dist/dialog/index.js', limit: '4860 B' },
+  { name: '@cocokits/vue/dialog', path: 'packages/vue/dist/dialog/index.js', limit: '5470 B' },
   { name: '@cocokits/angular/tooltip', path: 'dist/packages/angular/fesm2022/cocokits-angular-tooltip.mjs', limit: '5480 B' },
   { name: '@cocokits/react/tooltip', path: 'packages/react/dist/tooltip/index.js', limit: '4870 B' },
   { name: '@cocokits/vue/tooltip', path: 'packages/vue/dist/tooltip/index.js', limit: '5250 B' },
@@ -117,7 +117,7 @@ const entries = [
   { name: '@cocokits/vue/tabs', path: 'packages/vue/dist/tabs/index.js', limit: '3320 B' },
   { name: '@cocokits/angular/select', path: 'dist/packages/angular/fesm2022/cocokits-angular-select.mjs', limit: '9660 B' },
   { name: '@cocokits/react/select', path: 'packages/react/dist/select/index.js', limit: '10200 B' },
-  { name: '@cocokits/vue/select', path: 'packages/vue/dist/select/index.js', limit: '10900 B' },
+  { name: '@cocokits/vue/select', path: 'packages/vue/dist/select/index.js', limit: '12300 B' },
   { name: '@cocokits/angular/tab-nav', path: 'dist/packages/angular/fesm2022/cocokits-angular-tab-nav.mjs', limit: '3020 B' },
   { name: '@cocokits/react/tab-nav', path: 'packages/react/dist/tab-nav/index.js', limit: '3000 B' },
   { name: '@cocokits/vue/tab-nav', path: 'packages/vue/dist/tab-nav/index.js', limit: '2920 B' },
@@ -151,7 +151,7 @@ const entries = [
   { name: '@cocokits/react/svg-icon', path: 'packages/react/dist/svg-icon/index.js', limit: '1200 B' },
   { name: '@cocokits/vue/icon-button', path: 'packages/vue/dist/icon-button/index.js', limit: '1600 B' },
   { name: '@cocokits/vue/svg-icon', path: 'packages/vue/dist/svg-icon/index.js', limit: '1080 B' },
-  { name: '@cocokits/icons', path: 'packages/icons/dist/index.js', limit: '13300 B' },
+  { name: '@cocokits/icons', path: 'packages/icons/dist/index.js', limit: '14800 B' },
   { name: '@cocokits/icons, one icon', path: 'packages/icons/dist/index.js', import: '{ checkIcon }', limit: '250 B' },
   { name: '@cocokits/cdk/icon-registry', path: 'packages/cdk/dist/icon-registry/index.js', limit: '1100 B' },
   { name: '@cocokits/machines/avatar', path: 'packages/machines/dist/avatar/index.js', limit: '680 B' },
@@ -186,6 +186,8 @@ const entries = [
   { name: '@cocokits/angular/tag', path: 'dist/packages/angular/fesm2022/cocokits-angular-tag.mjs', limit: '740 B' },
   { name: '@cocokits/react/tag', path: 'packages/react/dist/tag/index.js', limit: '750 B' },
   { name: '@cocokits/vue/tag', path: 'packages/vue/dist/tag/index.js', limit: '640 B' },
+  { name: '@cocokits/cdk/i18n', path: 'packages/cdk/dist/i18n/index.js', limit: '2 kB' },
+  { name: '@cocokits/cdk/date', path: 'packages/cdk/dist/date/index.js', limit: '2 kB' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

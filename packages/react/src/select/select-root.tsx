@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ReactElement,
@@ -48,6 +49,7 @@ import {
 } from './select-context';
 import { applySelectTransition } from './select-dispatch';
 import { findCandidate, normalizeItems } from './select-items';
+import { useSelectConfig } from './select-config';
 import { SelectNativeError } from './select-native-error';
 import type { SelectRenderProps, SelectRootComponent, SelectRootProps } from './select.types';
 import { useSelectHighlight } from './use-select-highlight';
@@ -76,6 +78,8 @@ const RESERVED = [
   'open',
   'defaultOpen',
   'onOpenChange',
+  'typeaheadDebounceInterval',
+  'canSelectNullableOptions',
 ];
 
 /**
@@ -134,6 +138,8 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     itemToStringValue,
     isItemEqualToValue,
     autoComplete,
+    typeaheadDebounceInterval,
+    canSelectNullableOptions,
     filter = false,
     disabled,
     readOnly,
@@ -158,7 +164,9 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
   const field = useFormFieldContext();
   const theme = useThemeAttrs(selectAnatomy);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const [typeahead] = useState(() => createTypeahead());
+  const config = useSelectConfig({ typeaheadDebounceInterval, canSelectNullableOptions });
+  const { typeaheadDebounceInterval: pause, canSelectNullableOptions: nullable } = config;
+  const typeahead = useMemo(() => createTypeahead({ timeoutMs: pause }), [pause]);
   const model = useSelectModel<T, M>(props);
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
   const [triggerAria, setTriggerAriaState] = useState<SelectTriggerAria>(NO_ARIA);
@@ -222,6 +230,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     itemToStringLabel: labelOf,
     itemToStringValue: itemToStringValue as ((value: T | null) => string) | undefined,
     isItemEqual: same,
+    canSelectNullableOptions: nullable,
     labelledBy: triggerAria.labelledby,
     ariaLabel: triggerAria.label,
     typeahead,

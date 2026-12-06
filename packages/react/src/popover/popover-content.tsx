@@ -25,6 +25,7 @@ import { useTriggerWarning } from '../internal/use-trigger-warning';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useModalAtOpen } from '../internal/use-modal-at-open';
+import { usePopoverConfig } from './popover-config';
 import { usePopoverContext } from './popover-context';
 import type {
   PopoverAlign,
@@ -43,8 +44,8 @@ interface ElementProps {
 const RESERVED = ['id', 'role', 'data-state', 'data-side', 'data-align'];
 
 function PopoverContentLayer({
-  side = 'bottom',
-  align = 'center',
+  side: sideProp,
+  align: alignProp,
   sideOffset,
   alignOffset,
   avoidCollisions,
@@ -67,6 +68,7 @@ function PopoverContentLayer({
   ...rest
 }: PopoverContentProps): ReactElement {
   const context = usePopoverContext('Popover.Content');
+  const { side, align } = usePopoverConfig({ side: sideProp, align: alignProp });
   const { open, trigger, dispatch, contentRef, setMounted } = context;
   const modal = useModalAtOpen(open, context.modal);
   const themeAttrs = useThemeAttrs(popoverAnatomy).content;

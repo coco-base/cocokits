@@ -1,9 +1,11 @@
 import { DestroyRef, Directive, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
-import { bindAttrs } from '@cocokits/angular-core';
+import { bindAttrs, injectComponentConfig } from '@cocokits/angular-core';
 import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
 import { hasAccessibleName } from '@cocokits/utils';
 import { injectCckPopover } from './popover';
-import { CCK_POPOVER_DEFAULT_OPTIONS } from './popover-default-options';
+import { CCK_POPOVER_CONFIG, type CckPopoverConfig } from './popover-config';
+
+const POPOVER_DEFAULTS: Required<CckPopoverConfig> = { side: 'bottom', align: 'center' };
 
 /**
  * The panel of the popover, a `dialog` that does not block the page. It shows in the overlay container, not next to the trigger. Name it with `aria-label`, `aria-labelledby` or a `cckPopoverTitle`.
@@ -39,19 +41,21 @@ import { CCK_POPOVER_DEFAULT_OPTIONS } from './popover-default-options';
   },
 })
 export class CckPopoverContent {
+  private readonly config = injectComponentConfig('popover', CCK_POPOVER_CONFIG, POPOVER_DEFAULTS);
+
   /**
    * The side of the trigger where the content prefers to open. `start` and `end` follow the text direction. The content opens on the other side when there is no room.
    * @defaultValue 'bottom'
-   * @remarks `CCK_POPOVER_DEFAULT_OPTIONS` can change the default.
+   * @remarks The Popover config can change the default; it is read once, when the content is created.
    */
-  readonly side = input<OverlaySide>(inject(CCK_POPOVER_DEFAULT_OPTIONS).side);
+  readonly side = input<OverlaySide>(this.config().side);
 
   /**
    * How the content lines up with the edge of the trigger.
    * @defaultValue 'center'
-   * @remarks `CCK_POPOVER_DEFAULT_OPTIONS` can change the default.
+   * @remarks The Popover config can change the default; it is read once, when the content is created.
    */
-  readonly align = input<OverlayAlign>(inject(CCK_POPOVER_DEFAULT_OPTIONS).align);
+  readonly align = input<OverlayAlign>(this.config().align);
 
   /**
    * The gap between the trigger and the content, in px. When not set, the gap is the `--side-offset` of the theme.

@@ -22,7 +22,14 @@ import {
   type Signal,
   type TemplateRef,
 } from '@angular/core';
-import { CckAttrs, CckDirection, IdGenerator, sortByDomOrderOf, themeAttrs } from '@cocokits/angular-core';
+import {
+  CckAttrs,
+  CckDirection,
+  IdGenerator,
+  injectComponentConfig,
+  sortByDomOrderOf,
+  themeAttrs,
+} from '@cocokits/angular-core';
 import { scrollItemIntoList, trackActiveIndicator, type ActiveIndicator } from '@cocokits/cdk/active-indicator';
 import { trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus';
 import { createRovingFocus } from '@cocokits/cdk/roving-focus';
@@ -162,6 +169,8 @@ export interface CckTabChangeEvent {
   `,
 })
 export class CckTabs {
+  private readonly config = injectComponentConfig('tabs', CCK_TABS_CONFIG, { preserveContent: false });
+
   /**
    * The position of the selected tab, starting at 0. Use `[(selectedIndex)]` to read and change it. When not set, the first enabled tab is selected, and the value stays `null` until the user selects a tab.
    * @remarks A position outside the tabs selects the nearest tab. When you add or remove tabs, the position follows the selected tab.
@@ -182,14 +191,13 @@ export class CckTabs {
   readonly activationMode = input<TabsActivationMode>('automatic');
 
   /**
-   * Whether a panel keeps its content after its tab was selected once. The panel is hidden while its tab is not selected. When not set, the value of `CCK_TABS_CONFIG` is used, and without it the content is removed when the tab is left.
+   * Whether a panel keeps its content after its tab was selected once. The panel is hidden while its tab is not selected. When not set, the Tabs config gives the value.
+   * @remarks The config is read once, when the Tabs is created. Without a config the content is removed when the tab is left.
    * @defaultValue false
    * @cckSemantic none
    * @cckParity Only this framework has this member.
    */
-  readonly preserveContent = input(inject(CCK_TABS_CONFIG, { optional: true })?.preserveContent ?? false, {
-    transform: booleanAttribute,
-  });
+  readonly preserveContent = input(this.config().preserveContent, { transform: booleanAttribute });
 
   /**
    * The accessible name of the list. The list gets it, and the host does not keep it. When not set, name the list with `aria-labelledby`.

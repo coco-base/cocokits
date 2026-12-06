@@ -88,7 +88,8 @@ export interface TooltipRootProps {
   readonly onOpenChange?: ((open: boolean, details: TooltipChangeDetails) => void) | undefined;
   /**
    * The time in milliseconds between a mouse or pen hover and the tooltip showing. Keyboard focus shows it at once.
-   * When not set, it takes the value of the {@link TooltipProviderProps.delayDuration | Provider} around it.
+   * When not set, it takes the value of the {@link TooltipProviderProps.delayDuration | Provider} around it, then of
+   * the app-wide `tooltip` config.
    *
    * @defaultValue 700, from the Provider
    * @cckSemantic tooltip.delay
@@ -97,7 +98,7 @@ export interface TooltipRootProps {
   readonly delayDuration?: number | undefined;
   /**
    * Whether the tooltip hides at once when the pointer leaves the trigger. The pointer on the content then does not
-   * keep it open. When not set, it takes the value of the Provider.
+   * keep it open. When not set, it takes the value of the Provider, then of the app-wide `tooltip` config.
    *
    * The content then cannot be hovered, which fails WCAG 1.4.13. Use it only when the content holds nothing that a
    * pointer user must reach.
@@ -269,14 +270,15 @@ export interface TooltipContentProps
   /**
    * The side of the trigger that the content should sit on. `start` and `end` follow the text direction.
    *
-   * The content flips to the other side when it does not fit, and `data-side` says where it is.
+   * The content flips to the other side when it does not fit, and `data-side` says where it is. When not set, the
+   * value of the app-wide `tooltip` config, then `'top'`.
    *
    * @defaultValue 'top'
    */
   readonly side?: OverlaySide | undefined;
   /**
    * The alignment of the content along the edge of the trigger. The content shifts to stay in view, and
-   * `data-align` says where it is.
+   * `data-align` says where it is. When not set, the value of the app-wide `tooltip` config, then `'center'`.
    *
    * @defaultValue 'center'
    */
