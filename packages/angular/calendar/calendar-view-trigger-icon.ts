@@ -10,6 +10,7 @@ import { injectCckCalendar } from './calendar-base';
  *
  * @example
  * <cck-calendar-view-trigger-icon />
+ * @cckSlot default - Your own icon, in place of the icon of the theme. When not set, the part draws the icon of the theme.
  * @cckPart viewTriggerIcon
  */
 @Component({

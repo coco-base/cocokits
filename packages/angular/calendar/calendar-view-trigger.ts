@@ -12,6 +12,7 @@ import { injectCckCalendar } from './calendar-base';
  *   <cck-calendar-heading />
  *   <cck-calendar-view-trigger-icon />
  * </button>
+ * @cckSlot default - The heading and its icon, or your own content. When not set, the button is empty.
  * @cckPart viewTrigger
  */
 @Directive({

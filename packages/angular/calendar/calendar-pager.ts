@@ -42,6 +42,7 @@ export abstract class CckCalendarPager {
  *
  * @example
  * <button cckCalendarPrevTrigger></button>
+ * @cckSlot default - Your own icon or text, in place of the icon of the theme. When not set, the button draws the icon of the theme.
  * @cckPart prevTrigger
  */
 @Component({
@@ -64,6 +65,7 @@ export class CckCalendarPrevTrigger extends CckCalendarPager {
  *
  * @example
  * <button cckCalendarNextTrigger></button>
+ * @cckSlot default - Your own icon or text, in place of the icon of the theme. When not set, the button draws the icon of the theme.
  * @cckPart nextTrigger
  */
 @Component({
