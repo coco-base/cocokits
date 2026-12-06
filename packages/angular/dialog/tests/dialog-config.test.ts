@@ -1,3 +1,4 @@
+import { Component, ViewContainerRef, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideCckConfig } from '@cocokits/angular-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -68,5 +69,31 @@ describe('Dialog config levels', () => {
 
   it.each(rows)('$name', async ({ providers, call, focus }) => {
     expect(await focusAfterOpen(providers, call)).toBe(focus);
+  });
+});
+
+@Component({
+  selector: 'sized-host',
+  providers: [provideCckDialogConfig({ width: 300 })],
+  template: '',
+})
+class SizedHost {
+  readonly viewContainerRef = inject(ViewContainerRef);
+}
+
+describe('a service dialog and the template providers', () => {
+  it('a provider in the injector of the given viewContainerRef does not size it', async () => {
+    const { host } = await setup();
+    const sized = TestBed.createComponent(SizedHost);
+    host.service.open(ServicePlain, { viewContainerRef: sized.componentInstance.viewContainerRef });
+    const dialog = await dialogElement();
+    expect(dialog.style.width).toBe('');
+  });
+
+  it('the app-wide dialog key still sizes it, through the service', async () => {
+    TestBed.configureTestingModule({ providers: [provideCckConfig({ dialog: { width: 300 } })] });
+    const { host } = await setup();
+    host.service.open(ServicePlain);
+    expect((await dialogElement()).style.width).toBe('300px');
   });
 });
