@@ -236,11 +236,11 @@ export const SOURCE_ROWS: readonly PackageRow[] = [
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'angular/select/select-types.ts:93',
+    name: 'angular/select/select-types.ts:102',
     file: 'packages/angular/select/select-types.ts',
-    line: 93,
+    line: 102,
     comment:
-      '/**\n * The default values for every Select below the provider. A value here replaces the built-in default. An input on a Select wins over it.\n * @example\n * @Component({\n *   providers: [{ provide: CCK_SELECT_CONFIG, useValue: { typeaheadDebounceInterval: 300 } }],\n * })\n * export class DishForm {}\n */',
+      '/**\n * The configuration of every Select below the provider. A raw `useValue` is the whole config of this level; use `provideCckSelectConfig()` to merge with the config above.\n * @example\n * @Component({\n *   providers: [{ provide: CCK_SELECT_CONFIG, useValue: { typeaheadDebounceInterval: 300 } }],\n * })\n * export class DishForm {}\n */',
     example:
       '@Component({\n  providers: [{ provide: CCK_SELECT_CONFIG, useValue: { typeaheadDebounceInterval: 300 } }],\n})\nexport class DishForm {}',
     others: [],
