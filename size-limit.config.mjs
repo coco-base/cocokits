@@ -188,6 +188,8 @@ const entries = [
   { name: '@cocokits/vue/tag', path: 'packages/vue/dist/tag/index.js', limit: '640 B' },
   { name: '@cocokits/cdk/i18n', path: 'packages/cdk/dist/i18n/index.js', limit: '2 kB' },
   { name: '@cocokits/cdk/date', path: 'packages/cdk/dist/date/index.js', limit: '2 kB' },
+  { name: '@cocokits/machines/date-field', path: 'packages/machines/dist/date-field/index.js', limit: '2 kB' },
+  { name: '@cocokits/machines/time-field', path: 'packages/machines/dist/time-field/index.js', limit: '2 kB' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
