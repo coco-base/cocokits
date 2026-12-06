@@ -222,6 +222,7 @@ describe('typography', () => {
     'Chip / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Chip List / Size#chip-font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Tag / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
+    'Alert / Size#font-size': { sm: 'text-xs', md: 'text-sm', lg: 'text-sm' },
     'Tooltip__content / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Tooltip__content / Structure#description-font-size': 'text-xs',
     'Dialog__content / Structure#title-font-size': 'text-lg',

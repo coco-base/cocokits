@@ -1,0 +1,5 @@
+@use '_alert' as alert;
+
+@layer cocokits {
+  @include alert.rules;
+}
