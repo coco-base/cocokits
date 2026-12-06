@@ -8,10 +8,16 @@ export const defaultPartIcons: {
   readonly checkbox: { readonly background: 'check' };
   readonly chip: { readonly remove: 'close'; readonly check: 'check' };
   readonly menu: { readonly itemIndicator: 'check' };
+  readonly calendar: {
+    readonly prevTrigger: 'chevron-left';
+    readonly nextTrigger: 'chevron-right';
+    readonly viewTriggerIcon: 'chevron-down';
+  };
 } = {
   select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
   accordion: { indicator: 'chevron-down' },
   checkbox: { background: 'check' },
   chip: { remove: 'close', check: 'check' },
   menu: { itemIndicator: 'check' },
+  calendar: { prevTrigger: 'chevron-left', nextTrigger: 'chevron-right', viewTriggerIcon: 'chevron-down' },
 };
