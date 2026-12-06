@@ -63,6 +63,7 @@ describe('emitted modules keep their "use client"', () => {
       'avatar-root.js',
       'badge.js',
       'button.js',
+      'calendar-cell-trigger.js',
       'checkbox.js',
       'chip-list.js',
       'chip.js',
