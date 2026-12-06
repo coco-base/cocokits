@@ -162,8 +162,19 @@ export function frameworkOnlyOf(
   tags: readonly TagEntry[],
   problems: string[],
 ): { frameworkOnly: true } | Record<string, never> {
-  return checkParity(`${name}: the part`, tags, problems) ? { frameworkOnly: true } : {};
+  const none = checkParity(`${name}: the part`, tags, problems);
+  return none || isProvider(tags) ? { frameworkOnly: true } : {};
 }
+
+/** The anatomy part name of an export tagged `@cckProvider`: it renders no part of the anatomy. */
+export const PROVIDER_PART = 'configProvider';
+
+/**
+ * Whether an exported component is tagged `@cckProvider`: a config provider that renders no element and no part of the
+ * anatomy. It is documented as an export (part `configProvider`, framework only: the other frameworks give the same
+ * config by a function), and it needs no `@cckPart`.
+ */
+export const isProvider = (tags: readonly TagEntry[]): boolean => tags.some((tag) => tag.name === 'cckProvider');
 
 /**
  * Checks the TSDoc of a part and adds a problem for each missing piece: the `@cckPart` tag and the description.
@@ -171,8 +182,9 @@ export function frameworkOnlyOf(
  */
 export function checkPartDoc(name: string, tags: readonly TagEntry[], description: string, problems: string[]): string {
   problems.push(...tagLikeLineProblems(name, { description, tags }));
-  const part = tagsOf(tags, 'cckPart')[0] ?? '';
-  if (part === '') problems.push(`${name}: the TSDoc needs "@cckPart <part>" (the anatomy part it renders)`);
+  const part = isProvider(tags) ? PROVIDER_PART : (tagsOf(tags, 'cckPart')[0] ?? '');
+  if (part === '')
+    problems.push(`${name}: the TSDoc needs "@cckPart <part>" (the anatomy part it renders), or "@cckProvider"`);
   if (paragraphsOf(description).length === 0) problems.push(`${name}: no TSDoc description`);
   return part;
 }

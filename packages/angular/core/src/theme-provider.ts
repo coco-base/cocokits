@@ -78,3 +78,39 @@ export function provideThemeOptions<T>(
     useFactory: (): CckThemeOptions => ({ componentName, values: resolveOptions(inject(themeDirective)) }),
   };
 }
+
+/** The option values a themed host gives to the base components it renders, by component name. @internal */
+export interface CckInnerThemeOptions {
+  /** The input signals by option name, for each component name the host provides. */
+  readonly values: Readonly<Record<string, CckThemeOptions['values']>>;
+  /** The provider above this one, or `null`. */
+  readonly parent: CckInnerThemeOptions | null;
+}
+
+/** The inner theme options of the nearest provider, which chains to the providers above it. @internal */
+export const CCK_INNER_THEME_OPTIONS: InjectionToken<CckInnerThemeOptions> = new InjectionToken<CckInnerThemeOptions>(
+  'CCK_INNER_THEME_OPTIONS',
+);
+
+/**
+ * Lets a themed component give theme option values to a base component it renders itself, such as the base
+ * `cck-dialog` inside a themed dialog. Put it in the `providers` of the themed host. For each option, the value of
+ * the base component's own theme directive wins, then the value of the nearest provider that names the component,
+ * then the override of the theme provider, then the theme's default. A `Signal` of `undefined` defers to the next
+ * level; `null` removes the attribute.
+ *
+ * @param resolveValues - Runs in an injection context. Returns the input signals by option name for each component
+ *   name, for example `() => { const theme = inject(MyTheme); return { dialog: { size: theme.size } }; }`. Do not call the signals.
+ * @returns The provider.
+ */
+export function provideInnerThemeOptions(
+  resolveValues: () => Readonly<Record<string, CckThemeOptions['values']>>,
+): Provider {
+  return {
+    provide: CCK_INNER_THEME_OPTIONS,
+    useFactory: (): CckInnerThemeOptions => ({
+      values: resolveValues(),
+      parent: inject(CCK_INNER_THEME_OPTIONS, { optional: true, skipSelf: true }),
+    }),
+  };
+}

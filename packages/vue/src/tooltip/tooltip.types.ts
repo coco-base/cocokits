@@ -125,7 +125,8 @@ export interface TooltipRootProps {
  * `skipDelayDuration` after the last one closed.
  *
  * Wrap the page, or a toolbar, once. The provider is optional: a tooltip outside any provider has the built-in
- * defaults and no group. A nested provider forms its own group.
+ * defaults and no group. A nested provider forms its own group, and takes each prop it leaves unset from the provider
+ * above it, then from the app-wide `tooltip` key.
  *
  * @example
  * <TooltipProvider :delay-duration="400">

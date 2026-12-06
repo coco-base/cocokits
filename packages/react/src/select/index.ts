@@ -1,5 +1,6 @@
 export { Select } from './select';
 export { SelectRoot } from './select-root';
+export { SelectConfigProvider } from './select-config';
 export { SelectTrigger } from './select-trigger';
 export { SelectValue } from './select-value';
 export { SelectIcon } from './select-icon';
@@ -16,6 +17,7 @@ export { SelectEmpty } from './select-empty';
 export { SelectFooter } from './select-footer';
 export { SelectOptionDescription } from './select-option-description';
 export { SelectOptionLeading } from './select-option-leading';
+export type { SelectConfig } from './select-config.types';
 export type {
   CancelableChangeDetails,
   SelectChangeDetails,

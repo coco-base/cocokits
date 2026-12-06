@@ -36,12 +36,15 @@ export interface TooltipContextValue {
   readonly send: (event: TooltipEvent) => void;
 }
 
-/** What a TooltipProvider gives the roots inside it. */
+/**
+ * What a TooltipProvider gives the roots inside it. The delay and the hoverable content are keys of the Tooltip
+ * config: the provider gives them through the config provider, not through this context.
+ */
 export interface TooltipProviderContextValue {
-  readonly delayDuration: ComputedRef<number>;
-  readonly disableHoverableContent: ComputedRef<boolean>;
-  readonly disableClosingTrigger: ComputedRef<boolean>;
-  readonly disabled: ComputedRef<boolean>;
+  /** The provider's value, else the one of the provider above it; `undefined` when neither sets it. */
+  readonly disableClosingTrigger: ComputedRef<boolean | undefined>;
+  /** The provider's value, else the one of the provider above it; `undefined` when neither sets it. */
+  readonly disabled: ComputedRef<boolean | undefined>;
   /** The delay group of the provider. */
   readonly group: ComputedRef<TooltipGroup>;
 }

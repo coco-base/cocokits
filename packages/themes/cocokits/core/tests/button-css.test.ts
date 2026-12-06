@@ -17,14 +17,17 @@ import {
 const root = join(import.meta.dirname, '..');
 const componentsDir = join(root, 'src', 'styles', 'components');
 
-/** `_button.scss` is the rules of the `button` block. Entries without rules have no `var()`. */
+/**
+ * `_button.scss` is the rules of the `button` block; `_select-parts.scss` and `_form-field-controls.scss` are
+ * helper partials of the `select` and `form-field` blocks. Entries without rules have no `var()`.
+ */
 const sources = readdirSync(componentsDir)
   .filter((file) => file.endsWith('.scss'))
   .map((file) => ({
     file,
     block: basename(file, '.scss')
       .replace(/^_/, '')
-      .replace(/-parts$/, ''),
+      .replace(/-(parts|controls)$/, ''),
   }));
 /** Documented custom properties the author sets: the theme reads them and defines no token. */
 const INLINE_PROPERTIES = [

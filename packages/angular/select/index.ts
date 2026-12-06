@@ -14,7 +14,7 @@ import { CckSelectTrigger } from './select-trigger';
 
 export { CckSelect } from './select';
 export type { CckSelectChange } from './select';
-export { CCK_SELECT_CONFIG } from './select-types';
+export { CCK_SELECT_CONFIG, provideCckSelectConfig } from './select-types';
 export type {
   CckSelectConfig,
   CckSelectItem,

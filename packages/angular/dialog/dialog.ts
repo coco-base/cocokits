@@ -16,10 +16,17 @@ import {
   type Provider,
   type Type,
 } from '@angular/core';
-import { CckDirection, CckOverlayLayer, IdGenerator, injectZoneBoundary } from '@cocokits/angular-core';
+import {
+  CckDirection,
+  CckOverlayLayer,
+  IdGenerator,
+  injectComponentConfig,
+  injectZoneBoundary,
+} from '@cocokits/angular-core';
+import { mergeComponentConfig } from '@cocokits/shared';
 import { Subject, defer, startWith, type Observable } from 'rxjs';
 import { CckDialogContainer, startDialogSession, type DialogSession } from './dialog-container';
-import { CCK_DIALOG_DEFAULT_OPTIONS, CckDialogConfig } from './dialog-config';
+import { CCK_DIALOG_CONFIG, CckDialogConfig } from './dialog-config';
 import { deepActiveOrBody } from './dialog-focus';
 import { watchNavigation } from './dialog-navigation';
 import { CCK_DIALOG_DATA, CckDialogRef } from './dialog-ref';
@@ -57,7 +64,11 @@ export class CckDialog {
   private readonly document = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly ids = inject(IdGenerator);
-  private readonly defaults = inject(CCK_DIALOG_DEFAULT_OPTIONS, { optional: true });
+  private readonly defaults = injectComponentConfig(
+    'dialog',
+    CCK_DIALOG_CONFIG,
+    Object.assign({}, new CckDialogConfig()),
+  );
   private readonly parent = inject(CckDialog, { optional: true, skipSelf: true });
   private readonly zone = injectZoneBoundary();
   private readonly openAtThisLevel: CckDialogRef[] = [];
@@ -97,7 +108,7 @@ export class CckDialog {
    * @typeParam D - The type of the data.
    * @typeParam R - The type of the result.
    * @param content - A component, which can inject `CckDialogRef` and `CCK_DIALOG_DATA`. Or a template, which gets `{ $implicit: data, dialogRef }`.
-   * @param config - The config of this dialog. It is merged over `CCK_DIALOG_DEFAULT_OPTIONS`.
+   * @param config - The config of this dialog. It is merged over the Dialog config of the providers.
    * @returns The ref of the dialog.
    * @throws In development, when a dialog with the same `id` is open.
    * @example
@@ -206,12 +217,9 @@ export class CckDialog {
     return this.parent ? this.parent.sharedOpened() : this.opened;
   }
 
-  /** The config of the call over the token's value (which replaces the built-in defaults). */
+  /** The config of the call over the config of the providers and the built-in defaults. */
   private merge<D>(config: CckDialogConfig<D> | undefined): CckDialogConfig<D> {
-    const merged = Object.assign({}, this.defaults ?? new CckDialogConfig(), config) as CckDialogConfig<D>;
-    // A key left out of both acts as `true`; `undefined` acts as `false`.
-    if (!Object.hasOwn(merged, 'closeOnNavigation')) merged.closeOnNavigation = true;
-    return merged;
+    return mergeComponentConfig<CckDialogConfig<D>>(this.defaults() as CckDialogConfig<D>, config);
   }
 
   /** Creates the hidden root and `<dialog>`, in the view container when there is one, else attached to the application. */

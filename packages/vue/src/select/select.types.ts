@@ -211,6 +211,20 @@ export interface SelectRootProps<T = string, M extends boolean = false> {
    */
   readonly by?: string | ((a: T, b: T) => boolean) | undefined;
   /**
+   * How long a pause, in milliseconds, empties the type-to-find text. A letter is matched at once. When not set, the `typeaheadDebounceInterval` of the Select config applies, else 500.
+   * @cckSemantic none
+   * @cckParity Only this framework has this member.
+   * @defaultValue 500
+   */
+  readonly typeaheadDebounceInterval?: number | undefined;
+  /**
+   * Whether an option with the value `null` or `undefined` is chosen like any other option. When not set, the `canSelectNullableOptions` of the Select config applies, else such an option clears a single Select.
+   * @cckSemantic none
+   * @cckParity Only this framework has this member.
+   * @defaultValue false
+   */
+  readonly canSelectNullableOptions?: boolean | undefined;
+  /**
    * The native `autocomplete` value of the hidden form inputs. A browser autofill that writes to them chooses the matching item of a single Select. When not set, the value is `'off'`.
    * @cckSemantic select.autocomplete
    * @cckParity Spelled as the native `autocomplete` attribute.

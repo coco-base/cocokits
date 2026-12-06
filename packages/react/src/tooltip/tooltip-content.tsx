@@ -25,6 +25,7 @@ import { usePositioningOptions } from '../internal/use-positioning-options';
 import { useTriggerWarning } from '../internal/use-trigger-warning';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
+import { useTooltipConfig } from './tooltip-config';
 import { useTooltipContext } from './tooltip-context';
 import { TooltipDescription } from './tooltip-description';
 import { TooltipTitle } from './tooltip-title';
@@ -48,8 +49,8 @@ const RESERVED = ['id', 'role', 'data-state', 'data-side', 'data-align'];
 const HANDLERS = ['onPointerEnter', 'onPointerLeave'];
 
 function TooltipContentLayer({
-  side = 'top',
-  align = 'center',
+  side: sideProp,
+  align: alignProp,
   sideOffset,
   alignOffset,
   avoidCollisions,
@@ -68,6 +69,7 @@ function TooltipContentLayer({
   ...rest
 }: TooltipContentProps): ReactElement {
   const context = useTooltipContext('Tooltip.Content');
+  const { side, align } = useTooltipConfig({ side: sideProp, align: alignProp });
   const { open, trigger, dispatch, contentRef, setMounted, description } = context;
   const themeAttrs = useThemeAttrs(tooltipAnatomy).content;
   const direction = useDirection();

@@ -15,7 +15,7 @@ import { defaultPartIcons, type Icon } from '@cocokits/icons';
 import { CCK_THEME } from './theme-provider';
 
 /**
- * The icons of one application: the four base icons (`chevron-down`, `check`, `minus`, `close`) and every icon
+ * The icons of one application: the twelve base icons (`chevron-down`, `chevron-left`, `chevron-right`, `chevrons-left`, `chevrons-right`, `check`, `minus`, `close`, `plus`, `more`, `calendar`, `clock`) and every icon
  * you register. There is one registry per application, so a server render never shares icons with another.
  *
  * Register icons at start with `provideCckIcons`, or later with the methods below. Only the icons you import are

@@ -13,7 +13,6 @@ import {
 } from 'vue';
 import { deepActiveElement } from '@cocokits/cdk/focus';
 import { trackLabelActivation, type LabelActivation } from '@cocokits/cdk/form-control';
-import { createTypeahead } from '@cocokits/cdk/roving-focus';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import {
   getSelectPreviewValues,
@@ -46,6 +45,7 @@ import { rejectSubmit, watchRejectionReset } from './use-rejection-reset';
 import { useSelectHighlight } from './use-select-highlight';
 import { useSelectLeave } from './use-select-leave';
 import { useSelectModel } from './use-select-model';
+import { useClosedNullableItems, useSelectTypeahead } from './use-select-config';
 import { useSelectRegistry } from './use-select-registry';
 import { useSelectSearch } from './use-select-search';
 
@@ -61,6 +61,8 @@ const props = withDefaults(defineProps<SelectRootProps<T, M>>(), {
   itemToStringLabel: undefined,
   itemToStringValue: undefined,
   by: undefined,
+  typeaheadDebounceInterval: undefined,
+  canSelectNullableOptions: undefined,
   autocomplete: undefined,
   filter: undefined,
   nullableValue: '',
@@ -118,7 +120,7 @@ provideDirection(useDirection(() => props.dir));
 const attrs = useAttrs();
 const field = useFormFieldContext();
 const themeAttrs = useThemeAttrs(selectAnatomy);
-const typeahead = createTypeahead();
+const { config, typeahead } = useSelectTypeahead(props);
 const { model, openModel, mountValue, multiple, current, single, chosen, write, same, entries } = useSelectModel<T, M>(
   props,
 );
@@ -165,6 +167,8 @@ const interactive = computed(
 );
 const isOpen = computed(() => openModel.value === true && interactive.value);
 const { registry, items, registerItem, closed, registerClosedItem } = useSelectRegistry<T>(isOpen);
+// A closed list holds no items; a Select that can select a nullish option still needs the one it shows.
+const nullableClosed = useClosedNullableItems(() => config.value.canSelectNullableOptions === true, closed, entries);
 const leave = useSelectLeave({ triggerElement, contentElement, touched, emit });
 const { query, searchElement, focusTrigger, focusTriggerSoon } = useSelectSearch({
   isOpen,
@@ -196,7 +200,7 @@ const baseState = computed<SelectState<T>>(() => ({
   open: isOpen.value,
   mounted: mounted.value,
   keptClosed: keptClosed.value && !isOpen.value,
-  items: items.value,
+  items: items.value.length > 0 ? items.value : nullableClosed.value,
   value: model.value,
   multiple: multiple.value,
   filter: props.filter === true,
@@ -206,7 +210,8 @@ const baseState = computed<SelectState<T>>(() => ({
   isItemEqual: same,
   labelledBy: triggerAria.value.labelledby,
   ariaLabel: triggerAria.value.label,
-  typeahead,
+  typeahead: typeahead.value,
+  canSelectNullableOptions: config.value.canSelectNullableOptions,
   ariaDescribedBy: triggerAria.value.describedby,
   name: props.name,
   disabled: isDisabled.value,
@@ -270,7 +275,7 @@ const parts = computed(() =>
 );
 
 onBeforeUnmount(() => {
-  typeahead.reset();
+  typeahead.value.reset();
 });
 
 // A click on the label of a field forwards a click to the trigger: it takes the focus and does not open.
@@ -341,7 +346,7 @@ const triggerHandlers: SelectTriggerHandlers = {
   },
   onBlur(event) {
     if (!focusOutHeld) parts.value.trigger.onBlur(event);
-    typeahead.reset();
+    typeahead.value.reset();
     focused.value = false;
     leave(event);
   },

@@ -14,6 +14,7 @@ import { trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus
 import { createDescription, type Description } from '@cocokits/cdk/portal';
 import { tooltipIds, transitionTooltip, type TooltipDescription, type TooltipEvent } from '@cocokits/machines/tooltip';
 import { isPropWritten } from '@cocokits/vue-core';
+import { useTooltipConfig } from './tooltip.config';
 import { TOOLTIP_KEY, TOOLTIP_PROVIDER_KEY } from './tooltip.context';
 import { liveElementRef } from '../internal/live-element';
 import { useDefaultModel } from '../internal/use-default-model';
@@ -24,7 +25,7 @@ defineOptions({ name: 'CckTooltipRoot', inheritAttrs: false });
 const props = withDefaults(defineProps<TooltipRootProps>(), {
   open: undefined,
   defaultOpen: false,
-  // Unset, these take the value of the TooltipProvider, then the built-in default.
+  // Unset, the delay and the hoverable content take the Tooltip config; the other two take the TooltipProvider.
   delayDuration: undefined,
   disableHoverableContent: undefined,
   disableClosingTrigger: undefined,
@@ -56,8 +57,12 @@ defineSlots<{
 }>();
 
 const provider = inject(TOOLTIP_PROVIDER_KEY, undefined);
-const delay = computed(() => props.delayDuration ?? provider?.delayDuration.value ?? 700);
-const hoverableOff = computed(() => props.disableHoverableContent ?? provider?.disableHoverableContent.value ?? false);
+const config = useTooltipConfig(() => ({
+  delayDuration: props.delayDuration,
+  disableHoverableContent: props.disableHoverableContent,
+}));
+const delay = computed(() => config.value.delayDuration ?? 700);
+const hoverableOff = computed(() => config.value.disableHoverableContent ?? false);
 const closingTriggerOff = computed(() => props.disableClosingTrigger ?? provider?.disableClosingTrigger.value ?? false);
 const disabled = computed(() => props.disabled ?? provider?.disabled.value ?? false);
 const group = computed(() => provider?.group.value);

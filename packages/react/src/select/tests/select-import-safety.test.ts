@@ -24,7 +24,9 @@ describe('@cocokits/react/select import safety', () => {
       'OptionDescription',
       'OptionLeading',
     ];
-    expect(Object.keys(entry).sort()).toEqual(['Select', ...parts.map((part) => `Select${part}`)].sort());
+    expect(Object.keys(entry).sort()).toEqual(
+      ['Select', 'SelectConfigProvider', ...parts.map((part) => `Select${part}`)].sort(),
+    );
     expect(Object.keys(entry.Select).sort()).toEqual([...parts].sort());
     for (const part of parts) {
       const exported = entry[`Select${part}` as keyof typeof entry];

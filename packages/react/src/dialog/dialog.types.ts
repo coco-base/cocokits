@@ -76,7 +76,12 @@ export interface DialogRenderProps extends Omit<HTMLAttributes<HTMLElement>, 'co
   readonly ref: RefCallback<HTMLElement>;
 }
 
-/** Props of the {@link DialogRoot}. The Root renders no element. It gives the open state to its parts. */
+/**
+ * Props of the {@link DialogRoot}. The Root renders no element. It gives the open state to its parts.
+ *
+ * Every prop from `modal` to `maxHeight` that is not set takes the value of the nearest `DialogConfigProvider`, then of
+ * the app-wide `dialog` config, then its default.
+ */
 export interface DialogRootProps {
   /**
    * The parts of the dialog: a `Dialog.Trigger` and a `Dialog.Content`. The Root renders no element around them.

@@ -9,6 +9,7 @@ describe('@cocokits/react/dialog import safety', () => {
       'Dialog',
       'DialogBody',
       'DialogClose',
+      'DialogConfigProvider',
       'DialogContent',
       'DialogDescription',
       'DialogFooter',

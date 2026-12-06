@@ -20,3 +20,6 @@ export type OptionalOption<
 > = Omit<Option<V, P>, 'default'> & {
   readonly default: null;
 };
+
+/** An option on the content part only. */
+export type ContentOption<V extends readonly (string | boolean)[]> = Option<V, readonly ['content']>;

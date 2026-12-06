@@ -6,7 +6,7 @@
   "properties": {
     "input": {
       "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }],
-      "description": "Token JSON path, or several paths merged before indexing, relative to the workspace root."
+      "description": "Token JSON path or glob pattern, or a list of them, merged before indexing, relative to the workspace root. A pattern expands in name order; a file matched twice is read once, at its first place."
     },
     "output": { "type": "string", "description": "Output file path, relative to the workspace root." },
     "modesOutput": {

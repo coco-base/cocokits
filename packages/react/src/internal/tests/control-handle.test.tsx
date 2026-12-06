@@ -1,13 +1,22 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef } from 'react';
+import { createRef, type ReactElement, type RefObject } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ChipList, type ChipListElement } from '../../chip-list';
 import { Input, type InputElement } from '../../input';
 import { Textarea, type TextareaElement } from '../../textarea';
 
 afterEach(cleanup);
+
+type ResetRef = RefObject<{ reset: () => void } | null>;
+
+/** One row per control whose `reset()` clears `submitted`; a new control is one appended row. */
+const submittedControls: [string, (ref: ResetRef) => ReactElement][] = [
+  ['Input', (ref) => <Input ref={ref as RefObject<InputElement | null>} aria-label="Name" />],
+  ['Textarea', (ref) => <Textarea ref={ref as RefObject<TextareaElement | null>} aria-label="Name" />],
+  ['ChipList', (ref) => <ChipList ref={ref as RefObject<ChipListElement | null>} aria-label="Name" />],
+];
 
 describe('focus() and reset() through the ref', () => {
   it.each(['Input', 'Textarea'] as const)(
@@ -54,17 +63,9 @@ describe('focus() and reset() through the ref', () => {
     expect(document.querySelector('[data-dirty]')).toBeNull();
   });
 
-  it.each(['Input', 'Textarea', 'ChipList'] as const)('%s: reset() clears submitted', (name) => {
-    const ref = createRef<InputElement & TextareaElement & ChipListElement>();
-    const control =
-      name === 'Input' ? (
-        <Input ref={ref} aria-label="Name" />
-      ) : name === 'Textarea' ? (
-        <Textarea ref={ref} aria-label="Name" />
-      ) : (
-        <ChipList ref={ref} aria-label="Name" />
-      );
-    const { container } = render(<form>{control}</form>);
+  it.each(submittedControls)('%s: reset() clears submitted', (_name, renderControl) => {
+    const ref = createRef<{ reset: () => void }>();
+    const { container } = render(<form>{renderControl(ref)}</form>);
     const form = container.querySelector('form');
     form?.addEventListener('submit', (event) => {
       event.preventDefault();

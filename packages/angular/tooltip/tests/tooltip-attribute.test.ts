@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { tooltipAnatomy } from '@cocokits/machines/tooltip';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CCK_TOOLTIP_DEFAULT_OPTIONS, CckTooltip, CckTooltipImports } from '../index';
+import { CCK_TOOLTIP_CONFIG, CckTooltip, CckTooltipImports } from '../index';
 import { stubOverlayApis } from './overlay-stubs';
 import { bubble, closed, opened } from './queries';
 
@@ -203,8 +203,8 @@ describe('Tooltip one-attribute form', () => {
   });
 
   describe('defaults token', () => {
-    const provide = (value: unknown): { provide: typeof CCK_TOOLTIP_DEFAULT_OPTIONS; useValue: never } => ({
-      provide: CCK_TOOLTIP_DEFAULT_OPTIONS,
+    const provide = (value: unknown): { provide: typeof CCK_TOOLTIP_CONFIG; useValue: never } => ({
+      provide: CCK_TOOLTIP_CONFIG,
       useValue: value as never,
     });
 

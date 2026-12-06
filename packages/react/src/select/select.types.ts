@@ -243,6 +243,27 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
    */
   readonly autoComplete?: string | undefined;
   /**
+   * The pause in milliseconds that empties the type-to-find text. A letter is matched at once. When not set, the value
+   * of the nearest `SelectConfigProvider`, then of the app-wide `select` config, then 500.
+   * @example
+   * <Select.Root typeaheadDebounceInterval={800}>
+   *   ...
+   * </Select.Root>
+   * @cckSemantic none
+   * @cckParity Only this framework has this member.
+   * @defaultValue 500
+   */
+  readonly typeaheadDebounceInterval?: number | undefined;
+  /**
+   * Whether an option with the value `null` or `undefined` is chosen like any other option. When not set, such an
+   * option clears a single Select, unless the nearest `SelectConfigProvider` or the app-wide `select` config says
+   * otherwise.
+   * @cckSemantic none
+   * @cckParity Only this framework has this member.
+   * @defaultValue false
+   */
+  readonly canSelectNullableOptions?: boolean | undefined;
+  /**
    * Whether the Select is disabled. A disabling `fieldset` or a disabled `FormField` also disables it.
    * @defaultValue false
    */

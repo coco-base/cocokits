@@ -8,7 +8,7 @@ export type { CckTabChangeEvent } from './tabs';
 export { CckTab } from './tab';
 export { CckTabLabel } from './tab-label';
 export { CckTabContent } from './tab-content';
-export { CCK_TABS_CONFIG } from './tabs-config';
+export { CCK_TABS_CONFIG, provideCckTabsConfig } from './tabs-config';
 export type { CckTabsConfig } from './tabs-config';
 
 /**

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, provide, shallowRef, useId, watch } from 'vue';
 import { transitionDialog, type DialogEvent } from '@cocokits/machines/dialog';
+import { useDialogConfig } from './dialog.config';
 import { DIALOG_KEY } from './dialog.context';
 import { watchNavigation } from './dialog-focus';
 import { liveElementRef } from '../internal/live-element';
@@ -12,14 +13,15 @@ defineOptions({ name: 'CckDialogRoot', inheritAttrs: false });
 const props = withDefaults(defineProps<DialogRootProps>(), {
   open: undefined,
   defaultOpen: false,
-  modal: true,
+  // Unset, the keys of the Dialog config take the value of a provider, the app-wide `dialog` key, then the built-in default.
+  modal: undefined,
   unmountOnHide: true,
   role: undefined,
   disableClose: undefined,
   closePredicate: undefined,
   autoFocus: undefined,
   restoreFocus: undefined,
-  closeOnNavigation: true,
+  closeOnNavigation: undefined,
   width: undefined,
   height: undefined,
   minWidth: undefined,
@@ -62,6 +64,21 @@ defineSlots<{
   }): unknown;
 }>();
 
+const config = useDialogConfig(() => ({
+  modal: props.modal,
+  role: props.role,
+  disableClose: props.disableClose,
+  closePredicate: props.closePredicate,
+  autoFocus: props.autoFocus,
+  restoreFocus: props.restoreFocus,
+  closeOnNavigation: props.closeOnNavigation,
+  width: props.width,
+  height: props.height,
+  minWidth: props.minWidth,
+  minHeight: props.minHeight,
+  maxWidth: props.maxWidth,
+  maxHeight: props.maxHeight,
+}));
 const model = useDefaultModel(props, 'open', props.defaultOpen);
 const open = computed(() => model.value === true);
 const id = useId();
@@ -73,10 +90,10 @@ watch(open, (isOpen) => {
 });
 
 function send(event: DialogEvent): void {
-  const next = transitionDialog({ id, open: open.value, disableClose: props.disableClose }, event);
+  const next = transitionDialog({ id, open: open.value, disableClose: config.value.disableClose }, event);
   if (!next || next.open === open.value) return;
   // `disableClose` has been asked already; the predicate sees every other close the dialog starts.
-  if (!next.open && props.closePredicate?.({ reason: next.reason, event: event.event }) === false) return;
+  if (!next.open && config.value.closePredicate?.({ reason: next.reason, event: event.event }) === false) return;
   openedByTrigger.value = next.open && next.reason === 'trigger';
   model.value = next.open; // emits update:open
 }
@@ -91,9 +108,10 @@ onMounted(() => {
   watch(
     open,
     (isOpen, _previous, onCleanup) => {
-      if (!isOpen || props.closeOnNavigation === false) return;
+      const mode = config.value.closeOnNavigation ?? true;
+      if (!isOpen || mode === false) return;
       onCleanup(
-        watchNavigation(props.closeOnNavigation, () => {
+        watchNavigation(mode, () => {
           model.value = false; // emits update:open
         }),
       );
@@ -107,18 +125,18 @@ const trigger = liveElementRef();
 provide(DIALOG_KEY, {
   id,
   open,
-  modal: computed(() => props.modal),
-  role: computed(() => props.role),
-  disableClose: computed(() => props.disableClose === true),
-  autoFocus: computed(() => props.autoFocus),
-  restoreFocus: computed(() => props.restoreFocus),
+  modal: computed(() => config.value.modal !== false),
+  role: computed(() => config.value.role),
+  disableClose: computed(() => config.value.disableClose === true),
+  autoFocus: computed(() => config.value.autoFocus),
+  restoreFocus: computed(() => config.value.restoreFocus),
   size: computed(() => ({
-    width: props.width,
-    height: props.height,
-    minWidth: props.minWidth,
-    minHeight: props.minHeight,
-    maxWidth: props.maxWidth,
-    maxHeight: props.maxHeight,
+    width: config.value.width,
+    height: config.value.height,
+    minWidth: config.value.minWidth,
+    minHeight: config.value.minHeight,
+    maxWidth: config.value.maxWidth,
+    maxHeight: config.value.maxHeight,
   })),
   unmountOnHide: computed(() => props.unmountOnHide),
   // Nothing is mounted on the server or in the first client render, so the markup matches.

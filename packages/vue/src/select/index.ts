@@ -15,6 +15,8 @@ export { default as SelectFooter } from './SelectFooter.vue';
 export { default as SelectGroup } from './SelectGroup.vue';
 export { default as SelectLabel } from './SelectLabel.vue';
 export { default as SelectSeparator } from './SelectSeparator.vue';
+export { provideSelectConfig } from './select.config';
+export type { SelectConfig } from './select.config';
 export type {
   SelectIconProps,
   SelectItemData,

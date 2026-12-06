@@ -13,6 +13,7 @@ import {
 } from '@cocokits/machines/tabs';
 import { sortByDomOrder } from '@cocokits/utils';
 import { Primitive, provideDirection, useDirection, useThemeAttrs } from '@cocokits/vue-core';
+import { useTabsConfig } from './tabs.config';
 import { selectTabsValue, useTabsModel } from './use-tabs-model';
 import { TABS_KEY, type TabsRegistration } from './tabs.context';
 import type { TabsRootEmits, TabsRootProps } from './tabs.types';
@@ -23,8 +24,9 @@ const props = withDefaults(defineProps<TabsRootProps<T>>(), {
   modelValue: undefined,
   defaultValue: undefined,
   orientation: 'horizontal',
-  activationMode: 'automatic',
-  unmountOnHide: true,
+  // Unset, these take the config of the Tabs: a provider, the app-wide `tabs` key, then the built-in default.
+  activationMode: undefined,
+  unmountOnHide: undefined,
   dir: undefined,
   as: 'div',
   asChild: false,
@@ -58,6 +60,7 @@ const themeAttrs = useThemeAttrs(tabsAnatomy);
 const direction = useDirection(() => props.dir);
 provideDirection(direction);
 const id = useId();
+const config = useTabsConfig(() => ({ activationMode: props.activationMode, unmountOnHide: props.unmountOnHide }));
 const model = useTabsModel(props);
 
 const registry = new Set<TabsRegistration>();
@@ -75,9 +78,9 @@ const state = computed<TabsState>(() => ({
   id,
   items: items.value,
   value: model.value ?? pinned.value ?? initial.value,
-  keepContent: !props.unmountOnHide,
+  keepContent: config.value.unmountOnHide === false,
   orientation: props.orientation,
-  activationMode: props.activationMode,
+  activationMode: config.value.activationMode ?? 'automatic',
   dir: direction.value,
   focusVisibleValue: focusVisibleValue.value,
 }));
@@ -156,7 +159,7 @@ provide(TABS_KEY, {
   dispatch,
   selected,
   orientation: computed(() => props.orientation),
-  activationMode: computed(() => props.activationMode),
+  activationMode: computed(() => config.value.activationMode ?? 'automatic'),
   items: computed(() => items.value),
   getEntries,
   register,

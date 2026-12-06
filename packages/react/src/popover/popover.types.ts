@@ -343,14 +343,16 @@ export interface PopoverContentProps
   /**
    * The side of the trigger that the content should sit on. `start` and `end` follow the text direction.
    *
-   * The content flips to the other side when it does not fit, and `data-side` says where it is.
+   * The content flips to the other side when it does not fit, and `data-side` says where it is. When not set, the value
+   * of the nearest `PopoverConfigProvider`, then of the app-wide `popover` config, then `'bottom'`.
    *
    * @defaultValue 'bottom'
    */
   readonly side?: OverlaySide | undefined;
   /**
    * The alignment of the content along the edge of the trigger. The content shifts to stay in view, and
-   * `data-align` says where it is.
+   * `data-align` says where it is. When not set, the value of the nearest `PopoverConfigProvider`, then of the
+   * app-wide `popover` config, then `'center'`.
    *
    * @defaultValue 'center'
    */
