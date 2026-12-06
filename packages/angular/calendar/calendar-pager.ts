@@ -35,8 +35,10 @@ export abstract class CckCalendarPager {
 }
 
 /**
- * The button that shows the previous month, year or page of years. Its name depends on the view. It draws the icon
- * of the theme when it has no content. At the first allowed page it keeps its focus and does nothing.
+ * The button that shows the previous month, year or page of years. It draws the icon of the theme when it has no
+ * content.
+ *
+ * @remarks Its name depends on the view. At the first allowed page it keeps its focus and does nothing.
  *
  * @example
  * <button cckCalendarPrevTrigger></button>
@@ -55,8 +57,10 @@ export class CckCalendarPrevTrigger extends CckCalendarPager {
 }
 
 /**
- * The button that shows the next month, year or page of years. Its name depends on the view. It draws the icon of
- * the theme when it has no content. At the last allowed page it keeps its focus and does nothing.
+ * The button that shows the next month, year or page of years. It draws the icon of the theme when it has no
+ * content.
+ *
+ * @remarks Its name depends on the view. At the last allowed page it keeps its focus and does nothing.
  *
  * @example
  * <button cckCalendarNextTrigger></button>

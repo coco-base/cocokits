@@ -4,9 +4,10 @@ import { provideCckCalendarHost } from './calendar-host';
 import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
 
 /**
- * A calendar where the user picks one day. It is inline: a header with the previous, view and next buttons, and a grid
- * of days. The view trigger opens a page of years, then the months of the year you pick. Write one tag and the calendar
- * draws all of it.
+ * A calendar where the user picks one day. Write one tag and the calendar draws a header with the previous, view and
+ * next buttons, and a grid of days.
+ *
+ * The view trigger opens a page of years, then the months of the year you pick.
  *
  * The value is a model of type `Date | null`. Use `[(selected)]` to read and change it. The calendar keeps the time of the old value when
  * the user picks a day. To pick a start and an end day, use `cck-range-calendar`.

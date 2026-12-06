@@ -68,6 +68,21 @@ function today(): Date {
     '[attr.data-view]': 'parts().root["data-view"]',
     '[attr.data-disabled]': 'parts().root["data-disabled"]',
     '[attr.data-readonly]': 'parts().root["data-readonly"]',
+    '[attr.selected]': 'null',
+    '[attr.startat]': 'null',
+    '[attr.activedate]': 'null',
+    '[attr.view]': 'null',
+    '[attr.min]': 'null',
+    '[attr.max]': 'null',
+    '[attr.datefilter]': 'null',
+    '[attr.dayconfig]': 'null',
+    '[attr.labels]': 'null',
+    '[attr.firstdayofweek]': 'null',
+    '[attr.weekdayformat]': 'null',
+    '[attr.fixedweeks]': 'null',
+    '[attr.locale]': 'null',
+    '[attr.numberofmonths]': 'null',
+    '[attr.pagednavigation]': 'null',
     '[attr.disabled]': 'null',
     '[attr.readonly]': 'null',
     '(keydown)': 'parts().root.onKeyDown($event)',
@@ -110,7 +125,8 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   readonly view = model<CalendarView>('day');
 
   /**
-   * The first day the user can pick. It takes a `Date` or an ISO 8601 string. Days before it are disabled, and so are the months and years that end before it. When not set, there is no first day.
+   * The first day the user can pick. It takes a `Date` or an ISO 8601 string. When not set, there is no first day.
+   * @remarks Days before it are disabled, and so are the months and years that end before it.
    * @example
    * <cck-calendar min="2026-12-01" />
    * @cckSemantic calendar.min
@@ -118,7 +134,8 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   readonly min = input<Date | null, Date | string | null | undefined>(null, { transform: coerceDate });
 
   /**
-   * The last day the user can pick. It takes a `Date` or an ISO 8601 string. Days after it are disabled, and so are the months and years that start after it. When not set, there is no last day.
+   * The last day the user can pick. It takes a `Date` or an ISO 8601 string. When not set, there is no last day.
+   * @remarks Days after it are disabled, and so are the months and years that start after it.
    * @example
    * <cck-calendar max="2026-12-31" />
    * @cckSemantic calendar.max
@@ -126,19 +143,19 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   readonly max = input<Date | null, Date | string | null | undefined>(null, { transform: coerceDate });
 
   /**
-   * A function that tells whether a day can be selected. Return `true` for a day that can, `false` for one that cannot. A blocked day keeps its focus stop and cannot be selected. When not set, every day can be selected.
-   * @remarks It runs for each drawn day on each render, so it must be pure.
+   * A function that tells whether a day can be selected. Return `true` for a day that can, `false` for one that cannot. When not set, every day can be selected.
+   * @remarks A blocked day keeps its focus stop and cannot be selected. The function runs for each drawn day on each render, so it must be pure.
    * @example
    * <cck-calendar [dateFilter]="weekdaysOnly" />
    * <!-- In the class: weekdaysOnly = (date: Date) => date.getDay() !== 0 && date.getDay() !== 6; -->
-   * @cckSemantic calendar.isDateUnavailable
+   * @cckSemantic calendar.blocking
    * @cckParity A function that returns `true` for a day that can be selected.
    */
   readonly dateFilter = input<((date: Date) => boolean) | undefined>(undefined);
 
   /**
-   * Sets the tone, the unavailable state and a description of a day. The function gets the day and returns an object, or `undefined` for a day with no config. The calendar config can give the function too; this input wins. When not set, the config gives it.
-   * @remarks It runs for each drawn day on each render, so it must be pure. A `description` is hidden text that the day points at, and a `tone` goes to the theme.
+   * A function that sets the tone, the unavailable state and a description of a day. It gets the day and returns an object, or `undefined` for a day with no config. When not set, the config gives the function.
+   * @remarks The function runs for each drawn day on each render, so it must be pure. A `description` is hidden text that the day points at, and a `tone` goes to the theme. This input wins over the config.
    * @example
    * <cck-calendar [dayConfig]="holidays" />
    * <!-- In the class: holidays = (day: CckCalendarDay) => day.iso === '2026-12-25' ? { description: 'Christmas' } : undefined; -->
@@ -332,7 +349,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
    * // calendar = viewChild.required(CckCalendar)
    * afterNextRender(() => this.calendar().focusActiveCell());
    * @cckSemantic none
-   * @cckParity Only this framework has this method; it focuses the cell the calendar shows.
+   * @cckParity A method that you call after the first render; there is no start-up input.
    */
   focusActiveCell(): void {
     this.element.querySelector<HTMLElement>(`.${calendarAnatomy.classes.cellTrigger}[tabindex="0"]`)?.focus();

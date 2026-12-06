@@ -3,9 +3,10 @@ import { bindAttrs } from '@cocokits/angular-core';
 import { injectCckCalendar } from './calendar-base';
 
 /**
- * The button that holds the heading and its icon. In the day view it opens the year view. In the month and year
- * views it returns to the day view. Its name is the heading with "choose month and year", or "choose date".
+ * The button that holds the heading and its icon. It opens the year view from the day view, and returns to the day
+ * view from the other views.
  *
+ * @remarks Its name is the heading with "choose month and year" or "choose date", so the visible text is in the name.
  * @example
  * <button cckCalendarViewTrigger>
  *   <cck-calendar-heading />

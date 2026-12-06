@@ -23,9 +23,10 @@ function injectCell(): Signal<CalendarCellState> {
 }
 
 /**
- * The button of one day, month or year: the focus stop and the click target. The calendar draws it in every cell. In
- * a `*cckCalendarCellDef` template, write it on your own `button`. It takes its date and state from the cell it sits
- * in, so it has no input.
+ * The button of one day, month or year: the focus stop and the click target. The calendar draws it in every cell.
+ * In a `*cckCalendarCellDef` template, write it on your own `button`.
+ *
+ * @remarks It takes its date and state from the cell it sits in, so it has no input.
  *
  * @example
  * <button cckCalendarCellTrigger *cckCalendarCellDef="let cell">{{ cell.text }}</button>

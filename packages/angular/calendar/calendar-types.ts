@@ -33,9 +33,6 @@ export type CckCalendarWeekdayState = CalendarWeekdayState;
 
 /**
  * The context of the day cell template (`*cckCalendarCellDef`).
- *
- * @example
- * <button cckCalendarCellTrigger *cckCalendarCellDef="let cell">{{ cell.text }}</button>
  */
 export interface CckCalendarCellContext {
   /** The state of the cell: its date, its text and what is true of it. */

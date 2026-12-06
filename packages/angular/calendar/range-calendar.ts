@@ -34,6 +34,7 @@ import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
   exportAs: 'cckRangeCalendar',
   encapsulation: ViewEncapsulation.None,
   imports: CALENDAR_LAYOUT_IMPORTS,
+  host: { '[attr.allownoncontiguousranges]': 'null' },
   providers: [provideCckCalendarHost(), { provide: CCK_CALENDAR, useExisting: forwardRef(() => CckRangeCalendar) }],
   templateUrl: './calendar.html',
 })

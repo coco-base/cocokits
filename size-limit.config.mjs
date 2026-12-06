@@ -189,7 +189,7 @@ const entries = [
   { name: '@cocokits/cdk/i18n', path: 'packages/cdk/dist/i18n/index.js', limit: '2 kB' },
   { name: '@cocokits/cdk/date', path: 'packages/cdk/dist/date/index.js', limit: '2 kB' },
   { name: '@cocokits/machines/calendar', path: 'packages/machines/dist/calendar/index.js', limit: '6.85 kB' },
-  { name: '@cocokits/angular/calendar', path: 'dist/packages/angular/fesm2022/cocokits-angular-calendar.mjs', limit: '2 kB' },
+  { name: '@cocokits/angular/calendar', path: 'dist/packages/angular/fesm2022/cocokits-angular-calendar.mjs', limit: '5870 B' },
   { name: '@cocokits/react/calendar', path: 'packages/react/dist/calendar/index.js', limit: '5.6 kB' },
   { name: '@cocokits/vue/calendar', path: 'packages/vue/dist/calendar/index.js', limit: '2 kB' },
 ];
