@@ -142,6 +142,14 @@ describe('non-native trigger', () => {
     expect(keydown.defaultPrevented).toBe(true);
   });
 
+  it('sends the key event before it prevents the default, so the transition does not ignore it', () => {
+    const keydown = key('Enter');
+    const preventedWhenSent: boolean[] = [];
+    const send = vi.fn((event: { event: Event }) => preventedWhenSent.push(event.event.defaultPrevented));
+    getCollapsibleProps(state({ nativeButton: false }), send).trigger.onKeyDown?.(keydown);
+    expect(preventedWhenSent).toEqual([false]);
+  });
+
   it.each([
     ['another key', key('a')],
     [

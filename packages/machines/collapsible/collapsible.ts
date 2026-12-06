@@ -56,8 +56,9 @@ function onKeyDown(send: (event: CollapsibleEvent) => void) {
   return (event: KeyboardEvent): void => {
     if (event.defaultPrevented || event.isComposing) return;
     if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
+    // Sent first: the transition ignores an event whose default is already prevented.
     send({ type: 'TRIGGER.CLICK', event });
+    event.preventDefault();
   };
 }
 
