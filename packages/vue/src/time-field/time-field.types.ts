@@ -92,10 +92,12 @@ export interface TimeFieldRootProps extends SegmentedFieldBaseProps {
 export type TimeFieldRootEmits = SegmentedFieldEmits;
 
 /**
- * One segment of the time: an hour, a minute, a second or a day period that the user types into or steps with the
- * arrow keys, or the fixed text between two of them. Renders a `<span>`; an editable segment has
- * `role="spinbutton"` and is named by its unit and the name of the field. A fixed text is hidden from a screen
- * reader. Its default slot replaces the text of the segment.
+ * One segment of the time: an hour, a minute, a second or a day period, or the fixed text between two of them.
+ * Renders a `<span>`.
+ *
+ * @remarks
+ * An editable segment has `role="spinbutton"` and is named by its unit and the name of the field. A fixed text is
+ * hidden from a screen reader. Its default slot replaces the text of the segment.
  *
  * @example
  * <TimeFieldRoot aria-label="Start" v-slot="{ segments }">

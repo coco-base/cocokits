@@ -143,8 +143,8 @@ export interface SegmentedFieldBaseProps {
    */
   readonly locale?: string | undefined;
   /**
-   * The name under which the form submits the value: the date as `YYYY-MM-DD`, the time as `HH:mm` or `HH:mm:ss`, or
-   * an empty text for an empty field. When not set, the form does not send the value.
+   * The name under which the form submits the value. `FormData` has the date as `YYYY-MM-DD` and the time as
+   * `HH:mm` or `HH:mm:ss`, or an empty text for an empty field. When not set, the form does not send the value.
    *
    * @cckSemantic *.name
    * @cckParity A native attribute of the hidden input that carries the value.

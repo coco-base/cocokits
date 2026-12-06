@@ -43,21 +43,23 @@ export type DateFieldSegmentItem = SegmentedFieldSlotItem;
 export interface DateFieldRootProps extends SegmentedFieldBaseProps {
   /**
    * The lowest allowed date, as a `Date` or an ISO text. A date before it is still accepted; the field is then
-   * invalid. Only the day counts, not the time.
+   * invalid. When not set, there is no lowest day.
    *
+   * @remarks Only the day counts, not the time.
    * @cckSemantic date-field.min
    */
   readonly min?: Date | string | undefined;
   /**
    * The highest allowed date, as a `Date` or an ISO text. A date after it is still accepted; the field is then
-   * invalid. Only the day counts, not the time.
+   * invalid. When not set, there is no highest day.
    *
+   * @remarks Only the day counts, not the time.
    * @cckSemantic date-field.max
    */
   readonly max?: Date | string | undefined;
   /**
    * The texts of the field: the name of each segment, which a screen reader reads, and the text of an empty
-   * segment. A text you leave out comes from the locale, then from the config, then from the defaults.
+   * segment. When not set, each text comes from the locale, then from the config, then from the defaults.
    *
    * @example
    * <DateFieldRoot aria-label="Birthday" :labels="{ yearPlaceholder: 'jjjj', monthPlaceholder: 'mm' }" />
@@ -72,10 +74,11 @@ export interface DateFieldRootProps extends SegmentedFieldBaseProps {
 export type DateFieldRootEmits = SegmentedFieldEmits;
 
 /**
- * One segment of the date: a year, a month or a day that the user types into or steps with the arrow keys, or the
- * fixed text between two of them. Renders a `<span>`; an editable segment has `role="spinbutton"` and is named by
- * its unit and the name of the field. A fixed text is hidden from a screen reader. Its default slot replaces the text
- * of the segment.
+ * One segment of the date: a year, a month or a day, or the fixed text between two of them. Renders a `<span>`.
+ *
+ * @remarks
+ * An editable segment has `role="spinbutton"` and is named by its unit and the name of the field. A fixed text is
+ * hidden from a screen reader. Its default slot replaces the text of the segment.
  *
  * @example
  * <DateFieldRoot aria-label="Birthday" v-slot="{ segments }">
