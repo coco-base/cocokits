@@ -1,4 +1,5 @@
 import { render } from '@testing-library/angular';
+import { CckAlertImports } from '@cocokits/angular/alert';
 import { CckBadgeImports } from '@cocokits/angular/badge';
 import { CckBadgeContainerImports } from '@cocokits/angular/badge-container';
 import { CckButtonImports } from '@cocokits/angular/button';
@@ -24,6 +25,12 @@ import { describe, expect, it, vi } from 'vitest';
  * writes on it that are not native attributes of that element.
  */
 const rows = [
+  {
+    host: 'cck-alert',
+    imports: CckAlertImports,
+    markup: '<cck-alert role="none">Note</cck-alert>',
+    check: [],
+  },
   {
     host: 'cck-badge',
     imports: CckBadgeImports,
