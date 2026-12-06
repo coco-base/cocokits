@@ -21,6 +21,7 @@
 @use 'components/_select' as select;
 @use 'components/_menu' as menu;
 @use 'components/_accordion' as accordion;
+@use 'components/_collapsible' as collapsible;
 @use 'components/_divider' as divider;
 @use 'components/_icon-button' as icon-button;
 @use 'components/_svg-icon' as svg-icon;
@@ -57,6 +58,7 @@
   @include select.rules;
   @include menu.rules;
   @include accordion.rules;
+  @include collapsible.rules;
   @include divider.rules;
   @include icon-button.rules;
   @include chip.rules;

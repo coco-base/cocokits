@@ -60,6 +60,7 @@ describe('focus', () => {
       'Button / Structure',
       'Checkbox / Structure',
       'Chip / Structure',
+      'Collapsible / Structure',
       'Dialog__content / Structure',
       'Icon Button / Structure',
       'Popover__content / Structure',

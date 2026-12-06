@@ -26,18 +26,25 @@ describe('cocokitsThemeIcons', () => {
 });
 
 describe('cocokitsThemeConfig components.*.icons', () => {
-  const { select, accordion, checkbox, chip } = cocokitsThemeConfig.components;
+  const { select, accordion, checkbox, chip, collapsible } = cocokitsThemeConfig.components;
 
-  it('names the icon of the Select, the Accordion, the Checkbox and the Chip', () => {
-    expect({ select: select.icons, accordion: accordion.icons, checkbox: checkbox.icons, chip: chip.icons }).toEqual({
+  it('names the icon of the Select, the Accordion, the Checkbox, the Chip and the Collapsible', () => {
+    expect({
+      select: select.icons,
+      accordion: accordion.icons,
+      checkbox: checkbox.icons,
+      chip: chip.icons,
+      collapsible: collapsible.icons,
+    }).toEqual({
       select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
       accordion: { indicator: 'chevron-down' },
       checkbox: { background: 'check' },
       chip: { remove: 'circle-xmark', check: 'check' },
+      collapsible: { indicator: 'chevron-down' },
     });
   });
 
-  const rows = Object.entries({ select, accordion, checkbox, chip }).flatMap(([block, config]) =>
+  const rows = Object.entries({ select, accordion, checkbox, chip, collapsible }).flatMap(([block, config]) =>
     Object.entries(config.icons).map(([part, icon]) => ({ block, part, icon })),
   );
 
