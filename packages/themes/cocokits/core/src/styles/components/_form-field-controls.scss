@@ -9,6 +9,7 @@ $box-controls: (
   '.cck-input',
   '.cck-textarea',
   '.cck-chip-list',
+  '.cck-autocomplete__input',
 );
 
 // The controls that are a text box themselves: they take the press, the focus and the disabled state.
@@ -16,6 +17,7 @@ $box-controls: (
 $text-controls: (
   '.cck-input',
   '.cck-textarea',
+  '.cck-autocomplete__input',
 );
 
 // The controls that are a Leading or Trailing zone of their own.

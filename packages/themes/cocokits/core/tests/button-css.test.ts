@@ -78,6 +78,7 @@ const HOVER_BLOCKS = [
   'popover',
   'dialog',
   'select',
+  'autocomplete',
   // A chip's remove button tints on hover; a chip list's box shows it on its border, as a text box.
   'chip',
   'chip-list',

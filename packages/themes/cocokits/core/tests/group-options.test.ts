@@ -19,6 +19,7 @@ describe('optionParents', () => {
   it('lists the active pairs of the spec, nearest parent first', () => {
     expect(pairs.map((pair) => pair.join(' '))).toEqual([
       'select size form-field',
+      'autocomplete size form-field',
       'input size form-field',
       'textarea size form-field',
       'chip-list size form-field',
@@ -123,6 +124,7 @@ const PLACEMENT: Readonly<Record<string, readonly string[] | undefined>> = {
 const RESETS: Readonly<Record<string, readonly string[] | undefined>> = {
   // A faded field box fades as a whole: the control in it resets its own fade, so nothing fades twice.
   'form-field input': ['opacity', 'align-self'],
+  'form-field autocomplete': ['opacity', 'align-self'],
   'form-field textarea': ['opacity', 'contain', 'max-block-size', 'padding-inline-end'],
   'form-field chip-list': ['opacity'],
   // A Select trigger in a faded zone, or in the box it shares with a Prefix or Suffix, resets its own fade. A
