@@ -122,6 +122,7 @@ describe('props per part', () => {
     expect(parts({ disabled: true }).root['data-disabled']).toBe('');
     expect(parts({ readonly: true }).root['data-readonly']).toBe('');
     expect(parts({ view: 'year' }).root['data-view']).toBe('year');
+    expect(parts().root['data-view']).toBe(calendarMeta.dataAttrDetails?.['data-view']?.default);
   });
 
   it('names the grid by the heading, or by its month when several are shown', () => {
