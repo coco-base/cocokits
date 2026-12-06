@@ -1,8 +1,16 @@
 import { dataAttr } from '@cocokits/utils';
 import { chipAnatomy } from './chip.anatomy';
-import type { ChipCheckProps, ChipContentWrapperProps, ChipParts, ChipProps, ChipRemoveProps } from './chip.types';
+import type {
+  ChipCheckProps,
+  ChipContentWrapperProps,
+  ChipLabels,
+  ChipParts,
+  ChipProps,
+  ChipRemoveProps,
+} from './chip.types';
 
-const DEFAULT_REMOVE_TEXT = 'Remove';
+/** The default words of a Chip. */
+export const chipLabels: ChipLabels = { remove: 'Remove' };
 
 function contentProps(
   id: string,
@@ -37,7 +45,7 @@ function removeProps(props: ChipProps, contentId: string): ChipRemoveProps | nul
     class: chipAnatomy.classes.remove,
     id,
     type: 'button',
-    'aria-label': label ?? props.removeText ?? DEFAULT_REMOVE_TEXT,
+    'aria-label': label ?? props.removeText ?? chipLabels.remove,
     'aria-labelledby': label === undefined ? `${id} ${contentId}` : undefined,
   };
 }

@@ -38,17 +38,47 @@ function isFocusable(entry: ChipListEntry): boolean {
 }
 
 /**
+ * Splits a text by the delimiter. It uses `String.prototype.split`, which neither reads nor writes the `lastIndex`
+ * of a RegExp, so a reused instance with the `g` or `y` flag gives the same result every time.
+ *
+ * @param text - The text to split; the pieces are not trimmed.
+ * @param delimiter - A string or a RegExp; not set or an empty string means no splitting.
+ * @returns The pieces; one piece (the text) when the delimiter is not set or empty.
+ */
+export function splitChipListText(text: string, delimiter: string | RegExp | undefined): readonly string[] {
+  return delimiter === undefined || delimiter === '' ? [text] : text.split(delimiter);
+}
+
+/**
+ * Whether the list holds as many entries as `max` allows or more.
+ *
+ * @param value - The current entries.
+ * @param max - The largest number of entries the user may add; `undefined` means no limit.
+ * @returns `true` when the user may add no more.
+ */
+export function isChipListFull(value: readonly ChipListEntry[], max: number | undefined): boolean {
+  return max !== undefined && value.length >= max;
+}
+
+/**
  * Adds a typed text to a list of entries. Pure: it never changes the list it gets.
  *
  * @typeParam T - The entry type of the list.
  * @param value - The current entries.
  * @param text - The text the user confirmed. It is trimmed.
+ * @param max - The largest number of entries the user may add; `undefined` means no limit.
  * @returns The list with the text, as a string, at the end; the same list, unchanged, when the trimmed text is
- * empty or already the value of an entry (compare by reference to know whether anything changed).
+ * empty, already the value of an entry, or the list is full (compare by reference to know whether anything
+ * changed).
  */
-export function addChipListValue<T extends ChipListEntry>(value: readonly T[], text: string): ChipListValue<T> {
+export function addChipListValue<T extends ChipListEntry>(
+  value: readonly T[],
+  text: string,
+  max?: number,
+): ChipListValue<T> {
   const trimmed = text.trim();
-  return trimmed === '' || value.some((entry) => textOf(entry) === trimmed) ? value : [...value, trimmed];
+  if (trimmed === '' || isChipListFull(value, max) || value.some((entry) => textOf(entry) === trimmed)) return value;
+  return [...value, trimmed];
 }
 
 /**
@@ -189,6 +219,7 @@ export function getChipListProps(state: ChipListProps, field?: FormFieldControlC
       type: 'text',
       id,
       autocomplete: 'off',
+      form: state.form,
       placeholder: state.placeholder === '' ? undefined : state.placeholder,
       disabled,
       readonly,
