@@ -36,7 +36,7 @@ export type DateFieldChangeDetails = ChangeDetails<DateFieldChangeReason> & {
  *
  * @example
  * <cck-date-field [(value)]="birthday" aria-label="Date of birth" />
- * <!-- In the class: readonly birthday = signal<Date | null>(null); -->
+ * <!-- In the class: readonly birthday = signal(new Date(2026, 11, 5)); -->
  * @cckPart root
  * @cckPart segment
  */

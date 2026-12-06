@@ -43,7 +43,7 @@ export type TimeFieldChangeDetails = ChangeDetails<TimeFieldChangeReason> & {
  *
  * @example
  * <cck-time-field [(value)]="start" aria-label="Start time" />
- * <!-- In the class: readonly start = signal<Date | null>(null); -->
+ * <!-- In the class: readonly start = signal(new Date(2026, 11, 5, 14, 35)); -->
  * @cckPart root
  * @cckPart segment
  */
