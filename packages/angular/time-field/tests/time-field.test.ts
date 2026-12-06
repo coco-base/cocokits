@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { must, segment, texts } from '../../date-field/tests/fixtures';
+import { must, segment, texts } from './fixtures';
 import { describe, expect, it, vi } from 'vitest';
 import { CckTimeFieldImports, type TimeFieldChangeDetails } from '../index';
 

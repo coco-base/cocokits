@@ -115,6 +115,9 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   /**
    * Emits after the user changes the value, and after a form reset. It sends the new `value` (a new `Date`, or `null`), the `reason` and the `event`.
    * @remarks It never emits when the parent or a forms library changes the value.
+   * @example
+   * <cck-date-field aria-label="Date" (valueChangeDetails)="onChange($event.value, $event.reason)" />
+   * <!-- In the class: onChange(value: Date | null, reason: DateFieldChangeReason) { console.log(value, reason); } -->
    * @cckSemantic *.valueChange
    */
   readonly valueChangeDetails = output<ValueChangeDetails<Date | null, 'user' | 'form-reset' | R>>();
@@ -134,21 +137,21 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   readonly locale = input<string | undefined>(undefined);
 
   /**
-   * The lowest allowed value. A value below it is still accepted; the field is then invalid.
+   * The lowest allowed value. A value below it is still accepted; the field is then invalid. When not set, there is no lowest value.
    * @remarks A `Date` or an ISO text. The Time field also takes `'HH:mm'` or `'HH:mm:ss'`.
    * @cckSemantic *.min
    */
   readonly min = input<Date | undefined, unknown>(undefined, { transform: asBound });
 
   /**
-   * The highest allowed value. A value above it is still accepted; the field is then invalid.
+   * The highest allowed value. A value above it is still accepted; the field is then invalid. When not set, there is no highest value.
    * @remarks A `Date` or an ISO text. The Time field also takes `'HH:mm'` or `'HH:mm:ss'`.
    * @cckSemantic *.max
    */
   readonly max = input<Date | undefined, unknown>(undefined, { transform: asBound });
 
   /**
-   * The `id` of the form that the hidden input belongs to. Use it when the field is outside its form.
+   * The `id` of the form that the hidden input belongs to. Use it when the field is outside its form. When not set, the form around the field owns the input.
    * @cckSemantic *.form
    */
   readonly form = input<string | undefined>(undefined);
@@ -173,7 +176,8 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   override readonly name = input('');
 
   /**
-   * The ids of the elements that describe the field, as `aria-describedby`. Inside a form field, the field adds the ids of its hints and errors after yours.
+   * The ids of the elements that describe the field, as `aria-describedby`. When not set, the field has no description of its own.
+   * @remarks Inside a form field, the field adds the ids of its hints and errors after yours.
    * @cckSemantic *.ariaDescribedBy
    */
   override readonly ariaDescribedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });

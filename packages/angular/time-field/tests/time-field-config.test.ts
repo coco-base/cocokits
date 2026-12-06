@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { provideCckConfig } from '@cocokits/angular-core';
 import { render } from '@testing-library/angular';
 import { describe, expect, it } from 'vitest';
-import { must, texts } from '../../date-field/tests/fixtures';
+import { must, texts } from './fixtures';
 import { CckTimeFieldImports, injectTimeFieldConfig, provideCckTimeFieldConfig } from '../index';
 
 /** A block in another folder that reads the Time field config through the reader. */

@@ -1,6 +1,12 @@
 import type { SegmentedFieldContext } from '../date-field';
 
-/** The smallest unit a Time field shows: `hour`, `minute` (default) or `second`. */
+/**
+ * The smallest unit a Time field shows.
+ *
+ * @cckValue hour - Only the hour.
+ * @cckValue minute - Hour and minute. This is the default.
+ * @cckValue second - Hour, minute and second.
+ */
 export type TimeFieldGranularity = 'hour' | 'minute' | 'second';
 
 /**
@@ -30,7 +36,12 @@ export interface TimeFieldLabels {
 
 /** The config of the Time field. */
 export interface TimeFieldConfig {
-  /** 12 shows a day period. Leave it out for the locale's. */
+  /**
+   * The hour cycle. Leave it out for the locale's.
+   *
+   * @cckValue 12 - The hour runs 1 to 12 and a day period shows.
+   * @cckValue 24 - The hour runs 0 to 23.
+   */
   readonly hourCycle?: 12 | 24 | undefined;
   /** The smallest unit shown. @defaultValue 'minute' */
   readonly granularity?: TimeFieldGranularity | undefined;

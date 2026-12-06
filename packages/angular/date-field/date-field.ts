@@ -26,11 +26,13 @@ export type DateFieldChangeDetails = ChangeDetails<DateFieldChangeReason> & {
 };
 
 /**
- * A form control for typing a date one unit at a time: year, month and day are segments that the user types into or steps with the arrow keys. The order, the separators and the digits follow the locale. Name it with the label of a form field, `aria-label` or `aria-labelledby`.
+ * A form control for typing a date one unit at a time. Year, month and day are segments that the user types into or steps with the arrow keys. The locale sets their order, the separators and the digits.
  *
- * The value is a native `Date`. The field changes only the date part of the value and keeps its time; from `null` the time is 00:00. A half-filled field holds the last value, or `null` when it had none. Clearing every segment gives `null`. A value outside `min` and `max` is still accepted and makes the field invalid.
+ * Name it with the label of a form field, `aria-label` or `aria-labelledby`.
  *
- * The field works with Signal Forms. Through `ngNoCva` it also works with `formControlName`, `[formControl]` and `ngModel`. With a `name`, it makes one hidden native input that holds the date as `YYYY-MM-DD`, so `FormData`, `required`, `form`, reset and a disabling `fieldset` work.
+ * The value is a native `Date`. The field changes only the date part and keeps the time; from `null` the time is 00:00. A half-filled field holds the last value, or `null` when it had none. Clearing every segment gives `null`. A value outside `min` and `max` is still accepted and makes the field invalid.
+ *
+ * The field works with Signal Forms. Through `ngNoCva` it also works with `formControlName`, `[formControl]` and `ngModel`. With a `name`, it makes one hidden native input that holds the date as `YYYY-MM-DD`. That input gives `FormData`, `required`, `form`, reset and a disabling `fieldset`.
  *
  * @example
  * <cck-date-field [(value)]="birthday" aria-label="Date of birth" />
@@ -58,7 +60,7 @@ export type DateFieldChangeDetails = ChangeDetails<DateFieldChangeReason> & {
 })
 export class CckDateField extends CckSegmentedFieldBase {
   /**
-   * The texts of the field: the name of each segment and what an empty segment shows. A text you do not give comes from the config, then from the locale or the defaults.
+   * The texts of the field: the name of each segment and what an empty segment shows. When not set, the config gives each text, then the locale or the defaults.
    * @example
    * <cck-date-field [labels]="{ yearPlaceholder: 'jjjj' }" aria-label="Datum" />
    * @cckSemantic date-field.labels
