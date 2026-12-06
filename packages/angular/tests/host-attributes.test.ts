@@ -5,6 +5,7 @@ import { CckButtonImports } from '@cocokits/angular/button';
 import { CckCheckboxImports } from '@cocokits/angular/checkbox';
 import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
+import { CckDateFieldImports } from '@cocokits/angular/date-field';
 import { CckDividerImports } from '@cocokits/angular/divider';
 import { CckFieldErrorImports } from '@cocokits/angular/field-error';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
@@ -16,6 +17,7 @@ import { CckSwitchImports } from '@cocokits/angular/switch';
 import { CckTabsImports } from '@cocokits/angular/tabs';
 import { CckTagImports } from '@cocokits/angular/tag';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
+import { CckTimeFieldImports } from '@cocokits/angular/time-field';
 import { describe, expect, it, vi } from 'vitest';
 
 /**
@@ -171,6 +173,34 @@ const rows = [
       'required',
       'name',
       'form',
+    ],
+  },
+  {
+    host: 'cck-date-field',
+    imports: CckDateFieldImports,
+    markup:
+      '<cck-date-field aria-label="x" name="n" form="f" locale="en-US" labels="l" min="2026-01-01" max="2026-12-31" value="v" disabled readonly required invalid />',
+    check: ['name', 'form', 'locale', 'labels', 'min', 'max', 'value', 'disabled', 'readonly', 'required', 'invalid'],
+  },
+  {
+    host: 'cck-time-field',
+    imports: CckTimeFieldImports,
+    markup:
+      '<cck-time-field aria-label="x" name="n" form="f" locale="en-US" labels="l" min="09:00" max="17:00" granularity="second" hourCycle="12" value="v" disabled readonly required invalid />',
+    check: [
+      'name',
+      'form',
+      'locale',
+      'labels',
+      'min',
+      'max',
+      'granularity',
+      'hourcycle',
+      'value',
+      'disabled',
+      'readonly',
+      'required',
+      'invalid',
     ],
   },
 ];

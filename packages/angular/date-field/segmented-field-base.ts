@@ -42,7 +42,7 @@ type ContextProps = Omit<SegmentedFieldContext, 'anatomy' | 'units' | 'labels' |
 
 const sameTime = (a: Date | null, b: Date | null): boolean => a?.getTime() === b?.getTime();
 
-const TIME_OF_DAY = /^(d{2}):(d{2})(?::(d{2}))?$/;
+const TIME_OF_DAY = /^\d{2}:\d{2}(?::\d{2})?$/;
 
 /**
  * A limit as a `Date`: a `Date`, an ISO text, or a time of day `'HH:mm[:ss]'` (on a fixed day; the Time field

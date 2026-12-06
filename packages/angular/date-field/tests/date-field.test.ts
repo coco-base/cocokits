@@ -284,3 +284,22 @@ describe('Date field editing', () => {
     expect(segment('day').getAttribute('aria-invalid')).toBe('true');
   });
 });
+
+describe('Date field name warning', () => {
+  it('warns in development when nothing names the field', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await render(`<cck-date-field locale="en-US" />`, { imports });
+    await vi.waitFor(() => {
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('no accessible name'));
+    });
+    warn.mockRestore();
+  });
+
+  it('does not warn when aria-label names it', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await render(`<cck-date-field aria-label="x" locale="en-US" />`, { imports });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});

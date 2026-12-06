@@ -18,6 +18,7 @@ const onSubmit = (): ReturnType<typeof vi.fn> =>
   });
 const dataOf = (handler: ReturnType<typeof vi.fn>): FormData =>
   new FormData((handler.mock.calls[0]?.[0] as SubmitEvent).target as HTMLFormElement);
+const start = (): Date | null => new Date(2026, 11, 5, 14, 35);
 const hidden = (container: Element): HTMLInputElement[] =>
   Array.from(container.querySelectorAll<HTMLInputElement>('input[aria-hidden="true"]'));
 
@@ -29,7 +30,7 @@ describe('Date field in a real form', () => {
     const handler = onSubmit();
     const { container, rerender } = await render(template('[value]="value"'), {
       imports,
-      componentProperties: { handler, value: new Date(2026, 11, 5, 14, 35), onChange: vi.fn() },
+      componentProperties: { handler, value: start(), onChange: vi.fn() },
     });
     container.querySelector('form')?.requestSubmit();
     expect(dataOf(handler).get('day')).toBe('2026-12-05');
