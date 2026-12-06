@@ -25,6 +25,7 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Checkbox / Size', 'size'],
       ['Chip / Size', 'size'],
       ['Chip List / Size', 'size'],
+      ['Date Field / Size', 'size'],
       ['Dialog__content / Size', 'size'],
       ['Divider / Size', 'size'],
       ['Form Field / Size', 'size'],
@@ -39,6 +40,7 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Tabs / Size', 'size'],
       ['Tag / Size', 'size'],
       ['Textarea / Size', 'size'],
+      ['Time Field / Size', 'size'],
       ['Tooltip__content / Size', 'size'],
     ]);
   });

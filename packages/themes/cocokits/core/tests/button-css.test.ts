@@ -22,7 +22,9 @@ const componentsDir = join(root, 'src', 'styles', 'components');
  * helper partials of the `select` and `form-field` blocks. Entries without rules have no `var()`.
  */
 const sources = readdirSync(componentsDir)
-  .filter((file) => file.endsWith('.scss'))
+  // `_segmented-field.scss` is the shared mixin of the Date field and the Time field: it builds its token names from
+  // the block it is given, so its blocks are checked through their compiled sheets (date-field-css.test.ts).
+  .filter((file) => file.endsWith('.scss') && file !== '_segmented-field.scss')
   .map((file) => ({
     file,
     block: basename(file, '.scss')
