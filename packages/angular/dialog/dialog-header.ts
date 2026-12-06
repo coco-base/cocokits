@@ -3,7 +3,7 @@ import { bindAttrs } from '@cocokits/angular-core';
 import { injectCckDialogRoot } from './dialog-root';
 
 /**
- * The top of the dialog. It holds the title, and the close button when you want one there. The theme draws a divider below it.
+ * The top of the dialog. It holds the title, and the close button when you want one there. The theme can draw a divider below it.
  *
  * @example
  * <dialog cckDialogContent aria-label="Delete project">
