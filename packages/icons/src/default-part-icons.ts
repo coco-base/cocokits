@@ -8,10 +8,17 @@ export const defaultPartIcons: {
   readonly checkbox: { readonly background: 'check' };
   readonly chip: { readonly remove: 'close'; readonly check: 'check' };
   readonly menu: { readonly itemIndicator: 'check' };
+  readonly paginator: {
+    readonly first: 'chevrons-left';
+    readonly previous: 'chevron-left';
+    readonly next: 'chevron-right';
+    readonly last: 'chevrons-right';
+  };
 } = {
   select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
   accordion: { indicator: 'chevron-down' },
   checkbox: { background: 'check' },
   chip: { remove: 'close', check: 'check' },
   menu: { itemIndicator: 'check' },
+  paginator: { first: 'chevrons-left', previous: 'chevron-left', next: 'chevron-right', last: 'chevrons-right' },
 };
