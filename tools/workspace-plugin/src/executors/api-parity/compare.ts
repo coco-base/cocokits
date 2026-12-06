@@ -14,6 +14,48 @@ const BY_DESIGN = 'none';
 type ByFramework<T> = Map<string, T>;
 
 /**
+ * The Autocomplete members that sit on another part in another framework, by design: Angular holds the value, the text,
+ * the form facts and the label function on its input directive and the panel members on `cck-autocomplete`; React holds
+ * them on the root. Each id is then missing from the other framework's part: the frameworks that lack it are listed. The
+ * choice event of the panel (`optionSelected`) is the `details` of `onValueChange` in React.
+ */
+const AUTOCOMPLETE_ON_THE_OTHER_PART: readonly (readonly [string, ReadonlySet<string>])[] = [
+  ...[
+    'autocomplete.value',
+    'autocomplete.valueChange',
+    'autocomplete.inputValue',
+    'autocomplete.inputValueChange',
+    'autocomplete.itemToStringValue',
+    'autocomplete.form',
+  ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular', 'react'])]),
+  ...[
+    'autocomplete.autocomplete',
+    'autocomplete.input.id',
+    'autocomplete.input.dirty',
+    'autocomplete.input.disabled',
+    'autocomplete.input.invalid',
+    'autocomplete.input.pending',
+    'autocomplete.input.readOnly',
+    'autocomplete.input.required',
+    'autocomplete.input.submitted',
+    'autocomplete.input.touched',
+    'autocomplete.input.ariaDescribedBy',
+  ].map((id): [string, ReadonlySet<string>] => [id, new Set(['react'])]),
+  ...[
+    'autocomplete.dirty',
+    'autocomplete.disabled',
+    'autocomplete.invalid',
+    'autocomplete.name',
+    'autocomplete.readOnly',
+    'autocomplete.required',
+    'autocomplete.submitted',
+    'autocomplete.touched',
+    'autocomplete.input.aria-describedby',
+  ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular'])]),
+  ['autocomplete.optionSelected', new Set(['react'])],
+];
+
+/**
  * Semantic ids a framework lacks by design, for a reason that is no single member. The Angular Accordion keeps its open
  * state on each item (the `expanded` model, tagged `none`) and is always vertical, collapsible and mounted, so React and
  * Vue have the root members and the item key that Angular has no input for. Angular selects a tab by its index, so the Angular tab and its section
@@ -61,6 +103,7 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     id,
     new Set(['react', 'vue']),
   ]),
+  ...AUTOCOMPLETE_ON_THE_OTHER_PART,
 ]);
 
 /**

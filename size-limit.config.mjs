@@ -190,6 +190,7 @@ const entries = [
   { name: '@cocokits/cdk/date', path: 'packages/cdk/dist/date/index.js', limit: '2 kB' },
   { name: '@cocokits/machines/autocomplete', path: 'packages/machines/dist/autocomplete/index.js', limit: '6070 B' },
   { name: '@cocokits/angular/autocomplete', path: 'dist/packages/angular/fesm2022/cocokits-angular-autocomplete.mjs', limit: '8540 B' },
+  { name: '@cocokits/react/autocomplete', path: 'packages/react/dist/autocomplete/index.js', limit: '7800 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
