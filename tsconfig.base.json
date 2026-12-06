@@ -155,6 +155,7 @@
       "@cocokits/utils": ["./packages/utils/src/index.ts"],
       "@cocokits/vue-core": ["./packages/vue/core/src/index.ts"],
       "@cocokits/vue/accordion": ["./packages/vue/src/accordion/index.ts"],
+      "@cocokits/vue/autocomplete": ["./packages/vue/src/autocomplete/index.ts"],
       "@cocokits/vue/avatar": ["./packages/vue/src/avatar/index.ts"],
       "@cocokits/vue/avatar-group": ["./packages/vue/src/avatar-group/index.ts"],
       "@cocokits/vue/avatar-label": ["./packages/vue/src/avatar-label/index.ts"],

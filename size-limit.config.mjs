@@ -191,6 +191,7 @@ const entries = [
   { name: '@cocokits/machines/autocomplete', path: 'packages/machines/dist/autocomplete/index.js', limit: '6070 B' },
   { name: '@cocokits/angular/autocomplete', path: 'dist/packages/angular/fesm2022/cocokits-angular-autocomplete.mjs', limit: '8540 B' },
   { name: '@cocokits/react/autocomplete', path: 'packages/react/dist/autocomplete/index.js', limit: '7800 B' },
+  { name: '@cocokits/vue/autocomplete', path: 'packages/vue/dist/autocomplete/index.js', limit: '8900 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

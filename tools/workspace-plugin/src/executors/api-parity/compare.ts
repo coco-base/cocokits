@@ -27,7 +27,7 @@ const AUTOCOMPLETE_ON_THE_OTHER_PART: readonly (readonly [string, ReadonlySet<st
     'autocomplete.inputValueChange',
     'autocomplete.itemToStringValue',
     'autocomplete.form',
-  ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular', 'react'])]),
+  ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular', 'react', 'vue'])]),
   ...[
     'autocomplete.autocomplete',
     'autocomplete.input.id',
@@ -40,7 +40,7 @@ const AUTOCOMPLETE_ON_THE_OTHER_PART: readonly (readonly [string, ReadonlySet<st
     'autocomplete.input.submitted',
     'autocomplete.input.touched',
     'autocomplete.input.ariaDescribedBy',
-  ].map((id): [string, ReadonlySet<string>] => [id, new Set(['react'])]),
+  ].map((id): [string, ReadonlySet<string>] => [id, new Set(['react', 'vue'])]),
   ...[
     'autocomplete.dirty',
     'autocomplete.disabled',
@@ -52,7 +52,11 @@ const AUTOCOMPLETE_ON_THE_OTHER_PART: readonly (readonly [string, ReadonlySet<st
     'autocomplete.touched',
     'autocomplete.input.aria-describedby',
   ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular'])]),
-  ['autocomplete.optionSelected', new Set(['react'])],
+  ['autocomplete.optionSelected', new Set(['angular', 'react', 'vue'])],
+  // The label function is on the root in Angular and React and on the input in Vue.
+  ['autocomplete.itemToStringLabel', new Set(['angular', 'react', 'vue'])],
+  // Vue switches the filter off with `ignoreFilter`, the opposite of the `filter` of Angular and React.
+  ['autocomplete.filter', new Set(['vue'])],
 ];
 
 /**
