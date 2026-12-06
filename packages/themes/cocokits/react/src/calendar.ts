@@ -16,7 +16,35 @@ type RangeCalendarNamespace = Omit<typeof BaseRangeCalendar, 'CellTrigger'> & {
  * `Calendar.ViewTriggerIcon`, `Calendar.Heading`, `Calendar.Grid`, `Calendar.GridHead`, `Calendar.GridBody`,
  * `Calendar.HeadCell` and `Calendar.Cell`, which the theme styles.
  */
-export const Calendar: CalendarNamespace = { ...BaseCalendar, CellTrigger: CalendarCellTrigger };
+export const Calendar: CalendarNamespace = {
+  Root: BaseCalendar.Root,
+  Header: BaseCalendar.Header,
+  PrevTrigger: BaseCalendar.PrevTrigger,
+  NextTrigger: BaseCalendar.NextTrigger,
+  ViewTrigger: BaseCalendar.ViewTrigger,
+  ViewTriggerIcon: BaseCalendar.ViewTriggerIcon,
+  Heading: BaseCalendar.Heading,
+  Grid: BaseCalendar.Grid,
+  GridHead: BaseCalendar.GridHead,
+  GridBody: BaseCalendar.GridBody,
+  HeadCell: BaseCalendar.HeadCell,
+  Cell: BaseCalendar.Cell,
+  CellTrigger: CalendarCellTrigger,
+};
 
 /** The cocokits Range calendar as a namespace: the same parts as the {@link Calendar}, with `RangeCalendar.Root`. */
-export const RangeCalendar: RangeCalendarNamespace = { ...BaseRangeCalendar, CellTrigger: CalendarCellTrigger };
+export const RangeCalendar: RangeCalendarNamespace = {
+  Root: BaseRangeCalendar.Root,
+  Header: BaseRangeCalendar.Header,
+  PrevTrigger: BaseRangeCalendar.PrevTrigger,
+  NextTrigger: BaseRangeCalendar.NextTrigger,
+  ViewTrigger: BaseRangeCalendar.ViewTrigger,
+  ViewTriggerIcon: BaseRangeCalendar.ViewTriggerIcon,
+  Heading: BaseRangeCalendar.Heading,
+  Grid: BaseRangeCalendar.Grid,
+  GridHead: BaseRangeCalendar.GridHead,
+  GridBody: BaseRangeCalendar.GridBody,
+  HeadCell: BaseRangeCalendar.HeadCell,
+  Cell: BaseRangeCalendar.Cell,
+  CellTrigger: CalendarCellTrigger,
+};
