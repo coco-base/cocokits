@@ -63,4 +63,9 @@ describe('DateField parts', () => {
     expect(document.activeElement).toBe(segment('month'));
     expect(typeof field.value?.reset).toBe('function');
   });
+
+  it('sets the native hidden attribute on the root', () => {
+    mountView(() => day({ hidden: true }));
+    expect(group().hidden).toBe(true);
+  });
 });
