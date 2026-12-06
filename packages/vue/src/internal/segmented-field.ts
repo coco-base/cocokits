@@ -85,8 +85,10 @@ const sameTime = (a: Date | null, b: Date | null): boolean => a?.getTime() === b
 export function useSegmentedField<R extends string = never>(args: SegmentedFieldArgs<R>): SegmentedFieldHandle<R> {
   const field = useFormFieldContext();
   const generatedId = useId();
-  const root = shallowRef<ComponentPublicInstance | null>(null);
-  const rootElement = computed(() => rootElementOf(root.value) as HTMLElement | null);
+  const root = shallowRef<Element | ComponentPublicInstance | null>(null);
+  const rootElement = computed(
+    () => (root.value instanceof Element ? root.value : rootElementOf(root.value)) as HTMLElement | null,
+  );
   const hiddenInput = shallowRef<HTMLInputElement | null>(null);
   const inside = new Set<Element>();
   const modelDate = computed(() => coerceDate(args.model.value ?? null));
@@ -287,7 +289,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     slotItems,
     parts,
     setRoot: (instance) => {
-      root.value = instance as ComponentPublicInstance | null;
+      root.value = instance;
     },
     rootBound: (attrs, themeAttrs) =>
       mergeProps(
