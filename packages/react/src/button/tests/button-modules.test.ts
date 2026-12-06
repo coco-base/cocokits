@@ -64,6 +64,8 @@ describe('emitted modules keep their "use client"', () => {
       'accordion/accordion-item.js',
       'accordion/accordion-root.js',
       'accordion/accordion-trigger.js',
+      'alert/alert-parts.js',
+      'alert/use-alert-part.js',
       'avatar-group/avatar-group.js',
       'avatar-label/avatar-label.js',
       'avatar/avatar-context.js',
