@@ -26,9 +26,9 @@ interface SkeletonComponent {
 /**
  * A placeholder with the shape of content that is still loading: a line of text, a block or a circle. It renders an
  * empty `<span>` that is hidden from assistive technology (`aria-hidden="true"`, which an author value cannot change),
- * has no role and is not focusable. The element is fixed, so there is no `render`. Native `span` props pass through,
- * and `ref` reaches the element.
+ * has no role and is not focusable.
  *
+ * The element is fixed, so there is no `render`. Native `span` props pass through, and `ref` reaches the element.
  * Show Skeletons while the data loads and the real content after: the Skeleton has no state of its own. Set its size
  * with a class or `style`. To tell assistive technology that a region loads, put `aria-busy="true"` on the container
  * and add one `role="status"` text for the region, never one per Skeleton.
