@@ -5,6 +5,7 @@ import {
   AvatarLabel,
   AvatarRoot,
   ChipList,
+  DateFieldRoot,
   FormField,
   Radio,
   RadioGroup,
@@ -15,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
+  TimeFieldRoot,
 } from '../src/index';
 
 type Value = string | null | undefined;
@@ -108,6 +110,22 @@ export const inheritCases: InheritCase[] = [
     parent: 'sm',
     own: 'lg',
     ui: (p, o) => field(p, h(ChipList, { 'aria-label': 'Tags', size: o } as never)),
+  },
+  {
+    name: 'date field from form field',
+    root: 'cck-date-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => field(p, h(DateFieldRoot, { 'aria-label': 'Day', size: o } as never)),
+  },
+  {
+    name: 'time field from form field',
+    root: 'cck-time-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => field(p, h(TimeFieldRoot, { 'aria-label': 'Start', size: o } as never)),
   },
 ];
 

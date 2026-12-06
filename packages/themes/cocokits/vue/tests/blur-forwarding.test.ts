@@ -2,7 +2,16 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/vue';
 import { h, type Component } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ChipList, Radio, RadioGroup, SelectHeader, SelectRoot, SelectSearch } from '../src/index';
+import {
+  ChipList,
+  DateFieldRoot,
+  Radio,
+  RadioGroup,
+  SelectHeader,
+  SelectRoot,
+  SelectSearch,
+  TimeFieldRoot,
+} from '../src/index';
 import { themed } from './helpers';
 import { item, selectParts } from './select-parts';
 
@@ -33,6 +42,23 @@ describe('blur of the themed groups', () => {
     const input = screen.getByRole('textbox');
     await fireEvent.focusIn(input);
     await fireEvent.focusOut(input, { relatedTarget: null });
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['date field', DateFieldRoot],
+    ['time field', TimeFieldRoot],
+  ] as const)('forwards the root-level focus and blur of the %s once, not between its segments', async (_, Field) => {
+    const onFocus = vi.fn();
+    const onBlur = vi.fn();
+    render(themed(() => h(Field as Component, { ariaLabel: 'Field', onFocus, onBlur })));
+    const [first, second] = screen.getAllByRole('spinbutton');
+    await fireEvent.focusIn(first);
+    await fireEvent.focusOut(first, { relatedTarget: second });
+    await fireEvent.focusIn(second, { relatedTarget: first });
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(onBlur).not.toHaveBeenCalled();
+    await fireEvent.focusOut(second, { relatedTarget: null });
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
 

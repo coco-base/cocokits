@@ -198,3 +198,9 @@ export type { TagProps, TagVariant, TagColor, TagSize, TagDot } from './tag.type
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
+export { default as DateFieldRoot } from './DateFieldRoot.vue';
+export { DateFieldInput } from '@cocokits/vue/date-field';
+export type { DateFieldRootProps, DateFieldSize } from './date-field.types';
+export { default as TimeFieldRoot } from './TimeFieldRoot.vue';
+export { TimeFieldInput } from '@cocokits/vue/time-field';
+export type { TimeFieldRootProps, TimeFieldSize } from './time-field.types';
