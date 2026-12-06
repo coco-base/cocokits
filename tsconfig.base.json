@@ -168,6 +168,7 @@
       "@cocokits/vue/checkbox-group": ["./packages/vue/src/checkbox-group/index.ts"],
       "@cocokits/vue/chip": ["./packages/vue/src/chip/index.ts"],
       "@cocokits/vue/chip-list": ["./packages/vue/src/chip-list/index.ts"],
+      "@cocokits/vue/date-field": ["./packages/vue/src/date-field/index.ts"],
       "@cocokits/vue/dialog": ["./packages/vue/src/dialog/index.ts"],
       "@cocokits/vue/divider": ["./packages/vue/src/divider/index.ts"],
       "@cocokits/vue/field-error": ["./packages/vue/src/field-error/index.ts"],
@@ -190,6 +191,7 @@
       "@cocokits/vue/tabs": ["./packages/vue/src/tabs/index.ts"],
       "@cocokits/vue/tag": ["./packages/vue/src/tag/index.ts"],
       "@cocokits/vue/textarea": ["./packages/vue/src/textarea/index.ts"],
+      "@cocokits/vue/time-field": ["./packages/vue/src/time-field/index.ts"],
       "@cocokits/vue/tooltip": ["./packages/vue/src/tooltip/index.ts"],
       "@cocokits/vue/trailing": ["./packages/vue/src/trailing/index.ts"]
     }
