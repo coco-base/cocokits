@@ -1,4 +1,5 @@
 import { isSameValue, isSelectEmpty, isSelectItemVisible, isValueSelected, selectedValues } from './select-values';
+import type { SelectListState } from './select-list.types';
 import type {
   SelectEvent,
   SelectInitialHighlight,
@@ -19,7 +20,7 @@ const interactive = <T>(state: SelectState<T>): boolean => state.disabled !== tr
  * @param initial - Where the highlight starts.
  * @returns The key, or `null` when no option is enabled and shown.
  */
-export function resolveSelectHighlight<T>(state: SelectState<T>, initial: SelectInitialHighlight): string | null {
+export function resolveSelectHighlight<T>(state: SelectListState<T>, initial: SelectInitialHighlight): string | null {
   if (typeof initial === 'object') return initial.key;
   const enabled = state.items.filter((item) => item.disabled !== true && isSelectItemVisible(state, item));
   if (initial === 'first') return enabled[0]?.key ?? null;
