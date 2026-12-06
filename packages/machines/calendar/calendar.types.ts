@@ -78,15 +78,18 @@ export interface CalendarLabels {
 
 /** The config keys of the calendar. Each is also an instance value, a per-component provider key and an app-wide key. */
 export interface CalendarConfig {
-  /** The first day of the week, 0 (Sunday) to 6 (Saturday). Without it the locale decides. */
+  /** The first day of the week, 0 (Sunday) to 6 (Saturday). When not set, the locale decides. */
   readonly firstDayOfWeek?: DayOfWeek | undefined;
   /** The length of the weekday names. @defaultValue 'narrow' */
   readonly weekdayFormat?: CalendarWeekdayFormat | undefined;
   /** Draw six weeks for every month. @defaultValue false */
   readonly fixedWeeks?: boolean | undefined;
-  /** The texts of the calendar, merged key by key. */
+  /** The texts of the calendar, merged key by key. When not set, the English texts apply. */
   readonly labels?: { readonly [Key in keyof CalendarLabels]?: CalendarLabels[Key] | undefined } | undefined;
-  /** Tone, unavailable and description of a day. Runs once per drawn day on each render and must be pure. */
+  /**
+   * Tone, unavailable and description of a day. Runs once per drawn day on each render and must be pure. When not
+   * set, no day has a config.
+   */
   readonly dayConfig?: ((day: CalendarDay) => CalendarDayConfig | undefined) | undefined;
 }
 
