@@ -8,6 +8,7 @@ import { CckButtonImports } from '@cocokits/angular/button';
 import { CckCheckboxImports } from '@cocokits/angular/checkbox';
 import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
+import { CckDateFieldImports } from '@cocokits/angular/date-field';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckIconButtonImports } from '@cocokits/angular/icon-button';
 import { CckRadioImports } from '@cocokits/angular/radio';
@@ -19,6 +20,7 @@ import { CckTabNavImports } from '@cocokits/angular/tab-nav';
 import { CckTabsImports } from '@cocokits/angular/tabs';
 import { CckTagImports } from '@cocokits/angular/tag';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
+import { CckTimeFieldImports } from '@cocokits/angular/time-field';
 import { describe, expect, it, vi } from 'vitest';
 import {
   CckAccordionTheme,
@@ -30,6 +32,7 @@ import {
   CckCheckboxTheme,
   CckChipListTheme,
   CckChipTheme,
+  CckDateFieldTheme,
   CckFormFieldTheme,
   CckIconButtonTheme,
   CckRadioGroupTheme,
@@ -41,6 +44,7 @@ import {
   CckTabsTheme,
   CckTagTheme,
   CckTextareaTheme,
+  CckTimeFieldTheme,
 } from '../src/index';
 import { providers } from './helpers';
 
@@ -109,6 +113,18 @@ const rows = [
     host: 'cck-chip-list',
     imports: [...CckChipListImports, CckChipListTheme],
     markup: '<cck-chip-list aria-label="x" size="lg"></cck-chip-list>',
+    check: ['size'],
+  },
+  {
+    host: 'cck-date-field',
+    imports: [...CckDateFieldImports, CckDateFieldTheme],
+    markup: '<cck-date-field aria-label="x" size="lg"></cck-date-field>',
+    check: ['size'],
+  },
+  {
+    host: 'cck-time-field',
+    imports: [...CckTimeFieldImports, CckTimeFieldTheme],
+    markup: '<cck-time-field aria-label="x" size="lg"></cck-time-field>',
     check: ['size'],
   },
   {
