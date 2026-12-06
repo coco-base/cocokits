@@ -1,0 +1,85 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { StrictMode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { FieldError } from '../../field-error';
+import { FormField } from '../../form-field';
+import { Hint } from '../../hint';
+import { Label } from '../../label';
+import { DateField } from '../index';
+import { group, segment, spinbuttons } from './fixtures';
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+function Field(own: Record<string, unknown>): React.ReactElement {
+  return (
+    <StrictMode>
+      <FormField
+        id="birth"
+        data-testid="field"
+        label={<Label>Birthday</Label>}
+        hint={<Hint>Day, month and year.</Hint>}
+        error={<FieldError>Pick a date.</FieldError>}
+        {...own}
+      >
+        <DateField.Root locale="en-US" />
+      </FormField>
+    </StrictMode>
+  );
+}
+
+describe('DateField in a FormField', () => {
+  it('names the group with the Label, which has no for', () => {
+    render(<Field />);
+    expect(screen.getByRole('group', { name: 'Birthday' })).toBe(group());
+    expect(screen.getByText('Birthday').hasAttribute('for')).toBe(false);
+    expect(group().id).toBe('birth-control');
+    expect(segment('month').getAttribute('aria-label')).toBe('month');
+    expect(segment('month').getAttribute('aria-labelledby')).toBe('birth-control-month birth-label');
+  });
+
+  it('describes the first segment by the hint, and every segment while the invalid state shows', async () => {
+    const user = userEvent.setup();
+    render(<Field invalid />);
+    const [first, second] = spinbuttons();
+    expect(first.getAttribute('aria-describedby')).toContain('birth-hint-1');
+    expect(second.hasAttribute('aria-describedby')).toBe(false);
+    await user.click(segment('month'));
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(second.getAttribute('aria-describedby')).toContain('birth-hint-1');
+    expect(first.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('focuses the first segment on a press on the box outside a segment', async () => {
+    const user = userEvent.setup();
+    render(<Field />);
+    const box = must(document.querySelector<HTMLElement>('.cck-form-field__input-wrapper'));
+    await user.click(box);
+    expect(document.activeElement).toBe(segment('month'));
+  });
+
+  it('keeps the focus on the segment that is pressed', async () => {
+    const user = userEvent.setup();
+    render(<Field />);
+    await user.click(segment('year'));
+    expect(document.activeElement).toBe(segment('year'));
+  });
+
+  it('takes the facts of the field: disabled and required reach the root', () => {
+    render(<Field disabled required />);
+    expect(group().hasAttribute('data-disabled')).toBe(true);
+    expect(group().hasAttribute('data-required')).toBe(true);
+  });
+});
+
+function must<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error('Expected the element to exist.');
+  return value;
+}
