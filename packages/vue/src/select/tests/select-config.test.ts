@@ -11,6 +11,7 @@ import { active, gone, item, mountView, record, selectRoot, settle, stubOverlayB
 beforeEach(stubOverlayBrowser);
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
@@ -28,9 +29,13 @@ describe('Select typeaheadDebounceInterval levels', () => {
   // After `s` (Steak) and a wait, `b` finds Burger only when the typed text was emptied; else `sb` matches nothing.
   const expected = { default: 'Steak', 'app-wide': 'Burger', 'per-component': 'Steak', instance: 'Burger' };
 
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  });
+
   it.each(LEVELS)('reads the pause of the %s level', async (level) => {
     const set = setAt(level, values);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
     mountView(
       withLevels<SelectConfig>({
         componentKey: 'select',
@@ -45,7 +50,7 @@ describe('Select typeaheadDebounceInterval levels', () => {
     await screen.findByRole('listbox');
     await user.keyboard('s');
     expect(active()).toBe('Steak');
-    await new Promise((resolve) => setTimeout(resolve, WAIT));
+    await vi.advanceTimersByTimeAsync(WAIT);
     await user.keyboard('b');
     expect(active()).toBe(expected[level]);
   });
