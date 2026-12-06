@@ -5,12 +5,14 @@
 export const defaultPartIcons: {
   readonly select: { readonly dropdownIcon: 'chevron-down'; readonly optionIndicator: 'check' };
   readonly accordion: { readonly indicator: 'chevron-down' };
+  readonly collapsible: { readonly indicator: 'chevron-down' };
   readonly checkbox: { readonly background: 'check' };
   readonly chip: { readonly remove: 'close'; readonly check: 'check' };
   readonly menu: { readonly itemIndicator: 'check' };
 } = {
   select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
   accordion: { indicator: 'chevron-down' },
+  collapsible: { indicator: 'chevron-down' },
   checkbox: { background: 'check' },
   chip: { remove: 'close', check: 'check' },
   menu: { itemIndicator: 'check' },
