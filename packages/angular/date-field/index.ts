@@ -2,6 +2,7 @@ import { CckDateField } from './date-field';
 
 export { CckDateField } from './date-field';
 export type { DateFieldChangeDetails, DateFieldChangeReason } from './date-field';
+export type { DateFieldLabels } from '@cocokits/machines/date-field';
 export { CCK_DATE_FIELD_CONFIG, injectDateFieldConfig, provideCckDateFieldConfig } from './date-field-config';
 export type { CckDateFieldConfig } from './date-field-config';
 export { CckFieldHiddenInput, CckFieldSegment } from './field-segment';
