@@ -99,6 +99,7 @@
       "@cocokits/machines/svg-icon": ["./packages/machines/svg-icon/index.ts"],
       "@cocokits/machines/switch": ["./packages/machines/switch/index.ts"],
       "@cocokits/machines/tab-nav": ["./packages/machines/tab-nav/index.ts"],
+      "@cocokits/machines/table": ["./packages/machines/table/index.ts"],
       "@cocokits/machines/tabs": ["./packages/machines/tabs/index.ts"],
       "@cocokits/machines/tag": ["./packages/machines/tag/index.ts"],
       "@cocokits/machines/textarea": ["./packages/machines/textarea/index.ts"],
