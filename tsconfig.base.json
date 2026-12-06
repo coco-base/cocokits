@@ -92,6 +92,7 @@
       "@cocokits/machines/menu": ["./packages/machines/menu/index.ts"],
       "@cocokits/machines/popover": ["./packages/machines/popover/index.ts"],
       "@cocokits/machines/prefix": ["./packages/machines/prefix/index.ts"],
+      "@cocokits/machines/progress": ["./packages/machines/progress/index.ts"],
       "@cocokits/machines/radio": ["./packages/machines/radio/index.ts"],
       "@cocokits/machines/radio-group": ["./packages/machines/radio-group/index.ts"],
       "@cocokits/machines/select": ["./packages/machines/select/index.ts"],
