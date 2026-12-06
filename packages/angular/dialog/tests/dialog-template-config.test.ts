@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, signal, type Provider, type Type } from '@angular/core';
+import { Component, signal, type Provider, type Type, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -66,7 +66,7 @@ afterEach(() => {
 });
 
 /** Renders the page with the providers and opens its dialog. */
-async function open(page: Type<{ open: { set(value: boolean): void } }>, providers: Provider[]) {
+async function open<T extends { open: WritableSignal<boolean> }>(page: Type<T>, providers: Provider[]) {
   const user = userEvent.setup();
   const view = await render(page, { providers, routes: [{ path: '**', children: [] }] });
   if (page === Bare) view.fixture.componentInstance.open.set(true);
