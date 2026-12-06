@@ -1,0 +1,63 @@
+import { Component, ViewEncapsulation, forwardRef, model } from '@angular/core';
+import { CCK_CALENDAR, CckCalendarBase } from './calendar-base';
+import { provideCckCalendarHost } from './calendar-host';
+import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
+
+/**
+ * A calendar where the user picks one day. It is inline: a header with the previous, view and next buttons, and a grid
+ * of days. The view trigger opens a page of years, then the months of the year you pick. Write one tag and the calendar
+ * draws all of it.
+ *
+ * The value is a model of type `Date | null`. Use `[(selected)]` to read and change it. The calendar keeps the time of the old value when
+ * the user picks a day. To pick a start and an end day, use `cck-range-calendar`.
+ *
+ * Name the calendar with `aria-label` or `aria-labelledby` when the page has more than one. The keyboard moves the
+ * focus by day, week, month and year. The heading is repeated in a hidden live text, so a screen reader announces
+ * the new month.
+ *
+ * @remarks The week start, the weekend days, the names and the digits come from the `locale`. With `locale="fa-IR"` the calendar shows
+ * the Persian calendar, while the value stays a `Date`. A calendar that is rendered ahead of time must set `startAt` or a
+ * value, so the server and the browser show the same month.
+ * @example
+ * <cck-calendar [(selected)]="date" min="2026-12-01" aria-label="Appointment date" />
+ * <!-- In the class: readonly date = signal<Date | null>(null); -->
+ * @example
+ * <cck-calendar aria-label="Delivery day">
+ *   <button cckCalendarCellTrigger *cckCalendarCellDef="let cell">{{ cell.text }}</button>
+ * </cck-calendar>
+ * @cckPart root
+ * @cckPart header
+ * @cckPart grid
+ * @cckPart gridHead
+ * @cckPart gridBody
+ * @cckPart headCell
+ * @cckPart cell
+ * @cckSlot cell ng-template[cckCalendarCellDef] - Your own markup for each day cell of the day view. When not set, each cell shows a button with the day number.
+ * @cckSlot header ng-template[cckCalendarHeader] - Your own markup for the header. When not set, the header shows the previous, view and next buttons.
+ */
+@Component({
+  selector: 'cck-calendar',
+  exportAs: 'cckCalendar',
+  encapsulation: ViewEncapsulation.None,
+  imports: CALENDAR_LAYOUT_IMPORTS,
+  providers: [provideCckCalendarHost(), { provide: CCK_CALENDAR, useExisting: forwardRef(() => CckCalendar) }],
+  templateUrl: './calendar.html',
+})
+export class CckCalendar extends CckCalendarBase<Date> {
+  /**
+   * The selected day, or `null`. Use `[(selected)]` to read and change it, `[selected]` to only set it, or no binding. The user's pick keeps the time of the old value.
+   * @remarks Writing the value from code never emits `selectedChange`. Selecting the selected day again changes nothing.
+   * @example
+   * <cck-calendar [(selected)]="date" aria-label="Appointment date" />
+   * <!-- In the class: readonly date = signal<Date | null>(new Date(2026, 11, 5)); -->
+   * @cckSemantic calendar.value
+   * @defaultValue null
+   */
+  readonly selected = model<Date | null>(null);
+
+  protected readonly selection = 'single';
+
+  protected setSelected(value: Date): void {
+    this.selected.set(value);
+  }
+}

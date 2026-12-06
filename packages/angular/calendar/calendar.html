@@ -1,0 +1,58 @@
+<div [class]="parts().header.class" [cckAttrs]="_theme().header">
+  @if (_headerTemplate(); as header) {
+  <ng-container [ngTemplateOutlet]="header" [ngTemplateOutletInjector]="_templateInjector" />
+  } @else {
+  <button cckCalendarPrevTrigger></button>
+  <button cckCalendarViewTrigger>
+    <cck-calendar-heading />
+    <cck-calendar-view-trigger-icon />
+  </button>
+  <button cckCalendarNextTrigger></button>
+  }
+</div>
+<span
+  [class]="parts().announcement.class"
+  [attr.aria-live]="parts().announcement['aria-live']"
+  [attr.aria-atomic]="parts().announcement['aria-atomic']"
+  [attr.style]="parts().announcement.style"
+  >{{ parts().announcement.text }}</span
+>
+@for (grid of parts().layout.grids; track grid.id) { @let gridProps = parts().grid(grid);
+<table
+  [class]="gridProps.class"
+  [cckAttrs]="_theme().grid"
+  [attr.id]="gridProps.id"
+  [attr.role]="gridProps.role"
+  [attr.aria-labelledby]="gridProps['aria-labelledby']"
+  [attr.aria-label]="gridProps['aria-label']"
+  [attr.aria-multiselectable]="gridProps['aria-multiselectable']"
+  [attr.aria-readonly]="gridProps['aria-readonly']"
+  [attr.aria-disabled]="gridProps['aria-disabled']"
+  [attr.data-view]="gridProps['data-view']"
+>
+  @if (parts().layout.view === 'day') {
+  <thead [class]="parts().gridHead.class" [cckAttrs]="_theme().gridHead">
+    <tr [class]="parts().gridRow.class">
+      @for (weekday of parts().layout.weekdays; track $index) { @let head = parts().headCell(weekday);
+      <th
+        [class]="head.class"
+        [attr.scope]="head.scope"
+        [attr.abbr]="head.abbr"
+        [attr.data-weekend]="head['data-weekend']"
+        [textContent]="weekday.text"
+      ></th>
+      }
+    </tr>
+  </thead>
+  }
+  <tbody [class]="parts().gridBody.class" [cckAttrs]="_theme().gridBody">
+    @for (week of grid.weeks; track $index) {
+    <tr [class]="parts().gridRow.class">
+      @for (cell of week; track cell.date.getTime()) {
+      <td [cckCalendarCell]="cell"></td>
+      }
+    </tr>
+    }
+  </tbody>
+</table>
+}
