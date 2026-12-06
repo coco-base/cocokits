@@ -5,7 +5,8 @@ const css = ['form-field', 'label', 'hint', 'input', 'textarea', 'chip-list', 'f
   .map((name) => read('dist', 'components', `${name}.css`))
   .join('\n');
 const FIELD = '.cck-form-field';
-const BOX = '.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-autocomplete__input)';
+const BOX =
+  '.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-autocomplete__input)';
 const DISABLED = '.cck-form-field:where([data-disabled], :has(';
 const size = (mode: string, name: string): string | undefined => sizeTokenOf(FIELD, mode, `form-field-${name}`);
 const forced = css.slice(css.indexOf('@media (forced-colors: active)'));

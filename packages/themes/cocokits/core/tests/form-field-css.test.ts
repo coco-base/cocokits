@@ -5,7 +5,8 @@ const stylesCss = ['form-field', 'label', 'hint', 'input', 'textarea', 'field-er
   .map((name) => read('dist', 'components', `${name}.css`))
   .join('\n');
 /** The input wrapper that holds a text control: the box. */
-const BOX = '.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-autocomplete__input)';
+const BOX =
+  '.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-autocomplete__input)';
 /** The chain from the field root to the box. */
 const WRAPPER = '> .cck-form-field__wrapper > .cck-form-field__input-wrapper';
 /** The box while its text control has the focus. */
