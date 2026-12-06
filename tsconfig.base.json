@@ -75,6 +75,7 @@
       "@cocokits/machines/avatar-label": ["./packages/machines/avatar-label/index.ts"],
       "@cocokits/machines/badge": ["./packages/machines/badge/index.ts"],
       "@cocokits/machines/badge-container": ["./packages/machines/badge-container/index.ts"],
+      "@cocokits/machines/breadcrumb": ["./packages/machines/breadcrumb/index.ts"],
       "@cocokits/machines/button": ["./packages/machines/button/index.ts"],
       "@cocokits/machines/checkbox": ["./packages/machines/checkbox/index.ts"],
       "@cocokits/machines/checkbox-group": ["./packages/machines/checkbox-group/index.ts"],
