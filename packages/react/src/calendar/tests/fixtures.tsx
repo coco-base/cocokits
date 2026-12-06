@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { Calendar, RangeCalendar, type CalendarRootProps, type RangeCalendarRootProps } from '../index';
 
 /** A fixed start date so no test reads the clock. */
-export const START = new Date(2026, 11, 6);
+export const START: Date = new Date(2026, 11, 6);
 
 /** A calendar on December 2026. */
 export function Example(props: CalendarRootProps): ReactElement {
