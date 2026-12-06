@@ -118,6 +118,10 @@
       "types": "./dist/select/index.d.ts",
       "default": "./dist/select/index.js"
     },
+    "./skeleton": {
+      "types": "./dist/skeleton/index.d.ts",
+      "default": "./dist/skeleton/index.js"
+    },
     "./suffix": {
       "types": "./dist/suffix/index.d.ts",
       "default": "./dist/suffix/index.js"
