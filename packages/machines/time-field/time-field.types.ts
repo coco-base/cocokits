@@ -1,0 +1,47 @@
+import type { SegmentedFieldContext } from '../date-field';
+
+/** The smallest unit a Time field shows: `hour`, `minute` (default) or `second`. */
+export type TimeFieldGranularity = 'hour' | 'minute' | 'second';
+
+/**
+ * The texts of a Time field. The name of a unit defaults to the locale's (`Intl.DisplayNames`), and an empty day
+ * period shows the locale's AM text.
+ */
+export interface TimeFieldLabels {
+  /** The name of the hour segment, read by a screen reader. */
+  readonly hour: string;
+  /** The name of the minute segment. */
+  readonly minute: string;
+  /** The name of the second segment. */
+  readonly second: string;
+  /** The name of the day period segment. */
+  readonly dayPeriod: string;
+  /** What an empty hour segment shows. @defaultValue '––' */
+  readonly hourPlaceholder: string;
+  /** What an empty minute segment shows. @defaultValue '––' */
+  readonly minutePlaceholder: string;
+  /** What an empty second segment shows. @defaultValue '––' */
+  readonly secondPlaceholder: string;
+  /** What an empty day period segment shows. @defaultValue the locale's AM text */
+  readonly dayPeriodPlaceholder: string;
+  /** What a screen reader reads for an empty segment. @defaultValue 'Empty' */
+  readonly empty: string;
+}
+
+/** The config of the Time field. */
+export interface TimeFieldConfig {
+  /** 12 shows a day period. Leave it out for the locale's. */
+  readonly hourCycle?: 12 | 24 | undefined;
+  /** The smallest unit shown. @defaultValue 'minute' */
+  readonly granularity?: TimeFieldGranularity | undefined;
+  /** The built-in texts, merged one text at a time. */
+  readonly labels?: Partial<TimeFieldLabels> | undefined;
+}
+
+/** Inputs of `getTimeFieldContext`: a segmented field without its block. */
+export type TimeFieldProps = Omit<SegmentedFieldContext, 'anatomy' | 'units' | 'labels'> & {
+  /** The smallest unit shown. @defaultValue 'minute' */
+  readonly granularity?: TimeFieldGranularity | undefined;
+  /** The texts; a missing one comes from the locale or the defaults. */
+  readonly labels?: Partial<TimeFieldLabels> | undefined;
+};
