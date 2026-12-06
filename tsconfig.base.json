@@ -161,6 +161,7 @@
       "@cocokits/vue/badge": ["./packages/vue/src/badge/index.ts"],
       "@cocokits/vue/badge-container": ["./packages/vue/src/badge-container/index.ts"],
       "@cocokits/vue/button": ["./packages/vue/src/button/index.ts"],
+      "@cocokits/vue/calendar": ["./packages/vue/src/calendar/index.ts"],
       "@cocokits/vue/checkbox": ["./packages/vue/src/checkbox/index.ts"],
       "@cocokits/vue/checkbox-group": ["./packages/vue/src/checkbox-group/index.ts"],
       "@cocokits/vue/chip": ["./packages/vue/src/chip/index.ts"],
