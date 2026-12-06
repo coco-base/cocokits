@@ -70,6 +70,7 @@
       "@cocokits/cdk/scroll-lock": ["./packages/cdk/src/scroll-lock/index.ts"],
       "@cocokits/icons": ["./packages/icons/src/index.ts"],
       "@cocokits/machines/accordion": ["./packages/machines/accordion/index.ts"],
+      "@cocokits/machines/alert": ["./packages/machines/alert/index.ts"],
       "@cocokits/machines/avatar": ["./packages/machines/avatar/index.ts"],
       "@cocokits/machines/avatar-group": ["./packages/machines/avatar-group/index.ts"],
       "@cocokits/machines/avatar-label": ["./packages/machines/avatar-label/index.ts"],
