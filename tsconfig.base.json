@@ -133,6 +133,7 @@
       "@cocokits/react/radio-group": ["./packages/react/src/radio-group/index.ts"],
       "@cocokits/react/select": ["./packages/react/src/select/index.ts"],
       "@cocokits/react/suffix": ["./packages/react/src/suffix/index.ts"],
+      "@cocokits/react/skeleton": ["./packages/react/src/skeleton/index.ts"],
       "@cocokits/react/svg-icon": ["./packages/react/src/svg-icon/index.ts"],
       "@cocokits/react/switch": ["./packages/react/src/switch/index.ts"],
       "@cocokits/react/tab-nav": ["./packages/react/src/tab-nav/index.ts"],
