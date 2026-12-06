@@ -1,4 +1,5 @@
 import { Component, signal, type Type } from '@angular/core';
+import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
 import { CckAvatarImports } from '@cocokits/angular/avatar';
 import { CckAvatarGroupImports } from '@cocokits/angular/avatar-group';
 import { CckAvatarLabelImports } from '@cocokits/angular/avatar-label';
@@ -11,6 +12,8 @@ import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
 import { CckTextarea } from '@cocokits/angular/textarea';
 import {
+  CckAutocompleteContentTheme,
+  CckAutocompleteTheme,
   CckAvatarGroupTheme,
   CckAvatarLabelTheme,
   CckAvatarTheme,
@@ -25,6 +28,9 @@ import {
 } from '../src/index';
 
 export const imports = [
+  ...CckAutocompleteImports,
+  CckAutocompleteTheme,
+  CckAutocompleteContentTheme,
   ...CckAvatarImports,
   ...CckAvatarGroupImports,
   ...CckAvatarLabelImports,
@@ -76,6 +82,16 @@ export const rows: Row[] = [
     template: (wrap) =>
       fieldOf(
         '<cck-select data-testid="child" aria-label="Dish" [size]="own()"><cck-select-option value="a">A</cck-select-option></cck-select>',
+        wrap,
+      ),
+  },
+  {
+    child: 'autocomplete',
+    option: 'size',
+    parent: 'form-field',
+    template: (wrap) =>
+      fieldOf(
+        '<input [cckAutocomplete]="auto" data-testid="child" aria-label="Fruit" [size]="own()" /><cck-autocomplete #auto="cckAutocomplete"><cck-autocomplete-option value="a">A</cck-autocomplete-option></cck-autocomplete>',
         wrap,
       ),
   },

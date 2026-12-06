@@ -1,5 +1,6 @@
 import { render } from '@testing-library/angular';
 import { CckAccordionImports } from '@cocokits/angular/accordion';
+import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
 import { CckAvatarImports } from '@cocokits/angular/avatar';
 import { CckAvatarGroupImports } from '@cocokits/angular/avatar-group';
 import { CckAvatarLabelImports } from '@cocokits/angular/avatar-label';
@@ -22,6 +23,8 @@ import { CckTextareaImports } from '@cocokits/angular/textarea';
 import { describe, expect, it, vi } from 'vitest';
 import {
   CckAccordionTheme,
+  CckAutocompleteContentTheme,
+  CckAutocompleteTheme,
   CckAvatarGroupTheme,
   CckAvatarLabelTheme,
   CckAvatarTheme,
@@ -134,6 +137,19 @@ const rows = [
     imports: [...CckRadioGroupImports, CckRadioGroupTheme],
     markup: '<cck-radio-group aria-label="x" size="lg" color="info" labelPosition="before"></cck-radio-group>',
     check: ['size', 'color', 'labelposition'],
+  },
+  {
+    host: 'input',
+    imports: [...CckAutocompleteImports, CckAutocompleteTheme],
+    markup: '<input [cckAutocomplete]="auto" aria-label="x" size="lg" /><cck-autocomplete #auto="cckAutocomplete" />',
+    check: ['size'],
+  },
+  {
+    host: 'cck-autocomplete',
+    imports: [...CckAutocompleteImports, CckAutocompleteContentTheme],
+    markup:
+      '<input [cckAutocomplete]="auto" aria-label="x" /><cck-autocomplete #auto="cckAutocomplete" indicator="checkbox" />',
+    check: ['indicator'],
   },
   {
     host: 'cck-select',
