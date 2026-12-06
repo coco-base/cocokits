@@ -24,6 +24,7 @@ export {
 export { CckAutocompleteSeparator } from './autocomplete-separator';
 export { CCK_AUTOCOMPLETE_CONFIG, provideCckAutocompleteConfig } from './autocomplete-types';
 export type { CckAutocompleteConfig, CckAutocompleteItem, CckAutocompleteOptionRef } from './autocomplete-types';
+export type { AutocompleteLabels, AutocompleteOptionConfig } from '@cocokits/machines/autocomplete';
 
 /**
  * Everything you need to write an Autocomplete in a template. Add it to the `imports` of your component.
