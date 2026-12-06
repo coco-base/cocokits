@@ -8,6 +8,7 @@ import { CckButtonImports } from '@cocokits/angular/button';
 import { CckCheckboxImports } from '@cocokits/angular/checkbox';
 import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
+import { CckCollapsibleImports } from '@cocokits/angular/collapsible';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckIconButtonImports } from '@cocokits/angular/icon-button';
 import { CckRadioImports } from '@cocokits/angular/radio';
@@ -30,6 +31,7 @@ import {
   CckCheckboxTheme,
   CckChipListTheme,
   CckChipTheme,
+  CckCollapsibleTheme,
   CckFormFieldTheme,
   CckIconButtonTheme,
   CckRadioGroupTheme,
@@ -110,6 +112,12 @@ const rows = [
     imports: [...CckChipListImports, CckChipListTheme],
     markup: '<cck-chip-list aria-label="x" size="lg"></cck-chip-list>',
     check: ['size'],
+  },
+  {
+    host: 'cck-collapsible',
+    imports: [...CckCollapsibleImports, CckCollapsibleTheme],
+    markup: '<cck-collapsible togglePosition="before"></cck-collapsible>',
+    check: ['toggleposition'],
   },
   {
     host: 'cck-form-field',
