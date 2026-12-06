@@ -16,6 +16,7 @@ export type CckAlertRole = AlertRole;
  *   <cck-alert-content>
  *     <div cckAlertTitle>Saved</div>
  *     <cck-alert-description>Your changes are stored.</cck-alert-description>
+ *     <cck-alert-actions><button cckButton>Undo</button></cck-alert-actions>
  *   </cck-alert-content>
  * </cck-alert>
  * @cckPart root

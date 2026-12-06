@@ -26,6 +26,7 @@ export type AlertRole = MachineAlertRole;
  *   <AlertContent>
  *     <AlertTitle>Saved</AlertTitle>
  *     <AlertDescription>Your changes are stored.</AlertDescription>
+ *     <AlertActions><Button>Undo</Button></AlertActions>
  *   </AlertContent>
  * </AlertRoot>
  *

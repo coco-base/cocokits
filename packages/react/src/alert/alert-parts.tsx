@@ -31,6 +31,7 @@ function AlertRootImpl({ role, ...props }: AlertRootProps): ReactElement {
  *   <Alert.Content>
  *     <Alert.Title>Saved</Alert.Title>
  *     <Alert.Description>Your changes are stored.</Alert.Description>
+ *     <Alert.Actions><Button>Undo</Button></Alert.Actions>
  *   </Alert.Content>
  * </Alert.Root>
  * @cckPart root
