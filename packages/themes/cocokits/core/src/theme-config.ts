@@ -3,6 +3,7 @@ import { type AccordionOptions, accordionOptions } from './accordion-config';
 import { type AvatarComponentsConfig, avatarComponents } from './avatar-config';
 import { type BadgeOptions, badgeOptions } from './badge-config';
 import { type ButtonOptions, buttonOptions } from './button-config';
+import { type CalendarOptions, calendarOptions } from './calendar-config';
 import { type CheckboxOptions, checkboxOptions } from './checkbox-config';
 import { type ChipListOptions, type ChipOptions, chipListOptions, chipOptions } from './chip-config';
 import { type DialogOptions, dialogOptions } from './dialog-config';
@@ -34,6 +35,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly dialog: DialogOptions;
     readonly divider: DividerOptions;
     readonly button: ButtonOptions;
+    readonly calendar: CalendarOptions;
     readonly checkbox: CheckboxOptions;
     readonly chip: ChipOptions;
     readonly 'checkbox-group': NoOptions;
@@ -76,6 +78,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     dialog: dialogOptions,
     divider: dividerOptions,
     button: buttonOptions,
+    calendar: calendarOptions,
     checkbox: checkboxOptions,
     chip: chipOptions,
     'checkbox-group': {},
