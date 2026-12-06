@@ -49,7 +49,8 @@ defineSlots<{
    * <TimeFieldRoot aria-label="Start" v-slot="{ segments }">
    *   <TimeFieldInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
    * </TimeFieldRoot>
-   * @cckSemantic *.segments
+   * @cckSemantic none
+   * @cckParity Only this framework lays out the segments in a slot.
    */
   default?(props: {
     /**

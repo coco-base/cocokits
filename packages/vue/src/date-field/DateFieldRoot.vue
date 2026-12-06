@@ -47,7 +47,8 @@ defineSlots<{
    * <DateFieldRoot aria-label="Birthday" v-slot="{ segments }">
    *   <DateFieldInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
    * </DateFieldRoot>
-   * @cckSemantic *.segments
+   * @cckSemantic none
+   * @cckParity Only this framework lays out the segments in a slot.
    */
   default?(props: {
     /**
