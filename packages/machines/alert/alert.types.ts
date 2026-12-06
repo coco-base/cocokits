@@ -1,9 +1,9 @@
 /**
  * The role of the alert root.
  *
- * - `'alert'`: urgent, read at once when inserted or changed (the default).
- * - `'status'`: not urgent, a polite live region. Keep it mounted and change its text.
- * - `'none'`: no role; text that never changes or sits inside another live region.
+ * @cckValue alert - Urgent: read at once when the box is inserted or its text changes. This is the default.
+ * @cckValue status - Not urgent: a polite live region. Keep it mounted and change its text.
+ * @cckValue none - No role: text that never changes, or a box inside another live region.
  */
 export type AlertRole = 'alert' | 'status' | 'none';
 

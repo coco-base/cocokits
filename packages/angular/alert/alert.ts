@@ -31,7 +31,14 @@ export type CckAlertRole = AlertRole;
 })
 export class CckAlert {
   /**
-   * The role of the box. Pick `'alert'` for an error, a warning or a result the user must not miss. It interrupts the screen reader each time the alert is inserted or its text changes. Pick `'status'` for a message that can wait, such as "Saved" or a tip; keep it mounted and change its text. Pick `'none'` for text that never changes or an alert inside another live region. A static `role="status"` on the tag sets the input.
+   * The role of the box. The default makes a screen reader read the box at once, so a message that can wait takes `'status'`.
+   *
+   * Pick `'alert'` for an error, a warning or a result the user must not miss. Pick `'status'` for a message such as "Saved" or a tip; keep it mounted and change its text. Pick `'none'` for text that never changes or an alert inside another live region. A static `role="status"` on the tag sets the input. When not set, the box has the `alert` role.
+   *
+   * @cckValue alert - Urgent: read at once when the box is inserted or its text changes. This is the default.
+   * @cckValue status - Not urgent: a polite live region. Keep it mounted and change its text.
+   * @cckValue none - No role: text that never changes, or a box inside another live region.
+   * @defaultValue 'alert'
    * @cckSemantic alert.role
    */
   readonly role = input<CckAlertRole>('alert');

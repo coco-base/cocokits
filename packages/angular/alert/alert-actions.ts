@@ -4,7 +4,7 @@ import { getAlertProps } from '@cocokits/machines/alert';
 import { injectCckAlert } from './alert';
 
 /**
- * Holds your buttons or links. Write it inside `cck-alert-content` to put the actions under the text, or as a child of `cck-alert` to put them at the end of the row.
+ * Holds your buttons or links. Write it inside `cck-alert-content` to put the actions under the text. Write it as a child of `cck-alert` to put them at the end of the row.
  *
  * @example
  * <cck-alert-actions><button cckButton>Undo</button></cck-alert-actions>

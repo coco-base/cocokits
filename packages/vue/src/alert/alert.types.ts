@@ -5,20 +5,18 @@ import type { AsTag } from '@cocokits/vue-core';
 /**
  * The role of the Alert root.
  *
- * - `'alert'` (default): an error, a warning or a result the user must not miss; read at once when it is inserted
- *   or changed.
- * - `'status'`: a message that is not urgent and appears or changes while the page is open. Keep it mounted and
- *   change its text when the change must be read.
- * - `'none'`: no `role` attribute; text that never changes, or an Alert inside another live region.
+ * @cckValue alert - Urgent: read at once when the box is inserted or its text changes. This is the default.
+ * @cckValue status - Not urgent: a polite live region. Keep it mounted and change its text.
+ * @cckValue none - No role: text that never changes, or a box inside another live region.
  */
 export type AlertRole = MachineAlertRole;
 
 /**
  * A static message box in the page: an optional icon, a title, a description and optional actions, all written by
  * you. It renders a `<div>` with `role="alert"` by default. Nothing pops up, nothing closes by itself and the box
- * never takes focus. Native attributes fall through to the root.
+ * never takes focus.
  *
- * The default role makes screen readers read the box at once each time it is inserted or its text changes. Use
+ * Native attributes fall through to the root. The default role makes screen readers read the box at once each time it is inserted or its text changes. Use
  * `role="status"` for a message that can wait, and `role="none"` for text that never changes. Colour alone says
  * nothing: write the meaning, such as "Error" or "Saved", in the title or the text.
  *
@@ -72,7 +70,9 @@ export interface AlertRootProps {
 export interface AlertIconProps {
   /**
    * The tag or component to render in place of the element of the part. The part keeps its class. It is ignored with
-   * `asChild`. Keep a phrasing element.
+   * `asChild`.
+   *
+   * Keep a phrasing element.
    *
    * @cckSemantic none
    * @cckParity Replaces the rendered element with `as`.

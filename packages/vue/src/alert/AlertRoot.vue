@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<AlertRootProps>(), { role: 'alert', as: '
 
 defineSlots<{
   /**
-   * The parts of the Alert: an icon, a content part with the title and the description, and optional actions.
+   * The parts of the Alert: an icon, a content part with the title and the description, and optional actions. When not set, the Alert is empty.
    *
    * @example
    * <AlertRoot><AlertContent>...</AlertContent></AlertRoot>

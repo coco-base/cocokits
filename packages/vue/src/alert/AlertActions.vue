@@ -28,6 +28,9 @@ defineExpose({
   /**
    * The DOM element of the part, or `null` before mount.
    *
+   * @example
+   * <AlertActions ref="part">...</AlertActions>
+   *
    * @cckSemantic none
    * @cckParity Templates reach the DOM node through the component ref.
    */
