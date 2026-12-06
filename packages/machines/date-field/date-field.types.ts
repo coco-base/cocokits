@@ -23,7 +23,7 @@ export interface DateFieldLabels {
 
 /** The config of the Date field: the texts, merged one text at a time. */
 export interface DateFieldConfig {
-  /** The built-in texts. */
+  /** The built-in texts. When not set, they come from the locale and the defaults. */
   readonly labels?: Partial<DateFieldLabels> | undefined;
 }
 

@@ -79,7 +79,7 @@ function TimeFieldRootImpl({
     onBlur,
   });
   const elementRef = isValidElement<{ ref?: Ref<HTMLElement> }>(render) ? render.props.ref : undefined;
-  const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, handle.ref);
+  const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, handle.attachRoot);
 
   const root = mergeProps(
     {

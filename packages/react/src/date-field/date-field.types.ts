@@ -39,22 +39,22 @@ export type DateFieldElement = SegmentedFieldElement;
  */
 export interface DateFieldRootProps extends SegmentedFieldBaseProps {
   /**
-   * The lowest allowed date, as a `Date` or an ISO text. A date before it is still accepted; the field is then
-   * invalid. Only the day counts, not the time.
+   * The lowest allowed day, as a `Date` or an ISO text. A day beyond it is accepted but the field is invalid.
+   * When not set, there is no lowest day.
    *
    * @cckSemantic date-field.min
    */
   readonly min?: Date | string | undefined;
   /**
-   * The highest allowed date, as a `Date` or an ISO text. A date after it is still accepted; the field is then
-   * invalid. Only the day counts, not the time.
+   * The highest allowed day, as a `Date` or an ISO text. A day beyond it is accepted but the field is invalid.
+   * When not set, there is no highest day.
    *
    * @cckSemantic date-field.max
    */
   readonly max?: Date | string | undefined;
   /**
    * The texts of the field: the name of each segment, which a screen reader reads, and the text of an empty
-   * segment. A text you leave out comes from the locale, then from the config, then from the defaults.
+   * segment. When not set, each text comes from the locale, then from the config, then from the defaults.
    *
    * @example
    * <DateField.Root aria-label="Birthday" labels={{ yearPlaceholder: 'jjjj', monthPlaceholder: 'mm' }} />

@@ -19,7 +19,18 @@ import type {
  */
 export type EditableUnit = 'year' | 'month' | 'day' | 'hour' | 'minute' | 'second' | 'dayPeriod';
 
-/** The `data-type` of a segment: an {@link EditableUnit}, or `literal` for the fixed text between them. */
+/**
+ * The `data-type` of a segment: an {@link EditableUnit}, or `literal` for the fixed text between them.
+ *
+ * @cckValue year - The year of the locale's calendar.
+ * @cckValue month - The month, as a number.
+ * @cckValue day - The day of the month.
+ * @cckValue hour - The hour, 0 to 23 or 1 to 12 with a day period.
+ * @cckValue minute - The minute.
+ * @cckValue second - The second.
+ * @cckValue dayPeriod - AM or PM.
+ * @cckValue literal - The fixed text between two units, such as a slash or a colon.
+ */
 export type SegmentType = EditableUnit | 'literal';
 
 /** The part names a segmented field needs from its anatomy: the classes of the root and of a segment. */

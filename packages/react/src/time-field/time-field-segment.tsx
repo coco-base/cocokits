@@ -20,9 +20,9 @@ interface TimeFieldSegmentComponent {
 }
 
 /**
- * One segment of the time: an hour, a minute, a second or a day period that the user types into or steps with the
- * arrow keys, or the fixed text between two of them. Renders a `<span>`; an editable segment has `role="spinbutton"` and is named by
- * its unit and the name of the field. A fixed text is hidden from a screen reader.
+ * One segment of the time: a number to type or step, or the fixed text between two numbers.
+ * An editable segment has `role="spinbutton"` and a name from its unit and the field. A fixed text is hidden from
+ * a screen reader.
  *
  * Give it one entry of the function in `children` of the root. Without that function the root renders every
  * segment itself.

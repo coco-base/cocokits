@@ -40,15 +40,15 @@ export type TimeFieldElement = SegmentedFieldElement;
  */
 export interface TimeFieldRootProps extends SegmentedFieldBaseProps {
   /**
-   * The lowest allowed time, as a `Date`, an ISO text, or a time of day such as `'09:00'` or `'09:00:30'`. A time
-   * before it is still accepted; the field is then invalid. Only the time of day counts, not the date.
+   * The lowest allowed time of day, as a `Date`, an ISO text or a text such as `'09:00'`. A time beyond it is
+   * accepted but the field is invalid. When not set, there is no lowest time.
    *
    * @cckSemantic time-field.min
    */
   readonly min?: Date | string | undefined;
   /**
-   * The highest allowed time, as a `Date`, an ISO text, or a time of day such as `'17:00'` or `'17:00:30'`. A time
-   * after it is still accepted; the field is then invalid. Only the time of day counts, not the date.
+   * The highest allowed time of day, as a `Date`, an ISO text or a text such as `'09:00'`. A time beyond it is
+   * accepted but the field is invalid. When not set, there is no highest time.
    *
    * @cckSemantic time-field.max
    */
@@ -69,12 +69,14 @@ export interface TimeFieldRootProps extends SegmentedFieldBaseProps {
    *
    * @example
    * <TimeField.Root aria-label="Start" hourCycle={24} />
+   * @cckValue 12 - The hour runs 1 to 12 and a day period shows.
+   * @cckValue 24 - The hour runs 0 to 23.
    * @cckSemantic time-field.hourCycle
    */
   readonly hourCycle?: 12 | 24 | undefined;
   /**
    * The texts of the field: the name of each segment, which a screen reader reads, and the text of an empty
-   * segment. A text you leave out comes from the locale, then from the config, then from the defaults.
+   * segment. When not set, each text comes from the locale, then from the config, then from the defaults.
    *
    * @example
    * <TimeField.Root aria-label="Start" labels={{ hourPlaceholder: 'hh', minutePlaceholder: 'mm' }} />

@@ -37,7 +37,7 @@ export interface TimeFieldLabels {
 /** The config of the Time field. */
 export interface TimeFieldConfig {
   /**
-   * The hour cycle. Leave it out for the locale's.
+   * The hour cycle. When not set, it is the locale's.
    *
    * @cckValue 12 - The hour runs 1 to 12 and a day period shows.
    * @cckValue 24 - The hour runs 0 to 23.
@@ -45,7 +45,7 @@ export interface TimeFieldConfig {
   readonly hourCycle?: 12 | 24 | undefined;
   /** The smallest unit shown. @defaultValue 'minute' */
   readonly granularity?: TimeFieldGranularity | undefined;
-  /** The built-in texts, merged one text at a time. */
+  /** The built-in texts, merged one text at a time. When not set, they come from the locale and the defaults. */
   readonly labels?: Partial<TimeFieldLabels> | undefined;
 }
 

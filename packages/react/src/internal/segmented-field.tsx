@@ -116,7 +116,7 @@ export interface SegmentedFieldHandle<R extends string = never> {
   /** The segments in reading order. */
   readonly segments: readonly FieldSegment[];
   /** The merged callback ref of the root element, with `focus()` and `reset()` on it; merge the author's refs with it. */
-  readonly ref: (node: HTMLElement | null) => void;
+  readonly attachRoot: (node: HTMLElement | null) => void;
   /** The props of the root, in React names, without `ref`: class, role, ARIA, `data-*` and the focus handlers. */
   readonly rootProps: Readonly<Record<string, unknown>>;
   /** The hidden form input; it follows the last segment. */
@@ -336,7 +336,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       setHeld({ layout: current.layout, state: next });
     },
   });
-  const ref = useMergedRef<HTMLElement>(rootElement, handleRef, undefined);
+  const attachRoot = useMergedRef<HTMLElement>(rootElement, handleRef, undefined);
 
   const onBeforeInput = useCallback((event: InputEvent, segment: FieldSegment): void => {
     if (event.isComposing) return;
@@ -369,7 +369,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
 
   return {
     segments,
-    ref,
+    attachRoot,
     rootProps: {
       ...Object.fromEntries(Object.entries(parts.root).map(([name, entry]) => [REACT_NAMES[name] ?? name, entry])),
       onFocus: focusIn,

@@ -5,7 +5,12 @@ import type { RenderProp } from './render-element';
 
 export type { FieldSegment };
 
-/** Why the value of a Date field or a Time field changed. */
+/**
+ * Why the value of a Date field or a Time field changed.
+ *
+ * @cckValue user - The user typed into a segment or stepped it with a key.
+ * @cckValue form-reset - The form of the field was reset.
+ */
 export type SegmentedFieldChangeReason = 'user' | 'form-reset';
 
 /** What `onValueChange` receives besides the value: the `reason` and the `event` behind the change. */
@@ -224,6 +229,8 @@ export interface SegmentedFieldBaseProps extends Omit<ComponentPropsWithRef<'div
   /**
    * Called when focus enters the field from outside. It is not called when focus moves between the segments.
    *
+   * @example
+   * <DateField.Root aria-label="Day" onFocus={(event) => console.log(event.type)} />
    * @cckSemantic none
    * @cckParity A native event of the element, called only when focus enters or leaves the whole field.
    */
@@ -231,6 +238,8 @@ export interface SegmentedFieldBaseProps extends Omit<ComponentPropsWithRef<'div
   /**
    * Called when focus leaves the field. It is not called when focus moves between the segments.
    *
+   * @example
+   * <DateField.Root aria-label="Day" onBlur={(event) => console.log(event.type)} />
    * @cckSemantic none
    * @cckParity A native event of the element, called only when focus enters or leaves the whole field.
    */
