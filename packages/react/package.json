@@ -58,6 +58,10 @@
       "types": "./dist/chip-list/index.d.ts",
       "default": "./dist/chip-list/index.js"
     },
+    "./collapsible": {
+      "types": "./dist/collapsible/index.d.ts",
+      "default": "./dist/collapsible/index.js"
+    },
     "./dialog": {
       "types": "./dist/dialog/index.d.ts",
       "default": "./dist/dialog/index.js"

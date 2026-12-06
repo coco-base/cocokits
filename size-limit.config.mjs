@@ -189,6 +189,7 @@ const entries = [
   { name: '@cocokits/cdk/i18n', path: 'packages/cdk/dist/i18n/index.js', limit: '2 kB' },
   { name: '@cocokits/cdk/date', path: 'packages/cdk/dist/date/index.js', limit: '2 kB' },
   { name: '@cocokits/machines/collapsible', path: 'packages/machines/dist/collapsible/index.js', limit: '2 kB' },
+  { name: '@cocokits/react/collapsible', path: 'packages/react/dist/collapsible/index.js', limit: '3700 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
