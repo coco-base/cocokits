@@ -13,6 +13,7 @@ import { type InputOptions, inputOptions } from './input-config';
 import { type MenuOptions, menuOptions } from './menu-config';
 import { type RadioGroupOptions, type RadioOptions, radioGroupOptions, radioOptions } from './radio-config';
 import { type SelectOptions, selectOptions } from './select-config';
+import { type SkeletonOptions, skeletonOptions } from './skeleton-config';
 import { type SvgIconOptions, svgIconOptions } from './svg-icon-config';
 import { type SwitchOptions, switchOptions } from './switch-config';
 import { type TabsOptions, tabsOptions } from './tabs-config';
@@ -52,6 +53,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly radio: RadioOptions;
     readonly 'radio-group': RadioGroupOptions;
     readonly select: SelectOptions;
+    readonly skeleton: SkeletonOptions;
     readonly switch: SwitchOptions;
     readonly 'svg-icon': SvgIconOptions;
     readonly tabs: TabsOptions;
@@ -94,6 +96,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     radio: radioOptions,
     'radio-group': radioGroupOptions,
     select: selectOptions,
+    skeleton: skeletonOptions,
     switch: switchOptions,
     'svg-icon': svgIconOptions,
     tabs: tabsOptions,

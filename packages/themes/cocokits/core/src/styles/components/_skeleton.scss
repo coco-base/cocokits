@@ -1,0 +1,73 @@
+// Skeleton rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// Reads only its own --cck-skeleton-* tokens. One empty placeholder: the shape gives a default size, which an
+// author's unlayered `width` or `height` overrides. It animates only when the user has no reduced-motion preference.
+@mixin rules {
+  .cck-skeleton {
+    box-sizing: border-box;
+    display: block;
+    inline-size: 100%;
+    background-color: var(--cck-skeleton-bg);
+    border-radius: var(--cck-skeleton-radius);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    // The height follows the font size of the place the line sits in.
+    &[data-shape='text'] {
+      block-size: 1em;
+    }
+
+    &[data-shape='rectangle'] {
+      block-size: var(--cck-skeleton-rectangle-height);
+    }
+
+    // A line of full width beside a circle must shrink, so only the circle keeps its size.
+    &[data-shape='circle'] {
+      flex-shrink: 0;
+      inline-size: var(--cck-skeleton-circle-size);
+      aspect-ratio: 1;
+      border-radius: var(--cck-skeleton-circle-radius);
+    }
+
+    // A light band, twice the width of the box, parked outside it until the animation runs.
+    &[data-animation='wave'] {
+      background-image: linear-gradient(90deg, transparent, var(--cck-skeleton-wave-color), transparent);
+      background-size: 200% 100%;
+      background-repeat: no-repeat;
+      background-position-x: 200%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cck-skeleton {
+      &[data-animation='pulse'] {
+        animation: cck-skeleton-pulse var(--cck-skeleton-motion-duration) ease-in-out infinite;
+      }
+
+      &[data-animation='wave'] {
+        animation: cck-skeleton-wave var(--cck-skeleton-motion-duration) linear infinite;
+      }
+    }
+  }
+
+  @keyframes cck-skeleton-pulse {
+    50% {
+      opacity: var(--cck-skeleton-pulse-opacity);
+    }
+  }
+
+  @keyframes cck-skeleton-wave {
+    to {
+      background-position-x: -100%;
+    }
+  }
+
+  // Forced colors remove the fill, so a border keeps the shape.
+  @media (forced-colors: active) {
+    .cck-skeleton {
+      border: 1px solid GrayText;
+    }
+  }
+}
