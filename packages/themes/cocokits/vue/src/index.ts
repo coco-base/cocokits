@@ -198,3 +198,14 @@ export type { TagProps, TagVariant, TagColor, TagSize, TagDot } from './tag.type
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
+export { default as AlertRoot } from './AlertRoot.vue';
+export { AlertActions, AlertContent, AlertDescription, AlertIcon, AlertTitle } from '@cocokits/vue/alert';
+export type {
+  AlertActionsProps,
+  AlertContentProps,
+  AlertDescriptionProps,
+  AlertIconProps,
+  AlertRole,
+  AlertTitleProps,
+} from '@cocokits/vue/alert';
+export type { AlertColor, AlertRootProps, AlertSize, AlertVariant } from './alert.types';

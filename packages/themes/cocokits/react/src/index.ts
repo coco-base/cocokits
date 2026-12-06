@@ -75,3 +75,5 @@ export type { TagColor, TagDot, TagProps, TagSize, TagVariant } from './tag';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
+export { Alert } from './alert';
+export type { AlertColor, AlertRootProps, AlertSize, AlertVariant } from './alert-root';

@@ -10,6 +10,11 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 const PARTS = [
   { tag: 'cck-accordion', cls: 'cck-accordion', element: 'div' },
   { tag: 'cck-accordion-item', cls: 'cck-accordion__item', element: 'div', parent: 'cck-accordion' },
+  { tag: 'cck-alert', cls: 'cck-alert', element: 'div' },
+  { tag: 'cck-alert-actions', cls: 'cck-alert__actions', element: 'div' },
+  { tag: 'cck-alert-content', cls: 'cck-alert__content', element: 'div' },
+  { tag: 'cck-alert-description', cls: 'cck-alert__description', element: 'div' },
+  { tag: 'cck-alert-icon', cls: 'cck-alert__icon', element: 'span' },
   { tag: 'cck-badge', cls: 'cck-badge', element: 'span' },
   { tag: 'cck-badge-container', cls: 'cck-badge-container', element: 'div' },
   { tag: 'cck-checkbox', cls: 'cck-checkbox', element: 'div' },
