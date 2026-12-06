@@ -12,6 +12,7 @@
       "@cocokits/angular-core": ["./packages/angular/core/src/index.ts"],
       "@cocokits/angular/accordion": ["./packages/angular/accordion/index.ts"],
       "@cocokits/angular/accordion/testing": ["./packages/angular/accordion/testing/index.ts"],
+      "@cocokits/angular/autocomplete": ["./packages/angular/autocomplete/index.ts"],
       "@cocokits/angular/avatar": ["./packages/angular/avatar/index.ts"],
       "@cocokits/angular/avatar-group": ["./packages/angular/avatar-group/index.ts"],
       "@cocokits/angular/avatar-label": ["./packages/angular/avatar-label/index.ts"],
