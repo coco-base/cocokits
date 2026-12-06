@@ -10,12 +10,14 @@ import {
   AvatarGroup,
   AvatarLabel,
   ChipList,
+  DateField,
   FormField,
   Input,
   Radio,
   RadioGroup,
   Select,
   Textarea,
+  TimeField,
 } from '../src/index';
 
 afterEach(cleanup);
@@ -103,6 +105,24 @@ const rows: Row[] = [
     root: '.cck-chip-list',
     ui: (parent, own, wrap) => (
       <FormField size={loose(parent)}>{wrap(<ChipList aria-label="Tags" size={loose(own)} />)}</FormField>
+    ),
+  },
+  {
+    child: 'date-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-date-field',
+    ui: (parent, own, wrap) => (
+      <FormField size={loose(parent)}>{wrap(<DateField.Root aria-label="Day" size={loose(own)} />)}</FormField>
+    ),
+  },
+  {
+    child: 'time-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-time-field',
+    ui: (parent, own, wrap) => (
+      <FormField size={loose(parent)}>{wrap(<TimeField.Root aria-label="Start" size={loose(own)} />)}</FormField>
     ),
   },
   {
