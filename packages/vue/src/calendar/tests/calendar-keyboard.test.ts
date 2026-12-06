@@ -1,0 +1,155 @@
+// @vitest-environment jsdom
+import userEvent from '@testing-library/user-event';
+import { cleanup, screen } from '@testing-library/vue';
+import { createApp, h, ref } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { mountView, view } from '../../internal/tests/mount-helpers';
+import { day, example, focusedDay, heading, next, prev, query, tabStop } from './fixtures';
+
+afterEach(cleanup);
+
+/** Each row: keys pressed on the day button 2026-12-06, and the day that then holds the focus. */
+const DAY_KEYS: readonly (readonly [string, string, string])[] = [
+  ['ArrowRight', '{ArrowRight}', '2026-12-07'],
+  ['ArrowLeft', '{ArrowLeft}', '2026-12-05'],
+  ['ArrowDown', '{ArrowDown}', '2026-12-13'],
+  ['ArrowUp', '{ArrowUp}', '2026-11-29'],
+  ['Home (first day of the week)', '{Home}', '2026-12-06'],
+  ['End (last day of the week)', '{End}', '2026-12-12'],
+  ['PageDown (next month)', '{PageDown}', '2027-01-06'],
+  ['PageUp (previous month)', '{PageUp}', '2026-11-06'],
+  ['Shift+PageDown (next year)', '{Shift>}{PageDown}{/Shift}', '2027-12-06'],
+  ['Shift+PageUp (previous year)', '{Shift>}{PageUp}{/Shift}', '2025-12-06'],
+];
+
+describe('Calendar keyboard in the day view', () => {
+  it.each(DAY_KEYS)('%s moves the focus to the new day', async (_name, keys, expected) => {
+    mountView(() => example());
+    day('2026-12-06').focus();
+    await userEvent.keyboard(keys);
+    expect(focusedDay()).toBe(expected);
+    expect(tabStop()).toBe(document.activeElement);
+  });
+
+  it('pages the months when the focus leaves them and keeps the focus on the cell', async () => {
+    mountView(() => example());
+    await userEvent.click(day('2026-12-31'));
+    await userEvent.keyboard('{ArrowRight}');
+    expect(heading()).toBe('January 2027');
+    expect(focusedDay()).toBe('2027-01-01');
+  });
+
+  it('clamps the day to the length of the month on Page Down', async () => {
+    mountView(() => example({ defaultPlaceholder: new Date(2027, 0, 31) }));
+    day('2027-01-31').focus();
+    await userEvent.keyboard('{PageDown}');
+    expect(focusedDay()).toBe('2027-02-28');
+  });
+
+  it('stops at min and max', async () => {
+    mountView(() => example({ min: '2026-12-05', max: '2026-12-07' }));
+    day('2026-12-06').focus();
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+    expect(focusedDay()).toBe('2026-12-07');
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
+    expect(focusedDay()).toBe('2026-12-05');
+  });
+
+  it('picks the focused day with Enter and with Space', async () => {
+    const onUpdate = vi.fn();
+    mountView(() => example({ 'onUpdate:modelValue': onUpdate }));
+    day('2026-12-06').focus();
+    await userEvent.keyboard('{ArrowRight}{Enter}');
+    expect(day('2026-12-07').hasAttribute('data-selected')).toBe(true);
+    await userEvent.keyboard('{ArrowRight} ');
+    expect(day('2026-12-08').hasAttribute('data-selected')).toBe(true);
+    expect(onUpdate).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('Calendar keyboard in the year and month views', () => {
+  async function openYears(): Promise<void> {
+    await userEvent.click(screen.getByRole('button', { name: /choose month and year/ }));
+  }
+
+  it('moves by cell and by row, and pages by 24 years', async () => {
+    mountView(() => example());
+    await openYears();
+    expect(tabStop()?.getAttribute('data-value')).toBe('2026-01-01');
+    tabStop()?.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(focusedDay()).toBe('2027-01-01');
+    await userEvent.keyboard('{ArrowDown}');
+    expect(focusedDay()).toBe('2031-01-01');
+    await userEvent.keyboard('{Home}');
+    expect(focusedDay()).toBe('2016-01-01');
+    await userEvent.keyboard('{End}');
+    expect(focusedDay()).toBe('2039-01-01');
+    await userEvent.keyboard('{PageDown}');
+    expect(heading()).toBe('2040 – 2063');
+    expect(focusedDay()).toBe('2063-01-01');
+  });
+
+  it('opens the month view of a year with Enter, and the day view of a month, keeping the focus on a cell', async () => {
+    mountView(() => example());
+    await openYears();
+    tabStop()?.focus();
+    await userEvent.keyboard('{ArrowRight}{Enter}');
+    expect(query('.cck-calendar').getAttribute('data-view')).toBe('month');
+    expect(heading()).toBe('2027');
+    expect(focusedDay()).toBe('2027-12-01');
+    await userEvent.keyboard('{ArrowLeft}{Enter}');
+    expect(query('.cck-calendar').getAttribute('data-view')).toBe('day');
+    expect(heading()).toBe('November 2027');
+    expect(focusedDay()).toBe('2027-11-06');
+  });
+});
+
+describe('Calendar focus after a change', () => {
+  it('keeps the focus on the page buttons and the view button', async () => {
+    mountView(() => example());
+    prev().focus();
+    await userEvent.keyboard('{Enter}');
+    expect(heading()).toBe('November 2026');
+    expect(document.activeElement).toBe(prev());
+    next().focus();
+    await userEvent.keyboard('{Enter}');
+    expect(document.activeElement).toBe(next());
+    screen.getByRole('button', { name: /choose month and year/ }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /^2016 – 2039, / }));
+  });
+
+  it('moves no focus when it is outside the calendar', async () => {
+    const focused = ref(new Date(2026, 11, 6));
+    mountView(() => [h('button', { type: 'button' }, 'Outside'), example({ placeholder: focused.value })]);
+    screen.getByRole('button', { name: 'Outside' }).focus();
+    focused.value = new Date(2027, 2, 6);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(heading()).toBe('March 2027');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Outside' }));
+  });
+
+  it('moves the focus to the cell when the parent sets the focused date while a cell has it', async () => {
+    const focused = ref(new Date(2026, 11, 6));
+    mountView(() => example({ placeholder: focused.value }));
+    day('2026-12-06').focus();
+    focused.value = new Date(2027, 2, 6);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(focusedDay()).toBe('2027-03-06');
+  });
+
+  it('focuses the focused date on mount with initialFocus, and not without it', () => {
+    // The app mounts straight into an attached element; the test library moves its container after mounting.
+    const host = document.body.appendChild(document.createElement('div'));
+    const plain = createApp(view(() => example()));
+    plain.mount(host);
+    expect(document.activeElement).toBe(document.body);
+    plain.unmount();
+    const focused = createApp(view(() => example({ initialFocus: true })));
+    focused.mount(host);
+    expect(focusedDay()).toBe('2026-12-06');
+    focused.unmount();
+    host.remove();
+  });
+});
