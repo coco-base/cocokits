@@ -1,0 +1,235 @@
+@use '../state';
+
+// Slider rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// Reads only its own --cck-slider-* tokens. The base writes the geometry as variables on the parts
+// (`--slider-thumb-position`, `--slider-range-start`, `--slider-range-end`, percent of the track), so the theme
+// places the range and the thumbs from them. The root is padded by half a thumb, so a thumb at either end stays
+// inside it. The native input fills its thumb, transparent and without pointer events: the track takes the pointer
+// (the machine measures it), and the input stays the focus target. Every state rule has the same specificity, so
+// source order decides: hover, pressed, invalid, disabled.
+$root: '.cck-slider';
+$track: '> .cck-slider__track';
+$range: '#{$track} > .cck-slider__range';
+$thumb: '#{$track} > .cck-slider__thumb';
+$input: '#{$thumb} > .cck-slider__input';
+$vertical: "[data-orientation='vertical']";
+$invalid: ':where([data-invalid]):where([data-touched], [data-submitted])';
+// A native `fieldset[disabled]` disables the input before the root renders `data-disabled`.
+$disabled: ':where([data-disabled], :has(#{$input}:disabled))';
+$editable: ':where(:not([data-disabled], [data-readonly], :has(#{$input}:disabled)))';
+
+@mixin rules {
+  .cck-slider {
+    --_fill: var(--cck-slider-thumb-color);
+    --_ink: var(--cck-slider-thumb-ink);
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    inline-size: 100%;
+    padding-inline: calc(var(--cck-slider-thumb-size) / 2);
+    user-select: none;
+  }
+
+  // The root sets `display`, so the theme restates the native `hidden`.
+  .cck-slider[hidden] {
+    display: none;
+  }
+
+  // Vertical: the axes swap and the bottom is the start.
+  .cck-slider#{$vertical} {
+    flex-direction: column;
+    inline-size: auto;
+    block-size: 100%;
+    min-block-size: var(--cck-slider-vertical-min-length);
+    padding-inline: 0;
+    padding-block: calc(var(--cck-slider-thumb-size) / 2);
+  }
+
+  // The track is the pointer target. Its `::before` is the hit area, at least 24 CSS px high in every size.
+  .cck-slider__track {
+    position: relative;
+    box-sizing: border-box;
+    flex: 1;
+    block-size: var(--cck-slider-track-height);
+    border-radius: 9999px;
+    background-color: var(--cck-slider-track-bg);
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  .cck-slider__track::before {
+    content: '';
+    position: absolute;
+    box-sizing: border-box;
+    inset-inline: 0;
+    inset-block-start: 50%;
+    block-size: var(--cck-slider-hit-size);
+    translate: 0 -50%;
+  }
+
+  #{$root}#{$vertical} #{$track} {
+    inline-size: var(--cck-slider-track-height);
+    block-size: auto;
+    touch-action: pan-x;
+  }
+
+  #{$root}#{$vertical} #{$track}::before {
+    inset-inline: auto;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    inline-size: var(--cck-slider-hit-size);
+    block-size: 100%;
+    translate: -50% 0;
+  }
+
+  .cck-slider__range {
+    position: absolute;
+    box-sizing: border-box;
+    inset-block: 0;
+    inset-inline-start: var(--slider-range-start);
+    inset-inline-end: calc(100% - var(--slider-range-end));
+    border-radius: inherit;
+    background-color: var(--cck-slider-range-bg);
+  }
+
+  #{$root}#{$vertical} #{$range} {
+    inset-block: auto;
+    inset-inline: 0;
+    inset-block-end: var(--slider-range-start);
+    inset-block-start: calc(100% - var(--slider-range-end));
+  }
+
+  .cck-slider__thumb {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--slider-thumb-position);
+    inline-size: var(--cck-slider-thumb-size);
+    block-size: var(--cck-slider-thumb-size);
+    box-sizing: border-box;
+    translate: -50% -50%;
+    border: var(--cck-slider-thumb-border-width) solid var(--cck-slider-thumb-border-color);
+    border-radius: 50%;
+    background-color: var(--_fill);
+    box-shadow: var(--cck-slider-thumb-shadow);
+  }
+
+  #{$root}#{$vertical} #{$thumb} {
+    inset-block-start: auto;
+    inset-block-end: var(--slider-thumb-position);
+    inset-inline-start: 50%;
+    translate: -50% 50%;
+  }
+
+  .cck-slider__input {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .cck-slider__value {
+    box-sizing: border-box;
+    margin-inline-start: var(--cck-slider-thumb-size);
+    color: var(--cck-slider-value-color);
+    font-family: var(--cck-slider-value-font-family);
+    font-size: var(--cck-slider-value-font-size);
+    line-height: var(--cck-slider-value-line-height);
+    letter-spacing: var(--cck-slider-value-letter-spacing);
+    font-weight: var(--cck-slider-value-font-weight);
+  }
+
+  #{$root}#{$vertical} > .cck-slider__value {
+    margin-inline-start: 0;
+    margin-block-start: var(--cck-slider-thumb-size);
+  }
+
+  #{$root}:where(:hover)#{$editable} #{$thumb} {
+    background-color: state.layer(var(--_fill), var(--_ink), var(--cck-slider-hover-mix));
+  }
+
+  #{$root}:where(:active)#{$editable} #{$thumb} {
+    background-color: state.layer(var(--_fill), var(--_ink), var(--cck-slider-active-mix));
+  }
+
+  // Invalid changes the color of the thumb border and the range.
+  #{$root}#{$invalid} {
+    #{$thumb} {
+      border-color: var(--cck-slider-invalid-color);
+    }
+
+    #{$range} {
+      background-color: var(--cck-slider-invalid-color);
+    }
+  }
+
+  // The slider keeps its look and fades as a whole.
+  #{$root}#{$disabled} {
+    opacity: var(--cck-slider-disabled-opacity);
+
+    #{$track} {
+      cursor: not-allowed;
+    }
+
+    #{$thumb} {
+      box-shadow: none;
+    }
+  }
+
+  #{$root}:where([data-readonly]) #{$track} {
+    cursor: default;
+  }
+
+  .cck-slider__thumb:has(> .cck-slider__input:focus-visible) {
+    outline: var(--cck-slider-focus-width) solid var(--cck-slider-focus-color);
+    outline-offset: var(--cck-slider-focus-offset);
+  }
+
+  // The thumb colors fade between states; the mixin holds the reduced-motion guard. The thumb itself follows the
+  // pointer without delay.
+  .cck-slider__thumb {
+    @include state.transition(background-color, border-color);
+  }
+
+  @media (forced-colors: active) {
+    #{$root} #{$track} {
+      outline: 1px solid CanvasText;
+      background-color: Canvas;
+    }
+
+    #{$root} #{$range} {
+      background-color: Highlight;
+    }
+
+    #{$root} #{$thumb} {
+      border-color: ButtonText;
+      background-color: ButtonFace;
+    }
+
+    // System colors tell the disabled state, so the slider does not fade.
+    #{$root}#{$disabled} {
+      opacity: 1;
+
+      #{$track} {
+        outline-color: GrayText;
+      }
+
+      #{$range} {
+        background-color: GrayText;
+      }
+
+      #{$thumb} {
+        border-color: GrayText;
+        background-color: GrayText;
+      }
+    }
+
+    .cck-slider__thumb:has(> .cck-slider__input:focus-visible) {
+      outline-color: Highlight;
+    }
+  }
+}

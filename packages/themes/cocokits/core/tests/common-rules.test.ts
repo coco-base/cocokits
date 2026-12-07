@@ -64,6 +64,7 @@ describe('focus', () => {
       'Icon Button / Structure',
       'Popover__content / Structure',
       'Radio / Structure',
+      'Slider / Structure',
       'Switch / Structure',
       'Tabs / Structure',
     ]);
@@ -123,8 +124,9 @@ describe('focus', () => {
 });
 
 describe('invalid: only the color of the existing 1px border changes', () => {
-  const rules = [...styles.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{([^{}]*)\}/g)].filter((match) =>
-    match[1].includes('[data-invalid]'),
+  // The Slider names its one invalid token `invalid-color`, and its range is a fill: slider-css.test.ts asserts both rules.
+  const rules = [...styles.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{([^{}]*)\}/g)].filter(
+    (match) => match[1].includes('[data-invalid]') && !match[1].includes('.cck-slider'),
   );
 
   it('finds the invalid rules of the form controls', () => {

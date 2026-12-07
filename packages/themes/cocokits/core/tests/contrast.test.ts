@@ -315,6 +315,7 @@ describe.each(BRANDS)('%s brand', (brand) => {
           ['Checkbox and Radio border', 'on-surface/1', 'surface/1'],
           ['Select check', 'brand/color', 'surface/2'],
           ['Switch thumb border on the page', 'on-surface/3', 'surface/1'],
+          ['Slider thumb border on the page', 'on-surface/3', 'surface/1'],
           ['field active outline', 'focus/2', 'surface/1'],
           ['Accordion, Tabs, Menu item, Chip and Select option ring on the page', 'focus/2', 'surface/1'],
           ['Accordion, Tabs, Menu item, Chip and Select option ring on the second surface', 'focus/2', 'surface/2'],
@@ -346,6 +347,17 @@ describe.each(BRANDS)('%s brand', (brand) => {
     it.each(families)('non-text: the checked Switch rail of %s on the page in %s mode', (family, mode) => {
       pair(`switch edge: ${family} ${mode}`, contrast(active('color', family, mode), color('surface/1', mode)), FILL);
     });
+
+    // The Slider range is the Switch checked fill on the page: the warning and the Yellow brand are below 3:1 (D30), the
+    // thumb border (above) and the thumb position carry the value.
+    it.each(families.filter(([family]) => family !== 'neutral'))(
+      'non-text: the Slider range of %s on the page in %s mode',
+      (family, mode) => {
+        const low = family === 'warning' || (family === 'brand' && brand === 'Yellow');
+        const measured = contrast(active('color', family, mode), color('surface/1', mode));
+        pair(`slider range: ${family} ${mode}`, measured, low ? 1.9 : 3);
+      },
+    );
 
     // By design the off Switch track (`surface/3` with a `surface/3` border) is not a 3:1 boundary on the page: the
     // thumb, whose border passes on the track and on the page above, and its position tell the state.

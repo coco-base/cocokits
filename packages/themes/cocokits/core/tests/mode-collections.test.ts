@@ -34,6 +34,7 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Menu__content / Size', 'size'],
       ['Radio / Size', 'size'],
       ['Select / Size', 'size'],
+      ['Slider / Size', 'size'],
       ['Svg Icon / Size', 'size'],
       ['Switch / Size', 'size'],
       ['Tabs / Size', 'size'],
