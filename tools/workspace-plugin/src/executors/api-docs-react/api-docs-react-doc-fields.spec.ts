@@ -278,6 +278,17 @@ describe('extractReactApiDocs: the fields of the API page', () => {
     ]);
   });
 
+  it('reads a function of a list as one field named after the parameter, not the members of the array', () => {
+    const doc = extract('scope-list', (text) =>
+      text
+        .replace('((value: string) => ReactNode)', '((value: readonly string[]) => ReactNode)')
+        .replace('The value the thing holds.', 'The values the thing holds.'),
+    );
+    expect(doc.parts[0]?.slots.find((slot) => slot.name === 'label')?.scope).toEqual([
+      { name: 'value', type: 'readonly string[]', description: 'The values the thing holds.' },
+    ]);
+  });
+
   it('marks the @param field of a render function framework-only when the prop has a @cckParity reason', () => {
     const doc = extract('scope-parity', (text) =>
       text.replace('   * @param value -', '   * @cckParity A node or a function of the value.\n   * @param value -'),
