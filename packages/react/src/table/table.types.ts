@@ -97,7 +97,7 @@ export interface TableRootProps extends Omit<ComponentPropsWithRef<'table'>, 'co
    * config applies, then `'ascending'`.
    *
    * @defaultValue 'ascending'
-   * @cckSemantic table.sort.start
+   * @cckSemantic table.sortStart
    */
   readonly sortStart?: TableSortDirection | undefined;
   /**
@@ -105,7 +105,7 @@ export interface TableRootProps extends Omit<ComponentPropsWithRef<'table'>, 'co
    * not set, the config applies, then `false`.
    *
    * @defaultValue false
-   * @cckSemantic table.sort.disableClear
+   * @cckSemantic table.sortDisableClear
    */
   readonly sortDisableClear?: boolean | undefined;
   /**
@@ -114,7 +114,7 @@ export interface TableRootProps extends Omit<ComponentPropsWithRef<'table'>, 'co
    *
    * When not set, the table keeps its own list, which starts as `defaultExpandedKeys`.
    *
-   * @cckSemantic table.expanded
+   * @cckSemantic table.expandedKeys
    * @cckParity The controlled value.
    */
   readonly expandedKeys?: readonly string[] | undefined;
@@ -136,7 +136,7 @@ export interface TableRootProps extends Omit<ComponentPropsWithRef<'table'>, 'co
    * @example
    * const [keys, setKeys] = useState<readonly string[]>([]);
    * <Table.Root expandedKeys={keys} onExpandedChange={(next) => setKeys(next)}>...</Table.Root>
-   * @cckSemantic table.expandedChange
+   * @cckSemantic table.expandedKeysChange
    * @cckParity Not available in every framework.
    */
   readonly onExpandedChange?: ((expandedKeys: readonly string[], details: TableChangeDetails) => void) | undefined;

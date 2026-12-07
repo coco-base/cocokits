@@ -69,7 +69,6 @@ export class CckTableHeaderCell {
  * @example
  * <th cckTableHeaderCell column="total"><button cckTableSortTrigger>Total</button></th>
  * @cckPart sortTrigger
- * @cckPart sortIndicator
  * @cckSlot default - The header text. When not set, the button is empty, so name it with `aria-label`.
  */
 @Component({

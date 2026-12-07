@@ -102,7 +102,7 @@ export interface TableRootProps {
    * config applies, then `'ascending'`.
    *
    * @defaultValue 'ascending'
-   * @cckSemantic table.sort.start
+   * @cckSemantic table.sortStart
    */
   readonly sortStart?: TableSortDirection | undefined;
   /**
@@ -110,7 +110,7 @@ export interface TableRootProps {
    * not set, the config applies, then `false`.
    *
    * @defaultValue false
-   * @cckSemantic table.sort.disableClear
+   * @cckSemantic table.sortDisableClear
    */
   readonly sortDisableClear?: boolean | undefined;
   /**
@@ -120,7 +120,7 @@ export interface TableRootProps {
    * When not set, the table keeps its own list, which starts as `defaultExpandedKeys`. If you listen for changes
    * and do not accept one, the old value stays.
    *
-   * @cckSemantic table.expanded
+   * @cckSemantic table.expandedKeys
    * @cckParity Bound with `v-model:expandedKeys`.
    */
   readonly expandedKeys?: readonly string[] | undefined;
@@ -186,7 +186,7 @@ export interface TableRootEmits {
    * @example
    * <TableRoot :expanded-keys="keys" @update:expanded-keys="(next) => (keys = next)">...</TableRoot>
    *
-   * @cckSemantic table.expandedChange
+   * @cckSemantic table.expandedKeysChange
    * @cckParity The `update:expandedKeys` event is the only change event; it carries no reason.
    */
   'update:expandedKeys': [expandedKeys: readonly string[]];

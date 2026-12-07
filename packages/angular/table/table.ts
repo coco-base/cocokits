@@ -95,14 +95,14 @@ export class CckTable {
   /**
    * The direction a column starts with when you sort it. The next click sorts the other way.
    * @defaultValue 'ascending'
-   * @cckSemantic table.sort.start
+   * @cckSemantic table.sortStart
    */
   readonly sortStart = input<TableSortDirection | undefined>(undefined);
 
   /**
    * Whether the third click on a column keeps it sorted, in its start direction, instead of clearing the sort.
    * @defaultValue false
-   * @cckSemantic table.sort.disableClear
+   * @cckSemantic table.sortDisableClear
    */
   readonly sortDisableClear = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: optionalBoolean,
@@ -112,7 +112,7 @@ export class CckTable {
    * The `value` of every expanded row. Use `[(expandedKeys)]` to read and change it.
    * @remarks A click on an expand trigger changes it and emits `expandedKeysChange`. A change from the parent emits nothing.
    * @defaultValue []
-   * @cckSemantic table.expanded
+   * @cckSemantic table.expandedKeys
    */
   readonly expandedKeys = model<readonly string[]>([]);
 
