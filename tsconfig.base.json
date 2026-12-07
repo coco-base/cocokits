@@ -142,6 +142,8 @@
       "@cocokits/react/tabs": ["./packages/react/src/tabs/index.ts"],
       "@cocokits/react/tag": ["./packages/react/src/tag/index.ts"],
       "@cocokits/react/textarea": ["./packages/react/src/textarea/index.ts"],
+      "@cocokits/react/toggle": ["./packages/react/src/toggle/index.ts"],
+      "@cocokits/react/toggle-group": ["./packages/react/src/toggle-group/index.ts"],
       "@cocokits/react/tooltip": ["./packages/react/src/tooltip/index.ts"],
       "@cocokits/react/trailing": ["./packages/react/src/trailing/index.ts"],
       "@cocokits/shared": ["./packages/shared/src/index.ts"],

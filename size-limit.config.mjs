@@ -192,6 +192,8 @@ const entries = [
   { name: '@cocokits/machines/toggle-group', path: 'packages/machines/dist/toggle-group/index.js', limit: '2800 B' },
   { name: '@cocokits/angular/toggle', path: 'dist/packages/angular/fesm2022/cocokits-angular-toggle.mjs', limit: '1700 B' },
   { name: '@cocokits/angular/toggle-group', path: 'dist/packages/angular/fesm2022/cocokits-angular-toggle-group.mjs', limit: '3400 B' },
+  { name: '@cocokits/react/toggle', path: 'packages/react/dist/toggle/index.js', limit: '2400 B' },
+  { name: '@cocokits/react/toggle-group', path: 'packages/react/dist/toggle-group/index.js', limit: '3100 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
