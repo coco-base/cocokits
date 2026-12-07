@@ -21,6 +21,7 @@ import { type TabsOptions, tabsOptions } from './tabs-config';
 import { type TagOptions, tagOptions } from './tag-config';
 import { type TextareaOptions, textareaOptions } from './textarea-config';
 import { type TimeFieldOptions, timeFieldOptions } from './time-field-config';
+import { type TimePickerOptions, timePickerOptions } from './time-picker-config';
 import { type TooltipOptions, tooltipOptions } from './tooltip-config';
 import { modeCollections } from './generated/token-modes';
 
@@ -44,6 +45,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly 'chip-list': ChipListOptions;
     readonly 'date-field': DateFieldOptions;
     readonly 'time-field': TimeFieldOptions;
+    readonly 'time-picker': TimePickerOptions;
     readonly 'field-error': NoOptions;
     readonly 'form-field': FormFieldOptions;
     readonly hint: NoOptions;
@@ -89,6 +91,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     'chip-list': chipListOptions,
     'date-field': dateFieldOptions,
     'time-field': timeFieldOptions,
+    'time-picker': timePickerOptions,
     'field-error': {},
     'form-field': formFieldOptions,
     hint: {},

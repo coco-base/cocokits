@@ -75,6 +75,7 @@ describe('focus', () => {
       'Select / Structure',
       'Textarea / Structure',
       'Time Field / Structure',
+      'Time Picker / Structure',
     ]);
   });
 
@@ -298,6 +299,7 @@ describe('container and hover', () => {
     'Accordion / Structure#trigger-hover-bg',
     'Dialog__content / Structure#close-hover-bg',
     'Popover__content / Structure#close-hover-bg',
+    'Time Picker / Structure#trigger-hover-bg',
   ];
 
   it('has no hover color token besides the neutral surface of a row and of a plain Close', () => {

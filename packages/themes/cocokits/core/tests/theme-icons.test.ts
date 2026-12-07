@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { defineAnatomy, resolveThemeAttrs } from '@cocokits/shared';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { iconButtonSizeModes, svgIconSizeModes } from '../src/generated/token-modes';
-import { checkIcon, chevronDownIcon, circleXmarkIcon, defaultPartIcons } from '@cocokits/icons';
+import { checkIcon, chevronDownIcon, circleXmarkIcon, clockIcon, defaultPartIcons } from '@cocokits/icons';
 import { cocokitsThemeConfig, cocokitsThemeIcons } from '../src/index';
 import type { ThemeIconName } from '../src/theme-icons';
 
@@ -15,37 +15,40 @@ const partsOf = (block: string): string[] =>
   );
 
 describe('cocokitsThemeIcons', () => {
-  it('holds the chevron-down, the check and the circle-xmark icon of the pack', () => {
+  it('holds the chevron-down, the check, the clock and the circle-xmark icon of the pack', () => {
     expect(cocokitsThemeIcons).toEqual({
       'chevron-down': chevronDownIcon,
       check: checkIcon,
+      clock: clockIcon,
       'circle-xmark': circleXmarkIcon,
     });
-    expectTypeOf<ThemeIconName>().toEqualTypeOf<'chevron-down' | 'check' | 'circle-xmark'>();
+    expectTypeOf<ThemeIconName>().toEqualTypeOf<'chevron-down' | 'check' | 'clock' | 'circle-xmark'>();
   });
 });
 
 describe('cocokitsThemeConfig components.*.icons', () => {
-  const { select, accordion, checkbox, chip, autocomplete } = cocokitsThemeConfig.components;
+  const { select, accordion, checkbox, chip, autocomplete, 'time-picker': timePicker } = cocokitsThemeConfig.components;
 
-  it('names the icon of the Select, the Accordion, the Checkbox, the Chip and the Autocomplete', () => {
+  it('names the icon of the Select, the Accordion, the Checkbox, the Chip, the Autocomplete and the Time picker', () => {
     expect({
       select: select.icons,
       accordion: accordion.icons,
       checkbox: checkbox.icons,
       chip: chip.icons,
       autocomplete: autocomplete.icons,
+      'time-picker': timePicker.icons,
     }).toEqual({
       select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
       accordion: { indicator: 'chevron-down' },
       checkbox: { background: 'check' },
       chip: { remove: 'circle-xmark', check: 'check' },
       autocomplete: { clear: 'circle-xmark', optionIndicator: 'check' },
+      'time-picker': { triggerIcon: 'clock', optionIndicator: 'check' },
     });
   });
 
-  const rows = Object.entries({ select, accordion, checkbox, chip, autocomplete }).flatMap(([block, config]) =>
-    Object.entries(config.icons).map(([part, icon]) => ({ block, part, icon })),
+  const rows = Object.entries({ select, accordion, checkbox, chip, autocomplete, 'time-picker': timePicker }).flatMap(
+    ([block, config]) => Object.entries(config.icons).map(([part, icon]) => ({ block, part, icon })),
   );
 
   it.each(rows)(

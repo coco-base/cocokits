@@ -32,6 +32,7 @@
 @use 'components/_chip-list' as chip-list;
 @use 'components/_date-field' as date-field;
 @use 'components/_time-field' as time-field;
+@use 'components/_time-picker' as time-picker;
 @use 'components/_tag' as tag;
 @use 'components/_side-offset' as side-offset;
 
@@ -67,6 +68,7 @@
   @include chip-list.rules;
   @include date-field.rules;
   @include time-field.rules;
+  @include time-picker.rules;
   @include svg-icon.rules;
   @include avatar.rules;
   @include avatar-group.rules;

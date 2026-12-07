@@ -1,0 +1,129 @@
+@use '../state';
+@use 'segmented-field';
+@use 'option-list';
+
+// The rules of the Time picker: the box and the segments of a Time field (the shared segmented-field rules), a quiet
+// round trigger at the end of the box, and the list of the Select (the shared option-list rules). No rule of a
+// segment or an option is written here; this file adds only the field that holds the segments, the trigger, the
+// tabular numbers of the options and the forced-colors look of the trigger. Wrapped in `@layer cocokits` by the entries
+// that include it.
+// The trigger is at least 24 by 24 CSS px, draws no border and does not turn. Its icon takes the size and the color of
+// the Select dropdown icon. The root draws the box, so the trigger keeps its own focus ring; the box takes the halo
+// while a segment has the focus (`data-focused`), as the Time field does.
+@mixin rules {
+  @include segmented-field.rules('time-picker');
+
+  .cck-time-picker__field {
+    box-sizing: border-box;
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // The shared rule colors the separators of an empty field that are direct children of the root; here the field is
+  // between them.
+  .cck-time-picker:where(:not([data-filled]))
+    > .cck-time-picker__field
+    > .cck-time-picker__segment:where([data-type='literal']) {
+    color: var(--cck-time-picker-placeholder-color);
+  }
+
+  .cck-time-picker__trigger {
+    box-sizing: border-box;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--cck-time-picker-trigger-size);
+    min-block-size: var(--cck-time-picker-trigger-size);
+    margin: 0;
+    margin-inline-start: var(--cck-time-picker-trigger-gap);
+    padding: 0;
+    border: 0;
+    border-radius: var(--cck-time-picker-trigger-radius);
+    background-color: transparent;
+    color: var(--cck-time-picker-trigger-color);
+    cursor: pointer;
+    font: inherit;
+
+    @include state.transition(background-color, color, box-shadow);
+
+    &:where(:hover:not(:disabled)),
+    &:where([data-state='open']:not(:disabled)) {
+      background-color: var(--cck-time-picker-trigger-hover-bg);
+      color: var(--cck-time-picker-trigger-hover-color);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 var(--cck-time-picker-focus-ring-width)
+        state.tint(var(--cck-time-picker-focus-color), var(--cck-time-picker-focus-ring-mix));
+    }
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  // The icon comes from the theme's `components.time-picker.icons` (or the author's content). The part is a box whose
+  // font size is the icon size, so the icon (1em) follows it; the color is inherited by the icon (`currentColor`).
+  .cck-time-picker__trigger-icon {
+    box-sizing: border-box;
+    flex: none;
+    display: inline-flex;
+    font-size: var(--cck-time-picker-icon-size);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // A read-only picker keeps its look; the trigger of a disabled picker fades with the box.
+  .cck-time-picker:where([data-disabled]) > .cck-time-picker__trigger {
+    background-color: transparent;
+    cursor: not-allowed;
+  }
+
+  // The list of the Select, for the block `time-picker`. The options show times: the digits have one width.
+  @include option-list.rules('time-picker');
+
+  .cck-time-picker__option {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (forced-colors: active) {
+    .cck-time-picker__trigger {
+      color: ButtonText;
+    }
+
+    .cck-time-picker__trigger:hover,
+    .cck-time-picker__trigger[data-state='open'] {
+      background-color: transparent;
+      outline: var(--cck-time-picker-focus-ring-width) solid ButtonText;
+      outline-offset: calc(-1 * var(--cck-time-picker-focus-ring-width));
+    }
+
+    .cck-time-picker__trigger:focus-visible {
+      box-shadow: none;
+      outline: var(--cck-time-picker-focus-ring-width) solid Highlight;
+    }
+
+    .cck-time-picker:where([data-disabled]) > .cck-time-picker__trigger,
+    .cck-time-picker__trigger:disabled {
+      color: GrayText;
+      outline: none;
+    }
+  }
+}

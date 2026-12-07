@@ -42,6 +42,7 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Tag / Size', 'size'],
       ['Textarea / Size', 'size'],
       ['Time Field / Size', 'size'],
+      ['Time Picker / Size', 'size'],
       ['Tooltip__content / Size', 'size'],
     ]);
   });

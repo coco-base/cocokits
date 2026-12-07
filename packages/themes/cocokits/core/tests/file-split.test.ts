@@ -24,6 +24,7 @@ describe('the theme files stay split', () => {
       '.cck-button',
       '.cck-icon-button',
       '.cck-select',
+      '.cck-time-picker',
     ]) {
       expect(controls.split('\n')).toContain(`  '${control}',`);
     }

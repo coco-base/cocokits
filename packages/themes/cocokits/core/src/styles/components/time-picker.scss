@@ -1,0 +1,10 @@
+@use '_side-offset' as side-offset;
+@use '_time-picker' as time-picker;
+@use '_svg-icon' as svg-icon;
+
+@include side-offset.register;
+
+@layer cocokits {
+  @include time-picker.rules;
+  @include svg-icon.rules;
+}
