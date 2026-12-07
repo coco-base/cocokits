@@ -74,6 +74,7 @@ describe('emitted modules keep their "use client"', () => {
       'input.js',
       'menu-content.js',
       'menu-items.js',
+      'progress.js',
       'radio-group.js',
       'radio.js',
       'select-root.js',
