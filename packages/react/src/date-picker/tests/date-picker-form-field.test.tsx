@@ -1,0 +1,89 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FormField } from '../../form-field';
+import { Hint } from '../../hint';
+import { Label } from '../../label';
+import { DatePicker } from '../index';
+import { content, frames, root, segment, stubTopLayer, trigger } from './fixtures';
+
+beforeEach(() => {
+  stubTopLayer();
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+const inField = (
+  <FormField id="f" label={<Label>Visit</Label>} hint={<Hint>Weekdays only.</Hint>}>
+    <DatePicker.Root locale="en-US" defaultValue="2026-12-05" />
+  </FormField>
+);
+
+describe('DatePicker in a FormField', () => {
+  it('is named by the Label, which renders no for, and the hint describes it', () => {
+    render(inField);
+    const picker = root();
+    expect(picker.getAttribute('aria-labelledby')).toBe('f-label');
+    expect(picker.id).toBe('f-control');
+    expect(document.querySelector('label[for]')).toBeNull();
+    const hint = screen.getByText('Weekdays only.');
+    expect(picker.getAttribute('aria-describedby')).toContain(hint.id);
+    expect(segment('month').getAttribute('aria-describedby')).toContain(hint.id);
+  });
+
+  it('focuses the first segment on a press on the box outside a segment', async () => {
+    const user = userEvent.setup();
+    render(inField);
+    await user.click(root());
+    expect(document.activeElement).toBe(segment('month'));
+  });
+
+  it('registers one control: no warning about a second control', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    render(inField);
+    expect(warn.mock.calls.filter((call) => String(call[0]).includes('FormField holds one control'))).toEqual([]);
+  });
+
+  it('lines up the popup with the box of the field', async () => {
+    const user = userEvent.setup();
+    const rect = (left: number): DOMRect => ({
+      left,
+      right: left + 100,
+      top: 0,
+      bottom: 30,
+      width: 100,
+      height: 30,
+      x: left,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    render(inField);
+    const wrapper = must(document.querySelector<HTMLElement>('.cck-form-field__input-wrapper'));
+    const wrapperRect = vi.spyOn(wrapper, 'getBoundingClientRect').mockReturnValue(rect(40));
+    vi.spyOn(root(), 'getBoundingClientRect').mockReturnValue(rect(10));
+    await user.click(trigger());
+    await frames();
+    expect(content()).not.toBeNull();
+    // The anchor is the box: the content's position reads the wrapper, not the root.
+    expect(wrapperRect).toHaveBeenCalled();
+  });
+
+  it('shows invalid after the user left it, and the error of the field', () => {
+    render(
+      <FormField id="g" label={<Label>Visit</Label>} error="Pick a weekday.">
+        <DatePicker.Root locale="en-US" min="2026-12-10" defaultValue="2026-12-05" touched />
+      </FormField>,
+    );
+    expect(root().hasAttribute('data-invalid')).toBe(true);
+    expect(screen.getByText('Pick a weekday.')).toBeTruthy();
+  });
+});
+
+function must<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error('Expected a value.');
+  return value;
+}
