@@ -9,6 +9,7 @@ export const defaultPartIcons: {
   readonly chip: { readonly remove: 'close'; readonly check: 'check' };
   readonly menu: { readonly itemIndicator: 'check' };
   readonly autocomplete: { readonly clear: 'close'; readonly optionIndicator: 'check' };
+  readonly 'time-picker': { readonly triggerIcon: 'clock'; readonly optionIndicator: 'check' };
 } = {
   select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
   accordion: { indicator: 'chevron-down' },
@@ -16,4 +17,5 @@ export const defaultPartIcons: {
   chip: { remove: 'close', check: 'check' },
   menu: { itemIndicator: 'check' },
   autocomplete: { clear: 'close', optionIndicator: 'check' },
+  'time-picker': { triggerIcon: 'clock', optionIndicator: 'check' },
 };
