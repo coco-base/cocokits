@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import * as dialog from '../dialog/index';
 import * as popover from '../popover/index';
 import * as select from '../select/index';
+import * as slider from '../slider/index';
 import * as tabs from '../tabs/index';
 import * as tooltip from '../tooltip/index';
 
 /** Every component with a config exports its token and its provider function, and no old `DEFAULT_OPTIONS` name. */
 const entries = [
   { name: 'select', module: select, token: 'CCK_SELECT_CONFIG', provider: 'provideCckSelectConfig' },
+  { name: 'slider', module: slider, token: 'CCK_SLIDER_CONFIG', provider: 'provideCckSliderConfig' },
   { name: 'tabs', module: tabs, token: 'CCK_TABS_CONFIG', provider: 'provideCckTabsConfig' },
   { name: 'dialog', module: dialog, token: 'CCK_DIALOG_CONFIG', provider: 'provideCckDialogConfig' },
   { name: 'popover', module: popover, token: 'CCK_POPOVER_CONFIG', provider: 'provideCckPopoverConfig' },
@@ -25,12 +27,13 @@ describe('component config exports', () => {
 });
 
 describe('the app-wide config type', () => {
-  it('has the five component keys, and a wrong key or value is a type error', () => {
+  it('has the component keys, and a wrong key or value is a type error', () => {
     expect(
       provideCckConfig({
         locale: 'de-DE',
         select: { canSelectNullableOptions: true },
         tabs: { preserveContent: true },
+        slider: { labels: { minimum: 'Low' } },
         dialog: { disableClose: true },
         popover: { side: 'top' },
         tooltip: { showDelay: 300 },
@@ -38,6 +41,8 @@ describe('the app-wide config type', () => {
     ).toBeDefined();
     // @ts-expect-error `tabz` is not a component key
     expect(provideCckConfig({ tabz: {} })).toBeDefined();
+    // @ts-expect-error `minimum` is a text
+    expect(provideCckConfig({ slider: { labels: { minimum: 3 } } })).toBeDefined();
     // @ts-expect-error `preserveContent` is a boolean
     expect(provideCckConfig({ tabs: { preserveContent: 'yes' } })).toBeDefined();
     // @ts-expect-error `side` lists the sides
