@@ -26,6 +26,7 @@
       "@cocokits/angular/dialog/testing": ["./packages/angular/dialog/testing/index.ts"],
       "@cocokits/angular/divider": ["./packages/angular/divider/index.ts"],
       "@cocokits/angular/field-error": ["./packages/angular/field-error/index.ts"],
+      "@cocokits/angular/file-upload": ["./packages/angular/file-upload/index.ts"],
       "@cocokits/angular/form-control": ["./packages/angular/form-control/index.ts"],
       "@cocokits/angular/form-field": ["./packages/angular/form-field/index.ts"],
       "@cocokits/angular/hint": ["./packages/angular/hint/index.ts"],

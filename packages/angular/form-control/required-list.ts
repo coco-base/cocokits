@@ -19,12 +19,14 @@ export function reportRequiredList<V extends readonly unknown[]>(
   value: ModelSignal<V>,
   required: Signal<boolean>,
 ): void {
+  // A forms library may write `null` or `undefined` into the model (a reset), so an empty list is any such value.
+  const isEmpty = (list: V | null | undefined): boolean => (list ?? []).length === 0;
   const wrapped = transformedValue(value, {
-    parse: (list: V) => (required() && list.length === 0 ? { value: list, error: requiredError() } : { value: list }),
+    parse: (list: V) => (required() && isEmpty(list) ? { value: list, error: requiredError() } : { value: list }),
     format: (list: V) => list,
   });
   effect(() => {
-    const missing = required() && ((value() as V | null | undefined) ?? []).length === 0;
+    const missing = required() && isEmpty(value());
     const reported = wrapped.parseErrors().length > 0;
     if (missing !== reported)
       untracked(() => {
