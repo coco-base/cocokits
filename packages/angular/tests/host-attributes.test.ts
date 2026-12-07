@@ -16,7 +16,23 @@ import { CckSwitchImports } from '@cocokits/angular/switch';
 import { CckTabsImports } from '@cocokits/angular/tabs';
 import { CckTagImports } from '@cocokits/angular/tag';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
+import { CckTreeImports } from '@cocokits/angular/tree';
 import { describe, expect, it, vi } from 'vitest';
+
+const node = {
+  key: 'a',
+  item: 'a',
+  level: 1,
+  parentKey: null,
+  posInSet: 1,
+  setSize: 1,
+  hasChildren: false,
+  expanded: false,
+  selected: false,
+};
+const treeProps = { items: ['a'], getKey: (item: string) => item, getChildren: () => null, node };
+const treeMarkup = (attributes: string): string =>
+  `<cck-tree aria-label="x" ${attributes} [items]="items" [getKey]="getKey" [getChildren]="getChildren"><cck-tree-item [node]="node" disabled expandable textValue="a" /></cck-tree>`;
 
 /**
  * No Angular host keeps an input of the component as an attribute: a static attribute on a tag makes an input and
@@ -149,6 +165,20 @@ const rows = [
     check: [],
   },
   {
+    host: 'cck-tree',
+    imports: CckTreeImports,
+    markup: treeMarkup('selectionMode="multiple"'),
+    props: treeProps,
+    check: ['selectionmode', 'items', 'getkey', 'getchildren', 'nodeconfig', 'value', 'expandedkeys'],
+  },
+  {
+    host: 'cck-tree-item',
+    imports: CckTreeImports,
+    markup: treeMarkup(''),
+    props: treeProps,
+    check: ['node', 'disabled', 'expandable', 'textvalue'],
+  },
+  {
     host: 'textarea',
     imports: CckTextareaImports,
     markup: '<textarea cckTextarea aria-label="x" value="v"></textarea>',
@@ -176,10 +206,10 @@ const rows = [
 ];
 
 describe('Angular host attributes', () => {
-  it.each(rows)('$host keeps no input as an attribute', async ({ host, imports, markup, check }) => {
+  it.each(rows)('$host keeps no input as an attribute', async ({ host, imports, markup, check, props }) => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await render(markup, { imports: [...imports] });
+    await render(markup, { imports: [...imports], componentProperties: props ?? {} });
     const element = document.querySelector(host);
     expect(element, host).not.toBeNull();
     expect(
