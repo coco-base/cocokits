@@ -190,6 +190,7 @@ const entries = [
   { name: '@cocokits/cdk/date', path: 'packages/cdk/dist/date/index.js', limit: '2 kB' },
   { name: '@cocokits/machines/paginator', path: 'packages/machines/dist/paginator/index.js', limit: '2 kB' },
   { name: '@cocokits/angular/paginator', path: 'dist/packages/angular/fesm2022/cocokits-angular-paginator.mjs', limit: '2 kB' },
+  { name: '@cocokits/react/paginator', path: 'packages/react/dist/paginator/index.js', limit: '2 kB' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
