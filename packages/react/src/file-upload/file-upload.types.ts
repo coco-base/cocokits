@@ -184,7 +184,7 @@ export interface FileUploadRootProps extends Omit<
    */
   readonly required?: boolean | undefined;
   /**
-   * Whether the value is not valid. The root shows `data-invalid`. A refused file does not make it invalid.
+   * Whether the value is not valid. The root shows the invalid state. A refused file does not make it invalid.
    *
    * @defaultValue false
    */

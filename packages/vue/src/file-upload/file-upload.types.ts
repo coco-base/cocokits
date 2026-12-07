@@ -156,8 +156,8 @@ export interface FileUploadRootProps {
    */
   readonly required?: boolean | undefined;
   /**
-   * Whether the control is invalid. The root has `data-invalid` after `touched` or `submitted`, or at once while it is
-   * required and empty.
+   * Whether the control is invalid. The root shows the invalid state after `touched` or `submitted`, or at once while
+   * it is required and empty.
    *
    * @defaultValue false
    */
