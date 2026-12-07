@@ -9,6 +9,7 @@ import { CckInputImports } from '@cocokits/angular/input';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
+import { CckSliderImports } from '@cocokits/angular/slider';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
 import { describe, expect, it } from 'vitest';
 
@@ -19,6 +20,7 @@ const imports = [
   ...CckRadioGroupImports,
   ...CckRadioImports,
   ...CckSelectImports,
+  ...CckSliderImports,
   ...CckChipListImports,
   ...CckCheckboxGroupImports,
   ...CckCheckboxImports,
@@ -135,5 +137,34 @@ describe('Template-driven forms (ngModel)', () => {
     expect(fixture.componentInstance.picked).toEqual(['a']);
     await user.type(screen.getByRole('textbox'), 'one{Enter}');
     expect(fixture.componentInstance.tags).toEqual(['one']);
+  });
+
+  it('binds a Slider with a number and a pair through ngModel, and `required` sees an empty value', async () => {
+    @Component({
+      imports,
+      template: `
+        <form #f="ngForm">
+          <cck-slider name="one" [(ngModel)]="one" required aria-label="One"><input cckSliderThumb /></cck-slider>
+          <cck-slider name="two" [(ngModel)]="two" aria-label="Two">
+            <input cckSliderStartThumb />
+            <input cckSliderEndThumb />
+          </cck-slider>
+        </form>
+      `,
+    })
+    class SliderHost {
+      readonly one = signal<number | null>(null);
+      readonly two = signal<[number, number]>([10, 20]);
+    }
+    const { fixture } = await render(SliderHost);
+    await fixture.whenStable();
+    const form = fixture.debugElement.query((element) => element.name === 'form').injector.get(NgForm);
+    expect(form.controls.one.errors).toEqual({ required: true });
+    expect(screen.getAllByRole<HTMLInputElement>('slider').map((input) => input.value)).toEqual(['0', '10', '20']);
+    fixture.componentInstance.one.set(30);
+    fixture.componentInstance.two.set([5, 6]);
+    await fixture.whenStable();
+    expect(form.controls.one.errors).toBeNull();
+    expect(screen.getAllByRole<HTMLInputElement>('slider').map((input) => input.value)).toEqual(['30', '5', '6']);
   });
 });

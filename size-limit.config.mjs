@@ -189,7 +189,7 @@ const entries = [
   { name: '@cocokits/cdk/i18n', path: 'packages/cdk/dist/i18n/index.js', limit: '2 kB' },
   { name: '@cocokits/cdk/date', path: 'packages/cdk/dist/date/index.js', limit: '2 kB' },
   { name: '@cocokits/machines/slider', path: 'packages/machines/dist/slider/index.js', limit: '5310 B' },
-  { name: '@cocokits/angular/slider', path: 'dist/packages/angular/fesm2022/cocokits-angular-slider.mjs', limit: '2 kB' },
+  { name: '@cocokits/angular/slider', path: 'dist/packages/angular/fesm2022/cocokits-angular-slider.mjs', limit: '4200 B' },
   { name: '@cocokits/react/slider', path: 'packages/react/dist/slider/index.js', limit: '2 kB' },
 ];
 

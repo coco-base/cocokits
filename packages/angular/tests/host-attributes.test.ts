@@ -11,6 +11,7 @@ import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
+import { CckSliderImports } from '@cocokits/angular/slider';
 import { CckSvgIconImports } from '@cocokits/angular/svg-icon';
 import { CckSwitchImports } from '@cocokits/angular/switch';
 import { CckTabsImports } from '@cocokits/angular/tabs';
@@ -69,6 +70,32 @@ const rows = [
     check: [
       'checked',
       'submitvalue',
+      'disabled',
+      'readonly',
+      'required',
+      'invalid',
+      'pending',
+      'touched',
+      'dirty',
+      'submitted',
+    ],
+  },
+  {
+    host: 'cck-slider',
+    imports: CckSliderImports,
+    markup:
+      '<cck-slider aria-label="x" value="1" min="0" max="9" step="1" largeStep="5" minStepsBetweenThumbs="1" orientation="vertical" id="i" name="n" form="f" disabled readonly required invalid pending touched dirty submitted><input cckSliderThumb /></cck-slider>',
+    check: [
+      'value',
+      'min',
+      'max',
+      'step',
+      'largestep',
+      'minstepsbetweenthumbs',
+      'orientation',
+      'id',
+      'name',
+      'form',
       'disabled',
       'readonly',
       'required',
