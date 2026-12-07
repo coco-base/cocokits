@@ -61,6 +61,14 @@ function withCheckedBooleans(checker: ts.TypeChecker, part: ApiPartJson): ApiPar
 interface Export {
   readonly name: string;
   readonly expression: ts.Expression;
+  /** The module of a `export { name } from '<module>'` statement, when the name is re-exported that way. */
+  readonly from?: string;
+}
+
+/** The module of an `export { name } from '<module>'` statement that gives the symbol its name, if there is one. */
+function reExportSourceOf(exported: ts.Symbol): { from?: string } {
+  const specifier = exported.declarations?.find(ts.isExportSpecifier)?.parent.parent.moduleSpecifier;
+  return specifier !== undefined && ts.isStringLiteral(specifier) ? { from: specifier.text } : {};
 }
 
 /**
@@ -85,7 +93,9 @@ function exportsOf(checker: ts.TypeChecker, file: ts.SourceFile): Export[] {
           declaration !== undefined && (ts.isVariableDeclaration(declaration) || ts.isFunctionDeclaration(declaration))
             ? declaration.name
             : undefined;
-        return id !== undefined && ts.isIdentifier(id) ? [{ name: exported.name, expression: id }] : [];
+        return id !== undefined && ts.isIdentifier(id)
+          ? [{ name: exported.name, expression: id, ...reExportSourceOf(exported) }]
+          : [];
       }
       return value.properties.flatMap((property) =>
         ts.isPropertyAssignment(property) && ts.isIdentifier(property.name)
@@ -114,8 +124,8 @@ export function readReactTheme(
   const themeRoot = `${posix(projectRoot)}/`;
   const parts: ThemeRead['parts'][number][] = [];
   const exports: { component: string; name: string }[] = [];
-  for (const { name, expression } of exportsOf(checker, source)) {
-    const reExported = reExportedComponentOf(checker, expression);
+  for (const { name, expression, from } of exportsOf(checker, source)) {
+    const reExported = from === undefined ? reExportedComponentOf(checker, expression) : baseComponentOf('react', from);
     if (reExported !== undefined) {
       exports.push({ component: reExported, name });
       continue;

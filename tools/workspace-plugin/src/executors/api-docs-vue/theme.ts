@@ -105,8 +105,9 @@ export function readVueTheme(
 
 /**
  * The value exports of `src/index.ts` that belong to a component: a `.vue` file of the package (its component is the
- * one the file imports from) and a name re-exported from a base entry point. Other exports (`cocokitsThemeIcons`) and
- * all type exports belong to no component.
+ * one the file imports from) and a name re-exported from a base entry point. Other exports (`cocokitsThemeIcons`), a
+ * name that starts with a lower-case letter (a composable such as `useMessageDialog`, as in the React reader) and all
+ * type exports belong to no component.
  */
 function exportsOf(
   program: ts.Program,
@@ -118,7 +119,7 @@ function exportsOf(
   for (const { specifier, names } of valueExportsOf(program.getSourceFile(index))) {
     const own = specifier.endsWith('.vue') ? ownerOf.get(basename(specifier, '.vue')) : undefined;
     const component = own ?? baseComponentOf('vue', specifier);
-    for (const name of names) {
+    for (const name of names.filter((item) => /^[A-Z]/.test(item))) {
       if (component !== undefined) found.push({ component, name });
       else if (specifier.startsWith('./')) problems.push(`${name}: the export has no owner (${specifier})`);
     }
