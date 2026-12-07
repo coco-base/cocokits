@@ -84,6 +84,7 @@ describe('emitted modules keep their "use client"', () => {
       'tag.js',
       'textarea.js',
       'theme-contexts.js',
+      'toast-viewport.js',
       'tooltip-content.js',
       'tooltip-root.js',
     ]);
