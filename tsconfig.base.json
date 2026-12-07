@@ -137,6 +137,7 @@
       "@cocokits/react/svg-icon": ["./packages/react/src/svg-icon/index.ts"],
       "@cocokits/react/switch": ["./packages/react/src/switch/index.ts"],
       "@cocokits/react/tab-nav": ["./packages/react/src/tab-nav/index.ts"],
+      "@cocokits/react/table": ["./packages/react/src/table/index.ts"],
       "@cocokits/react/tabs": ["./packages/react/src/tabs/index.ts"],
       "@cocokits/react/tag": ["./packages/react/src/tag/index.ts"],
       "@cocokits/react/textarea": ["./packages/react/src/textarea/index.ts"],
