@@ -257,9 +257,15 @@ export interface DatePickerBaseRootProps {
  * <DatePickerRoot v-model="day" aria-label="Birthday" />
  * @example
  * <DatePickerRoot v-model="day" aria-label="Birthday">
- *   <DatePickerField />
- *   <DatePickerTrigger />
- *   <DatePickerContent />
+ *   <DatePickerField v-slot="{ segments }">
+ *     <DatePickerInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+ *   </DatePickerField>
+ *   <DatePickerTrigger>
+ *     <DatePickerTriggerIcon />
+ *   </DatePickerTrigger>
+ *   <DatePickerContent>
+ *     <DatePickerCalendar />
+ *   </DatePickerContent>
  * </DatePickerRoot>
  *
  * @cckPart root

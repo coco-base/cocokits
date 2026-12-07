@@ -17,6 +17,7 @@ defineSlots<{
    *
    * @example
    * <DatePickerTriggerIcon>v</DatePickerTriggerIcon>
+   * @cckSemantic date-picker.triggerIcon
    */
   default?(): unknown;
 }>();

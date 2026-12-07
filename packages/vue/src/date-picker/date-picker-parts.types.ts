@@ -146,6 +146,6 @@ export type DatePickerContentEmits = PopoverContentEmits;
  *   <CalendarGrid />
  * </DatePickerCalendar>
  *
- * @cckProvider
+ * @cckPart calendar
  */
 export type DatePickerCalendarProps = object;
