@@ -34,6 +34,7 @@
       "@cocokits/angular/label": ["./packages/angular/label/index.ts"],
       "@cocokits/angular/leading": ["./packages/angular/leading/index.ts"],
       "@cocokits/angular/menu": ["./packages/angular/menu/index.ts"],
+      "@cocokits/angular/paginator": ["./packages/angular/paginator/index.ts"],
       "@cocokits/angular/popover": ["./packages/angular/popover/index.ts"],
       "@cocokits/angular/popover/testing": ["./packages/angular/popover/testing/index.ts"],
       "@cocokits/angular/prefix": ["./packages/angular/prefix/index.ts"],
