@@ -19,7 +19,8 @@ export interface DatePickerFieldProps extends Omit<
    * @defaultValue 'start'
    * @cckValue start - The field of the start date.
    * @cckValue end - The field of the end date, in a range picker.
-   * @cckSemantic date-picker.position
+   * @cckSemantic none
+   * @cckParity The field of this date; a range picker has two.
    */
   readonly position?: 'start' | 'end' | undefined;
   /**

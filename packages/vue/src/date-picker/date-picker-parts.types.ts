@@ -48,7 +48,8 @@ export interface DatePickerFieldProps extends DatePickerElementProps {
    * Which date of the picker the field holds. A Date picker has one field, `start`; a range picker has `start` and
    * `end`.
    *
-   * @cckSemantic date-picker.position
+   * @cckSemantic none
+   * @cckParity The field of this date; a range picker has two.
    * @defaultValue 'start'
    */
   readonly position?: DatePickerPosition | undefined;
