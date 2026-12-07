@@ -19,6 +19,8 @@ import { CckTabNavImports } from '@cocokits/angular/tab-nav';
 import { CckTabsImports } from '@cocokits/angular/tabs';
 import { CckTagImports } from '@cocokits/angular/tag';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
+import { CckToggleImports } from '@cocokits/angular/toggle';
+import { CckToggleGroupImports } from '@cocokits/angular/toggle-group';
 import { describe, expect, it, vi } from 'vitest';
 import {
   CckAccordionTheme,
@@ -34,6 +36,8 @@ import {
   CckIconButtonTheme,
   CckRadioGroupTheme,
   CckRadioTheme,
+  CckToggleGroupTheme,
+  CckToggleTheme,
   CckSelectTheme,
   CckSvgIconTheme,
   CckSwitchTheme,
@@ -134,6 +138,18 @@ const rows = [
     imports: [...CckRadioGroupImports, CckRadioGroupTheme],
     markup: '<cck-radio-group aria-label="x" size="lg" color="info" labelPosition="before"></cck-radio-group>',
     check: ['size', 'color', 'labelposition'],
+  },
+  {
+    host: 'button',
+    imports: [...CckToggleImports, CckToggleTheme],
+    markup: '<button cckToggle aria-label="x" variant="basic" color="info" size="sm"></button>',
+    check: ['variant', 'color', 'size'],
+  },
+  {
+    host: 'cck-toggle-group',
+    imports: [...CckToggleGroupImports, CckToggleGroupTheme],
+    markup: '<cck-toggle-group aria-label="x" size="lg" color="info"></cck-toggle-group>',
+    check: ['size', 'color'],
   },
   {
     host: 'cck-select',

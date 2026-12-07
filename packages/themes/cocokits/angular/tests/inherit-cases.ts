@@ -8,6 +8,8 @@ import { CckFormField } from '@cocokits/angular/form-field';
 import { CckInput } from '@cocokits/angular/input';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
+import { CckToggleImports } from '@cocokits/angular/toggle';
+import { CckToggleGroupImports } from '@cocokits/angular/toggle-group';
 import { CckSelectImports } from '@cocokits/angular/select';
 import { CckTextarea } from '@cocokits/angular/textarea';
 import {
@@ -19,6 +21,8 @@ import {
   CckFormFieldTheme,
   CckInputTheme,
   CckRadioGroupTheme,
+  CckToggleGroupTheme,
+  CckToggleTheme,
   CckRadioTheme,
   CckSelectTheme,
   CckTextareaTheme,
@@ -31,6 +35,8 @@ export const imports = [
   ...CckChipListImports,
   ...CckRadioImports,
   ...CckRadioGroupImports,
+  ...CckToggleImports,
+  ...CckToggleGroupImports,
   ...CckSelectImports,
   CckButton,
   CckButtonTheme,
@@ -46,6 +52,8 @@ export const imports = [
   CckChipListTheme,
   CckRadioTheme,
   CckRadioGroupTheme,
+  CckToggleTheme,
+  CckToggleGroupTheme,
   CckSelectTheme,
 ];
 
@@ -64,6 +72,10 @@ const radioOf = (option: string) => (wrap: (inner: string) => string) =>
   `<cck-radio-group aria-label="Plan" [${option}]="parent()">${wrap(
     `<cck-radio data-testid="child" submitValue="a" [${option}]="own()">A</cck-radio>`,
   )}</cck-radio-group>`;
+const toggleOf = (option: string) => (wrap: (inner: string) => string) =>
+  `<cck-toggle-group aria-label="Style" [${option}]="parent()">${wrap(
+    `<button cckToggle data-testid="child" value="a" [${option}]="own()">A</button>`,
+  )}</cck-toggle-group>`;
 const avatar =
   '<cck-avatar data-testid="child" [size]="own()"><cck-avatar-fallback>AL</cck-avatar-fallback></cck-avatar>';
 
@@ -113,6 +125,8 @@ export const rows: Row[] = [
   { child: 'radio', option: 'size', parent: 'radio-group', template: radioOf('size') },
   { child: 'radio', option: 'color', parent: 'radio-group', template: radioOf('color') },
   { child: 'radio', option: 'labelPosition', parent: 'radio-group', template: radioOf('labelPosition') },
+  { child: 'toggle', option: 'size', parent: 'toggle-group', template: toggleOf('size') },
+  { child: 'toggle', option: 'color', parent: 'toggle-group', template: toggleOf('color') },
 ];
 
 export const attrOf: Record<string, string> = {
@@ -126,6 +140,11 @@ export const values: Record<string, { parent: string; own: string; override: str
   color: { parent: 'success', own: 'info', override: 'danger', fallback: 'brand' },
   labelPosition: { parent: 'before', own: 'after', override: 'before', fallback: 'after' },
 };
+/** The Toggle is neutral until it sets a color, so its color default differs from the others. */
+export const valuesOf = (row: Row): (typeof values)[string] => ({
+  ...values[row.option],
+  ...(row.child === 'toggle' && row.option === 'color' ? { fallback: 'neutral' } : {}),
+});
 
 /** An `app-root` component that renders the row with the given option values of the parent and the child. */
 export function rootOf(row: Row, parent: Value, own: Value): Type<unknown> {
