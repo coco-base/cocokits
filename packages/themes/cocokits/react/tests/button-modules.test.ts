@@ -75,6 +75,7 @@ describe('emitted modules keep their "use client"', () => {
       'input.js',
       'menu-content.js',
       'menu-items.js',
+      'message-dialog-components.js',
       'radio-group.js',
       'radio.js',
       'select-root.js',
@@ -87,6 +88,7 @@ describe('emitted modules keep their "use client"', () => {
       'theme-contexts.js',
       'tooltip-content.js',
       'tooltip-root.js',
+      'use-message-dialog.js',
     ]);
     expect(emitted.has('index.js')).toBe(true);
   });
