@@ -45,10 +45,10 @@ export interface CckTreeItemRegistration {
  * with `items`, `getKey` and `getChildren`. The root works out the visible nodes as one flat list, `nodes`, and you
  * write one `cck-tree-item` for each node with `@for`.
  *
- * Name the tree with `aria-label` or `aria-labelledby`. The arrow keys move between the nodes, ArrowRight and
- * ArrowLeft open and close them, Home and End go to the ends, Enter clicks the node, Space selects it, `*` opens
- * the siblings and a typed character finds a node by its text. A tree needs at least one node: show a message in
- * place of an empty tree.
+ * Name the tree with `aria-label` or `aria-labelledby`. The arrow keys move between the nodes. ArrowRight and
+ * ArrowLeft open and close them, and Home and End go to the ends. Enter clicks the node and Space selects it. The `*`
+ * key opens the siblings. A typed character finds a node by its text. A tree needs at least one node, so show a
+ * message in place of an empty tree.
  *
  * @example
  * <cck-tree #tree="cckTree" aria-label="Files" [items]="files" [getKey]="key" [getChildren]="children" [(expandedKeys)]="open">
@@ -133,8 +133,14 @@ export class CckTree<T = unknown> {
   /**
    * The visible nodes in order: each root item, and after an open node its children. Read it through a template
    * reference, `#tree="cckTree"`, in a `@for` that writes one `cck-tree-item` for each node.
+   * @example
+   * <cck-tree #tree="cckTree" aria-label="Files" [items]="files" [getKey]="key" [getChildren]="children">
+   *   @for (node of tree.nodes(); track node.key) {
+   *     <cck-tree-item [node]="node">{{ node.item.name }}</cck-tree-item>
+   *   }
+   * </cck-tree>
    * @cckSemantic none
-   * @cckParity Read through a template reference of the root, as the other frameworks give the list to the content of the root.
+   * @cckParity Read through a template reference of the root.
    */
   readonly nodes: Signal<readonly TreeNode<T>[]> = computed(() =>
     flattenTree(this.items(), {

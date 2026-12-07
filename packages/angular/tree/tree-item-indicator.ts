@@ -7,8 +7,9 @@ import { injectCckTreeItem } from './tree-item';
 
 /**
  * The open or closed sign inside an item. It is decorative, so it has `aria-hidden`: the keys act on the node. A
- * click on it opens or closes the node without selecting it. It is hidden while the node cannot open. Leave it empty
- * to draw the icon the theme names for it, else `chevron-down`, or put your own icon in it.
+ * click on it opens or closes the node without selecting it.
+ *
+ * @remarks It is hidden while the node cannot open. Leave it empty to draw the icon the theme names for it, else `chevron-down`, or put your own icon in it.
  *
  * @example
  * <cck-tree-item [node]="node"><cck-tree-item-indicator />{{ node.item.name }}</cck-tree-item>
