@@ -191,6 +191,7 @@ const entries = [
   { name: '@cocokits/machines/file-upload', path: 'packages/machines/dist/file-upload/index.js', limit: '3460 B' },
   { name: '@cocokits/angular/file-upload', path: 'dist/packages/angular/fesm2022/cocokits-angular-file-upload.mjs', limit: '3620 B' },
   { name: '@cocokits/react/file-upload', path: 'packages/react/dist/file-upload/index.js', limit: '3460 B' },
+  { name: '@cocokits/vue/file-upload', path: 'packages/vue/dist/file-upload/index.js', limit: '3430 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

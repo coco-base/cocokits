@@ -168,6 +168,7 @@
       "@cocokits/vue/dialog": ["./packages/vue/src/dialog/index.ts"],
       "@cocokits/vue/divider": ["./packages/vue/src/divider/index.ts"],
       "@cocokits/vue/field-error": ["./packages/vue/src/field-error/index.ts"],
+      "@cocokits/vue/file-upload": ["./packages/vue/src/file-upload/index.ts"],
       "@cocokits/vue/form-field": ["./packages/vue/src/form-field/index.ts"],
       "@cocokits/vue/hint": ["./packages/vue/src/hint/index.ts"],
       "@cocokits/vue/icon-button": ["./packages/vue/src/icon-button/index.ts"],
