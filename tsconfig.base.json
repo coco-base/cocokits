@@ -199,6 +199,7 @@
       "@cocokits/vue/tag": ["./packages/vue/src/tag/index.ts"],
       "@cocokits/vue/textarea": ["./packages/vue/src/textarea/index.ts"],
       "@cocokits/vue/time-field": ["./packages/vue/src/time-field/index.ts"],
+      "@cocokits/vue/time-picker": ["./packages/vue/src/time-picker/index.ts"],
       "@cocokits/vue/tooltip": ["./packages/vue/src/tooltip/index.ts"],
       "@cocokits/vue/trailing": ["./packages/vue/src/trailing/index.ts"]
     }

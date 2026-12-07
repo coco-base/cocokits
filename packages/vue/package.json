@@ -158,6 +158,10 @@
       "types": "./dist/time-field/index.d.ts",
       "default": "./dist/time-field/index.js"
     },
+    "./time-picker": {
+      "types": "./dist/time-picker/index.d.ts",
+      "default": "./dist/time-picker/index.js"
+    },
     "./tooltip": {
       "types": "./dist/tooltip/index.d.ts",
       "default": "./dist/tooltip/index.js"

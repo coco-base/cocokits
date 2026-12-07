@@ -162,8 +162,9 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   );
   useUnnamedWarning(args.componentName, rootElement, { fix: NAME_FIX });
 
+  // The segments are the root's children, or the children of a part inside it (the field part of a picker).
   const segmentElements = (): HTMLElement[] =>
-    Array.from(rootElement.value?.children ?? []).filter((child): child is HTMLElement => child instanceof HTMLElement);
+    Array.from(rootElement.value?.querySelectorAll<HTMLElement>('[data-type]') ?? []);
   const focusUnit = (unit: EditableUnit): void => {
     segmentElements()
       .find((element) => element.dataset.type === unit)
@@ -329,6 +330,9 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       dispatch({ type: 'VALUE.SET', value, reason });
     },
     registerInside,
+    state,
+    context,
+    anchor: computed(() => (primary.value ? (field?.inputWrapper.value ?? null) : null)),
     focus,
     reset,
     element: () => rootElement.value,
