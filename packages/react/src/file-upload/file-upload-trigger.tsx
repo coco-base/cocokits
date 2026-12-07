@@ -37,9 +37,12 @@ function FileUploadTriggerImpl({ render, ref, children, ...rest }: FileUploadTri
 }
 
 /**
- * Opens the file dialog of its `FileUpload.Root`. It renders a `<button type="button">`; render the author's Button
- * with `render`. A click, Enter or Space opens the dialog. A disabled root makes the button natively disabled. A
- * read-only root keeps the button focusable with `aria-disabled="true"` and opens nothing.
+ * Opens the file dialog of its `FileUpload.Root`. It renders a `<button type="button">`; render your Button with
+ * `render`. A click, Enter or Space opens the dialog.
+ *
+ * @remarks
+ * A disabled root makes the button natively disabled. A read-only root keeps the button focusable with
+ * `aria-disabled="true"` and opens nothing.
  *
  * @example
  * <FileUpload.Trigger render={<Button>Choose a file</Button>} />

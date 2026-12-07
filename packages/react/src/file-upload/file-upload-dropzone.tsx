@@ -55,10 +55,12 @@ function FileUploadDropzoneImpl({ render, ref, children, ...rest }: FileUploadDr
 }
 
 /**
- * An area that takes dropped files. It renders a `<div>` with no role, and it is not focusable. A drag that carries
- * files over it sets `data-dragging`, and `data-drag-reject` when it is certain that no dragged file fits `accept`.
- * Drops go through the check of the root. Put a `FileUpload.Trigger` inside it: the button is the way to choose
- * files without dragging.
+ * An area that takes dropped files. It renders a `<div>` with no role, and it is not focusable. Put a
+ * `FileUpload.Trigger` inside it: the button is the way to choose files without dragging.
+ *
+ * @remarks
+ * A drag that carries files over it sets `data-dragging`, and `data-drag-reject` when it is certain that no dragged
+ * file fits `accept`. Drops go through the check of the root.
  *
  * @example
  * <FileUpload.Dropzone>

@@ -281,11 +281,11 @@ function FileUploadRootImpl({
 }
 
 /**
- * The root of a File upload. It renders a `<div role="group">` that holds the value (a list of `File` objects), the
- * author's `FileUpload.Trigger` and `FileUpload.Dropzone` parts, and, after them, a native `<input type="file">`
- * that carries the value in a form. The component never sends a request: render the list of files from `value` and
- * upload them yourself.
+ * The root of a File upload. It renders a `<div role="group">` that holds the list of `File` objects, your
+ * `FileUpload.Trigger` and `FileUpload.Dropzone` parts, and a native `<input type="file">` after them. The
+ * component never sends a request: render the list from `value` and upload the files yourself.
  *
+ * @remarks
  * Every pick and every drop goes through one check, in order: `accept`, `maxSize`, then `maxFiles`. A file that
  * breaks a rule is refused and reported to `onReject`, never added. Without `multiple` a pick replaces the file.
  *

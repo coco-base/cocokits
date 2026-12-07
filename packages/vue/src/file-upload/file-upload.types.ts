@@ -10,15 +10,16 @@ export type { FileUploadChangeReason, FileUploadRejectReason, FileUploadRejectio
 
 /**
  * A control that lets the user choose files with a button or by dropping them on an area. The root holds the native
- * `input type="file"` (the form value) and checks every file against `accept`, `maxSize` and `maxFiles`. Put a
- * `FileUploadTrigger` (your Button) and, if you like, a `FileUploadDropzone` inside it. Bind the files with `v-model`:
- * a list of `File` objects, empty at first. The component never sends a request; you show the list and upload.
+ * `input type="file"` and checks every file against `accept`, `maxSize` and `maxFiles`. Bind the files with `v-model`;
+ * the component never sends a request, so you show the list and upload.
  *
- * The root renders a `<div>` with `role="group"`. Name it: inside a FormField the Label of the field names it, alone
- * give it `aria-label` or `aria-labelledby`. In development the root warns when nothing names it, and when it has a
- * dropzone but no trigger (keyboard and touch users need the trigger).
+ * @remarks
+ * Put a `FileUploadTrigger` (your Button) and, if you like, a `FileUploadDropzone` inside the root. The root renders
+ * a `<div>` with `role="group"`. Name it: inside a FormField the Label of the field names it, alone give it
+ * `aria-label` or `aria-labelledby`. In development the root warns when nothing names it, and when it has a dropzone
+ * but no trigger.
  *
- * @remarks A file that fails a check is never in the value and never makes the control invalid: listen for `reject`
+ * A file that fails a check is never in the value and never makes the control invalid: listen for `reject`
  * and show your own message. `required` blocks a submit while the list is empty. A reset of the form empties the value.
  *
  * @example
@@ -34,7 +35,7 @@ export interface FileUploadRootProps {
    * The chosen files, bound with `v-model`. When not set, the root keeps its own list, which starts empty.
    *
    * When you set it from code (remove one file, clear), the root writes it into the native input and reports
-   * nothing; `accept`, `maxSize` and `maxFiles` do not check it.
+   * nothing. `accept`, `maxSize` and `maxFiles` do not check it.
    *
    * @cckSemantic file-upload.value
    * @cckParity Bound with `v-model`.
@@ -51,10 +52,12 @@ export interface FileUploadRootProps {
    */
   readonly modelModifiers?: Record<string, true> | undefined;
   /**
-   * The native `accept` format, for example `"image/*,.pdf"`. A token is trimmed and compared without case: `.ext`
-   * matches the end of the file name, `type/*` a MIME type that starts with `type/`, any other token the whole MIME
-   * type. The browser's dialog only takes it as a hint, so the root checks every file itself. When not set, the
-   * config decides, then every type passes.
+   * The native `accept` format, for example `"image/*,.pdf"`. The browser's dialog takes it as a hint, so the root
+   * checks every file itself.
+   *
+   * A token is trimmed and compared without case. `.ext` matches the end of the file name, `type/*` a MIME type that
+   * starts with `type/`, and any other token the whole MIME type. When not set, the config decides, then every type
+   * passes.
    *
    * @cckSemantic file-upload.accept
    * @defaultValue ''
@@ -93,14 +96,14 @@ export interface FileUploadRootProps {
   readonly name?: string | undefined;
   /**
    * The id of the form the input belongs to, when it is not the form around the root. It is the `form` attribute of
-   * the native input.
+   * the native input. When not set, the form around the root owns the input.
    *
    * @cckSemantic file-upload.form
    * @cckParity A native attribute of the file input.
    */
   readonly form?: string | undefined;
   /**
-   * The `id` of the root. Inside a FormField, the id the field generated.
+   * The `id` of the root. When not set, the root takes the id the FormField generated, and has none outside a field.
    *
    * @cckSemantic *.id
    */
@@ -114,7 +117,8 @@ export interface FileUploadRootProps {
    */
   readonly ariaLabel?: string | undefined;
   /**
-   * The ids of the elements that name the group. It wins over the Label of the field.
+   * The ids of the elements that name the group. It wins over the Label of the field. When not set, the Label of the
+   * field or `ariaLabel` names it.
    *
    * @cckSemantic *.ariaLabelledBy
    * @remarks Write it as `aria-labelledby` in a template. The prop is its camel-case form.
@@ -122,7 +126,7 @@ export interface FileUploadRootProps {
   readonly ariaLabelledby?: string | undefined;
   /**
    * The ids of the elements that describe the group. Inside a FormField, the ids of its hints and then of its errors
-   * come after them.
+   * come after them. When not set, only the field describes it.
    *
    * @cckSemantic *.ariaDescribedBy
    * @remarks Write it as `aria-describedby` in a template. The prop is its camel-case form.
@@ -205,9 +209,11 @@ export interface FileUploadRootProps {
 /** The events of the FileUploadRoot. */
 export interface FileUploadRootEmits {
   /**
-   * Emits the new files for `v-model` after the user picks or drops files that change the value, and when a reset of
-   * the form empties it. It is the only change event, and it carries the files only. It never fires when your code
-   * sets the value.
+   * Emits the new files for `v-model` after a pick or a drop that changes the value, and after a form reset. It is the
+   * only change event and carries the files only. It never fires when your code sets the value.
+   *
+   * @example
+   * <FileUploadRoot v-model="files" aria-label="Photos" />
    *
    * @cckSemantic file-upload.valueChange
    * @cckParity The `update:modelValue` event is the only change event; it carries the value only.
@@ -227,6 +233,9 @@ export interface FileUploadRootEmits {
    * Emits once when the focus leaves the root, not while it moves between its triggers. Vue's own `blur` does not
    * bubble, so `@blur` on this component would otherwise never fire. It carries the `focusout` event.
    *
+   * @example
+   * <FileUploadRoot v-model="files" aria-label="Photos" @blur="onLeave" />
+   *
    * @cckSemantic none
    * @cckParity The native `focusout` bubbles; this event reports it once, when the focus leaves.
    */
@@ -235,8 +244,10 @@ export interface FileUploadRootEmits {
 
 /**
  * The part that opens the file dialog. It renders a native `<button type="button">`; compose your Button with `asChild`.
- * A click, Enter or Space opens the dialog of the root. A disabled root disables it; a read-only root gives it
- * `aria-disabled="true"` and it opens nothing.
+ * A click, Enter or Space opens the dialog of the root.
+ *
+ * @remarks
+ * A disabled root disables it; a read-only root gives it `aria-disabled="true"` and it opens nothing.
  *
  * @example
  * <FileUploadTrigger>Choose a file</FileUploadTrigger>
@@ -264,8 +275,11 @@ export interface FileUploadTriggerProps {
 
 /**
  * The area that takes dropped files. It renders a `<div>` with no role; it is not focusable, so give keyboard and
- * touch users a `FileUploadTrigger` too. It shows a drag as `data-dragging` and, when no dragged file fits `accept`,
- * `data-drag-reject`. A click on it does nothing.
+ * touch users a `FileUploadTrigger` too.
+ *
+ * @remarks
+ * It shows a drag as `data-dragging` and, when no dragged file fits `accept`, `data-drag-reject`. A click on it
+ * does nothing.
  *
  * @example
  * <FileUploadDropzone>Drop files here <FileUploadTrigger>or browse</FileUploadTrigger></FileUploadDropzone>

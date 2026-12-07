@@ -73,17 +73,21 @@ export interface FileUploadRootProps extends Omit<
   readonly onReject?: ((rejections: readonly FileUploadRejection[]) => void) | undefined;
   /**
    * The kinds of file the root takes, in the native `accept` format, such as `"image/*,.pdf"`. Every pick and drop
-   * is checked against it; a file that fits no token is refused with the reason `type`. It also filters the file
-   * dialog. When not set, the value of the nearest `FileUploadConfigProvider`, then the app-wide `fileUpload`
-   * config applies. Without any, every type passes.
+   * is checked against it, and a file that fits no token is refused with the reason `type`. It also filters the
+   * file dialog.
+   *
+   * When not set, the value of the nearest `FileUploadConfigProvider`, then the app-wide `fileUpload` config
+   * applies. Without any, every type passes.
    *
    * @cckSemantic file-upload.accept
    */
   readonly accept?: string | undefined;
   /**
    * Whether the list may hold more than one file. Off: a pick replaces the file. On: new files are added after the
-   * current ones. When not set, the value of the nearest `FileUploadConfigProvider`, then the app-wide
-   * `fileUpload` config applies, then `false`.
+   * current ones.
+   *
+   * When not set, the value of the nearest `FileUploadConfigProvider`, then the app-wide `fileUpload` config
+   * applies, then `false`.
    *
    * @cckSemantic file-upload.multiple
    * @defaultValue false
@@ -91,16 +95,19 @@ export interface FileUploadRootProps extends Omit<
   readonly multiple?: boolean | undefined;
   /**
    * The most files the list may hold; used with `multiple`. A file that finds no place is refused with the reason
-   * `count`. When not set, the value of the nearest `FileUploadConfigProvider`, then the app-wide `fileUpload`
-   * config applies. Without any, there is no limit.
+   * `count`.
+   *
+   * When not set, the value of the nearest `FileUploadConfigProvider`, then the app-wide `fileUpload` config
+   * applies. Without any, there is no limit.
    *
    * @cckSemantic file-upload.maxFiles
    */
   readonly maxFiles?: number | undefined;
   /**
-   * The largest file in bytes. A bigger file is refused with the reason `size`. When not set, the value of the
-   * nearest `FileUploadConfigProvider`, then the app-wide `fileUpload` config applies. Without any, there is no
-   * limit.
+   * The largest file in bytes. A bigger file is refused with the reason `size`.
+   *
+   * When not set, the value of the nearest `FileUploadConfigProvider`, then the app-wide `fileUpload` config
+   * applies. Without any, there is no limit.
    *
    * @cckSemantic file-upload.maxSize
    */
@@ -118,6 +125,8 @@ export interface FileUploadRootProps extends Omit<
   readonly form?: string | undefined;
   /**
    * The `id` of the root. Inside a `FormField`, an `id` you write wins, and the `Label` follows it.
+   *
+   * When not set, the root takes the id of its `FormField`, and has none outside a field.
    *
    * @cckSemantic file-upload.id
    */
@@ -210,9 +219,7 @@ export interface FileUploadRootProps extends Omit<
   readonly render?: RenderProp<FileUploadRenderProps, undefined> | undefined;
 }
 
-/**
- * Props of the {@link FileUploadTrigger}. Native `button` props pass through, and `ref` reaches the element.
- */
+/** Props of the {@link FileUploadTrigger}. Native `button` props pass through, and `ref` reaches the element. */
 export interface FileUploadTriggerProps extends Omit<ComponentPropsWithRef<'button'>, 'color'> {
   /**
    * Replaces the button, usually with the author's `Button`. Pass an element, or a function of the trigger props
