@@ -58,6 +58,7 @@ function DatePickerCalendarImpl({ children }: DatePickerCalendarProps): ReactEle
  *   </Calendar.Header>
  *   <Calendar.Grid />
  * </DatePicker.Calendar>
+ * @cckProvider
  * @param props - The Calendar props.
  * @returns The rendered calendar.
  */

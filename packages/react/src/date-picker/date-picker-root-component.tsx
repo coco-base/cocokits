@@ -43,11 +43,12 @@ export const DatePickerRoot: DatePickerPart<DatePickerRootProps> = Object.assign
 
 /**
  * A form control for a start and an end date. It works as the `DatePicker.Root`, with two fields and a separator.
+ *
  * The value is `{ start, end }`, or `null`. It is reported when both fields are complete, and `null` once both are
  * empty. A start after the end is kept, and the picker is invalid.
  *
- * The popup holds a range calendar: the first pick sets the start, the second the end, and Escape drops the first
- * pick before it closes the popup. A form gets two inputs, named by `startName` and `endName`.
+ * The popup holds a range calendar: the first pick sets the start and the second sets the end. Escape drops the
+ * first pick before it closes the popup. A form gets two inputs, named by `startName` and `endName`.
  *
  * @example
  * <DateRangePicker.Root aria-label="Trip dates" defaultValue={{ start: '2026-12-05', end: '2026-12-12' }} />

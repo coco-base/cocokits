@@ -90,8 +90,8 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
    */
   readonly ref?: Ref<DatePickerElement> | Ref<HTMLDivElement> | undefined;
   /**
-   * The parts of the picker. When not set, the root draws the default layout: the field (two in a range picker,
-   * with the separator), the trigger with its icon, and the popup with the calendar.
+   * The parts of the picker. When not set, the root draws the default layout. It holds the field (two in a range
+   * picker, with the separator), the trigger with its icon, and the popup with the calendar.
    *
    * @example
    * <DatePicker.Root aria-label="Birthday">
@@ -113,7 +113,7 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
    */
   readonly open?: boolean | undefined;
   /**
-   * The start state of a popup that you do not control with `open`.
+   * The start state of a popup that you do not control with `open`. When not set, the popup starts closed.
    *
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
@@ -152,8 +152,11 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
    */
   readonly max?: CalendarDateInput | null | undefined;
   /**
-   * Returns `true` for a day that cannot be chosen. A typed day it blocks is kept, and the picker is invalid. The
-   * function runs for each drawn day on every render and must be pure.
+   * Returns `true` for a day that cannot be chosen. A typed day it blocks is kept, and the picker is invalid. When not
+   * set, every day can be chosen.
+   *
+   * @remarks
+   * The function runs for each drawn day on every render and must be pure.
    *
    * @example
    * <DatePicker.Root aria-label="Visit" isDateUnavailable={(date) => date.getDay() === 0} />
@@ -164,7 +167,10 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
   readonly isDateUnavailable?: ((date: Date) => boolean) | undefined;
   /**
    * Tone, unavailable and description of a day in the calendar. It wins over the `dayConfig` of the Calendar config
-   * as a whole. The function runs for each drawn day on every render and must be pure.
+   * as a whole. When not set, the Calendar config decides.
+   *
+   * @remarks
+   * The function runs for each drawn day on every render and must be pure.
    *
    * @example
    * <DatePicker.Root aria-label="Visit" dayConfig={(day) => (day.iso === '2026-12-25' ? { unavailable: true } : undefined)} />
@@ -312,6 +318,8 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
   /**
    * Called when focus enters the picker from outside. It is not called when focus moves between its parts.
    *
+   * @example
+   * <DatePicker.Root aria-label="Visit" onFocus={(event) => console.log(event.type)} />
    * @cckSemantic none
    * @cckParity A native event of the element, called only when focus enters or leaves the whole picker.
    */
@@ -319,6 +327,8 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
   /**
    * Called when focus leaves the picker. It is not called when focus moves between its parts.
    *
+   * @example
+   * <DatePicker.Root aria-label="Visit" onBlur={(event) => console.log(event.type)} />
    * @cckSemantic none
    * @cckParity A native event of the element, called only when focus enters or leaves the whole picker.
    */
@@ -435,8 +445,8 @@ export interface DateRangePickerRootProps extends DatePickerBaseRootProps {
    */
   readonly endName?: string | undefined;
   /**
-   * Whether a range may hold an unavailable day. By default, the days beyond the first unavailable day on each side
-   * of the first pick are disabled, and a typed range over an unavailable day is invalid.
+   * Whether a range may hold an unavailable day. When not set, the days past the first unavailable day on each side
+   * of the first pick are disabled. A typed range over an unavailable day is then invalid.
    *
    * @defaultValue false
    * @cckSemantic date-picker.allowNonContiguousRanges

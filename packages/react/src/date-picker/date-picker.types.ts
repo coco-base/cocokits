@@ -17,6 +17,8 @@ export interface DatePickerFieldProps extends Omit<
    * Which date the field holds: `'start'`, or `'end'` in a range picker.
    *
    * @defaultValue 'start'
+   * @cckValue start - The field of the start date.
+   * @cckValue end - The field of the end date, in a range picker.
    * @cckSemantic none
    * @cckParity The field of this date; a range picker has two.
    */
@@ -31,7 +33,8 @@ export interface DatePickerFieldProps extends Omit<
    */
   readonly children?: ((segment: FieldSegment) => ReactNode) | undefined;
   /**
-   * Replaces the field element. Pass an element, or a function of the merged props that returns an element.
+   * Replaces the field element. Pass an element, or a function of the merged props that returns an element. When not
+   * set, the part renders its own element.
    *
    * @cckSemantic none
    * @cckParity Replaces the rendered element with the `render` prop.
@@ -49,7 +52,8 @@ export type DatePickerSegmentProps = SegmentedFieldSegmentBaseProps;
 /** Props that a part with an element and a `render` prop shares. */
 interface DatePickerSpanProps extends Omit<ComponentPropsWithRef<'span'>, 'color'> {
   /**
-   * Replaces the element. Pass an element, or a function of the merged props that returns an element.
+   * Replaces the element. Pass an element, or a function of the merged props that returns an element. When not set,
+   * the part renders its own element.
    *
    * @cckSemantic none
    * @cckParity Replaces the rendered element with the `render` prop.
@@ -67,6 +71,8 @@ export interface DatePickerSeparatorProps extends DatePickerSpanProps {
   /**
    * The text between the two fields. When not set, it is an en dash.
    *
+   * @example
+   * <DateRangePicker.Separator>to</DateRangePicker.Separator>
    * @cckSemantic date-picker.separator
    */
   readonly children?: ReactNode | undefined;
@@ -100,6 +106,8 @@ export interface DatePickerCalendarProps {
    * The parts of the calendar, written as under a `Calendar.Root`. When not set, the calendar draws its default
    * layout.
    *
+   * @example
+   * <DatePicker.Calendar><Calendar.Grid /></DatePicker.Calendar>
    * @cckSemantic date-picker.calendarDefault
    */
   readonly children?: ReactNode | undefined;

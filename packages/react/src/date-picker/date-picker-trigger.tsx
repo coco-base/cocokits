@@ -29,11 +29,11 @@ function DatePickerTriggerImpl({ children, className, ...rest }: DatePickerTrigg
 }
 
 /**
- * The button that opens and closes the popup. It is the trigger of the popup, so it also has the class,
- * `aria-haspopup="dialog"`, `aria-expanded` and `data-state` of a `Popover.Trigger`. It is disabled while the
- * picker is disabled or read-only. Its name is the `openCalendar` text.
+ * The button that opens and closes the popup. It is disabled while the picker is disabled or read-only. Its name is
+ * the `openCalendar` text.
  *
- * It draws the `TriggerIcon` when it has no children. Native button props pass through, and `ref` reaches the
+ * It is the trigger of the popup, so it also has the class, `aria-haspopup="dialog"`, `aria-expanded` and
+ * `data-state` of a `Popover.Trigger`. It draws the `TriggerIcon` when it has no children. Native button props pass through, and `ref` reaches the
  * element.
  *
  * @example
