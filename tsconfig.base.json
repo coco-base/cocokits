@@ -24,6 +24,7 @@
       "@cocokits/angular/chip": ["./packages/angular/chip/index.ts"],
       "@cocokits/angular/chip-list": ["./packages/angular/chip-list/index.ts"],
       "@cocokits/angular/date-field": ["./packages/angular/date-field/index.ts"],
+      "@cocokits/angular/date-picker": ["./packages/angular/date-picker/index.ts"],
       "@cocokits/angular/dialog": ["./packages/angular/dialog/index.ts"],
       "@cocokits/angular/dialog/testing": ["./packages/angular/dialog/testing/index.ts"],
       "@cocokits/angular/divider": ["./packages/angular/divider/index.ts"],

@@ -1,5 +1,5 @@
 import { InjectionToken, type Provider, type Signal } from '@angular/core';
-import { provideComponentConfig } from '@cocokits/angular-core';
+import { injectComponentConfig, provideComponentConfig } from '@cocokits/angular-core';
 import type { CalendarConfig } from '@cocokits/machines/calendar';
 
 /**
@@ -17,6 +17,9 @@ declare module '@cocokits/angular-core' {
     calendar?: CckCalendarConfig | undefined;
   }
 }
+
+/** The built-in defaults of the Calendar config. */
+export const CALENDAR_DEFAULTS: CckCalendarConfig = { weekdayFormat: 'narrow', fixedWeeks: false };
 
 /**
  * The configuration of every calendar below the provider. A raw `useValue` is the whole config of this level; use `provideCckCalendarConfig()` to merge with the config above.
@@ -38,4 +41,16 @@ export const CCK_CALENDAR_CONFIG: InjectionToken<CckCalendarConfig | Signal<CckC
  */
 export function provideCckCalendarConfig(config: CckCalendarConfig | Signal<CckCalendarConfig>): Provider {
   return provideComponentConfig(CCK_CALENDAR_CONFIG, config);
+}
+
+/**
+ * Reads the Calendar config by the precedence rule: the instance values, the providers, the app-wide key, the
+ * defaults. Call it in an injection context. A block built on the Calendar reads the same config with it.
+ *
+ * @param instanceValues - The values set on the instance, read when the config is read.
+ * @returns The merged config, as a signal.
+ * @internal
+ */
+export function injectCalendarConfig(instanceValues?: () => Partial<CckCalendarConfig>): Signal<CckCalendarConfig> {
+  return injectComponentConfig('calendar', CCK_CALENDAR_CONFIG, CALENDAR_DEFAULTS, instanceValues);
 }

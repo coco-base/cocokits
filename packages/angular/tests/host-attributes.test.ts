@@ -7,6 +7,7 @@ import { CckCheckboxImports } from '@cocokits/angular/checkbox';
 import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckDateFieldImports } from '@cocokits/angular/date-field';
+import { CckDatePickerImports } from '@cocokits/angular/date-picker';
 import { CckDividerImports } from '@cocokits/angular/divider';
 import { CckFieldErrorImports } from '@cocokits/angular/field-error';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
@@ -208,6 +209,42 @@ const rows = [
     markup:
       '<cck-date-field aria-label="x" name="n" form="f" locale="en-US" labels="l" min="2026-01-01" max="2026-12-31" value="v" disabled readonly required invalid />',
     check: ['name', 'form', 'locale', 'labels', 'min', 'max', 'value', 'disabled', 'readonly', 'required', 'invalid'],
+  },
+  {
+    host: 'cck-date-picker',
+    imports: CckDatePickerImports,
+    markup:
+      '<cck-date-picker aria-label="x" name="n" form="f" locale="en-US" labels="l" min="2026-01-01" max="2026-12-31" value="v" opened closeOnSelect dateFilter="d" dayConfig="d" startAt="2026-01-01" startView="year" numberOfMonths="2" pagedNavigation side="top" align="end" disabled readonly required invalid />',
+    check: [
+      'name',
+      'form',
+      'locale',
+      'labels',
+      'min',
+      'max',
+      'value',
+      'opened',
+      'closeonselect',
+      'datefilter',
+      'dayconfig',
+      'startat',
+      'startview',
+      'numberofmonths',
+      'pagednavigation',
+      'side',
+      'align',
+      'disabled',
+      'readonly',
+      'required',
+      'invalid',
+    ],
+  },
+  {
+    host: 'cck-date-range-picker',
+    imports: CckDatePickerImports,
+    markup:
+      '<cck-date-range-picker aria-label="x" startName="a" endName="b" separator="to" allowNonContiguousRanges value="v" disabled />',
+    check: ['startname', 'endname', 'separator', 'allownoncontiguousranges', 'value', 'disabled'],
   },
   {
     host: 'cck-time-field',

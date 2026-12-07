@@ -18,7 +18,7 @@ export { CckCalendarHeading } from './calendar-heading';
 export { CckCalendarNextTrigger, CckCalendarPrevTrigger } from './calendar-pager';
 export { CckCalendarViewTrigger } from './calendar-view-trigger';
 export { CckCalendarViewTriggerIcon } from './calendar-view-trigger-icon';
-export { CCK_CALENDAR_CONFIG, provideCckCalendarConfig } from './calendar-config';
+export { CCK_CALENDAR_CONFIG, injectCalendarConfig, provideCckCalendarConfig } from './calendar-config';
 export type { CckCalendarConfig } from './calendar-config';
 export { CCK_CALENDAR_HOST, provideCckCalendarHost } from './calendar-host';
 export type { CckCalendarHost } from './calendar-host';

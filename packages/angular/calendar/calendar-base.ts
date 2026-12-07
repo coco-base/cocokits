@@ -18,7 +18,7 @@ import {
   type ModelSignal,
   type Signal,
 } from '@angular/core';
-import { IdGenerator, injectComponentConfig, injectLocale, themeAttrs } from '@cocokits/angular-core';
+import { IdGenerator, injectLocale, themeAttrs } from '@cocokits/angular-core';
 import { coerceDate, type DateRange, type DayOfWeek } from '@cocokits/cdk/date';
 import {
   calendarAnatomy,
@@ -34,11 +34,10 @@ import {
   type CalendarView,
   type CalendarWeekdayFormat,
 } from '@cocokits/machines/calendar';
-import { CCK_CALENDAR_CONFIG, type CckCalendarConfig } from './calendar-config';
+import { injectCalendarConfig, type CckCalendarConfig } from './calendar-config';
 import { CCK_CALENDAR_HOST } from './calendar-host';
 
 /** The built-in config of a calendar. */
-const CALENDAR_DEFAULTS: CckCalendarConfig = { weekdayFormat: 'narrow', fixedWeeks: false };
 
 /** The calendar that a part belongs to. A root provides itself, and gives it to the templates the author wrote. @internal */
 export const CCK_CALENDAR = new InjectionToken<CckCalendarBase<Date | DateRange>>('CCK_CALENDAR');
@@ -255,7 +254,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly id = inject(IdGenerator).getId(calendarAnatomy.classes.root);
   private readonly appLocale = injectLocale();
-  private readonly config = injectComponentConfig('calendar', CCK_CALENDAR_CONFIG, CALENDAR_DEFAULTS, () => ({
+  private readonly config = injectCalendarConfig(() => ({
     firstDayOfWeek: this.firstDayOfWeek(),
     weekdayFormat: this.weekdayFormat(),
     fixedWeeks: this.fixedWeeks(),

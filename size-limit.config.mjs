@@ -203,6 +203,7 @@ const entries = [
   { name: '@cocokits/machines/date-picker', path: 'packages/machines/dist/date-picker/index.js', limit: '6550 B' },
   { name: '@cocokits/react/date-picker', path: 'packages/react/dist/date-picker/index.js', limit: '15.6 kB' },
   { name: '@cocokits/vue/date-picker', path: 'packages/vue/dist/date-picker/index.js', limit: '16.4 kB' },
+  { name: '@cocokits/angular/date-picker', path: 'dist/packages/angular/fesm2022/cocokits-angular-date-picker.mjs', limit: '7300 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

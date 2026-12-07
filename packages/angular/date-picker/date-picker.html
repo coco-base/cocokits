@@ -1,0 +1,104 @@
+<span
+  cckDatePickerField
+  position="start"
+  [engineContext]="fieldInputs().start.engine"
+  [fieldProps]="fieldInputs().start.props"
+  [value]="sideValues().start"
+  (valueChangeDetails)="_onFieldChange('start', $event)"
+></span>
+@if (range) {
+<span [class]="separatorProps.class" [cckAttrs]="theme().separator" [attr.aria-hidden]="separatorProps['aria-hidden']"
+  >{{ separatorText() }}</span
+>
+<span
+  cckDatePickerField
+  position="end"
+  [engineContext]="fieldInputs().end.engine"
+  [fieldProps]="fieldInputs().end.props"
+  [value]="sideValues().end"
+  (valueChangeDetails)="_onFieldChange('end', $event)"
+></span>
+}
+<button
+  class="cck-date-picker__trigger"
+  modal
+  [cckPopoverTriggerFor]="popup"
+  [cckAttrs]="theme().trigger"
+  [open]="openState()"
+  [attr.aria-label]="triggerProps()['aria-label']"
+  [attr.disabled]="triggerProps().disabled ? '' : null"
+  (openChange)="_onPopoverOpen($event)"
+>
+  <span
+    [class]="triggerIconProps.class"
+    [cckAttrs]="theme().triggerIcon"
+    [attr.aria-hidden]="triggerIconProps['aria-hidden']"
+  >
+    @if (_triggerIconTemplate(); as icon) {
+    <ng-container [ngTemplateOutlet]="icon" />
+    } @else {
+    <cck-svg-icon [iconName]="iconName()" />
+    }
+  </span>
+</button>
+@for (entry of hiddenInputs(); track entry.index) {
+<input
+  #hidden
+  type="text"
+  tabindex="-1"
+  aria-hidden="true"
+  autocomplete="off"
+  [attr.style]="hiddenStyle"
+  [attr.name]="entry.input.name ?? null"
+  [attr.form]="form() ?? null"
+  [attr.required]="entry.input.required ? '' : null"
+  [attr.disabled]="entry.input.disabled ? '' : null"
+  [attr.value]="entry.text"
+  (invalid)="_onHiddenInvalid($event)"
+/>
+}
+<ng-template #popup>
+  <cck-popover-content
+    class="cck-date-picker__content"
+    [cckAttrs]="theme().content"
+    [attr.aria-label]="contentProps()['aria-label']"
+    [side]="side()"
+    [align]="align()"
+    (focusin)="onFocusIn($event)"
+    (focusout)="onFocusOut($event)"
+  >
+    @if (range) {
+    <cck-range-calendar
+      #calendar
+      [selected]="rangeValue()"
+      [allowNonContiguousRanges]="context().allowNonContiguousRanges === true"
+      [min]="min()"
+      [max]="max()"
+      [dateFilter]="dateFilter()"
+      [dayConfig]="dayConfig()"
+      [startAt]="calendarStart()"
+      [view]="startView()"
+      [numberOfMonths]="numberOfMonths()"
+      [pagedNavigation]="pagedNavigation()"
+      [locale]="locale()"
+      (selectedChange)="_onPick($event)"
+    />
+    } @else {
+    <cck-calendar
+      #calendar
+      [selected]="singleValue()"
+      [min]="min()"
+      [max]="max()"
+      [dateFilter]="dateFilter()"
+      [dayConfig]="dayConfig()"
+      [startAt]="calendarStart()"
+      [view]="startView()"
+      [numberOfMonths]="numberOfMonths()"
+      [pagedNavigation]="pagedNavigation()"
+      [locale]="locale()"
+      (selectedChange)="_onPick($event)"
+    />
+    }
+    <ng-content />
+  </cck-popover-content>
+</ng-template>

@@ -13,6 +13,7 @@ export const defaultPartIcons: {
     readonly nextTrigger: 'chevron-right';
     readonly viewTriggerIcon: 'chevron-down';
   };
+  readonly 'date-picker': { readonly triggerIcon: 'calendar' };
 } = {
   select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
   accordion: { indicator: 'chevron-down' },
@@ -20,4 +21,5 @@ export const defaultPartIcons: {
   chip: { remove: 'close', check: 'check' },
   menu: { itemIndicator: 'check' },
   calendar: { prevTrigger: 'chevron-left', nextTrigger: 'chevron-right', viewTriggerIcon: 'chevron-down' },
+  'date-picker': { triggerIcon: 'calendar' },
 };
