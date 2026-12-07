@@ -16,11 +16,18 @@ export type AutocompleteValueOf<T = string, M extends boolean = false> = M exten
  * @example
  * <AutocompleteRoot v-model="fruit">
  *   <AutocompleteInput aria-label="Fruit" />
+ *   <AutocompleteCancel />
  *   <AutocompleteContent>
- *     <AutocompleteItem value="Apple">
- *       <AutocompleteItemIndicator />
- *       <AutocompleteItemText>Apple</AutocompleteItemText>
- *     </AutocompleteItem>
+ *     <AutocompleteGroup>
+ *       <AutocompleteLabel>Fruit</AutocompleteLabel>
+ *       <AutocompleteItem value="Apple">
+ *         <AutocompleteOptionLeading><SvgIcon icon-name="heart" /></AutocompleteOptionLeading>
+ *         <AutocompleteItemIndicator />
+ *         <AutocompleteItemText>Apple</AutocompleteItemText>
+ *         <AutocompleteOptionDescription>Sweet and crisp</AutocompleteOptionDescription>
+ *       </AutocompleteItem>
+ *     </AutocompleteGroup>
+ *     <AutocompleteSeparator />
  *     <AutocompleteEmpty>No fruit found</AutocompleteEmpty>
  *   </AutocompleteContent>
  * </AutocompleteRoot>
