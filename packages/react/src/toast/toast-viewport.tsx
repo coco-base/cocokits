@@ -88,6 +88,8 @@ function ToastViewportImpl({
  * @example
  * <Toast.Viewport hotkey={['altKey', 'KeyT']} />
  * @cckPart viewport
+ * @cckSemantic none
+ * @cckParity Not available in every framework.
  * @param props - The Viewport props.
  * @returns The portal, or nothing before the Provider mounted.
  */

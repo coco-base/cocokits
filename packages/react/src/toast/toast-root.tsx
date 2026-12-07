@@ -93,6 +93,8 @@ function ToastRootImpl({ toast, render, children, ref, ...rest }: ToastRootProps
  *   <Toast.Close />
  * </Toast.Root>
  * @cckPart root
+ * @cckSemantic none
+ * @cckParity Not available in every framework.
  * @param props - The Root props.
  * @returns The rendered element.
  */

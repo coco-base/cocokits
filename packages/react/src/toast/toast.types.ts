@@ -143,7 +143,8 @@ export interface ToastViewportProps extends Omit<ComponentPropsWithRef<'div'>, '
    *     </Toast.Root>
    *   ))}
    * </Toast.Viewport>
-   * @cckSemantic toast.default
+   * @cckSemantic none
+   * @cckParity Not available in every framework.
    */
   readonly children?: ReactNode | undefined;
   /**
@@ -152,7 +153,8 @@ export interface ToastViewportProps extends Omit<ComponentPropsWithRef<'div'>, '
    *
    * @remarks Every entry must hold at once: a `KeyboardEvent.code`, or the name of a modifier. `[]` turns the hotkey off.
    * @defaultValue ['F8']
-   * @cckSemantic toast.hotkey
+   * @cckSemantic none
+   * @cckParity Not available in every framework.
    */
   readonly hotkey?: readonly string[] | undefined;
   /**
@@ -160,7 +162,8 @@ export interface ToastViewportProps extends Omit<ComponentPropsWithRef<'div'>, '
    * app-wide `toast` config, then its default.
    *
    * @defaultValue \{ close: 'Close', viewport: (hotkey) =\> 'Notifications (' + hotkey + ')' \}
-   * @cckSemantic toast.labels
+   * @cckSemantic none
+   * @cckParity Not available in every framework.
    */
   readonly labels?: Partial<ToastLabels> | undefined;
   /**
@@ -187,7 +190,8 @@ export interface ToastRootProps extends Omit<ComponentPropsWithRef<'div'>, 'colo
   /**
    * The toast this root draws, from `useToastManager().toasts`.
    *
-   * @cckSemantic toast.toast
+   * @cckSemantic none
+   * @cckParity Not available in every framework.
    */
   readonly toast: ToastObject;
   /**
@@ -199,7 +203,8 @@ export interface ToastRootProps extends Omit<ComponentPropsWithRef<'div'>, 'colo
    *   <Toast.Description />
    *   <Toast.Close />
    * </Toast.Root>
-   * @cckSemantic toast.default
+   * @cckSemantic none
+   * @cckParity Not available in every framework.
    */
   readonly children?: ReactNode | undefined;
   /**
