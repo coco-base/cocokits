@@ -7,6 +7,8 @@ import {
   FormField,
   Radio,
   RadioGroup,
+  Toggle,
+  ToggleGroup,
   Select,
   Textarea,
 } from '../src/index';
@@ -26,6 +28,13 @@ export interface InheritCase {
   readonly ui: (parent: Value, own: Value) => ReactElement;
 }
 
+const toggle = (option: string, parent: Value, own: Value): ReactElement => (
+  <ToggleGroup aria-label="Style" {...{ [option]: loose(parent) }}>
+    <Toggle value="a" {...{ [option]: loose(own) }}>
+      A
+    </Toggle>
+  </ToggleGroup>
+);
 const avatar = (own: Value): ReactElement => (
   <Avatar.Root size={loose(own)}>
     <Avatar.Fallback>AL</Avatar.Fallback>
@@ -63,6 +72,22 @@ export const inheritCases: InheritCase[] = [
     parent: 'before',
     own: 'after',
     ui: (p, o) => radio('labelPosition', p, o),
+  },
+  {
+    name: 'toggle size',
+    root: 'cck-toggle',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => toggle('size', p, o),
+  },
+  {
+    name: 'toggle color',
+    root: 'cck-toggle',
+    attr: 'data-cck-color',
+    parent: 'success',
+    own: 'info',
+    ui: (p, o) => toggle('color', p, o),
   },
   {
     name: 'avatar from avatar group',
