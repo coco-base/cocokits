@@ -191,7 +191,7 @@ const entries = [
   { name: '@cocokits/machines/tree', path: 'packages/machines/dist/tree/index.js', limit: '3.5 kB' },
   { name: '@cocokits/angular/tree', path: 'dist/packages/angular/fesm2022/cocokits-angular-tree.mjs', limit: '3.2 kB' },
   { name: '@cocokits/react/tree', path: 'packages/react/dist/tree/index.js', limit: '3950 B' },
-  { name: '@cocokits/react/tree', path: 'packages/react/dist/tree/index.js', limit: '2 kB' },
+  { name: '@cocokits/vue/tree', path: 'packages/vue/dist/tree/index.js', limit: '3.4 kB' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

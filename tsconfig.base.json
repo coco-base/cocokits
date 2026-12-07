@@ -143,7 +143,6 @@
       "@cocokits/react/tooltip": ["./packages/react/src/tooltip/index.ts"],
       "@cocokits/react/trailing": ["./packages/react/src/trailing/index.ts"],
       "@cocokits/react/tree": ["./packages/react/src/tree/index.ts"],
-      "@cocokits/react/tree": ["./packages/react/src/tree/index.ts"],
       "@cocokits/shared": ["./packages/shared/src/index.ts"],
       "@cocokits/theme-cocokits": ["./packages/themes/cocokits/core/src/index.ts"],
       "@cocokits/theme-cocokits-angular": ["./packages/themes/cocokits/angular/src/index.ts"],
@@ -189,7 +188,8 @@
       "@cocokits/vue/tag": ["./packages/vue/src/tag/index.ts"],
       "@cocokits/vue/textarea": ["./packages/vue/src/textarea/index.ts"],
       "@cocokits/vue/tooltip": ["./packages/vue/src/tooltip/index.ts"],
-      "@cocokits/vue/trailing": ["./packages/vue/src/trailing/index.ts"]
+      "@cocokits/vue/trailing": ["./packages/vue/src/trailing/index.ts"],
+      "@cocokits/vue/tree": ["./packages/vue/src/tree/index.ts"]
     }
   }
 }
