@@ -43,6 +43,7 @@
       "@cocokits/angular/radio/testing": ["./packages/angular/radio/testing/index.ts"],
       "@cocokits/angular/select": ["./packages/angular/select/index.ts"],
       "@cocokits/angular/select/testing": ["./packages/angular/select/testing/index.ts"],
+      "@cocokits/angular/slider": ["./packages/angular/slider/index.ts"],
       "@cocokits/angular/suffix": ["./packages/angular/suffix/index.ts"],
       "@cocokits/angular/svg-icon": ["./packages/angular/svg-icon/index.ts"],
       "@cocokits/angular/switch": ["./packages/angular/switch/index.ts"],
