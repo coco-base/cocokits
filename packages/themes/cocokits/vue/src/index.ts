@@ -195,6 +195,18 @@ export type {
 export type { TooltipContentEmits, TooltipContentProps, TooltipRootProps, TooltipSize } from './tooltip.types';
 export { default as Tag } from './Tag.vue';
 export type { TagProps, TagVariant, TagColor, TagSize, TagDot } from './tag.types';
+export { default as TreeRoot } from './TreeRoot.vue';
+export { default as TreeItem } from './TreeItem.vue';
+export { TreeItemIndicator } from '@cocokits/vue/tree';
+export type {
+  TreeChangeReason,
+  TreeItemIndicatorProps,
+  TreeNode,
+  TreeNodeConfig,
+  TreeRootEmits,
+  TreeSelectionMode,
+} from '@cocokits/vue/tree';
+export type { TreeItemColor, TreeItemProps, TreeRootProps, TreeSize } from './tree.types';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
