@@ -221,3 +221,15 @@ export type { DateFieldRootProps, DateFieldSize } from './date-field.types';
 export { default as TimeFieldRoot } from './TimeFieldRoot.vue';
 export { TimeFieldInput } from '@cocokits/vue/time-field';
 export type { TimeFieldRootProps, TimeFieldSize } from './time-field.types';
+export { default as DatePickerRoot } from './DatePickerRoot.vue';
+export { default as DateRangePickerRoot } from './DateRangePickerRoot.vue';
+export {
+  DatePickerCalendar,
+  DatePickerContent,
+  DatePickerField,
+  DatePickerInput,
+  DatePickerSeparator,
+  DatePickerTrigger,
+  DatePickerTriggerIcon,
+} from '@cocokits/vue/date-picker';
+export type { DatePickerRootProps, DatePickerSize, DateRangePickerRootProps } from './date-picker.types';

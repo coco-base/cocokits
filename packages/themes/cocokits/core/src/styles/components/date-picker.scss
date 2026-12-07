@@ -1,0 +1,5 @@
+@use '_date-picker' as date-picker;
+
+@layer cocokits {
+  @include date-picker.rules;
+}

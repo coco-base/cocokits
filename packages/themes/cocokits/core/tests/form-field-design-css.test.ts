@@ -6,7 +6,7 @@ const css = ['form-field', 'label', 'hint', 'input', 'textarea', 'chip-list', 'f
   .join('\n');
 const FIELD = '.cck-form-field';
 const BOX =
-  '.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-date-field, > .cck-time-field)';
+  '.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-date-field, > .cck-date-picker, > .cck-time-field)';
 const DISABLED = '.cck-form-field:where([data-disabled], :has(';
 const size = (mode: string, name: string): string | undefined => sizeTokenOf(FIELD, mode, `form-field-${name}`);
 const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
@@ -172,7 +172,7 @@ describe('form field design match: rules', () => {
   ])('squares the corners of the box and of a Select trigger that touch the %s addon', (zone, side) => {
     const prefix = `.cck-form-field__wrapper:has(> .cck-${zone}:not([hidden])) > .cck-form-field__input-wrapper`;
     for (const selector of [
-      `${prefix}:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-date-field, > .cck-time-field)`,
+      `${prefix}:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-date-field, > .cck-date-picker, > .cck-time-field)`,
       `${prefix} > .cck-select > .cck-select__trigger`,
     ]) {
       const rule = css.slice(css.indexOf(selector));

@@ -164,6 +164,11 @@ describe.each(BRANDS)('%s brand', (brand) => {
       );
     });
 
+    it.each(MODES)('date picker trigger icon on the box and on its hover fill in %s mode', (mode) => {
+      pair(`trigger icon: text/3 on surface/1 ${mode}`, ratio('text/3', 'surface/1', mode), 4.5);
+      pair(`trigger icon on hover: text/1 on surface/1 ${mode}`, ratio('text/1', 'surface/1', mode), 4.5);
+    });
+
     it.each(MODES)('border and invalid border on the surface in %s mode', (mode) => {
       pair(`field border: border/2 ${mode}`, ratio('border/2', 'surface/1', mode), 1.2); // WCAG 1.4.11 asks 3; the light border is 1.27
       pair(`invalid border: danger/color ${mode}`, ratio('danger/color', 'surface/1', mode), 3);

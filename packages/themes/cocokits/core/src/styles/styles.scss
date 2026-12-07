@@ -30,6 +30,7 @@
 @use 'components/_chip' as chip;
 @use 'components/_chip-list' as chip-list;
 @use 'components/_date-field' as date-field;
+@use 'components/_date-picker' as date-picker;
 @use 'components/_time-field' as time-field;
 @use 'components/_tag' as tag;
 @use 'components/_calendar' as calendar;
@@ -65,6 +66,7 @@
   @include chip.rules;
   @include chip-list.rules;
   @include date-field.rules;
+  @include date-picker.rules;
   @include time-field.rules;
   @include svg-icon.rules;
   @include avatar.rules;

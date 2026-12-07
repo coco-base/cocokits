@@ -11,7 +11,7 @@ const OUTSIDE = ['.cck-form-field__wrapper > .cck-leading', '.cck-form-field__wr
 const list = (selectors: string[]): string => selectors.join(',\n  ');
 const WRAPPER = '> .cck-form-field__wrapper > .cck-form-field__input-wrapper';
 const BOX =
-  '.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-date-field, > .cck-time-field)';
+  '.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-date-field, > .cck-date-picker, > .cck-time-field)';
 /** The field root when it renders data-disabled or its control is natively disabled. */
 const DISABLED = `.cck-form-field:where([data-disabled], :has(${WRAPPER} > :is(.cck-input, .cck-textarea):disabled, ${WRAPPER} > .cck-chip-list > .cck-chip-list__input:disabled, ${WRAPPER} > .cck-select > .cck-select__trigger:disabled))`;
 const AFFIX = `${DISABLED} ${WRAPPER} > :is(.cck-prefix, .cck-suffix)`;

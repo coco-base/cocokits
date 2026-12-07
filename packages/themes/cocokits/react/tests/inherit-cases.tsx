@@ -5,6 +5,7 @@ import {
   AvatarLabel,
   ChipList,
   DateField,
+  DatePicker,
   FormField,
   Radio,
   RadioGroup,
@@ -141,6 +142,18 @@ export const inheritCases: InheritCase[] = [
     ui: (p, o) => (
       <FormField size={loose(p)}>
         <DateField.Root aria-label="Day" size={loose(o)} />
+      </FormField>
+    ),
+  },
+  {
+    name: 'date picker from form field',
+    root: 'cck-date-picker',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <FormField size={loose(p)}>
+        <DatePicker.Root aria-label="Day" size={loose(o)} />
       </FormField>
     ),
   },

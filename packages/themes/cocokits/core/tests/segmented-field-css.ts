@@ -8,7 +8,7 @@ interface TokenFile {
 }
 
 /** The Date field and the Time field share one mixin: the same assertions run on both, with the name of the block. */
-export function describeSegmentedFieldCss(block: 'date-field' | 'time-field'): void {
+export function describeSegmentedFieldCss(block: 'date-field' | 'date-picker' | 'time-field'): void {
   describe(`${block} theme`, () => {
     const root = `.cck-${block}`;
     const segment = `${root}__segment`;

@@ -9,7 +9,7 @@
 // below always wins and source order decides between the states. The facts come from the root (`data-focused`: focus
 // is in a segment). Focus is the border in the focus color and a halo around the box; `--_focus` is that color,
 // which an invalid field replaces. A segment shows no outline: the fill of the focused segment is its focus look.
-@mixin rules($prefix) {
+@mixin rules($prefix, $focus-when-open: false) {
   $root: '.cck-#{$prefix}';
   $segment: '.cck-#{$prefix}__segment';
   $token: '--cck-#{$prefix}';
@@ -66,6 +66,18 @@
     &:where([data-focused]) {
       border-color: var(--_focus);
       box-shadow: 0 0 0 var(#{$token}-focus-ring-width) state.tint(var(--_focus), var(#{$token}-focus-ring-mix));
+    }
+  }
+
+  // A field that opens a popup keeps its focus look while the popup is open: the focus is then inside the popup.
+  @if $focus-when-open {
+    #{$root}:where([data-state='open']) {
+      border-color: var(--_focus);
+      box-shadow: 0
+        0
+        0
+        var(--cck-#{$prefix}-focus-ring-width)
+        state.tint(var(--_focus), var(--cck-#{$prefix}-focus-ring-mix));
     }
   }
 

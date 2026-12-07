@@ -10,6 +10,7 @@ $box-controls: (
   '.cck-textarea',
   '.cck-chip-list',
   '.cck-date-field',
+  '.cck-date-picker',
   '.cck-time-field',
 );
 
@@ -24,6 +25,7 @@ $text-controls: (
 // prettier-ignore
 $focus-fact-controls: (
   '.cck-date-field',
+  '.cck-date-picker',
   '.cck-time-field',
 );
 
@@ -51,9 +53,10 @@ $controls: join($box-controls, '> ');
 $text-children: join($text-controls, '> ');
 $wrapper: '> .cck-form-field__wrapper > .cck-form-field__input-wrapper';
 $box: '.cck-form-field__input-wrapper:has(#{$controls})';
-// The text box of the control has the focus; a button inside the box shows its own ring.
+// The text box of the control has the focus (or the picker's popup is open); a button inside the box shows its own ring.
 $focused: ':has(> :is(#{join($text-controls)}):focus-visible,' +
-  ' > .cck-chip-list > .cck-chip-list__input:focus-visible,' + ' > :is(#{join($focus-fact-controls)})[data-focused])';
+  ' > .cck-chip-list > .cck-chip-list__input:focus-visible,' + ' > :is(#{join($focus-fact-controls)})[data-focused],' +
+  " > .cck-date-picker[data-state='open'])";
 // The field is disabled by the fact its root renders, or natively: its control sits in a `<fieldset disabled>`, which
 // the root does not tell.
 $disabled: ':where([data-disabled], :has(#{$wrapper} > :is(#{join($text-controls)}):disabled,' +

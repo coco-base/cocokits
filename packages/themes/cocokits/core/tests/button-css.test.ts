@@ -84,6 +84,8 @@ const HOVER_BLOCKS = [
   // A chip's remove button tints on hover; a chip list's box shows it on its border, as a text box.
   'chip',
   'chip-list',
+  // The trigger tints on hover and press, as an icon button (date-picker-css.test.ts asserts it).
+  'date-picker',
   'menu',
 ];
 const defined = (name: string): boolean => INLINE_PROPERTIES.includes(name) || tokensCss.includes(`${name}:`);

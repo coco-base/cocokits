@@ -1,0 +1,125 @@
+@use '../state';
+@use 'segmented-field';
+
+// The rules of the Date picker and the Date range picker (one block `date-picker`). The box and the segments are the
+// shared rules of a segmented field under this block's name and tokens. Wrapped in `@layer cocokits` by the entries
+// that include this mixin.
+// Standalone the root draws the Input box; the focus look also shows while the popup is open, as the root's focus
+// is then inside the popup. A Form field input wrapper draws the box instead (_form-field.scss), so the root is
+// borderless there. The trigger is a real button at the end of the box; it is also the Popover trigger, so it has
+// no rule of the Popover's. The content is also the Popover content: it keeps that look and only lifts the width cap
+// and flattens the Calendar. Both rules name two classes of one element, so the order of the sheets does not matter.
+@mixin rules {
+  @include segmented-field.rules('date-picker', $focus-when-open: true);
+
+  .cck-date-picker__field {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-date-picker__separator {
+    box-sizing: border-box;
+    padding-inline: var(--cck-date-picker-separator-padding-inline);
+    color: var(--cck-date-picker-separator-color);
+  }
+
+  .cck-date-picker__trigger {
+    box-sizing: border-box;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--cck-date-picker-trigger-size);
+    min-block-size: var(--cck-date-picker-trigger-size);
+    margin: 0;
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--cck-date-picker-trigger-radius);
+    background-color: transparent;
+    color: var(--cck-date-picker-trigger-color);
+    cursor: pointer;
+    font: inherit;
+
+    @include state.transition(background-color, color);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    // Hover and the open popup share the look; a press is stronger. Disabled is last, so it wins.
+    &:where(:hover, [data-state='open']) {
+      background-color: state.tint(
+        var(--cck-date-picker-trigger-hover-color),
+        var(--cck-date-picker-trigger-hover-mix)
+      );
+      color: var(--cck-date-picker-trigger-hover-color);
+    }
+
+    &:where(:active) {
+      background-color: state.tint(
+        var(--cck-date-picker-trigger-hover-color),
+        var(--cck-date-picker-trigger-active-mix)
+      );
+    }
+
+    &:focus-visible {
+      outline: var(--cck-date-picker-focus-ring-width) solid var(--cck-date-picker-focus-color);
+      outline-offset: 0;
+    }
+
+    &:disabled {
+      background-color: transparent;
+      color: var(--cck-date-picker-trigger-color);
+      opacity: var(--cck-date-picker-disabled-opacity);
+      cursor: not-allowed;
+    }
+  }
+
+  // The icon is a box whose font size is the icon size, so the icon (1em) and the author's content follow it.
+  .cck-date-picker__trigger-icon {
+    box-sizing: border-box;
+    flex: none;
+    display: inline-flex;
+    font-size: var(--cck-date-picker-trigger-icon-size);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // The width cap of the Popover is for text; the calendar sets the width here, and the viewport still bounds it.
+  .cck-date-picker__content.cck-popover__content {
+    box-sizing: border-box;
+    max-inline-size: calc(100vw - 2 * var(--cck-date-picker-content-gutter));
+  }
+
+  // The popup is the surface, so the Calendar inside draws none of its own.
+  .cck-date-picker__content > .cck-calendar {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  @media (forced-colors: active) {
+    .cck-date-picker__trigger {
+      &:focus-visible {
+        outline-color: Highlight;
+      }
+
+      &:disabled {
+        color: GrayText;
+        opacity: 1;
+      }
+    }
+  }
+}
