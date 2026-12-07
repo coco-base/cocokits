@@ -66,6 +66,7 @@ describe('focus', () => {
       'Radio / Structure',
       'Switch / Structure',
       'Tabs / Structure',
+      'Toast / Structure',
     ]);
     expect(haloed.map((c) => c.name).sort()).toEqual([
       'Chip List / Structure',
@@ -294,6 +295,8 @@ describe('container and hover', () => {
     'Accordion / Structure#trigger-hover-bg',
     'Dialog__content / Structure#close-hover-bg',
     'Popover__content / Structure#close-hover-bg',
+    'Toast / Structure#action-hover-bg',
+    'Toast / Structure#close-hover-bg',
   ];
 
   it('has no hover color token besides the neutral surface of a row and of a plain Close', () => {

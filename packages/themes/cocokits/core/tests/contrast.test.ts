@@ -240,6 +240,24 @@ describe.each(BRANDS)('%s brand', (brand) => {
     });
   });
 
+  describe('toast type looks (WCAG 1.4.3, 4.5:1)', () => {
+    it.each(MODES.flatMap((mode) => ['info', 'success', 'warning', 'danger'].map((family) => [family, mode] as const)))(
+      'the text of %s on its container in %s mode',
+      (family, mode) => {
+        pair(
+          `toast ${family}: ${mode}`,
+          contrast(color(`${family}/on-container`, mode), color(`${family}/container`, mode)),
+          4.5,
+        );
+      },
+    );
+
+    it.each(MODES)('the plain toast text and the action label on the surface in %s mode', (mode) => {
+      pair(`toast title: text/1 ${mode}`, ratio('text/1', 'surface/1', mode), 4.5);
+      pair(`toast description: text/3 ${mode}`, ratio('text/3', 'surface/1', mode), 4.5);
+    });
+  });
+
   describe('menu items on the panel (WCAG 1.4.3, 4.5:1)', () => {
     it.each(MODES)('item text on the panel and on the highlighted item in %s mode', (mode) => {
       pair(`menu item: text/1 on surface/1 ${mode}`, ratio('text/1', 'surface/1', mode), 4.5);
