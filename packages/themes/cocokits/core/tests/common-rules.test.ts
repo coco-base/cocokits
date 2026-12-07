@@ -57,6 +57,7 @@ describe('focus', () => {
   it('names the outline tokens for the button-like parts and the halo tokens for the five field boxes', () => {
     expect(outlined.map((c) => c.name).sort()).toEqual([
       'Accordion / Structure',
+      'Breadcrumb / Structure',
       'Button / Structure',
       'Checkbox / Structure',
       'Chip / Structure',

@@ -95,6 +95,8 @@ const PLACEMENT: Readonly<Record<string, readonly string[] | undefined>> = {
   ],
   // A Label spaces an icon before its text and a Badge or Tag after it with its own gap.
   'label svg-icon': ['margin-inline-end'],
+  // The Breadcrumb spaces an icon before the text of a link or the page.
+  'breadcrumb svg-icon': ['margin-inline-end', 'vertical-align'],
   'label badge': ['margin-inline-start'],
   'label tag': ['margin-inline-start'],
   // The Divider in a Menu runs from edge to edge of the list: its inline margin undoes the padding of the list.
