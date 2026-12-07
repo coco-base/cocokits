@@ -1,13 +1,34 @@
 import { InjectionToken, type Provider, type Signal } from '@angular/core';
 import { provideComponentConfig } from '@cocokits/angular-core';
-import type { TableConfigMembers } from '@cocokits/machines/table';
+import type { TableLabels, TableRowConfig, TableRowState, TableSortDirection } from '@cocokits/machines/table';
 
 /**
  * The options of every table below the provider. Give it with `provideCckTableConfig()`, `CCK_TABLE_CONFIG` or the
  * `table` key of `provideCckConfig()`. An input on the table wins over it, then the nearest provider, then the
  * app-wide key, then the built-in default.
  */
-export type CckTableConfig = TableConfigMembers;
+export interface CckTableConfig {
+  /**
+   * The direction a column starts with when a first press sorts it.
+   * @defaultValue 'ascending'
+   */
+  readonly sortStart?: TableSortDirection | undefined;
+  /**
+   * Whether the cycle of a column ends at the start direction instead of clearing the sort on the third press.
+   * @defaultValue false
+   */
+  readonly sortDisableClear?: boolean | undefined;
+  /**
+   * The built-in texts. `expandTrigger` names an expand trigger that has no label of its own.
+   * @defaultValue { expandTrigger: 'Toggle details' }
+   */
+  readonly labels?: Partial<TableLabels> | undefined;
+  /**
+   * A function that gives each row a tone, a disabled state and a description from the facts of the row.
+   * @remarks The tone is the value of the `color` option of your theme, and the description becomes `aria-description` of the row.
+   */
+  readonly rowConfig?: ((row: TableRowState) => TableRowConfig) | undefined;
+}
 
 declare module '@cocokits/angular-core' {
   interface CckGlobalConfig {
