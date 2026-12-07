@@ -202,7 +202,8 @@ export class CckToggleGroup<T extends string = string> implements FormValueContr
   });
 
   /**
-   * Which arrow keys move between the Toggles. It also sets `aria-orientation` on a `radiogroup` and `data-orientation` on both roles.
+   * Which arrow keys move between the Toggles: Left and Right while `horizontal`, Up and Down while `vertical`.
+   * @remarks A single group also sets `aria-orientation`; the attribute `data-orientation` is on both roles.
    * @cckSemantic toggle-group.orientation
    * @defaultValue 'horizontal'
    */
