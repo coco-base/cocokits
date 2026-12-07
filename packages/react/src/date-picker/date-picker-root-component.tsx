@@ -33,6 +33,16 @@ function DateRangePickerRootImpl(props: DateRangePickerRootProps): ReactElement 
  *
  * @example
  * <DatePicker.Root aria-label="Birthday" defaultValue="2026-12-05" />
+ * @example
+ * <DatePicker.Root aria-label="Birthday">
+ *   <DatePicker.Field>{(segment) => <DatePicker.Segment segment={segment} />}</DatePicker.Field>
+ *   <DatePicker.Trigger>
+ *     <DatePicker.TriggerIcon />
+ *   </DatePicker.Trigger>
+ *   <DatePicker.Content>
+ *     <DatePicker.Calendar />
+ *   </DatePicker.Content>
+ * </DatePicker.Root>
  * @cckPart root
  * @param props - The DatePicker.Root props.
  * @returns The rendered picker.
@@ -52,6 +62,14 @@ export const DatePickerRoot: DatePickerPart<DatePickerRootProps> = Object.assign
  *
  * @example
  * <DateRangePicker.Root aria-label="Trip dates" defaultValue={{ start: '2026-12-05', end: '2026-12-12' }} />
+ * @example
+ * <DateRangePicker.Root aria-label="Trip dates">
+ *   <DatePicker.Field position="start" />
+ *   <DatePicker.Separator>to</DatePicker.Separator>
+ *   <DatePicker.Field position="end" />
+ *   <DatePicker.Trigger />
+ *   <DatePicker.Content />
+ * </DateRangePicker.Root>
  * @cckPart root
  * @param props - The DateRangePicker.Root props.
  * @returns The rendered picker.

@@ -18,7 +18,7 @@ import { DATE_PICKER_LAYOUT_IMPORTS } from './date-picker-layout';
  * @remarks The Calendar's `cckCalendarCellDef` and `cckCalendarHeader` templates in the picker tag reach its calendar. Add `CckCalendarImports` for them.
  * @example
  * <cck-date-range-picker [(value)]="trip" [numberOfMonths]="2" aria-label="Trip dates" />
- * <!-- In the class: readonly trip = signal<DateRange | null>({ start: new Date(2026, 11, 7), end: new Date(2026, 11, 13) }); -->
+ * <!-- In the class: readonly trip = signal({ start: new Date(2026, 11, 7), end: new Date(2026, 11, 13) }); -->
  * @cckPart root
  * @cckPart field
  * @cckPart segment
@@ -26,6 +26,7 @@ import { DATE_PICKER_LAYOUT_IMPORTS } from './date-picker-layout';
  * @cckPart trigger
  * @cckPart triggerIcon
  * @cckPart content
+ * @cckPart calendar
  * @cckSlot default - Your own content under the calendar in the popup. It is created with the picker but shows only while the popup is open. When not set, the popup holds the calendar only.
  * @cckSlot triggerIcon ng-template[cckDatePickerTriggerIcon] - Your own markup for the icon of the trigger. When not set, the part draws the icon of the theme.
  */

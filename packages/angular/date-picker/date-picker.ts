@@ -18,7 +18,7 @@ import { DATE_PICKER_LAYOUT_IMPORTS } from './date-picker-layout';
  * @remarks The segment texts come from the Date field config (`dateField`). The calendar texts, the week start and the `dayConfig` come from the Calendar config (`calendar`). The Calendar's `cckCalendarCellDef` and `cckCalendarHeader` templates in the picker tag reach its calendar. Add `CckCalendarImports` for them.
  * @example
  * <cck-date-picker [(value)]="birthday" aria-label="Date of birth" />
- * <!-- In the class: readonly birthday = signal<Date | null>(new Date(2026, 11, 5)); -->
+ * <!-- In the class: readonly birthday = signal(new Date(2026, 11, 5)); -->
  * @example
  * <cck-date-picker aria-label="Visit" [closeOnSelect]="false" #picker>
  *   <button type="button" (click)="picker.close()">Done</button>
@@ -29,6 +29,7 @@ import { DATE_PICKER_LAYOUT_IMPORTS } from './date-picker-layout';
  * @cckPart trigger
  * @cckPart triggerIcon
  * @cckPart content
+ * @cckPart calendar
  * @cckSlot default - Your own content under the calendar in the popup. It is created with the picker but shows only while the popup is open. When not set, the popup holds the calendar only.
  * @cckSlot triggerIcon ng-template[cckDatePickerTriggerIcon] - Your own markup for the icon of the trigger. When not set, the part draws the icon of the theme.
  */

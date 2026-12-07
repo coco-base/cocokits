@@ -19,8 +19,7 @@ export interface DatePickerFieldProps extends Omit<
    * @defaultValue 'start'
    * @cckValue start - The field of the start date.
    * @cckValue end - The field of the end date, in a range picker.
-   * @cckSemantic none
-   * @cckParity The field of this date; a range picker has two.
+   * @cckSemantic date-picker.position
    */
   readonly position?: 'start' | 'end' | undefined;
   /**
@@ -90,7 +89,16 @@ export type DatePickerTriggerProps = PopoverTriggerProps;
  *
  * @cckPart triggerIcon
  */
-export type DatePickerTriggerIconProps = DatePickerSpanProps;
+export interface DatePickerTriggerIconProps extends DatePickerSpanProps {
+  /**
+   * The icon. When not set, the part draws the icon of the theme.
+   *
+   * @example
+   * <DatePicker.TriggerIcon>v</DatePicker.TriggerIcon>
+   * @cckSemantic date-picker.triggerIcon
+   */
+  readonly children?: ReactNode | undefined;
+}
 
 /**
  * Props of the `Content` part: the popup. It takes the props of `Popover.Content`; the children replace the
