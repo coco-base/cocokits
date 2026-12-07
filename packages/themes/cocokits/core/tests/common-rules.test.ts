@@ -66,6 +66,7 @@ describe('focus', () => {
       'Radio / Structure',
       'Switch / Structure',
       'Tabs / Structure',
+      'Tree / Structure',
     ]);
     expect(haloed.map((c) => c.name).sort()).toEqual([
       'Chip List / Structure',

@@ -19,6 +19,7 @@ import { type TabsOptions, tabsOptions } from './tabs-config';
 import { type TagOptions, tagOptions } from './tag-config';
 import { type TextareaOptions, textareaOptions } from './textarea-config';
 import { type TooltipOptions, tooltipOptions } from './tooltip-config';
+import { type TreeOptions, treeOptions } from './tree-config';
 import { modeCollections } from './generated/token-modes';
 
 /** A component the theme supports with no options of its own (the field or the box that holds it places it). */
@@ -61,6 +62,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly textarea: TextareaOptions;
     readonly tooltip: TooltipOptions;
     readonly trailing: NoOptions;
+    readonly tree: TreeOptions;
   };
 }
 
@@ -102,5 +104,6 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     textarea: textareaOptions,
     tooltip: tooltipOptions,
     trailing: {},
+    tree: treeOptions,
   },
 });

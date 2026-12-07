@@ -40,6 +40,7 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Tag / Size', 'size'],
       ['Textarea / Size', 'size'],
       ['Tooltip__content / Size', 'size'],
+      ['Tree / Size', 'size'],
     ]);
   });
 

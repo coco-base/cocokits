@@ -59,6 +59,10 @@ const INLINE_PROPERTIES = [
   '--cck-select-content-max-height',
   // Written by the base on the Accordion content: measured geometry, not a token (architecture ยง4).
   '--accordion-content-height',
+  // Written by the base on each Tree item: the depth of the node (architecture ง4).
+  '--tree-level',
+  // Documented custom property: the author sets it, the theme reads it with the indicator box plus the gap.
+  '--cck-tree-indent',
 ];
 /** The blocks with a hover look (a text box shows it on its border; the Menu item on its fill; a Switch, Checkbox and Radio on the halo and the border; the Popover and Dialog Close on their fill; choice-css.test.ts asserts those rules and bans :active in the shared partial; Tabs and TabNav (the same partial, `_tabs.scss`) only let the pointer switch the slide of its indicator on, and tabs-css.test.ts asserts that no color rule reads :hover); every other block has none. */
 const HOVER_BLOCKS = [
@@ -81,6 +85,8 @@ const HOVER_BLOCKS = [
   'chip',
   'chip-list',
   'menu',
+  // A node fills on hover, as a Menu item (tree-css.test.ts asserts it).
+  'tree',
 ];
 const defined = (name: string): boolean => INLINE_PROPERTIES.includes(name) || tokensCss.includes(`${name}:`);
 /** A private custom property of one partial (`--_fill`, `--_ink`, `--_focus`): no token, set and read in the partial. */
