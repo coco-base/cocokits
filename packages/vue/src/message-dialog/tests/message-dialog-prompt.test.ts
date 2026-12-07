@@ -122,6 +122,83 @@ describe('The field of a Prompt', () => {
     expect(answer.value()).toBeUndefined();
   });
 
+  it('autocomplete: empty is null, a default shows its label, picking confirms the value', async () => {
+    mountProvider();
+    const empty = track(prompt({ type: 'autocomplete', label: 'Person', options: roles }));
+    await screen.findByRole('dialog', { name: 'Ask' });
+    expect(screen.getByRole('combobox', { name: 'Person' }).classList.contains('cck-autocomplete__input')).toBe(true);
+    await confirm();
+    await waitFor(() => {
+      expect(empty.settled()).toBe(true);
+    });
+    expect(empty.value()).toBeNull();
+
+    const preset = track(prompt({ type: 'autocomplete', label: 'Who', options: roles, defaultValue: 'viewer' }));
+    await screen.findByRole('dialog', { name: 'Ask' });
+    expect(screen.getByRole<HTMLInputElement>('combobox', { name: 'Who' }).value).toBe('Viewer');
+    await confirm();
+    await waitFor(() => {
+      expect(preset.settled()).toBe(true);
+    });
+    expect(preset.value()).toBe('viewer');
+
+    const picked = track(prompt({ type: 'autocomplete', label: 'Person', options: roles }));
+    await screen.findByRole('dialog', { name: 'Ask' });
+    await userEvent.type(screen.getByRole('combobox', { name: 'Person' }), 'Adm');
+    await userEvent.click(await screen.findByRole('option', { name: 'Admin' }));
+    await confirm();
+    await waitFor(() => {
+      expect(picked.settled()).toBe(true);
+    });
+    expect(picked.value()).toBe('admin');
+  });
+
+  it('autocomplete multiple: empty is a list, the default list is confirmed', async () => {
+    mountProvider();
+    const empty = track(prompt({ type: 'autocomplete', label: 'People', options: roles, multiple: true }));
+    await screen.findByRole('dialog', { name: 'Ask' });
+    await confirm();
+    await waitFor(() => {
+      expect(empty.settled()).toBe(true);
+    });
+    expect(empty.value()).toEqual([]);
+
+    const preset = track(
+      prompt({
+        type: 'autocomplete',
+        label: 'People',
+        options: roles,
+        multiple: true,
+        defaultValue: ['admin', 'viewer'],
+      }),
+    );
+    await screen.findByRole('dialog', { name: 'Ask' });
+    await confirm();
+    await waitFor(() => {
+      expect(preset.settled()).toBe(true);
+    });
+    expect(preset.value()).toEqual(['admin', 'viewer']);
+  });
+
+  it('autocomplete: Escape closes only the list, then Enter with it closed confirms', async () => {
+    mountProvider();
+    const answer = track(prompt({ type: 'autocomplete', label: 'Person', options: roles, defaultValue: 'admin' }));
+    const dialog = await screen.findByRole<HTMLDialogElement>('dialog', { name: 'Ask' });
+    await userEvent.click(screen.getByRole('combobox', { name: 'Person' }));
+    await screen.findByRole('listbox');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('listbox')).toBeNull();
+    });
+    expect(dialog.open).toBe(true);
+    expect(answer.settled()).toBe(false);
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(answer.settled()).toBe(true);
+    });
+    expect(answer.value()).toBe('admin');
+  });
+
   it('confirms with Enter in an input and adds a line with Enter in a textarea', async () => {
     mountProvider();
     const answer = track(prompt({ type: 'input', label: 'Name' }));

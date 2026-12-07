@@ -5,6 +5,14 @@ import type {
   MessageDialogFieldState,
   MessageDialogOption,
 } from '@cocokits/machines/message-dialog';
+import {
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteItemIndicator,
+  AutocompleteItemText,
+  AutocompleteRoot,
+} from '../../autocomplete';
 import { Checkbox } from '../../checkbox';
 import { CheckboxGroup } from '../../checkbox-group';
 import { FieldError } from '../../field-error';
@@ -59,6 +67,8 @@ const indexOf = (item: unknown): string | null => {
   const index = options.value.findIndex((option) => Object.is(option.value, item));
   return index < 0 ? null : String(index);
 };
+// The list is not mounted while it is closed, so the input reads the label of a value from the options.
+const labelOf = (item: unknown): string => options.value.find((option) => Object.is(option.value, item))?.label ?? '';
 const radioKey = computed(() => indexOf(props.value));
 const checkedKeys = computed(() =>
   (props.value as readonly unknown[]).map((item) => indexOf(item)).filter((key): key is string => key !== null),
@@ -82,6 +92,10 @@ function enterConfirms(event: KeyboardEvent): void {
   if (event.key !== 'Enter' || event.isComposing) return;
   event.preventDefault();
   emit('enter');
+}
+/** With the list open, Enter chooses the highlighted option; with it closed, Enter confirms. */
+function enterConfirmsWhenClosed(event: KeyboardEvent): void {
+  if ((event.currentTarget as HTMLElement).getAttribute('aria-expanded') !== 'true') enterConfirms(event);
 }
 </script>
 
@@ -168,7 +182,31 @@ function enterConfirms(event: KeyboardEvent): void {
         {{ option.label }}
       </Checkbox>
     </CheckboxGroup>
-    <!-- The `autocomplete` field is added with the Autocomplete entry (task T7). -->
+    <AutocompleteRoot
+      v-else-if="field.type === 'autocomplete'"
+      :multiple="choice.multiple === true"
+      :model-value="value as never"
+      :invalid="invalid"
+      submitted
+      @update:model-value="emit('valueChange', $event as MessageDialogFieldState)"
+    >
+      <AutocompleteInput
+        :placeholder="choice.placeholder"
+        :display-value="labelOf"
+        @keydown="enterConfirmsWhenClosed"
+      />
+      <AutocompleteContent>
+        <AutocompleteItem
+          v-for="(option, index) in options"
+          :key="keys[index]"
+          :value="option.value"
+          :disabled="option.disabled === true"
+        >
+          <AutocompleteItemIndicator />
+          <AutocompleteItemText>{{ option.label }}</AutocompleteItemText>
+        </AutocompleteItem>
+      </AutocompleteContent>
+    </AutocompleteRoot>
     <template v-if="error !== null" #error>
       <FieldError force>{{ error }}</FieldError>
     </template>
