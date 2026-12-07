@@ -1,0 +1,147 @@
+// @vitest-environment jsdom
+import userEvent from '@testing-library/user-event';
+import { cleanup, screen } from '@testing-library/vue';
+import { h, nextTick } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { FieldError } from '../../field-error';
+import { FormField } from '../../form-field';
+import { Hint } from '../../hint';
+import { Label } from '../../label';
+import { nextTask } from '../../internal/tests/choice-helpers';
+import { mountView } from '../../internal/tests/mount-helpers';
+import { SliderRoot, SliderThumb, SliderTrack } from '../index';
+import { inputs, one, pair, root } from './fixtures';
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+const form = (): HTMLFormElement => {
+  const element = document.querySelector('form');
+  if (element === null) throw new Error('No form.');
+  return element;
+};
+const entries = (name: string): string[] => new FormData(form()).getAll(name).map(String);
+
+describe('Slider in a native form', () => {
+  it('sends the value under the name: one entry for one thumb, two for a range', () => {
+    mountView(() => h('form', null, [one({ name: 'volume', defaultValue: 40 }), pair({ name: 'price' })]));
+    expect(entries('volume')).toEqual(['40']);
+    expect(entries('price')).toEqual(['20', '80']);
+  });
+
+  it('lets a thumb name win over the root name', () => {
+    mountView(() =>
+      h('form', null, [
+        h(SliderRoot, { name: 'price', defaultValue: [10, 90], ariaLabel: 'Price' }, () =>
+          h(SliderTrack, null, () => [h(SliderThumb, { index: 0 }), h(SliderThumb, { index: 1, name: 'max-price' })]),
+        ),
+      ]),
+    );
+    expect(entries('price')).toEqual(['10']);
+    expect(entries('max-price')).toEqual(['90']);
+  });
+
+  it('works for a slider outside its form with the `form` attribute', () => {
+    mountView(() => [h('form', { id: 'f' }), one({ name: 'volume', form: 'f', defaultValue: 30 })]);
+    expect(entries('volume')).toEqual(['30']);
+    expect(inputs()[0].form).toBe(form());
+  });
+
+  it('disables the inputs with a disabled fieldset', async () => {
+    mountView(() => h('form', null, h('fieldset', { disabled: true }, one({ name: 'volume' }))));
+    await nextTask();
+    await nextTick();
+    expect(inputs()[0].disabled).toBe(true);
+    expect(root().hasAttribute('data-disabled')).toBe(true);
+    expect(entries('volume')).toEqual([]);
+  });
+
+  it('restores the value at mount on a reset, emits the value and clears touched, dirty and submitted', async () => {
+    const change = vi.fn();
+    mountView(() =>
+      h(
+        'form',
+        {
+          onSubmit: (event: Event) => {
+            event.preventDefault();
+          },
+        },
+        [pair({ name: 'price', 'onUpdate:modelValue': change })],
+      ),
+    );
+    const user = userEvent.setup();
+    await user.tab();
+    await user.keyboard('{ArrowRight}{ArrowRight}');
+    await user.tab();
+    await user.tab();
+    form().requestSubmit();
+    await nextTick();
+    expect(entries('price')).toEqual(['22', '80']);
+    for (const name of ['touched', 'dirty', 'submitted']) expect(root().hasAttribute(`data-${name}`), name).toBe(true);
+    change.mockClear();
+    form().reset();
+    await nextTask();
+    await nextTick();
+    expect(entries('price')).toEqual(['20', '80']);
+    expect(change.mock.calls).toEqual([[[20, 80]]]);
+    for (const name of ['touched', 'dirty', 'submitted']) expect(root().hasAttribute(`data-${name}`), name).toBe(false);
+  });
+
+  it('puts the inputs back on a reset when the value had not moved', async () => {
+    mountView(() => h('form', null, [pair({ name: 'price' })]));
+    inputs()[1].value = '55';
+    form().reset();
+    await nextTask();
+    await nextTick();
+    expect(entries('price')).toEqual(['20', '80']);
+  });
+});
+
+const field = (range: boolean, error: boolean): ReturnType<typeof h> =>
+  h(
+    FormField,
+    { id: 'f' },
+    {
+      label: () => h(Label, null, () => 'Price'),
+      hint: () => h(Hint, null, () => 'Per night.'),
+      ...(error ? { error: () => h(FieldError, null, () => 'Too high.') } : {}),
+      default: () =>
+        range ? pair({ ariaLabel: undefined, invalid: error }) : one({ ariaLabel: undefined, invalid: error }),
+    },
+  );
+
+describe('Slider in a FormField', () => {
+  it('one thumb: the input has the control id, the Label names it and the hint describes it', async () => {
+    mountView(() => field(false, false));
+    await nextTick();
+    expect(inputs()[0].id).toBe('f-control');
+    expect(document.querySelector('.cck-label')?.getAttribute('for')).toBe('f-control');
+    expect(screen.getByRole('slider', { name: 'Price', description: 'Per night.' })).toBe(inputs()[0]);
+  });
+
+  it('a range is a group: named by the Label and described by the hints, each thumb by its own label', async () => {
+    mountView(() => field(true, false));
+    await nextTick();
+    const group = screen.getByRole('group', { name: 'Price' });
+    expect(group).toBe(root());
+    expect(group.getAttribute('aria-describedby')).toBe('f-hint-1');
+    expect(screen.getByRole('slider', { name: 'Minimum' })).toBe(inputs()[0]);
+    expect(screen.getByRole('slider', { name: 'Maximum' })).toBe(inputs()[1]);
+    expect(inputs()[0].hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('shows invalid after the focus left, and sets touched only when it leaves the whole root', async () => {
+    mountView(() => [field(true, true), h('button', { type: 'button' }, 'after')]);
+    const user = userEvent.setup();
+    await user.tab();
+    await user.tab();
+    expect(root().hasAttribute('data-touched')).toBe(false);
+    expect(inputs()[0].hasAttribute('aria-invalid')).toBe(false);
+    await user.tab();
+    expect(root().hasAttribute('data-touched')).toBe(true);
+    expect(inputs()[0].getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByText('Too high.')).toBeTruthy();
+  });
+});

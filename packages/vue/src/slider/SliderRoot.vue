@@ -1,0 +1,319 @@
+<script setup lang="ts">
+import {
+  computed,
+  mergeProps,
+  nextTick,
+  onMounted,
+  provide,
+  ref,
+  shallowRef,
+  useAttrs,
+  useId,
+  useTemplateRef,
+  watch,
+  type ComponentPublicInstance,
+} from 'vue';
+import {
+  getSliderProps,
+  sliderAnatomy,
+  sliderValues,
+  transitionSlider,
+  type SliderEvent,
+  type SliderGesture,
+  type SliderProps as MachineProps,
+  type SliderThumbIndex,
+  type SliderTransition,
+  type SliderValue,
+} from '@cocokits/machines/slider';
+import { isDevelopment, Primitive, useFormParticipation, useLocale, useThemeAttrs } from '@cocokits/vue-core';
+import { nonEmpty, useFormFieldContext } from '../internal/form-field-context';
+import { rootElementOf } from '../internal/root-element';
+import { omit } from '../internal/record';
+import { useDefaultModel } from '../internal/use-default-model';
+import { useFieldControl } from '../internal/use-field-control';
+import { useUnnamedWarning } from '../internal/use-unnamed-warning';
+import { SLIDER_KEY } from './slider.context';
+import { useSliderConfig } from './slider.config';
+import type { SliderRootEmits, SliderRootProps } from './slider.types';
+
+defineOptions({ name: 'CckSliderRoot', inheritAttrs: false });
+
+// A Boolean prop that is absent would be `false`; `undefined` lets a given `touched`, `dirty` or `submitted` win.
+const props = withDefaults(defineProps<SliderRootProps>(), {
+  modelValue: undefined,
+  defaultValue: undefined,
+  min: undefined,
+  max: undefined,
+  step: undefined,
+  largeStep: undefined,
+  minStepsBetweenThumbs: undefined,
+  orientation: 'horizontal',
+  disabled: undefined,
+  readonly: undefined,
+  required: undefined,
+  invalid: undefined,
+  pending: undefined,
+  hidden: undefined,
+  touched: undefined,
+  dirty: undefined,
+  submitted: undefined,
+  name: undefined,
+  form: undefined,
+  id: undefined,
+  ariaDescribedby: undefined,
+  ariaLabel: undefined,
+  ariaLabelledby: undefined,
+  format: undefined,
+  locale: undefined,
+  labels: undefined,
+  as: 'div',
+  asChild: false,
+});
+const emit = defineEmits<SliderRootEmits>();
+defineSlots<{
+  /**
+   * The track, with its range and thumbs, and the value text. When not set, the Slider is empty.
+   *
+   * @example
+   * <SliderRoot v-model="volume" aria-label="Volume">
+   *   <SliderTrack>
+   *     <SliderRange />
+   *     <SliderThumb />
+   *   </SliderTrack>
+   *   <SliderValue />
+   * </SliderRoot>
+   *
+   * @cckSemantic slider.default
+   */
+  default?(): unknown;
+}>();
+
+const NAME_FIX =
+  'Add an aria-label or aria-labelledby to SliderRoot, a <label for> with text that points at the id of the input, or a Label in a FormField.';
+
+const attrs = useAttrs();
+const field = useFormFieldContext();
+const baseId = useId();
+const themeAttrs = useThemeAttrs(sliderAnatomy);
+const config = useSliderConfig(() => ({ labels: props.labels }));
+const locale = useLocale(() => props.locale);
+// What a form reset restores: the value at mount.
+const mountValue: SliderValue = props.modelValue ?? props.defaultValue ?? props.min ?? 0;
+const model = useDefaultModel(props, 'modelValue', props.defaultValue);
+
+const inputs: (HTMLInputElement | null)[] = [];
+const firstInput = shallowRef<HTMLInputElement | null>(null);
+const gesture = shallowRef<SliderGesture | null>(null);
+const focused = ref(false);
+const touchedState = ref(false);
+const dirtyState = ref(false);
+// `reset()` clears the submitted fact until the form is submitted again.
+const submittedCleared = ref(false);
+const thumbCount = ref<number | undefined>(undefined);
+const thumbs = new Set<object>();
+
+const participation = useFormParticipation({
+  elementRef: firstInput,
+  getValue: () => String(shown.value[0] ?? 0),
+  onReset: () => {
+    touchedState.value = false;
+    dirtyState.value = false;
+    model.value = mountValue;
+    syncInputs();
+  },
+});
+watch(participation.submits, () => {
+  submittedCleared.value = false;
+});
+
+const rootElement = useTemplateRef<ComponentPublicInstance>('root');
+const primary = useFieldControl(
+  field,
+  firstInput,
+  () => parts.value.control,
+  'gets no generated id and no description from the field, and its state does not reach the field',
+);
+
+const state = computed<MachineProps>(() => ({
+  baseId,
+  id: nonEmpty(props.id),
+  ariaDescribedBy: props.ariaDescribedby,
+  name: props.name,
+  value: model.value,
+  min: props.min,
+  max: props.max,
+  step: props.step,
+  largeStep: props.largeStep,
+  minStepsBetweenThumbs: props.minStepsBetweenThumbs,
+  orientation: props.orientation,
+  format: props.format,
+  locale: locale.value,
+  labels: config.value.labels,
+  ariaLabel: props.ariaLabel,
+  ariaLabelledBy: props.ariaLabelledby,
+  form: props.form,
+  disabled: props.disabled === true || participation.fieldsetDisabled.value,
+  readOnly: props.readonly,
+  required: props.required,
+  invalid: props.invalid,
+  pending: props.pending,
+  touched: props.touched ?? touchedState.value,
+  dirty: props.dirty ?? dirtyState.value,
+  submitted: props.submitted ?? (participation.submitted.value && !submittedCleared.value),
+  focused: focused.value,
+  hidden: props.hidden,
+  thumbCount: thumbCount.value,
+  gesture: gesture.value,
+}));
+const fieldArg = computed(() =>
+  field
+    ? { ids: primary.value ? field.ids.value : undefined, state: field.own.value, hasLabel: field.hasLabel.value }
+    : undefined,
+);
+
+/** The root renders no handler, so the props it computes need no `send`. */
+const ignore = (): void => undefined;
+const parts = computed(() => getSliderProps(state.value, ignore, fieldArg.value));
+const shown = computed(() => sliderValues(parts.value.shown));
+
+useUnnamedWarning('Slider', firstInput, { fix: NAME_FIX });
+
+// The problems the machine found, once for each text, in development only.
+onMounted(() => {
+  if (!isDevelopment()) return;
+  watch(
+    () => parts.value.issues.map((issue) => `${issue.level}:${issue.message}`).join('\n'),
+    (key) => {
+      if (key === '') return;
+      for (const line of key.split('\n')) {
+        const log = line.startsWith('error:') ? console.error : console.warn;
+        log(line.slice(line.indexOf(':') + 1));
+      }
+    },
+    { immediate: true },
+  );
+});
+
+/** Writes the shown value to every input that differs: after a reset, and after a change the parent did not take. */
+function syncInputs(): void {
+  void nextTick(() => {
+    inputs.forEach((input, index) => {
+      const value = String(shown.value[index] ?? 0);
+      if (input && input.value !== value) input.value = value;
+    });
+  });
+}
+
+function dispatch(event: SliderEvent): SliderTransition {
+  const result = transitionSlider(state.value, event);
+  if (result.gesture !== undefined) gesture.value = result.gesture;
+  if (result.value !== undefined) {
+    dirtyState.value = true;
+    model.value = result.value; // emits update:modelValue
+    syncInputs();
+  }
+  if (result.commit !== undefined) emit('valueCommit', result.commit);
+  if (result.focus !== undefined) inputs[result.focus]?.focus({ preventScroll: true });
+  if (result.writeBack !== undefined) {
+    const input = inputs[result.writeBack];
+    if (input) input.value = String(shown.value[result.writeBack] ?? 0);
+  }
+  return result;
+}
+
+function setInput(place: SliderThumbIndex, node: HTMLInputElement | null): void {
+  inputs[place] = node;
+  if (place === 0) firstInput.value = node;
+}
+
+function registerThumb(): () => void {
+  const token = {};
+  thumbs.add(token);
+  thumbCount.value = thumbs.size;
+  return () => {
+    thumbs.delete(token);
+    thumbCount.value = thumbs.size;
+  };
+}
+
+provide(SLIDER_KEY, {
+  state,
+  field: fieldArg,
+  dispatch,
+  gesture,
+  orientation: computed(() => props.orientation),
+  setInput,
+  registerThumb,
+});
+
+function reset(): void {
+  touchedState.value = false;
+  dirtyState.value = false;
+  submittedCleared.value = true;
+}
+
+// The attrs are not reactive, so the template reads them through a function. `role` is the machine's.
+const bound = (): Record<string, unknown> =>
+  mergeProps(
+    themeAttrs.value.root,
+    omit(attrs, 'role'),
+    {
+      onFocusin: () => {
+        focused.value = true;
+      },
+      onFocusout: (event: FocusEvent) => {
+        // Moving between the two thumbs does not leave the Slider.
+        if (event.currentTarget instanceof Node && event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          return;
+        }
+        focused.value = false;
+        touchedState.value = true;
+      },
+    },
+    { ...parts.value.root },
+  );
+
+defineExpose({
+  /**
+   * The DOM element of the root: the `<div>`, or the element of the `as` component or the `asChild` child. It is
+   * `null` before mount.
+   *
+   * @example
+   * <SliderRoot ref="volume" v-model="level" aria-label="Volume" />
+   * <!-- In the script: const volume = useTemplateRef('volume'); then volume.value?.element is the root. -->
+   *
+   * @cckSemantic none
+   * @cckParity Templates reach the DOM node through the component ref.
+   */
+  get element(): Element | null {
+    return rootElementOf(rootElement.value);
+  },
+  /**
+   * Moves the focus to the first thumb.
+   *
+   * @example
+   * <!-- In the script: volume.value?.focus(); -->
+   *
+   * @cckSemantic none
+   * @cckParity The handle of the root element.
+   */
+  focus(): void {
+    inputs[0]?.focus();
+  },
+  /**
+   * Clears the touched, dirty and submitted facts that the Slider tracks. The value stays, and nothing is emitted.
+   *
+   * @example
+   * <!-- In the script: volume.value?.reset(); -->
+   *
+   * @cckSemantic slider.reset
+   */
+  reset,
+});
+</script>
+
+<template>
+  <Primitive ref="root" v-bind="bound()" :as="as" :as-child="asChild" :priority-attrs="['data-orientation', 'role']">
+    <slot />
+  </Primitive>
+</template>
