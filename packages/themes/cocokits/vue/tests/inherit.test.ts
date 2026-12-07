@@ -28,6 +28,7 @@ import {
   SelectValue,
   Textarea,
   TimeFieldRoot,
+  TimePickerRoot,
 } from '../src/index';
 
 afterEach(cleanup);
@@ -115,6 +116,13 @@ const rows: Row[] = [
     parent: 'form-field',
     root: '.cck-time-field',
     ui: (parent, own, wrap) => field(parent, wrap(h(TimeFieldRoot, { 'aria-label': 'Start', size: own } as never))),
+  },
+  {
+    child: 'time-picker',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-time-picker',
+    ui: (parent, own, wrap) => field(parent, wrap(h(TimePickerRoot, { 'aria-label': 'Start', size: own } as never))),
   },
   {
     child: 'avatar',

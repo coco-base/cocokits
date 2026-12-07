@@ -87,6 +87,7 @@ describe('emitted modules keep their "use client"', () => {
       'textarea.js',
       'theme-contexts.js',
       'time-field.js',
+      'time-picker.js',
       'tooltip-content.js',
       'tooltip-root.js',
     ]);

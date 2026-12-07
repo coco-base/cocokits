@@ -238,3 +238,11 @@ export type { DateFieldRootProps, DateFieldSize } from './date-field.types';
 export { default as TimeFieldRoot } from './TimeFieldRoot.vue';
 export { TimeFieldInput } from '@cocokits/vue/time-field';
 export type { TimeFieldRootProps, TimeFieldSize } from './time-field.types';
+export { default as TimePickerRoot } from './TimePickerRoot.vue';
+export {
+  TimePickerField,
+  TimePickerTrigger,
+  TimePickerTriggerIcon,
+  TimePickerContent,
+} from '@cocokits/vue/time-picker';
+export type { TimePickerRootProps, TimePickerSize, TimePickerIndicator } from './time-picker.types';

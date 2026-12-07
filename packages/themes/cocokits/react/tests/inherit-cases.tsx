@@ -12,6 +12,7 @@ import {
   Select,
   Textarea,
   TimeField,
+  TimePicker,
 } from '../src/index';
 
 type Value = string | null | undefined;
@@ -173,6 +174,18 @@ export const inheritCases: InheritCase[] = [
     ui: (p, o) => (
       <FormField size={loose(p)}>
         <TimeField.Root aria-label="Start" size={loose(o)} />
+      </FormField>
+    ),
+  },
+  {
+    name: 'time picker from form field',
+    root: 'cck-time-picker',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <FormField size={loose(p)}>
+        <TimePicker.Root aria-label="Start" size={loose(o)} />
       </FormField>
     ),
   },

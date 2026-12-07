@@ -11,6 +11,7 @@ import {
   SelectRoot,
   SelectSearch,
   TimeFieldRoot,
+  TimePickerRoot,
 } from '../src/index';
 import { themed } from './helpers';
 import { item, selectParts } from './select-parts';
@@ -48,6 +49,7 @@ describe('blur of the themed groups', () => {
   it.each([
     ['date field', DateFieldRoot],
     ['time field', TimeFieldRoot],
+    ['time picker', TimePickerRoot],
   ] as const)('forwards the root-level focus and blur of the %s once, not between its segments', async (_, Field) => {
     const onFocus = vi.fn();
     const onBlur = vi.fn();

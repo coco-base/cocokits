@@ -12,6 +12,7 @@ import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
 import { CckTimeFieldImports } from '@cocokits/angular/time-field';
+import { CckTimePickerImports } from '@cocokits/angular/time-picker';
 import { CckTextarea } from '@cocokits/angular/textarea';
 import {
   CckAutocompleteContentTheme,
@@ -29,6 +30,7 @@ import {
   CckSelectTheme,
   CckTextareaTheme,
   CckTimeFieldTheme,
+  CckTimePickerTheme,
 } from '../src/index';
 
 export const imports = [
@@ -41,6 +43,7 @@ export const imports = [
   ...CckChipListImports,
   ...CckDateFieldImports,
   ...CckTimeFieldImports,
+  ...CckTimePickerImports,
   ...CckRadioImports,
   ...CckRadioGroupImports,
   ...CckSelectImports,
@@ -58,6 +61,7 @@ export const imports = [
   CckChipListTheme,
   CckDateFieldTheme,
   CckTimeFieldTheme,
+  CckTimePickerTheme,
   CckRadioTheme,
   CckRadioGroupTheme,
   CckSelectTheme,
@@ -133,6 +137,12 @@ export const rows: Row[] = [
     option: 'size',
     parent: 'form-field',
     template: (wrap) => fieldOf('<cck-time-field data-testid="child" aria-label="Start" [size]="own()" />', wrap),
+  },
+  {
+    child: 'time-picker',
+    option: 'size',
+    parent: 'form-field',
+    template: (wrap) => fieldOf('<cck-time-picker data-testid="child" aria-label="Start" [size]="own()" />', wrap),
   },
   {
     child: 'avatar',
