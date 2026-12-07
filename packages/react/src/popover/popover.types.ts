@@ -107,7 +107,6 @@ export interface PopoverRootProps {
    *
    * @defaultValue false
    * @cckSemantic popover.modal
-   * @cckParity Not available in every framework.
    */
   readonly modal?: boolean | undefined;
 }

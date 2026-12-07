@@ -8,7 +8,7 @@ import { CCK_POPOVER_CONFIG, type CckPopoverConfig } from './popover-config';
 const POPOVER_DEFAULTS: Required<CckPopoverConfig> = { side: 'bottom', align: 'center' };
 
 /**
- * The panel of the popover, a `dialog` that does not block the page. It shows in the overlay container, not next to the trigger. Name it with `aria-label`, `aria-labelledby` or a `cckPopoverTitle`.
+ * The panel of the popover, a `dialog` that does not block the page, unless the trigger sets `modal`. It shows in the overlay container, not next to the trigger. Name it with `aria-label`, `aria-labelledby` or a `cckPopoverTitle`.
  *
  * The content opens on the preferred side of the trigger, and moves to the other side when there is no room. On open, the focus moves to its first focusable element, or to the content.
  *
@@ -28,6 +28,7 @@ const POPOVER_DEFAULTS: Required<CckPopoverConfig> = { side: 'bottom', align: 'c
     '[class]': 'props().class',
     '[id]': 'props().id',
     '[attr.role]': 'props().role',
+    '[attr.aria-modal]': 'props()["aria-modal"]',
     '[attr.tabindex]': 'props().tabIndex',
     '[attr.aria-labelledby]': 'authorLabelledby ?? props()["aria-labelledby"] ?? null',
     '[attr.aria-describedby]': 'authorDescribedby ?? props()["aria-describedby"] ?? null',

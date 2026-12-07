@@ -25,7 +25,7 @@ type ByFramework<T> = Map<string, T>;
  * tagged `none`), so React and Vue have `items`, `itemToStringLabel`, `open` and the item `textValue` that Angular has
  * no input for; its `ng-template[cckSelectTrigger]` is the `Select.Value` children of React and the default slot of the Vue
  * `SelectValue`. The Angular Dialog is always modal and keeps nothing mounted, and Angular gets no keep-mounted option, so the
- * `modal` switch of the Dialog and the Popover and the `forceMount` of the Dialog, Popover, Tooltip and Select contents are
+ * `modal` switch of the Dialog and the `forceMount` of the Dialog, Popover, Tooltip and Select contents are
  * React and Vue only.
  */
 const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
@@ -40,7 +40,6 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'accordion.content.forceMount',
     'dialog.modal',
     'dialog.content.forceMount',
-    'popover.modal',
     'popover.content.forceMount',
     'tooltip.content.forceMount',
     'select.content.forceMount',

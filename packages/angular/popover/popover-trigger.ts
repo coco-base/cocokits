@@ -34,7 +34,7 @@ import { CckPopoverAnchor } from './popover-anchor';
   hostDirectives: [
     {
       directive: CckPopover,
-      inputs: ['open', 'disableClose', 'closePredicate', 'restoreFocus'],
+      inputs: ['open', 'modal', 'disableClose', 'closePredicate', 'restoreFocus'],
       outputs: ['openChange', 'opened', 'closed'],
     },
   ],
@@ -49,6 +49,7 @@ import { CckPopoverAnchor } from './popover-anchor';
     '[attr.data-state]': 'props()["data-state"]',
     // A root input written as a static attribute (`disableClose`) would also stay on the button.
     '[attr.open]': 'null',
+    '[attr.modal]': 'null',
     '[attr.disableclose]': 'null',
     '[attr.closepredicate]': 'null',
     '[attr.restorefocus]': 'null',
