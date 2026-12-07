@@ -24,6 +24,8 @@ export interface ParentThemeValues {
   };
   readonly dialog: { readonly size?: Values<'dialog', 'size'> };
   readonly tooltip: { readonly size?: Values<'tooltip', 'size'> };
+  /** The size the page-size Select follows, resolved by the paginator root. */
+  readonly paginator: { readonly selectSize?: Values<'select', 'size'> };
   readonly select: { readonly size?: Values<'select', 'size'>; readonly indicator?: Values<'select', 'indicator'> };
 }
 
@@ -37,3 +39,4 @@ export const radioGroupThemeKey: ParentKey<'radioGroup'> = Symbol('cck-radio-gro
 export const dialogThemeKey: ParentKey<'dialog'> = Symbol('cck-dialog-theme');
 export const tooltipThemeKey: ParentKey<'tooltip'> = Symbol('cck-tooltip-theme');
 export const selectThemeKey: ParentKey<'select'> = Symbol('cck-select-theme');
+export const paginatorThemeKey: ParentKey<'paginator'> = Symbol('cck-paginator-theme');

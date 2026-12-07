@@ -193,6 +193,40 @@ export type {
   TooltipTriggerProps,
 } from '@cocokits/vue/tooltip';
 export type { TooltipContentEmits, TooltipContentProps, TooltipRootProps, TooltipSize } from './tooltip.types';
+export { default as PaginatorRoot } from './PaginatorRoot.vue';
+export { default as PaginatorPageSize } from './PaginatorPageSize.vue';
+export {
+  PaginatorControls,
+  PaginatorEllipsis,
+  PaginatorFirst,
+  PaginatorItem,
+  PaginatorLast,
+  PaginatorList,
+  PaginatorNext,
+  PaginatorPageSizeLabel,
+  PaginatorPrevious,
+  PaginatorRangeLabel,
+} from '@cocokits/vue/paginator';
+export type {
+  PaginatorChangeReason,
+  PaginatorControlsProps,
+  PaginatorEllipsisProps,
+  PaginatorFirstProps,
+  PaginatorItemProps,
+  PaginatorLabels,
+  PaginatorLastProps,
+  PaginatorListProps,
+  PaginatorListSlotProps,
+  PaginatorNextProps,
+  PaginatorPageDetails,
+  PaginatorPageItem,
+  PaginatorPageSizeLabelProps,
+  PaginatorPreviousProps,
+  PaginatorRangeDetails,
+  PaginatorRangeLabelProps,
+  PaginatorRootEmits,
+} from '@cocokits/vue/paginator';
+export type { PaginatorPageSizeProps, PaginatorRootProps, PaginatorSize } from './paginator.types';
 export { default as Tag } from './Tag.vue';
 export type { TagProps, TagVariant, TagColor, TagSize, TagDot } from './tag.types';
 

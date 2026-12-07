@@ -1,0 +1,41 @@
+import type {
+  PaginatorPageSizeProps as BasePaginatorPageSizeProps,
+  PaginatorRootProps as BasePaginatorRootProps,
+} from '@cocokits/vue/paginator';
+import type { CocokitsThemeConfig } from '@cocokits/theme-cocokits';
+
+type PaginatorOptions = CocokitsThemeConfig['components']['paginator'];
+
+/** The `size` values of the cocokits theme. */
+export type PaginatorSize = PaginatorOptions['size']['values'][number];
+
+/**
+ * Props of the cocokits PaginatorRoot. It renders the base PaginatorRoot and supplies `size` to it, which renders
+ * `data-size` on the root; the theme sizes the controls and the items from it. The page-size Select takes the same
+ * size. The size resolves as own option, then `ThemeProvider` override, then config default; `null` removes the
+ * attribute. Bind the page with `v-model:page-index` and the page size with `v-model:page-size`; native attributes
+ * and listeners fall through to the base.
+ *
+ * @example
+ * <PaginatorRoot v-model:page-index="page" :length="237" :page-size-options="[10, 25, 50]" size="md">
+ *   <PaginatorRangeLabel />
+ *   <PaginatorControls><PaginatorPrevious /><PaginatorNext /></PaginatorControls>
+ * </PaginatorRoot>
+ * @cckPart root
+ */
+export interface PaginatorRootProps extends BasePaginatorRootProps {
+  /**
+   * Size of the controls and the items, and of the page-size Select.
+   */
+  readonly size?: PaginatorSize | null | undefined;
+}
+
+/**
+ * Props of the cocokits PaginatorPageSize. It renders the base PaginatorPageSize and supplies the `size` of its
+ * `PaginatorRoot` to the Select inside. The part has no option of its own and renders no theme attribute.
+ *
+ * @example
+ * <PaginatorPageSize />
+ * @cckPart pageSize
+ */
+export type PaginatorPageSizeProps = Pick<BasePaginatorPageSizeProps, keyof BasePaginatorPageSizeProps>;
