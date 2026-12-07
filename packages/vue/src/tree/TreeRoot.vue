@@ -18,7 +18,7 @@ import { toTreeDomProps } from './tree-dom-props';
 import { useTreeConfig } from './tree.config';
 import { TREE_KEY, type TreeItemRegistration } from './tree.context';
 import { toConfigFunction, useTreeModels } from './use-tree-models';
-import type { TreeNodeList, TreeRootEmits, TreeRootProps } from './tree.types';
+import type { TreeRootEmits, TreeRootProps } from './tree.types';
 
 defineOptions({ name: 'CckTreeRoot', inheritAttrs: false });
 
@@ -50,7 +50,7 @@ defineSlots<{
      * @cckSemantic none
      * @cckParity Slot prop: the list of the visible nodes.
      */
-    nodes: TreeNodeList<T>;
+    nodes: readonly TreeNode[];
   }): unknown;
 }>();
 
