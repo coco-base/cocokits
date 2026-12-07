@@ -17,6 +17,7 @@ import { CckSvgIconImports } from '@cocokits/angular/svg-icon';
 import { CckSwitchImports } from '@cocokits/angular/switch';
 import { CckTabNavImports } from '@cocokits/angular/tab-nav';
 import { CckTabsImports } from '@cocokits/angular/tabs';
+import { CckTableImports } from '@cocokits/angular/table';
 import { CckTagImports } from '@cocokits/angular/tag';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
 import { describe, expect, it, vi } from 'vitest';
@@ -39,6 +40,8 @@ import {
   CckSwitchTheme,
   CckTabNavTheme,
   CckTabsTheme,
+  CckTableRowTheme,
+  CckTableTheme,
   CckTagTheme,
   CckTextareaTheme,
 } from '../src/index';
@@ -164,6 +167,27 @@ const rows = [
     imports: [...CckTabsImports, CckTabsTheme],
     markup: '<cck-tabs aria-label="x" variant="line" color="info" size="lg" headerAlign="center"></cck-tabs>',
     check: ['variant', 'color', 'size', 'headeralign'],
+  },
+  {
+    host: 'table[cckTable]',
+    imports: [...CckTableImports, CckTableTheme],
+    markup:
+      '<table cckTable aria-label="x" size="sm" gridLines="full" hoverEffect stickyHeader stickyFooter stickyFirstColumn stickyLastColumn></table>',
+    check: [
+      'size',
+      'gridlines',
+      'hovereffect',
+      'stickyheader',
+      'stickyfooter',
+      'stickyfirstcolumn',
+      'stickylastcolumn',
+    ],
+  },
+  {
+    host: 'tr[cckTableRow]',
+    imports: [...CckTableImports, CckTableTheme, CckTableRowTheme],
+    markup: '<table cckTable aria-label="x"><tbody><tr cckTableRow color="danger"></tr></tbody></table>',
+    check: ['color'],
   },
   {
     host: 'cck-tag',
