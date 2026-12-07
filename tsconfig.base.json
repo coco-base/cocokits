@@ -130,6 +130,7 @@
       "@cocokits/react/menu": ["./packages/react/src/menu/index.ts"],
       "@cocokits/react/popover": ["./packages/react/src/popover/index.ts"],
       "@cocokits/react/prefix": ["./packages/react/src/prefix/index.ts"],
+      "@cocokits/react/progress": ["./packages/react/src/progress/index.ts"],
       "@cocokits/react/radio": ["./packages/react/src/radio/index.ts"],
       "@cocokits/react/radio-group": ["./packages/react/src/radio-group/index.ts"],
       "@cocokits/react/select": ["./packages/react/src/select/index.ts"],
