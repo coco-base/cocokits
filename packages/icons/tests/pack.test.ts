@@ -58,6 +58,14 @@ const NAMES = [
   'chevrons-right',
   'calendar',
   'clock',
+  'bold',
+  'italic',
+  'underline',
+  'align-left',
+  'align-center',
+  'align-right',
+  'list',
+  'grid',
 ];
 
 const camel = (name: string): string => name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()) + 'Icon';
@@ -87,6 +95,21 @@ describe('@cocokits/icons even-odd outlines', () => {
     if (!icon) throw new Error(`${name}Icon is not in the pack`);
     expect(icon.body).toContain('fill-rule="evenodd"');
     expect(icon.body.match(/<path /g)).toHaveLength(1);
+  });
+});
+
+describe('@cocokits/icons toggle icons', () => {
+  const NEW = ['bold', 'italic', 'underline', 'align-left', 'align-center', 'align-right', 'list', 'grid'];
+
+  it.each(NEW)('%s is in the pack, in the 24 box, painted with currentColor only', (name) => {
+    const icon = (entry as unknown as Record<string, Icon | undefined>)[camel(name)];
+    expect(icon?.viewBox).toBe('0 0 24 24');
+    expect(icon?.body).toContain('fill="currentColor"');
+    expect(icon?.body).not.toMatch(/#[0-9a-f]{3,8}|rgb|hsl|stroke=/i);
+  });
+
+  it.each(NEW)('%s is not a base icon', (name) => {
+    expect(Object.keys(entry.baseIcons)).not.toContain(name);
   });
 });
 
