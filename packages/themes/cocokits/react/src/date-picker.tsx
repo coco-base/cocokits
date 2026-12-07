@@ -103,7 +103,25 @@ type DateRangePickerNamespace = Omit<typeof BaseDateRangePicker, 'Root'> & {
  * `Segment`, `Separator`, `Trigger`, `TriggerIcon`, `Content` and `Calendar`, which the theme styles through the
  * options of the root.
  */
-export const DatePicker: DatePickerNamespace = { ...BaseDatePicker, Root: DatePickerRoot };
+export const DatePicker: DatePickerNamespace = {
+  Root: DatePickerRoot,
+  Field: BaseDatePicker.Field,
+  Segment: BaseDatePicker.Segment,
+  Separator: BaseDatePicker.Separator,
+  Trigger: BaseDatePicker.Trigger,
+  TriggerIcon: BaseDatePicker.TriggerIcon,
+  Content: BaseDatePicker.Content,
+  Calendar: BaseDatePicker.Calendar,
+};
 
 /** The cocokits Date range picker as a namespace: the same parts as the {@link DatePicker}, with its own root. */
-export const DateRangePicker: DateRangePickerNamespace = { ...BaseDateRangePicker, Root: DateRangePickerRoot };
+export const DateRangePicker: DateRangePickerNamespace = {
+  Root: DateRangePickerRoot,
+  Field: BaseDateRangePicker.Field,
+  Segment: BaseDateRangePicker.Segment,
+  Separator: BaseDateRangePicker.Separator,
+  Trigger: BaseDateRangePicker.Trigger,
+  TriggerIcon: BaseDateRangePicker.TriggerIcon,
+  Content: BaseDateRangePicker.Content,
+  Calendar: BaseDateRangePicker.Calendar,
+};
