@@ -5,6 +5,14 @@ import { cocokitsThemeIcons } from '../src/index';
 describe('theme icons', () => {
   it('re-exports the icons of the framework-free theme, the chip remove icon included', () => {
     expect(cocokitsThemeIcons).toBe(coreIcons);
-    expect(Object.keys(cocokitsThemeIcons)).toEqual(['chevron-down', 'check', 'circle-xmark']);
+    expect(Object.keys(cocokitsThemeIcons).sort()).toEqual([
+      'check',
+      'chevron-down',
+      'chevron-left',
+      'chevron-right',
+      'chevrons-left',
+      'chevrons-right',
+      'circle-xmark',
+    ]);
   });
 });

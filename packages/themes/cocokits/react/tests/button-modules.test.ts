@@ -74,6 +74,8 @@ describe('emitted modules keep their "use client"', () => {
       'input.js',
       'menu-content.js',
       'menu-items.js',
+      'paginator-page-size.js',
+      'paginator-root.js',
       'radio-group.js',
       'radio.js',
       'select-root.js',
