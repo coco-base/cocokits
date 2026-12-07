@@ -184,6 +184,7 @@
       "@cocokits/vue/svg-icon": ["./packages/vue/src/svg-icon/index.ts"],
       "@cocokits/vue/switch": ["./packages/vue/src/switch/index.ts"],
       "@cocokits/vue/tab-nav": ["./packages/vue/src/tab-nav/index.ts"],
+      "@cocokits/vue/table": ["./packages/vue/src/table/index.ts"],
       "@cocokits/vue/tabs": ["./packages/vue/src/tabs/index.ts"],
       "@cocokits/vue/tag": ["./packages/vue/src/tag/index.ts"],
       "@cocokits/vue/textarea": ["./packages/vue/src/textarea/index.ts"],
