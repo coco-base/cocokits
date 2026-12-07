@@ -51,6 +51,21 @@ defineSlots<{
    *     <PaginatorNext />
    *   </PaginatorControls>
    * </PaginatorRoot>
+   * @example
+   * <PaginatorRoot :length="237" show-edges>
+   *   <PaginatorControls>
+   *     <PaginatorFirst />
+   *     <PaginatorPrevious />
+   *     <PaginatorList #default="{ items }">
+   *       <template v-for="(item, index) in items" :key="index">
+   *         <PaginatorItem v-if="item.type === 'page'" :page-index="item.pageIndex" />
+   *         <PaginatorEllipsis v-else />
+   *       </template>
+   *     </PaginatorList>
+   *     <PaginatorNext />
+   *     <PaginatorLast />
+   *   </PaginatorControls>
+   * </PaginatorRoot>
    *
    * @cckSemantic paginator.default
    */

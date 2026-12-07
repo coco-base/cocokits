@@ -144,6 +144,26 @@ function PaginatorRootImpl({
  *     <Paginator.Next />
  *   </Paginator.Controls>
  * </Paginator.Root>
+ * @example
+ * <Paginator.Root length={237} showEdges>
+ *   <Paginator.Controls>
+ *     <Paginator.First />
+ *     <Paginator.Previous />
+ *     <Paginator.List>
+ *       {({ items }) =>
+ *         items.map((item, index) =>
+ *           item.type === 'page' ? (
+ *             <Paginator.Item key={item.pageIndex} pageIndex={item.pageIndex} />
+ *           ) : (
+ *             <Paginator.Ellipsis key={index} />
+ *           ),
+ *         )
+ *       }
+ *     </Paginator.List>
+ *     <Paginator.Next />
+ *     <Paginator.Last />
+ *   </Paginator.Controls>
+ * </Paginator.Root>
  * @cckPart root
  * @param props - The Root props.
  * @returns The rendered element inside the provider.
