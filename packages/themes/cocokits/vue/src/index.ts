@@ -179,7 +179,13 @@ export type {
   DialogTitleProps,
   DialogTriggerProps,
 } from '@cocokits/vue/dialog';
-export type { DialogContentEmits, DialogContentProps, DialogRootProps, DialogSize } from './dialog.types';
+export type {
+  DialogContentEmits,
+  DialogContentProps,
+  DialogPlacement,
+  DialogRootProps,
+  DialogSize,
+} from './dialog.types';
 export { default as TooltipRoot } from './TooltipRoot.vue';
 export { default as TooltipContent } from './TooltipContent.vue';
 export { TooltipArrow, TooltipDescription, TooltipProvider, TooltipTitle, TooltipTrigger } from '@cocokits/vue/tooltip';

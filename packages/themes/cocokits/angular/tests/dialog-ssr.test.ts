@@ -3,12 +3,12 @@ import '@angular/compiler';
 import { Component } from '@angular/core';
 import { CckDialogImports } from '@cocokits/angular/dialog';
 import { describe, expect, it } from 'vitest';
-import { CckDialogContentTheme, CckDialogTheme } from '../src/index';
+import { CckDialogTheme } from '../src/index';
 import { renderThemedApp } from './ssr-helpers';
 
 @Component({
   selector: 'app-root',
-  imports: [CckDialogImports, CckDialogTheme, CckDialogContentTheme],
+  imports: [CckDialogImports, CckDialogTheme],
   template: `
     <button [cckDialogTriggerFor]="dialog" [open]="true" dialogSize="lg" type="button">Open</button>
     <ng-template #dialog>
@@ -24,7 +24,7 @@ class Root {
 
 @Component({
   selector: 'app-root',
-  imports: [CckDialogImports, CckDialogTheme, CckDialogContentTheme],
+  imports: [CckDialogImports, CckDialogTheme],
   template: `
     <p>Page</p>
     <ng-template cckDialog [open]="true" dialogSize="lg">
