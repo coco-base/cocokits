@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { Checkbox } from '../src/checkbox';
 import { Input } from '../src/input';
 import { Radio } from '../src/radio';
+import { SliderRoot } from '../src/slider';
 import { Switch } from '../src/switch';
 import { Textarea } from '../src/textarea';
 
@@ -14,6 +15,7 @@ describe.each([
   ['Checkbox', Checkbox, false],
   ['Radio', Radio, false],
   ['Switch', Switch, false],
+  ['SliderRoot', SliderRoot, 0],
 ] as [string, Component, unknown][])('%s on the server with v-model.trim', (_name, component, modelValue) => {
   it('renders no modelModifiers attribute', async () => {
     const html = await renderToString(

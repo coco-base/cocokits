@@ -51,4 +51,10 @@ describe('the declaration emit of the model components', () => {
     expect(declaration).toMatch(new RegExp(String.raw`"update:modelValue": \(\w+: ${emitted}\) => any`));
     expect(declaration).not.toContain('unknown[]');
   });
+
+  it('types the update:modelValue event of SliderRoot as a number or a pair', () => {
+    const declaration = readFileSync(join(out, 'slider/SliderRoot.vue.d.ts'), 'utf8');
+    expect(declaration).toMatch(/"update:modelValue": \(\w+: SliderValue\) => any/);
+    expect(declaration).not.toContain('unknown[]');
+  });
 });

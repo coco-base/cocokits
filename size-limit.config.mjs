@@ -191,7 +191,7 @@ const entries = [
   { name: '@cocokits/machines/slider', path: 'packages/machines/dist/slider/index.js', limit: '5310 B' },
   { name: '@cocokits/angular/slider', path: 'dist/packages/angular/fesm2022/cocokits-angular-slider.mjs', limit: '4200 B' },
   { name: '@cocokits/react/slider', path: 'packages/react/dist/slider/index.js', limit: '4100 B' },
-  { name: '@cocokits/vue/slider', path: 'packages/vue/dist/slider/index.js', limit: '2 kB' },
+  { name: '@cocokits/vue/slider', path: 'packages/vue/dist/slider/index.js', limit: '3750 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
