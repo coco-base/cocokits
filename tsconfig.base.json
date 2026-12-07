@@ -190,6 +190,8 @@
       "@cocokits/vue/tabs": ["./packages/vue/src/tabs/index.ts"],
       "@cocokits/vue/tag": ["./packages/vue/src/tag/index.ts"],
       "@cocokits/vue/textarea": ["./packages/vue/src/textarea/index.ts"],
+      "@cocokits/vue/toggle": ["./packages/vue/src/toggle/index.ts"],
+      "@cocokits/vue/toggle-group": ["./packages/vue/src/toggle-group/index.ts"],
       "@cocokits/vue/tooltip": ["./packages/vue/src/tooltip/index.ts"],
       "@cocokits/vue/trailing": ["./packages/vue/src/trailing/index.ts"]
     }
