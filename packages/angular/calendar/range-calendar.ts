@@ -18,7 +18,7 @@ import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
  *
  * @example
  * <cck-range-calendar [(selected)]="trip" [numberOfMonths]="2" aria-label="Trip dates" />
- * <!-- In the class: readonly trip = signal<DateRange | null>(null); -->
+ * <!-- In the class: readonly trip = signal({ start: new Date(2026, 11, 7), end: new Date(2026, 11, 13) }); -->
  * @cckPart root
  * @cckPart header
  * @cckPart grid

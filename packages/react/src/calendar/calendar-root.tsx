@@ -24,12 +24,21 @@ function CalendarRootImpl(props: CalendarRootProps): ReactElement {
  * <Calendar.Root aria-label="Appointment date" defaultValue={new Date(2026, 11, 6)} min="2026-12-01">
  *   <Calendar.Header>
  *     <Calendar.PrevTrigger />
- *     <Calendar.ViewTrigger />
+ *     <Calendar.ViewTrigger>
+ *       <Calendar.Heading />
+ *       <Calendar.ViewTriggerIcon />
+ *     </Calendar.ViewTrigger>
  *     <Calendar.NextTrigger />
  *   </Calendar.Header>
  *   <Calendar.Grid>
- *     <Calendar.GridHead />
- *     <Calendar.GridBody />
+ *     <Calendar.GridHead>
+ *       <Calendar.HeadCell />
+ *     </Calendar.GridHead>
+ *     <Calendar.GridBody>
+ *       <Calendar.Cell>
+ *         <Calendar.CellTrigger />
+ *       </Calendar.Cell>
+ *     </Calendar.GridBody>
  *   </Calendar.Grid>
  * </Calendar.Root>
  * @cckPart root
