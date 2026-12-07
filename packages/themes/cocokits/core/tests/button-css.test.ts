@@ -65,6 +65,8 @@ const HOVER_BLOCKS = [
   // The outline and basic variants tint on hover (button-css.test.ts and icon-button-css.test.ts assert it).
   'button',
   'icon-button',
+  // The controls and the items tint on hover and press (paginator-css.test.ts asserts it).
+  'paginator',
   // The header of a default or group item fills on hover (accordion-css.test.ts asserts it).
   'accordion',
   'form-field',
@@ -126,8 +128,8 @@ const FILL_BLOCKS = sources
   .map(({ block }) => block);
 
 describe('controls with a fill', () => {
-  it('are the Button, the Icon button, the Chip and the Switch', () => {
-    expect([...FILL_BLOCKS].sort()).toEqual(['button', 'chip', 'icon-button', 'switch']);
+  it('are the Button, the Icon button, the Chip, the Paginator and the Switch', () => {
+    expect([...FILL_BLOCKS].sort()).toEqual(['button', 'chip', 'icon-button', 'paginator', 'switch']);
   });
 
   it.each(FILL_BLOCKS)('%s has a :hover and an :active state layer, and neither reaches a disabled one', (block) => {

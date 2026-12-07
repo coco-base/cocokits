@@ -11,6 +11,7 @@ import { type FormFieldOptions, formFieldOptions } from './form-field-config';
 import { type IconButtonOptions, iconButtonOptions } from './icon-button-config';
 import { type InputOptions, inputOptions } from './input-config';
 import { type MenuOptions, menuOptions } from './menu-config';
+import { type PaginatorOptions, paginatorOptions } from './paginator-config';
 import { type RadioGroupOptions, type RadioOptions, radioGroupOptions, radioOptions } from './radio-config';
 import { type SelectOptions, selectOptions } from './select-config';
 import { type SvgIconOptions, svgIconOptions } from './svg-icon-config';
@@ -48,6 +49,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly leading: NoOptions;
     readonly prefix: NoOptions;
     readonly suffix: NoOptions;
+    readonly paginator: PaginatorOptions;
     readonly popover: NoOptions;
     readonly radio: RadioOptions;
     readonly 'radio-group': RadioGroupOptions;
@@ -90,6 +92,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     leading: {},
     prefix: {},
     suffix: {},
+    paginator: paginatorOptions,
     popover: {},
     radio: radioOptions,
     'radio-group': radioGroupOptions,

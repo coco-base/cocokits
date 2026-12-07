@@ -3,7 +3,16 @@ import { join } from 'node:path';
 import { defineAnatomy, resolveThemeAttrs } from '@cocokits/shared';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { iconButtonSizeModes, svgIconSizeModes } from '../src/generated/token-modes';
-import { checkIcon, chevronDownIcon, circleXmarkIcon, defaultPartIcons } from '@cocokits/icons';
+import {
+  checkIcon,
+  chevronDownIcon,
+  chevronLeftIcon,
+  chevronRightIcon,
+  chevronsLeftIcon,
+  chevronsRightIcon,
+  circleXmarkIcon,
+  defaultPartIcons,
+} from '@cocokits/icons';
 import { cocokitsThemeConfig, cocokitsThemeIcons } from '../src/index';
 import type { ThemeIconName } from '../src/theme-icons';
 
@@ -15,29 +24,42 @@ const partsOf = (block: string): string[] =>
   );
 
 describe('cocokitsThemeIcons', () => {
-  it('holds the chevron-down, the check and the circle-xmark icon of the pack', () => {
+  it('holds the chevrons, the check and the circle-xmark icon of the pack', () => {
     expect(cocokitsThemeIcons).toEqual({
       'chevron-down': chevronDownIcon,
+      'chevron-left': chevronLeftIcon,
+      'chevron-right': chevronRightIcon,
+      'chevrons-left': chevronsLeftIcon,
+      'chevrons-right': chevronsRightIcon,
       check: checkIcon,
       'circle-xmark': circleXmarkIcon,
     });
-    expectTypeOf<ThemeIconName>().toEqualTypeOf<'chevron-down' | 'check' | 'circle-xmark'>();
+    expectTypeOf<ThemeIconName>().toEqualTypeOf<
+      'chevron-down' | 'chevron-left' | 'chevron-right' | 'chevrons-left' | 'chevrons-right' | 'check' | 'circle-xmark'
+    >();
   });
 });
 
 describe('cocokitsThemeConfig components.*.icons', () => {
-  const { select, accordion, checkbox, chip } = cocokitsThemeConfig.components;
+  const { select, accordion, checkbox, chip, paginator } = cocokitsThemeConfig.components;
 
-  it('names the icon of the Select, the Accordion, the Checkbox and the Chip', () => {
-    expect({ select: select.icons, accordion: accordion.icons, checkbox: checkbox.icons, chip: chip.icons }).toEqual({
+  it('names the icon of the Select, the Accordion, the Checkbox, the Chip and the Paginator', () => {
+    expect({
+      select: select.icons,
+      accordion: accordion.icons,
+      checkbox: checkbox.icons,
+      chip: chip.icons,
+      paginator: paginator.icons,
+    }).toEqual({
       select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
       accordion: { indicator: 'chevron-down' },
       checkbox: { background: 'check' },
       chip: { remove: 'circle-xmark', check: 'check' },
+      paginator: { first: 'chevrons-left', previous: 'chevron-left', next: 'chevron-right', last: 'chevrons-right' },
     });
   });
 
-  const rows = Object.entries({ select, accordion, checkbox, chip }).flatMap(([block, config]) =>
+  const rows = Object.entries({ select, accordion, checkbox, chip, paginator }).flatMap(([block, config]) =>
     Object.entries(config.icons).map(([part, icon]) => ({ block, part, icon })),
   );
 

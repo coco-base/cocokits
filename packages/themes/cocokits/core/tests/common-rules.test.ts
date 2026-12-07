@@ -62,6 +62,7 @@ describe('focus', () => {
       'Chip / Structure',
       'Dialog__content / Structure',
       'Icon Button / Structure',
+      'Paginator / Structure',
       'Popover__content / Structure',
       'Radio / Structure',
       'Switch / Structure',
@@ -222,6 +223,7 @@ describe('typography', () => {
     'Chip / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Chip List / Size#chip-font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Tag / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
+    'Paginator / Size#font-size': { sm: 'text-sm', md: 'text-md' },
     'Tooltip__content / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Tooltip__content / Structure#description-font-size': 'text-xs',
     'Dialog__content / Structure#title-font-size': 'text-lg',
@@ -423,6 +425,7 @@ describe('icon size: the parent sets the size of its icon, per size mode, from C
   const SIZE_MODES = {
     'Button / Size': { token: 'icon-size', modes: ['xs', 'sm', 'md', 'lg', 'xl'] },
     'Icon Button / Size': { token: 'icon-size', modes: ['xs', 'sm', 'md', 'lg', 'xl'] },
+    'Paginator / Size': { token: 'icon-size', modes: ['sm', 'md'] },
     'Tabs / Size': { token: 'trigger-icon-size', modes: ['sm', 'md', 'lg'] },
     'Menu__content / Size': { token: 'item-icon-size', modes: ['sm', 'md', 'lg'] },
     'Select / Size': { token: 'icon-size', modes: ['sm', 'md', 'lg'] },

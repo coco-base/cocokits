@@ -1,0 +1,5 @@
+@use '_paginator' as paginator;
+
+@layer cocokits {
+  @include paginator.rules;
+}
