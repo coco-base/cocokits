@@ -1,7 +1,6 @@
-import type {
-  PaginatorPageSizeProps as BasePaginatorPageSizeProps,
-  PaginatorRootProps as BasePaginatorRootProps,
-} from '@cocokits/vue/paginator';
+import type { Component } from 'vue';
+import type { PaginatorRootProps as BasePaginatorRootProps } from '@cocokits/vue/paginator';
+import type { AsTag } from '@cocokits/vue-core';
 import type { CocokitsThemeConfig } from '@cocokits/theme-cocokits';
 
 type PaginatorOptions = CocokitsThemeConfig['components']['paginator'];
@@ -38,4 +37,16 @@ export interface PaginatorRootProps extends BasePaginatorRootProps {
  * <PaginatorPageSize />
  * @cckPart pageSize
  */
-export type PaginatorPageSizeProps = Pick<BasePaginatorPageSizeProps, keyof BasePaginatorPageSizeProps>;
+export interface PaginatorPageSizeProps {
+  /**
+   * The tag or component to render in place of the element of the part. It is ignored with `asChild`.
+   *
+   * When not set, the part renders its own element.
+   */
+  readonly as?: AsTag | Component | undefined;
+  /**
+   * Whether the part merges onto its first child element or component, instead of rendering its own element. When not
+   * set, the part renders its own element.
+   */
+  readonly asChild?: boolean | undefined;
+}
