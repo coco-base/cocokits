@@ -82,6 +82,9 @@ const buttonToken = (name: string): string =>
 /** The share of the ink a hovered Button mixes into its fill, followed to its number. */
 const HOVER_MIX = Number(index.get(/^\{(.+)\}$/.exec(buttonToken('hover-mix'))?.[1] ?? '')?.valuesByMode.Default);
 
+/** The share of the ink an active (pressed) Button mixes into its fill, followed to its number. */
+const ACTIVE_MIX = Number(index.get(/^\{(.+)\}$/.exec(buttonToken('active-mix'))?.[1] ?? '')?.valuesByMode.Default);
+
 /**
  * Asserts one pair at its level, softly so every pair of a test reports; the message carries the measured ratio to two
  * decimals. Where a level is below WCAG, the palette is below it for that pair and the level is the measured floor.
@@ -260,6 +263,8 @@ describe.each(BRANDS)('%s brand', (brand) => {
           ['placeholder on the hover and read-only fill', 'text/3', 'surface/2'],
           ['Tabs label', 'text/3', 'surface/1'],
           ['Tabs fill label', 'text/2', 'surface/2'],
+          ['Toggle group item label', 'text/3', 'surface/1'],
+          ['Toggle group item label on hover', 'text/1', 'surface/2'],
           ['Avatar label description', 'text/3', 'surface/1'],
           ['Tooltip text', 'contrast/on-color', 'contrast/color'],
           ['Select option label', 'text/1', 'surface/2'],
@@ -300,6 +305,22 @@ describe.each(BRANDS)('%s brand', (brand) => {
         4.5,
       );
     });
+
+    it.each(families)(
+      'text: the Toggle label (on-container) of %s on the outline fill, and the Toggle group label (text/1) on the pressed fill and its hover and active fills, in %s mode',
+      (family, mode) => {
+        const container = active('container', family, mode);
+        const ink = color('text/1', mode);
+        pair(
+          `toggle outline label: ${family} ${mode}`,
+          contrast(active('on-container', family, mode), color('surface/1', mode)),
+          4.5,
+        );
+        pair(`toggle group pressed: ${family} ${mode}`, contrast(ink, container), 4.5);
+        pair(`toggle group pressed hover: ${family} ${mode}`, contrast(ink, mix(container, ink, HOVER_MIX)), 4.5);
+        pair(`toggle group pressed active: ${family} ${mode}`, contrast(ink, mix(container, ink, ACTIVE_MIX)), 4.5);
+      },
+    );
 
     it.each(families)('text: the Avatar fallback on-color on the color of %s in %s mode', (family, mode) => {
       pair(

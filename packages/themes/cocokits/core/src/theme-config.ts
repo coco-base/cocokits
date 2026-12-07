@@ -18,6 +18,7 @@ import { type SwitchOptions, switchOptions } from './switch-config';
 import { type TabsOptions, tabsOptions } from './tabs-config';
 import { type TagOptions, tagOptions } from './tag-config';
 import { type TextareaOptions, textareaOptions } from './textarea-config';
+import { type ToggleGroupOptions, type ToggleOptions, toggleGroupOptions, toggleOptions } from './toggle-config';
 import { type TooltipOptions, tooltipOptions } from './tooltip-config';
 import { modeCollections } from './generated/token-modes';
 
@@ -59,6 +60,8 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly 'tab-nav': TabsOptions;
     readonly tag: TagOptions;
     readonly textarea: TextareaOptions;
+    readonly toggle: ToggleOptions;
+    readonly 'toggle-group': ToggleGroupOptions;
     readonly tooltip: TooltipOptions;
     readonly trailing: NoOptions;
   };
@@ -100,6 +103,8 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     'tab-nav': tabsOptions,
     tag: tagOptions,
     textarea: textareaOptions,
+    toggle: toggleOptions,
+    'toggle-group': toggleGroupOptions,
     tooltip: tooltipOptions,
     trailing: {},
   },

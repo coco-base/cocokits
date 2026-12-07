@@ -60,6 +60,8 @@ const INLINE_PROPERTIES = [
   // Written by the base on the Accordion content: measured geometry, not a token (architecture §4).
   '--accordion-content-height',
 ];
+/** Tokens a block reads besides its own: the Toggle group reads the size tokens of the Toggle (`alsoFor`) and the Toggle's focus width. */
+const ALSO_READS: Readonly<Record<string, readonly string[]>> = { 'toggle-group': ['--cck-toggle-'] };
 /** The blocks with a hover look (a text box shows it on its border; the Menu item on its fill; a Switch, Checkbox and Radio on the halo and the border; the Popover and Dialog Close on their fill; choice-css.test.ts asserts those rules and bans :active in the shared partial; Tabs and TabNav (the same partial, `_tabs.scss`) only let the pointer switch the slide of its indicator on, and tabs-css.test.ts asserts that no color rule reads :hover); every other block has none. */
 const HOVER_BLOCKS = [
   // The outline and basic variants tint on hover (button-css.test.ts and icon-button-css.test.ts assert it).
@@ -81,6 +83,9 @@ const HOVER_BLOCKS = [
   'chip',
   'chip-list',
   'menu',
+  // The Toggle tints on hover as the Button; in a group its label takes the main text color on hover.
+  'toggle',
+  'toggle-group',
 ];
 const defined = (name: string): boolean => INLINE_PROPERTIES.includes(name) || tokensCss.includes(`${name}:`);
 /** A private custom property of one partial (`--_fill`, `--_ink`, `--_focus`): no token, set and read in the partial. */
@@ -98,7 +103,11 @@ describe.each(sources)('component styles $file', ({ file, block }) => {
 
   it('reads only its own --cck-<block>-* tokens and its private --_* properties', () => {
     const foreign = names.filter(
-      (name) => !name.startsWith(`--cck-${block}-`) && !INLINE_PROPERTIES.includes(name) && !isPrivate(name),
+      (name) =>
+        !name.startsWith(`--cck-${block}-`) &&
+        !(ALSO_READS[block] ?? []).some((prefix) => name.startsWith(prefix)) &&
+        !INLINE_PROPERTIES.includes(name) &&
+        !isPrivate(name),
     );
     expect(foreign).toEqual([]);
   });
@@ -121,13 +130,15 @@ describe.each(sources)('component styles $file', ({ file, block }) => {
 });
 
 /** The controls with a fill: each variant sets `--_fill` and `--_ink`, and hover and press mix the ink into the fill. */
+// The Toggle group hands a fill to its Toggles (`--_fill`) and has no state layer of its own: the Toggle draws it.
 const FILL_BLOCKS = sources
   .filter(({ file }) => /--_fill\s*:/.test(readFileSync(join(componentsDir, file), 'utf8')))
+  .filter(({ block }) => block !== 'toggle-group')
   .map(({ block }) => block);
 
 describe('controls with a fill', () => {
-  it('are the Button, the Icon button, the Chip and the Switch', () => {
-    expect([...FILL_BLOCKS].sort()).toEqual(['button', 'chip', 'icon-button', 'switch']);
+  it('are the Button, the Icon button, the Chip, the Switch and the Toggle', () => {
+    expect([...FILL_BLOCKS].sort()).toEqual(['button', 'chip', 'icon-button', 'switch', 'toggle']);
   });
 
   it.each(FILL_BLOCKS)('%s has a :hover and an :active state layer, and neither reaches a disabled one', (block) => {

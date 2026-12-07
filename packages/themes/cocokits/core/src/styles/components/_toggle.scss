@@ -1,0 +1,108 @@
+@use '../state';
+
+// Toggle rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// Reads only its own --cck-toggle-* tokens. The Button recipe: each variant sets a fill and an ink; hover and press
+// mix the ink into the fill (`state.layer`). A pressed Toggle takes the container of its color family as its fill.
+@mixin rules {
+  .cck-toggle {
+    --_fill: transparent;
+    --_ink: var(--cck-toggle-label-color);
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--cck-toggle-gap);
+    margin: 0;
+    padding-inline: var(--cck-toggle-padding-inline);
+    padding-block: 0;
+    min-block-size: var(--cck-toggle-height);
+    border: var(--cck-toggle-border-width) solid transparent;
+    border-radius: var(--cck-toggle-radius);
+    background-color: var(--_fill);
+    color: var(--_ink);
+    font-family: var(--cck-toggle-label-font-family);
+    font-size: var(--cck-toggle-label-font-size);
+    line-height: var(--cck-toggle-label-line-height);
+    letter-spacing: var(--cck-toggle-label-letter-spacing);
+    font-weight: var(--cck-toggle-label-font-weight);
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+
+    @include state.transition(background-color, border-color, color, box-shadow);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    &[data-variant='outline'] {
+      --_fill: var(--cck-toggle-outline-bg);
+
+      border-color: var(--cck-toggle-border-color);
+      box-shadow: var(--cck-toggle-shadow);
+    }
+
+    // A Toggle whose only child is an SvgIcon is a square. Text next to an icon goes in an element of its own.
+    &:has(> .cck-svg-icon:only-child) {
+      inline-size: var(--cck-toggle-height);
+      padding-inline: 0;
+    }
+
+    // A direct SvgIcon child without its own `size` takes the icon size; an icon of another kind keeps its own.
+    > .cck-svg-icon:not([data-size]) {
+      font-size: var(--cck-toggle-icon-size);
+    }
+
+    // After the variant rules, so a pressed Toggle of either variant takes the fill. The border of `outline` stays.
+    &[data-pressed] {
+      --_fill: var(--cck-toggle-pressed-bg);
+    }
+
+    // After the fill rules. Disabled is excluded, so it keeps its resting fill.
+    &:hover:not([data-disabled], :disabled) {
+      background-color: state.layer(var(--_fill), var(--_ink), var(--cck-toggle-hover-mix));
+    }
+
+    &:active:not([data-disabled], :disabled) {
+      background-color: state.layer(var(--_fill), var(--_ink), var(--cck-toggle-active-mix));
+    }
+
+    // `:disabled` covers `<fieldset disabled>`. The Toggle keeps its look and fades.
+    &[data-disabled],
+    &:disabled {
+      opacity: var(--cck-toggle-disabled-opacity);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: var(--cck-toggle-focus-width) solid var(--cck-toggle-focus-color);
+      outline-offset: var(--cck-toggle-focus-offset);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .cck-toggle[data-variant] {
+      border-color: ButtonText;
+
+      &:focus-visible {
+        outline-color: Highlight;
+      }
+    }
+
+    // The fill of a pressed Toggle is lost in forced colors, so it is the system highlight; the author colors stay off.
+    .cck-toggle[data-pressed]:not([data-disabled], :disabled) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    .cck-toggle[data-variant]:is([data-disabled], :disabled) {
+      border-color: GrayText;
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+}

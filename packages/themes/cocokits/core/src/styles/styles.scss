@@ -30,6 +30,8 @@
 @use 'components/_chip' as chip;
 @use 'components/_chip-list' as chip-list;
 @use 'components/_tag' as tag;
+@use 'components/_toggle' as toggle;
+@use 'components/_toggle-group' as toggle-group;
 @use 'components/_side-offset' as side-offset;
 
 @include side-offset.register;
@@ -66,4 +68,6 @@
   @include avatar-group.rules;
   @include avatar-label.rules;
   @include tag.rules;
+  @include toggle.rules;
+  @include toggle-group.rules;
 }

@@ -27,6 +27,8 @@ describe('optionParents', () => {
       'radio size radio-group',
       'radio color radio-group',
       'radio labelPosition radio-group',
+      'toggle size toggle-group',
+      'toggle color toggle-group',
     ]);
   });
 
@@ -100,6 +102,23 @@ const PLACEMENT: Readonly<Record<string, readonly string[] | undefined>> = {
   // The Divider in a Menu runs from edge to edge of the list: its inline margin undoes the padding of the list.
   'menu divider': ['margin-block', 'margin-inline'],
   // A parent that renders its children passes its size to them through CSS, from its own size tokens.
+  // The Toggles of a group are items of its box: it takes their border and shadow and sets their ink, fill, corners
+  // and size from the box it draws around them, with its own tokens.
+  'toggle-group toggle': [
+    '--_fill',
+    '--_ink',
+    '--_item-size',
+    'min-block-size',
+    'inline-size',
+    'border',
+    'border-radius',
+    'box-shadow',
+    'outline-offset',
+    'justify-content',
+    'forced-color-adjust',
+    'background-color',
+    'color',
+  ],
   'chip-list chip': [
     'block-size',
     'gap',

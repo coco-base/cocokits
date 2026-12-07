@@ -1,0 +1,93 @@
+// Toggle group rules. Wrapped in `@layer cocokits` by the entries that include this mixin. Load after the Toggle rules:
+// the Toggles of a group meet them at the same specificity and this sheet wins by order.
+// The group is the Tabs `border` list: a box of its own around Toggles that give up their border and shadow. The
+// box is as high as a Toggle of the same size, so it sits in a row with a Button. Its size tokens are the Toggle's
+// (`alsoFor`), so a group without a `data-size` is the default size. The Toggles are reached through the child
+// combinator, and the group sets only their look in a box; their size and color are their own options, which the
+// theme layer gives them from the group.
+@mixin rules {
+  .cck-toggle-group {
+    --_inset: calc(var(--cck-toggle-group-padding) + var(--cck-toggle-group-border-width));
+    --_box-radius: var(--cck-toggle-group-radius);
+
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    gap: var(--cck-toggle-group-gap);
+    min-block-size: var(--cck-toggle-height);
+    padding: var(--cck-toggle-group-padding);
+    border: var(--cck-toggle-group-border-width) solid var(--cck-toggle-group-border-color);
+    border-radius: var(--_box-radius);
+    box-shadow: var(--cck-toggle-group-shadow);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    // A column of Toggles is a box of several lines: it takes the radius that stays a box in every radius mode.
+    &[data-orientation='vertical'] {
+      --_box-radius: var(--cck-toggle-group-vertical-radius);
+
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+    }
+  }
+
+  // The Toggle in the box: no border and no shadow of its own, lower by the padding and the border around it (but
+  // never under the 24px target size, so a `sm` box is a little higher than a `sm` Button), concentric with the box
+  // and never squarer than a Toggle of the group.
+  .cck-toggle-group > .cck-toggle {
+    --_fill: transparent;
+    --_ink: var(--cck-toggle-group-item-label-color);
+
+    --_item-size: max(var(--cck-toggle-group-item-min-size), calc(var(--cck-toggle-height) - 2 * var(--_inset)));
+
+    min-block-size: var(--_item-size);
+    border: 0;
+    border-radius: max(var(--cck-toggle-group-item-radius), calc(var(--_box-radius) - var(--_inset)));
+    box-shadow: none;
+
+    // The pressed fill of its color family, the main text color on it.
+    &[data-pressed] {
+      --_fill: var(--cck-toggle-pressed-bg);
+      --_ink: var(--cck-toggle-group-item-active-label-color);
+    }
+
+    &:hover:not([data-disabled], :disabled) {
+      --_ink: var(--cck-toggle-group-item-active-label-color);
+    }
+
+    // A Toggle that is only an icon is a square of the inner height.
+    &:has(> .cck-svg-icon:only-child) {
+      inline-size: var(--_item-size);
+    }
+
+    // Inside the Toggle's own box: the box of the group clips nothing, but a ring outside would touch its neighbor.
+    &:focus-visible {
+      outline-offset: calc(-1 * var(--cck-toggle-focus-width));
+    }
+  }
+
+  .cck-toggle-group[data-orientation='vertical'] > .cck-toggle {
+    justify-content: flex-start;
+  }
+
+  @media (forced-colors: active) {
+    .cck-toggle-group {
+      border-color: ButtonText;
+      box-shadow: none;
+    }
+
+    .cck-toggle-group > .cck-toggle[data-pressed]:not([data-disabled], :disabled) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

@@ -39,6 +39,7 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Tabs / Size', 'size'],
       ['Tag / Size', 'size'],
       ['Textarea / Size', 'size'],
+      ['Toggle / Size', 'size'],
       ['Tooltip__content / Size', 'size'],
     ]);
   });
