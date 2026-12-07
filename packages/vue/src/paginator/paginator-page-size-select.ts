@@ -31,8 +31,8 @@ export const PaginatorPageSizeSelect = defineComponent({
           modelValue: pageSize,
           items: items.value,
           disabled,
-          'onUpdate:modelValue': (value: number | null) => {
-            if (value !== null) pickPageSize(value);
+          'onUpdate:modelValue': (value: unknown) => {
+            if (typeof value === 'number') pickPageSize(value);
           },
         },
         () => [
