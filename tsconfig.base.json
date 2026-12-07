@@ -121,6 +121,7 @@
       "@cocokits/react/dialog": ["./packages/react/src/dialog/index.ts"],
       "@cocokits/react/divider": ["./packages/react/src/divider/index.ts"],
       "@cocokits/react/field-error": ["./packages/react/src/field-error/index.ts"],
+      "@cocokits/react/file-upload": ["./packages/react/src/file-upload/index.ts"],
       "@cocokits/react/form-field": ["./packages/react/src/form-field/index.ts"],
       "@cocokits/react/hint": ["./packages/react/src/hint/index.ts"],
       "@cocokits/react/icon-button": ["./packages/react/src/icon-button/index.ts"],
