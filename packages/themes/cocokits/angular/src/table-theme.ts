@@ -9,7 +9,7 @@ export type CckTableSize = TableOptions['size']['values'][number];
 /** The `gridLines` values of the cocokits theme. */
 export type CckTableGridLines = TableOptions['gridLines']['values'][number];
 /** The `color` values of the cocokits theme. */
-export type CckTableRowColor = NonNullable<TableOptions['color']['values'][number]>;
+export type CckTableRowColor = TableOptions['color']['values'][number];
 
 /** Reads the attribute form: `hoverEffect` alone and `hoverEffect=""` mean true; `null` and `undefined` pass through. */
 const toFlag = (value: boolean | string | null | undefined): boolean | null | undefined =>

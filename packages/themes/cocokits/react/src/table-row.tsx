@@ -8,7 +8,7 @@ import type { CocokitsThemeConfig } from '@cocokits/theme-cocokits';
 type TableOptions = CocokitsThemeConfig['components']['table'];
 
 /** The `color` values of the cocokits theme. */
-export type TableRowColor = NonNullable<TableOptions['color']['values'][number]>;
+export type TableRowColor = TableOptions['color']['values'][number];
 
 /** Props of the themed {@link Table.Row}: the base props plus the cocokits `color`. */
 export interface TableRowProps extends Omit<BaseTableRowProps, 'color'> {

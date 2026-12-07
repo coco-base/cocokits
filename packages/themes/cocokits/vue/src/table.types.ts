@@ -8,7 +8,7 @@ export type TableSize = TableOptions['size']['values'][number];
 /** The `gridLines` values of the cocokits theme. */
 export type TableGridLines = TableOptions['gridLines']['values'][number];
 /** The `color` values of the cocokits theme. */
-export type TableRowColor = NonNullable<TableOptions['color']['values'][number]>;
+export type TableRowColor = TableOptions['color']['values'][number];
 
 /**
  * Props of the cocokits TableRoot. It renders the base TableRoot and supplies `size`, `gridLines`, `hoverEffect`,
