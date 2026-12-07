@@ -94,6 +94,8 @@ export interface ToastProviderProps {
  * <ToastViewport />
  *
  * @cckPart viewport
+ * @cckSemantic none
+ * @cckParity Not available in every framework.
  */
 export interface ToastViewportProps extends ToastPartBaseProps {
   /**
@@ -102,7 +104,8 @@ export interface ToastViewportProps extends ToastPartBaseProps {
    *
    * When not set, it takes the value of `provideToastConfig`, then of the app-wide `toast` config.
    *
-   * @cckSemantic toast.hotkey
+   * @cckSemantic none
+   * @cckParity Not available in every framework.
    * @defaultValue ['F8']
    */
   readonly hotkey?: readonly string[] | undefined;
@@ -110,7 +113,8 @@ export interface ToastViewportProps extends ToastPartBaseProps {
    * The built-in texts. A text you leave out takes the value of `provideToastConfig`, then of the app-wide `toast`
    * config, then its default.
    *
-   * @cckSemantic toast.labels
+   * @cckSemantic none
+   * @cckParity Not available in every framework.
    * @defaultValue \{ close: 'Close', viewport: (hotkey) =\> 'Notifications (' + hotkey + ')' \}
    */
   readonly labels?: Partial<ToastLabels> | undefined;
@@ -128,12 +132,15 @@ export interface ToastViewportProps extends ToastPartBaseProps {
  * </ToastRoot>
  *
  * @cckPart root
+ * @cckSemantic none
+ * @cckParity Not available in every framework.
  */
 export interface ToastRootProps extends ToastPartBaseProps {
   /**
    * The toast this root draws, from `useToastManager().toasts`.
    *
-   * @cckSemantic toast.toast
+   * @cckSemantic none
+   * @cckParity Not available in every framework.
    */
   readonly toast: ToastObject;
 }

@@ -22,7 +22,8 @@ defineSlots<{
    *   <ToastClose />
    * </ToastRoot>
    *
-   * @cckSemantic toast.default
+   * @cckSemantic none
+   * @cckParity Not available in every framework.
    */
   default?(): unknown;
 }>();
