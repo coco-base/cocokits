@@ -4,6 +4,7 @@ import * as dialog from '../dialog/index';
 import * as popover from '../popover/index';
 import * as select from '../select/index';
 import * as tabs from '../tabs/index';
+import * as toast from '../toast/index';
 import * as tooltip from '../tooltip/index';
 
 /** Every component with a config exports its token and its provider function, and no old `DEFAULT_OPTIONS` name. */
@@ -13,6 +14,7 @@ const entries = [
   { name: 'dialog', module: dialog, token: 'CCK_DIALOG_CONFIG', provider: 'provideCckDialogConfig' },
   { name: 'popover', module: popover, token: 'CCK_POPOVER_CONFIG', provider: 'provideCckPopoverConfig' },
   { name: 'tooltip', module: tooltip, token: 'CCK_TOOLTIP_CONFIG', provider: 'provideCckTooltipConfig' },
+  { name: 'toast', module: toast, token: 'CCK_TOAST_CONFIG', provider: 'provideCckToastConfig' },
 ] as const;
 
 describe('component config exports', () => {
@@ -34,12 +36,15 @@ describe('the app-wide config type', () => {
         dialog: { disableClose: true },
         popover: { side: 'top' },
         tooltip: { showDelay: 300 },
+        toast: { limit: 5, hotkey: ['F8'] },
       }),
     ).toBeDefined();
     // @ts-expect-error `tabz` is not a component key
     expect(provideCckConfig({ tabz: {} })).toBeDefined();
     // @ts-expect-error `preserveContent` is a boolean
     expect(provideCckConfig({ tabs: { preserveContent: 'yes' } })).toBeDefined();
+    // @ts-expect-error `limit` is a number
+    expect(provideCckConfig({ toast: { limit: 'many' } })).toBeDefined();
     // @ts-expect-error `side` lists the sides
     expect(provideCckConfig({ popover: { side: 'middle' } })).toBeDefined();
   });

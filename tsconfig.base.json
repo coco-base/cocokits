@@ -52,6 +52,7 @@
       "@cocokits/angular/tabs/testing": ["./packages/angular/tabs/testing/index.ts"],
       "@cocokits/angular/tag": ["./packages/angular/tag/index.ts"],
       "@cocokits/angular/textarea": ["./packages/angular/textarea/index.ts"],
+      "@cocokits/angular/toast": ["./packages/angular/toast/index.ts"],
       "@cocokits/angular/tooltip": ["./packages/angular/tooltip/index.ts"],
       "@cocokits/angular/tooltip/testing": ["./packages/angular/tooltip/testing/index.ts"],
       "@cocokits/angular/trailing": ["./packages/angular/trailing/index.ts"],
