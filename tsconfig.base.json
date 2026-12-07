@@ -37,6 +37,7 @@
       "@cocokits/angular/popover": ["./packages/angular/popover/index.ts"],
       "@cocokits/angular/popover/testing": ["./packages/angular/popover/testing/index.ts"],
       "@cocokits/angular/prefix": ["./packages/angular/prefix/index.ts"],
+      "@cocokits/angular/progress": ["./packages/angular/progress/index.ts"],
       "@cocokits/angular/radio": ["./packages/angular/radio/index.ts"],
       "@cocokits/angular/radio-group": ["./packages/angular/radio-group/index.ts"],
       "@cocokits/angular/radio-group/testing": ["./packages/angular/radio-group/testing/index.ts"],

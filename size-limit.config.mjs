@@ -189,6 +189,7 @@ const entries = [
   { name: '@cocokits/cdk/i18n', path: 'packages/cdk/dist/i18n/index.js', limit: '2 kB' },
   { name: '@cocokits/cdk/date', path: 'packages/cdk/dist/date/index.js', limit: '2 kB' },
   { name: '@cocokits/machines/progress', path: 'packages/machines/dist/progress/index.js', limit: '2 kB' },
+  { name: '@cocokits/angular/progress', path: 'dist/packages/angular/fesm2022/cocokits-angular-progress.mjs', limit: '2 kB' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
