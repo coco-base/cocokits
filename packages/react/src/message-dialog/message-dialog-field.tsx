@@ -6,6 +6,7 @@ import type {
   MessageDialogFieldState,
   MessageDialogOption,
 } from '@cocokits/machines/message-dialog';
+import { Autocomplete } from '../autocomplete';
 import { Checkbox } from '../checkbox';
 import { CheckboxGroup } from '../checkbox-group';
 import { FieldError } from '../field-error';
@@ -128,6 +129,43 @@ function SelectControl({ field, value, onValueChange, error }: PromptControlProp
   );
 }
 
+function AutocompleteControl({ field, value, onValueChange, error, onEnter }: PromptControlProps): ReactElement {
+  const { options, multiple, placeholder } = field as {
+    readonly options: Options;
+    readonly multiple?: boolean;
+    readonly placeholder?: string;
+  };
+  const labelOf = (item: unknown): string => options.find((option) => Object.is(option.value, item))?.label ?? '';
+  return (
+    <Autocomplete.Root<unknown, boolean>
+      multiple={multiple === true}
+      value={value}
+      onValueChange={(next) => {
+        onValueChange(next as MessageDialogFieldState);
+      }}
+      itemToStringLabel={labelOf}
+      invalid={error !== null}
+      submitted
+    >
+      <Autocomplete.Input
+        placeholder={placeholder}
+        onKeyDown={(event) => {
+          // With the list open, Enter chooses the highlighted option; with it closed, Enter confirms.
+          if (event.currentTarget.getAttribute('aria-expanded') !== 'true') enterConfirms(onEnter)(event);
+        }}
+      />
+      <Autocomplete.Content>
+        {options.map((option, index) => (
+          <Autocomplete.Item key={index} value={option.value} disabled={option.disabled === true}>
+            <Autocomplete.ItemIndicator />
+            <Autocomplete.ItemText>{option.label}</Autocomplete.ItemText>
+          </Autocomplete.Item>
+        ))}
+      </Autocomplete.Content>
+    </Autocomplete.Root>
+  );
+}
+
 /** The control of the field type; the label, the error and the Form field are the caller's. */
 function Control(props: PromptControlProps): ReactElement | null {
   const { field, value, onValueChange, error, onEnter } = props;
@@ -168,7 +206,8 @@ function Control(props: PromptControlProps): ReactElement | null {
       );
     case 'checkbox-group':
       return <CheckboxGroupControl {...props} />;
-    // The `autocomplete` field is added with the Autocomplete entry (task T7).
+    case 'autocomplete':
+      return <AutocompleteControl {...props} />;
     default:
       return null;
   }
