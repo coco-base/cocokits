@@ -143,6 +143,7 @@
       "@cocokits/react/tooltip": ["./packages/react/src/tooltip/index.ts"],
       "@cocokits/react/trailing": ["./packages/react/src/trailing/index.ts"],
       "@cocokits/react/tree": ["./packages/react/src/tree/index.ts"],
+      "@cocokits/react/tree": ["./packages/react/src/tree/index.ts"],
       "@cocokits/shared": ["./packages/shared/src/index.ts"],
       "@cocokits/theme-cocokits": ["./packages/themes/cocokits/core/src/index.ts"],
       "@cocokits/theme-cocokits-angular": ["./packages/themes/cocokits/angular/src/index.ts"],
