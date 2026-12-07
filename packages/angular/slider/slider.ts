@@ -44,6 +44,15 @@ import type { ChangeDetails, ValueChangeDetails } from '@cocokits/shared';
 import { hasAccessibleName } from '@cocokits/utils';
 import { CCK_SLIDER_CONFIG } from './slider-config';
 
+/**
+ * Reads the `min` or `max` of the slider. It takes a number or the text of one, so the input also fits the `min` and `max`
+ * that Signal Forms binds to a control whose value is a number or a pair, and a bad value is no limit.
+ */
+function toLimit(value: unknown): number | undefined {
+  const limit = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+  return typeof limit === 'number' && Number.isFinite(limit) ? limit : undefined;
+}
+
 /** The value of a Slider: a number for one thumb, or a pair `[start, end]` for a range. */
 export type { SliderValue };
 
@@ -216,13 +225,13 @@ export class CckSlider extends CckFormControlBase {
    * The lowest value.
    * @defaultValue 0
    */
-  readonly min = input<number | undefined>(undefined);
+  readonly min = input<number | undefined, unknown>(undefined, { transform: toLimit });
 
   /**
    * The highest value. The highest value the user can pick is the last step at or below it.
    * @defaultValue 100
    */
-  readonly max = input<number | undefined>(undefined);
+  readonly max = input<number | undefined, unknown>(undefined, { transform: toLimit });
 
   /**
    * The distance between two values the user can pick, counted from `min`.
