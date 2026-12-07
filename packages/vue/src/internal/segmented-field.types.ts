@@ -182,8 +182,8 @@ export interface SegmentedFieldBaseProps {
    */
   readonly required?: boolean | undefined;
   /**
-   * Whether the value is not valid. The field shows it, with `data-invalid` and `aria-invalid`, only after the user
-   * has left the field or has tried to submit the form. A value outside `min` and `max` also counts as invalid.
+   * Whether the value is not valid. The field shows it only after the user leaves it or tries to submit the form.
+   * A value outside `min` and `max` also counts as invalid.
    *
    * @defaultValue false
    */

@@ -37,6 +37,10 @@ export type DateFieldSegmentItem = SegmentedFieldSlotItem;
  *
  * @example
  * <DateFieldRoot aria-label="Birthday" default-value="2026-12-05" />
+ * @example
+ * <DateFieldRoot aria-label="Birthday" v-slot="{ segments }">
+ *   <DateFieldInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+ * </DateFieldRoot>
  *
  * @cckPart root
  */

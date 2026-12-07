@@ -125,6 +125,8 @@ interface DateFieldRootComponent {
  *
  * @example
  * <DateField.Root aria-label="Birthday" defaultValue="2026-12-05" />
+ * @example
+ * <DateField.Root aria-label="Birthday">{(segment) => <DateField.Segment segment={segment} />}</DateField.Root>
  * @cckPart root
  * @param props - The DateField.Root props.
  * @returns The rendered field.

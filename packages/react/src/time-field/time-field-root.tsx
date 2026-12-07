@@ -131,6 +131,8 @@ interface TimeFieldRootComponent {
  *
  * @example
  * <TimeField.Root aria-label="Start" defaultValue="2026-12-05T14:35" />
+ * @example
+ * <TimeField.Root aria-label="Start">{(segment) => <TimeField.Segment segment={segment} />}</TimeField.Root>
  * @cckPart root
  * @param props - The TimeField.Root props.
  * @returns The rendered field.

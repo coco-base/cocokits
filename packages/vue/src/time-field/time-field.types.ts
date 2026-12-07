@@ -36,6 +36,10 @@ export type TimeFieldSegmentItem = SegmentedFieldSlotItem;
  *
  * @example
  * <TimeFieldRoot aria-label="Start" />
+ * @example
+ * <TimeFieldRoot aria-label="Start" v-slot="{ segments }">
+ *   <TimeFieldInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+ * </TimeFieldRoot>
  *
  * @cckPart root
  */
