@@ -98,6 +98,10 @@
       "types": "./dist/menu/index.d.ts",
       "default": "./dist/menu/index.js"
     },
+    "./message-dialog": {
+      "types": "./dist/message-dialog/index.d.ts",
+      "default": "./dist/message-dialog/index.js"
+    },
     "./popover": {
       "types": "./dist/popover/index.d.ts",
       "default": "./dist/popover/index.js"
