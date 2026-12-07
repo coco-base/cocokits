@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+import userEvent from '@testing-library/user-event';
+import { cleanup, screen } from '@testing-library/vue';
+import { h } from 'vue';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FieldError } from '../../field-error';
+import { FormField } from '../../form-field';
+import { Hint } from '../../hint';
+import { Label } from '../../label';
+import { content, mountView, must, root, segment, settle, stubTopLayer, trigger } from './fixtures';
+import { DatePickerRoot } from '../index';
+
+beforeEach(stubTopLayer);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  document.body.innerHTML = '';
+});
+
+const inField = () =>
+  h(
+    FormField,
+    { id: 'f' },
+    {
+      label: () => h(Label, null, () => 'Visit'),
+      hint: () => h(Hint, null, () => 'Weekdays only.'),
+      default: () => h(DatePickerRoot, { locale: 'en-US', defaultValue: '2026-12-05' }),
+    },
+  );
+
+describe('DatePicker in a FormField', () => {
+  it('is named by the Label, which renders no for, and the hint describes it', async () => {
+    mountView(inField);
+    await settle();
+    const element = root();
+    expect(element.getAttribute('aria-labelledby')).toBe('f-label');
+    expect(element.id).toBe('f-control');
+    expect(document.querySelector('label[for]')).toBeNull();
+    const hint = screen.getByText('Weekdays only.');
+    expect(element.getAttribute('aria-describedby')).toContain(hint.id);
+    expect(segment('month').getAttribute('aria-describedby')).toContain(hint.id);
+  });
+
+  it('focuses the first segment on a press on the box outside a segment', async () => {
+    const user = userEvent.setup();
+    mountView(inField);
+    await settle();
+    await user.click(root());
+    expect(document.activeElement).toBe(segment('month'));
+  });
+
+  it('registers one control: no warning about a second control', async () => {
+    const warn = vi.spyOn(console, 'warn');
+    mountView(inField);
+    await settle();
+    expect(warn.mock.calls.filter((call) => String(call[0]).includes('FormField holds one control'))).toEqual([]);
+  });
+
+  it('lines up the popup with the box of the field', async () => {
+    const user = userEvent.setup();
+    mountView(inField);
+    await settle();
+    const wrapper = must(document.querySelector<HTMLElement>('.cck-form-field__input-wrapper'));
+    const rect = (left: number): DOMRect => ({
+      left,
+      right: left + 100,
+      top: 0,
+      bottom: 30,
+      width: 100,
+      height: 30,
+      x: left,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    const wrapperRect = vi.spyOn(wrapper, 'getBoundingClientRect').mockReturnValue(rect(40));
+    vi.spyOn(root(), 'getBoundingClientRect').mockReturnValue(rect(10));
+    await user.click(trigger());
+    await settle();
+    expect(content()).not.toBeNull();
+    // The anchor is the box: the position of the popup reads the wrapper.
+    expect(wrapperRect).toHaveBeenCalled();
+  });
+
+  it('shows invalid after the user left it, and the error of the field', async () => {
+    mountView(() =>
+      h(
+        FormField,
+        { id: 'g' },
+        {
+          label: () => h(Label, null, () => 'Visit'),
+          error: () => h(FieldError, null, () => 'Pick a weekday.'),
+          default: () =>
+            h(DatePickerRoot, { locale: 'en-US', min: '2026-12-10', defaultValue: '2026-12-05', touched: true }),
+        },
+      ),
+    );
+    await settle();
+    expect(root().hasAttribute('data-invalid')).toBe(true);
+    expect(screen.getByText('Pick a weekday.')).toBeTruthy();
+  });
+});

@@ -175,6 +175,7 @@
       "@cocokits/vue/chip": ["./packages/vue/src/chip/index.ts"],
       "@cocokits/vue/chip-list": ["./packages/vue/src/chip-list/index.ts"],
       "@cocokits/vue/date-field": ["./packages/vue/src/date-field/index.ts"],
+      "@cocokits/vue/date-picker": ["./packages/vue/src/date-picker/index.ts"],
       "@cocokits/vue/dialog": ["./packages/vue/src/dialog/index.ts"],
       "@cocokits/vue/divider": ["./packages/vue/src/divider/index.ts"],
       "@cocokits/vue/field-error": ["./packages/vue/src/field-error/index.ts"],

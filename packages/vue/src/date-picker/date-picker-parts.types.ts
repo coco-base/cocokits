@@ -1,0 +1,151 @@
+import type { Component } from 'vue';
+import type { AsTag } from '@cocokits/vue-core';
+import type { DatePickerPosition } from '@cocokits/machines/date-picker';
+import type { PopoverContentEmits, PopoverContentProps } from '../popover';
+import type { SegmentedFieldInputBaseProps, SegmentedFieldSlotItem } from '../internal/segmented-field.types';
+
+/** Props that a part that renders an element shares: the tag to render, or the child to merge onto. */
+interface DatePickerElementProps {
+  /**
+   * The tag or component to render in place of the element of the part. The part keeps its attributes, state and
+   * handlers. It is ignored with `asChild`.
+   *
+   * @cckShared
+   * @cckSemantic none
+   * @cckParity Replaces the rendered element with `as`.
+   */
+  readonly as?: AsTag | Component | undefined;
+  /**
+   * Whether to render no element of its own and merge the part's attributes and handlers onto the single child of
+   * its default slot.
+   *
+   * @cckSemantic none
+   * @cckParity Merges the props onto the single child.
+   * @defaultValue false
+   */
+  readonly asChild?: boolean | undefined;
+}
+
+/** One entry of the `segments` that `DatePickerField` gives its default slot. */
+export type DatePickerSegmentItem = SegmentedFieldSlotItem;
+
+/**
+ * The segments of one date: year, month and day in the order of the locale, and the fixed text between them. It
+ * renders a `<span>` that holds one `<span>` for each segment. A range picker has two, named by `position`.
+ *
+ * Use the default slot to lay out the segments yourself: it gets `segments`, and each entry goes to a
+ * `DatePickerInput` as its `part`.
+ *
+ * @example
+ * <DatePickerField v-slot="{ segments }">
+ *   <DatePickerInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+ * </DatePickerField>
+ *
+ * @cckPart field
+ */
+export interface DatePickerFieldProps extends DatePickerElementProps {
+  /**
+   * Which date of the picker the field holds. A Date picker has one field, `start`; a range picker has `start` and
+   * `end`.
+   *
+   * @cckSemantic date-picker.position
+   * @defaultValue 'start'
+   */
+  readonly position?: DatePickerPosition | undefined;
+}
+
+/**
+ * One segment of the date: a year, a month or a day, or the fixed text between two of them. Renders a `<span>`.
+ *
+ * @remarks
+ * An editable segment has `role="spinbutton"` and is named by its unit and the name of the picker. A fixed text is
+ * hidden from a screen reader. Its default slot replaces the text of the segment.
+ *
+ * @example
+ * <DatePickerField v-slot="{ segments }">
+ *   <DatePickerInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+ * </DatePickerField>
+ *
+ * @cckPart segment
+ */
+export type DatePickerInputProps = SegmentedFieldInputBaseProps;
+
+/**
+ * The text between the two fields of a range picker. It renders a `<span aria-hidden="true">` with an en dash. Give it
+ * content in its default slot to write another text, such as "to".
+ *
+ * @example
+ * <DatePickerSeparator>to</DatePickerSeparator>
+ *
+ * @cckPart separator
+ */
+export type DatePickerSeparatorProps = DatePickerElementProps;
+
+/**
+ * The button that opens and closes the popup. It is disabled while the picker is disabled or read-only. Its name is
+ * the `openCalendar` text.
+ *
+ * It is the trigger of the popup, so it also has the class, `aria-haspopup="dialog"`, `aria-expanded` and
+ * `data-state` of a `PopoverTrigger`. It draws the `DatePickerTriggerIcon` when it has no content. Native button
+ * attributes and listeners fall through to it.
+ *
+ * @example
+ * <DatePickerTrigger />
+ *
+ * @cckPart trigger
+ */
+export type DatePickerTriggerProps = DatePickerElementProps;
+
+/**
+ * The icon in the trigger. It renders a `<span aria-hidden="true">` that holds an icon drawn with `SvgIcon`: your
+ * content, else the icon the theme names in `components['date-picker'].icons`, else `calendar`.
+ *
+ * @remarks A theme icon must be registered, for example with `IconProvider`.
+ *
+ * @example
+ * <DatePickerTriggerIcon />
+ *
+ * @cckPart triggerIcon
+ */
+export type DatePickerTriggerIconProps = DatePickerElementProps;
+
+/**
+ * The popup. It is the content of the popup, so it takes the props and events of a `PopoverContent`.
+ *
+ * It also has the class, `role="dialog"`, `aria-modal="true"` and the `data-*` of that part. It renders in the overlay container, only while open. It draws the `DatePickerCalendar` when it has no content.
+ * Write the `DatePickerCalendar` first, then your own content, such as a `PopoverClose` button.
+ *
+ * The popup is modal: the page outside is inert and does not scroll, and Tab stays inside. On open, focus goes to the
+ * focused day of the calendar. On close, it returns to the trigger.
+ *
+ * @example
+ * <DatePickerContent side="top" />
+ *
+ * @cckPart content
+ */
+export type DatePickerContentProps = PopoverContentProps;
+
+/** The events of the {@link DatePickerContentProps | DatePickerContent}: those of the `PopoverContent`. */
+export type DatePickerContentEmits = PopoverContentEmits;
+
+/**
+ * The calendar in the popup: a `CalendarRoot`, or a `RangeCalendarRoot` in a range picker, bound to the value and to
+ * the options of the picker. Without content it draws the default layout of the calendar; write the `Calendar*` parts
+ * in its default slot to change it.
+ *
+ * Picking a day sets the value and, with `closeOnSelect`, closes the popup. The calendar starts on the value, else on
+ * the start date, else on today, each time the popup opens.
+ *
+ * @example
+ * <DatePickerCalendar>
+ *   <CalendarHeader>
+ *     <CalendarPrev />
+ *     <CalendarHeading />
+ *     <CalendarNext />
+ *   </CalendarHeader>
+ *   <CalendarGrid />
+ * </DatePickerCalendar>
+ *
+ * @cckProvider
+ */
+export type DatePickerCalendarProps = object;

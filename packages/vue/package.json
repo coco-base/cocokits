@@ -66,6 +66,10 @@
       "types": "./dist/date-field/index.d.ts",
       "default": "./dist/date-field/index.js"
     },
+    "./date-picker": {
+      "types": "./dist/date-picker/index.d.ts",
+      "default": "./dist/date-picker/index.js"
+    },
     "./dialog": {
       "types": "./dist/dialog/index.d.ts",
       "default": "./dist/dialog/index.js"
