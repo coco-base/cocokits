@@ -180,6 +180,7 @@
       "@cocokits/vue/radio": ["./packages/vue/src/radio/index.ts"],
       "@cocokits/vue/radio-group": ["./packages/vue/src/radio-group/index.ts"],
       "@cocokits/vue/select": ["./packages/vue/src/select/index.ts"],
+      "@cocokits/vue/slider": ["./packages/vue/src/slider/index.ts"],
       "@cocokits/vue/suffix": ["./packages/vue/src/suffix/index.ts"],
       "@cocokits/vue/svg-icon": ["./packages/vue/src/svg-icon/index.ts"],
       "@cocokits/vue/switch": ["./packages/vue/src/switch/index.ts"],
