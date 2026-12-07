@@ -104,6 +104,7 @@
       "@cocokits/machines/textarea": ["./packages/machines/textarea/index.ts"],
       "@cocokits/machines/tooltip": ["./packages/machines/tooltip/index.ts"],
       "@cocokits/machines/trailing": ["./packages/machines/trailing/index.ts"],
+      "@cocokits/machines/tree": ["./packages/machines/tree/index.ts"],
       "@cocokits/react-core": ["./packages/react/core/src/index.ts"],
       "@cocokits/react/accordion": ["./packages/react/src/accordion/index.ts"],
       "@cocokits/react/avatar": ["./packages/react/src/avatar/index.ts"],
