@@ -1,0 +1,126 @@
+'use client';
+
+import { useEffect, useId, useMemo, useRef, type ReactElement, type RefObject } from 'react';
+import {
+  getTablePartProps,
+  tableAnatomy,
+  tableMessages,
+  transitionTable,
+  type TableEvent,
+  type TableState,
+} from '@cocokits/machines/table';
+import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
+import { isDevelopment } from '../internal/dev';
+import { mergeProps } from '../internal/merge-props';
+import { useControllableState } from '../internal/use-controllable-state';
+import { useMergedRef } from '../internal/use-merged-ref';
+import { useTableConfig } from './table-config';
+import { TableContext, type TableContextValue } from './table-context';
+import type { TableChangeDetails, TablePart, TableRootProps, TableSort } from './table.types';
+
+const NO_KEYS: readonly string[] = [];
+
+/** Development only: warns once after mount when nothing names the table. */
+function useNameCheck(element: RefObject<HTMLTableElement | null>): void {
+  const warned = useRef(false);
+  useEffect(() => {
+    const table = element.current;
+    if (!isDevelopment() || warned.current || table === null) return;
+    const named =
+      Array.from(table.children).some((child) => child.localName === 'caption') ||
+      table.hasAttribute('aria-label') ||
+      table.hasAttribute('aria-labelledby');
+    if (named) return;
+    warned.current = true;
+    console.warn(tableMessages.tableWithoutName);
+  }, [element]);
+}
+
+function TableRootImpl({
+  sort: sortProp,
+  defaultSort,
+  onSortChange,
+  sortStart: sortStartProp,
+  sortDisableClear: sortDisableClearProp,
+  expandedKeys: keysProp,
+  defaultExpandedKeys,
+  onExpandedChange,
+  rowConfig: rowConfigProp,
+  labels: labelsProp,
+  ref,
+  children,
+  ...rest
+}: TableRootProps): ReactElement {
+  const id = useId();
+  const themeAttrs = useThemeAttrs(tableAnatomy).root;
+  const { sortStart, sortDisableClear, labels, rowConfig } = useTableConfig({
+    sortStart: sortStartProp,
+    sortDisableClear: sortDisableClearProp,
+    labels: labelsProp,
+    rowConfig: rowConfigProp,
+  });
+  const [sort, setSort] = useControllableState<TableSort | null, TableChangeDetails>({
+    value: sortProp,
+    defaultValue: defaultSort ?? null,
+    onChange: onSortChange,
+    name: '<Table.Root sort>',
+  });
+  const [expandedKeys, setExpandedKeys] = useControllableState<readonly string[], TableChangeDetails>({
+    value: keysProp,
+    defaultValue: defaultExpandedKeys ?? NO_KEYS,
+    onChange: onExpandedChange,
+    name: '<Table.Root expandedKeys>',
+  });
+
+  const state = useMemo<TableState>(
+    () => ({ id, sort, expandedKeys, sortStart, sortDisableClear, labels, rowConfig }),
+    [id, sort, expandedKeys, sortStart, sortDisableClear, labels, rowConfig],
+  );
+  const context = useMemo<TableContextValue>(() => {
+    const send = (event: TableEvent): void => {
+      const result = transitionTable(state, event);
+      const details: TableChangeDetails = { reason: 'user', event: event.event };
+      if (result.sort !== undefined) setSort(result.sort, details);
+      if (result.expandedKeys !== undefined) setExpandedKeys(result.expandedKeys, details);
+    };
+    return { state, send };
+  }, [state, setSort, setExpandedKeys]);
+
+  const element = useRef<HTMLTableElement | null>(null);
+  useNameCheck(element);
+  const mergedRef = useMergedRef<HTMLTableElement>(ref, undefined, element);
+  const ours = { ...themeAttrs, ...toReactProps(getTablePartProps('root')), ref: mergedRef };
+  const props = mergeProps(ours, { ...rest, children });
+  return (
+    <TableContext.Provider value={context}>
+      <table {...props} />
+    </TableContext.Provider>
+  );
+}
+
+/**
+ * The table: a native `<table>` that holds the sort and the expanded rows. It gives them to its parts and never
+ * sorts, filters or pages your rows. Native `table` props pass through, and `ref` reaches the element.
+ *
+ * Name the table with a `Table.Caption`, an `aria-label` or an `aria-labelledby`. In development, a table without a
+ * name logs a warning.
+ *
+ * Control the sort with `sort` and `onSortChange`, and the expanded rows with `expandedKeys` and `onExpandedChange`.
+ * Or set `defaultSort` and `defaultExpandedKeys` and let the table keep them.
+ *
+ * @example
+ * <Table.Root aria-label="Orders" defaultSort={{ column: 'total', direction: 'descending' }}>
+ *   <Table.Header>
+ *     <Table.HeaderRow>
+ *       <Table.HeaderCell column="total"><Table.SortTrigger>Total</Table.SortTrigger></Table.HeaderCell>
+ *     </Table.HeaderRow>
+ *   </Table.Header>
+ *   <Table.Body>
+ *     <Table.Row><Table.Cell>$20</Table.Cell></Table.Row>
+ *   </Table.Body>
+ * </Table.Root>
+ * @cckPart root
+ * @param props - The Root props.
+ * @returns The rendered element inside the provider.
+ */
+export const TableRoot: TablePart<TableRootProps> = Object.assign(TableRootImpl, { displayName: 'Table.Root' });
