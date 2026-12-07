@@ -7,7 +7,7 @@ import type { SliderConfig } from '@cocokits/machines/slider';
  *
  * @remarks The `labels` input of a Slider wins over it, then the nearest provider, then the app-wide key, then the built-in texts. `labels` merges one text at a time.
  */
-export type CckSliderConfig = SliderConfig;
+export type CckSliderConfig = Pick<SliderConfig, 'labels'>;
 
 declare module '@cocokits/angular-core' {
   interface CckGlobalConfig {

@@ -3,7 +3,7 @@ import { CckSliderThumb } from './slider-thumb';
 import { CckSliderValue } from './slider-value';
 
 export { CckSlider } from './slider';
-export type { CckSliderChangeDetails, CckSliderChangeReason } from './slider';
+export type { CckSliderChangeDetails, CckSliderChangeReason, NumberFormatOptions, SliderValue } from './slider';
 export { CckSliderThumb } from './slider-thumb';
 export { CckSliderValue } from './slider-value';
 export { CCK_SLIDER_CONFIG, provideCckSliderConfig } from './slider-config';

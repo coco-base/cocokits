@@ -10,7 +10,7 @@ import type {
 import type { ChangeDetails } from '@cocokits/shared';
 import type { RenderProp } from '../internal/render-element';
 
-export type { SliderChangeReason, SliderLabels, SliderOrientation, SliderThumbIndex, SliderValue };
+export type { NumberFormatOptions, SliderChangeReason, SliderLabels, SliderOrientation, SliderThumbIndex, SliderValue };
 
 /** The value of a Slider: a number for one thumb, or a pair `[start, end]` for a range. */
 export type SliderValueType = SliderValue;

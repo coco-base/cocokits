@@ -44,6 +44,12 @@ import type { ChangeDetails, ValueChangeDetails } from '@cocokits/shared';
 import { hasAccessibleName } from '@cocokits/utils';
 import { CCK_SLIDER_CONFIG } from './slider-config';
 
+/** The value of a Slider: a number for one thumb, or a pair `[start, end]` for a range. */
+export type { SliderValue };
+
+/** The options of `format`: the options of `Intl.NumberFormat`. */
+export type { NumberFormatOptions };
+
 /** Why the value of a Slider changed. @cckValue 'user' - The user moved a thumb. @cckValue 'form-reset' - The form was reset. */
 export type CckSliderChangeReason = SliderChangeReason;
 

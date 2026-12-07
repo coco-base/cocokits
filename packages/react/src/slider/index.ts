@@ -7,6 +7,7 @@ export { SliderValue } from './slider-value';
 export { SliderConfigProvider } from './slider-config';
 export type { SliderConfig } from './slider-config.types';
 export type {
+  NumberFormatOptions,
   SliderChangeDetails,
   SliderChangeReason,
   SliderElement,

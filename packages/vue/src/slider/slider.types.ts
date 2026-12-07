@@ -9,7 +9,7 @@ import type {
 } from '@cocokits/machines/slider';
 import type { AsTag } from '@cocokits/vue-core';
 
-export type { SliderChangeReason, SliderLabels, SliderOrientation, SliderThumbIndex, SliderValue };
+export type { NumberFormatOptions, SliderChangeReason, SliderLabels, SliderOrientation, SliderThumbIndex, SliderValue };
 
 /** The value of a Slider: a number for one thumb, or a pair `[start, end]` for a range. */
 export type SliderValueType = number | readonly [number, number];

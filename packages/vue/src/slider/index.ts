@@ -6,6 +6,7 @@ export { default as SliderValue } from './SliderValue.vue';
 export { provideSliderConfig } from './slider.config';
 export type { SliderConfig } from './slider.config';
 export type {
+  NumberFormatOptions,
   SliderChangeReason,
   SliderLabels,
   SliderOrientation,
