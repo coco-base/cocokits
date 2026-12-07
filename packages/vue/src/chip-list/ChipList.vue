@@ -94,7 +94,7 @@ defineSlots<{
    * @remarks The list puts its text box after the chips. It finds the value of a chip by the position of the chip, so
    * bind `v-model` and write one chip per value. The content of a list is chips only.
    *
-   * @cckSemantic chip-list.content
+   * @cckSemantic chip-list.default
    * @cckParity Only this framework merges the root onto a child with `asChild`.
    *
    * @example

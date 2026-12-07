@@ -72,7 +72,7 @@ export interface ChipListProps<T extends ChipListEntry = string> extends Omit<
    *     <Chip key={tag} removable>{tag}</Chip>
    *   ))}
    * </ChipList>
-   * @cckSemantic chip-list.content
+   * @cckSemantic chip-list.default
    */
   readonly children?: ReactNode;
   /**

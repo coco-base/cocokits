@@ -89,12 +89,12 @@ export type ChipListChangeDetails<T extends ChipListEntry = string> = ValueChang
  * Name the list with the label of its field, `aria-label` or `aria-labelledby`. `id`, `aria-label`, `aria-labelledby`, `aria-describedby` and `placeholder` go to the text box, and every other attribute stays on the root.
  *
  * @typeParam T - The entry type of the list: `string`, or a subtype of `ChipListItem`. It follows the state you bind. When not set, it is `string`.
- *
  * @example
  * <cck-chip-list [(value)]="dishes" placeholder="Add a dish" aria-label="Dishes" />
  * <!-- In the class: readonly dishes = signal(['Pizza']); -->
  * @cckPart root
  * @cckPart input
+ * @cckSlot default - The chips you write yourself, one `cck-chip` for each value, in the order of the value. The content of the list is chips only. When not set, the list draws one chip for each value.
  */
 @Component({
   selector: 'cck-chip-list',
