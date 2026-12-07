@@ -5,6 +5,7 @@ import { createRef, type ReactElement, type RefObject } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ChipList, type ChipListElement } from '../../chip-list';
 import { Input, type InputElement } from '../../input';
+import { Slider, type SliderElement } from '../../slider';
 import { Textarea, type TextareaElement } from '../../textarea';
 
 afterEach(cleanup);
@@ -16,6 +17,16 @@ const submittedControls: [string, (ref: ResetRef) => ReactElement][] = [
   ['Input', (ref) => <Input ref={ref as RefObject<InputElement | null>} aria-label="Name" />],
   ['Textarea', (ref) => <Textarea ref={ref as RefObject<TextareaElement | null>} aria-label="Name" />],
   ['ChipList', (ref) => <ChipList ref={ref as RefObject<ChipListElement | null>} aria-label="Name" />],
+  [
+    'Slider',
+    (ref) => (
+      <Slider.Root ref={ref as RefObject<SliderElement | null>} aria-label="Name">
+        <Slider.Track>
+          <Slider.Thumb />
+        </Slider.Track>
+      </Slider.Root>
+    ),
+  ],
 ];
 
 describe('focus() and reset() through the ref', () => {
@@ -94,6 +105,29 @@ describe('focus() and reset() through the ref', () => {
     });
     expect(document.querySelectorAll('.cck-chip')).toHaveLength(2);
     expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('C');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('Slider: focus() focuses the first thumb and reset() keeps the value and tells nobody', async () => {
+    const user = userEvent.setup();
+    const ref = createRef<SliderElement>();
+    const onValueChange = vi.fn();
+    render(
+      <Slider.Root ref={ref} aria-label="Volume" defaultValue={40} onValueChange={onValueChange}>
+        <Slider.Track>
+          <Slider.Thumb />
+        </Slider.Track>
+      </Slider.Root>,
+    );
+    ref.current?.focus();
+    const input = screen.getByRole<HTMLInputElement>('slider');
+    expect(document.activeElement).toBe(input);
+    await user.keyboard('{ArrowRight}');
+    onValueChange.mockClear();
+    act(() => {
+      ref.current?.reset();
+    });
+    expect(input.value).toBe('41');
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });
