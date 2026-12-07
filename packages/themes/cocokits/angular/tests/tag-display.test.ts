@@ -63,6 +63,8 @@ const PARTS = [
   { tag: 'cck-select-option-leading', cls: 'cck-select__option-leading', element: 'span' },
   { tag: 'cck-tooltip-title', cls: 'cck-tooltip__title', element: 'div' },
   { tag: 'cck-tooltip-description', cls: 'cck-tooltip__description', element: 'div' },
+  { tag: 'cck-breadcrumb-page', cls: 'cck-breadcrumb__page', element: 'span' },
+  { tag: 'cck-breadcrumb-ellipsis', cls: 'cck-breadcrumb__ellipsis', element: 'span' },
 ] as const;
 
 const displayOf = (name: string, cls: string, parent?: string, hidden = false): string => {
