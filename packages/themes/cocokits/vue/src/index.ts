@@ -193,6 +193,9 @@ export type {
   TooltipTriggerProps,
 } from '@cocokits/vue/tooltip';
 export type { TooltipContentEmits, TooltipContentProps, TooltipRootProps, TooltipSize } from './tooltip.types';
+export { default as SliderRoot } from './SliderRoot.vue';
+export { SliderRange, SliderThumb, SliderTrack, SliderValue } from '@cocokits/vue/slider';
+export type { SliderColor, SliderRootProps, SliderSize } from './slider.types';
 export { default as Tag } from './Tag.vue';
 export type { TagProps, TagVariant, TagColor, TagSize, TagDot } from './tag.types';
 

@@ -46,4 +46,10 @@ describe('the declaration emit of the layer', () => {
     expect(declaration).toMatch(/"update:modelValue": \(\w+: (string|boolean)\) => any/);
     expect(declaration).not.toContain('unknown[]');
   });
+
+  it('types the update:modelValue and valueCommit events of SliderRoot with the value type', () => {
+    const declaration = readFileSync(join(out, 'SliderRoot.vue.d.ts'), 'utf8');
+    expect(declaration).toMatch(/"update:modelValue": \(value: .*SliderValue\) => any/);
+    expect(declaration).toMatch(/valueCommit: \(value: .*SliderValue\) => any/);
+  });
 });

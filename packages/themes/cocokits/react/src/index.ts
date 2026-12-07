@@ -70,6 +70,8 @@ export { Dialog } from './dialog';
 export type { DialogRootProps, DialogSize } from './dialog-root';
 export { Tooltip } from './tooltip';
 export type { TooltipRootProps, TooltipSize } from './tooltip-root';
+export { Slider } from './slider';
+export type { SliderColor, SliderRootProps, SliderSize } from './slider';
 export { Tag } from './tag';
 export type { TagColor, TagDot, TagProps, TagSize, TagVariant } from './tag';
 

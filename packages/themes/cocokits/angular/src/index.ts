@@ -56,6 +56,8 @@ export { CckDialogContentTheme, CckDialogTheme } from './dialog-theme';
 export type { CckDialogSize } from './dialog-theme';
 export { CckTooltipContentTheme, CckTooltipTheme } from './tooltip-theme';
 export type { CckTooltipSize } from './tooltip-theme';
+export { CckSliderTheme } from './slider-theme';
+export type { CckSliderColor, CckSliderSize } from './slider-theme';
 export { CckTagTheme } from './tag-theme';
 export type { CckTagColor, CckTagDot, CckTagSize, CckTagVariant } from './tag-theme';
 

@@ -13,6 +13,7 @@ import { CckIconButtonImports } from '@cocokits/angular/icon-button';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
+import { CckSliderImports } from '@cocokits/angular/slider';
 import { CckSvgIconImports } from '@cocokits/angular/svg-icon';
 import { CckSwitchImports } from '@cocokits/angular/switch';
 import { CckTabNavImports } from '@cocokits/angular/tab-nav';
@@ -35,6 +36,7 @@ import {
   CckRadioGroupTheme,
   CckRadioTheme,
   CckSelectTheme,
+  CckSliderTheme,
   CckSvgIconTheme,
   CckSwitchTheme,
   CckTabNavTheme,
@@ -146,6 +148,12 @@ const rows = [
     imports: [...CckSvgIconImports, CckSvgIconTheme],
     markup: '<cck-svg-icon iconName="check" size="lg" color="info" rtlMirror></cck-svg-icon>',
     check: ['size', 'color', 'rtlmirror'],
+  },
+  {
+    host: 'cck-slider',
+    imports: [...CckSliderImports, CckSliderTheme],
+    markup: '<cck-slider aria-label="x" size="lg" color="info"><input cckSliderThumb /></cck-slider>',
+    check: ['size', 'color'],
   },
   {
     host: 'cck-switch',
