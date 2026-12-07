@@ -79,11 +79,25 @@ export function createToastLayer(options: ToastLayerOptions = {}): ToastLayer {
     anchor = currentAnchor();
     if (host.element.parentNode === resolveOverlayContainer(anchor)) return;
     const next = makeHost();
-    const mover = next.element as MoveBefore;
-    if (mover.moveBefore) mover.moveBefore(element, null);
-    else next.element.append(element);
+    moveInto(next);
     host.destroy();
     host = next;
+  };
+  /**
+   * `moveBefore` keeps the animations running, but it throws when the layer is in a tree that left the document (the
+   * dialog that held it was removed before it could tell): then the element is appended.
+   */
+  const moveInto = (target: PortalHost): void => {
+    const mover = target.element as MoveBefore;
+    if (mover.moveBefore && element.isConnected) {
+      try {
+        mover.moveBefore(element, null);
+        return;
+      } catch {
+        // A different root: the plain move below.
+      }
+    }
+    target.element.append(element);
   };
   const onClose = (event: Event): void => {
     if (event.target === host.element.parentNode) check();

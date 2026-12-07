@@ -186,6 +186,24 @@ describe('the place follows the rule', () => {
     expect(moveBefore).toHaveBeenCalledTimes(has ? 1 : 0);
     expect(containerOf(layer)).toBe(byId('d'));
   });
+
+  it('moves the layer element to the body when the dialog was removed before it closed, also with moveBefore', () => {
+    // The platform throws when a node moves from a tree that left the document into the document.
+    const moveBefore = vi.fn(function (this: Element, node: Node, child: Node | null) {
+      if (!node.isConnected) throw new DOMException('Not connected', 'HierarchyRequestError');
+      this.insertBefore(node, child);
+    });
+    Object.defineProperty(Element.prototype, 'moveBefore', { configurable: true, value: moveBefore });
+    const layer = makeLayer();
+    mount(dialog('d'));
+    byId('d-btn').focus();
+    expect(containerOf(layer)).toBe(byId('d'));
+    byId('d').remove();
+    document.body.focus();
+    document.dispatchEvent(new FocusEvent('focusin'));
+    expect(containerOf(layer)).toBe(document.body);
+    expect(layer.element.isConnected).toBe(true);
+  });
 });
 
 describe('announcer', () => {
