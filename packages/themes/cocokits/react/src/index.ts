@@ -72,6 +72,9 @@ export { Tooltip } from './tooltip';
 export type { TooltipRootProps, TooltipSize } from './tooltip-root';
 export { Tag } from './tag';
 export type { TagColor, TagDot, TagProps, TagSize, TagVariant } from './tag';
+export { Tree } from './tree';
+export type { TreeItemColor, TreeItemProps } from './tree-item';
+export type { TreeRootProps, TreeSize } from './tree-root';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';

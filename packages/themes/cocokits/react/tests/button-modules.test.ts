@@ -86,6 +86,8 @@ describe('emitted modules keep their "use client"', () => {
       'theme-contexts.js',
       'tooltip-content.js',
       'tooltip-root.js',
+      'tree-item.js',
+      'tree-root.js',
     ]);
     expect(emitted.has('index.js')).toBe(true);
   });
