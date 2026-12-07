@@ -134,4 +134,62 @@ describe('the field of a Prompt', () => {
     await confirmed(ref);
     expect(seen).toEqual([['a', 'e']]);
   });
+
+  it('autocomplete: an empty choice confirms null', async () => {
+    const empty = await open({ type: 'autocomplete', label: 'Person', options });
+    expect(screen.getByRole('combobox').className).toContain('cck-autocomplete');
+    await confirmed(empty.ref);
+    expect(empty.seen).toEqual([null]);
+  });
+
+  it('autocomplete: shows the label of the default and confirms its value', async () => {
+    const { ref, seen } = await open({ type: 'autocomplete', label: 'Who', options, defaultValue: 'e' });
+    expect(screen.getByLabelText<HTMLInputElement>('Who').value).toBe('Editor');
+    await confirmed(ref);
+    expect(seen).toEqual(['e']);
+  });
+
+  it('autocomplete: typing then picking an option confirms its value', async () => {
+    const { ref, seen } = await open({ type: 'autocomplete', label: 'Person', options });
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('Person'), 'Adm');
+    await user.click(await screen.findByRole('option', { name: 'Admin' }));
+    await confirmed(ref);
+    expect(seen).toEqual(['a']);
+  });
+
+  it('autocomplete multiple: an empty choice confirms an empty list', async () => {
+    const empty = await open({ type: 'autocomplete', label: 'People', options, multiple: true });
+    await confirmed(empty.ref);
+    expect(empty.seen).toEqual([[]]);
+  });
+
+  it('autocomplete multiple: confirms the default list', async () => {
+    const { ref, seen } = await open({
+      type: 'autocomplete',
+      label: 'People',
+      options,
+      multiple: true,
+      defaultValue: ['a', 'e'],
+    });
+    await confirmed(ref);
+    expect(seen).toEqual([['a', 'e']]);
+  });
+
+  it('autocomplete: Escape closes the open list first, Enter with the list closed confirms', async () => {
+    const { ref, seen } = await open({ type: 'autocomplete', label: 'Person', options, defaultValue: 'a' });
+    const user = userEvent.setup();
+    await user.click(screen.getByLabelText('Person'));
+    await screen.findByRole('listbox');
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('listbox')).toBeNull();
+    });
+    expect(ref.getState()).toBe('open');
+    await user.keyboard('{Enter}');
+    await vi.waitFor(() => {
+      expect(ref.getState()).toBe('closed');
+    });
+    expect(seen).toEqual(['a']);
+  });
 });

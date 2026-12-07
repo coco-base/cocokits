@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { CckCheckbox } from '@cocokits/angular/checkbox';
+import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
 import { CckCheckboxGroup } from '@cocokits/angular/checkbox-group';
 import { CckFieldError } from '@cocokits/angular/field-error';
 import { CckFormField } from '@cocokits/angular/form-field';
@@ -44,14 +45,12 @@ interface FieldView {
     CckRadio,
     CckCheckbox,
     CckCheckboxGroup,
+    ...CckAutocompleteImports,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   template: `
     <cck-form-field [invalid]="error() !== null" [required]="!!f().required">
-      @if (f().type !== 'checkbox') {
-        <label cckLabel>{{ f().label }}</label>
-      }
       @switch (f().type) {
         @case ('input') {
           <input
@@ -85,6 +84,21 @@ interface FieldView {
             }
           </cck-select>
         }
+        @case ('autocomplete') {
+          <input
+            [cckAutocomplete]="auto"
+            [placeholder]="f().placeholder ?? ''"
+            [value]="value()"
+            (valueChange)="changed.emit($event)"
+          />
+          <cck-autocomplete #auto="cckAutocomplete" [multiple]="!!f().multiple" [displayWith]="optionLabel">
+            @for (option of options(); track $index) {
+              <cck-autocomplete-option [value]="option.value" [disabled]="!!option.disabled">{{
+                option.label
+              }}</cck-autocomplete-option>
+            }
+          </cck-autocomplete>
+        }
         @case ('radio') {
           <cck-radio-group [value]="radioKey()" (valueChange)="changed.emit(fromKey($event))">
             @for (option of options(); track $index) {
@@ -109,6 +123,9 @@ interface FieldView {
           </cck-checkbox-group>
         }
       }
+      @if (f().type !== 'checkbox') {
+        <label cckLabel>{{ f().label }}</label>
+      }
       @if (error() !== null) {
         <cck-field-error force>{{ error() }}</cck-field-error>
       }
@@ -128,6 +145,8 @@ export class CckMessageDialogField {
   protected readonly f = computed(() => this.field() as FieldView);
   protected readonly options = computed(() => this.f().options ?? []);
   protected readonly text = computed(() => (typeof this.value() === 'string' ? (this.value() as string) : ''));
+  protected readonly optionLabel = (value: unknown): string =>
+    this.options().find((option) => Object.is(option.value, value))?.label ?? String(value);
   protected readonly selectValue = computed(() => this.value() as string | null);
   /** A radio has a text key (its index): the option values can be any type. */
   protected readonly radioKey = computed(() => {
