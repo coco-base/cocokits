@@ -150,7 +150,7 @@ export interface NumberFieldRootProps extends NumberFieldElementOptions {
    * @example
    * <NumberFieldRoot :labels="{ increment: 'Mehr', decrement: 'Weniger' }">...</NumberFieldRoot>
    * @cckSemantic number-field.labels
-   * @defaultValue \{ increment: 'Increase', decrement: 'Decrease' \}
+   * @defaultValue the config, then 'Increase' and 'Decrease'
    */
   readonly labels?: Partial<NumberFieldLabels> | undefined;
   /**
@@ -222,6 +222,15 @@ export interface NumberFieldRootProps extends NumberFieldElementOptions {
    * @defaultValue false
    */
   readonly hidden?: boolean | undefined;
+  /**
+   * The ids of the elements that describe the input. They come after the ids of `NumberFieldInput`. When not set, only
+   * the field describes the input.
+   *
+   * @remarks Inside a FormField, the ids of its hints and then of its errors follow. Write it as `aria-describedby` in a
+   * template. The prop is its camel-case form.
+   * @cckSemantic number-field.ariaDescribedBy
+   */
+  readonly ariaDescribedby?: string | undefined;
   /** Whether the user left the input. When not set, the field sets it after the first blur. */
   readonly touched?: boolean | undefined;
   /** Whether the user changed the number. When not set, the field sets it after the first change. */
@@ -270,14 +279,14 @@ export interface NumberFieldInputProps extends NumberFieldElementOptions {
    * When not set, it is `numeric` with `min` of 0 or more and no fraction digits. With fraction digits it is
    * `decimal`. In every other case it is `text`, because a phone keypad may have no minus key.
    *
-   * @cckSemantic number-field.inputMode
+   * @cckSemantic number-field.input.inputMode
    */
   readonly inputmode?: string | undefined;
   /**
    * The ids of the elements that describe the input. They come first in `aria-describedby`; the ids of a FormField's
    * hints and errors follow. When not set, only the hints and errors of the FormField describe the input.
    *
-   * @cckSemantic number-field.ariaDescribedBy
+   * @cckSemantic number-field.input.ariaDescribedBy
    * @remarks Write it as `aria-describedby` in a template. The prop is its camel-case form.
    */
   readonly ariaDescribedby?: string | undefined;
@@ -297,7 +306,7 @@ export interface NumberFieldIncrementProps extends NumberFieldElementOptions {
    * Whether the button is disabled. It also is, whatever you set, while the field is disabled or read-only or the
    * number is at its limit.
    *
-   * @cckSemantic number-field.stepperDisabled
+   * @cckSemantic number-field.increment.disabled
    * @defaultValue false
    */
   readonly disabled?: boolean | undefined;
@@ -317,7 +326,7 @@ export interface NumberFieldDecrementProps extends NumberFieldElementOptions {
    * Whether the button is disabled. It also is, whatever you set, while the field is disabled or read-only or the
    * number is at its limit.
    *
-   * @cckSemantic number-field.stepperDisabled
+   * @cckSemantic number-field.decrement.disabled
    * @defaultValue false
    */
   readonly disabled?: boolean | undefined;

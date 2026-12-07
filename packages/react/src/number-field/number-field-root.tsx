@@ -58,6 +58,7 @@ function NumberFieldRootImpl({
   dirty,
   submitted,
   hidden,
+  'aria-describedby': ariaDescribedBy,
   render,
   ref,
   children,
@@ -133,6 +134,7 @@ function NumberFieldRootImpl({
       submitted: (submitted ?? participation.submitted) || blocked,
       focused,
       hidden,
+      ariaDescribedBy,
     },
     field ? { ids: primary ? field.ids : undefined, state: field.own } : undefined,
   );

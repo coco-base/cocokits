@@ -71,6 +71,7 @@ export type NumberFieldChangeDetails = ValueChangeDetails<number | null, NumberF
  * </cck-number-field>
  * <!-- In the class: readonly quantity = signal<number | null>(1); -->
  * @cckPart root
+ * @cckSlot default - The parts: `cckNumberFieldInput` and, optionally, `cckNumberFieldIncrement` and `cckNumberFieldDecrement`, in the order you want them on the screen. When not set, the field renders no input.
  */
 @Component({
   selector: 'cck-number-field',
@@ -192,7 +193,7 @@ export class CckNumberField extends CckFormControlBase implements FormValueContr
    * @example
    * <cck-number-field [labels]="{ increment: 'Mehr', decrement: 'Weniger' }" />
    * @cckSemantic number-field.labels
-   * @defaultValue { increment: 'Increase', decrement: 'Decrease' }
+   * @defaultValue the config, then 'Increase' and 'Decrease'
    */
   readonly labels = input<Partial<NumberFieldLabels> | undefined>(undefined);
 

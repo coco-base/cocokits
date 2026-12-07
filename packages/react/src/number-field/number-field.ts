@@ -3,18 +3,19 @@ import { NumberFieldIncrement } from './number-field-increment';
 import { NumberFieldInput } from './number-field-input';
 import { NumberFieldRoot } from './number-field-root';
 import type {
+  NumberFieldDecrementProps,
+  NumberFieldIncrementProps,
   NumberFieldInputProps,
   NumberFieldPart,
   NumberFieldRootProps,
-  NumberFieldStepperProps,
 } from './number-field.types';
 
 /** The shape of the {@link NumberField} namespace. */
 interface NumberFieldNamespace {
   readonly Root: NumberFieldPart<NumberFieldRootProps>;
   readonly Input: NumberFieldPart<NumberFieldInputProps>;
-  readonly Increment: NumberFieldPart<NumberFieldStepperProps>;
-  readonly Decrement: NumberFieldPart<NumberFieldStepperProps>;
+  readonly Increment: NumberFieldPart<NumberFieldIncrementProps>;
+  readonly Decrement: NumberFieldPart<NumberFieldDecrementProps>;
 }
 
 /**

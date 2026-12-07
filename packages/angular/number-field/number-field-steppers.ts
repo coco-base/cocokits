@@ -71,7 +71,7 @@ function useStepper(direction: NumberFieldDirection, selector: string, ownDisabl
 export class CckNumberFieldIncrement {
   /**
    * Whether the button cannot step. The field also disables it while it is disabled or read-only, and at `max`.
-   * @cckSemantic number-field.stepperDisabled
+   * @cckSemantic number-field.increment.disabled
    * @defaultValue false
    */
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -109,7 +109,7 @@ export class CckNumberFieldIncrement {
 export class CckNumberFieldDecrement {
   /**
    * Whether the button cannot step. The field also disables it while it is disabled or read-only, and at `min`.
-   * @cckSemantic number-field.stepperDisabled
+   * @cckSemantic number-field.decrement.disabled
    * @defaultValue false
    */
   readonly disabled = input(false, { transform: booleanAttribute });

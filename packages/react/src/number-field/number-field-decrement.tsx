@@ -1,10 +1,10 @@
 'use client';
 
 import type { ReactElement } from 'react';
-import type { NumberFieldPart, NumberFieldStepperProps } from './number-field.types';
+import type { NumberFieldDecrementProps, NumberFieldPart } from './number-field.types';
 import { useNumberFieldStepper } from './use-number-field-stepper';
 
-function NumberFieldDecrementImpl(props: NumberFieldStepperProps): ReactElement {
+function NumberFieldDecrementImpl(props: NumberFieldDecrementProps): ReactElement {
   return useNumberFieldStepper('decrement', 'NumberField.Decrement', props);
 }
 
@@ -23,6 +23,9 @@ function NumberFieldDecrementImpl(props: NumberFieldStepperProps): ReactElement 
  * @param props - The NumberField.Decrement props.
  * @returns The rendered button.
  */
-export const NumberFieldDecrement: NumberFieldPart<NumberFieldStepperProps> = Object.assign(NumberFieldDecrementImpl, {
-  displayName: 'NumberField.Decrement',
-});
+export const NumberFieldDecrement: NumberFieldPart<NumberFieldDecrementProps> = Object.assign(
+  NumberFieldDecrementImpl,
+  {
+    displayName: 'NumberField.Decrement',
+  },
+);

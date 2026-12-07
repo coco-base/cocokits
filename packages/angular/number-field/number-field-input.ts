@@ -48,13 +48,13 @@ export class CckNumberFieldInput {
   /**
    * The `inputmode` of the input, which picks the on-screen keyboard. It wins over the rule of the field. When not set, the rule gives `numeric`, `decimal` or `text`.
    * @remarks `min` of 0 or more gives `numeric` when the format has no fraction digits, else `decimal`. Any other case gives `text`, because a phone keypad may have no minus key.
-   * @cckSemantic number-field.inputMode
+   * @cckSemantic number-field.input.inputMode
    */
   readonly inputmode = input<string | undefined>(undefined);
 
   /**
    * The ids of the elements that describe the input. They come first in `aria-describedby`. When not set, the input has only the ids of the field and of a form field's hints and errors.
-   * @cckSemantic number-field.ariaDescribedBy
+   * @cckSemantic number-field.input.ariaDescribedBy
    */
   readonly ariaDescribedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });
 

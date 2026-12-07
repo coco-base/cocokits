@@ -95,6 +95,12 @@ describe('NumberField anatomy', () => {
     expect(root().getAttribute('data-testid')).toBe('r');
   });
 
+  it('puts the ids of the root after the ids of the input in aria-describedby, and none on the root', () => {
+    mountView(() => numberField({ ariaDescribedby: 'from-root' }, { ariaDescribedby: 'mine' }));
+    expect(input().getAttribute('aria-describedby')).toBe('mine from-root');
+    expect(root().hasAttribute('aria-describedby')).toBe(false);
+  });
+
   it('gives the root id to the input', () => {
     mountView(() => numberField({ id: 'qty' }));
     expect(input().id).toBe('qty');

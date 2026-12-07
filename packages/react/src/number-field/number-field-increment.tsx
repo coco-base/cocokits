@@ -1,10 +1,10 @@
 'use client';
 
 import type { ReactElement } from 'react';
-import type { NumberFieldPart, NumberFieldStepperProps } from './number-field.types';
+import type { NumberFieldIncrementProps, NumberFieldPart } from './number-field.types';
 import { useNumberFieldStepper } from './use-number-field-stepper';
 
-function NumberFieldIncrementImpl(props: NumberFieldStepperProps): ReactElement {
+function NumberFieldIncrementImpl(props: NumberFieldIncrementProps): ReactElement {
   return useNumberFieldStepper('increment', 'NumberField.Increment', props);
 }
 
@@ -23,6 +23,9 @@ function NumberFieldIncrementImpl(props: NumberFieldStepperProps): ReactElement 
  * @param props - The NumberField.Increment props.
  * @returns The rendered button.
  */
-export const NumberFieldIncrement: NumberFieldPart<NumberFieldStepperProps> = Object.assign(NumberFieldIncrementImpl, {
-  displayName: 'NumberField.Increment',
-});
+export const NumberFieldIncrement: NumberFieldPart<NumberFieldIncrementProps> = Object.assign(
+  NumberFieldIncrementImpl,
+  {
+    displayName: 'NumberField.Increment',
+  },
+);

@@ -180,7 +180,7 @@ export interface NumberFieldRootProps
    * @example
    * <NumberField.Root labels={{ increment: 'Mehr', decrement: 'Weniger' }}>...</NumberField.Root>
    * @cckSemantic number-field.labels
-   * @defaultValue \{ increment: 'Increase', decrement: 'Decrease' \}
+   * @defaultValue the config, then 'Increase' and 'Decrease'
    */
   readonly labels?: Partial<NumberFieldLabels> | undefined;
   /**
@@ -269,6 +269,14 @@ export interface NumberFieldRootProps
    */
   readonly hidden?: boolean | undefined;
   /**
+   * The ids of the elements that describe the input. They come after the ids of `NumberField.Input`. When not set, only
+   * the field describes the input.
+   *
+   * @remarks Inside a `FormField`, the ids of its hints and then of its errors follow.
+   * @cckSemantic number-field.ariaDescribedBy
+   */
+  readonly 'aria-describedby'?: string | undefined;
+  /**
    * The parts: `NumberField.Input` and, optionally, `NumberField.Increment` and `NumberField.Decrement`, in the order
    * you want them on the screen. When not set, the field renders no input.
    *
@@ -310,26 +318,38 @@ export interface NumberFieldInputProps
    *
    * When not set, a `min` of 0 or more gives `numeric` without fraction digits and `decimal` with them. Else it is `text`: a phone keypad may have no minus key.
    *
-   * @cckSemantic number-field.inputMode
+   * @cckSemantic number-field.input.inputMode
    */
   readonly inputMode?: ComponentPropsWithRef<'input'>['inputMode'];
   /**
    * The ids of the elements that describe the input. They come first in `aria-describedby`; the ids of a form field's hints and errors follow. When not set, only the form field describes the input.
    *
-   * @cckSemantic number-field.ariaDescribedBy
+   * @cckSemantic number-field.input.ariaDescribedBy
    */
   readonly 'aria-describedby'?: string | undefined;
 }
 
 /**
- * Props of {@link NumberFieldIncrement} and {@link NumberFieldDecrement}: native `button` props and `render`. Content
- * you give replaces the default icon.
+ * Props that {@link NumberFieldIncrement} and {@link NumberFieldDecrement} share: native `button` props and `render`.
+ * Content you give replaces the default icon.
  */
 export interface NumberFieldStepperProps
   extends Omit<ComponentPropsWithRef<'button'>, 'color' | 'type' | 'tabIndex'>, NumberFieldRenderOption {
+  /** The icon or text of the button. When not set, the default icon shows. */
+  readonly children?: ReactNode | undefined;
+  /** Whether the button is disabled. */
+  readonly disabled?: boolean | undefined;
+}
+
+/**
+ * Props of {@link NumberFieldIncrement}: native `button` props and `render`.
+ *
+ * @cckPart increment
+ */
+export interface NumberFieldIncrementProps extends NumberFieldStepperProps {
   /**
    * The icon or text of the button. When not set, the icon the theme names in `components.number-field.icons` shows,
-   * else the default `plus` or `minus`.
+   * else the default `plus`.
    *
    * @example
    * <NumberField.Increment>More</NumberField.Increment>
@@ -340,7 +360,32 @@ export interface NumberFieldStepperProps
    * Whether the button is disabled. It also is, whatever you set, while the field is disabled or read-only or the
    * number is at its limit.
    *
-   * @cckSemantic number-field.stepperDisabled
+   * @cckSemantic number-field.increment.disabled
+   * @defaultValue false
+   */
+  readonly disabled?: boolean | undefined;
+}
+
+/**
+ * Props of {@link NumberFieldDecrement}: native `button` props and `render`.
+ *
+ * @cckPart decrement
+ */
+export interface NumberFieldDecrementProps extends NumberFieldStepperProps {
+  /**
+   * The icon or text of the button. When not set, the icon the theme names in `components.number-field.icons` shows,
+   * else the default `minus`.
+   *
+   * @example
+   * <NumberField.Decrement>Less</NumberField.Decrement>
+   * @cckSemantic number-field.default
+   */
+  readonly children?: ReactNode | undefined;
+  /**
+   * Whether the button is disabled. It also is, whatever you set, while the field is disabled or read-only or the
+   * number is at its limit.
+   *
+   * @cckSemantic number-field.decrement.disabled
    * @defaultValue false
    */
   readonly disabled?: boolean | undefined;

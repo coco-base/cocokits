@@ -8,7 +8,9 @@ export type { NumberFieldConfig } from './number-field-config.types';
 export type {
   NumberFieldChangeDetails,
   NumberFieldChangeReason,
+  NumberFieldDecrementProps,
   NumberFieldElement,
+  NumberFieldIncrementProps,
   NumberFieldInputProps,
   NumberFieldLabels,
   NumberFieldRender,

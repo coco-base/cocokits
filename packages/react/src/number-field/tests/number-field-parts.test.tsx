@@ -59,6 +59,12 @@ describe('NumberField roles and attributes', () => {
     expect(spin().getAttribute('aria-describedby')).toBe('mine');
   });
 
+  it('puts the ids of the root after the ids of the input in aria-describedby, and none on the root', () => {
+    render(<Field aria-describedby="from-root" inputProps={{ 'aria-describedby': 'mine' }} />);
+    expect(spin().getAttribute('aria-describedby')).toBe('mine from-root');
+    expect(group().hasAttribute('aria-describedby')).toBe(false);
+  });
+
   it('has invalid on the root before touch and aria-invalid only after blur', async () => {
     const user = userEvent.setup();
     render(<Field value={50} max={10} />);
