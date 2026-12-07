@@ -8,10 +8,12 @@ export const defaultPartIcons: {
   readonly checkbox: { readonly background: 'check' };
   readonly chip: { readonly remove: 'close'; readonly check: 'check' };
   readonly menu: { readonly itemIndicator: 'check' };
+  readonly toast: { readonly close: 'close' };
 } = {
   select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
   accordion: { indicator: 'chevron-down' },
   checkbox: { background: 'check' },
   chip: { remove: 'close', check: 'check' },
   menu: { itemIndicator: 'check' },
+  toast: { close: 'close' },
 };

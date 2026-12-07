@@ -102,6 +102,7 @@
       "@cocokits/machines/tabs": ["./packages/machines/tabs/index.ts"],
       "@cocokits/machines/tag": ["./packages/machines/tag/index.ts"],
       "@cocokits/machines/textarea": ["./packages/machines/textarea/index.ts"],
+      "@cocokits/machines/toast": ["./packages/machines/toast/index.ts"],
       "@cocokits/machines/tooltip": ["./packages/machines/tooltip/index.ts"],
       "@cocokits/machines/trailing": ["./packages/machines/trailing/index.ts"],
       "@cocokits/react-core": ["./packages/react/core/src/index.ts"],
