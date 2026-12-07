@@ -12,6 +12,7 @@ import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
 import { CckTimeFieldImports } from '@cocokits/angular/time-field';
+import { CckTimePickerImports } from '@cocokits/angular/time-picker';
 import { describe, expect, it } from 'vitest';
 
 const imports = [
@@ -24,6 +25,7 @@ const imports = [
   ...CckChipListImports,
   ...CckDateFieldImports,
   ...CckTimeFieldImports,
+  ...CckTimePickerImports,
   ...CckCheckboxGroupImports,
   ...CckCheckboxImports,
 ];
@@ -43,6 +45,7 @@ const imports = [
       <cck-chip-list name="chips" [(ngModel)]="list" required aria-label="Chips" />
       <cck-date-field name="day" [(ngModel)]="day" required aria-label="Day" />
       <cck-time-field name="time" [(ngModel)]="day" required aria-label="Time" />
+      <cck-time-picker name="pick" [(ngModel)]="day" required aria-label="Pick" />
     </form>
   `,
 })
@@ -85,6 +88,7 @@ class NullHost {
       <cck-chip-list name="chips" [ngModel]="[]" [required]="flag()" aria-label="Chips" />
       <cck-date-field name="day" [ngModel]="null" [required]="flag()" aria-label="Day" />
       <cck-time-field name="time" [ngModel]="null" [required]="flag()" aria-label="Time" />
+      <cck-time-picker name="pick" [ngModel]="null" [required]="flag()" aria-label="Pick" />
       <cck-checkbox-group name="group" [ngModel]="[]" [required]="flag()" aria-label="Group">
         <cck-checkbox submitValue="a">A</cck-checkbox>
       </cck-checkbox-group>
@@ -96,7 +100,7 @@ class ToggledRequiredHost {
 }
 
 describe('Template-driven forms (ngModel)', () => {
-  it.each(['input', 'textarea', 'radio', 'select', 'chips', 'group', 'day', 'time'])(
+  it.each(['input', 'textarea', 'radio', 'select', 'chips', 'group', 'day', 'time', 'pick'])(
     'validates again when `required` of %s changes and the value does not',
     async (name) => {
       const { fixture } = await render(ToggledRequiredHost);
@@ -116,7 +120,7 @@ describe('Template-driven forms (ngModel)', () => {
     const { fixture } = await render(RequiredHost);
     await fixture.whenStable();
     const form = fixture.debugElement.query((element) => element.name === 'form').injector.get(NgForm);
-    for (const name of ['input', 'textarea', 'radio', 'select', 'chips', 'day', 'time']) {
+    for (const name of ['input', 'textarea', 'radio', 'select', 'chips', 'day', 'time', 'pick']) {
       expect(form.controls[name].errors, name).toEqual({ required: true });
     }
     fixture.componentInstance.text.set('x');

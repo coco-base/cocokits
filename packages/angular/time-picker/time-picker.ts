@@ -1,0 +1,387 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  ElementRef,
+  ViewContainerRef,
+  ViewEncapsulation,
+  afterRenderEffect,
+  computed,
+  contentChild,
+  effect,
+  forwardRef,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+  viewChild,
+  type TemplateRef,
+} from '@angular/core';
+import {
+  CckAttrs,
+  CckDirection,
+  CckOverlayLayer,
+  CckPortal,
+  injectComponentConfig,
+  injectPartIconName,
+  injectZoneBoundary,
+  themeAttrs,
+} from '@cocokits/angular-core';
+import { injectTimeFieldConfig } from '@cocokits/angular/time-field';
+import {
+  CCK_SEGMENTED_FIELD,
+  CckFieldHiddenInput,
+  CckFieldSegment,
+  CckSegmentedFieldBase,
+} from '@cocokits/angular/date-field';
+import { CckSvgIcon } from '@cocokits/angular/svg-icon';
+import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
+import {
+  createTimePickerState,
+  getTimePickerProps,
+  timePickerAnatomy,
+  transitionTimePicker,
+  type TimePickerEvent,
+  type TimePickerInterval,
+  type TimePickerLabels,
+  type TimePickerOption,
+  type TimePickerOptionConfig,
+  type TimePickerProps,
+  type TimePickerValueReason,
+} from '@cocokits/machines/time-picker';
+import type { TimeFieldProps } from '@cocokits/machines/time-field';
+import type { ChangeDetails } from '@cocokits/shared';
+import { CCK_TIME_PICKER_CONFIG, type CckTimePickerConfig } from './time-picker-config';
+import { createTimePickerOverlay } from './time-picker-overlay';
+import { CckTimePickerTriggerIcon } from './time-picker-trigger-icon';
+
+/** The built-in config: the machine owns the defaults of the texts and the interval. */
+const DEFAULTS: CckTimePickerConfig = {};
+
+/**
+ * Why the value of a Time picker changed.
+ * @cckValue 'user' - The user typed or stepped a segment.
+ * @cckValue 'option' - The user chose a time from the list.
+ * @cckValue 'form-reset' - The form that holds the picker was reset.
+ */
+export type TimePickerChangeReason = TimePickerValueReason;
+
+/** The `reason` and the `event` of a change. The `valueChangeDetails` output sends them with the `value`. */
+export type TimePickerChangeDetails = ChangeDetails<TimePickerChangeReason> & {
+  /** The new value: a new `Date`, or `null` when every segment was cleared. */
+  readonly value: Date | null;
+};
+
+/** What the `selected` output sends: the time the user chose, and the picker. */
+export interface CckTimePickerSelected {
+  /** The value after the choice: a new `Date`. */
+  readonly value: Date;
+  /** The picker that the user chose in. */
+  readonly source: CckTimePicker;
+}
+
+/**
+ * A form control for a time of day: the segments of a Time field, a trigger button and a list of times. The user types the time or picks it from the list. The list has a time every 30 minutes, or every `interval`, or the `options` you give.
+ *
+ * Name it with the label of a form field, `aria-label` or `aria-labelledby`.
+ *
+ * The value is a native `Date`. Typing or choosing changes only its time and keeps the date; from `null` the date is today. The list opens with the trigger, or with Alt+ArrowDown on a segment. DOM focus stays where it is while the list is open, and the highlighted option is named by `aria-activedescendant`.
+ *
+ * The picker works with Signal Forms. Through `ngNoCva` it also works with `formControlName`, `[formControl]` and `ngModel`. With a `name`, it makes one hidden native input that holds the time as `HH:mm` or `HH:mm:ss`.
+ *
+ * @example
+ * <cck-time-picker [(value)]="start" aria-label="Start time" />
+ * <!-- In the class: readonly start = signal<Date | null>(null); -->
+ * @cckPart root
+ * @cckPart field
+ * @cckPart segment
+ * @cckPart trigger
+ * @cckPart triggerIcon
+ * @cckPart content
+ * @cckPart option
+ * @cckPart optionContent
+ * @cckPart optionIndicator
+ */
+@Component({
+  selector: 'cck-time-picker',
+  exportAs: 'cckTimePicker',
+  encapsulation: ViewEncapsulation.None,
+  imports: [CckAttrs, CckFieldSegment, CckFieldHiddenInput, CckSvgIcon, NgTemplateOutlet],
+  providers: [
+    CckPortal,
+    CckOverlayLayer,
+    { provide: CCK_SEGMENTED_FIELD, useExisting: forwardRef(() => CckTimePicker) },
+  ],
+  host: {
+    '[attr.data-state]': 'parts().root["data-state"]',
+    '[attr.labels]': 'null',
+    '[attr.granularity]': 'null',
+    '[attr.hourcycle]': 'null',
+    '[attr.interval]': 'null',
+    '[attr.options]': 'null',
+    '[attr.optionconfig]': 'null',
+    '[attr.side]': 'null',
+    '[attr.align]': 'null',
+    '[attr.opened]': 'null',
+  },
+  templateUrl: './time-picker.html',
+})
+export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
+  /**
+   * Whether the list is open. Use `[(opened)]` to read and change it. Setting it from code moves no focus.
+   * @defaultValue false
+   * @cckSemantic time-picker.open
+   */
+  readonly opened = model(false);
+
+  /**
+   * Emits when the user chooses a time in the list, also when it is the time the value already has. It sends the new `value` and the picker as `source`.
+   * @example
+   * <cck-time-picker aria-label="Start" (selected)="onChosen($event.value)" />
+   * <!-- In the class: onChosen(value: Date) { console.log(value); } -->
+   * @cckParity Only this framework has this member. The change details carry the reason 'option' for a choice.
+   * @cckSemantic none
+   */
+  readonly selected = output<CckTimePickerSelected>();
+
+  /**
+   * The smallest unit the picker shows. When not set, the Time field config gives it, then `'minute'`.
+   * @cckValue hour - The hour is the smallest unit.
+   * @cckValue minute - Hour and minute show.
+   * @cckValue second - Hour, minute and second show.
+   * @defaultValue 'minute'
+   * @cckSemantic time-picker.granularity
+   */
+  readonly granularity = input<'hour' | 'minute' | 'second' | undefined>(undefined);
+
+  /**
+   * Whether the hour runs 1 to 12 with an AM or PM segment, or 0 to 23. When not set, the Time field config gives it, then the locale.
+   * @cckValue 12 - The hour runs 1 to 12 and an AM or PM segment shows.
+   * @cckValue 24 - The hour runs 0 to 23.
+   * @cckSemantic time-picker.hourCycle
+   */
+  readonly hourCycle = input<12 | 24 | undefined>(undefined);
+
+  /**
+   * The step of the generated list, as a number of minutes or a text with a unit. When not set, the config gives it, then 30 minutes.
+   * @remarks A text is a number with a unit, such as `'15m'`, `'1.5 hours'`, `'90 min'` or `'30s'`; a text without a unit is minutes. So `interval="30"` is 30 minutes, not 30 seconds. It is ignored while `options` is set.
+   * @example
+   * <cck-time-picker interval="15m" aria-label="Start" />
+   * @cckSemantic time-picker.interval
+   */
+  readonly interval = input<TimePickerInterval | undefined>(undefined);
+
+  /**
+   * The times of the list, in the order you give. Each has a `value` (a `Date`, `'HH:mm'` or `'HH:mm:ss'`) and a `label`. When not set, the list is generated from `min`, `max` and `interval`.
+   * @cckSemantic time-picker.options
+   */
+  readonly options = input<readonly TimePickerOption[] | undefined>(undefined);
+
+  /**
+   * A function that tells, for each option, whether it is disabled. It gets the time on the day of the value and the label, and returns `{ disabled }`. When not set, the config decides.
+   * @cckSemantic time-picker.optionConfig
+   */
+  readonly optionConfig = input<TimePickerOptionConfig | undefined>(undefined);
+
+  /**
+   * The texts of the picker. A text you leave out keeps its default: `trigger` is `'Choose time'`.
+   * @defaultValue { trigger: 'Choose time' }
+   * @cckSemantic time-picker.labels
+   */
+  readonly labels = input<Partial<TimePickerLabels> | undefined>(undefined);
+
+  /**
+   * The side of the field the list opens on.
+   * @defaultValue 'bottom'
+   * @cckSemantic time-picker.side
+   */
+  readonly side = input<OverlaySide>('bottom');
+
+  /**
+   * How the list lines up with the field along its edge.
+   * @defaultValue 'start'
+   * @cckSemantic time-picker.align
+   */
+  readonly align = input<OverlayAlign>('start');
+
+  protected readonly idPrefix = timePickerAnatomy.classes.root;
+  protected readonly theme = themeAttrs(timePickerAnatomy);
+  protected readonly triggerIconName = injectPartIconName(timePickerAnatomy.block, 'triggerIcon');
+  protected readonly indicatorIconName = injectPartIconName(timePickerAnatomy.block, 'optionIndicator');
+  /** The trigger icon the author wrote, when there is one. */
+  protected readonly iconSlot = contentChild(CckTimePickerTriggerIcon);
+
+  private readonly rootElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly timeConfig = injectTimeFieldConfig(() => ({
+    hourCycle: this.hourCycle(),
+    granularity: this.granularity(),
+  }));
+  private readonly config = injectComponentConfig('timePicker', CCK_TIME_PICKER_CONFIG, DEFAULTS, () => ({
+    labels: this.labels(),
+    optionConfig: this.optionConfig(),
+  }));
+  private readonly triggerRef = viewChild<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly listbox = viewChild<TemplateRef<void>>('listbox');
+  private readonly contentRef = viewChild<ElementRef<HTMLElement>>('content');
+  private readonly fieldRef = viewChild<ElementRef<HTMLElement>>('field');
+  private readonly mounted = signal(false);
+  private readonly highlighted = signal<string | undefined>(undefined);
+  private readonly placement = signal<{ side: OverlaySide; align: OverlayAlign } | null>(null);
+  private readonly revealTick = signal(0);
+  private readonly logged = new Set<string>();
+  /** The open model as this picker last wrote it: a different value is a change from code. */
+  private knownOpen = false;
+
+  /** What the machine reads of the author's inputs, the configs and the facts of the control. */
+  private readonly pickerProps = computed<TimePickerProps>(() => ({
+    ...(this.contextProps() as Omit<TimeFieldProps, 'granularity' | 'labels'>),
+    segmentLabels: this.timeConfig().labels,
+    granularity: this.timeConfig().granularity,
+    hourCycle: this.timeConfig().hourCycle,
+    labels: this.config().labels,
+    interval: this.interval(),
+    fallbackInterval: this.config().interval,
+    options: this.options(),
+    optionConfig: this.config().optionConfig,
+    today: new Date(),
+    side: this.placement()?.side ?? this.side(),
+    align: this.placement()?.align ?? this.align(),
+  }));
+
+  protected readonly context = computed(() => createTimePickerState(this.pickerProps()).context);
+
+  private readonly state = computed(() =>
+    createTimePickerState(this.pickerProps(), {
+      segments: this.segmentState(),
+      open: this.opened(),
+      mounted: this.mounted(),
+      highlighted: this.highlighted(),
+    }),
+  );
+
+  protected readonly items = computed(() => this.state().items);
+  protected readonly parts = computed(() => getTimePickerProps(this.state(), this.send));
+
+  private readonly overlay = createTimePickerOverlay({
+    isOpen: this.opened,
+    mounted: this.mounted,
+    setMounted: (mounted) => {
+      this.mounted.set(mounted);
+    },
+    trigger: this.triggerRef,
+    root: this.rootElement,
+    fieldAnchor: this.fieldAnchor,
+    listbox: this.listbox,
+    content: computed(() => this.contentRef()?.nativeElement ?? null),
+    side: this.side,
+    align: this.align,
+    setPlacement: (placement) => {
+      this.placement.set(placement);
+    },
+    send: (event) => this.send(event),
+    portal: inject(CckPortal),
+    zone: injectZoneBoundary(),
+    direction: inject(CckDirection),
+    layer: inject(CckOverlayLayer),
+    parentLayer: inject(CckOverlayLayer, { optional: true, skipSelf: true }),
+  });
+
+  constructor() {
+    super();
+    inject(CckPortal).useContainer(inject(ViewContainerRef));
+    // The open model set from code: the highlight follows it, and a picker that cannot open closes it again.
+    effect(() => {
+      const open = this.opened();
+      untracked(() => {
+        if (open === this.knownOpen) return;
+        this.knownOpen = open;
+        this.send({ type: 'OPEN.SYNC', open });
+      });
+    });
+    // A picker that stops being interactive closes its list; read only moves focus off the trigger it disables.
+    afterRenderEffect(() => {
+      if (this.parts().trigger.disabled !== true) return;
+      untracked(() => {
+        if (this.opened()) this.setOpen(false);
+        const trigger = this.triggerRef()?.nativeElement;
+        if (trigger?.ownerDocument.activeElement === trigger && this.parts().root['data-readonly'] !== undefined) {
+          this.firstSegmentElement()?.focus();
+        }
+      });
+    });
+    // The highlighted option scrolls into view at the nearest edge after a key move or an open.
+    afterRenderEffect(() => {
+      if (this.revealTick() === 0 || !this.mounted()) return;
+      untracked(() => {
+        this.contentRef()?.nativeElement.querySelector('[data-highlighted]')?.scrollIntoView({ block: 'nearest' });
+      });
+    });
+    effect(() => {
+      if (typeof ngDevMode !== 'undefined' && !ngDevMode) return;
+      for (const { level, message } of this.state().diagnostics) {
+        if (this.logged.has(message)) continue;
+        this.logged.add(message);
+        if (level === 'error') console.error(message);
+        else console.warn(message);
+      }
+    });
+  }
+
+  /**
+   * Opens the list. It does nothing while the picker is disabled or read only, or has no option.
+   * @example
+   * // picker = viewChild.required(CckTimePicker)
+   * this.picker().open();
+   * @cckParity Only this framework has this member.
+   * @cckSemantic none
+   */
+  open(): void {
+    this.opened.set(true);
+  }
+
+  /**
+   * Closes the list. The value stays.
+   * @example
+   * // picker = viewChild.required(CckTimePicker)
+   * this.picker().close();
+   * @cckParity Only this framework has this member.
+   * @cckSemantic none
+   */
+  close(): void {
+    this.opened.set(false);
+  }
+
+  protected override handleKey(event: KeyboardEvent): boolean {
+    return this.parts().segmentKeyDown(event);
+  }
+
+  protected override segmentHost(): HTMLElement {
+    return this.fieldRef()?.nativeElement ?? this.rootElement;
+  }
+
+  private readonly send = (event: TimePickerEvent): boolean => {
+    const next = transitionTimePicker(this.state(), event);
+    if (next === null) return false;
+    if (next.highlight !== undefined) this.highlighted.set(next.highlight ?? undefined);
+    if (next.value !== undefined) this.setValue(next.value, 'option');
+    if (next.open) this.setOpen(next.open.open);
+    if (next.reveal) this.revealTick.update((tick) => tick + 1);
+    if (next.chosen !== undefined) this.selected.emit({ value: next.chosen, source: this });
+    if (next.focus === 'trigger') this.triggerRef()?.nativeElement.focus();
+    return true;
+  };
+
+  private setOpen(open: boolean): void {
+    this.knownOpen = open;
+    this.opened.set(open);
+    if (open) this.overlay.startDismissLayer();
+    else this.overlay.stopDismissLayer();
+  }
+
+  private firstSegmentElement(): HTMLElement | undefined {
+    return Array.from(this.segmentHost().children).find(
+      (child): child is HTMLElement => child instanceof HTMLElement && child.getAttribute('role') === 'spinbutton',
+    );
+  }
+}

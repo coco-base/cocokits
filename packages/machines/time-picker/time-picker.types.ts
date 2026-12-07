@@ -34,9 +34,12 @@ export type TimePickerValueReason = 'user' | 'option' | 'form-reset';
 export type TimePickerOpenReason = 'trigger' | 'escape' | 'outside-press' | 'select' | 'blur';
 
 /**
- * The step of a generated list. A number is minutes. A text is a number with a unit, in any letter case and with
- * decimals: `h`, `hour`, `hours`, `m`, `min`, `minute`, `minutes`, `s`, `second` or `seconds`, such as `'15m'`,
- * `'1.5 hours'`, `'90 min'` or `'30s'`; a text with no unit is minutes. Anything else is "not set".
+ * The step of a generated list: a number of minutes, or a text with a unit.
+ *
+ * @remarks
+ * A text is a number with a unit in any letter case, and decimals are allowed. The units are `h`, `hour`, `hours`,
+ * `m`, `min`, `minute`, `minutes`, `s`, `second` and `seconds`, as in `'15m'`, `'1.5 hours'`, `'90 min'` or `'30s'`.
+ * A text with no unit is minutes. Anything else is "not set".
  */
 export type TimePickerInterval = number | string;
 
