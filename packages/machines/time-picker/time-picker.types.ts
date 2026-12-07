@@ -70,9 +70,9 @@ export interface TimePickerLabels extends ComponentLabels {
 export interface TimePickerConfig {
   /** The step of a generated list, when the instance sets none. @defaultValue 30 minutes */
   readonly interval?: TimePickerInterval | undefined;
-  /** The built-in texts, merged one text at a time. */
+  /** The built-in texts, merged one text at a time. When not set, the defaults apply. */
   readonly labels?: Partial<TimePickerLabels> | undefined;
-  /** Tells whether an option is disabled; a function of the config replaces the one of the level below. */
+  /** Tells whether an option is disabled; a function of the config replaces the one of the level below. When not set, no option is disabled. */
   readonly optionConfig?: TimePickerOptionConfig | undefined;
 }
 

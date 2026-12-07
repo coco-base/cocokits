@@ -102,6 +102,8 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'autocomplete.open',
     'autocomplete.openChange',
     'autocomplete.option.textValue',
+    'time-picker.default',
+    'time-picker.triggerIcon',
   ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular'])]),
   ...['tabs.content', 'tabs.default', 'tab-nav.default', 'select.trigger'].map((id): [string, ReadonlySet<string>] => [
     id,

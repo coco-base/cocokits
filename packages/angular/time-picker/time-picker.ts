@@ -194,14 +194,14 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   /**
    * The side of the field the list opens on.
    * @defaultValue 'bottom'
-   * @cckSemantic time-picker.side
+   * @cckSemantic time-picker.content.side
    */
   readonly side = input<OverlaySide>('bottom');
 
   /**
    * How the list lines up with the field along its edge.
    * @defaultValue 'start'
-   * @cckSemantic time-picker.align
+   * @cckSemantic time-picker.content.align
    */
   readonly align = input<OverlayAlign>('start');
 

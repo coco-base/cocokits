@@ -26,6 +26,7 @@ import {
   type SegmentedFieldEdge,
   type SegmentedFieldEvent,
   type SegmentedFieldKey,
+  type SegmentedFieldState,
 } from '@cocokits/machines/date-field';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import { useFormParticipation } from '@cocokits/react-core';
@@ -132,6 +133,12 @@ export interface SegmentedFieldHandle<R extends string = never> {
    * entering it from outside is focus in the field. Returns the function that stops counting it.
    */
   readonly registerInside: (element: Element) => () => void;
+  /** The engine state the segments show: a block that builds on it (a picker) reads the value and the parts from it. */
+  readonly state: SegmentedFieldState;
+  /** The engine context of the last render: the facts, the value, the ids and the field context. */
+  readonly context: SegmentedFieldContext;
+  /** The element a list lines up with: the Form field's input wrapper while this control is its primary one. */
+  readonly anchor: HTMLElement | null;
 }
 
 /**
@@ -149,6 +156,10 @@ function useLatest<T>(value: T): readonly [() => T, (next: T) => void] {
   }, []);
   return [get, set];
 }
+
+/** The element a list lines up with: the Form field's input wrapper while this control is its primary one. */
+const anchorOf = (field: ReturnType<typeof useFormFieldContext>, primary: boolean): HTMLElement | null =>
+  primary ? (field?.inputWrapper ?? null) : null;
 
 const sameTime = (a: Date | null, b: Date | null): boolean => a?.getTime() === b?.getTime();
 
@@ -242,10 +253,9 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     key: [engine.ariaLabel, engine.ariaLabelledBy].join('|'),
   });
 
+  // The segments are the root's children, or the children of a part inside it (the field part of a picker).
   const segmentElements = (): HTMLElement[] =>
-    Array.from(rootElement.current?.children ?? []).filter(
-      (child): child is HTMLElement => child instanceof HTMLElement,
-    );
+    Array.from(rootElement.current?.querySelectorAll<HTMLElement>('[data-type]') ?? []);
   const focusUnit = (unit: EditableUnit): void => {
     segmentElements()
       .find((element) => element.dataset.type === unit)
@@ -405,6 +415,9 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       dispatch({ type: 'VALUE.SET', value: next, reason }, null);
     },
     registerInside,
+    state,
+    context,
+    anchor: anchorOf(field, primary),
   };
 }
 
