@@ -8,6 +8,7 @@ import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckDividerImports } from '@cocokits/angular/divider';
 import { CckFieldErrorImports } from '@cocokits/angular/field-error';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
+import { CckPaginatorImports } from '@cocokits/angular/paginator';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
@@ -153,6 +154,24 @@ const rows = [
     imports: CckTextareaImports,
     markup: '<textarea cckTextarea aria-label="x" value="v"></textarea>',
     check: ['value'],
+  },
+  {
+    host: 'cck-paginator',
+    imports: CckPaginatorImports,
+    markup:
+      '<cck-paginator pageIndex="0" pageSize="10" length="100" siblingCount="1" showEdges disabled hidePageSize hideRangeLabel showFirstLastButtons showPageLinks></cck-paginator>',
+    check: [
+      'pageindex',
+      'pagesize',
+      'length',
+      'siblingcount',
+      'showedges',
+      'disabled',
+      'hidepagesize',
+      'hiderangelabel',
+      'showfirstlastbuttons',
+      'showpagelinks',
+    ],
   },
   {
     host: 'cck-select',

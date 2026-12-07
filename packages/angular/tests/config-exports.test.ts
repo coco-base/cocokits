@@ -1,6 +1,7 @@
 import { provideCckConfig } from '@cocokits/angular-core';
 import { describe, expect, it } from 'vitest';
 import * as dialog from '../dialog/index';
+import * as paginator from '../paginator/index';
 import * as popover from '../popover/index';
 import * as select from '../select/index';
 import * as tabs from '../tabs/index';
@@ -13,6 +14,7 @@ const entries = [
   { name: 'dialog', module: dialog, token: 'CCK_DIALOG_CONFIG', provider: 'provideCckDialogConfig' },
   { name: 'popover', module: popover, token: 'CCK_POPOVER_CONFIG', provider: 'provideCckPopoverConfig' },
   { name: 'tooltip', module: tooltip, token: 'CCK_TOOLTIP_CONFIG', provider: 'provideCckTooltipConfig' },
+  { name: 'paginator', module: paginator, token: 'CCK_PAGINATOR_CONFIG', provider: 'provideCckPaginatorConfig' },
 ] as const;
 
 describe('component config exports', () => {
@@ -34,6 +36,7 @@ describe('the app-wide config type', () => {
         dialog: { disableClose: true },
         popover: { side: 'top' },
         tooltip: { showDelay: 300 },
+        paginator: { pageSizeOptions: [10, 25], showEdges: true },
       }),
     ).toBeDefined();
     // @ts-expect-error `tabz` is not a component key
