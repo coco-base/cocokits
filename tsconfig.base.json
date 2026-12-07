@@ -17,6 +17,7 @@
       "@cocokits/angular/avatar-label": ["./packages/angular/avatar-label/index.ts"],
       "@cocokits/angular/badge": ["./packages/angular/badge/index.ts"],
       "@cocokits/angular/badge-container": ["./packages/angular/badge-container/index.ts"],
+      "@cocokits/angular/breadcrumb": ["./packages/angular/breadcrumb/index.ts"],
       "@cocokits/angular/button": ["./packages/angular/button/index.ts"],
       "@cocokits/angular/checkbox": ["./packages/angular/checkbox/index.ts"],
       "@cocokits/angular/checkbox-group": ["./packages/angular/checkbox-group/index.ts"],
