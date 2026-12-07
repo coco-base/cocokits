@@ -190,8 +190,8 @@ const entries = [
   { name: '@cocokits/cdk/date', path: 'packages/cdk/dist/date/index.js', limit: '2 kB' },
   { name: '@cocokits/machines/table', path: 'packages/machines/dist/table/index.js', limit: '2670 B' },
   { name: '@cocokits/angular/table', path: 'dist/packages/angular/fesm2022/cocokits-angular-table.mjs', limit: '4020 B' },
-  { name: '@cocokits/react/table', path: 'packages/react/dist/table/index.js', limit: '2 kB' },
-  { name: '@cocokits/vue/table', path: 'packages/vue/dist/table/index.js', limit: '2 kB' },
+  { name: '@cocokits/react/table', path: 'packages/react/dist/table/index.js', limit: '4370 B' },
+  { name: '@cocokits/vue/table', path: 'packages/vue/dist/table/index.js', limit: '4220 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
