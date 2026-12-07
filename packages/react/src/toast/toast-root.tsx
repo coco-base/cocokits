@@ -86,12 +86,18 @@ function ToastRootImpl({ toast, render, children, ref, ...rest }: ToastRootProps
  * Escape on it closes that toast only; a dialog around it stays open.
  *
  * @example
- * <Toast.Root toast={toast}>
- *   <Toast.Title />
- *   <Toast.Description />
- *   <Toast.Action />
- *   <Toast.Close />
- * </Toast.Root>
+ * <Toast.Provider>
+ *   <Toast.Viewport>
+ *     {toasts.map((toast) => (
+ *       <Toast.Root key={toast.id} toast={toast}>
+ *         <Toast.Title />
+ *         <Toast.Description />
+ *         <Toast.Action />
+ *         <Toast.Close />
+ *       </Toast.Root>
+ *     ))}
+ *   </Toast.Viewport>
+ * </Toast.Provider>
  * @cckPart root
  * @cckSemantic none
  * @cckParity Not available in every framework.

@@ -125,11 +125,16 @@ export interface ToastViewportProps extends ToastPartBaseProps {
  * inside it.
  *
  * @example
- * <ToastRoot v-for="toast in toasts" :key="toast.id" :toast="toast">
- *   <ToastTitle />
- *   <ToastDescription />
- *   <ToastClose />
- * </ToastRoot>
+ * <ToastProvider>
+ *   <ToastViewport>
+ *     <ToastRoot v-for="toast in toasts" :key="toast.id" :toast="toast">
+ *       <ToastTitle />
+ *       <ToastDescription />
+ *       <ToastAction />
+ *       <ToastClose />
+ *     </ToastRoot>
+ *   </ToastViewport>
+ * </ToastProvider>
  *
  * @cckPart root
  * @cckSemantic none
