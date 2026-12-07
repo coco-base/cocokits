@@ -97,6 +97,8 @@ const PLACEMENT: Readonly<Record<string, readonly string[] | undefined>> = {
   'label svg-icon': ['margin-inline-end'],
   'label badge': ['margin-inline-start'],
   'label tag': ['margin-inline-start'],
+  // The icon of the expand trigger turns while its row is collapsed, over the motion duration of the Table.
+  'table svg-icon': ['rotate', 'transition'],
   // The Divider in a Menu runs from edge to edge of the list: its inline margin undoes the padding of the list.
   'menu divider': ['margin-block', 'margin-inline'],
   // A parent that renders its children passes its size to them through CSS, from its own size tokens.

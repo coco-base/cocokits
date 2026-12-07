@@ -81,6 +81,8 @@ const HOVER_BLOCKS = [
   'chip',
   'chip-list',
   'menu',
+  // A body row highlights on hover, and the triggers tint (table-css.test.ts asserts it).
+  'table',
 ];
 const defined = (name: string): boolean => INLINE_PROPERTIES.includes(name) || tokensCss.includes(`${name}:`);
 /** A private custom property of one partial (`--_fill`, `--_ink`, `--_focus`): no token, set and read in the partial. */

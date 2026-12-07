@@ -15,6 +15,7 @@ import { type RadioGroupOptions, type RadioOptions, radioGroupOptions, radioOpti
 import { type SelectOptions, selectOptions } from './select-config';
 import { type SvgIconOptions, svgIconOptions } from './svg-icon-config';
 import { type SwitchOptions, switchOptions } from './switch-config';
+import { type TableOptions, tableOptions } from './table-config';
 import { type TabsOptions, tabsOptions } from './tabs-config';
 import { type TagOptions, tagOptions } from './tag-config';
 import { type TextareaOptions, textareaOptions } from './textarea-config';
@@ -54,6 +55,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly select: SelectOptions;
     readonly switch: SwitchOptions;
     readonly 'svg-icon': SvgIconOptions;
+    readonly table: TableOptions;
     readonly tabs: TabsOptions;
     /** Link tabs: the Tabs options, the same look. */
     readonly 'tab-nav': TabsOptions;
@@ -96,6 +98,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     select: selectOptions,
     switch: switchOptions,
     'svg-icon': svgIconOptions,
+    table: tableOptions,
     tabs: tabsOptions,
     'tab-nav': tabsOptions,
     tag: tagOptions,
