@@ -20,6 +20,7 @@ describe('the theme files stay split', () => {
       '.cck-input',
       '.cck-textarea',
       '.cck-chip-list',
+      '.cck-autocomplete__input',
       '.cck-button',
       '.cck-icon-button',
       '.cck-select',

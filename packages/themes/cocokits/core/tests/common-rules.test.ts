@@ -230,6 +230,8 @@ describe('typography', () => {
     'Menu__content / Structure#item-secondary-font-size': 'text-xs',
     'Select__content / Structure#group-label-font-size': 'text-xs',
     'Select__content / Structure#option-description-font-size': 'text-xs',
+    'Autocomplete__content / Structure#group-label-font-size': 'text-xs',
+    'Autocomplete__content / Structure#option-description-font-size': 'text-xs',
   };
   const fontSizes = allTokens.filter((t) => t.name.endsWith('font-size') && t.collection !== 'Theme / Typography');
 

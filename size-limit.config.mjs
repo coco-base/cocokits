@@ -194,6 +194,10 @@ const entries = [
   { name: '@cocokits/react/message-dialog (ConfirmDialog only)', path: 'packages/react/dist/message-dialog/index.js', import: '{ ConfirmDialog }', limit: '7370 B' },
   { name: '@cocokits/vue/message-dialog', path: 'packages/vue/dist/message-dialog/index.js', limit: '24100 B' },
   { name: '@cocokits/vue/message-dialog (ConfirmDialog only)', path: 'packages/vue/dist/message-dialog/index.js', import: '{ ConfirmDialog }', limit: '7720 B' },
+  { name: '@cocokits/machines/autocomplete', path: 'packages/machines/dist/autocomplete/index.js', limit: '6070 B' },
+  { name: '@cocokits/angular/autocomplete', path: 'dist/packages/angular/fesm2022/cocokits-angular-autocomplete.mjs', limit: '8540 B' },
+  { name: '@cocokits/react/autocomplete', path: 'packages/react/dist/autocomplete/index.js', limit: '7800 B' },
+  { name: '@cocokits/vue/autocomplete', path: 'packages/vue/dist/autocomplete/index.js', limit: '8900 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

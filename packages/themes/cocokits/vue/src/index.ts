@@ -32,6 +32,40 @@ export type { TabsRootProps, TabsVariant, TabsColor, TabsSize, TabsHeaderAlign }
 export { default as TabNavRoot } from './TabNavRoot.vue';
 export { TabNavIndicator, TabNavLink, TabNavList, TabNavPanel } from '@cocokits/vue/tab-nav';
 export type { TabNavRootProps, TabNavVariant, TabNavColor, TabNavSize, TabNavHeaderAlign } from './tab-nav.types';
+export { default as AutocompleteRoot } from './AutocompleteRoot.vue';
+export {
+  AutocompleteCancel,
+  AutocompleteContent,
+  AutocompleteEmpty,
+  AutocompleteGroup,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteItemIndicator,
+  AutocompleteItemText,
+  AutocompleteLabel,
+  AutocompleteOptionDescription,
+  AutocompleteOptionLeading,
+  AutocompleteSeparator,
+} from '@cocokits/vue/autocomplete';
+export type {
+  AutocompleteCancelProps,
+  AutocompleteContentProps,
+  AutocompleteEmptyProps,
+  AutocompleteGroupProps,
+  AutocompleteInputEmits,
+  AutocompleteInputProps,
+  AutocompleteItemEmits,
+  AutocompleteItemIndicatorProps,
+  AutocompleteItemProps,
+  AutocompleteItemTextProps,
+  AutocompleteLabelProps,
+  AutocompleteOptionDescriptionProps,
+  AutocompleteOptionLeadingProps,
+  AutocompleteRootEmits,
+  AutocompleteSeparatorProps,
+  AutocompleteValueOf,
+} from '@cocokits/vue/autocomplete';
+export type { AutocompleteIndicator, AutocompleteRootProps, AutocompleteSize } from './autocomplete.types';
 export { default as SelectRoot } from './SelectRoot.vue';
 export { default as SelectContent } from './SelectContent.vue';
 export {

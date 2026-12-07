@@ -14,7 +14,8 @@ const chipCss = read('dist', 'components', 'chip.css');
 const listCss = read('dist', 'components', 'chip-list.css');
 const fieldCss = read('dist', 'components', 'form-field.css');
 const stylesCss = read('dist', 'styles.css');
-const BOX = '.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list)';
+const BOX =
+  '.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-autocomplete__input)';
 const IN_FIELD = '.cck-form-field__input-wrapper > .cck-chip-list';
 const FOCUS = ':has(> .cck-chip-list__input:focus-visible)';
 const INVALID = ':where([data-invalid]):where([data-touched], [data-submitted])';

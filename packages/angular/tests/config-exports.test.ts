@@ -1,5 +1,6 @@
 import { provideCckConfig } from '@cocokits/angular-core';
 import { describe, expect, it } from 'vitest';
+import * as autocomplete from '../autocomplete/index';
 import * as dialog from '../dialog/index';
 import * as messageDialog from '../message-dialog/index';
 import * as popover from '../popover/index';
@@ -20,6 +21,12 @@ const entries = [
   },
   { name: 'popover', module: popover, token: 'CCK_POPOVER_CONFIG', provider: 'provideCckPopoverConfig' },
   { name: 'tooltip', module: tooltip, token: 'CCK_TOOLTIP_CONFIG', provider: 'provideCckTooltipConfig' },
+  {
+    name: 'autocomplete',
+    module: autocomplete,
+    token: 'CCK_AUTOCOMPLETE_CONFIG',
+    provider: 'provideCckAutocompleteConfig',
+  },
 ] as const;
 
 describe('component config exports', () => {

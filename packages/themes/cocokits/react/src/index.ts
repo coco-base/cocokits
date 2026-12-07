@@ -26,6 +26,8 @@ export { Tabs } from './tabs';
 export type { TabsColor, TabsHeaderAlign, TabsRootProps, TabsSize, TabsVariant } from './tabs-root';
 export { TabNav } from './tab-nav';
 export type { TabNavColor, TabNavHeaderAlign, TabNavRootProps, TabNavSize, TabNavVariant } from './tab-nav-root';
+export { Autocomplete } from './autocomplete';
+export type { AutocompleteIndicator, AutocompleteRootProps, AutocompleteSize } from './autocomplete-root';
 export { Select } from './select';
 export type { SelectIndicator, SelectRootProps, SelectSize } from './select-root';
 export { Accordion } from './accordion';

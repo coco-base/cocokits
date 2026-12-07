@@ -22,7 +22,8 @@ const componentsDir = join(root, 'src', 'styles', 'components');
  * helper partials of the `select` and `form-field` blocks. Entries without rules have no `var()`.
  */
 const sources = readdirSync(componentsDir)
-  .filter((file) => file.endsWith('.scss'))
+  // `_option-list.scss` takes its block as a parameter: the built sheets that include it are checked instead.
+  .filter((file) => file.endsWith('.scss') && file !== '_option-list.scss')
   .map((file) => ({
     file,
     block: basename(file, '.scss')
@@ -77,6 +78,7 @@ const HOVER_BLOCKS = [
   'popover',
   'dialog',
   'select',
+  'autocomplete',
   // A chip's remove button tints on hover; a chip list's box shows it on its border, as a text box.
   'chip',
   'chip-list',

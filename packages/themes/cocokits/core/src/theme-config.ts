@@ -1,5 +1,6 @@
 import { defineThemeConfig, type ThemeConfig } from '@cocokits/shared';
 import { type AccordionOptions, accordionOptions } from './accordion-config';
+import { type AutocompleteOptions, autocompleteOptions } from './autocomplete-config';
 import { type AvatarComponentsConfig, avatarComponents } from './avatar-config';
 import { type BadgeOptions, badgeOptions } from './badge-config';
 import { type ButtonOptions, buttonOptions } from './button-config';
@@ -30,6 +31,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
   readonly name: 'cocokits';
   readonly components: AvatarComponentsConfig & {
     readonly accordion: AccordionOptions;
+    readonly autocomplete: AutocompleteOptions;
     readonly badge: BadgeOptions;
     readonly 'badge-container': NoOptions;
     readonly dialog: DialogOptions;
@@ -73,6 +75,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
   components: {
     ...avatarComponents,
     accordion: accordionOptions,
+    autocomplete: autocompleteOptions,
     badge: badgeOptions,
     'badge-container': {},
     dialog: dialogOptions,

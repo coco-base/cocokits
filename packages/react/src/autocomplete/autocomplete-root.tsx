@@ -1,0 +1,329 @@
+'use client';
+
+import { useCallback, useEffect, useId, useRef, useState, type ReactElement, type RefObject } from 'react';
+import {
+  autocompleteAnatomy,
+  autocompleteValueText,
+  createAutocompleteState,
+  getAutocompleteProps,
+  transitionAutocomplete,
+  type AutocompleteEvent,
+  type AutocompleteLabels,
+  type AutocompleteParts,
+  type AutocompleteState,
+} from '@cocokits/machines/autocomplete';
+import { useFormParticipation, useThemeAttrs } from '@cocokits/react-core';
+import { hasAccessibleName, visuallyHiddenStyle } from '@cocokits/utils';
+import { isDevelopment } from '../internal/dev';
+import { useFormFieldContext } from '../internal/form-field-context';
+import { FormHiddenInputs } from '../internal/form-hidden-inputs';
+import { useControlClaim, useControlReport } from '../internal/use-field-control';
+import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useAutocompleteConfig } from './autocomplete-config';
+import { AutocompleteContext, type AutocompleteContextValue, type AutocompleteInputAria } from './autocomplete-context';
+import { applyAutocompleteTransition } from './autocomplete-dispatch';
+import type { AutocompleteRootComponent, AutocompleteRootProps } from './autocomplete.types';
+import { useAutocompleteHighlight } from './use-autocomplete-highlight';
+import { useAutocompleteModel, type AutocompleteModelValue } from './use-autocomplete-model';
+import { useAutocompletePresence } from './use-autocomplete-presence';
+import { useAutocompleteRegistry } from './use-autocomplete-registry';
+
+const NO_ARIA: AutocompleteInputAria = { label: undefined, labelledby: undefined, describedby: undefined };
+
+/**
+ * Computes the props of every part. A hook, so that the compiler lint sees the `dispatch` it receives as a plain
+ * argument: the Root keeps the latest state in a ref and `dispatch` reads it only when an event runs.
+ */
+function useAutocompleteParts<T>(
+  state: AutocompleteState<T>,
+  dispatch: (event: AutocompleteEvent) => void,
+  field: Parameters<typeof getAutocompleteProps<T>>[2],
+): AutocompleteParts<T> {
+  return getAutocompleteProps<T>(state, dispatch, field);
+}
+
+/** What the enclosing FormField gives the Autocomplete: the ids only while it is the field's control. */
+function fieldContextOf(
+  field: ReturnType<typeof useFormFieldContext>,
+  primary: boolean,
+): Parameters<typeof getAutocompleteProps>[2] {
+  return field ? { ids: primary ? field.ids : undefined, state: field.own } : undefined;
+}
+
+/** Warns in development about an Autocomplete that has no accessible name, after the Label's `for` has committed. */
+function useNameWarning(inputRef: RefObject<HTMLElement | null>, inField: boolean): void {
+  useEffect(() => {
+    if (!isDevelopment()) return undefined;
+    const frame = requestAnimationFrame(() => {
+      if (inputRef.current && !hasAccessibleName(inputRef.current)) {
+        console.warn(
+          `CocoKits: an Autocomplete ${inField ? 'in a FormField ' : ''}has no accessible name. Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text, to the Autocomplete.Input.`,
+        );
+      }
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [inputRef, inField]);
+}
+
+function AutocompleteRootImpl<T = string, M extends boolean = false>(props: AutocompleteRootProps<T, M>): ReactElement {
+  const { multiple, filter, itemToStringLabel, itemToStringValue, isItemEqualToValue, children } = props;
+  const { disabled, readOnly, required, invalid, touched, dirty, submitted, name, form } = props;
+  const isMultiple = multiple === true;
+  const id = useId();
+  const field = useFormFieldContext();
+  const theme = useThemeAttrs(autocompleteAnatomy);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const clearRef = useRef<HTMLElement | null>(null);
+  const config = useAutocompleteConfig({
+    requireSelection: props.requireSelection,
+    autoHighlight: props.autoHighlight,
+    labels: props.labels,
+    optionConfig: props.optionConfig as AutocompleteRootProps['optionConfig'],
+  });
+  const labelOf = (value: T): string => autocompleteValueText<T>({ itemToStringLabel }, value);
+  const model = useAutocompleteModel<T, M>(props, labelOf);
+  const [input, setInput] = useState<HTMLInputElement | null>(null);
+  const [inputAria, setInputAriaState] = useState<AutocompleteInputAria>(NO_ARIA);
+  // The browser's message after a blocked submit; the input takes the focus then, which hides its bubble.
+  const [blockedMessage, setBlockedMessage] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
+  const [touchedState, setTouched] = useState(false);
+  const [dirtyState, setDirty] = useState(false);
+  const [empties, setEmpties] = useState(0);
+  // The text typed since the list opened; it drives the filter.
+  const [query, setQuery] = useState('');
+  // An outside press is being decided, and whether the list's dismiss layer answers Escape.
+  const focusOutHeld = useRef(false);
+  const layerActiveRef = useRef(false);
+  // The value the user just set, so that the text does not follow it a second time.
+  const userValue = useRef<{ readonly value: AutocompleteModelValue<T> } | null>(null);
+
+  const primary = useControlClaim(
+    field,
+    inputRef,
+    'This Autocomplete gets no generated id and no description from the field, and its state does not reach the field.',
+  );
+  const { setValue, setText, mountValue, mountText } = model;
+  const participation = useFormParticipation({
+    elementRef: inputRef,
+    getValue: () => model.text,
+    onReset: (event) => {
+      setTouched(false);
+      setDirty(false);
+      setBlockedMessage(null);
+      userValue.current = { value: mountValue };
+      setValue(mountValue, { reason: 'form-reset', event });
+      setText(mountText);
+    },
+  });
+
+  const isDisabled = disabled === true || participation.fieldsetDisabled;
+  const interactive = ![isDisabled, readOnly, field?.own.disabled, field?.own.readOnly].some(Boolean);
+  const isOpen = model.open && interactive;
+  const same = (a: T, b: T): boolean => (isItemEqualToValue ? isItemEqualToValue(a, b) : Object.is(a, b));
+  const registry = useAutocompleteRegistry<T>(isOpen);
+  const presence = useAutocompletePresence(isOpen);
+
+  const baseState = createAutocompleteState<T>({
+    id,
+    open: isOpen,
+    mounted: presence.mounted,
+    items: registry.items,
+    value: model.value,
+    multiple: isMultiple,
+    requireSelection: config.requireSelection,
+    autoHighlight: config.autoHighlight,
+    isItemEqual: same,
+    itemToStringLabel,
+    itemToStringValue,
+    hasEmpty: empties > 0,
+    labelledBy: inputAria.labelledby,
+    ariaLabel: inputAria.label,
+    ariaDescribedBy: inputAria.describedby,
+    labels: config.labels as AutocompleteLabels,
+    blockedSubmit: blockedMessage !== null,
+    name,
+    disabled: isDisabled,
+    readOnly,
+    required,
+    invalid,
+    touched: touched ?? touchedState,
+    dirty: dirty ?? dirtyState,
+    submitted: submitted ?? participation.submitted,
+    focused,
+    filter: filter === null ? false : filter,
+    inputValue: model.text,
+    query: isOpen ? query : '',
+  });
+  const highlight = useAutocompleteHighlight({ isOpen, registry: registry.registry, state: baseState });
+  const state: AutocompleteState<T> = { ...baseState, highlighted: isOpen ? highlight.highlighted : undefined };
+
+  // Read by `dispatch`, which the dismissal listeners created once call.
+  const latest = useRef({ state, model });
+  useIsomorphicLayoutEffect(() => {
+    latest.current = { state, model };
+  });
+  const { begin, set: setHighlight, reveal } = highlight;
+  const dispatch = useCallback(
+    (event: AutocompleteEvent): void => {
+      const { state: current, model: currentModel } = latest.current;
+      const next = transitionAutocomplete(current, event);
+      if (!next) return;
+      applyAutocompleteTransition<T>(next, event, current.open, currentModel, {
+        changed: (value) => {
+          userValue.current = { value };
+          setDirty(true);
+          setBlockedMessage(null);
+        },
+        begin,
+        highlight: setHighlight,
+        reveal,
+        query: setQuery,
+        focus: () => {
+          inputRef.current?.focus();
+        },
+      });
+    },
+    [begin, setHighlight, reveal],
+  );
+
+  // A list that closes from outside (a controlled `open`) clears the query too.
+  useIsomorphicLayoutEffect(() => {
+    if (!isOpen) setQuery('');
+  }, [isOpen]);
+
+  // A value that changes from outside (a controlled `value`) moves the text to its label; nobody is told. A value the
+  // user set has moved the text already.
+  const lastValue = useRef(model.value);
+  useIsomorphicLayoutEffect(() => {
+    const user = userValue.current;
+    userValue.current = null;
+    if (Object.is(lastValue.current, model.value)) return;
+    lastValue.current = model.value;
+    if (user && Object.is(user.value, model.value)) return;
+    if (!isMultiple) model.setTextQuietly(model.value === null ? '' : labelOf(model.value as T));
+  });
+
+  const parts = useAutocompleteParts(state, dispatch, fieldContextOf(field, primary));
+  useControlReport(field, inputRef, primary, parts.control);
+
+  const setInputRef = useCallback((element: HTMLElement | null): (() => void) => {
+    const node = element as HTMLInputElement | null;
+    inputRef.current = node;
+    setInput(node);
+    return () => {
+      inputRef.current = null;
+      setInput(null);
+    };
+  }, []);
+  const setInputAria = useCallback((aria: AutocompleteInputAria) => {
+    setInputAriaState((current) =>
+      current.label === aria.label && current.labelledby === aria.labelledby && current.describedby === aria.describedby
+        ? current
+        : aria,
+    );
+  }, []);
+  const holdFocusOut = useCallback((hold: boolean) => {
+    focusOutHeld.current = hold;
+  }, []);
+  const isFocusOutHeld = useCallback(() => focusOutHeld.current, []);
+  const setTouchedTrue = useCallback(() => {
+    setTouched(true);
+  }, []);
+  const registerEmpty = useCallback((): (() => void) => {
+    setEmpties((count) => count + 1);
+    return () => {
+      setEmpties((count) => count - 1);
+    };
+  }, []);
+  useNameWarning(inputRef, field !== null);
+
+  const onInvalid = (message: string): void => {
+    setBlockedMessage(message);
+    // The browser focuses the invalid input right after the event, so the input takes the focus back after it.
+    inputRef.current?.focus();
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 0);
+  };
+
+  // Not memoized: `parts` holds the handlers of the current state and is a new object on every render.
+  const context: AutocompleteContextValue<T> = {
+    state,
+    parts,
+    form,
+    field: fieldContextOf(field, primary),
+    theme,
+    open: isOpen,
+    keepMounted: presence.keepMounted,
+    input,
+    anchor: (primary ? field?.inputWrapper : null) ?? input,
+    clearRef,
+    contentRef: presence.contentRef,
+    setMounted: presence.setMounted,
+    dispatch,
+    setInputRef,
+    setInputAria,
+    setFocused,
+    setTouched: setTouchedTrue,
+    holdFocusOut,
+    isFocusOutHeld,
+    layerActiveRef,
+    registerEmpty,
+    optionDisabled: (value) =>
+      (config.optionConfig as AutocompleteRootProps<T>['optionConfig'])?.({ value, label: labelOf(value) }).disabled,
+    groupItemKeys: registry.groupItemKeys,
+    registerItem: registry.registerItem,
+  };
+
+  return (
+    <AutocompleteContext value={context as unknown as AutocompleteContextValue}>
+      {children}
+      {blockedMessage !== null && (
+        <span {...parts.validationMessage} style={visuallyHiddenStyle}>
+          {blockedMessage}
+        </span>
+      )}
+      <FormHiddenInputs input={parts.formInput} multiple={isMultiple} form={form} onInvalid={onInvalid} />
+    </AutocompleteContext>
+  );
+}
+
+/**
+ * Holds the value, the text of the input and the open state of a text input that suggests options. It renders no element:
+ * its parts, the hidden form inputs and the message of a blocked submit are rendered where it stands.
+ *
+ * The Label of its FormField names the input. Without one, add `aria-label` or `aria-labelledby` to the `Autocomplete.Input`.
+ *
+ * Write the parts inside it: an `Autocomplete.Input`, an optional `Autocomplete.Clear` and an `Autocomplete.Content` with `Autocomplete.Item` elements. The options mount with the list, so the list renders nothing while closed, on the server and in the first client render. The text of a value comes from `itemToStringLabel`, else `String(value)`, never from an option.
+ *
+ * The value is a `T` or `null`, or a list of `T` with `multiple`. Control it with `value` and `onValueChange`, or leave it uncontrolled and set `defaultValue`. The text is its own state: control it with `inputValue` and `onInputValueChange`.
+ *
+ * With `name` or `required`, the Autocomplete renders hidden native inputs. Then `FormData`, constraint validation, `form` and a form reset work. The visible input never has a `name`.
+ *
+ * @example
+ * <Autocomplete.Root defaultValue="Apple">
+ *   <Autocomplete.Input aria-label="Fruit" />
+ *   <Autocomplete.Content>
+ *     <Autocomplete.Item value="Apple">
+ *       <Autocomplete.ItemIndicator />
+ *       <Autocomplete.ItemText>Apple</Autocomplete.ItemText>
+ *     </Autocomplete.Item>
+ *     <Autocomplete.Item value="Banana">
+ *       <Autocomplete.ItemIndicator />
+ *       <Autocomplete.ItemText>Banana</Autocomplete.ItemText>
+ *     </Autocomplete.Item>
+ *     <Autocomplete.Empty>No fruit found</Autocomplete.Empty>
+ *   </Autocomplete.Content>
+ * </Autocomplete.Root>
+ * @typeParam T - The type of the value of an option. The default is `string`.
+ * @typeParam M - The type of `multiple`. `true` makes the value a list. The default is `false`.
+ * @cckPart root
+ * @param props - The Root props.
+ * @returns The parts, the hidden inputs and the message of a blocked submit.
+ */
+export const AutocompleteRoot: AutocompleteRootComponent = Object.assign(AutocompleteRootImpl, {
+  displayName: 'Autocomplete.Root',
+});

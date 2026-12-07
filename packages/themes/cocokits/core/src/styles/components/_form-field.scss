@@ -75,7 +75,7 @@
 
   // A press anywhere in the box of a text control, its padding and its Prefix and Suffix included, goes to the
   // control, so the whole box shows the text cursor. A Button in a zone keeps its own.
-  .cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea) {
+  .cck-form-field__input-wrapper:has(#{controls.$text-children}) {
     cursor: text;
   }
 
