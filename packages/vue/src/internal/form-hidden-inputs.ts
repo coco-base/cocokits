@@ -1,4 +1,4 @@
-import { h, type VNode } from 'vue';
+import { h, type VNode, type VNodeRef } from 'vue';
 import type { FormHiddenInputProps } from '@cocokits/machines/form-field';
 import { visuallyHiddenStyle } from '@cocokits/utils';
 
@@ -18,6 +18,8 @@ export interface FormHiddenInputsOptions {
   readonly onInvalid: (event: Event) => void;
   /** A browser autofill wrote to an input. Leave it out for a control that has no autofill source. */
   readonly onWrite?: ((event: Event) => void) | undefined;
+  /** A template ref for each input, so the control can bind the form participation to the input it renders. */
+  readonly inputRef?: VNodeRef | undefined;
 }
 
 /**
@@ -30,7 +32,7 @@ export interface FormHiddenInputsOptions {
  * @returns One input vnode per entry.
  */
 export function formHiddenInputs(options: FormHiddenInputsOptions): VNode[] {
-  const { entries, formInput, form, autocomplete, generation, onInvalid, onWrite } = options;
+  const { entries, formInput, form, autocomplete, generation, onInvalid, onWrite, inputRef } = options;
   return entries.map((entry, index) =>
     h('input', {
       key: [generation, index].join(':'),
@@ -47,6 +49,7 @@ export function formHiddenInputs(options: FormHiddenInputsOptions): VNode[] {
       onInvalid,
       onInput: onWrite,
       onChange: onWrite,
+      ref: inputRef,
     }),
   );
 }

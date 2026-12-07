@@ -67,6 +67,7 @@ describe('emitted modules keep their "use client"', () => {
       'checkbox.js',
       'chip-list.js',
       'chip.js',
+      'date-field.js',
       'dialog-content.js',
       'dialog-root.js',
       'divider.js',
@@ -85,6 +86,7 @@ describe('emitted modules keep their "use client"', () => {
       'tag.js',
       'textarea.js',
       'theme-contexts.js',
+      'time-field.js',
       'tooltip-content.js',
       'tooltip-root.js',
     ]);

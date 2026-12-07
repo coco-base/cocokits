@@ -10,6 +10,7 @@ import {
   AvatarLabel,
   AvatarRoot,
   ChipList,
+  DateFieldRoot,
   FormField,
   Input,
   Radio,
@@ -21,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
+  TimeFieldRoot,
 } from '../src/index';
 
 afterEach(cleanup);
@@ -80,6 +82,20 @@ const rows: Row[] = [
     parent: 'form-field',
     root: '.cck-chip-list',
     ui: (parent, own, wrap) => field(parent, wrap(h(ChipList, { 'aria-label': 'Tags', size: own } as never))),
+  },
+  {
+    child: 'date-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-date-field',
+    ui: (parent, own, wrap) => field(parent, wrap(h(DateFieldRoot, { 'aria-label': 'Day', size: own } as never))),
+  },
+  {
+    child: 'time-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-time-field',
+    ui: (parent, own, wrap) => field(parent, wrap(h(TimeFieldRoot, { 'aria-label': 'Start', size: own } as never))),
   },
   {
     child: 'avatar',

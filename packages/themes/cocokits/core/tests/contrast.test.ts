@@ -148,6 +148,22 @@ describe.each(BRANDS)('%s brand', (brand) => {
       pair(`input placeholder: text/3 ${mode}`, ratio('text/3', 'surface/1', mode), 4.5);
     });
 
+    it.each(MODES)('date and time field segments in %s mode', (mode) => {
+      pair(
+        `focused segment: brand/on-container on brand/container ${mode}`,
+        ratio('brand/on-container', 'brand/container', mode),
+        4.5,
+      );
+      pair(`segment placeholder: text/3 on surface/1 ${mode}`, ratio('text/3', 'surface/1', mode), 4.5);
+      // The 4.40 of text/3 on surface/2 in light mode is the floor the read-only fill already has (TEXT_FLOOR).
+      const readOnlyFill = 'placeholder on the hover and read-only fill';
+      pair(
+        `segment placeholder: text/3 on surface/2 ${mode}`,
+        ratio('text/3', 'surface/2', mode),
+        TEXT_FLOOR[readOnlyFill] ?? 4.5,
+      );
+    });
+
     it.each(MODES)('border and invalid border on the surface in %s mode', (mode) => {
       pair(`field border: border/2 ${mode}`, ratio('border/2', 'surface/1', mode), 1.2); // WCAG 1.4.11 asks 3; the light border is 1.27
       pair(`invalid border: danger/color ${mode}`, ratio('danger/color', 'surface/1', mode), 3);

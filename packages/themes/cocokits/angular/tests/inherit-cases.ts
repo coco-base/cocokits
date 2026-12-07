@@ -4,11 +4,13 @@ import { CckAvatarGroupImports } from '@cocokits/angular/avatar-group';
 import { CckAvatarLabelImports } from '@cocokits/angular/avatar-label';
 import { CckButton } from '@cocokits/angular/button';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
+import { CckDateFieldImports } from '@cocokits/angular/date-field';
 import { CckFormField } from '@cocokits/angular/form-field';
 import { CckInput } from '@cocokits/angular/input';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
+import { CckTimeFieldImports } from '@cocokits/angular/time-field';
 import { CckTextarea } from '@cocokits/angular/textarea';
 import {
   CckAvatarGroupTheme,
@@ -16,12 +18,14 @@ import {
   CckAvatarTheme,
   CckButtonTheme,
   CckChipListTheme,
+  CckDateFieldTheme,
   CckFormFieldTheme,
   CckInputTheme,
   CckRadioGroupTheme,
   CckRadioTheme,
   CckSelectTheme,
   CckTextareaTheme,
+  CckTimeFieldTheme,
 } from '../src/index';
 
 export const imports = [
@@ -29,6 +33,8 @@ export const imports = [
   ...CckAvatarGroupImports,
   ...CckAvatarLabelImports,
   ...CckChipListImports,
+  ...CckDateFieldImports,
+  ...CckTimeFieldImports,
   ...CckRadioImports,
   ...CckRadioGroupImports,
   ...CckSelectImports,
@@ -44,6 +50,8 @@ export const imports = [
   CckAvatarGroupTheme,
   CckAvatarLabelTheme,
   CckChipListTheme,
+  CckDateFieldTheme,
+  CckTimeFieldTheme,
   CckRadioTheme,
   CckRadioGroupTheme,
   CckSelectTheme,
@@ -97,6 +105,18 @@ export const rows: Row[] = [
     option: 'size',
     parent: 'form-field',
     template: (wrap) => fieldOf('<cck-chip-list data-testid="child" aria-label="Tags" [size]="own()" />', wrap),
+  },
+  {
+    child: 'date-field',
+    option: 'size',
+    parent: 'form-field',
+    template: (wrap) => fieldOf('<cck-date-field data-testid="child" aria-label="Day" [size]="own()" />', wrap),
+  },
+  {
+    child: 'time-field',
+    option: 'size',
+    parent: 'form-field',
+    template: (wrap) => fieldOf('<cck-time-field data-testid="child" aria-label="Start" [size]="own()" />', wrap),
   },
   {
     child: 'avatar',
