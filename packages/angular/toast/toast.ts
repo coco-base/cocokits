@@ -341,6 +341,14 @@ export class CckToast {
         if (!spec) continue;
         view = this.createView(toast, spec, stack);
         this.views.set(toast.id, view);
+        afterNextRender(
+          () => {
+            this.zone.inside(() => {
+              spec.ref._opened();
+            });
+          },
+          { injector: this.injector },
+        );
       }
       view.root.setInput('toast', toast);
       const host = view.root.location.nativeElement as HTMLElement;

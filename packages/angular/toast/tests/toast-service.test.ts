@@ -150,6 +150,22 @@ describe('CckToast.open', () => {
   });
 });
 
+describe('CckToastRef.afterOpened', () => {
+  it('emits once after the toast has rendered, also for a subscriber that comes late', async () => {
+    const { service } = await setup();
+    const ref = service.open('Saved');
+    let early = 0;
+    ref.afterOpened().subscribe(() => early++);
+    expect(early).toBe(0);
+    await settle();
+    expect(early).toBe(1);
+    let late = 0;
+    ref.afterOpened().subscribe(() => late++);
+    expect(late).toBe(1);
+    expect(toasts()).toHaveLength(1);
+  });
+});
+
 describe('CckToastRef.update', () => {
   it('changes every field of the update options', async () => {
     const { service } = await setup();
