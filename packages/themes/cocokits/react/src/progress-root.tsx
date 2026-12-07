@@ -56,35 +56,17 @@ export interface ProgressRootComponent {
   displayName: string;
 }
 
-const ProgressRoot: ProgressRootComponent = Object.assign(ThemedProgressRoot, { displayName: 'Progress.Root' });
-
-/** The cocokits {@link Progress} parts: the themed `Root` and the base `Track`, `Indicator`, `Label` and `Value`. */
-interface ProgressNamespace {
-  readonly Root: ProgressRootComponent;
-  readonly Track: typeof BaseProgress.Track;
-  readonly Indicator: typeof BaseProgress.Indicator;
-  readonly Label: typeof BaseProgress.Label;
-  readonly Value: typeof BaseProgress.Value;
-}
-
 /**
- * The cocokits Progress as a namespace: the themed `Progress.Root`, which supplies `shape`, `size`, `color`,
- * `animation` and `speed` to the base, and the base `Progress.Track`, `Progress.Indicator`, `Progress.Label` and
- * `Progress.Value`. Each option resolves in order: the prop, then the `ThemeProvider` override, then the config
- * default; `null` removes the attribute. The theme needs a `ThemeProvider`.
+ * The cocokits Progress root. It renders the base Progress root and supplies `shape`, `size`, `color`, `animation` and
+ * `speed` to it, which renders the `data-*` attributes on the parts. Each option resolves in order: the prop, then the
+ * `ThemeProvider` override, then the config default; `null` removes the attribute. The theme needs a `ThemeProvider`.
  *
  * @example
  * <Progress.Root value={40} shape="circle" size="lg" color="success">
- *   <Progress.Label>Upload</Progress.Label>
  *   <Progress.Track><Progress.Indicator /></Progress.Track>
+ *   <Progress.Label>Upload</Progress.Label>
  *   <Progress.Value />
  * </Progress.Root>
  * @cckPart root
  */
-export const Progress: ProgressNamespace = {
-  Root: ProgressRoot,
-  Track: BaseProgress.Track,
-  Indicator: BaseProgress.Indicator,
-  Label: BaseProgress.Label,
-  Value: BaseProgress.Value,
-};
+export const ProgressRoot: ProgressRootComponent = Object.assign(ThemedProgressRoot, { displayName: 'Progress.Root' });

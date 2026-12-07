@@ -80,7 +80,7 @@ export type {
   ProgressShape,
   ProgressSize,
   ProgressSpeed,
-} from './progress';
+} from './progress-root';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
