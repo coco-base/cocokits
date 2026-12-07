@@ -265,6 +265,14 @@ export class CckSlider extends CckFormControlBase {
   readonly id = input<string | undefined>(undefined);
 
   /**
+   * The `name` that `FormData` sends. A range sends two entries under it, unless a thumb has its own `name`. When not set, the name is the path of the bound forms control, or empty without a forms library.
+   * @remarks Signal Forms writes its field name into this input.
+   * @cckSemantic slider.name
+   * @defaultValue ''
+   */
+  override readonly name = input('');
+
+  /**
    * The `id` of the form the inputs belong to. Use it when the slider is outside its form. When not set, the form around the slider owns the inputs.
    * @cckSemantic slider.form
    */

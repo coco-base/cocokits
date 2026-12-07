@@ -12,6 +12,9 @@ import type { RenderProp } from '../internal/render-element';
 
 export type { SliderChangeReason, SliderLabels, SliderOrientation, SliderThumbIndex, SliderValue };
 
+/** The value of a Slider: a number for one thumb, or a pair `[start, end]` for a range. */
+export type SliderValueType = SliderValue;
+
 /** What `onValueChange` receives besides the value: the `reason` and the `event` behind the change. */
 export type SliderChangeDetails = ChangeDetails<SliderChangeReason>;
 
@@ -24,7 +27,7 @@ export interface SliderState {
   /** Whether a pointer is dragging a thumb. */
   readonly dragging: boolean;
   /** The value as it is shown: a number for one thumb, a pair for a range. */
-  readonly value: SliderValue;
+  readonly value: SliderValueType;
 }
 
 /** The state of one Thumb that the function form of `render` receives. */
@@ -87,7 +90,7 @@ export interface SliderRootProps extends Omit<
    *
    * @cckSemantic slider.value
    */
-  readonly value?: SliderValue | undefined;
+  readonly value?: SliderValueType | undefined;
   /**
    * The start value of a Slider that you do not control with `value`. A form reset restores it. When not set, the
    * Slider starts with one thumb at `min`; a range needs its pair.
@@ -95,7 +98,7 @@ export interface SliderRootProps extends Omit<
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
    */
-  readonly defaultValue?: SliderValue | undefined;
+  readonly defaultValue?: SliderValueType | undefined;
   /**
    * Called after the user moves a thumb, and after a reset of the form. It receives the new value and a details
    * object with the `reason` and the `event`.
@@ -110,7 +113,7 @@ export interface SliderRootProps extends Omit<
    * @cckSemantic slider.valueChange
    * @cckParity The change callback of this component.
    */
-  readonly onValueChange?: ((value: SliderValue, details: SliderChangeDetails) => void) | undefined;
+  readonly onValueChange?: ((value: SliderValueType, details: SliderChangeDetails) => void) | undefined;
   /**
    * Called once when the user ends a change, with the whole value. That happens when the pointer is released, after
    * each key that changed the value, and on the native `change` event of the input.
@@ -124,7 +127,7 @@ export interface SliderRootProps extends Omit<
    * @cckSemantic slider.valueCommit
    * @cckParity The end-of-change callback of this component.
    */
-  readonly onValueCommit?: ((value: SliderValue) => void) | undefined;
+  readonly onValueCommit?: ((value: SliderValueType) => void) | undefined;
   /**
    * The lowest value.
    *
@@ -225,8 +228,8 @@ export interface SliderRootProps extends Omit<
    * The name that `FormData` sends. A range sends two entries under it, unless a thumb has its own `name`. When not
    * set, the form does not send the Slider.
    *
-   * @cckSemantic none
-   * @cckParity A native attribute of the element.
+   * @defaultValue ''
+   * @cckSemantic slider.name
    */
   readonly name?: string | undefined;
   /**
@@ -398,7 +401,7 @@ export interface SliderThumbProps extends Omit<
    * so that the server render puts each thumb in place.
    *
    * @defaultValue 0
-   * @cckSemantic none
+   * @cckSemantic slider.thumb.index
    * @cckParity The selectors of the thumb inputs name the place.
    */
   readonly index?: SliderThumbIndex | undefined;

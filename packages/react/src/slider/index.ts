@@ -21,6 +21,6 @@ export type {
   SliderThumbRenderProps,
   SliderThumbState,
   SliderTrackProps,
-  SliderValue as SliderValueType,
+  SliderValueType,
   SliderValueProps,
 } from './slider.types';

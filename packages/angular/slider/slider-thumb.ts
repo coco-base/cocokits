@@ -23,7 +23,6 @@ import { CckSlider, type SliderThumbRegistration } from './slider';
  *   <input cckSliderEndThumb aria-label="Highest price" />
  * </cck-slider>
  * @cckPart thumb
- * @cckPart input
  */
 @Directive({
   selector: 'input[cckSliderThumb], input[cckSliderStartThumb], input[cckSliderEndThumb]',

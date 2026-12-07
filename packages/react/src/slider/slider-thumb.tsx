@@ -120,7 +120,6 @@ function SliderThumbImpl({
  *   </Slider.Track>
  * </Slider.Root>
  * @cckPart thumb
- * @cckPart input
  * @param props - The Thumb props.
  * @returns The rendered thumb with its input.
  */

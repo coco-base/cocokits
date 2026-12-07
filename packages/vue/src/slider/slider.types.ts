@@ -11,6 +11,9 @@ import type { AsTag } from '@cocokits/vue-core';
 
 export type { SliderChangeReason, SliderLabels, SliderOrientation, SliderThumbIndex, SliderValue };
 
+/** The value of a Slider: a number for one thumb, or a pair `[start, end]` for a range. */
+export type SliderValueType = number | readonly [number, number];
+
 /** The `as` and `asChild` props every Slider part has. */
 export interface SliderPartProps {
   /**
@@ -72,7 +75,7 @@ export interface SliderRootProps extends SliderPartProps {
    * @cckSemantic slider.value
    * @cckParity Bound with `v-model`.
    */
-  readonly modelValue?: SliderValue | undefined;
+  readonly modelValue?: SliderValueType | undefined;
   /**
    * The modifiers of `v-model`, as in `v-model.trim`. The framework fills it. The component declares it so the
    * modifiers do not reach the DOM.
@@ -91,7 +94,7 @@ export interface SliderRootProps extends SliderPartProps {
    * @cckSemantic none
    * @cckParity The value the component starts with.
    */
-  readonly defaultValue?: SliderValue | undefined;
+  readonly defaultValue?: SliderValueType | undefined;
   /**
    * The lowest value.
    *
@@ -194,8 +197,8 @@ export interface SliderRootProps extends SliderPartProps {
    * The name that `FormData` sends. A range sends two entries under it, unless a thumb has its own `name`. When not
    * set, the form does not send the Slider.
    *
-   * @cckSemantic none
-   * @cckParity A native attribute of the element.
+   * @defaultValue ''
+   * @cckSemantic slider.name
    */
   readonly name?: string | undefined;
   /**
@@ -281,7 +284,7 @@ export interface SliderRootEmits {
    * @cckSemantic slider.valueChange
    * @cckParity The `update:modelValue` event is the only change event; it carries no reason.
    */
-  'update:modelValue': [value: SliderValue];
+  'update:modelValue': [value: SliderValueType];
   /**
    * Emits once when the user ends a change, with the whole value. That happens when the pointer is released, after
    * each key that changed the value, and on the native `change` event of the input. It does not emit when the value
@@ -293,7 +296,7 @@ export interface SliderRootEmits {
    * @cckSemantic slider.valueCommit
    * @cckParity The end-of-change event of this component.
    */
-  valueCommit: [value: SliderValue];
+  valueCommit: [value: SliderValueType];
 }
 
 /**
@@ -356,7 +359,6 @@ export type SliderValueProps = SliderPartProps;
  * </SliderRoot>
  *
  * @cckPart thumb
- * @cckPart input
  */
 export interface SliderThumbProps extends SliderPartProps {
   /**
@@ -364,7 +366,7 @@ export interface SliderThumbProps extends SliderPartProps {
    * so that the server render puts each thumb in place.
    *
    * @defaultValue 0
-   * @cckSemantic none
+   * @cckSemantic slider.thumb.index
    * @cckParity The selectors of the thumb inputs name the place.
    */
   readonly index?: SliderThumbIndex | undefined;
