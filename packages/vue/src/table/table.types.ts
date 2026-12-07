@@ -54,16 +54,28 @@ interface ElementChoice {
  * `defaultExpandedKeys` and let the table keep them.
  *
  * @example
- * <TableRoot aria-label="Orders" v-model:sort="sort">
- *   <TableHeader>
- *     <TableHeaderRow>
- *       <TableHeaderCell column="total"><TableSortTrigger>Total</TableSortTrigger></TableHeaderCell>
- *     </TableHeaderRow>
- *   </TableHeader>
- *   <TableBody>
- *     <TableRow><TableCell>$20</TableCell></TableRow>
- *   </TableBody>
- * </TableRoot>
+ * <TableContainer>
+ *   <TableRoot v-model:sort="sort">
+ *     <TableCaption>Orders. A header with a button sorts the column.</TableCaption>
+ *     <TableHeader>
+ *       <TableHeaderRow>
+ *         <TableHeaderCell column="total"><TableSortTrigger>Total</TableSortTrigger></TableHeaderCell>
+ *         <TableHeaderCell>Details</TableHeaderCell>
+ *       </TableHeaderRow>
+ *     </TableHeader>
+ *     <TableBody>
+ *       <TableRow value="1042">
+ *         <TableRowHeaderCell>1042</TableRowHeaderCell>
+ *         <TableCell><TableExpandTrigger /></TableCell>
+ *       </TableRow>
+ *       <TableDetailRow value="1042"><TableDetailCell :colspan="2">Two items.</TableDetailCell></TableDetailRow>
+ *       <TableEmptyRow><TableEmptyCell :colspan="2">No more orders.</TableEmptyCell></TableEmptyRow>
+ *     </TableBody>
+ *     <TableFooter>
+ *       <TableFooterRow><TableFooterCell :colspan="2">1 order</TableFooterCell></TableFooterRow>
+ *     </TableFooter>
+ *   </TableRoot>
+ * </TableContainer>
  *
  * @cckPart root
  */

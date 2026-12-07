@@ -109,16 +109,28 @@ function TableRootImpl({
  * Or set `defaultSort` and `defaultExpandedKeys` and let the table keep them.
  *
  * @example
- * <Table.Root aria-label="Orders" defaultSort={{ column: 'total', direction: 'descending' }}>
- *   <Table.Header>
- *     <Table.HeaderRow>
- *       <Table.HeaderCell column="total"><Table.SortTrigger>Total</Table.SortTrigger></Table.HeaderCell>
- *     </Table.HeaderRow>
- *   </Table.Header>
- *   <Table.Body>
- *     <Table.Row><Table.Cell>$20</Table.Cell></Table.Row>
- *   </Table.Body>
- * </Table.Root>
+ * <Table.Container>
+ *   <Table.Root defaultSort={{ column: 'total', direction: 'descending' }}>
+ *     <Table.Caption>Orders. A header with a button sorts the column.</Table.Caption>
+ *     <Table.Header>
+ *       <Table.HeaderRow>
+ *         <Table.HeaderCell column="total"><Table.SortTrigger>Total</Table.SortTrigger></Table.HeaderCell>
+ *         <Table.HeaderCell>Details</Table.HeaderCell>
+ *       </Table.HeaderRow>
+ *     </Table.Header>
+ *     <Table.Body>
+ *       <Table.Row value="1042">
+ *         <Table.RowHeaderCell>1042</Table.RowHeaderCell>
+ *         <Table.Cell><Table.ExpandTrigger /></Table.Cell>
+ *       </Table.Row>
+ *       <Table.DetailRow value="1042"><Table.DetailCell colSpan={2}>Two items.</Table.DetailCell></Table.DetailRow>
+ *       <Table.EmptyRow><Table.EmptyCell colSpan={2}>No more orders.</Table.EmptyCell></Table.EmptyRow>
+ *     </Table.Body>
+ *     <Table.Footer>
+ *       <Table.FooterRow><Table.FooterCell colSpan={2}>1 order</Table.FooterCell></Table.FooterRow>
+ *     </Table.Footer>
+ *   </Table.Root>
+ * </Table.Container>
  * @cckPart root
  * @param props - The Root props.
  * @returns The rendered element inside the provider.
