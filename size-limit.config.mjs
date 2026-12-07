@@ -191,6 +191,7 @@ const entries = [
   { name: '@cocokits/machines/toast', path: 'packages/machines/dist/toast/index.js', limit: '3700 B' },
   { name: '@cocokits/angular/toast', path: 'dist/packages/angular/fesm2022/cocokits-angular-toast.mjs', limit: '4300 B' },
   { name: '@cocokits/react/toast', path: 'packages/react/dist/toast/index.js', limit: '3650 B' },
+  { name: '@cocokits/vue/toast', path: 'packages/vue/dist/toast/index.js', limit: '4 kB' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
