@@ -69,7 +69,7 @@ export type NumberFieldChangeDetails = ValueChangeDetails<number | null, NumberF
  *   <input cckNumberFieldInput aria-label="Quantity" />
  *   <button cckNumberFieldIncrement></button>
  * </cck-number-field>
- * <!-- In the class: readonly quantity = signal<number | null>(1); -->
+ * <!-- In the class: readonly quantity = signal(1); -->
  * @cckPart root
  * @cckSlot default - The parts: `cckNumberFieldInput` and, optionally, `cckNumberFieldIncrement` and `cckNumberFieldDecrement`, in the order you want them on the screen. When not set, the field renders no input.
  */
