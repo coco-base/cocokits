@@ -51,3 +51,4 @@ export { chevronsLeftIcon } from './chevrons-left';
 export { chevronsRightIcon } from './chevrons-right';
 export { calendarIcon } from './calendar';
 export { clockIcon } from './clock';
+export { uploadIcon } from './upload';

@@ -1,0 +1,86 @@
+@use '../state';
+
+// File upload rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// The root is a column; the dropzone is a dashed box that shows a drag, a refused drag, read-only and disabled
+// through the `data-*` of the base. The input and the trigger (the author's Button) have no rule here.
+@mixin rules {
+  .cck-file-upload {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--cck-file-upload-gap);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-file-upload__dropzone {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    gap: var(--cck-file-upload-dropzone-gap);
+    padding: var(--cck-file-upload-dropzone-padding-block) var(--cck-file-upload-dropzone-padding-inline);
+    border: var(--cck-file-upload-dropzone-border-width) dashed var(--cck-file-upload-dropzone-border-color);
+    border-radius: var(--cck-file-upload-dropzone-radius);
+    background-color: var(--cck-file-upload-dropzone-bg);
+    color: var(--cck-file-upload-dropzone-text-color);
+    font-family: var(--cck-file-upload-dropzone-font-family);
+    font-size: var(--cck-file-upload-dropzone-font-size);
+    line-height: var(--cck-file-upload-dropzone-line-height);
+    letter-spacing: var(--cck-file-upload-dropzone-letter-spacing);
+    text-align: center;
+
+    @include state.transition(background-color, border-color);
+
+    &[hidden] {
+      display: none;
+    }
+
+    // A drag with files: the brand border and a tint of brand over the fill.
+    &[data-dragging] {
+      border-color: var(--cck-file-upload-dropzone-dragging-border-color);
+      background-image: linear-gradient(
+        state.tint(var(--cck-file-upload-dropzone-dragging-border-color), var(--cck-file-upload-dropzone-dragging-mix)),
+        state.tint(var(--cck-file-upload-dropzone-dragging-border-color), var(--cck-file-upload-dropzone-dragging-mix))
+      );
+    }
+
+    // After the drag rule: a drag that is certain to be refused shows the danger border and no tint.
+    &[data-drag-reject] {
+      border-color: var(--cck-file-upload-dropzone-reject-border-color);
+      background-image: none;
+    }
+
+    &[data-readonly] {
+      background-color: var(--cck-file-upload-dropzone-readonly-bg);
+    }
+
+    &[data-disabled] {
+      opacity: var(--cck-file-upload-disabled-opacity);
+      cursor: not-allowed;
+    }
+  }
+
+  // The state never rests on colour alone: the line style changes too.
+  @media (forced-colors: active) {
+    .cck-file-upload__dropzone {
+      border-color: CanvasText;
+
+      &[data-dragging] {
+        border-style: solid;
+        border-color: Highlight;
+      }
+
+      &[data-drag-reject] {
+        border-style: dotted;
+        border-color: CanvasText;
+      }
+    }
+  }
+}

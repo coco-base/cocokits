@@ -37,6 +37,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly checkbox: CheckboxOptions;
     readonly chip: ChipOptions;
     readonly 'checkbox-group': NoOptions;
+    readonly 'file-upload': NoOptions;
     readonly 'chip-list': ChipListOptions;
     readonly 'field-error': NoOptions;
     readonly 'form-field': FormFieldOptions;
@@ -79,6 +80,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     checkbox: checkboxOptions,
     chip: chipOptions,
     'checkbox-group': {},
+    'file-upload': {},
     'chip-list': chipListOptions,
     'field-error': {},
     'form-field': formFieldOptions,
