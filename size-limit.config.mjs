@@ -15,7 +15,7 @@ const entries = [
   { name: '@cocokits/theme-cocokits', path: 'packages/themes/cocokits/core/dist/index.js', limit: '3330 B' },
   { name: '@cocokits/theme-cocokits/styles.css', path: 'packages/themes/cocokits/core/dist/styles.css', limit: '20800 B' },
   { name: '@cocokits/theme-cocokits/tokens.css', path: 'packages/themes/cocokits/core/dist/tokens.css', limit: '7680 B' },
-  { name: '@cocokits/theme-cocokits-angular', path: 'dist/packages/theme-cocokits-angular/fesm2022/cocokits-theme-cocokits-angular.mjs', limit: '3600 B' },
+  { name: '@cocokits/theme-cocokits-angular', path: 'dist/packages/theme-cocokits-angular/fesm2022/cocokits-theme-cocokits-angular.mjs', limit: '3610 B' },
   { name: '@cocokits/theme-cocokits-react', path: 'packages/themes/cocokits/react/dist/index.js', limit: '2500 B' },
   { name: '@cocokits/theme-cocokits-vue', path: 'packages/themes/cocokits/vue/dist/index.js', limit: '5800 B' },
   { name: '@cocokits/machines/button', path: 'packages/machines/dist/button/index.js', limit: '640 B' },

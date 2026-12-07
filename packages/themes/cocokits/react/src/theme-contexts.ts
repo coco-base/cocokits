@@ -24,7 +24,12 @@ export interface ParentThemeValues {
     readonly color?: Values<'radio-group', 'color'>;
     readonly labelPosition?: Values<'radio-group', 'labelPosition'>;
   };
-  readonly dialog: { readonly size?: Values<'dialog', 'size'> };
+  readonly dialog: {
+    readonly size?: Values<'dialog', 'size'>;
+    readonly placement?: Values<'dialog', 'placement'>;
+    readonly headerDivider?: Values<'dialog', 'headerDivider'>;
+    readonly footerDivider?: Values<'dialog', 'footerDivider'>;
+  };
   readonly tooltip: { readonly size?: Values<'tooltip', 'size'> };
 }
 

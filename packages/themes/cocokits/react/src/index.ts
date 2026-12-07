@@ -67,7 +67,7 @@ export type { InputProps, InputSize } from './input';
 export { RadioGroup } from './radio-group';
 export type { RadioGroupColor, RadioGroupLabelPosition, RadioGroupProps, RadioGroupSize } from './radio-group';
 export { Dialog } from './dialog';
-export type { DialogRootProps, DialogSize } from './dialog-root';
+export type { DialogPlacement, DialogRootProps, DialogSize } from './dialog-root';
 export { Tooltip } from './tooltip';
 export type { TooltipRootProps, TooltipSize } from './tooltip-root';
 export { Tag } from './tag';
