@@ -1,0 +1,183 @@
+@use '../state';
+@use '_option-list' as option-list;
+
+// Autocomplete rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// The input is the control: standalone it draws the Input box at its own size (`data-size` on the input); inside a
+// FormField input wrapper the wrapper draws the box and the input is borderless and fills it, so the field's
+// Suffix, which holds the clear button, sits inside the same box. State rules keep the specificity of the base
+// rule (`:where()`), so the wrapper reset below always wins and source order decides between the states. Focus is the
+// border in the focus color and a halo; `--_focus` is that color, which an invalid input replaces. The clear button
+// is the look of the remove button of a Chip: a round, subtle icon button of at least 24 by 24 px. The list is the
+// option list the Select shares (`_option-list.scss`).
+@mixin rules {
+  .cck-autocomplete__input {
+    --_focus: var(--cck-autocomplete-input-focus-color);
+
+    box-sizing: border-box;
+    min-block-size: var(--cck-autocomplete-input-height);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--cck-autocomplete-input-padding-inline);
+    border: var(--cck-autocomplete-input-border-width) solid var(--cck-autocomplete-input-border-color);
+    border-radius: var(--cck-autocomplete-input-radius);
+    background-color: var(--cck-autocomplete-input-bg);
+    box-shadow: var(--cck-autocomplete-input-shadow);
+    color: var(--cck-autocomplete-input-text-color);
+    font-family: var(--cck-autocomplete-input-font-family);
+    font-size: var(--cck-autocomplete-input-font-size);
+    line-height: var(--cck-autocomplete-input-line-height);
+    letter-spacing: var(--cck-autocomplete-input-letter-spacing);
+
+    @include state.transition(background-color, border-color, box-shadow);
+
+    &::placeholder {
+      color: var(--cck-autocomplete-input-placeholder-color);
+      opacity: 1;
+    }
+
+    &:where(:hover) {
+      border-color: var(--cck-autocomplete-input-hover-border-color);
+    }
+
+    &:where([data-invalid]):where([aria-invalid='true']) {
+      --_focus: var(--cck-autocomplete-input-invalid-border-color);
+
+      border-color: var(--cck-autocomplete-input-invalid-border-color);
+    }
+
+    &:where([data-readonly]) {
+      background-color: var(--cck-autocomplete-input-readonly-bg);
+    }
+
+    // After the other states, so it wins at equal specificity. `:disabled` covers `<fieldset disabled>`. The input
+    // keeps its look and fades.
+    &:where([data-disabled], :disabled) {
+      border-color: var(--cck-autocomplete-input-border-color);
+      opacity: var(--cck-autocomplete-input-disabled-opacity);
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--_focus);
+      box-shadow: 0 0 0 var(--cck-autocomplete-input-focus-ring-width)
+        state.tint(var(--_focus), var(--cck-autocomplete-input-focus-ring-mix));
+    }
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // In a field the wrapper holds the box, its states and its focus halo, so the input keeps no box of its own. It
+  // is as high as the box, so a press anywhere in the box reaches it.
+  .cck-form-field__input-wrapper > .cck-autocomplete__input {
+    flex: 1;
+    align-self: stretch;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    opacity: 1;
+
+    &:focus-visible {
+      box-shadow: none;
+    }
+  }
+
+  // A round button as large as its hit area, with the icon in the middle. The author puts it where it belongs, in
+  // the Suffix of a Form field.
+  .cck-autocomplete__clear {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--cck-autocomplete-clear-size);
+    block-size: var(--cck-autocomplete-clear-size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--cck-autocomplete-clear-color);
+    font-size: var(--cck-autocomplete-clear-icon-size);
+    cursor: pointer;
+
+    @include state.transition(background-color, color);
+
+    &:hover {
+      background-color: state.tint(var(--cck-autocomplete-clear-hover-color), var(--cck-autocomplete-clear-hover-mix));
+      color: var(--cck-autocomplete-clear-hover-color);
+    }
+
+    // `:disabled` covers `<fieldset disabled>`. After hover, so a disabled button keeps the resting look.
+    &[data-disabled],
+    &:disabled {
+      background-color: transparent;
+      color: var(--cck-autocomplete-clear-color);
+      opacity: var(--cck-autocomplete-clear-disabled-opacity);
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: var(--cck-autocomplete-clear-focus-width) solid var(--cck-autocomplete-clear-focus-color);
+      outline-offset: 0;
+    }
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  @include option-list.rules('autocomplete');
+
+  @media (forced-colors: active) {
+    .cck-autocomplete__input {
+      border-color: CanvasText;
+
+      // The fill is dropped, so a dashed border tells a read-only box from an editable one.
+      &:where([data-readonly]) {
+        border-style: dashed;
+      }
+
+      &:where([data-disabled], :disabled) {
+        border-color: GrayText;
+        color: GrayText;
+        opacity: 1;
+
+        &::placeholder {
+          color: GrayText;
+        }
+      }
+
+      // The halo is a shadow, which forced colors drop: an outline takes its place.
+      &:focus-visible {
+        outline: var(--cck-autocomplete-input-focus-ring-width) solid Highlight;
+      }
+    }
+
+    .cck-form-field__input-wrapper > .cck-autocomplete__input:focus-visible {
+      outline: none;
+    }
+
+    .cck-autocomplete__clear {
+      color: ButtonText;
+
+      &[data-disabled],
+      &:disabled {
+        color: GrayText;
+        opacity: 1;
+      }
+
+      &:focus-visible {
+        outline-color: Highlight;
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@ import { Input as BaseInput } from '@cocokits/react/input';
 import { ThemeOptionsProvider, ThemeProvider } from '@cocokits/react-core';
 import { cocokitsThemeConfig, optionParents } from '@cocokits/theme-cocokits';
 import {
+  Autocomplete,
   Avatar,
   AvatarGroup,
   AvatarLabel,
@@ -50,6 +51,16 @@ const select = (own: Value): ReactElement => (
     </Select.Content>
   </Select.Root>
 );
+const autocomplete = (own: Value): ReactElement => (
+  <Autocomplete.Root size={loose(own)}>
+    <Autocomplete.Input aria-label="Fruit" />
+    <Autocomplete.Content>
+      <Autocomplete.Item value="a">
+        <Autocomplete.ItemText>A</Autocomplete.ItemText>
+      </Autocomplete.Item>
+    </Autocomplete.Content>
+  </Autocomplete.Root>
+);
 const avatar = (own: Value): ReactElement => (
   <Avatar.Root size={loose(own)}>
     <Avatar.Fallback>AL</Avatar.Fallback>
@@ -79,6 +90,13 @@ const rows: Row[] = [
     parent: 'form-field',
     root: '.cck-select',
     ui: (parent, own, wrap) => <FormField size={loose(parent)}>{wrap(select(own))}</FormField>,
+  },
+  {
+    child: 'autocomplete',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-autocomplete__input',
+    ui: (parent, own, wrap) => <FormField size={loose(parent)}>{wrap(autocomplete(own))}</FormField>,
   },
   {
     child: 'input',

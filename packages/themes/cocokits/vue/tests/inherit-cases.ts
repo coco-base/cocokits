@@ -1,5 +1,10 @@
 import { h, type VNode } from 'vue';
 import {
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteItemText,
+  AutocompleteRoot,
   AvatarFallback,
   AvatarGroup,
   AvatarLabel,
@@ -92,6 +97,23 @@ export const inheritCases: InheritCase[] = [
         h(SelectRoot, { size: o } as never, () => [
           h(SelectTrigger, { 'aria-label': 'Dish' }, () => h(SelectValue, { placeholder: 'Pick' })),
           h(SelectContent, null, () => h(SelectItem, { value: 'a' }, () => h(SelectItemText, null, () => 'A'))),
+        ]),
+      ),
+  },
+  {
+    name: 'autocomplete from form field',
+    root: 'cck-autocomplete__input',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) =>
+      field(
+        p,
+        h(AutocompleteRoot, { size: o } as never, () => [
+          h(AutocompleteInput, { 'aria-label': 'Fruit' }),
+          h(AutocompleteContent, null, () =>
+            h(AutocompleteItem, { value: 'a' }, () => h(AutocompleteItemText, null, () => 'A')),
+          ),
         ]),
       ),
   },

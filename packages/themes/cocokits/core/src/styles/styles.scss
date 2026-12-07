@@ -19,6 +19,7 @@
 @use 'components/_popover' as popover;
 @use 'components/_tooltip' as tooltip;
 @use 'components/_select' as select;
+@use 'components/_autocomplete' as autocomplete;
 @use 'components/_menu' as menu;
 @use 'components/_accordion' as accordion;
 @use 'components/_divider' as divider;
@@ -57,6 +58,7 @@
   @include popover.rules;
   @include tooltip.rules;
   @include select.rules;
+  @include autocomplete.rules;
   @include menu.rules;
   @include accordion.rules;
   @include divider.rules;

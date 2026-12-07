@@ -1,0 +1,339 @@
+import type { HTMLAttributes, ReactElement, ReactNode, RefCallback } from 'react';
+import type {
+  AutocompleteLabels,
+  AutocompleteOptionConfig,
+  AutocompleteValueReason,
+} from '@cocokits/machines/autocomplete';
+import type { ChangeDetails } from '@cocokits/shared';
+
+export type { AutocompleteLabels, AutocompleteOptionConfig };
+
+/**
+ * Why the value changed.
+ *
+ * @cckValue option - The user chose or toggled an option.
+ * @cckValue input - The user typed: free text with `requireSelection` off, or an emptied text.
+ * @cckValue clear - The user pressed the clear part.
+ * @cckValue form-reset - The owner form was reset.
+ */
+export type AutocompleteChangeReason = AutocompleteValueReason | 'form-reset';
+
+/** What `onValueChange` receives besides the value: the `reason` and the `event` behind the change. */
+export type AutocompleteChangeDetails = ChangeDetails<AutocompleteChangeReason>;
+
+/**
+ * The value of an Autocomplete. A single one holds a `T`, or `null` for nothing. One with `multiple` holds a list of `T`.
+ *
+ * @typeParam T - The type of the value of an option. The default is `string`.
+ * @typeParam M - Whether the Autocomplete is `multiple`: the type of the `multiple` prop. `true` makes the value a list.
+ */
+export type AutocompleteValueOf<T = string, M extends boolean = false> = M extends true ? readonly T[] : T | null;
+
+/**
+ * The props that the function form of `render` receives: the native props merged with the props of the part. Pass all of them, `ref` included, to one element.
+ */
+export interface AutocompleteRenderProps extends Omit<HTMLAttributes<HTMLElement>, 'color'> {
+  /** Any `data-*` attribute, such as `data-state` and the theme options. */
+  readonly [attribute: `data-${string}`]: string | undefined;
+  /**
+   * The merged ref: the `ref` of the part, the `ref` of the rendered element and the `ref` of the part itself.
+   */
+  readonly ref: RefCallback<HTMLElement>;
+}
+
+/**
+ * The `render` prop of an Autocomplete part: an element, or a function of the merged props. The function form does not
+ * work from a Server Component.
+ */
+export type AutocompleteRender = ReactElement | ((props: AutocompleteRenderProps) => ReactElement);
+
+/** A part: a function component with its `displayName`. */
+export interface AutocompletePart<P> {
+  (props: P): ReactElement;
+  displayName: string;
+}
+
+/**
+ * Props of the {@link AutocompleteRoot}. The root renders no element: it holds the state and gives it to its parts.
+ *
+ * @typeParam T - The type of an option's value. Defaults to `string`.
+ * @typeParam M - The type of `multiple`: `true` makes the value a list. Defaults to `false`.
+ */
+export interface AutocompleteRootProps<T = string, M extends boolean = false> {
+  /**
+   * The input and the list: an `Autocomplete.Input`, an optional `Autocomplete.Clear` and an `Autocomplete.Content`. When not set, nothing shows.
+   *
+   * @example
+   * <Autocomplete.Root>
+   *   <Autocomplete.Input aria-label="Fruit" />
+   *   <Autocomplete.Content>...</Autocomplete.Content>
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.default
+   */
+  readonly children?: ReactNode | undefined;
+  /**
+   * The chosen value. A single Autocomplete holds one value, or `null` for nothing. One with `multiple` holds a list.
+   *
+   * Setting it makes the Autocomplete controlled: if you do not update it after `onValueChange`, the old value stays. When not set, it keeps its own value, which starts as `defaultValue`. When the value changes from outside, the text of the input follows its label.
+   *
+   * @example
+   * const [fruit, setFruit] = useState<string | null>('Apple');
+   * <Autocomplete.Root value={fruit} onValueChange={setFruit}>
+   *   ...
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.value
+   */
+  readonly value?: AutocompleteValueOf<T, M> | undefined;
+  /**
+   * The start value of an Autocomplete that you do not control with `value`.
+   * @cckSemantic none
+   * @cckParity The uncontrolled start value.
+   * @defaultValue null (an empty list with `multiple`)
+   */
+  readonly defaultValue?: AutocompleteValueOf<T, M> | undefined;
+  /**
+   * Called after the user changes the value, and after a form reset. It receives the new value and the details: the `reason` and the `event` behind the change. It is never called when you change `value` yourself.
+   *
+   * The `reason` tells a choice (`'option'`), typing (`'input'`), the clear part (`'clear'`) and a form reset (`'form-reset'`) apart. With `multiple`, the new value is a list.
+   *
+   * @example
+   * <Autocomplete.Root onValueChange={(value, details) => console.log(value, details.reason)}>
+   *   ...
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.valueChange
+   * @cckParity The change callback of this component.
+   */
+  readonly onValueChange?: ((value: AutocompleteValueOf<T, M>, details: AutocompleteChangeDetails) => void) | undefined;
+  /**
+   * The text of the input. Setting it makes the text controlled, which is what a search against a server needs. When not set, the text starts as `defaultInputValue`, else as the label of the value, and the Autocomplete keeps it.
+   *
+   * @example
+   * const [text, setText] = useState('');
+   * <Autocomplete.Root filter={null} inputValue={text} onInputValueChange={setText}>
+   *   ...
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.inputValue
+   * @cckParity On a different part in some frameworks.
+   */
+  readonly inputValue?: string | undefined;
+  /**
+   * The start text of an Autocomplete that you do not control with `inputValue`.
+   * @cckSemantic none
+   * @cckParity The uncontrolled start value.
+   * @defaultValue the label of the value
+   */
+  readonly defaultInputValue?: string | undefined;
+  /**
+   * Called after the user changes the text of the input. It is never called when you change `inputValue` yourself.
+   *
+   * @remarks
+   * The text changes by typing, by a choice, by the clear part, or when the list closes without a choice.
+   *
+   * @example
+   * <Autocomplete.Root onInputValueChange={(text) => search(text)}>
+   *   ...
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.inputValueChange
+   * @cckParity The change callback of this component.
+   */
+  readonly onInputValueChange?: ((text: string) => void) | undefined;
+  /**
+   * Whether the list is open. Setting it makes the open state controlled. A disabled or read-only Autocomplete never opens.
+   *
+   * When not set, it keeps its own open state, which starts as `defaultOpen`.
+   *
+   * @cckSemantic autocomplete.open
+   * @defaultValue false
+   */
+  readonly open?: boolean | undefined;
+  /**
+   * The start open state of an Autocomplete that you do not control with `open`. The list mounts after hydration, so one that starts open is closed on the server.
+   * @cckSemantic none
+   * @cckParity The uncontrolled start value.
+   * @defaultValue false
+   */
+  readonly defaultOpen?: boolean | undefined;
+  /**
+   * Called after the user opens or closes the list. It is never called when you change `open` yourself.
+   *
+   * @remarks
+   * The user opens the list by a press, by typing or with the arrow keys. The user closes it with Escape, by a press outside, by choosing an option, or by moving the focus away.
+   *
+   * @example
+   * <Autocomplete.Root onOpenChange={(open) => console.log(open)}>
+   *   ...
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.openChange
+   * @cckParity The change callback of this component.
+   */
+  readonly onOpenChange?: ((open: boolean) => void) | undefined;
+  /**
+   * Whether the user can choose more than one option. The value is then a list. Choosing an option adds it or removes it.
+   *
+   * @remarks
+   * After a choice the text of the input empties and the list stays open. The Autocomplete draws no chips: show the chosen values yourself.
+   *
+   * @example
+   * const [fruits, setFruits] = useState<string[]>([]);
+   * <Autocomplete.Root multiple value={fruits} onValueChange={setFruits}>
+   *   ...
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.multiple
+   * @defaultValue false
+   */
+  readonly multiple?: M | undefined;
+  /**
+   * Whether the text of the input must match an option. When it is on, typing does not change the value. When it is off, the typed text is the value.
+   *
+   * When not set, the value of the nearest `AutocompleteConfigProvider`, then of the app-wide `autocomplete` config, then `true`.
+   *
+   * @remarks
+   * With it on, a list that closes without a choice puts the label of the value back in the input.
+   *
+   * @example
+   * <Autocomplete.Root<string> requireSelection={false}>
+   *   ...
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.requireSelection
+   * @defaultValue true
+   */
+  readonly requireSelection?: boolean | undefined;
+  /**
+   * Whether the first enabled option that matches is highlighted when the list opens and after each change of the text. When not set, no option is highlighted until a key or the pointer moves to one.
+   * When not set, the value of the nearest `AutocompleteConfigProvider`, then of the app-wide `autocomplete` config, then `false`.
+   *
+   * @cckSemantic autocomplete.autoHighlight
+   * @cckParity Not spelled the same in every framework.
+   * @defaultValue false
+   */
+  readonly autoHighlight?: boolean | undefined;
+  /**
+   * Whether typing narrows the options to those whose text contains the text of the input, without regard to case.
+   * Pass `null` (or `false`) to switch it off, for a list that you narrow yourself, for example with a search on a server.
+   *
+   * @example
+   * <Autocomplete.Root filter={null} inputValue={text} onInputValueChange={setText}>
+   *   ...
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.filter
+   * @cckParity Not spelled the same in every framework.
+   * @defaultValue true
+   */
+  readonly filter?: boolean | null | undefined;
+  /**
+   * A function that tells whether the value of an option is the chosen value. Use it when the values are objects. When not set, the values are compared with `Object.is`.
+   *
+   * It must give the same answer when its two arguments swap places, because the order is not fixed.
+   *
+   * @example
+   * <Autocomplete.Root isItemEqualToValue={(a, b) => a.id === b.id} itemToStringLabel={(user) => user.name}>
+   *   ...
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.isItemEqual
+   * @cckParity A function of the option value and the chosen value.
+   * @defaultValue Object.is
+   */
+  readonly isItemEqualToValue?: ((itemValue: T, value: T) => boolean) | undefined;
+  /**
+   * A function that turns a value into the text of the input. The text of a value is never read from its option, because the options are not in the page while the list is closed. When not set, the text is `String(value)`.
+   *
+   * @example
+   * <Autocomplete.Root itemToStringLabel={(user) => user.name}>
+   *   ...
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.itemToStringLabel
+   * @cckParity On a different part in some frameworks.
+   * @defaultValue String
+   */
+  readonly itemToStringLabel?: ((value: T) => string) | undefined;
+  /**
+   * A function that turns a value into the text that the hidden form input sends. When not set, the value is turned into text with `String`.
+   *
+   * @example
+   * <Autocomplete.Root name="user" itemToStringValue={(user) => String(user.id)}>
+   *   ...
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.itemToStringValue
+   * @cckParity A function of the option value that returns a string.
+   * @defaultValue String
+   */
+  readonly itemToStringValue?: ((value: T) => string) | undefined;
+  /**
+   * A function that gives the state of an option from its value and label. It can disable an option. An option that sets its own `disabled` keeps it.
+   *
+   * When not set, the value of the nearest `AutocompleteConfigProvider`, then of the app-wide `autocomplete` config.
+   *
+   * @example
+   * <Autocomplete.Root optionConfig={({ value }) => ({ disabled: value === 'Durian' })}>
+   *   ...
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.optionConfig
+   */
+  readonly optionConfig?: AutocompleteOptionConfig<T> | undefined;
+  /**
+   * The built-in texts, one at a time. `clear` is the accessible name of the clear part. When not set, the value of the nearest `AutocompleteConfigProvider`, then of the app-wide `autocomplete` config, then English.
+   *
+   * @example
+   * <Autocomplete.Root labels={{ clear: 'Leeren' }}>
+   *   ...
+   * </Autocomplete.Root>
+   * @cckSemantic autocomplete.labels
+   * @defaultValue { clear: 'Clear' }
+   */
+  readonly labels?: Partial<AutocompleteLabels> | undefined;
+  /**
+   * Whether the Autocomplete is disabled. A disabling `fieldset` or a disabled `FormField` also disables it.
+   * @defaultValue false
+   */
+  readonly disabled?: boolean | undefined;
+  /**
+   * Whether the Autocomplete is read-only. The user can focus the input but the list never opens.
+   * @defaultValue false
+   */
+  readonly readOnly?: boolean | undefined;
+  /**
+   * Whether the Autocomplete needs a value before the form can submit. It turns on the native `required` check on the hidden input, and `aria-required` on the input.
+   * @defaultValue false
+   */
+  readonly required?: boolean | undefined;
+  /**
+   * Whether the value is not valid. The input gets `aria-invalid` only after the user has left it or has tried to submit the form.
+   * @defaultValue false
+   */
+  readonly invalid?: boolean | undefined;
+  /**
+   * Whether the user has left the input. A value you pass wins. When not set, the Autocomplete sets it after the first blur.
+   */
+  readonly touched?: boolean | undefined;
+  /**
+   * Whether the user has changed the value. A value you pass wins. When not set, the Autocomplete sets it after the first change.
+   */
+  readonly dirty?: boolean | undefined;
+  /**
+   * Whether the user has tried to submit the form. A value you pass wins. When not set, a `submit` event of the form sets it, and a form reset clears it.
+   */
+  readonly submitted?: boolean | undefined;
+  /**
+   * The `name` that `FormData` sends. The visible input never has a name: hidden inputs next to it carry the value, one, or one per value with `multiple`. Without a name and without `required`, no hidden input is made.
+   *
+   * @example
+   * <form>
+   *   <Autocomplete.Root name="fruit" required>
+   *     ...
+   *   </Autocomplete.Root>
+   * </form>
+   * @cckSemantic autocomplete.name
+   * @defaultValue ''
+   */
+  readonly name?: string | undefined;
+  /**
+   * The `id` of the form that the hidden inputs belong to. Use it when the Autocomplete is outside its form. When not set, the form around it owns the inputs.
+   */
+  readonly form?: string | undefined;
+}
+
+/** The {@link AutocompleteRoot}: a generic function component, `Autocomplete.Root<T, M>`, with its `displayName`. */
+export interface AutocompleteRootComponent {
+  <T = string, M extends boolean = false>(props: AutocompleteRootProps<T, M>): ReactElement;
+  displayName: string;
+}

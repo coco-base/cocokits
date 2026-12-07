@@ -22,9 +22,10 @@ const componentsDir = join(root, 'src', 'styles', 'components');
  * helper partials of the `select` and `form-field` blocks. Entries without rules have no `var()`.
  */
 const sources = readdirSync(componentsDir)
-  // `_segmented-field.scss` is the shared mixin of the Date field and the Time field: it builds its token names from
-  // the block it is given, so its blocks are checked through their compiled sheets (date-field-css.test.ts).
-  .filter((file) => file.endsWith('.scss') && file !== '_segmented-field.scss')
+  // `_segmented-field.scss` is the shared mixin of the Date field and the Time field and `_option-list.scss` takes its
+  // block as a parameter: both build their token names from the block they are given, so their blocks are checked
+  // through the compiled sheets (date-field-css.test.ts and the sheets that include them).
+  .filter((file) => file.endsWith('.scss') && file !== '_segmented-field.scss' && file !== '_option-list.scss')
   .map((file) => ({
     file,
     block: basename(file, '.scss')
@@ -79,6 +80,7 @@ const HOVER_BLOCKS = [
   'popover',
   'dialog',
   'select',
+  'autocomplete',
   // A chip's remove button tints on hover; a chip list's box shows it on its border, as a text box.
   'chip',
   'chip-list',

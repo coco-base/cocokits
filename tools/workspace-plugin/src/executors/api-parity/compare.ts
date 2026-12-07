@@ -14,6 +14,52 @@ const BY_DESIGN = 'none';
 type ByFramework<T> = Map<string, T>;
 
 /**
+ * The Autocomplete members that sit on another part in another framework, by design: Angular holds the value, the text,
+ * the form facts and the label function on its input directive and the panel members on `cck-autocomplete`; React holds
+ * them on the root. Each id is then missing from the other framework's part: the frameworks that lack it are listed. The
+ * choice event of the panel (`optionSelected`) is the `details` of `onValueChange` in React.
+ */
+const AUTOCOMPLETE_ON_THE_OTHER_PART: readonly (readonly [string, ReadonlySet<string>])[] = [
+  ...[
+    'autocomplete.value',
+    'autocomplete.valueChange',
+    'autocomplete.inputValue',
+    'autocomplete.inputValueChange',
+    'autocomplete.itemToStringValue',
+    'autocomplete.form',
+  ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular', 'react', 'vue'])]),
+  ...[
+    'autocomplete.autocomplete',
+    'autocomplete.input.id',
+    'autocomplete.input.dirty',
+    'autocomplete.input.disabled',
+    'autocomplete.input.invalid',
+    'autocomplete.input.pending',
+    'autocomplete.input.readOnly',
+    'autocomplete.input.required',
+    'autocomplete.input.submitted',
+    'autocomplete.input.touched',
+    'autocomplete.input.ariaDescribedBy',
+  ].map((id): [string, ReadonlySet<string>] => [id, new Set(['react', 'vue'])]),
+  ...[
+    'autocomplete.dirty',
+    'autocomplete.disabled',
+    'autocomplete.invalid',
+    'autocomplete.name',
+    'autocomplete.readOnly',
+    'autocomplete.required',
+    'autocomplete.submitted',
+    'autocomplete.touched',
+    'autocomplete.input.aria-describedby',
+  ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular'])]),
+  ['autocomplete.optionSelected', new Set(['angular', 'react', 'vue'])],
+  // The label function is on the root in Angular and React and on the input in Vue.
+  ['autocomplete.itemToStringLabel', new Set(['angular', 'react', 'vue'])],
+  // Vue switches the filter off with `ignoreFilter`, the opposite of the `filter` of Angular and React.
+  ['autocomplete.filter', new Set(['vue'])],
+];
+
+/**
  * Semantic ids a framework lacks by design, for a reason that is no single member. The Angular Accordion keeps its open
  * state on each item (the `expanded` model, tagged `none`) and is always vertical, collapsible and mounted, so React and
  * Vue have the root members and the item key that Angular has no input for. Angular selects a tab by its index, so the Angular tab and its section
@@ -26,7 +72,8 @@ type ByFramework<T> = Map<string, T>;
  * no input for; its `ng-template[cckSelectTrigger]` is the `Select.Value` children of React and the default slot of the Vue
  * `SelectValue`. The Angular Dialog is always modal and keeps nothing mounted, and Angular gets no keep-mounted option, so the
  * `modal` switch of the Dialog and the Popover and the `forceMount` of the Dialog, Popover, Tooltip and Select contents are
- * React and Vue only.
+ * React and Vue only. The Angular Autocomplete keeps its open state in methods of its input, like the Select, so
+ * `open` and its change event are React and Vue only, and so is the item `textValue`.
  */
 const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ...[
@@ -52,11 +99,15 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'select.itemToStringLabel',
     'select.open',
     'select.option.textValue',
+    'autocomplete.open',
+    'autocomplete.openChange',
+    'autocomplete.option.textValue',
   ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular'])]),
   ...['tabs.content', 'tabs.default', 'tab-nav.default', 'select.trigger'].map((id): [string, ReadonlySet<string>] => [
     id,
     new Set(['react', 'vue']),
   ]),
+  ...AUTOCOMPLETE_ON_THE_OTHER_PART,
 ]);
 
 /**

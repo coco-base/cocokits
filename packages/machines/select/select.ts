@@ -6,6 +6,7 @@ import {
   type FormFieldControlProps,
 } from '../form-field';
 import { selectIds, selectItemId, selectOptionDescriptionId } from './select-ids';
+import type { SelectListClasses, SelectListEvent, SelectListState } from './select-list.types';
 import { createSelectKeyDown } from './select-keyboard';
 import { getSelectExtraParts, shownSelectKeys } from './select-search';
 import { isSelectEmpty, isSelectItemVisible, isValueSelected, selectFormValues } from './select-values';
@@ -20,7 +21,14 @@ import type {
   SelectState,
 } from './select.types';
 
-const groupLabelId = (id: string, key: string): string => `${id}-group-label-${toIdSegment(key)}`;
+/**
+ * The id of the label of an option group: the group's `aria-labelledby` and its label element id.
+ *
+ * @param id - The id of the list's owner.
+ * @param key - The group's registration key.
+ * @returns The label id.
+ */
+export const selectOptionGroupLabelId = (id: string, key: string): string => `${id}-group-label-${toIdSegment(key)}`;
 
 /** The trigger reports the highlighted option only while it keeps DOM focus: with a search, the search does. */
 function triggerActiveId<T>(state: SelectState<T>): string | undefined {
@@ -50,32 +58,52 @@ function focusMovesInto(id: string, event: FocusEvent): boolean {
   return false;
 }
 
-/** The group is hidden while a query shows none of its options (`shown` is `undefined` without a filter). */
-function groupProps(
+/**
+ * The props of an option group: hidden while a query shows none of its options (`shown` is `undefined` without a
+ * filter).
+ *
+ * @param id - The id of the list's owner.
+ * @param group - The group.
+ * @param shown - The keys the query shows, from `shownSelectKeys`.
+ * @param classes - The classes of the block. @defaultValue the Select's
+ * @returns The props.
+ */
+export function getSelectOptionGroupProps(
   id: string,
   group: SelectGroupItem,
   shown: ReadonlySet<string> | undefined,
+  classes: SelectListClasses = selectAnatomy.classes,
 ): SelectOptionGroupProps {
   const noMatch = shown !== undefined && group.itemKeys !== undefined && !group.itemKeys.some((key) => shown.has(key));
   return {
-    class: selectAnatomy.classes.optionGroup,
+    class: classes.optionGroup,
     role: 'group',
-    'aria-labelledby': groupLabelId(id, group.key),
+    'aria-labelledby': selectOptionGroupLabelId(id, group.key),
     'aria-disabled': group.disabled ? 'true' : undefined,
     'data-disabled': dataAttr(group.disabled),
     hidden: noMatch ? true : undefined,
   };
 }
 
-function optionProps<T>(
-  state: SelectState<T>,
+/**
+ * The props of an option of the list.
+ *
+ * @param state - The list state.
+ * @param item - The option.
+ * @param send - Receives the option events.
+ * @param classes - The classes of the block. @defaultValue the Select's
+ * @returns The props.
+ */
+export function getSelectOptionProps<T>(
+  state: SelectListState<T>,
   item: SelectItem<T>,
-  send: (event: SelectEvent) => void,
+  send: (event: SelectListEvent) => void,
+  classes: SelectListClasses = selectAnatomy.classes,
 ): SelectOptionProps {
   const selected = isValueSelected(state, item.value);
   const disabled = item.disabled === true;
   return {
-    class: selectAnatomy.classes.option,
+    class: classes.option,
     id: selectItemId(state.id, item),
     role: 'option',
     'aria-selected': selected ? 'true' : 'false',
@@ -214,11 +242,11 @@ export function getSelectProps<T = string>(
     separator: { class: classes.separator, 'aria-hidden': 'true' },
     optionIndicator: { class: classes.optionIndicator, 'aria-hidden': 'true' },
     optionContent: { class: classes.optionContent },
-    option: (item) => optionProps(state, item, send),
-    optionGroup: (group: SelectGroupItem) => groupProps(state.id, group, filtering ? shown : undefined),
+    option: (item) => getSelectOptionProps(state, item, send),
+    optionGroup: (group: SelectGroupItem) => getSelectOptionGroupProps(state.id, group, filtering ? shown : undefined),
     optionGroupLabel: (group: SelectGroupItem) => ({
       class: classes.optionGroupLabel,
-      id: groupLabelId(state.id, group.key),
+      id: selectOptionGroupLabelId(state.id, group.key),
     }),
     formInput: {
       name: root.name,

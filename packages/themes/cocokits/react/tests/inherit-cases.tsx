@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import {
+  Autocomplete,
   Avatar,
   AvatarGroup,
   AvatarLabel,
@@ -105,6 +106,25 @@ export const inheritCases: InheritCase[] = [
             </Select.Item>
           </Select.Content>
         </Select.Root>
+      </FormField>
+    ),
+  },
+  {
+    name: 'autocomplete from form field',
+    root: 'cck-autocomplete__input',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <FormField size={loose(p)}>
+        <Autocomplete.Root size={loose(o)}>
+          <Autocomplete.Input aria-label="Fruit" />
+          <Autocomplete.Content>
+            <Autocomplete.Item value="a">
+              <Autocomplete.ItemText>A</Autocomplete.ItemText>
+            </Autocomplete.Item>
+          </Autocomplete.Content>
+        </Autocomplete.Root>
       </FormField>
     ),
   },

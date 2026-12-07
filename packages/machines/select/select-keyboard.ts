@@ -1,5 +1,6 @@
 import { resolveNextIndex } from '@cocokits/cdk/roving-focus';
 import { isSelectItemVisible, selectedIndex, toTypeaheadItems } from './select-values';
+import type { SelectListState } from './select-list.types';
 import type { SelectSearchKeyBinding } from './select-search.types';
 import type { SelectEvent, SelectKeyBinding, SelectState } from './select.types';
 
@@ -76,7 +77,7 @@ function find(state: SelectState<unknown>, event: KeyboardEvent): SelectKeyBindi
 }
 
 /** The key of the option highlight moves to for the key, or `undefined` when the key cannot move it. */
-function moveTarget(state: SelectState<unknown>, key: string): string | undefined {
+export function resolveSelectMoveTarget<T>(state: SelectListState<T>, key: string): string | undefined {
   const current = state.items.findIndex((item) => item.key === state.highlighted);
   const next = resolveNextIndex({
     key,
@@ -101,7 +102,7 @@ interface KeyResult {
 }
 
 function moved(state: SelectState<unknown>, event: KeyboardEvent): KeyResult {
-  const key = moveTarget(state, event.key);
+  const key = resolveSelectMoveTarget(state, event.key);
   return {
     send: key === undefined || key === state.highlighted ? null : { type: 'LIST.MOVE', key, event },
     prevent: true,
@@ -154,7 +155,7 @@ export function createSelectSearchKeyDown(
     switch (binding.intent) {
       case 'step': {
         event.preventDefault();
-        const key = moveTarget(state, event.key);
+        const key = resolveSelectMoveTarget(state, event.key);
         if (key !== undefined && key !== state.highlighted) send({ type: 'LIST.MOVE', key, event });
         return;
       }

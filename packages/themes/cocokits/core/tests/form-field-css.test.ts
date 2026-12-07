@@ -6,13 +6,13 @@ const stylesCss = ['form-field', 'label', 'hint', 'input', 'textarea', 'field-er
   .join('\n');
 /** The input wrapper that holds a text control: the box. */
 const BOX =
-  '.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-date-field, > .cck-time-field)';
+  '.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-date-field, > .cck-time-field, > .cck-autocomplete__input)';
 /** The chain from the field root to the box. */
 const WRAPPER = '> .cck-form-field__wrapper > .cck-form-field__input-wrapper';
 /** The box while its text control has the focus. */
-const FOCUSED = `${BOX}:has(> :is(.cck-input, .cck-textarea):focus-visible, > .cck-chip-list > .cck-chip-list__input:focus-visible, > :is(.cck-date-field, .cck-time-field)[data-focused])`;
+const FOCUSED = `${BOX}:has(> :is(.cck-input, .cck-textarea, .cck-autocomplete__input):focus-visible, > .cck-chip-list > .cck-chip-list__input:focus-visible, > :is(.cck-date-field, .cck-time-field)[data-focused])`;
 /** The field root when it renders data-disabled or its control is natively disabled. */
-const DISABLED = `.cck-form-field:where([data-disabled], :has(${WRAPPER} > :is(.cck-input, .cck-textarea):disabled, ${WRAPPER} > .cck-chip-list > .cck-chip-list__input:disabled, ${WRAPPER} > .cck-select > .cck-select__trigger:disabled))`;
+const DISABLED = `.cck-form-field:where([data-disabled], :has(${WRAPPER} > :is(.cck-input, .cck-textarea, .cck-autocomplete__input):disabled, ${WRAPPER} > .cck-chip-list > .cck-chip-list__input:disabled, ${WRAPPER} > .cck-select > .cck-select__trigger:disabled))`;
 const INVALID = `.cck-form-field:where([data-invalid]):where([data-touched], [data-submitted]) > .cck-form-field__wrapper > ${BOX}`;
 const READONLY = `.cck-form-field:where([data-readonly]) > .cck-form-field__wrapper > ${BOX}`;
 /** A control in a Leading or Trailing that draws its own state, so the zone does not fade with the field. */
