@@ -1,0 +1,49 @@
+import { computed, defineComponent, h } from 'vue';
+import {
+  SelectContent,
+  SelectIcon,
+  SelectItem,
+  SelectItemText,
+  SelectRoot,
+  SelectTrigger,
+  SelectValue,
+} from '../select';
+import { usePaginatorContext } from './paginator.context';
+
+/**
+ * The inside of the PageSize part: the Select that picks the size, or the size as text with fewer than two options.
+ *
+ * @internal
+ */
+export const PaginatorPageSizeSelect = defineComponent({
+  name: 'CckPaginatorPageSizeSelect',
+  setup() {
+    const { view, pickPageSize } = usePaginatorContext('PaginatorPageSize');
+    const items = computed(() =>
+      view.value.pageSizeOptions.map((value) => ({ value, label: view.value.format(value) })),
+    );
+    return () => {
+      const { pageSize, pageSizeOptions, disabled, labels, format } = view.value;
+      if (pageSizeOptions.length < 2) return format(pageSize);
+      return h(
+        SelectRoot,
+        {
+          modelValue: pageSize,
+          items: items.value,
+          disabled,
+          'onUpdate:modelValue': (value: number | null) => {
+            if (value !== null) pickPageSize(value);
+          },
+        },
+        () => [
+          h(SelectTrigger, { 'aria-label': labels.pageSize }, () => [h(SelectValue), h(SelectIcon)]),
+          h(SelectContent, null, () =>
+            items.value.map((item) =>
+              h(SelectItem, { key: item.value, value: item.value }, () => h(SelectItemText, null, () => item.label)),
+            ),
+          ),
+        ],
+      );
+    };
+  },
+});
