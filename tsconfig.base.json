@@ -140,6 +140,7 @@
       "@cocokits/react/tabs": ["./packages/react/src/tabs/index.ts"],
       "@cocokits/react/tag": ["./packages/react/src/tag/index.ts"],
       "@cocokits/react/textarea": ["./packages/react/src/textarea/index.ts"],
+      "@cocokits/react/toast": ["./packages/react/src/toast/index.ts"],
       "@cocokits/react/tooltip": ["./packages/react/src/tooltip/index.ts"],
       "@cocokits/react/trailing": ["./packages/react/src/trailing/index.ts"],
       "@cocokits/shared": ["./packages/shared/src/index.ts"],

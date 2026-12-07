@@ -146,6 +146,10 @@
       "types": "./dist/textarea/index.d.ts",
       "default": "./dist/textarea/index.js"
     },
+    "./toast": {
+      "types": "./dist/toast/index.d.ts",
+      "default": "./dist/toast/index.js"
+    },
     "./tooltip": {
       "types": "./dist/tooltip/index.d.ts",
       "default": "./dist/tooltip/index.js"
