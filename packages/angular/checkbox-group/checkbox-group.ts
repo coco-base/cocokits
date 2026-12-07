@@ -75,6 +75,7 @@ export type CheckboxGroupChangeDetails = ValueChangeDetails<readonly string[], C
     '[attr.data-orientation]': '_parts().root["data-orientation"]',
     '[attr.name]': 'null',
     '[attr.disabled]': 'null',
+    '[attr.required]': 'null',
     '[attr.orientation]': 'null',
     '[attr.touched]': 'null',
     '[attr.submitted]': 'null',
@@ -108,6 +109,14 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
    * @defaultValue false
    */
   readonly disabled = input(false, { transform: booleanAttribute });
+
+  /**
+   * Whether the group needs at least one checked checkbox. A required group with nothing checked has `data-required` and `data-invalid`. A form field that is required makes the group required too.
+   * @remarks The group sets no `aria-required`, as the `group` role does not support it. The checkboxes have no native rule for one of the group. So a required empty group does not block the native submit.
+   * @cckSemantic checkbox-group.required
+   * @defaultValue false
+   */
+  readonly required = input(false, { transform: booleanAttribute });
 
   /**
    * The `name` that every checkbox of the group shares. `FormData` sends it with each checked value. When not set, the checkboxes have no shared name.
@@ -208,6 +217,7 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
         id: this.written.id,
         name: this.name() || undefined,
         disabled: this.disabled(),
+        required: this.required(),
         touched: this.touchedState(),
         submitted: this.submitted() ?? this.submittedState(),
         value: this._checked(),
