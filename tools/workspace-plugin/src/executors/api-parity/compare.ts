@@ -26,7 +26,10 @@ type ByFramework<T> = Map<string, T>;
  * no input for; its `ng-template[cckSelectTrigger]` is the `Select.Value` children of React and the default slot of the Vue
  * `SelectValue`. The Angular Dialog is always modal and keeps nothing mounted, and Angular gets no keep-mounted option, so the
  * `modal` switch of the Dialog and the Popover and the `forceMount` of the Dialog, Popover, Tooltip and Select contents are
- * React and Vue only.
+ * React and Vue only. The Slider thumb place is the selector of the Angular input (`slider.thumb.index` is React and Vue
+ * only), the Angular `reset()` is the method of the form control base, the React thumb `id` is the native attribute of
+ * its input, and the Angular Slider draws the track and the range itself, so the default slot of its parts is the one of
+ * the root.
  */
 const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ...[
@@ -52,7 +55,11 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'select.itemToStringLabel',
     'select.open',
     'select.option.textValue',
+    'slider.thumb.index',
+    'slider.reset',
   ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular'])]),
+  ...['slider.thumb.id'].map((id): [string, ReadonlySet<string>] => [id, new Set(['react'])]),
+  ...['slider.default'].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular', 'react', 'vue'])]),
   ...['tabs.content', 'tabs.default', 'tab-nav.default', 'select.trigger'].map((id): [string, ReadonlySet<string>] => [
     id,
     new Set(['react', 'vue']),
