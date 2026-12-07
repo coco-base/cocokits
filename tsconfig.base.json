@@ -48,6 +48,7 @@
       "@cocokits/angular/switch": ["./packages/angular/switch/index.ts"],
       "@cocokits/angular/tab-nav": ["./packages/angular/tab-nav/index.ts"],
       "@cocokits/angular/tab-nav/testing": ["./packages/angular/tab-nav/testing/index.ts"],
+      "@cocokits/angular/table": ["./packages/angular/table/index.ts"],
       "@cocokits/angular/tabs": ["./packages/angular/tabs/index.ts"],
       "@cocokits/angular/tabs/testing": ["./packages/angular/tabs/testing/index.ts"],
       "@cocokits/angular/tag": ["./packages/angular/tag/index.ts"],
