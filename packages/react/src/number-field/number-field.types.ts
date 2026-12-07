@@ -310,6 +310,7 @@ export interface NumberFieldInputProps
       | 'readOnly'
       | 'required'
       | 'hidden'
+      | 'inputMode'
       | 'aria-describedby'
     >,
     NumberFieldRenderOption {
@@ -320,7 +321,7 @@ export interface NumberFieldInputProps
    *
    * @cckSemantic number-field.input.inputMode
    */
-  readonly inputMode?: ComponentPropsWithRef<'input'>['inputMode'];
+  readonly inputMode?: string | undefined;
   /**
    * The ids of the elements that describe the input. They come first in `aria-describedby`; the ids of a form field's hints and errors follow. When not set, only the form field describes the input.
    *
