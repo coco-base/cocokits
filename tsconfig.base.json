@@ -113,6 +113,7 @@
       "@cocokits/react/avatar-label": ["./packages/react/src/avatar-label/index.ts"],
       "@cocokits/react/badge": ["./packages/react/src/badge/index.ts"],
       "@cocokits/react/badge-container": ["./packages/react/src/badge-container/index.ts"],
+      "@cocokits/react/breadcrumb": ["./packages/react/src/breadcrumb/index.ts"],
       "@cocokits/react/button": ["./packages/react/src/button/index.ts"],
       "@cocokits/react/checkbox": ["./packages/react/src/checkbox/index.ts"],
       "@cocokits/react/checkbox-group": ["./packages/react/src/checkbox-group/index.ts"],
