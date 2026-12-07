@@ -5,6 +5,7 @@ import {
   AvatarLabel,
   ChipList,
   FormField,
+  NumberField,
   Radio,
   RadioGroup,
   Select,
@@ -127,6 +128,20 @@ export const inheritCases: InheritCase[] = [
     ui: (p, o) => (
       <FormField size={loose(p)}>
         <ChipList aria-label="Tags" size={loose(o)} />
+      </FormField>
+    ),
+  },
+  {
+    name: 'number field from form field',
+    root: 'cck-number-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <FormField size={loose(p)}>
+        <NumberField.Root size={loose(o)}>
+          <NumberField.Input aria-label="Quantity" />
+        </NumberField.Root>
       </FormField>
     ),
   },

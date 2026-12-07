@@ -5,6 +5,7 @@ import { CckAvatarLabelImports } from '@cocokits/angular/avatar-label';
 import { CckButton } from '@cocokits/angular/button';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckFormField } from '@cocokits/angular/form-field';
+import { CckNumberFieldImports } from '@cocokits/angular/number-field';
 import { CckInput } from '@cocokits/angular/input';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
@@ -18,6 +19,7 @@ import {
   CckChipListTheme,
   CckFormFieldTheme,
   CckInputTheme,
+  CckNumberFieldTheme,
   CckRadioGroupTheme,
   CckRadioTheme,
   CckSelectTheme,
@@ -29,6 +31,7 @@ export const imports = [
   ...CckAvatarGroupImports,
   ...CckAvatarLabelImports,
   ...CckChipListImports,
+  ...CckNumberFieldImports,
   ...CckRadioImports,
   ...CckRadioGroupImports,
   ...CckSelectImports,
@@ -44,6 +47,7 @@ export const imports = [
   CckAvatarGroupTheme,
   CckAvatarLabelTheme,
   CckChipListTheme,
+  CckNumberFieldTheme,
   CckRadioTheme,
   CckRadioGroupTheme,
   CckSelectTheme,
@@ -97,6 +101,16 @@ export const rows: Row[] = [
     option: 'size',
     parent: 'form-field',
     template: (wrap) => fieldOf('<cck-chip-list data-testid="child" aria-label="Tags" [size]="own()" />', wrap),
+  },
+  {
+    child: 'number-field',
+    option: 'size',
+    parent: 'form-field',
+    template: (wrap) =>
+      fieldOf(
+        '<cck-number-field data-testid="child" [size]="own()"><input cckNumberFieldInput aria-label="Quantity" /></cck-number-field>',
+        wrap,
+      ),
   },
   {
     child: 'avatar',

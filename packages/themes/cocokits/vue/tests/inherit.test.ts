@@ -10,6 +10,8 @@ import {
   AvatarLabel,
   AvatarRoot,
   ChipList,
+  NumberFieldInput,
+  NumberFieldRoot,
   FormField,
   Input,
   Radio,
@@ -80,6 +82,17 @@ const rows: Row[] = [
     parent: 'form-field',
     root: '.cck-chip-list',
     ui: (parent, own, wrap) => field(parent, wrap(h(ChipList, { 'aria-label': 'Tags', size: own } as never))),
+  },
+  {
+    child: 'number-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-number-field',
+    ui: (parent, own, wrap) =>
+      field(
+        parent,
+        wrap(h(NumberFieldRoot, { size: own } as never, () => h(NumberFieldInput, { 'aria-label': 'Quantity' }))),
+      ),
   },
   {
     child: 'avatar',

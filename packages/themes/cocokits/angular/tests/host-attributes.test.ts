@@ -8,6 +8,7 @@ import { CckButtonImports } from '@cocokits/angular/button';
 import { CckCheckboxImports } from '@cocokits/angular/checkbox';
 import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
+import { CckNumberFieldImports } from '@cocokits/angular/number-field';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckIconButtonImports } from '@cocokits/angular/icon-button';
 import { CckRadioImports } from '@cocokits/angular/radio';
@@ -29,6 +30,7 @@ import {
   CckButtonTheme,
   CckCheckboxTheme,
   CckChipListTheme,
+  CckNumberFieldTheme,
   CckChipTheme,
   CckFormFieldTheme,
   CckIconButtonTheme,
@@ -109,6 +111,12 @@ const rows = [
     host: 'cck-chip-list',
     imports: [...CckChipListImports, CckChipListTheme],
     markup: '<cck-chip-list aria-label="x" size="lg"></cck-chip-list>',
+    check: ['size'],
+  },
+  {
+    host: 'cck-number-field',
+    imports: [...CckNumberFieldImports, CckNumberFieldTheme],
+    markup: '<cck-number-field size="lg"><input cckNumberFieldInput aria-label="x" /></cck-number-field>',
     check: ['size'],
   },
   {

@@ -10,6 +10,7 @@ import {
   AvatarGroup,
   AvatarLabel,
   ChipList,
+  NumberField,
   FormField,
   Input,
   Radio,
@@ -103,6 +104,21 @@ const rows: Row[] = [
     root: '.cck-chip-list',
     ui: (parent, own, wrap) => (
       <FormField size={loose(parent)}>{wrap(<ChipList aria-label="Tags" size={loose(own)} />)}</FormField>
+    ),
+  },
+  {
+    child: 'number-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-number-field',
+    ui: (parent, own, wrap) => (
+      <FormField size={loose(parent)}>
+        {wrap(
+          <NumberField.Root size={loose(own)}>
+            <NumberField.Input aria-label="Quantity" />
+          </NumberField.Root>,
+        )}
+      </FormField>
     ),
   },
   {
