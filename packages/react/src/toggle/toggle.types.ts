@@ -35,11 +35,12 @@ export interface ToggleProps extends Omit<
    */
   readonly children?: ReactNode | undefined;
   /**
-   * Whether the Toggle is pressed. Setting it makes the Toggle controlled. If you do not update it after
-   * `onPressedChange`, the old state stays. When not set, the Toggle keeps its own state, which starts as
-   * `defaultPressed`.
+   * Whether the Toggle is pressed. Setting it makes the Toggle controlled. When not set, the Toggle keeps its own
+   * state, which starts as `defaultPressed`.
    *
-   * Inside a `ToggleGroup` it does nothing: the group holds the state.
+   * @remarks
+   * If you do not update it after `onPressedChange`, the old state stays. Inside a `ToggleGroup` it does nothing:
+   * the group holds the state.
    *
    * @cckSemantic toggle.pressed
    * @defaultValue false
@@ -76,9 +77,10 @@ export interface ToggleProps extends Omit<
   readonly disabled?: boolean | undefined;
   /**
    * The value that identifies the Toggle in a `ToggleGroup`. The Toggle is pressed while the value of the group
-   * holds it. It is not written on the element.
+   * holds it. When not set, the Toggle has no value.
    *
    * @remarks
+   * It is not written on the element.
    * Outside a group it does nothing. In a group, a Toggle without a value can never be pressed, and `''` counts as
    * no value; development logs an error.
    *
@@ -87,7 +89,10 @@ export interface ToggleProps extends Omit<
   readonly value?: string | undefined;
   /**
    * Replaces the `<button>` of the Toggle. Pass an element, or a function of the merged props and the
-   * {@link ToggleState}. The function must pass all props on, `ref` included, to one element.
+   * {@link ToggleState}. When not set, the Toggle renders a `<button>`.
+   *
+   * @remarks
+   * The function must pass all props on, `ref` included, to one element.
    *
    * An element that is not a `<button>` also needs `nativeButton={false}`.
    *

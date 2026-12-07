@@ -8,8 +8,8 @@ export type { ToggleGroupChangeReason, ToggleGroupOrientation };
 export type ToggleGroupChangeDetails = ChangeDetails<ToggleGroupChangeReason>;
 
 /**
- * The value of a ToggleGroup: the `value` of the pressed Toggle, or `null` while none is pressed; with `multiple`, a
- * list of the pressed values in the order they were pressed.
+ * The value of a ToggleGroup: the `value` of the pressed Toggle, or `null` while none is pressed. With `multiple`,
+ * it is the list of pressed values in the order they were pressed.
  */
 export type ToggleGroupValueOf<T extends string, M extends boolean | undefined> = M extends true
   ? readonly T[]
@@ -64,12 +64,13 @@ export interface ToggleGroupProps<T extends string = string, M extends boolean =
   readonly children?: ReactNode | undefined;
   /**
    * The value of the pressed Toggle, or `null` while none is pressed. With `multiple`, the list of pressed values
-   * in the order they were pressed. Setting it makes the group controlled. If you do not update it after
-   * `onValueChange`, the old value stays.
+   * in the order they were pressed. When not set, the group keeps its own value, which starts as `defaultValue`.
    *
-   * A value that matches no Toggle stays and presses nothing. A value of the wrong shape (a list without
-   * `multiple`, a text with it) presses nothing, and development logs an error; the group never rewrites it. The
-   * text `''` reads as none without `multiple`.
+   * @remarks
+   * Setting it makes the group controlled.
+   * If you do not update it after `onValueChange`, the old value stays. A value that matches no Toggle stays and
+   * presses nothing. A value of the wrong shape (a list without `multiple`, a text with it) presses nothing, and
+   * development logs an error. The group never rewrites it. The text `''` reads as none without `multiple`.
    *
    * @cckSemantic toggle-group.value
    */
@@ -109,8 +110,10 @@ export interface ToggleGroupProps<T extends string = string, M extends boolean =
   readonly multiple?: M | undefined;
   /**
    * Whether a press by the user may not leave the group with nothing pressed. A press on the last pressed Toggle
-   * then changes nothing. It does not press anything by itself. When not set, the `toggleGroup` config applies,
-   * then `false`.
+   * then changes nothing. When not set, the `toggleGroup` config applies, then `false`.
+   *
+   * @remarks
+   * It does not press anything by itself.
    *
    * @cckSemantic toggle-group.disallowEmpty
    * @defaultValue false
@@ -148,8 +151,11 @@ export interface ToggleGroupProps<T extends string = string, M extends boolean =
    */
   readonly name?: string | undefined;
   /**
-   * The `id` of the form that the hidden inputs belong to. Use it when the group is outside its form. It is not
-   * written on the root. When not set, the form around the group owns them.
+   * The `id` of the form that the hidden inputs belong to. Use it when the group is outside its form. When not set,
+   * the form around the group owns them.
+   *
+   * @remarks
+   * It is not written on the root.
    *
    * @cckSemantic toggle-group.form
    */
@@ -185,7 +191,10 @@ export interface ToggleGroupProps<T extends string = string, M extends boolean =
   readonly submitted?: boolean | undefined;
   /**
    * Replaces the `<div>` of the group. Pass an element, or a function of the merged props and the
-   * {@link ToggleGroupState}. The function must pass all props on, `ref` and `children` included, to one element.
+   * {@link ToggleGroupState}. When not set, the group renders a `<div>`.
+   *
+   * @remarks
+   * The function must pass all props on, `ref` and `children` included, to one element.
    *
    * @cckSemantic none
    * @cckParity Replaces the rendered element with the `render` prop.
