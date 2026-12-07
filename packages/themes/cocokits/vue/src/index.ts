@@ -195,6 +195,16 @@ export type {
 export type { TooltipContentEmits, TooltipContentProps, TooltipRootProps, TooltipSize } from './tooltip.types';
 export { default as Tag } from './Tag.vue';
 export type { TagProps, TagVariant, TagColor, TagSize, TagDot } from './tag.types';
+export { default as ProgressRoot } from './ProgressRoot.vue';
+export { ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from '@cocokits/vue/progress';
+export type {
+  ProgressAnimation,
+  ProgressColor,
+  ProgressRootProps,
+  ProgressShape,
+  ProgressSize,
+  ProgressSpeed,
+} from './progress.types';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
