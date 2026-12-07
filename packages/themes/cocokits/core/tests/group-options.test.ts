@@ -22,6 +22,7 @@ describe('optionParents', () => {
       'input size form-field',
       'textarea size form-field',
       'chip-list size form-field',
+      'number-field size form-field',
       'avatar size avatar-label',
       'avatar size avatar-group',
       'radio size radio-group',
@@ -125,6 +126,7 @@ const RESETS: Readonly<Record<string, readonly string[] | undefined>> = {
   'form-field input': ['opacity', 'align-self'],
   'form-field textarea': ['opacity', 'contain', 'max-block-size', 'padding-inline-end'],
   'form-field chip-list': ['opacity'],
+  'form-field number-field': ['opacity'],
   // A Select trigger in a faded zone, or in the box it shares with a Prefix or Suffix, resets its own fade. A
   // Select in a zone drops the fixed width of a standalone Select (`inline-size: auto`), so the zone is as wide as
   // the value.
@@ -212,8 +214,8 @@ describe('no theme CSS rule sets an option of a child from a parent selector', (
     expect(bad).toEqual([]);
   });
 
-  it('sets no size or text of a Select, Input, Textarea, Chip list, Avatar or Chip from its parent, only a listed reset to auto', () => {
-    const sized = ['select', 'input', 'textarea', 'chip-list', 'avatar', 'chip'];
+  it('sets no size or text of a Select, Input, Textarea, Chip list, Number field, Avatar or Chip from its parent, only a listed reset to auto', () => {
+    const sized = ['select', 'input', 'textarea', 'chip-list', 'number-field', 'avatar', 'chip'];
     const bad = crossRules.filter(
       (rule) =>
         sized.includes(rule.last) &&

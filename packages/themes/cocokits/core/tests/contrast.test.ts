@@ -226,6 +226,14 @@ describe.each(BRANDS)('%s brand', (brand) => {
     });
   });
 
+  describe('number field stepper icons (1.4.11 non-text 3:1)', () => {
+    it.each(MODES)('the icon at rest on the surface, and on hover and press, in %s mode', (mode) => {
+      pair(`stepper icon: text/3 on surface/1 ${mode}`, ratio('text/3', 'surface/1', mode), 3);
+      pair(`stepper icon on hover: text/1 on surface/2 ${mode}`, ratio('text/1', 'surface/2', mode), 3);
+      pair(`stepper icon on press: text/1 on surface/3 ${mode}`, ratio('text/1', 'surface/3', mode), 3);
+    });
+  });
+
   describe('tag label in each variant (WCAG 1.4.3, 4.5:1)', () => {
     it.each(families)('the soft, solid and outline label of %s in %s mode', (family, mode) => {
       const label = (name: string, background: string): number =>

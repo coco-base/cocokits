@@ -11,6 +11,7 @@ export const optionParents: OptionParents = {
   input: { size: ['form-field'] },
   textarea: { size: ['form-field'] },
   'chip-list': { size: ['form-field'] },
+  'number-field': { size: ['form-field'] },
   avatar: { size: ['avatar-label', 'avatar-group'] },
   radio: { size: ['radio-group'], color: ['radio-group'], labelPosition: ['radio-group'] },
 };

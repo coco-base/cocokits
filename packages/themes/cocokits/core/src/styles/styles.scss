@@ -8,6 +8,7 @@
 @use 'components/_hint' as hint;
 @use 'components/_input' as input;
 @use 'components/_textarea' as textarea;
+@use 'components/_number-field' as number-field;
 @use 'components/_field-error' as field-error;
 @use 'components/_checkbox' as checkbox;
 @use 'components/_switch' as switch;
@@ -43,6 +44,7 @@
   @include hint.rules;
   @include input.rules;
   @include textarea.rules;
+  @include number-field.rules;
   @include field-error.rules;
   @include checkbox.rules;
   @include switch.rules;
