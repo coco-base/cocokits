@@ -4,16 +4,18 @@ import {
   h,
   mergeProps,
   nextTick,
+  onMounted,
+  onUpdated,
   provide,
   ref,
   shallowRef,
   useAttrs,
+  useSlots,
   useTemplateRef,
   watch,
   type ComponentPublicInstance,
   type VNode,
 } from 'vue';
-import { chipAnatomy } from '@cocokits/machines/chip';
 import {
   addChipListValue,
   chipListAnatomy,
@@ -22,21 +24,34 @@ import {
   getChipListProps,
   getChipListRemoveKey,
   isChipListAddKey,
+  isChipListFull,
   removeChipListValue,
+  splitChipListText,
   toggleChipListItem,
   type ChipListEntry,
 } from '@cocokits/machines/chip-list';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
-import { Primitive, useFormParticipation, useThemeAttrs } from '@cocokits/vue-core';
-import { Chip } from '../chip';
-import { CHIP_IN_LIST_KEY } from '../internal/chip-in-list';
+import { isDevelopment, Primitive, useFormParticipation, useThemeAttrs } from '@cocokits/vue-core';
+import { CHIP_LIST_LINK_KEY, type ChipListLink } from '../internal/chip-in-list';
 import { useFormFieldContext } from '../internal/form-field-context';
 import { formHiddenEntries, formHiddenInputs } from '../internal/form-hidden-inputs';
-import { Nodes } from '../internal/own-content';
+import { isEmptyContent, Nodes } from '../internal/own-content';
 import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import { useFieldControl } from '../internal/use-field-control';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
+import { drawChips } from './chip-list-drawn';
+import { addChipListPieces, getPastedPieces, isTypedDelimiter } from './chip-list-add';
+import {
+  focusChipAt,
+  getChipPosition,
+  getFocusedRemovePosition,
+  getListChips,
+  getRenderedEntries,
+  hasRemoveButton,
+  warnChipCount,
+} from './chip-list-dom';
+import { useChipListConfig } from './chip-list.config';
 import type { ChipListEmits, ChipListProps } from './chip-list.types';
 import { useChipListModel } from './use-chip-list-model';
 
@@ -51,7 +66,10 @@ const props = withDefaults(defineProps<ChipListProps<T>>(), {
   placeholder: '',
   name: undefined,
   form: undefined,
-  addOnBlur: false,
+  addOnBlur: undefined,
+  addOnPaste: undefined,
+  delimiter: undefined,
+  max: undefined,
   disabled: undefined,
   readonly: undefined,
   required: undefined,
@@ -70,17 +88,19 @@ const emit = defineEmits<ChipListEmits<T>>();
 
 defineSlots<{
   /**
-   * The one child the root merges onto, used with `asChild` only. The list puts its chips and its text box inside it.
-   * When not set, the list renders its own element.
+   * The chips, one `Chip` per value in the order of `v-model`. With `asChild`, the one child the root merges onto,
+   * whose children are the chips. When not set, the list draws one chip for each value itself.
    *
-   * @remarks Without `asChild` the list has no content slot. It renders a chip for each value of `v-model`, and this
-   * slot is ignored.
+   * @remarks The list puts its text box after the chips. It finds the value of a chip by the position of the chip, so
+   * bind `v-model` and write one chip per value. The content of a list is chips only.
    *
-   * @cckSemantic none
+   * @cckSemantic chip-list.content
    * @cckParity Only this framework merges the root onto a child with `asChild`.
    *
    * @example
-   * <ChipList as-child v-model="toppings" aria-label="Toppings"><section /></ChipList>
+   * <ChipList v-model="toppings" aria-label="Toppings">
+   *   <Chip v-for="topping in toppings" :key="topping" removable>{{ topping }}</Chip>
+   * </ChipList>
    */
   default?(): unknown;
 }>();
@@ -90,8 +110,13 @@ const model = useChipListModel(props, startValue);
 const mountValue: readonly ChipListEntry[] = [...(model.value ?? [])];
 const current = computed<readonly ChipListEntry[]>(() => model.value ?? []);
 
-// The chips of the list never move the focus themselves after they leave: the list does.
-provide(CHIP_IN_LIST_KEY, true);
+const config = useChipListConfig(() => ({
+  addOnBlur: props.addOnBlur,
+  addOnPaste: props.addOnPaste,
+  delimiter: props.delimiter,
+  max: props.max,
+}));
+const slots: { default?: () => VNode[] } = useSlots();
 const attrs = useAttrs();
 const field = useFormFieldContext();
 const themeAttrs = useThemeAttrs(chipListAnatomy);
@@ -147,6 +172,7 @@ const parts = computed(() =>
       disabled: props.disabled === true || participation.fieldsetDisabled.value,
       readOnly: props.readonly,
       required: props.required,
+      form: props.form,
       invalid: rejected.value ? true : props.invalid,
       pending: props.pending,
       touched: props.touched ?? touchedState.value,
@@ -173,28 +199,11 @@ function focusInput(): void {
   input.value?.focus();
 }
 
-/** The remove buttons of the chips, in order: the position of a button is the position of its value. */
-function removeButtons(): HTMLElement[] {
-  const container = rootElementOf(root.value);
-  return container ? [...container.querySelectorAll<HTMLElement>(`.${chipAnatomy.classes.remove}`)] : [];
-}
+/** The root element of the list, once mounted. */
+const listElement = (): HTMLElement | null => rootElementOf(root.value) as HTMLElement | null;
 
-/** The chips, in order: the position of a chip is the position of its entry. */
-function chipElements(): HTMLElement[] {
-  const container = rootElementOf(root.value);
-  return container ? [...container.querySelectorAll<HTMLElement>(`.${chipAnatomy.classes.root}`)] : [];
-}
-
-/** Moves focus to the first enabled button of the chip at `position`: its toggle, else its remove button. */
-function focusChip(position: number): void {
-  chipElements().at(position)?.querySelector<HTMLElement>('button:not(:disabled)')?.focus();
-}
-
-/** The position of the remove button that has the focus, or `-1`. */
-function focusedButton(): number {
-  const active = rootElementOf(root.value)?.ownerDocument.activeElement;
-  return active ? removeButtons().indexOf(active as HTMLElement) : -1;
-}
+/** The chips as rendered, written or drawn: the keys read what the user sees. */
+const readEntries = (): readonly ChipListEntry[] => getRenderedEntries(listElement());
 
 // The values changed (the parent set them, or the user did): a focused remove button whose chip is gone, would
 // lose the focus with it, so the focus moves to the text box first. A button whose position stays keeps it.
@@ -202,7 +211,7 @@ watch(
   current,
   (next) => {
     rejected.value = false;
-    const position = focusedButton();
+    const position = getFocusedRemovePosition(listElement());
     if (position >= next.length && !parts.value.control.disabled) focusInput();
   },
   { flush: 'pre' },
@@ -211,26 +220,32 @@ watch(
 watch(
   () => parts.value.control.readOnly === true,
   (readOnly) => {
-    if (readOnly && !parts.value.control.disabled && focusedButton() >= 0) focusInput();
+    if (readOnly && !parts.value.control.disabled && getFocusedRemovePosition(listElement()) >= 0) focusInput();
   },
   { flush: 'pre' },
 );
 
-/** Adds the draft text as a chip (a duplicate or an empty text adds nothing) and clears the draft. */
-function commit(): void {
-  const next = addChipListValue(current.value, draft.value);
-  if (next !== current.value) write(next);
-  draft.value = '';
+/** Syncs the form value once the draft is in the box. */
+function syncParticipation(): void {
   void nextTick(() => {
     participation.syncValue();
   });
 }
 
+/** Adds the draft text as a chip (a duplicate or an empty text adds nothing) and clears the draft. A full list keeps it. */
+function commit(): void {
+  if (isChipListFull(current.value, config.value.max)) return;
+  const next = addChipListValue(current.value, draft.value, config.value.max);
+  if (next !== current.value) write(next);
+  draft.value = '';
+  syncParticipation();
+}
+
 function onKeydown(event: KeyboardEvent): void {
-  const target = getChipListBackspaceTarget(event, draft.value, current.value);
+  const target = getChipListBackspaceTarget(event, draft.value, readEntries());
   if (target !== null) {
     event.preventDefault();
-    focusChip(target);
+    focusChipAt(listElement(), target);
     return;
   }
   if (!isChipListAddKey(event) || parts.value.chipDisabled || draft.value.trim() === '') return;
@@ -239,7 +254,35 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 function onBlur(): void {
-  if (props.addOnBlur && !parts.value.chipDisabled && draft.value.trim() !== '') commit();
+  if (config.value.addOnBlur && !parts.value.chipDisabled && draft.value.trim() !== '') commit();
+}
+
+/** Typing the delimiter adds every piece before the last one, in order; the last piece stays in the text box. */
+function onInput(event: Event): void {
+  const target = event.target as HTMLInputElement;
+  const { delimiter, max } = config.value;
+  if (parts.value.chipDisabled || isChipListFull(current.value, max) || !isTypedDelimiter(event, delimiter)) {
+    draft.value = target.value;
+    return;
+  }
+  const pieces = splitChipListText(target.value, delimiter);
+  const rest = pieces[pieces.length - 1] ?? '';
+  // The draft may not change (a duplicate), so the box is set here, not only through the render.
+  target.value = rest;
+  draft.value = rest;
+  const next = addChipListPieces(current.value, pieces.slice(0, -1), max);
+  if (next !== current.value) write(next);
+  syncParticipation();
+}
+
+/** A paste into a list that can add is split into chips, as one change; the text in the box stays. */
+function onPaste(event: ClipboardEvent): void {
+  const { addOnPaste, delimiter, max } = config.value;
+  if (!addOnPaste || parts.value.chipDisabled || isChipListFull(current.value, max)) return;
+  event.preventDefault();
+  const pieces = getPastedPieces(event.clipboardData?.getData('text/plain') ?? '', delimiter);
+  const next = addChipListPieces(current.value, pieces, max);
+  if (next !== current.value) write(next);
 }
 
 /** The chip at `index` asked to be removed: only that position goes, and the focus moves to the text box. */
@@ -255,20 +298,37 @@ function toggleAt(index: number): void {
   if (next !== current.value) write(next);
 }
 
-/** Backspace or Delete on a focused chip removes it; focus goes to the neighbour chip, else the text box. */
+/** What the chips, written or drawn, report to: found by position. */
+const link: ChipListLink = {
+  disabled: () => parts.value.chipDisabled,
+  remove: (chip) => {
+    removeAt(getChipPosition(chip));
+  },
+  toggle: (chip) => {
+    toggleAt(getChipPosition(chip));
+  },
+};
+// The chips of the list never move the focus themselves after they leave: the list does.
+provide(CHIP_LIST_LINK_KEY, link);
+
+/**
+ * Backspace or Delete on a focused chip removes it, only while it shows its remove button; focus goes to the neighbour
+ * chip, else the text box. The keys read the chips as rendered, in both modes.
+ */
 function onChipKeydown(event: KeyboardEvent): void {
-  if (event.target === input.value) return;
+  if (!(event.target instanceof HTMLButtonElement)) return;
   const key = getChipListRemoveKey(event);
-  const index = chipElements().findIndex((chip) => chip.contains(event.target as Node));
-  if (key === null || index < 0) return;
+  const chips = getListChips(listElement());
+  const index = chips.findIndex((chip) => chip.contains(event.target as Node));
+  if (key === null || index < 0 || !hasRemoveButton(chips[index])) return;
   const next = removeChipListValue(current.value, index);
   if (next === current.value) return;
   event.preventDefault();
-  const after = getChipListFocusAfterRemove(current.value, index, key);
+  const after = getChipListFocusAfterRemove(readEntries(), index, key);
   write(next);
   void nextTick(() => {
     if (after === 'input') focusInput();
-    else focusChip(after);
+    else focusChipAt(listElement(), after);
   });
 }
 
@@ -308,30 +368,18 @@ const rootBound = (): Record<string, unknown> =>
     { class: [parts.value.root.class, attrs.class] },
   );
 
-/** The chips, one per value and tracked by position, then the text box and the hidden form inputs. */
-function tree(): VNode[] {
+// Whether the last render held written chips: the warning below reads it after the render.
+let written = false;
+
+/**
+ * The chips (the author's, or one per value when none is written), then the text box and the hidden form inputs.
+ * `content` is the default slot, or the children of the `asChild` child.
+ */
+function tree(content?: VNode[]): VNode[] {
   const { input: inputParts, formInput } = parts.value;
+  written = !isEmptyContent(content);
   return [
-    ...current.value.map((entry, index) => {
-      const chip = parts.value.chip(entry);
-      return h(
-        Chip,
-        {
-          key: index,
-          removable: chip.removable,
-          disabled: chip.disabled,
-          // Bound with a listener: the list owns the state, so a press only asks it.
-          selected: chip.selected,
-          'onUpdate:selected': () => {
-            toggleAt(index);
-          },
-          onRemove: () => {
-            removeAt(index);
-          },
-        },
-        () => chip.value,
-      );
-    }),
+    ...(written ? (content ?? []) : drawChips(current.value, parts.value.chip)),
     h('input', {
       ...themeAttrs.value.input,
       ...omit(inputParts, 'class'),
@@ -340,10 +388,9 @@ function tree(): VNode[] {
       class: inputParts.class,
       ref: input,
       value: draft.value,
-      onInput: (event: Event) => {
-        draft.value = (event.target as HTMLInputElement).value;
-      },
+      onInput,
       onKeydown,
+      onPaste,
       onBlur,
     }),
     ...formHiddenInputs({
@@ -356,6 +403,18 @@ function tree(): VNode[] {
     }),
   ];
 }
+
+// Development only, after the render has settled: written chips must match the values in number.
+let warned = false;
+function warnOnMismatch(): void {
+  if (!written || warned || !isDevelopment()) return;
+  const chipCount = getListChips(listElement()).length;
+  if (chipCount === current.value.length) return;
+  warned = true;
+  warnChipCount(current.value.length, chipCount);
+}
+onMounted(warnOnMismatch);
+onUpdated(warnOnMismatch);
 
 defineExpose({
   /**
@@ -425,6 +484,6 @@ defineExpose({
     :as-child-content="tree"
   >
     <slot v-if="asChild || as === 'template'" />
-    <Nodes v-else :nodes="tree()" />
+    <Nodes v-else :nodes="tree(slots.default?.())" />
   </Primitive>
 </template>

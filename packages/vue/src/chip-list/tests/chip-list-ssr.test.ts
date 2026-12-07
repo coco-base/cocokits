@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { createSSRApp, type VNode } from 'vue';
+import { createSSRApp, h, type VNode } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { describe, expect, it } from 'vitest';
+import { Chip } from '../../chip';
 import { view } from '../../internal/tests/mount-helpers';
 import { ChipList } from '../index';
 import { field, list } from './fixtures';
@@ -34,6 +35,20 @@ describe('ChipList on the server', () => {
     expect(html).toContain('aria-required="true"');
     expect(html).toMatch(/ data-filled[ >]/);
     expect(html.indexOf('>Cake</span>')).toBeLessThan(html.indexOf('cck-chip-list__input'));
+  });
+
+  it('renders the written chips and not the chips of the list, then the text box', async () => {
+    const html = await markup(() =>
+      h(ChipList, { 'aria-label': 'T', modelValue: ['A', 'B'], form: 'f' }, () => [
+        h(Chip, { removable: true }, () => 'One'),
+        h(Chip, { removable: true }, () => 'Two'),
+      ]),
+    );
+    expect(html.match(/class="cck-chip"/g)).toHaveLength(2);
+    expect(html).toContain('>One</span>');
+    expect(html).not.toContain('>A</span>');
+    expect(html.indexOf('>Two</span>')).toBeLessThan(html.indexOf('cck-chip-list__input'));
+    expect(html).toMatch(/class="cck-chip-list__input"[^>]*form="f"|form="f"[^>]*class="cck-chip-list__input"/);
   });
 
   it('renders one hidden input per value under the name', async () => {
