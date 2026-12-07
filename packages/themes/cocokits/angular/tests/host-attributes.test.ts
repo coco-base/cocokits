@@ -1,3 +1,4 @@
+import type { Type } from '@angular/core';
 import { render } from '@testing-library/angular';
 import { CckAccordionImports } from '@cocokits/angular/accordion';
 import { CckAvatarImports } from '@cocokits/angular/avatar';
@@ -19,6 +20,7 @@ import { CckTabNavImports } from '@cocokits/angular/tab-nav';
 import { CckTabsImports } from '@cocokits/angular/tabs';
 import { CckTagImports } from '@cocokits/angular/tag';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
+import { CckTreeImports } from '@cocokits/angular/tree';
 import { describe, expect, it, vi } from 'vitest';
 import {
   CckAccordionTheme,
@@ -41,8 +43,25 @@ import {
   CckTabsTheme,
   CckTagTheme,
   CckTextareaTheme,
+  CckTreeItemTheme,
+  CckTreeTheme,
 } from '../src/index';
 import { providers } from './helpers';
+
+const node = {
+  key: 'a',
+  item: 'a',
+  level: 1,
+  parentKey: null,
+  posInSet: 1,
+  setSize: 1,
+  hasChildren: false,
+  expanded: false,
+  selected: false,
+};
+const treeProps = { items: ['a'], getKey: (item: string) => item, getChildren: () => null, node };
+const treeMarkup = (inner: string, attributes = ''): string =>
+  `<cck-tree aria-label="Files" ${attributes} [items]="items" [getKey]="getKey" [getChildren]="getChildren">${inner}</cck-tree>`;
 
 /**
  * No theme directive keeps an option as an attribute on its host: a static attribute on a tag makes the input and
@@ -50,7 +69,13 @@ import { providers } from './helpers';
  * static attributes. The checks are the attribute names as the DOM lowercases them. A host that is a native element
  * keeps the options that are native attributes of it: `size` of an `input` and `size` and `color` of an `hr`.
  */
-const rows = [
+const rows: readonly {
+  host: string;
+  imports: readonly Type<unknown>[];
+  markup: string;
+  props?: Record<string, unknown>;
+  check: readonly string[];
+}[] = [
   {
     host: 'cck-accordion',
     imports: [...CckAccordionImports, CckAccordionTheme],
@@ -177,13 +202,27 @@ const rows = [
     markup: '<textarea cckTextarea aria-label="x" size="lg" autoResize resize="both"></textarea>',
     check: ['size', 'autoresize', 'resize'],
   },
+  {
+    host: 'cck-tree',
+    imports: [...CckTreeImports, CckTreeTheme],
+    markup: treeMarkup('', 'size="sm"'),
+    props: treeProps,
+    check: ['size'],
+  },
+  {
+    host: 'cck-tree-item',
+    imports: [...CckTreeImports, CckTreeItemTheme],
+    markup: treeMarkup('<cck-tree-item [node]="node" color="danger" />'),
+    props: treeProps,
+    check: ['color'],
+  },
 ];
 
 describe('theme directives keep no option as an attribute', () => {
-  it.each(rows)('$host with $check', async ({ host, imports, markup, check }) => {
+  it.each(rows)('$host with $check', async ({ host, imports, markup, props, check }) => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await render(markup, { imports, providers });
+    await render(markup, { imports: [...imports], providers, componentProperties: props ?? {} });
     const element = document.querySelector(host);
     expect(element, host).not.toBeNull();
     expect(

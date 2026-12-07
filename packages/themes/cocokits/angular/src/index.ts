@@ -58,6 +58,8 @@ export { CckTooltipContentTheme, CckTooltipTheme } from './tooltip-theme';
 export type { CckTooltipSize } from './tooltip-theme';
 export { CckTagTheme } from './tag-theme';
 export type { CckTagColor, CckTagDot, CckTagSize, CckTagVariant } from './tag-theme';
+export { CckTreeItemTheme, CckTreeTheme } from './tree-theme';
+export type { CckTreeItemColor, CckTreeSize } from './tree-theme';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
