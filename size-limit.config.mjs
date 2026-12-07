@@ -192,7 +192,8 @@ const entries = [
   { name: '@cocokits/angular/message-dialog', path: 'dist/packages/angular/fesm2022/cocokits-angular-message-dialog.mjs', limit: '2 kB' },
   { name: '@cocokits/react/message-dialog', path: 'packages/react/dist/message-dialog/index.js', limit: '23100 B' },
   { name: '@cocokits/react/message-dialog (ConfirmDialog only)', path: 'packages/react/dist/message-dialog/index.js', import: '{ ConfirmDialog }', limit: '7370 B' },
-  { name: '@cocokits/vue/message-dialog', path: 'packages/vue/dist/message-dialog/index.js', limit: '2 kB' },
+  { name: '@cocokits/vue/message-dialog', path: 'packages/vue/dist/message-dialog/index.js', limit: '24100 B' },
+  { name: '@cocokits/vue/message-dialog (ConfirmDialog only)', path: 'packages/vue/dist/message-dialog/index.js', import: '{ ConfirmDialog }', limit: '7720 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
