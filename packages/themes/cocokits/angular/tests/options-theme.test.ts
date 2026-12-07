@@ -10,6 +10,7 @@ import { CckButton } from '@cocokits/angular/button';
 import { CckFormField } from '@cocokits/angular/form-field';
 import { CckIconButton } from '@cocokits/angular/icon-button';
 import { CckInput } from '@cocokits/angular/input';
+import { CckProgressImports } from '@cocokits/angular/progress';
 import { CckSwitch } from '@cocokits/angular/switch';
 import { CckTextarea } from '@cocokits/angular/textarea';
 import { cocokitsThemeConfig } from '@cocokits/theme-cocokits';
@@ -23,6 +24,7 @@ import {
   CckButtonTheme,
   CckFormFieldTheme,
   CckIconButtonTheme,
+  CckProgressTheme,
   CckSwitchTheme,
   CckTextareaTheme,
 } from '../src/index';
@@ -161,5 +163,81 @@ describe('theme options of the design match', () => {
     expect(attr('form-field', 'data-width')).toBeNull();
     expect(attr('textarea', 'data-resize')).toBeNull();
     expect(attr('avatar', 'data-cck-color')).toBeNull();
+  });
+});
+
+@Component({
+  imports: [CckProgressImports, CckProgressTheme],
+  template: `
+    <cck-progress
+      data-testid="progress"
+      aria-label="Upload"
+      [value]="40"
+      [shape]="value()"
+      [size]="value()"
+      [color]="value()"
+      [animation]="value()"
+      [speed]="value()"
+    >
+      <cck-progress-label>Upload</cck-progress-label>
+      <cck-progress-value />
+    </cck-progress>
+  `,
+})
+class ProgressHost {
+  readonly value = signal<null | undefined>(undefined);
+}
+
+const progressPart = (selector: string): Element | null => screen.getByTestId('progress').querySelector(selector);
+
+describe('theme options of the progress', () => {
+  const { progress } = components;
+
+  it('lists the five options with their values and defaults', () => {
+    expect(progress.shape.values).toEqual(['bar', 'circle']);
+    expect(progress.size.values).toEqual(['xs', 'sm', 'md', 'lg']);
+    expect(progress.color.values).toEqual(['brand', 'info', 'success', 'warning', 'danger', 'contrast']);
+    expect(progress.animation.values).toEqual(['loop', 'elastic', 'pulse']);
+    expect(progress.speed.values).toEqual(['normal', 'slow', 'fast']);
+  });
+
+  it('renders the defaults: data-shape on every part, data-animation on the indicator only', async () => {
+    await render(ProgressHost, themed);
+    expect(attr('progress', 'data-shape')).toBe('bar');
+    expect(attr('progress', 'data-size')).toBe('md');
+    expect(attr('progress', 'data-cck-color')).toBe('brand');
+    expect(attr('progress', 'data-speed')).toBe('normal');
+    expect(attr('progress', 'data-animation')).toBeNull();
+    for (const part of ['track', 'indicator', 'label', 'value']) {
+      expect(progressPart(`.cck-progress__${part}`)?.getAttribute('data-shape'), part).toBe('bar');
+    }
+    expect(progressPart('.cck-progress__indicator')?.getAttribute('data-animation')).toBe('loop');
+    expect(progressPart('.cck-progress__track')?.hasAttribute('data-animation')).toBe(false);
+  });
+
+  it.each([
+    ['shape', 'data-shape'],
+    ['size', 'data-size'],
+    ['color', 'data-cck-color'],
+    ['speed', 'data-speed'],
+  ] as const)('the %s input renders %s for every value and null removes it', async (option, name) => {
+    const { fixture } = await render(ProgressHost, themed);
+    for (const value of components.progress[option].values) {
+      fixture.componentInstance.value.set(value as never);
+      await fixture.whenStable();
+      expect(attr('progress', name)).toBe(value);
+    }
+    fixture.componentInstance.value.set(null);
+    await fixture.whenStable();
+    expect(attr('progress', name)).toBeNull();
+  });
+
+  it('lets the provider override win over the default', async () => {
+    await render(ProgressHost, {
+      providers: [...providers, provideCckTheme(cocokitsThemeConfig, { progress: { shape: 'circle', speed: 'slow' } })],
+    });
+    expect(attr('progress', 'data-shape')).toBe('circle');
+    expect(progressPart('.cck-progress__value')?.getAttribute('data-shape')).toBe('circle');
+    expect(attr('progress', 'data-speed')).toBe('slow');
   });
 });

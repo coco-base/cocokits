@@ -10,6 +10,7 @@ import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckIconButtonImports } from '@cocokits/angular/icon-button';
+import { CckProgressImports } from '@cocokits/angular/progress';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
@@ -39,6 +40,7 @@ import {
   CckSwitchTheme,
   CckTabNavTheme,
   CckTabsTheme,
+  CckProgressTheme,
   CckTagTheme,
   CckTextareaTheme,
 } from '../src/index';
@@ -170,6 +172,13 @@ const rows = [
     imports: [...CckTagImports, CckTagTheme],
     markup: '<cck-tag variant="solid" color="info" size="lg" dot>Paid</cck-tag>',
     check: ['variant', 'color', 'size', 'dot'],
+  },
+  {
+    host: 'cck-progress',
+    imports: [...CckProgressImports, CckProgressTheme],
+    markup:
+      '<cck-progress aria-label="x" [value]="40" shape="circle" size="lg" color="info" animation="pulse" speed="fast"></cck-progress>',
+    check: ['shape', 'size', 'color', 'animation', 'speed'],
   },
   {
     host: 'textarea',

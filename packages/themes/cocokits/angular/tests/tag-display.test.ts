@@ -63,6 +63,9 @@ const PARTS = [
   { tag: 'cck-select-option-leading', cls: 'cck-select__option-leading', element: 'span' },
   { tag: 'cck-tooltip-title', cls: 'cck-tooltip__title', element: 'div' },
   { tag: 'cck-tooltip-description', cls: 'cck-tooltip__description', element: 'div' },
+  { tag: 'cck-progress', cls: 'cck-progress', element: 'span' },
+  { tag: 'cck-progress-label', cls: 'cck-progress__label', element: 'span' },
+  { tag: 'cck-progress-value', cls: 'cck-progress__value', element: 'span' },
 ] as const;
 
 const displayOf = (name: string, cls: string, parent?: string, hidden = false): string => {
