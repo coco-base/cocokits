@@ -191,7 +191,7 @@ const entries = [
   { name: '@cocokits/machines/number-field', path: 'packages/machines/dist/number-field/index.js', limit: '3520 B' },
   { name: '@cocokits/angular/number-field', path: 'dist/packages/angular/fesm2022/cocokits-angular-number-field.mjs', limit: '4160 B' },
   { name: '@cocokits/react/number-field', path: 'packages/react/dist/number-field/index.js', limit: '5 kB' },
-  { name: '@cocokits/react/number-field', path: 'packages/react/dist/number-field/index.js', limit: '2 kB' },
+  { name: '@cocokits/vue/number-field', path: 'packages/vue/dist/number-field/index.js', limit: '4800 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
