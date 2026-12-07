@@ -11,8 +11,6 @@ export interface BreadcrumbConfig {
    * landmark when the root has no `aria-label` or `aria-labelledby`.
    *
    * @defaultValue { root: 'Breadcrumb' }
-   * @example
-   * provideBreadcrumbConfig({ labels: { root: 'Brotkrumen' } });
    */
   readonly labels?: Partial<BreadcrumbLabels> | undefined;
 }

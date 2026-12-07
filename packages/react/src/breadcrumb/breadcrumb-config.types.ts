@@ -6,8 +6,10 @@ import type { BreadcrumbLabels } from '@cocokits/machines/breadcrumb';
  */
 export interface BreadcrumbConfig {
   /**
-   * The built-in texts. Set only the ones you change; the others keep their defaults. `root` is the name of the
-   * landmark when the Root has no `aria-label` or `aria-labelledby`.
+   * The built-in texts. Set only the ones you change; the others keep their defaults. When not set, every text keeps
+   * its default.
+   *
+   * @remarks `root` is the name of the landmark when the Root has no `aria-label` or `aria-labelledby`.
    *
    * @example
    * <BreadcrumbConfigProvider labels={{ root: 'Brotkrumen' }}>...</BreadcrumbConfigProvider>

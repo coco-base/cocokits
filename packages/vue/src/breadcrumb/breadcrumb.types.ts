@@ -14,6 +14,8 @@ import type { BreadcrumbLabels } from '@cocokits/machines/breadcrumb';
  *   <BreadcrumbList>
  *     <BreadcrumbItem><BreadcrumbLink href="/">Home</BreadcrumbLink></BreadcrumbItem>
  *     <BreadcrumbSeparator />
+ *     <BreadcrumbItem><BreadcrumbEllipsis /></BreadcrumbItem>
+ *     <BreadcrumbSeparator />
  *     <BreadcrumbItem><BreadcrumbPage>Orders</BreadcrumbPage></BreadcrumbItem>
  *   </BreadcrumbList>
  * </BreadcrumbRoot>
@@ -23,15 +25,16 @@ import type { BreadcrumbLabels } from '@cocokits/machines/breadcrumb';
 export interface BreadcrumbRootProps {
   /**
    * The name of the landmark. It wins over `labels.root`; an empty string counts as not set. Write it as `aria-label`
-   * in a template. The prop is its camel-case form.
+   * in a template.
    *
+   * @remarks The prop is the camel-case form of `aria-label`.
    * @cckSemantic breadcrumb.ariaLabel
    * @defaultValue 'Breadcrumb'
    */
   readonly ariaLabel?: string | undefined;
   /**
-   * The id of the element that names the landmark. It is the `aria-labelledby` of the `<nav>`; with it alone the
-   * landmark has no `aria-label`. Write it as `aria-labelledby` in a template.
+   * The id of the element that names the landmark. It is the `aria-labelledby` of the `<nav>`. When not set, the
+   * landmark has `aria-label`, or the root label of the config.
    *
    * @cckSemantic breadcrumb.ariaLabelledBy
    */
@@ -141,9 +144,10 @@ export interface BreadcrumbItemProps {
 
 /**
  * A link to a parent page. It renders an `<a>` and navigates natively; it adds no ARIA. Native attributes such as
- * `href` fall through. With `asChild`, it merges onto a router link, which must render an `<a>`.
+ * `href` fall through.
  *
- * An icon-only link needs a name: give it `aria-label`.
+ * @remarks With `asChild`, it merges onto a router link, which must render an `<a>`. An icon-only link needs a name:
+ * give it `aria-label`.
  *
  * @example
  * <BreadcrumbLink href="/orders">Orders</BreadcrumbLink>
@@ -180,7 +184,9 @@ export interface BreadcrumbLinkProps {
 
 /**
  * The current page, as text. It renders a `<span>` with `aria-current="page"`, always. It is not a link and takes
- * no focus. A current page that stays a link is a `BreadcrumbLink` with your own `aria-current="page"`.
+ * no focus.
+ *
+ * @remarks A current page that stays a link is a `BreadcrumbLink` with your own `aria-current="page"`.
  *
  * @example
  * <BreadcrumbPage>Order 1042</BreadcrumbPage>
@@ -215,7 +221,8 @@ export interface BreadcrumbPageProps {
 /**
  * The mark between two items. It renders an `<li>` with `aria-hidden="true"`, because only an `li` may sit in an
  * `ol`. Your content replaces the default icon; with none, it draws the icon the theme names, else `chevron-right`.
- * Keep the element an `li`: with `as` or `asChild`, the replacement must stay an `li`.
+ *
+ * @remarks Keep the element an `li`: with `as` or `asChild`, the replacement must stay an `li`.
  *
  * @example
  * <BreadcrumbSeparator />

@@ -11,10 +11,10 @@ function BreadcrumbLinkImpl({ render, ref, children, ...rest }: BreadcrumbLinkPr
 
 /**
  * A link to a parent page. It renders an `<a>`, or a router link with `render`. Native `a` props pass through, and
- * `ref` reaches the element. The base adds no ARIA to it.
+ * `ref` reaches the element.
  *
- * An icon-only link needs a name: set `aria-label`. To keep the current page as a link, write `aria-current="page"`
- * on it yourself.
+ * @remarks The base adds no ARIA to it. An icon-only link needs a name: set `aria-label`. To keep the current page as
+ * a link, write `aria-current="page"` on it yourself.
  *
  * @example
  * <Breadcrumb.Link href="/orders">Orders</Breadcrumb.Link>

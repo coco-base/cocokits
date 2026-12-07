@@ -20,9 +20,11 @@ function BreadcrumbSeparatorImpl({ render, ref, children, ...rest }: BreadcrumbS
 }
 
 /**
- * The mark between two items. It renders an `<li aria-hidden="true">`, because only `li` is valid inside the list,
- * and assistive technology skips it. Put your own content inside it, or leave it empty to draw the icon that the
- * theme names for the part, else `chevron-right`. Native `li` props pass through, and `ref` reaches the element.
+ * The mark between two items. It renders an `<li aria-hidden="true">`, because only `li` is valid inside the list.
+ * Put your own content inside it, or leave it empty to draw an icon.
+ *
+ * @remarks The icon is the one that the theme names for the part, else `chevron-right`. Native `li` props pass
+ * through, and `ref` reaches the element. Assistive technology skips the separator.
  *
  * @example
  * <Breadcrumb.Separator />

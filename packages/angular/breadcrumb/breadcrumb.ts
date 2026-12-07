@@ -19,6 +19,8 @@ import { CCK_BREADCRUMB_CONFIG } from './breadcrumb-config';
  *   <ol cckBreadcrumbList>
  *     <li cckBreadcrumbItem><a cckBreadcrumbLink href="/">Home</a></li>
  *     <li cckBreadcrumbSeparator></li>
+ *     <li cckBreadcrumbItem><cck-breadcrumb-ellipsis></cck-breadcrumb-ellipsis></li>
+ *     <li cckBreadcrumbSeparator></li>
  *     <li cckBreadcrumbItem><cck-breadcrumb-page>Orders</cck-breadcrumb-page></li>
  *   </ol>
  * </nav>
@@ -44,7 +46,8 @@ export class CckBreadcrumb {
   readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
 
   /**
-   * The id of the element that names the landmark, as `aria-labelledby`. It replaces the default name.
+   * The id of the element that names the landmark, as `aria-labelledby`. It replaces the default name. When not set,
+   * `aria-label` or the root label of the config names the landmark.
    * @cckSemantic breadcrumb.ariaLabelledBy
    */
   readonly ariaLabelledBy = input<string | undefined>(undefined, { alias: 'aria-labelledby' });

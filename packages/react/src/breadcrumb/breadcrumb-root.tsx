@@ -41,6 +41,10 @@ function BreadcrumbRootImpl({
  *     </Breadcrumb.Item>
  *     <Breadcrumb.Separator />
  *     <Breadcrumb.Item>
+ *       <Breadcrumb.Ellipsis />
+ *     </Breadcrumb.Item>
+ *     <Breadcrumb.Separator />
+ *     <Breadcrumb.Item>
  *       <Breadcrumb.Page>Orders</Breadcrumb.Page>
  *     </Breadcrumb.Item>
  *   </Breadcrumb.List>

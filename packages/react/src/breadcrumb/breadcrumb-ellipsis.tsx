@@ -21,8 +21,10 @@ function BreadcrumbEllipsisImpl({ render, ref, children, ...rest }: BreadcrumbEl
 
 /**
  * The mark for pages you left out. It renders a `<span aria-hidden="true">`. Put your own content inside it, or
- * leave it empty to draw the icon that the theme names for the part, else `more`. It is decorative: put it inside
- * your own control, such as a menu button, and name that control. Native `span` props pass through, and `ref`
+ * leave it empty to draw an icon.
+ *
+ * @remarks The icon is the one that the theme names for the part, else `more`. The ellipsis is decorative: put it
+ * inside your own control, such as a menu button, and name that control. Native `span` props pass through, and `ref`
  * reaches the element.
  *
  * @example
