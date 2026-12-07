@@ -1,0 +1,7 @@
+@use '_progress' as progress;
+
+@include progress.register;
+
+@layer cocokits {
+  @include progress.rules;
+}

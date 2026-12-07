@@ -32,6 +32,8 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Icon Button / Size', 'size'],
       ['Input / Size', 'size'],
       ['Menu__content / Size', 'size'],
+      ['Progress / Size', 'size'],
+      ['Progress / Speed', 'speed'],
       ['Radio / Size', 'size'],
       ['Select / Size', 'size'],
       ['Svg Icon / Size', 'size'],

@@ -221,6 +221,8 @@ describe('typography', () => {
     'Badge / Size#font-size': { sm: 'text-2xs', md: 'text-xs', lg: 'text-xs', xl: 'text-sm' },
     'Chip / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Chip List / Size#chip-font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
+    'Progress / Size#value-font-size': { xs: 'text-xs', sm: 'text-xs', md: 'text-sm', lg: 'text-sm' },
+    'Progress / Size#circle-value-font-size': { xs: 'text-sm', sm: 'text-sm', md: 'text-md', lg: 'text-lg' },
     'Tag / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Tooltip__content / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Tooltip__content / Structure#description-font-size': 'text-xs',

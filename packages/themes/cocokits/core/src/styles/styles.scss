@@ -30,9 +30,11 @@
 @use 'components/_chip' as chip;
 @use 'components/_chip-list' as chip-list;
 @use 'components/_tag' as tag;
+@use 'components/_progress' as progress;
 @use 'components/_side-offset' as side-offset;
 
 @include side-offset.register;
+@include progress.register;
 
 @layer cocokits {
   @include button.rules;
@@ -66,4 +68,5 @@
   @include avatar-group.rules;
   @include avatar-label.rules;
   @include tag.rules;
+  @include progress.rules;
 }
