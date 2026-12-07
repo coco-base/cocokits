@@ -15,7 +15,12 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { themeAttrs } from '@cocokits/angular-core';
-import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE, watchBoundControl } from '@cocokits/angular/form-control';
+import {
+  CCK_CONTROL_GROUP,
+  CCK_FIELD_ZONE,
+  reportRequiredList,
+  watchBoundControl,
+} from '@cocokits/angular/form-control';
 import { CckFormField } from '@cocokits/angular/form-field';
 import {
   CHECKBOX_GROUP_NAME_WARNING,
@@ -231,6 +236,7 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   );
 
   constructor() {
+    reportRequiredList(this.value, this.required);
     this.control?.report(computed(() => this._parts().control));
     afterEveryRender({
       read: () => {

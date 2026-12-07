@@ -27,7 +27,12 @@ import {
   themeAttrs,
 } from '@cocokits/angular-core';
 import { CCK_CHIP_LIST_ITEM, CckChip, type CckChipListLink } from '@cocokits/angular/chip';
-import { CckFormControlBase, handleHiddenInputInvalid, hiddenInputEntries } from '@cocokits/angular/form-control';
+import {
+  CckFormControlBase,
+  handleHiddenInputInvalid,
+  hiddenInputEntries,
+  reportRequiredList,
+} from '@cocokits/angular/form-control';
 import {
   addChipListValue,
   chipListAnatomy,
@@ -304,13 +309,15 @@ export class CckChipList<T extends ChipListEntry = string>
 
   constructor() {
     super();
+    reportRequiredList(this.value, this.required);
     afterNextRender(() => {
       this.mountValue = this.items();
     });
     checkNameWhenAttached(
       () => this.inputRef().nativeElement,
       () => {
-        this.warnWithoutName();
+        if (typeof ngDevMode === 'undefined' || ngDevMode)
+          warnWithoutName(this.inputRef().nativeElement, this.field !== null);
       },
     );
     afterEveryRender({
@@ -489,10 +496,5 @@ export class CckChipList<T extends ChipListEntry = string>
   private warnWrittenCount(): void {
     if (this.warnedCount || (typeof ngDevMode !== 'undefined' && !ngDevMode)) return;
     this.warnedCount = warnChipCount(untracked(this.items).length, untracked(this.written).length);
-  }
-
-  private warnWithoutName(): void {
-    if (typeof ngDevMode !== 'undefined' && !ngDevMode) return;
-    warnWithoutName(this.inputRef().nativeElement, this.field !== null);
   }
 }
