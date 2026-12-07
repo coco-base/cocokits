@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, HTMLAttributes, ReactElement, RefCallback } from 'react';
+import type { ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, RefCallback } from 'react';
 import type {
   FileUploadChangeReason,
   FileUploadRejectReason,
@@ -31,6 +31,17 @@ export interface FileUploadRootProps extends Omit<
   ComponentPropsWithRef<'div'>,
   'color' | 'defaultValue' | 'hidden' | 'onChange'
 > {
+  /**
+   * The parts of the group: your `FileUpload.Trigger` and `FileUpload.Dropzone`, and any text. The native input
+   * follows them. When not set, the group holds only the file input.
+   *
+   * @example
+   * <FileUpload.Root aria-label="Attachments">
+   *   <FileUpload.Trigger render={<Button>Choose a file</Button>} />
+   * </FileUpload.Root>
+   * @cckSemantic file-upload.default
+   */
+  readonly children?: ReactNode | undefined;
   /**
    * The files the user chose, in the order they came; `[]` when there are none. Setting it makes the root
    * controlled.
@@ -222,6 +233,15 @@ export interface FileUploadRootProps extends Omit<
 /** Props of the {@link FileUploadTrigger}. Native `button` props pass through, and `ref` reaches the element. */
 export interface FileUploadTriggerProps extends Omit<ComponentPropsWithRef<'button'>, 'color'> {
   /**
+   * The label of the trigger, which is also its accessible name. When not set, the trigger has no name, so give it
+   * an `aria-label` or render a Button that has one.
+   *
+   * @example
+   * <FileUpload.Trigger>Choose a file</FileUpload.Trigger>
+   * @cckSemantic file-upload.default
+   */
+  readonly children?: ReactNode | undefined;
+  /**
    * Replaces the button, usually with the author's `Button`. Pass an element, or a function of the trigger props
    * that returns an element. When not set, the trigger is a `<button type="button">`.
    *
@@ -236,6 +256,14 @@ export interface FileUploadTriggerProps extends Omit<ComponentPropsWithRef<'butt
 
 /** Props of the {@link FileUploadDropzone}. Native `div` props pass through, and `ref` reaches the element. */
 export interface FileUploadDropzoneProps extends Omit<ComponentPropsWithRef<'div'>, 'color'> {
+  /**
+   * What the dropzone shows: text, an icon and a `FileUpload.Trigger`. When not set, the dropzone is empty.
+   *
+   * @example
+   * <FileUpload.Dropzone>Drop files here</FileUpload.Dropzone>
+   * @cckSemantic file-upload.default
+   */
+  readonly children?: ReactNode | undefined;
   /**
    * Replaces the `<div>`. Pass an element, or a function of the dropzone props that returns an element. When not
    * set, the dropzone is a `<div>`.

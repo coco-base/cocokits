@@ -28,7 +28,6 @@ export type { FileUploadChangeReason, FileUploadRejectReason, FileUploadRejectio
  * </FileUploadRoot>
  *
  * @cckPart root
- * @cckPart input
  */
 export interface FileUploadRootProps {
   /**

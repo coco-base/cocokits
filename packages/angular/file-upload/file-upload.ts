@@ -72,7 +72,6 @@ const optionalNumber = (value: unknown): number | undefined =>
  *   <button type="button" cckFileUploadTrigger>Choose a file</button>
  * </cck-file-upload>
  * @cckPart root
- * @cckPart input
  * @cckSlot default - The triggers and dropzones. When not set, the group has only the file input.
  */
 @Component({

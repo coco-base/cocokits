@@ -299,7 +299,6 @@ function FileUploadRootImpl({
  *   <FileUpload.Trigger render={<Button>Choose files</Button>} />
  * </FileUpload.Root>
  * @cckPart root
- * @cckPart input
  * @param props - The FileUpload.Root props.
  * @returns The rendered root.
  */
