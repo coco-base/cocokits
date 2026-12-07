@@ -190,6 +190,7 @@ const entries = [
   { name: '@cocokits/cdk/date', path: 'packages/cdk/dist/date/index.js', limit: '2 kB' },
   { name: '@cocokits/machines/number-field', path: 'packages/machines/dist/number-field/index.js', limit: '3520 B' },
   { name: '@cocokits/angular/number-field', path: 'dist/packages/angular/fesm2022/cocokits-angular-number-field.mjs', limit: '4160 B' },
+  { name: '@cocokits/react/number-field', path: 'packages/react/dist/number-field/index.js', limit: '5 kB' },
   { name: '@cocokits/react/number-field', path: 'packages/react/dist/number-field/index.js', limit: '2 kB' },
 ];
 

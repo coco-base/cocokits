@@ -5,6 +5,7 @@ import { createRef, type ReactElement, type RefObject } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ChipList, type ChipListElement } from '../../chip-list';
 import { Input, type InputElement } from '../../input';
+import { NumberField, type NumberFieldElement } from '../../number-field';
 import { Textarea, type TextareaElement } from '../../textarea';
 
 afterEach(cleanup);
@@ -16,6 +17,14 @@ const submittedControls: [string, (ref: ResetRef) => ReactElement][] = [
   ['Input', (ref) => <Input ref={ref as RefObject<InputElement | null>} aria-label="Name" />],
   ['Textarea', (ref) => <Textarea ref={ref as RefObject<TextareaElement | null>} aria-label="Name" />],
   ['ChipList', (ref) => <ChipList ref={ref as RefObject<ChipListElement | null>} aria-label="Name" />],
+  [
+    'NumberField',
+    (ref) => (
+      <NumberField.Root ref={ref as RefObject<NumberFieldElement | null>}>
+        <NumberField.Input aria-label="Name" />
+      </NumberField.Root>
+    ),
+  ],
 ];
 
 describe('focus() and reset() through the ref', () => {
@@ -94,6 +103,27 @@ describe('focus() and reset() through the ref', () => {
     });
     expect(document.querySelectorAll('.cck-chip')).toHaveLength(2);
     expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('C');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('NumberField: focus() focuses the input and reset() keeps the number and the text', async () => {
+    const user = userEvent.setup();
+    const ref = createRef<NumberFieldElement>();
+    const onValueChange = vi.fn();
+    render(
+      <NumberField.Root ref={ref} defaultValue={2} onValueChange={onValueChange}>
+        <NumberField.Input aria-label="Quantity" />
+      </NumberField.Root>,
+    );
+    ref.current?.focus();
+    expect(document.activeElement).toBe(screen.getByRole('spinbutton'));
+    await user.type(screen.getByRole('spinbutton'), '5');
+    onValueChange.mockClear();
+    act(() => {
+      ref.current?.reset();
+    });
+    expect(screen.getByRole<HTMLInputElement>('spinbutton').value).toBe('25');
+    expect(document.querySelector('[data-dirty]')).toBeNull();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });
