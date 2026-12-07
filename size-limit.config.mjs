@@ -200,6 +200,7 @@ const entries = [
   { name: '@cocokits/react/time-field', path: 'packages/react/dist/time-field/index.js', limit: '5150 B' },
   { name: '@cocokits/vue/date-field', path: 'packages/vue/dist/date-field/index.js', limit: '4300 B' },
   { name: '@cocokits/vue/time-field', path: 'packages/vue/dist/time-field/index.js', limit: '4400 B' },
+  { name: '@cocokits/machines/date-picker', path: 'packages/machines/dist/date-picker/index.js', limit: '6550 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

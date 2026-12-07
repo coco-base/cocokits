@@ -85,6 +85,7 @@
       "@cocokits/machines/chip": ["./packages/machines/chip/index.ts"],
       "@cocokits/machines/chip-list": ["./packages/machines/chip-list/index.ts"],
       "@cocokits/machines/date-field": ["./packages/machines/date-field/index.ts"],
+      "@cocokits/machines/date-picker": ["./packages/machines/date-picker/index.ts"],
       "@cocokits/machines/dialog": ["./packages/machines/dialog/index.ts"],
       "@cocokits/machines/divider": ["./packages/machines/divider/index.ts"],
       "@cocokits/machines/field-error": ["./packages/machines/field-error/index.ts"],
