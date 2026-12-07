@@ -27,6 +27,7 @@ describe('optionParents', () => {
       'radio size radio-group',
       'radio color radio-group',
       'radio labelPosition radio-group',
+      'chip size chip-list',
     ]);
   });
 

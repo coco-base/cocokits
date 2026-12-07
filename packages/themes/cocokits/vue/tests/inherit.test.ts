@@ -9,6 +9,7 @@ import {
   AvatarGroup,
   AvatarLabel,
   AvatarRoot,
+  Chip,
   ChipList,
   FormField,
   Input,
@@ -98,6 +99,16 @@ const rows: Row[] = [
   { child: 'radio', option: 'size', parent: 'radio-group', root: '.cck-radio', ui: radio('size') },
   { child: 'radio', option: 'color', parent: 'radio-group', root: '.cck-radio', ui: radio('color') },
   { child: 'radio', option: 'labelPosition', parent: 'radio-group', root: '.cck-radio', ui: radio('labelPosition') },
+  {
+    child: 'chip',
+    option: 'size',
+    parent: 'chip-list',
+    root: '.cck-chip',
+    ui: (parent, own, wrap) =>
+      h(ChipList, { 'aria-label': 'Tags', defaultValue: ['Pizza'], size: parent } as never, () =>
+        wrap(h(Chip, { size: own } as never, () => 'Pizza')),
+      ),
+  },
 ];
 
 const attrOf: Record<string, string> = {
