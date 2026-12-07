@@ -149,6 +149,7 @@
       "@cocokits/react/tag": ["./packages/react/src/tag/index.ts"],
       "@cocokits/react/textarea": ["./packages/react/src/textarea/index.ts"],
       "@cocokits/react/time-field": ["./packages/react/src/time-field/index.ts"],
+      "@cocokits/react/time-picker": ["./packages/react/src/time-picker/index.ts"],
       "@cocokits/react/tooltip": ["./packages/react/src/tooltip/index.ts"],
       "@cocokits/react/trailing": ["./packages/react/src/trailing/index.ts"],
       "@cocokits/shared": ["./packages/shared/src/index.ts"],
