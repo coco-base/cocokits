@@ -177,7 +177,7 @@ interface MessageDialogFormEmits {
  * @example
  * <AlertDialog v-model:open="open" title="Session expired" description="Sign in again to continue." />
  *
- * @cckPart root
+ * @cckPart alertDialog
  */
 export interface AlertDialogProps extends AlertDialogOptions, MessageDialogFormProps {}
 
@@ -187,7 +187,7 @@ export interface AlertDialogProps extends AlertDialogOptions, MessageDialogFormP
  * @example
  * <ConfirmDialog v-model:open="open" title="Delete project?" description="This cannot be undone." @close="onAnswer" />
  *
- * @cckPart root
+ * @cckPart confirmDialog
  */
 export interface ConfirmDialogProps extends ConfirmDialogOptions, MessageDialogFormProps {}
 
@@ -199,7 +199,7 @@ export interface ConfirmDialogProps extends ConfirmDialogOptions, MessageDialogF
  * @example
  * <PromptDialog v-model:open="open" title="Rename" :field="{ type: 'input', label: 'Name', required: true }" />
  *
- * @cckPart root
+ * @cckPart promptDialog
  */
 export interface PromptDialogProps<F extends MessageDialogField<unknown> = MessageDialogField<unknown>>
   extends PromptDialogOptions<F>, MessageDialogFormProps {}
@@ -256,7 +256,9 @@ export interface PromptDialogEmits<
 /**
  * Props of the {@link MessageDialogProvider}. It has no props: it renders its default slot.
  *
- * @cckProvider
+ * @cckPart provider
+ * @cckSemantic none
+ * @cckParity The provider is placed once in the app; it has no counterpart in a framework that injects a service.
  */
 export type MessageDialogProviderProps = object;
 

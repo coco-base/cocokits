@@ -19,7 +19,7 @@ interface MessageDialogBaseOptions {
    *
    * @example
    * dialogs.alert({ title: 'Saved', description: 'Your changes are stored.' });
-   * @cckSemantic messageDialog.title
+   * @cckSemantic message-dialog.title
    */
   readonly title: string;
   /**
@@ -27,7 +27,7 @@ interface MessageDialogBaseOptions {
    *
    * @example
    * dialogs.confirm({ title: 'Delete project?', description: name, confirmText: 'Delete' });
-   * @cckSemantic messageDialog.confirmText
+   * @cckSemantic message-dialog.confirmText
    */
   readonly confirmText?: string | undefined;
   /**
@@ -35,7 +35,7 @@ interface MessageDialogBaseOptions {
    *
    * @example
    * dialogs.alert({ title: 'Saved', description: 'Done.', icon: 'check' });
-   * @cckSemantic messageDialog.icon
+   * @cckSemantic message-dialog.icon
    */
   readonly icon?: string | undefined;
   /**
@@ -43,7 +43,7 @@ interface MessageDialogBaseOptions {
    *
    * @example
    * dialogs.alert({ title: 'Saved', description: 'Done.', closable: true });
-   * @cckSemantic messageDialog.closable
+   * @cckSemantic message-dialog.closable
    */
   readonly closable?: boolean | undefined;
   /**
@@ -52,7 +52,7 @@ interface MessageDialogBaseOptions {
    *
    * @example
    * dialogs.confirm({ title: 'Leave?', description: 'Unsaved changes.', autoFocus: 'dialog' });
-   * @cckSemantic messageDialog.autoFocus
+   * @cckSemantic message-dialog.autoFocus
    * @cckParity The Dialog member of the same name.
    */
   readonly autoFocus?: DialogAutoFocus | undefined;
@@ -62,7 +62,7 @@ interface MessageDialogBaseOptions {
    *
    * @example
    * dialogs.alert({ title: 'Saved', description: 'Done.', restoreFocus: false });
-   * @cckSemantic messageDialog.restoreFocus
+   * @cckSemantic message-dialog.restoreFocus
    * @cckParity The Dialog member of the same name.
    */
   readonly restoreFocus?: DialogRestoreFocus | undefined;
@@ -71,7 +71,7 @@ interface MessageDialogBaseOptions {
    *
    * @example
    * dialogs.alert({ title: 'Saved', description: 'Done.', closeOnNavigation: false });
-   * @cckSemantic messageDialog.closeOnNavigation
+   * @cckSemantic message-dialog.closeOnNavigation
    * @cckParity The Dialog member of the same name.
    */
   readonly closeOnNavigation?: DialogCloseOnNavigation | undefined;
@@ -84,7 +84,7 @@ interface MessageDialogCancelOptions {
    *
    * @example
    * dialogs.confirm({ title: 'Leave?', description: 'Unsaved changes.', cancelText: 'Stay' });
-   * @cckSemantic messageDialog.cancelText
+   * @cckSemantic message-dialog.cancelText
    */
   readonly cancelText?: string | undefined;
 }
@@ -96,7 +96,7 @@ export interface AlertDialogOptions extends MessageDialogBaseOptions {
    *
    * @example
    * dialogs.alert({ title: 'Session expired', description: 'Sign in again to continue.' });
-   * @cckSemantic messageDialog.description
+   * @cckSemantic message-dialog.description
    */
   readonly description: string;
 }
@@ -108,7 +108,7 @@ export interface ConfirmDialogOptions extends MessageDialogBaseOptions, MessageD
    *
    * @example
    * dialogs.confirm({ title: 'Delete project?', description: 'This cannot be undone.' });
-   * @cckSemantic messageDialog.description
+   * @cckSemantic message-dialog.description
    */
   readonly description: string;
 }
@@ -126,7 +126,7 @@ export interface PromptDialogOptions<F extends MessageDialogField<unknown> = Mes
    *
    * @example
    * dialogs.prompt({ title: 'Rename', description: 'Pick a new name.', field: { type: 'input', label: 'Name' } });
-   * @cckSemantic messageDialog.description
+   * @cckSemantic message-dialog.description
    */
   readonly description?: string | undefined;
   /**
@@ -134,7 +134,7 @@ export interface PromptDialogOptions<F extends MessageDialogField<unknown> = Mes
    *
    * @example
    * dialogs.prompt({ title: 'Rename', field: { type: 'input', label: 'Name', required: true } });
-   * @cckSemantic messageDialog.field
+   * @cckSemantic message-dialog.field
    */
   readonly field: F;
 }
@@ -146,7 +146,7 @@ interface MessageDialogFormProps<R> {
    * `onOpenChange`, the old state stays.
    *
    * @defaultValue false
-   * @cckSemantic messageDialog.open
+   * @cckSemantic message-dialog.open
    */
   readonly open?: boolean | undefined;
   /**
@@ -161,7 +161,7 @@ interface MessageDialogFormProps<R> {
    * Called when the dialog closes itself: a button, Escape, the close button or a navigation. It is not called when
    * you set `open` yourself.
    *
-   * @cckSemantic messageDialog.openChange
+   * @cckSemantic message-dialog.openChange
    * @cckParity The change callback of this component.
    */
   readonly onOpenChange?: ((open: boolean) => void) | undefined;
@@ -171,7 +171,7 @@ interface MessageDialogFormProps<R> {
    *
    * @example
    * <ConfirmDialog open={open} onOpenChange={setOpen} onClose={(sure) => sure && remove()} title="Delete?" description="Sure?" />
-   * @cckSemantic messageDialog.close
+   * @cckSemantic message-dialog.closed
    * @cckParity The result of this component.
    */
   readonly onClose?: ((result: R) => void) | undefined;
@@ -180,7 +180,7 @@ interface MessageDialogFormProps<R> {
    *
    * @example
    * <ConfirmDialog open={open} title="Delete?" description="Sure?"><p>Own content</p></ConfirmDialog>
-   * @cckSemantic messageDialog.default
+   * @cckSemantic message-dialog.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -189,7 +189,18 @@ interface MessageDialogFormProps<R> {
 export interface AlertDialogProps extends AlertDialogOptions, MessageDialogFormProps<void> {}
 
 /** Props of the {@link ConfirmDialog}: the options of `confirm` and the open state. The answer is `true` or `false`. */
-export interface ConfirmDialogProps extends ConfirmDialogOptions, MessageDialogFormProps<boolean> {}
+export interface ConfirmDialogProps extends ConfirmDialogOptions, MessageDialogFormProps<boolean> {
+  /**
+   * Called once per open period, after the dialog has closed and the focus is back. The result is `true` for Confirm.
+   * It is `false` for Cancel, the close button, Escape and a close without an answer.
+   *
+   * @example
+   * <ConfirmDialog open={open} onOpenChange={setOpen} onClose={(sure) => sure && remove()} title="Delete?" description="Sure?" />
+   * @cckSemantic message-dialog.closed
+   * @cckParity The result of this component.
+   */
+  readonly onClose?: ((result: boolean) => void) | undefined;
+}
 
 /**
  * Props of the {@link PromptDialog}: the options of `prompt` and the open state. The answer is the value of the field,
@@ -207,7 +218,7 @@ export interface MessageDialogProviderProps {
    *
    * @example
    * <MessageDialogProvider><App /></MessageDialogProvider>
-   * @cckSemantic messageDialog.default
+   * @cckSemantic message-dialog.default
    */
   readonly children?: ReactNode | undefined;
 }

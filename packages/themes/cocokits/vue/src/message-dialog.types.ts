@@ -33,7 +33,7 @@ interface ToneProp {
  *
  * @example
  * <AlertDialog v-model:open="open" title="Saved" description="Done." tone="success" icon="check" />
- * @cckPart root
+ * @cckPart alertDialog
  */
 export interface AlertDialogProps extends BaseAlertDialogProps, ToneProp {}
 
@@ -43,7 +43,7 @@ export interface AlertDialogProps extends BaseAlertDialogProps, ToneProp {}
  *
  * @example
  * <ConfirmDialog v-model:open="open" title="Delete project?" description="This cannot be undone." tone="danger" />
- * @cckPart root
+ * @cckPart confirmDialog
  */
 export interface ConfirmDialogProps extends BaseConfirmDialogProps, ToneProp {}
 
@@ -53,7 +53,7 @@ export interface ConfirmDialogProps extends BaseConfirmDialogProps, ToneProp {}
  *
  * @example
  * <PromptDialog v-model:open="open" title="Rename" :field="field" tone="info" />
- * @cckPart root
+ * @cckPart promptDialog
  */
 export interface PromptDialogProps<F extends MessageDialogField<unknown> = MessageDialogField<unknown>>
   extends BasePromptDialogProps<F>, ToneProp {}

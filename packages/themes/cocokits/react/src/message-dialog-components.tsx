@@ -40,7 +40,7 @@ export interface PromptDialogProps<F extends MessageDialogField<unknown> = Messa
  *
  * @example
  * <AlertDialog open={open} onOpenChange={setOpen} title="Saved" description="Done." tone="success" icon="check" />
- * @cckPart root
+ * @cckPart alertDialog
  * @param props - The base props and `tone`.
  * @returns The dialog.
  */
@@ -58,7 +58,7 @@ export function AlertDialog({ tone, ...props }: AlertDialogProps): ReactElement 
  *
  * @example
  * <ConfirmDialog open={open} onOpenChange={setOpen} title="Delete project?" description="This cannot be undone." tone="danger" />
- * @cckPart root
+ * @cckPart confirmDialog
  * @param props - The base props and `tone`.
  * @returns The dialog.
  */
@@ -76,7 +76,7 @@ export function ConfirmDialog({ tone, ...props }: ConfirmDialogProps): ReactElem
  *
  * @example
  * <PromptDialog open={open} onOpenChange={setOpen} title="Rename" field={{ type: 'input', label: 'Name' }} tone="info" />
- * @cckPart root
+ * @cckPart promptDialog
  * @param props - The base props and `tone`.
  * @returns The dialog.
  */

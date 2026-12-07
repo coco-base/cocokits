@@ -140,7 +140,7 @@ function optional<K extends string, V>(key: K, value: V | undefined): Partial<Re
  *
  * @example
  * <ng-template cckAlertDialog title="Session expired" description="Sign in again." confirmText="Sign in" [(open)]="expired" />
- * @cckPart root
+ * @cckPart alertDialog
  * @cckNoElement
  * @cckSlot default - Your own content, shown in the body after the description. When not set, the body has only the description.
  */
@@ -160,7 +160,7 @@ export class CckAlertDialog extends CckMessageDialogTemplate<void> {
  *
  * @example
  * <ng-template cckConfirmDialog title="Delete project?" description="This cannot be undone." [(open)]="asking" (closed)="onAnswer($event)" />
- * @cckPart root
+ * @cckPart confirmDialog
  * @cckNoElement
  * @cckSlot default - Your own content, shown in the body after the description. When not set, the body has only the description.
  */
@@ -183,7 +183,7 @@ export class CckConfirmDialog extends CckMessageDialogTemplate<boolean> {
  * @typeParam F - The field; the answer type follows its `type`, `multiple` and `options`.
  * @example
  * <ng-template cckPromptDialog title="Rename" [field]="nameField" [(open)]="renaming" (closed)="onName($event)" />
- * @cckPart root
+ * @cckPart promptDialog
  * @cckNoElement
  * @cckSlot default - Your own content, shown in the body after the description. When not set, the body has only the description and the field.
  */

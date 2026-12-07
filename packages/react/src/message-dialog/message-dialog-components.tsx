@@ -15,7 +15,7 @@ import type { AlertDialogProps, ConfirmDialogProps, PromptDialogProps } from './
  *
  * @example
  * <AlertDialog open={open} onOpenChange={setOpen} title="Session expired" description="Sign in again to continue." />
- * @cckPart root
+ * @cckPart alertDialog
  * @param props - The Alert props.
  * @returns The dialog.
  */
@@ -31,7 +31,7 @@ export function AlertDialog(props: AlertDialogProps): ReactElement {
  *
  * @example
  * <ConfirmDialog open={open} onOpenChange={setOpen} onClose={setSure} title="Delete project?" description="This cannot be undone." />
- * @cckPart root
+ * @cckPart confirmDialog
  * @param props - The Confirm props.
  * @returns The dialog.
  */
@@ -46,7 +46,7 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactElement {
  *
  * @example
  * <PromptDialog open={open} onOpenChange={setOpen} onClose={setName} title="Rename" field={{ type: 'input', label: 'Name', required: true }} />
- * @cckPart root
+ * @cckPart promptDialog
  * @param props - The Prompt props.
  * @returns The dialog.
  */

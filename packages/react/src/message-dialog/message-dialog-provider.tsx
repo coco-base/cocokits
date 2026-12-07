@@ -64,7 +64,9 @@ let nextId = 0;
  * <MessageDialogProvider>
  *   <App />
  * </MessageDialogProvider>
- * @cckProvider
+ * @cckPart provider
+ * @cckSemantic none
+ * @cckParity The provider is placed once in the app; it has no counterpart in a framework that injects a service.
  * @param props - The subtree.
  * @returns The children and the open dialogs.
  */
