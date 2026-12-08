@@ -1,6 +1,6 @@
 'use client';
 
-import { isValidElement, useContext, useId, useRef, type ReactElement, type Ref } from 'react';
+import { isValidElement, useContext, useId, useRef, type KeyboardEvent, type ReactElement, type Ref } from 'react';
 import {
   chipAnatomy,
   getChipFocusAfterRemove,
@@ -17,6 +17,7 @@ import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-eff
 import { useMergedRef } from '../internal/use-merged-ref';
 import { usePartIcon } from '../internal/use-part-icon';
 import { SvgIcon } from '../svg-icon';
+import { useChipConfig } from './chip-config';
 import type { ChipChangeDetails, ChipProps, ChipRenderProps } from './chip.types';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
@@ -28,7 +29,7 @@ const RESERVED = ['data-disabled'];
  * recorded on `focusin` and by `recordPlace`, so it is current when the author removes the chip.
  */
 function useFocusAfterLeave(root: { readonly current: HTMLElement | null }): () => void {
-  const inList = useContext(ChipListContext);
+  const inList = useContext(ChipListContext) !== null;
   const place = useRef<ChipPlace | null>(null);
   useIsomorphicLayoutEffect(() => {
     const element = root.current;
@@ -74,6 +75,7 @@ function ChipImpl({
   defaultSelected,
   onSelectedChange,
   removeLabel,
+  labels,
   id,
   render,
   children,
@@ -82,19 +84,31 @@ function ChipImpl({
 }: ChipProps): ReactElement {
   const generatedId = useId();
   const themeAttrs = useThemeAttrs(chipAnatomy);
+  const config = useChipConfig({ labels });
+  // A chip written in a Chip list reports to the list, and the list disables it with itself.
+  const link = useContext(ChipListContext);
+  const rootElement = useRef<HTMLElement | null>(null);
   const [selected, setSelected] = useControllableState<boolean | undefined, ChipChangeDetails>({
     value: selectedProp,
     defaultValue: defaultSelected,
     onChange: (next, details) => {
-      if (next !== undefined) onSelectedChange?.(next, details);
+      if (next === undefined) return;
+      onSelectedChange?.(next, details);
+      if (rootElement.current) link?.toggle(rootElement.current, details.event);
     },
     name: '<Chip selected>',
   });
-  const parts = getChipProps({ id: id ?? generatedId, removable, disabled, selected, removeLabel });
+  const parts = getChipProps({
+    id: id ?? generatedId,
+    removable,
+    disabled: disabled || link?.disabled === true,
+    selected,
+    removeLabel,
+    removeText: config.labels.remove,
+  });
   const iconName = usePartIcon(chipAnatomy, 'remove', undefined, parts.remove !== null);
   const checkName = usePartIcon(chipAnatomy, 'check', undefined, parts.check !== null);
   const elementRef = isValidElement<{ ref?: Ref<HTMLElement> }>(render) ? render.props.ref : undefined;
-  const rootElement = useRef<HTMLElement | null>(null);
   const recordPlace = useFocusAfterLeave(rootElement);
   const rootRef = useMergedRef<HTMLElement>(ref, elementRef, rootElement);
   const root = mergeProps(
@@ -102,6 +116,11 @@ function ChipImpl({
       ...themeAttrs.root,
       ...toReactProps(parts.root),
       ref: rootRef,
+      onKeyDown: link
+        ? (event: KeyboardEvent<HTMLElement>) => {
+            link.keyDown(event.currentTarget, event);
+          }
+        : undefined,
       children: (
         <>
           {parts.check && (
@@ -131,6 +150,7 @@ function ChipImpl({
               onClick={() => {
                 recordPlace();
                 onRemove?.();
+                if (rootElement.current) link?.remove(rootElement.current);
               }}
             >
               {iconName !== undefined && <SvgIcon iconName={iconName} />}

@@ -2,7 +2,18 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/vue';
 import { h, type Component } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ChipList, Radio, RadioGroup, SelectHeader, SelectRoot, SelectSearch } from '../src/index';
+import {
+  ChipList,
+  DateFieldRoot,
+  NumberFieldInput,
+  NumberFieldRoot,
+  Radio,
+  RadioGroup,
+  SelectHeader,
+  SelectRoot,
+  SelectSearch,
+  TimeFieldRoot,
+} from '../src/index';
 import { themed } from './helpers';
 import { item, selectParts } from './select-parts';
 
@@ -34,6 +45,37 @@ describe('blur of the themed groups', () => {
     await fireEvent.focusIn(input);
     await fireEvent.focusOut(input, { relatedTarget: null });
     expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['date field', DateFieldRoot],
+    ['time field', TimeFieldRoot],
+  ] as const)('forwards the root-level focus and blur of the %s once, not between its segments', async (_, Field) => {
+    const onFocus = vi.fn();
+    const onBlur = vi.fn();
+    render(themed(() => h(Field as Component, { ariaLabel: 'Field', onFocus, onBlur })));
+    const [first, second] = screen.getAllByRole('spinbutton');
+    await fireEvent.focusIn(first);
+    await fireEvent.focusOut(first, { relatedTarget: second });
+    await fireEvent.focusIn(second, { relatedTarget: first });
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(onBlur).not.toHaveBeenCalled();
+    await fireEvent.focusOut(second, { relatedTarget: null });
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it('forwards the commit of the number field once when the input loses focus', async () => {
+    const onUpdate = vi.fn();
+    render(() =>
+      h(NumberFieldRoot, { 'onUpdate:modelValue': onUpdate }, () => h(NumberFieldInput, { 'aria-label': 'Quantity' })),
+    );
+    const input = screen.getByRole('spinbutton');
+    await fireEvent.focusIn(input);
+    await fireEvent.update(input, '12');
+    await fireEvent.focusOut(input, { relatedTarget: null });
+    await fireEvent.blur(input);
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(onUpdate).toHaveBeenCalledWith(12);
   });
 
   it('forwards the blur of the select once when the focus leaves it', async () => {

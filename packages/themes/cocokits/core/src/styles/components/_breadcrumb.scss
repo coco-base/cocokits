@@ -1,0 +1,126 @@
+// Breadcrumb rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// The root has no layout rule: the tokens sit on it and the layout around it sets the space. The item has no `overflow`
+// (it would cut the focus ring of its link); the link and the page cut a label that does not fit their row.
+// To cut earlier the author sets a `max-width` on a link or on the page.
+@use '../state';
+
+@mixin rules {
+  .cck-breadcrumb {
+    box-sizing: border-box;
+  }
+
+  .cck-breadcrumb__list {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cck-breadcrumb-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--cck-breadcrumb-link-color);
+    font-family: var(--cck-breadcrumb-font-family);
+    font-size: var(--cck-breadcrumb-font-size);
+    line-height: var(--cck-breadcrumb-line-height);
+    letter-spacing: var(--cck-breadcrumb-letter-spacing);
+    font-weight: var(--cck-breadcrumb-font-weight);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-breadcrumb__item {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-breadcrumb__link,
+  .cck-breadcrumb__page {
+    box-sizing: border-box;
+    display: inline-block;
+    max-inline-size: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    // A direct SvgIcon child without its own `size` takes the icon size and sits before the text.
+    > .cck-svg-icon:not([data-size]) {
+      font-size: var(--cck-breadcrumb-icon-size);
+      margin-inline-end: var(--cck-breadcrumb-icon-gap);
+      vertical-align: middle;
+    }
+  }
+
+  .cck-breadcrumb__link {
+    min-block-size: var(--cck-breadcrumb-target-size);
+    min-inline-size: var(--cck-breadcrumb-target-size);
+    // The text is centred in the target; a line box this tall keeps it on one line.
+    line-height: var(--cck-breadcrumb-target-size);
+    text-align: center;
+    color: var(--cck-breadcrumb-link-color);
+    text-decoration: none;
+    border-radius: var(--cck-breadcrumb-link-radius);
+    @include state.transition(color);
+
+    &:hover {
+      color: var(--cck-breadcrumb-link-hover-color);
+    }
+
+    &:focus-visible {
+      outline: var(--cck-breadcrumb-focus-width) solid var(--cck-breadcrumb-focus-color);
+      outline-offset: var(--cck-breadcrumb-focus-offset);
+    }
+  }
+
+  .cck-breadcrumb__page {
+    color: var(--cck-breadcrumb-page-color);
+    font-weight: var(--cck-breadcrumb-page-font-weight);
+    cursor: default;
+  }
+
+  .cck-breadcrumb__separator,
+  .cck-breadcrumb__ellipsis {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-breadcrumb__separator {
+    color: var(--cck-breadcrumb-separator-color);
+
+    > .cck-svg-icon:not([data-size]) {
+      font-size: var(--cck-breadcrumb-separator-icon-size);
+    }
+  }
+
+  .cck-breadcrumb__ellipsis {
+    > .cck-svg-icon:not([data-size]) {
+      font-size: var(--cck-breadcrumb-ellipsis-icon-size);
+    }
+  }
+
+  // As a direct child of an item the ellipsis is a bare icon; inside a control it takes the control's color.
+  .cck-breadcrumb__item > .cck-breadcrumb__ellipsis {
+    color: var(--cck-breadcrumb-separator-color);
+  }
+
+  @media (forced-colors: active) {
+    .cck-breadcrumb__link:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

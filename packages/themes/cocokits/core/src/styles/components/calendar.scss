@@ -1,0 +1,5 @@
+@use '_calendar' as calendar;
+
+@layer cocokits {
+  @include calendar.rules;
+}

@@ -72,6 +72,16 @@ export interface CheckboxGroupProps {
    */
   readonly disabled?: boolean | undefined;
   /**
+   * Whether the group needs at least one checked checkbox. The group is also required when its `FormField` is.
+   *
+   * @remarks The root gets `data-required`, and `data-invalid` while nothing is checked. The group has no `required`
+   * or `aria-required` attribute, and the browser does not block a submit for it: read the invalid state.
+   *
+   * @cckSemantic checkbox-group.required
+   * @defaultValue false
+   */
+  readonly required?: boolean | undefined;
+  /**
    * Whether the user has left the group. A FormField around the group shows its error once the group is touched.
    * When not set, the group becomes touched after the focus left it once, and a form reset clears that.
    *

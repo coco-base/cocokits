@@ -1,0 +1,209 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  ViewEncapsulation,
+  afterRenderEffect,
+  computed,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { CckAttrs, IdGenerator, injectComponentConfig, themeAttrs } from '@cocokits/angular-core';
+import {
+  CckDialogBody,
+  CckDialogClose,
+  CckDialogDescription,
+  CckDialogFooter,
+  CckDialogHeader,
+  CckDialogTitle,
+  CCK_DIALOG_DATA,
+  CckDialogRef,
+} from '@cocokits/angular/dialog';
+import { CckSvgIcon } from '@cocokits/angular/svg-icon';
+import { getTabbables } from '@cocokits/cdk/focus';
+import {
+  getInitialFieldValue,
+  getMessageDialogProps,
+  messageDialogAnatomy,
+  messageDialogLabels,
+  validateField,
+  type MessageDialogLabels,
+} from '@cocokits/machines/message-dialog';
+import { CCK_MESSAGE_DIALOG_CONFIG, type CckMessageDialogConfig } from './message-dialog-config';
+import { CckMessageDialogField } from './message-dialog-field';
+import type { MessageDialogViewData } from './message-dialog-types';
+
+const DEFAULTS: CckMessageDialogConfig & { labels: MessageDialogLabels } = {
+  closable: false,
+  labels: messageDialogLabels,
+};
+
+/**
+ * The content of one message dialog that `CckMessageDialog` opens: the icon, title, description, own content, the
+ * Prompt's field and the actions, built from the shipped Dialog parts. It is never written in a template.
+ *
+ * @internal
+ */
+@Component({
+  selector: 'cck-message-dialog',
+  imports: [
+    NgTemplateOutlet,
+    CckAttrs,
+    CckSvgIcon,
+    CckDialogHeader,
+    CckDialogTitle,
+    CckDialogClose,
+    CckDialogBody,
+    CckDialogDescription,
+    CckDialogFooter,
+    CckMessageDialogField,
+  ],
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class]': 'parts().root.class',
+    '[attr.data-type]': 'parts().root["data-type"]',
+  },
+  template: `
+    <cck-dialog-header>
+      @if (data.options.icon; as icon) {
+        <span [class]="parts().icon.class" aria-hidden="true" [cckAttrs]="theme().icon"
+          ><cck-svg-icon [iconName]="icon"
+        /></span>
+      }
+      <h2 cckDialogTitle>{{ data.options.title }}</h2>
+      @if (closable()) {
+        <button cckDialogClose type="button" [attr.aria-label]="labels().close">
+          <cck-svg-icon iconName="close" />
+        </button>
+      }
+    </cck-dialog-header>
+    <cck-dialog-body>
+      @if (data.options.description; as description) {
+        <cck-dialog-description>{{ description }}</cck-dialog-description>
+      }
+      @if (data.content; as content) {
+        <ng-container [ngTemplateOutlet]="content" />
+      }
+      @if (data.field; as field) {
+        <form
+          [class]="parts().field.class"
+          [attr.id]="fieldId"
+          novalidate
+          [cckAttrs]="theme().field"
+          (submit)="submit($event)"
+        >
+          <cck-message-dialog-field [field]="field" [value]="value()" [error]="error()" (changed)="change($event)" />
+        </form>
+      }
+    </cck-dialog-body>
+    <cck-dialog-footer>
+      @if (data.type !== 'alert') {
+        <button
+          [class]="parts().cancel.class"
+          type="button"
+          [cckAttrs]="theme().cancel"
+          [attr.autofocus]="data.type === 'confirm' ? '' : null"
+          (click)="cancel()"
+        >
+          {{ data.options.cancelText ?? labels().cancel }}
+        </button>
+      }
+      <button
+        [class]="parts().confirm.class"
+        [attr.type]="parts().confirm.type"
+        [attr.form]="parts().confirm.form ?? null"
+        [attr.data-pending]="parts().confirm['data-pending'] ?? null"
+        [attr.aria-busy]="parts().confirm['aria-busy'] ?? null"
+        [attr.aria-disabled]="parts().confirm['aria-disabled'] ?? null"
+        [cckAttrs]="theme().confirm"
+        [attr.autofocus]="data.type === 'alert' ? '' : null"
+        (click)="confirmPress($event)"
+      >
+        {{ data.options.confirmText ?? labels().confirm }}
+      </button>
+    </cck-dialog-footer>
+  `,
+})
+export class CckMessageDialogView {
+  protected readonly data = inject(CCK_DIALOG_DATA) as MessageDialogViewData;
+  private readonly ref = inject(CckDialogRef<unknown, unknown>);
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly fieldId = inject(IdGenerator).getId('cck-message-dialog-field');
+  private readonly config = injectComponentConfig('messageDialog', CCK_MESSAGE_DIALOG_CONFIG, DEFAULTS, () => ({
+    closable: this.data.options.closable,
+  }));
+  protected readonly labels = computed(() => ({ ...messageDialogLabels, ...this.config().labels }));
+  protected readonly closable = computed(() => this.config().closable === true);
+  protected readonly value = signal<unknown>(this.data.field ? getInitialFieldValue(this.data.field) : null);
+  protected readonly error = signal<string | null>(null);
+  private readonly pending = signal(false);
+  protected readonly parts = computed(() =>
+    getMessageDialogProps({ type: this.data.type, fieldId: this.fieldId, pending: this.pending() }),
+  );
+  protected readonly theme = themeAttrs(messageDialogAnatomy);
+
+  constructor() {
+    // The first control of the Prompt starts focused: the shipped first-tabbable rule reads `autofocus`.
+    afterRenderEffect(() => {
+      if (this.data.type === 'prompt') untracked(() => this.fieldTarget()?.setAttribute('autofocus', ''));
+    });
+  }
+
+  protected change(value: unknown): void {
+    this.value.set(value);
+    this.error.set(null);
+  }
+
+  protected cancel(): void {
+    this.ref.close(this.data.type === 'confirm' ? false : undefined);
+  }
+
+  protected confirmPress(event: Event): void {
+    if (this.data.type === 'prompt') return; // the submit of the field form decides
+    event.preventDefault();
+    this.ref.close(this.data.type === 'confirm' ? true : undefined);
+  }
+
+  protected submit(event: Event): void {
+    event.preventDefault();
+    const { field } = this.data;
+    if (!field || this.pending()) return;
+    const verdict = validateField(field, this.value() as never, this.labels().required);
+    if (verdict instanceof Promise) {
+      this.pending.set(true);
+      const asked = this.value();
+      void verdict.then(
+        (text) => {
+          this.pending.set(false);
+          if (this.ref.getState() !== 'open' || this.value() !== asked) return;
+          this.decide(text ?? null);
+        },
+        (reason: unknown) => {
+          this.pending.set(false);
+          throw reason;
+        },
+      );
+    } else {
+      this.decide(verdict);
+    }
+  }
+
+  /** Closes with the value, or keeps the dialog open and shows why. */
+  private decide(text: string | null): void {
+    if (text === null || text === '') {
+      this.ref.close(this.value());
+      return;
+    }
+    this.error.set(text);
+    this.fieldTarget()?.focus();
+  }
+
+  /** The first control the user can reach in the field; for a radio group, the checked radio. */
+  private fieldTarget(): HTMLElement | undefined {
+    const form = this.element.querySelector<HTMLElement>('form');
+    return form ? getTabbables(form)[0] : undefined;
+  }
+}

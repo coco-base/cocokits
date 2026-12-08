@@ -1,0 +1,22 @@
+@let link = _link(); @if (link) { @for (entry of link.formInputs(); track $index) {
+<input
+  type="text"
+  tabindex="-1"
+  aria-hidden="true"
+  [attr.autocomplete]="link.autocomplete() ?? 'off'"
+  [attr.style]="hiddenStyle"
+  [attr.name]="link.parts().formInput.name"
+  [attr.form]="link.form() ?? null"
+  [attr.required]="link.parts().formInput.required ? '' : null"
+  [attr.disabled]="link.parts().formInput.disabled ? '' : null"
+  #hidden
+  [attr.value]="entry"
+  (input)="link.onAutofill($event, entry)"
+  (invalid)="link.onInvalid($event)"
+/>
+} @if (link.blockedSubmit()) {
+<span [attr.id]="link.parts().validationMessage.id" [attr.style]="hiddenStyle">{{ link.validationMessage() }}</span>
+} }
+<ng-template #listbox>
+  <div cckAutocompleteContent><ng-content /></div>
+</ng-template>

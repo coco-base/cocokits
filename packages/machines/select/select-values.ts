@@ -1,4 +1,5 @@
 import type { TypeaheadItem } from '@cocokits/cdk/roving-focus';
+import type { SelectListState } from './select-list.types';
 import type { SelectItem, SelectState } from './select.types';
 
 const isNullish = (value: unknown): boolean => value === undefined || value === null;
@@ -7,13 +8,13 @@ const isNullish = (value: unknown): boolean => value === undefined || value === 
  * The option a single Select with `canSelectNullableOptions` shows as selected while its value is empty: the
  * first option whose value is `null` or `undefined`.
  */
-function nullableSelectedItem<T>(state: SelectState<T>): SelectItem<T> | undefined {
+function nullableSelectedItem<T>(state: SelectListState<T>): SelectItem<T> | undefined {
   if (state.multiple || state.canSelectNullableOptions !== true || !isNullish(state.value)) return undefined;
   return state.items.find((item) => isNullish(item.value));
 }
 
 /** The selected values as a list: a single value is a list of one, an empty single value is `[]`. */
-export function selectedValues<T>(state: SelectState<T>): readonly T[] {
+export function selectedValues<T>(state: SelectListState<T>): readonly T[] {
   const { value } = state;
   if (state.multiple) return Array.isArray(value) ? (value as readonly T[]) : [];
   const nullable = nullableSelectedItem(state);
@@ -48,17 +49,17 @@ export function getSelectPreviewValues<T>(state: SelectState<T>): readonly T[] {
 }
 
 /** Whether two values are the same one, with `isItemEqual`, defaulting to `Object.is`. */
-export function isSameValue<T>(state: SelectState<T>, a: T, b: T): boolean {
+export function isSameValue<T>(state: SelectListState<T>, a: T, b: T): boolean {
   return state.isItemEqual ? state.isItemEqual(a, b) : Object.is(a, b);
 }
 
 /** Whether a value is among the selected ones. */
-export function isValueSelected<T>(state: SelectState<T>, value: T): boolean {
+export function isValueSelected<T>(state: SelectListState<T>, value: T): boolean {
   return selectedValues(state).some((selected) => isSameValue(state, selected, value));
 }
 
 /** The label fallback of a value no option text gives: `itemToStringLabel(value)`, else `String(value)`. */
-function fallbackLabel<T>(state: SelectState<T>, value: T): string {
+function fallbackLabel<T>(state: SelectListState<T>, value: T): string {
   return state.itemToStringLabel ? state.itemToStringLabel(value) : String(value);
 }
 
@@ -69,7 +70,7 @@ function fallbackLabel<T>(state: SelectState<T>, value: T): string {
  * @param item - The option.
  * @returns The label.
  */
-export function itemLabel<T>(state: SelectState<T>, item: SelectItem<T>): string {
+export function itemLabel<T>(state: SelectListState<T>, item: SelectItem<T>): string {
   return item.label?.trim() ? item.label : fallbackLabel(state, item.value);
 }
 
@@ -122,7 +123,7 @@ export function selectFormValues<T>(state: SelectState<T>): readonly string[] {
 }
 
 /** The text an option is found by: its `text`, else its label. */
-function itemText<T>(state: SelectState<T>, item: SelectItem<T>): string {
+function itemText<T>(state: SelectListState<T>, item: SelectItem<T>): string {
   return item.text?.trim() ? item.text : itemLabel(state, item);
 }
 
@@ -134,13 +135,13 @@ function itemText<T>(state: SelectState<T>, item: SelectItem<T>): string {
  * @param item - The option.
  * @returns `true` while the option is shown.
  */
-export function isSelectItemVisible<T>(state: SelectState<T>, item: SelectItem<T>): boolean {
+export function isSelectItemVisible<T>(state: SelectListState<T>, item: SelectItem<T>): boolean {
   const query = state.filter === true ? (state.query ?? '').trim().toLowerCase() : '';
   return query === '' || itemText(state, item).toLowerCase().includes(query);
 }
 
 /** The options the query shows, in document order: every option without `filter`. */
-export function visibleSelectItems<T>(state: SelectState<T>): readonly SelectItem<T>[] {
+export function visibleSelectItems<T>(state: SelectListState<T>): readonly SelectItem<T>[] {
   return state.items.filter((item) => isSelectItemVisible(state, item));
 }
 
@@ -153,6 +154,6 @@ export function toTypeaheadItems<T>(state: SelectState<T>): TypeaheadItem[] {
 }
 
 /** The index of the first selected option, or `-1`. */
-export function selectedIndex<T>(state: SelectState<T>): number {
+export function selectedIndex<T>(state: SelectListState<T>): number {
   return state.items.findIndex((item: SelectItem<T>) => isValueSelected(state, item.value));
 }

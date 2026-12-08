@@ -11,7 +11,7 @@ describe('the theme files stay split', () => {
   });
 
   it('keeps the control lists of the form field in their own partial', () => {
-    expect(lines('src', 'styles', 'components', '_form-field.scss')).toBeLessThan(430);
+    expect(lines('src', 'styles', 'components', '_form-field.scss')).toBeLessThan(440);
     const controls = readFileSync(
       join(import.meta.dirname, '..', 'src', 'styles', 'components', '_form-field-controls.scss'),
       'utf8',
@@ -20,6 +20,8 @@ describe('the theme files stay split', () => {
       '.cck-input',
       '.cck-textarea',
       '.cck-chip-list',
+      '.cck-number-field',
+      '.cck-autocomplete__input',
       '.cck-button',
       '.cck-icon-button',
       '.cck-select',

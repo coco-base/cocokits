@@ -1,0 +1,129 @@
+'use client';
+
+import {
+  useRef,
+  type ChangeEvent,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactElement,
+} from 'react';
+import { trackLabelActivation, type LabelActivation } from '@cocokits/cdk/form-control';
+import { getAutocompleteProps } from '@cocokits/machines/autocomplete';
+import { toReactProps } from '@cocokits/react-core';
+import { withoutReserved } from '../internal/merge-props';
+import { renderElement } from '../internal/render-element';
+import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useAutocompleteContext } from './autocomplete-context';
+import type { AutocompleteInputProps } from './autocomplete-parts.types';
+import type { AutocompletePart, AutocompleteRenderProps } from './autocomplete.types';
+import { useAutocompletePartProps } from './use-autocomplete-part';
+
+/** The attributes the machine owns, with the author's `aria-*` merged in; a consumer value can never replace them. */
+const RESERVED = [
+  'id',
+  'role',
+  'aria-autocomplete',
+  'aria-haspopup',
+  'aria-expanded',
+  'aria-controls',
+  'aria-activedescendant',
+  'aria-labelledby',
+  'aria-label',
+  'aria-describedby',
+  'aria-required',
+  'aria-invalid',
+  'autoComplete',
+  'data-state',
+];
+
+/** The handlers the input builds from the native event, because the machine reads it. */
+const HANDLERS = ['onInput', 'onClick', 'onKeyDown', 'onBlur'];
+
+const stringOf = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined);
+
+function AutocompleteInputImpl({ render, ref, ...rest }: AutocompleteInputProps): ReactElement {
+  const context = useAutocompleteContext<unknown>('Autocomplete.Input');
+  const { state, field, dispatch, setInputAria, setFocused, setTouched, isFocusOutHeld, layerActiveRef } = context;
+  const label = stringOf(rest['aria-label']);
+  const labelledby = stringOf(rest['aria-labelledby']);
+  const describedby = stringOf(rest['aria-describedby']);
+
+  // The list takes the name of the input, and the field's description joins the author's: the Root needs them.
+  useIsomorphicLayoutEffect(() => {
+    setInputAria({ label, labelledby, describedby });
+  }, [setInputAria, label, labelledby, describedby]);
+
+  // The input computes its own props with its own `aria-*`, so the first render (the server's too) carries them.
+  const { input } = getAutocompleteProps(
+    { ...state, ariaLabel: label, labelledBy: labelledby, ariaDescribedBy: describedby },
+    dispatch,
+    field,
+  );
+
+  // A click that a label of the field forwards to the input must not open the list.
+  const labelActivation = useRef<LabelActivation | null>(null);
+  const element = context.input;
+  useIsomorphicLayoutEffect(() => {
+    if (!element) return undefined;
+    const created = trackLabelActivation(element);
+    labelActivation.current = created;
+    return () => {
+      created.destroy();
+      labelActivation.current = null;
+    };
+  }, [element]);
+
+  const props = useAutocompletePartProps({
+    ours: {
+      ...context.theme.input,
+      ...withoutReserved(toReactProps(input), HANDLERS),
+      onChange: (event: ChangeEvent<HTMLInputElement>) => {
+        input.onInput(event.nativeEvent);
+      },
+      onClick: (event: MouseEvent<HTMLInputElement>) => {
+        if (labelActivation.current?.consume()) return;
+        input.onClick(event.nativeEvent);
+      },
+      onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
+        // The list's dismiss layer answers Escape, so that a dialog around it stays open.
+        if (event.key === 'Escape' && state.open && layerActiveRef.current) return;
+        input.onKeyDown(event.nativeEvent);
+      },
+      onFocus: () => {
+        setFocused(true);
+      },
+      onBlur: (event: FocusEvent<HTMLInputElement>) => {
+        if (!isFocusOutHeld()) input.onBlur(event.nativeEvent);
+        setFocused(false);
+        setTouched();
+      },
+    },
+    rest,
+    reserved: RESERVED,
+    ref,
+    render,
+    internalRef: context.setInputRef,
+  });
+  return renderElement<AutocompleteRenderProps, undefined>(render, 'input', props, undefined);
+}
+
+/**
+ * The text input. It renders a native `<input>` with the role `combobox`. The focus stays in it while the list is open.
+ *
+ * @remarks
+ * It sets `aria-expanded`, `aria-autocomplete="list"`, `aria-haspopup="listbox"`, `autocomplete="off"` and, while the list is mounted, `aria-controls`. While an option is highlighted, `aria-activedescendant` names it.
+ *
+ * Name it with the label of a `FormField`, or with `aria-label` or `aria-labelledby`. The list gets the same name. `aria-describedby` joins the ids of the field. Native input props pass through, and `ref` reaches the element. It never has a `name`: the hidden inputs of the root carry the value.
+ *
+ * A press, typing, `ArrowDown` and `ArrowUp` open the list. Focus does not.
+ *
+ * @example
+ * <Autocomplete.Input aria-label="Fruit" placeholder="Search a fruit" />
+ * @cckPart input
+ * @param props - The Input props.
+ * @returns The rendered input.
+ */
+export const AutocompleteInput: AutocompletePart<AutocompleteInputProps> = Object.assign(AutocompleteInputImpl, {
+  displayName: 'Autocomplete.Input',
+});

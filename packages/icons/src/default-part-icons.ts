@@ -5,6 +5,7 @@
 export const defaultPartIcons: {
   readonly select: { readonly dropdownIcon: 'chevron-down'; readonly optionIndicator: 'check' };
   readonly accordion: { readonly indicator: 'chevron-down' };
+  readonly collapsible: { readonly indicator: 'chevron-down' };
   readonly checkbox: { readonly background: 'check' };
   readonly chip: { readonly remove: 'close'; readonly check: 'check' };
   readonly menu: { readonly itemIndicator: 'check' };
@@ -14,11 +15,28 @@ export const defaultPartIcons: {
     readonly next: 'chevron-right';
     readonly last: 'chevrons-right';
   };
+  readonly calendar: {
+    readonly prevTrigger: 'chevron-left';
+    readonly nextTrigger: 'chevron-right';
+    readonly viewTriggerIcon: 'chevron-down';
+  };
+  readonly table: { readonly sortIndicator: 'chevron-down'; readonly expandTrigger: 'chevron-down' };
+  readonly 'number-field': { readonly increment: 'plus'; readonly decrement: 'minus' };
+  readonly toast: { readonly close: 'close' };
+  readonly breadcrumb: { readonly separator: 'chevron-right'; readonly ellipsis: 'more' };
+  readonly autocomplete: { readonly clear: 'close'; readonly optionIndicator: 'check' };
 } = {
   select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
   accordion: { indicator: 'chevron-down' },
+  collapsible: { indicator: 'chevron-down' },
   checkbox: { background: 'check' },
   chip: { remove: 'close', check: 'check' },
   menu: { itemIndicator: 'check' },
   paginator: { first: 'chevrons-left', previous: 'chevron-left', next: 'chevron-right', last: 'chevrons-right' },
+  calendar: { prevTrigger: 'chevron-left', nextTrigger: 'chevron-right', viewTriggerIcon: 'chevron-down' },
+  table: { sortIndicator: 'chevron-down', expandTrigger: 'chevron-down' },
+  'number-field': { increment: 'plus', decrement: 'minus' },
+  toast: { close: 'close' },
+  breadcrumb: { separator: 'chevron-right', ellipsis: 'more' },
+  autocomplete: { clear: 'close', optionIndicator: 'check' },
 };

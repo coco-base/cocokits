@@ -11,10 +11,10 @@ export type CckChipListSize = ChipListOptions['size']['values'][number];
 /**
  * The cocokits theme options of the Chip list. It sits on the same element as the base component
  * (`cck-chip-list`) and provides the value to it; the base renders the `data-size` attribute on the root, and the
- * theme sizes the row and the text box from it. The chips the list renders keep the size of a chip. The option
- * resolves in order: the input, then the `size` of the `cck-form-field` around it, then the `provideCckTheme`
- * override, then the config default; `null` removes the attribute. The theme needs `provideCckTheme`; without it no
- * theme attribute renders.
+ * theme sizes the row and the text box from it. The chips the list renders keep the size of a chip; a `cck-chip` you
+ * write inside it takes the size of the list. The option resolves in order: the input, then the `size` of the
+ * `cck-form-field` around it, then the `provideCckTheme` override, then the config default; `null` removes the
+ * attribute. The theme needs `provideCckTheme`; without it no theme attribute renders.
  *
  * @example
  * <cck-chip-list size="lg" aria-label="Toppings" [(value)]="toppings" />
@@ -39,6 +39,6 @@ export class CckChipListTheme {
    */
   readonly size = input<CckChipListSize | null>();
   private readonly field = inject(CckFormFieldTheme, { optional: true });
-  /** The size of the list: its own, else the one of its field. The chips of a future composition read it. @internal */
+  /** The size of the list: its own, else the one of its field. The chips written in the list read it. @internal */
   readonly _size = computed(() => resolveInheritedValue(this.size(), this.field?.size()));
 }

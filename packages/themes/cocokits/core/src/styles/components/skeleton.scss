@@ -1,0 +1,5 @@
+@use '_skeleton' as skeleton;
+
+@layer cocokits {
+  @include skeleton.rules;
+}

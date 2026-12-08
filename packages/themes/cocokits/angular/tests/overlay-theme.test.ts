@@ -8,14 +8,7 @@ import { CckSelectImports } from '@cocokits/angular/select';
 import { CckTooltipImports } from '@cocokits/angular/tooltip';
 import { cocokitsThemeConfig } from '@cocokits/theme-cocokits';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  CckButtonTheme,
-  CckDialogContentTheme,
-  CckDialogTheme,
-  CckSelectTheme,
-  CckTooltipContentTheme,
-  CckTooltipTheme,
-} from '../src/index';
+import { CckButtonTheme, CckDialogTheme, CckSelectTheme, CckTooltipContentTheme, CckTooltipTheme } from '../src/index';
 import { providers } from './helpers';
 
 /** jsdom has no Popover API and no modal dialog: the stubs show a popover and mark a modal dialog as open. */
@@ -48,7 +41,7 @@ type Value = string | null | undefined;
 const { dialog: dialogConfig, tooltip: tooltipConfig } = cocokitsThemeConfig.components;
 
 @Component({
-  imports: [...CckDialogImports, CckDialogTheme, CckDialogContentTheme],
+  imports: [...CckDialogImports, CckDialogTheme],
   template: `
     <button [cckDialogTriggerFor]="dialog" [dialogSize]="$any(size())" type="button">Open</button>
     <ng-template #dialog>
@@ -312,7 +305,7 @@ describe('a Button theme and a Dialog theme on one Angular trigger', () => {
     await render(
       `<button cckButton [cckDialogTriggerFor]="panel" size="xl" dialogSize="sm" type="button">Open</button>
       <ng-template #panel><dialog cckDialogContent aria-label="Panel">Text</dialog></ng-template>`,
-      { imports: [CckButton, CckButtonTheme, ...CckDialogImports, CckDialogTheme, CckDialogContentTheme], providers },
+      { imports: [CckButton, CckButtonTheme, ...CckDialogImports, CckDialogTheme], providers },
     );
     const trigger = screen.getByRole('button', { name: 'Open' });
     expect(trigger.getAttribute('data-size')).toBe('xl');

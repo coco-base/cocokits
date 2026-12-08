@@ -1,0 +1,392 @@
+// The rules of an option list: the content, the options and their parts, the group, the separator, the empty message,
+// the open and close motion and the forced-colors look. One list for every component that shows options (Select,
+// Autocomplete); `$block` names it, so the classes are `.cck-<block>__*` and the tokens `--cck-<block>-*`. Wrapped in
+// `@layer cocokits` by the entries that include it.
+//
+// The list (`.cck-<block>__content`) is portaled into a host in the top layer, so it is styled by its own class and
+// never through the root. It sets no `position`, `inset` or `transform`: the positioning module writes
+// `position: fixed`, the coordinates, `--available-height` and `--anchor-width`. The gap to the anchor is
+// `--side-offset`, the one unprefixed variable a theme sets. The height is capped by the documented custom property
+// `--cck-<block>-content-max-height` (default 220px) and by the space left in the viewport. Motion keys off
+// `data-state` and `data-side` and runs only with `prefers-reduced-motion: no-preference`. The list is a floating
+// surface of rows: the highlight fill shows the active row and a check marks the selected one.
+//
+// `$forced-text-also`: more selectors the forced-colors text rule of the muted parts also covers (the Select's count).
+@use 'sass:list';
+
+@mixin rules($block, $forced-text-also: ()) {
+  .cck-#{$block}__content {
+    --side-offset: var(--cck-#{$block}-content-side-offset);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: var(--anchor-width);
+    max-inline-size: 100vw;
+    max-block-size: min(var(--cck-#{$block}-content-max-height, 220px), var(--available-height, 100vh));
+    overflow: auto;
+    transform-origin: var(--transform-origin);
+    padding: var(--cck-#{$block}-content-padding);
+    border: var(--cck-#{$block}-content-border-width) solid var(--cck-#{$block}-content-border-color);
+    border-radius: var(--cck-#{$block}-content-radius);
+    background-color: var(--cck-#{$block}-content-bg);
+    box-shadow: var(--cck-#{$block}-content-shadow);
+    color: var(--cck-#{$block}-content-text-color);
+    font-family: var(--cck-#{$block}-content-font-family);
+    font-size: var(--cck-#{$block}-content-font-size);
+    line-height: var(--cck-#{$block}-content-line-height);
+    letter-spacing: var(--cck-#{$block}-content-letter-spacing);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // Options and group labels keep their height: a height-limited list scrolls instead of shrinking them.
+  .cck-#{$block}__option {
+    flex: none;
+    box-sizing: border-box;
+    display: flex;
+    // A description takes a row of its own under the text, with no gap between the rows.
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cck-#{$block}-option-gap);
+    row-gap: 0;
+    min-block-size: var(--cck-#{$block}-option-min-height);
+    padding: var(--cck-#{$block}-option-padding-block) var(--cck-#{$block}-option-padding-inline);
+    border-radius: var(--cck-#{$block}-option-radius);
+    cursor: pointer;
+    font-weight: var(--cck-#{$block}-option-font-weight);
+    user-select: none;
+
+    // The fill is the indicator of the active row, with the pointer and with the keyboard; it takes no ring.
+    &[data-highlighted] {
+      background-color: var(--cck-#{$block}-option-highlight-bg);
+    }
+
+    // The row keeps its look and fades.
+    &[data-disabled] {
+      opacity: var(--cck-#{$block}-option-disabled-opacity);
+      cursor: not-allowed;
+    }
+
+    // An option that the search does not match is `hidden`. An author rule beats the user-agent [hidden] rule, so the
+    // theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-#{$block}__option-content {
+    box-sizing: border-box;
+    flex: 1;
+    min-inline-size: 0;
+    order: 2;
+  }
+
+  // The indicator reserves its box in every option, so the text lines up whether or not it is selected. A single
+  // list puts the check after the text (the indicator moves to the end); a multiple list puts a box before it. The
+  // check is the theme's icon (its `components.select.icons`), shown while the option is selected; the box of a multiple list
+  // stays CSS and the icon takes the mark color inside it.
+  .cck-#{$block}__option-indicator {
+    flex: none;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--cck-#{$block}-indicator-size);
+    block-size: var(--cck-#{$block}-indicator-size);
+    font-size: var(--cck-#{$block}-indicator-size);
+    color: var(--cck-#{$block}-indicator-color);
+    order: 3;
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // The `indicator` option picks the mark: `checkbox` draws the box, `checkmark` keeps the check after the text and
+  // `none` hides the part. Without it a multiple list draws the box.
+  $box: ':is([data-multiple]:not([data-indicator]), [data-indicator="checkbox"])';
+
+  .cck-#{$block}__content#{$box} .cck-#{$block}__option-indicator {
+    order: 0;
+    border: var(--cck-#{$block}-indicator-box-border-width) solid var(--cck-#{$block}-indicator-box-border-color);
+    border-radius: var(--cck-#{$block}-indicator-box-radius);
+    background-color: var(--cck-#{$block}-indicator-box-bg);
+    box-shadow: var(--cck-#{$block}-indicator-box-shadow);
+    font-size: var(--cck-#{$block}-indicator-box-mark-size);
+  }
+
+  .cck-#{$block}__content#{$box} .cck-#{$block}__option[data-selected] .cck-#{$block}__option-indicator {
+    border-color: var(--cck-#{$block}-indicator-box-checked-bg);
+    background-color: var(--cck-#{$block}-indicator-box-checked-bg);
+    color: var(--cck-#{$block}-indicator-box-checked-mark-color);
+  }
+
+  .cck-#{$block}__content[data-indicator='none'] .cck-#{$block}__option-indicator {
+    display: none;
+  }
+
+  // Without the mark the selected row takes a fill of its own, stronger than the highlight, and a heavier text.
+  .cck-#{$block}__content[data-indicator='none'] .cck-#{$block}__option[data-selected] {
+    background-color: var(--cck-#{$block}-option-selected-bg);
+    font-weight: var(--cck-#{$block}-option-selected-font-weight);
+  }
+
+  // The active row keeps a cue of its own on a selected row: a fill one step stronger than the selected one.
+  .cck-#{$block}__content[data-indicator='none'] .cck-#{$block}__option[data-selected][data-highlighted] {
+    background-color: var(--cck-#{$block}-option-selected-highlight-bg);
+  }
+
+  .cck-#{$block}__option-group {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // A small muted line over its options, lined up with their text. An icon in it follows the text size.
+  .cck-#{$block}__option-group-label {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--cck-#{$block}-group-label-gap);
+    padding: var(--cck-#{$block}-group-label-padding-block) var(--cck-#{$block}-option-padding-inline);
+    color: var(--cck-#{$block}-group-label-color);
+    font-size: var(--cck-#{$block}-group-label-font-size);
+    font-weight: var(--cck-#{$block}-group-label-font-weight);
+    line-height: var(--cck-#{$block}-group-label-line-height);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-#{$block}__option-group[data-disabled] > .cck-#{$block}__option-group-label {
+    opacity: var(--cck-#{$block}-option-disabled-opacity);
+  }
+
+  // A border line (not a background), so forced colors keep it: the border color is a system color there. It
+  // runs from edge to edge of the list, through the list's padding.
+  .cck-#{$block}__separator {
+    box-sizing: border-box;
+    display: block;
+    flex: none;
+    block-size: 0;
+    margin-block: var(--cck-#{$block}-content-padding);
+    margin-inline: calc(-1 * var(--cck-#{$block}-content-padding));
+    border-block-start: var(--cck-#{$block}-content-border-width) solid var(--cck-#{$block}-content-border-color);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // The message while no option matches: a centred line of muted text.
+  .cck-#{$block}__empty {
+    box-sizing: border-box;
+    display: block;
+    flex: none;
+    padding: var(--cck-#{$block}-empty-padding-block) var(--cck-#{$block}-option-padding-inline);
+    color: var(--cck-#{$block}-empty-color);
+    text-align: center;
+
+    // The status region is in the DOM before its message, so while it is empty it takes no box. It keeps its
+    // `display`, so it stays in the accessibility tree.
+    &:empty {
+      padding: 0;
+      block-size: 0;
+    }
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-#{$block}__option-leading {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    order: 1;
+    font-size: var(--cck-#{$block}-option-leading-icon-size);
+    color: var(--cck-#{$block}-option-leading-color);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // A second line under the text, as wide as the row, after the leading part, the text and the check. The indents
+  // below put it under the text: the leading part and the box of a multiple list come before the text. Its own
+  // width stays out of the width of the row (`contain`), so the list is as wide as its widest single line and a
+  // long description wraps.
+  .cck-#{$block}__option-description {
+    box-sizing: border-box;
+    display: block;
+    flex: 1 0 100%;
+    contain: inline-size;
+    order: 4;
+    color: var(--cck-#{$block}-option-description-color);
+    font-family: var(--cck-#{$block}-option-description-font-family);
+    font-size: var(--cck-#{$block}-option-description-font-size);
+    font-weight: var(--cck-#{$block}-option-description-font-weight);
+    line-height: var(--cck-#{$block}-option-description-line-height);
+    letter-spacing: var(--cck-#{$block}-option-description-letter-spacing);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-#{$block}__option:has(> .cck-#{$block}__option-leading) > .cck-#{$block}__option-description {
+    padding-inline-start: calc(var(--cck-#{$block}-option-leading-icon-size) + var(--cck-#{$block}-option-gap));
+  }
+
+  $content-box: '.cck-#{$block}__content:is([data-multiple]:not([data-indicator]), [data-indicator="checkbox"])';
+
+  #{$content-box} .cck-#{$block}__option > .cck-#{$block}__option-description {
+    padding-inline-start: calc(var(--cck-#{$block}-indicator-size) + var(--cck-#{$block}-option-gap));
+  }
+
+  #{$content-box} .cck-#{$block}__option:has(> .cck-#{$block}__option-leading) > .cck-#{$block}__option-description {
+    padding-inline-start: calc(
+      var(--cck-#{$block}-indicator-size) + var(--cck-#{$block}-option-leading-icon-size) + 2 *
+        var(--cck-#{$block}-option-gap)
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cck-#{$block}__content[data-state='open'] {
+      animation: cck-#{$block}-in var(--cck-#{$block}-content-motion-duration) ease-out;
+    }
+
+    .cck-#{$block}__content[data-state='closed'] {
+      animation: cck-#{$block}-out var(--cck-#{$block}-content-motion-duration) ease-in forwards;
+    }
+
+    .cck-#{$block}__content[data-side='top'] {
+      --cck-#{$block}-slide-x: 0px;
+      --cck-#{$block}-slide-y: var(--cck-#{$block}-content-motion-distance);
+    }
+
+    .cck-#{$block}__content[data-side='bottom'] {
+      --cck-#{$block}-slide-x: 0px;
+      --cck-#{$block}-slide-y: calc(-1 * var(--cck-#{$block}-content-motion-distance));
+    }
+
+    .cck-#{$block}__content[data-side='start'] {
+      --cck-#{$block}-slide-x: var(--cck-#{$block}-content-motion-distance);
+      --cck-#{$block}-slide-y: 0px;
+
+      &:dir(rtl) {
+        --cck-#{$block}-slide-x: calc(-1 * var(--cck-#{$block}-content-motion-distance));
+      }
+    }
+
+    .cck-#{$block}__content[data-side='end'] {
+      --cck-#{$block}-slide-x: calc(-1 * var(--cck-#{$block}-content-motion-distance));
+      --cck-#{$block}-slide-y: 0px;
+
+      &:dir(rtl) {
+        --cck-#{$block}-slide-x: var(--cck-#{$block}-content-motion-distance);
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .cck-#{$block}__content {
+      border-color: CanvasText;
+      box-shadow: none;
+    }
+
+    // Without the indicator the selected fill is the only cue and forced colors drop it: an outline stays, and the
+    // highlight (a background) does not use one.
+    .cck-#{$block}__content[data-indicator='none'] .cck-#{$block}__option[data-selected] {
+      outline: var(--cck-#{$block}-content-focus-width) solid CanvasText;
+      outline-offset: calc(-1 * var(--cck-#{$block}-content-focus-width));
+    }
+
+    // The second selector outweighs the selected fill of a list without the indicator.
+    .cck-#{$block}__option[data-highlighted],
+    .cck-#{$block}__content[data-indicator='none'] .cck-#{$block}__option[data-selected][data-highlighted] {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    // The indicator sets its own color, so it does not inherit the option's HighlightText.
+    .cck-#{$block}__option[data-highlighted] .cck-#{$block}__option-indicator {
+      color: HighlightText;
+    }
+
+    .cck-#{$block}__option[data-disabled],
+    .cck-#{$block}__option-group[data-disabled] > .cck-#{$block}__option-group-label {
+      color: GrayText;
+      opacity: 1;
+    }
+
+    .cck-#{$block}__separator {
+      border-block-start-color: CanvasText;
+    }
+
+    .cck-#{$block}__content#{$box} .cck-#{$block}__option-indicator {
+      border-color: CanvasText;
+      background-color: Canvas;
+      box-shadow: none;
+    }
+
+    .cck-#{$block}__content#{$box} .cck-#{$block}__option[data-selected] .cck-#{$block}__option-indicator {
+      border-color: CanvasText;
+      background-color: CanvasText;
+      color: Canvas;
+    }
+
+    $muted: list.join(
+      ('.cck-#{$block}__empty', '.cck-#{$block}__option-description', '.cck-#{$block}__option-leading'),
+      $forced-text-also,
+      comma
+    );
+
+    #{$muted} {
+      color: CanvasText;
+    }
+
+    .cck-#{$block}__option[data-disabled] > .cck-#{$block}__option-leading,
+    .cck-#{$block}__option[data-disabled] .cck-#{$block}__option-description {
+      color: GrayText;
+    }
+
+    // The highlighted option is Highlight on HighlightText; its parts follow it.
+    .cck-#{$block}__option[data-highlighted] > .cck-#{$block}__option-leading,
+    .cck-#{$block}__option[data-highlighted] .cck-#{$block}__option-description {
+      color: HighlightText;
+    }
+  }
+
+  @keyframes cck-#{$block}-in {
+    from {
+      opacity: 0;
+      translate: var(--cck-#{$block}-slide-x, 0px) var(--cck-#{$block}-slide-y, 0px);
+    }
+  }
+
+  @keyframes cck-#{$block}-out {
+    to {
+      opacity: 0;
+      translate: var(--cck-#{$block}-slide-x, 0px) var(--cck-#{$block}-slide-y, 0px);
+    }
+  }
+}

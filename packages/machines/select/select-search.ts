@@ -1,3 +1,4 @@
+import type { SelectListState } from './select-list.types';
 import type { SelectSearchProps } from './select-search.types';
 import { createSelectSearchKeyDown } from './select-keyboard';
 import { selectItemId, selectOptionDescriptionId } from './select-ids';
@@ -44,7 +45,7 @@ function searchProps<T>(
  * @param state - The Select state.
  * @returns The set of keys.
  */
-export function shownSelectKeys<T>(state: SelectState<T>): ReadonlySet<string> {
+export function shownSelectKeys<T>(state: SelectListState<T>): ReadonlySet<string> {
   return new Set(visibleSelectItems(state).map((item) => item.key));
 }
 

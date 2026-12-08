@@ -23,3 +23,6 @@ export type OptionalOption<
 
 /** An option on the content part only. */
 export type ContentOption<V extends readonly (string | boolean)[]> = Option<V, readonly ['content']>;
+
+/** An option on the viewport part only. */
+export type ViewportOption<V extends readonly (string | boolean)[]> = Option<V, readonly ['viewport']>;

@@ -1,0 +1,150 @@
+@use '../state';
+
+// Message dialog rules (Alert, Confirm, Prompt). Wrapped in `@layer cocokits` by the entries that include this mixin.
+// The root sits inside the shipped Dialog content; the Dialog header, body, footer, title and Close keep the Dialog
+// rules. The two actions are own parts with the Button `md` look from tokens, because the Button draws its variant and
+// color from its own options. The tone (`data-cck-color`) sits on the icon and the confirm action, so their color
+// tokens are emitted on those parts. The pending confirm is styled by `[data-pending]` only.
+@mixin rules {
+  // The dialog that holds a message dialog always has the message dialog measures, whatever Dialog size is set. The
+  // only rule that names another block.
+  .cck-dialog__content:has(> .cck-message-dialog) {
+    max-inline-size: var(--cck-message-dialog-max-inline-size);
+    padding: var(--cck-message-dialog-padding);
+  }
+
+  // A column that stretches. The gap of the root separates header, body and footer, so the footer keeps no extra
+  // space above itself.
+  .cck-message-dialog {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: var(--cck-message-dialog-gap);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    // Beats the space the Dialog gives a footer outside the gap of its content (`:not(.cck-dialog__content > *)`).
+    > .cck-dialog__footer:not(.cck-dialog__content > *) {
+      padding-block: 0;
+    }
+  }
+
+  .cck-message-dialog__icon {
+    box-sizing: border-box;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--cck-message-dialog-icon-size);
+    block-size: var(--cck-message-dialog-icon-size);
+    color: var(--cck-message-dialog-icon-color);
+    font-size: var(--cck-message-dialog-icon-size);
+
+    &[hidden] {
+      display: none;
+    }
+
+    > .cck-svg-icon:not([data-size]) {
+      font-size: var(--cck-message-dialog-icon-size);
+    }
+  }
+
+  .cck-message-dialog__field {
+    box-sizing: border-box;
+    display: block;
+    inline-size: 100%;
+    margin: 0;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // The two actions: the Button recipe. Hover and press mix the ink into the fill.
+  .cck-message-dialog__cancel,
+  .cck-message-dialog__confirm {
+    --_fill: transparent;
+    --_ink: currentcolor;
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--cck-message-dialog-action-gap);
+    padding-inline: var(--cck-message-dialog-action-padding-inline);
+    padding-block: 0;
+    min-block-size: var(--cck-message-dialog-action-height);
+    border: var(--cck-message-dialog-action-border-width) solid transparent;
+    border-radius: var(--cck-message-dialog-action-radius);
+    background-color: var(--_fill);
+    box-shadow: var(--cck-message-dialog-action-shadow);
+    color: var(--_ink);
+    font-family: var(--cck-message-dialog-action-font-family);
+    font-size: var(--cck-message-dialog-action-font-size);
+    line-height: var(--cck-message-dialog-action-font-line-height);
+    letter-spacing: var(--cck-message-dialog-action-font-letter-spacing);
+    font-weight: var(--cck-message-dialog-action-font-weight);
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+
+    @include state.transition(background-color, border-color, color, box-shadow);
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover:not([data-pending]) {
+      background-color: state.layer(var(--_fill), var(--_ink), var(--cck-message-dialog-action-hover-mix));
+    }
+
+    &:active:not([data-pending]) {
+      background-color: state.layer(var(--_fill), var(--_ink), var(--cck-message-dialog-action-active-mix));
+    }
+
+    // Pending: a validator runs. The button stays focusable, so it fades and shows the not-allowed cursor.
+    &[data-pending] {
+      opacity: var(--cck-message-dialog-action-disabled-opacity);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: var(--cck-message-dialog-action-focus-width) solid var(--cck-message-dialog-action-focus-color);
+      outline-offset: var(--cck-message-dialog-action-focus-offset);
+    }
+  }
+
+  .cck-message-dialog__cancel {
+    --_fill: var(--cck-message-dialog-cancel-bg);
+    --_ink: var(--cck-message-dialog-cancel-label-color);
+
+    border-color: var(--cck-message-dialog-cancel-border-color);
+  }
+
+  .cck-message-dialog__confirm {
+    --_fill: var(--cck-message-dialog-confirm-bg);
+    --_ink: var(--cck-message-dialog-confirm-label-color);
+  }
+
+  @media (forced-colors: active) {
+    .cck-message-dialog__cancel,
+    .cck-message-dialog__confirm {
+      border-color: ButtonText;
+
+      &[data-pending] {
+        border-color: GrayText;
+        color: GrayText;
+        opacity: 1;
+      }
+
+      &:focus-visible {
+        outline-color: Highlight;
+      }
+    }
+  }
+}

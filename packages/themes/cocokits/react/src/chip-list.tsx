@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext, type ReactElement } from 'react';
+import { useContext, useMemo, type ReactElement } from 'react';
 import {
   ChipList as BaseChipList,
   type ChipListEntry,
@@ -8,7 +8,7 @@ import {
 } from '@cocokits/react/chip-list';
 import { ThemeOptionsProvider } from '@cocokits/react-core';
 import { resolveInheritedValue, type CocokitsThemeConfig } from '@cocokits/theme-cocokits';
-import { FormFieldThemeContext } from './theme-contexts';
+import { ChipListThemeContext, FormFieldThemeContext } from './theme-contexts';
 
 type ChipListOptions = CocokitsThemeConfig['components']['chip-list'];
 
@@ -26,10 +26,13 @@ export interface ChipListProps<T extends ChipListEntry = string> extends BaseChi
 function ThemedChipList<T extends ChipListEntry = string>({ size, ...props }: ChipListProps<T>): ReactElement {
   const field = useContext(FormFieldThemeContext);
   const resolved = resolveInheritedValue(size, field.size);
+  const parent = useMemo(() => ({ size: resolved }), [resolved]);
   return (
-    <ThemeOptionsProvider componentName="chip-list" options={{ size: resolved }}>
-      <BaseChipList {...props} />
-    </ThemeOptionsProvider>
+    <ChipListThemeContext value={parent}>
+      <ThemeOptionsProvider componentName="chip-list" options={{ size: resolved }}>
+        <BaseChipList {...props} />
+      </ThemeOptionsProvider>
+    </ChipListThemeContext>
   );
 }
 
@@ -41,7 +44,8 @@ interface ChipListComponent {
 
 /**
  * The cocokits ChipList. It renders the base ChipList and supplies `size` to it, which renders `data-size` on the
- * root; the theme sizes the row and the text box from it. The chips the list renders keep the size of a chip. The
+ * root; the theme sizes the row and the text box from it. The chips the list renders keep the size of a chip; a
+ * `Chip` you write inside the list takes the size of the list. The
  * option resolves in order: the prop, then the size of the `FormField` around it, then the `ThemeProvider` override,
  * then the config default; `null` removes the attribute. The theme needs a `ThemeProvider`.
  *

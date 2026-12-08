@@ -1,0 +1,76 @@
+import { Component } from '@angular/core';
+import { render } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CckToastImports } from '../index';
+import { ToastBody, must, settle, setup, stubPopover, toasts } from './fixtures';
+
+beforeEach(stubPopover);
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+describe('CckToast.openFromComponent', () => {
+  it('draws the own content in the root, with its data, ref and the four parts', async () => {
+    const { service } = await setup();
+    const ref = service.openFromComponent(ToastBody, { data: 'Own title', id: 'own', duration: 0, type: 'error' });
+    await settle();
+    const [toast] = toasts();
+    expect(toast.getAttribute('data-type')).toBe('error');
+    expect(toast.querySelector('.cck-toast__title')?.textContent).toBe('Own title');
+    expect(toast.querySelector('.cck-toast__title')?.id).toBe('own-title');
+    expect(toast.querySelector('.cck-toast__description')?.id).toBe('own-description');
+    expect(toast.getAttribute('aria-labelledby')).toBe('own-title');
+    expect(toast.getAttribute('aria-describedby')).toBe('own-description');
+    expect(toast.querySelector('button.cck-toast__action')?.textContent).toBe('Act');
+    expect(toast.querySelector('button.cck-toast__close')?.getAttribute('aria-label')).toBe('Close');
+    expect(ref.instance).toBeInstanceOf(ToastBody);
+    expect(ref.instance?.ref).toBe(ref);
+    expect(toast.querySelectorAll('.cck-toast__title')).toHaveLength(1);
+  });
+
+  it('presses the action of own content as the action of the toast', async () => {
+    const user = userEvent.setup();
+    const { service } = await setup();
+    const ref = service.openFromComponent(ToastBody, { data: 'x', duration: 0 });
+    const seen: boolean[] = [];
+    ref.onAction().subscribe(() => seen.push(true));
+    await settle();
+    await user.click(must(document.querySelector<HTMLElement>('.cck-toast__action')));
+    await vi.waitFor(() => {
+      expect(toasts()).toHaveLength(0);
+    });
+    expect(seen).toEqual([true]);
+    expect(ref.instance).toBeNull();
+  });
+});
+
+describe('CckToast.openFromTemplate', () => {
+  it('draws the template with its data and keeps the name the author gave the close button', async () => {
+    const { host, service } = await setup();
+    const ref = service.openFromTemplate(host.template(), { data: 'Template title', duration: 0 });
+    await settle();
+    const [toast] = toasts();
+    expect(toast.querySelector('.cck-toast__title')?.textContent).toBe('Template title');
+    expect(toast.querySelector('.cck-toast__description')?.textContent).toBe('From a template');
+    const close = toast.querySelector('#tpl-close');
+    expect(close?.getAttribute('aria-label')).toBe('Dismiss it');
+    expect(close?.textContent).toBe('x');
+    expect(close?.querySelector('svg')).toBeNull();
+    ref.dismiss();
+    await settle();
+    await vi.waitFor(() => {
+      expect(toasts()).toHaveLength(0);
+    });
+  });
+});
+
+describe('toast parts outside a toast', () => {
+  it('throw a clear error', async () => {
+    @Component({ selector: 'lonely', imports: [CckToastImports], template: `<cck-toast-title>x</cck-toast-title>` })
+    class Lonely {
+      readonly name = 'lonely';
+    }
+    await expect(render(Lonely)).rejects.toThrow(/CocoKits: <cck-toast-title> must be placed inside a toast/);
+  });
+});

@@ -1,0 +1,57 @@
+{
+  "$meta": { "globalPrefix": "cck" },
+  "collections": [
+    {
+      "name": "Progress / Size",
+      "tier": 3,
+      "prefix": "progress",
+      "defaultMode": "md",
+      "modes": ["xs", "sm", "md", "lg"],
+      "tokens": [
+        { "name": "track-height", "type": "number", "unit": "px", "valuesByMode": { "xs": "{Core / Size#size-2}", "sm": "{Core / Size#size-4}", "md": "{Core / Size#size-6}", "lg": "{Core / Size#size-8}" } },
+        { "name": "circle-size", "type": "number", "unit": "px", "valuesByMode": { "xs": "{Core / Size#size-16}", "sm": "{Core / Size#size-48}", "md": "{Core / Size#size-64}", "lg": "{Core / Size#size-80}" } },
+        { "name": "ring-thickness", "type": "number", "unit": "px", "valuesByMode": { "xs": "{Core / Size#size-2}", "sm": "{Core / Size#size-4}", "md": "{Core / Size#size-6}", "lg": "{Core / Size#size-8}" } },
+        { "name": "gap", "type": "number", "unit": "px", "valuesByMode": { "xs": "{Theme / Spacing#spacing-3}", "sm": "{Theme / Spacing#spacing-3}", "md": "{Theme / Spacing#spacing-3}", "lg": "{Theme / Spacing#spacing-4}" } },
+        { "name": "value-font-family", "type": "string", "valuesByMode": { "xs": "{Theme / Typography#text-xs/font-family}", "sm": "{Theme / Typography#text-xs/font-family}", "md": "{Theme / Typography#text-sm/font-family}", "lg": "{Theme / Typography#text-sm/font-family}" } },
+        { "name": "value-font-size", "type": "number", "unit": "px", "valuesByMode": { "xs": "{Theme / Typography#text-xs/font-size}", "sm": "{Theme / Typography#text-xs/font-size}", "md": "{Theme / Typography#text-sm/font-size}", "lg": "{Theme / Typography#text-sm/font-size}" } },
+        { "name": "value-line-height", "type": "number", "unit": "unitless", "valuesByMode": { "xs": "{Theme / Typography#text-xs/line-height}", "sm": "{Theme / Typography#text-xs/line-height}", "md": "{Theme / Typography#text-sm/line-height}", "lg": "{Theme / Typography#text-sm/line-height}" } },
+        { "name": "value-letter-spacing", "type": "number", "unit": "em", "valuesByMode": { "xs": "{Theme / Typography#text-xs/letter-spacing}", "sm": "{Theme / Typography#text-xs/letter-spacing}", "md": "{Theme / Typography#text-sm/letter-spacing}", "lg": "{Theme / Typography#text-sm/letter-spacing}" } },
+        { "name": "circle-value-font-family", "type": "string", "valuesByMode": { "xs": "{Theme / Typography#text-sm/font-family}", "sm": "{Theme / Typography#text-sm/font-family}", "md": "{Theme / Typography#text-md/font-family}", "lg": "{Theme / Typography#text-lg/font-family}" } },
+        { "name": "circle-value-font-size", "type": "number", "unit": "px", "valuesByMode": { "xs": "{Theme / Typography#text-sm/font-size}", "sm": "{Theme / Typography#text-sm/font-size}", "md": "{Theme / Typography#text-md/font-size}", "lg": "{Theme / Typography#text-lg/font-size}" } },
+        { "name": "circle-value-line-height", "type": "number", "unit": "unitless", "valuesByMode": { "xs": "{Theme / Typography#text-sm/line-height}", "sm": "{Theme / Typography#text-sm/line-height}", "md": "{Theme / Typography#text-md/line-height}", "lg": "{Theme / Typography#text-lg/line-height}" } },
+        { "name": "circle-value-letter-spacing", "type": "number", "unit": "em", "valuesByMode": { "xs": "{Theme / Typography#text-sm/letter-spacing}", "sm": "{Theme / Typography#text-sm/letter-spacing}", "md": "{Theme / Typography#text-md/letter-spacing}", "lg": "{Theme / Typography#text-lg/letter-spacing}" } }
+      ]
+    },
+    {
+      "name": "Progress / Speed",
+      "tier": 3,
+      "prefix": "progress",
+      "defaultMode": "normal",
+      "modes": ["normal", "slow", "fast"],
+      "tokens": [{ "name": "motion-duration", "type": "string", "valuesByMode": { "normal": "1.6s", "slow": "2.6s", "fast": "0.9s" } }]
+    },
+    {
+      "name": "Progress / Structure",
+      "tier": 3,
+      "prefix": "progress",
+      "defaultMode": "Default",
+      "modes": ["Default"],
+      "tokens": [
+        { "name": "track-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#surface/3}" } },
+        { "name": "indicator-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Active Color#color}" } },
+        { "name": "track-radius", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Radius#radius-full}" } },
+        { "name": "label-gap", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Spacing#spacing-3}" } },
+        { "name": "label-font-family", "type": "string", "valuesByMode": { "Default": "{Theme / Typography#text-sm/font-family}" } },
+        { "name": "label-font-size", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Typography#text-sm/font-size}" } },
+        { "name": "label-line-height", "type": "number", "unit": "unitless", "valuesByMode": { "Default": "{Theme / Typography#text-sm/line-height}" } },
+        { "name": "label-letter-spacing", "type": "number", "unit": "em", "valuesByMode": { "Default": "{Theme / Typography#text-sm/letter-spacing}" } },
+        { "name": "label-font-weight", "type": "number", "unit": "unitless", "valuesByMode": { "Default": "{Core / Typography#font-weight/medium}" } },
+        { "name": "label-text-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#text/1}" } },
+        { "name": "value-font-weight", "type": "number", "unit": "unitless", "valuesByMode": { "Default": "{Core / Typography#font-weight/medium}" } },
+        { "name": "circle-value-font-weight", "type": "number", "unit": "unitless", "valuesByMode": { "Default": "{Core / Typography#font-weight/semibold}" } },
+        { "name": "value-text-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#text/2}" } },
+        { "name": "idle-opacity", "type": "number", "unit": "%", "valuesByMode": { "Default": "{Theme / Opacity#opacity-40}" } }
+      ]
+    }
+  ]
+}
