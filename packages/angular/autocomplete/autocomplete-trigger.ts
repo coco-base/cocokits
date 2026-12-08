@@ -114,13 +114,14 @@ export class CckAutocompleteTrigger<V = string>
 {
   /**
    * The panel this input opens. Pass the template reference of the `cck-autocomplete` that holds the options.
+   * With `multiple`, the panel is typed by one item of the list.
    * @example
    * <input [cckAutocomplete]="auto" aria-label="Dish" />
    * <cck-autocomplete #auto="cckAutocomplete">...</cck-autocomplete>
    * @cckSemantic none
    * @cckParity Only this framework has this member.
    */
-  readonly cckAutocomplete = input.required<CckAutocomplete<V>>();
+  readonly cckAutocomplete = input.required<CckAutocomplete<CckAutocompleteItem<V>>>();
 
   /**
    * The selected value. A single Autocomplete holds the value of one option, or the typed text when the panel has
