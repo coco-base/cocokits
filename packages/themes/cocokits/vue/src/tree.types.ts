@@ -1,14 +1,7 @@
-import type {
-  TreeItemProps as BaseTreeItemProps,
-  TreeNode,
-  TreeRootProps as BaseTreeRootProps,
-} from '@cocokits/vue/tree';
+import type { TreeItemProps as BaseTreeItemProps, TreeRootProps as BaseTreeRootProps } from '@cocokits/vue/tree';
 import type { CocokitsThemeConfig } from '@cocokits/theme-cocokits';
 
 type TreeOptions = CocokitsThemeConfig['components']['tree'];
-
-/** The visible nodes of a tree, as the default slot of the root receives them. */
-export type TreeNodeList<T> = readonly TreeNode<T>[];
 
 /** The `size` values of the cocokits theme. */
 export type TreeSize = TreeOptions['size']['values'][number];

@@ -1,8 +1,8 @@
 <script setup lang="ts" generic="T">
-import { TreeRoot as BaseTreeRoot, type TreeRootEmits } from '@cocokits/vue/tree';
+import { TreeRoot as BaseTreeRoot, type TreeNode, type TreeRootEmits } from '@cocokits/vue/tree';
 import { provideThemeOptions } from '@cocokits/vue-core';
 import { forwardModels } from './forward-models';
-import type { TreeNodeList, TreeRootProps } from './tree.types';
+import type { TreeRootProps } from './tree.types';
 
 defineOptions({ name: 'TreeRoot' });
 
@@ -30,7 +30,7 @@ defineSlots<{
      * @cckParity Slot prop: the list of the visible nodes.
      * @remarks Slot prop: the list of the visible nodes.
      */
-    nodes: TreeNodeList<T>;
+    nodes: readonly TreeNode[];
   }): unknown;
 }>();
 
