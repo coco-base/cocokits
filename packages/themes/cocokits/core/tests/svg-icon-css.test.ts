@@ -4,7 +4,16 @@ import { declarationsOf, read, ref, selectorsOf, sizeTokenOf, tokensCss } from '
 const ROOT = '.cck-svg-icon';
 const SVG = '.cck-svg-icon > .cck-svg-icon__svg';
 /** The per-component sheets whose parts show an icon (or hold a SvgIcon), and the SvgIcon sheet itself. */
-const SHEETS = ['select', 'accordion', 'checkbox', 'chip', 'chip-list', 'icon-button', 'svg-icon'] as const;
+const SHEETS = [
+  'select',
+  'accordion',
+  'checkbox',
+  'chip',
+  'chip-list',
+  'icon-button',
+  'number-field',
+  'svg-icon',
+] as const;
 const sheet = (name: string): string => read('dist', 'components', `${name}.css`);
 const occurrences = (css: string, text: string): number => css.split(text).length - 1;
 const layerBody = (css: string): string => css.slice(css.indexOf('@layer cocokits {'));
@@ -99,7 +108,7 @@ describe('styles.css (AC 23)', () => {
   // A component may size a direct SvgIcon child (`> .cck-svg-icon:not([data-size])`); the SvgIcon's own rules (the
   // box, the svg, the size and color options) stay in `_svg-icon.scss` and its entries.
   it('keeps the SvgIcon rules out of the rules mixins of the components, so they cannot repeat', () => {
-    for (const block of ['select', 'accordion', 'checkbox', 'chip', 'chip-list', 'icon-button']) {
+    for (const block of ['select', 'accordion', 'checkbox', 'chip', 'chip-list', 'icon-button', 'number-field']) {
       const rules = read('src', 'styles', 'components', `_${block}.scss`);
       expect(rules, block).not.toMatch(/\.cck-svg-icon\s*\{/);
       expect(rules, block).not.toContain('.cck-svg-icon__svg');

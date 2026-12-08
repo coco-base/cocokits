@@ -105,6 +105,9 @@ export type {
 } from './avatar-label.types';
 export { default as Chip } from './Chip.vue';
 export type { ChipProps, ChipSize } from './chip.types';
+export { default as NumberFieldRoot } from './NumberFieldRoot.vue';
+export { NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput } from '@cocokits/vue/number-field';
+export type { NumberFieldRootProps, NumberFieldSize } from './number-field.types';
 export { default as ChipList } from './ChipList.vue';
 export type { ChipListProps, ChipListSize } from './chip-list.types';
 export { default as MenuContent } from './MenuContent.vue';

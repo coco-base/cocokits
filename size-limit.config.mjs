@@ -208,6 +208,10 @@ const entries = [
   { name: '@cocokits/angular/table', path: 'dist/packages/angular/fesm2022/cocokits-angular-table.mjs', limit: '4020 B' },
   { name: '@cocokits/react/table', path: 'packages/react/dist/table/index.js', limit: '4370 B' },
   { name: '@cocokits/vue/table', path: 'packages/vue/dist/table/index.js', limit: '4220 B' },
+  { name: '@cocokits/machines/number-field', path: 'packages/machines/dist/number-field/index.js', limit: '3520 B' },
+  { name: '@cocokits/angular/number-field', path: 'dist/packages/angular/fesm2022/cocokits-angular-number-field.mjs', limit: '4160 B' },
+  { name: '@cocokits/react/number-field', path: 'packages/react/dist/number-field/index.js', limit: '5 kB' },
+  { name: '@cocokits/vue/number-field', path: 'packages/vue/dist/number-field/index.js', limit: '4800 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

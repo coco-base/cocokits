@@ -84,6 +84,8 @@ const HOVER_BLOCKS = [
   // A chip's remove button tints on hover; a chip list's box shows it on its border, as a text box.
   'chip',
   'chip-list',
+  // The steppers of a number field fill on hover and press; its box shows hover on its border.
+  'number-field',
   'menu',
   // A body row highlights on hover, and the triggers tint (table-css.test.ts asserts it).
   'table',

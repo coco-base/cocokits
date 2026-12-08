@@ -1,0 +1,7 @@
+@use '_number-field' as number-field;
+@use '_svg-icon' as svg-icon;
+
+@layer cocokits {
+  @include number-field.rules;
+  @include svg-icon.rules;
+}

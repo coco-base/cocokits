@@ -9,6 +9,7 @@ import { CckCheckboxImports } from '@cocokits/angular/checkbox';
 import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckDateFieldImports } from '@cocokits/angular/date-field';
+import { CckNumberFieldImports } from '@cocokits/angular/number-field';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckIconButtonImports } from '@cocokits/angular/icon-button';
 import { CckRadioImports } from '@cocokits/angular/radio';
@@ -33,6 +34,7 @@ import {
   CckButtonTheme,
   CckCheckboxTheme,
   CckChipListTheme,
+  CckNumberFieldTheme,
   CckChipTheme,
   CckDateFieldTheme,
   CckFormFieldTheme,
@@ -130,6 +132,12 @@ const rows = [
     host: 'cck-time-field',
     imports: [...CckTimeFieldImports, CckTimeFieldTheme],
     markup: '<cck-time-field aria-label="x" size="lg"></cck-time-field>',
+    check: ['size'],
+  },
+  {
+    host: 'cck-number-field',
+    imports: [...CckNumberFieldImports, CckNumberFieldTheme],
+    markup: '<cck-number-field size="lg"><input cckNumberFieldInput aria-label="x" /></cck-number-field>',
     check: ['size'],
   },
   {

@@ -6,6 +6,8 @@ import {
   AvatarRoot,
   ChipList,
   DateFieldRoot,
+  NumberFieldInput,
+  NumberFieldRoot,
   FormField,
   Radio,
   RadioGroup,
@@ -126,6 +128,18 @@ export const inheritCases: InheritCase[] = [
     parent: 'sm',
     own: 'lg',
     ui: (p, o) => field(p, h(TimeFieldRoot, { 'aria-label': 'Start', size: o } as never)),
+  },
+  {
+    name: 'number field from form field',
+    root: 'cck-number-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) =>
+      field(
+        p,
+        h(NumberFieldRoot, { size: o } as never, () => h(NumberFieldInput, { 'aria-label': 'Quantity' })),
+      ),
   },
 ];
 

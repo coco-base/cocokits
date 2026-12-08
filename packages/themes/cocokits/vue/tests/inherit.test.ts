@@ -11,6 +11,8 @@ import {
   AvatarRoot,
   ChipList,
   DateFieldRoot,
+  NumberFieldInput,
+  NumberFieldRoot,
   FormField,
   Input,
   Radio,
@@ -96,6 +98,17 @@ const rows: Row[] = [
     parent: 'form-field',
     root: '.cck-time-field',
     ui: (parent, own, wrap) => field(parent, wrap(h(TimeFieldRoot, { 'aria-label': 'Start', size: own } as never))),
+  },
+  {
+    child: 'number-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-number-field',
+    ui: (parent, own, wrap) =>
+      field(
+        parent,
+        wrap(h(NumberFieldRoot, { size: own } as never, () => h(NumberFieldInput, { 'aria-label': 'Quantity' }))),
+      ),
   },
   {
     child: 'avatar',

@@ -6,6 +6,7 @@ import {
   ChipList,
   DateField,
   FormField,
+  NumberField,
   Radio,
   RadioGroup,
   Select,
@@ -153,6 +154,20 @@ export const inheritCases: InheritCase[] = [
     ui: (p, o) => (
       <FormField size={loose(p)}>
         <TimeField.Root aria-label="Start" size={loose(o)} />
+      </FormField>
+    ),
+  },
+  {
+    name: 'number field from form field',
+    root: 'cck-number-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <FormField size={loose(p)}>
+        <NumberField.Root size={loose(o)}>
+          <NumberField.Input aria-label="Quantity" />
+        </NumberField.Root>
       </FormField>
     ),
   },

@@ -10,6 +10,7 @@ import { CckDateFieldImports } from '@cocokits/angular/date-field';
 import { CckDividerImports } from '@cocokits/angular/divider';
 import { CckFieldErrorImports } from '@cocokits/angular/field-error';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
+import { CckNumberFieldImports } from '@cocokits/angular/number-field';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
@@ -108,6 +109,26 @@ const rows = [
     markup:
       '<cck-chip-list aria-label="x" name="n" form="f" disabled readonly required addOnBlur placeholder="p" invalid />',
     check: ['name', 'form', 'disabled', 'readonly', 'required', 'addonblur', 'placeholder', 'invalid'],
+  },
+  {
+    host: 'cck-number-field',
+    imports: CckNumberFieldImports,
+    markup:
+      '<cck-number-field name="n" form="f" value="1" min="0" max="9" step="1" largeStep="5" locale="en-US" disabled readonly required invalid><input cckNumberFieldInput aria-label="x" /></cck-number-field>',
+    check: [
+      'name',
+      'form',
+      'value',
+      'min',
+      'max',
+      'step',
+      'largestep',
+      'locale',
+      'disabled',
+      'readonly',
+      'required',
+      'invalid',
+    ],
   },
   {
     host: 'hr',

@@ -13,6 +13,7 @@ export const optionParents: OptionParents = {
   'chip-list': { size: ['form-field'] },
   'date-field': { size: ['form-field'] },
   'time-field': { size: ['form-field'] },
+  'number-field': { size: ['form-field'] },
   avatar: { size: ['avatar-label', 'avatar-group'] },
   radio: { size: ['radio-group'], color: ['radio-group'], labelPosition: ['radio-group'] },
 };

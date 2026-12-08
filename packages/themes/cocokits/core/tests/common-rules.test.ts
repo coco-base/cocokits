@@ -54,7 +54,7 @@ describe('focus', () => {
   const outlined = collections.filter((c) => c.tokens.some((t) => t.name === 'focus-width'));
   const haloed = collections.filter((c) => c.tokens.some((t) => t.name === 'focus-ring-width'));
 
-  it('names the outline tokens for the button-like parts and the halo tokens for the seven field boxes', () => {
+  it('names the outline tokens for the button-like parts and the halo tokens for the field boxes', () => {
     expect(outlined.map((c) => c.name).sort()).toEqual([
       'Accordion / Structure',
       'Button / Structure',
@@ -74,6 +74,7 @@ describe('focus', () => {
       'Date Field / Structure',
       'Form Field / Structure',
       'Input / Structure',
+      'Number Field / Structure',
       'Select / Structure',
       'Textarea / Structure',
       'Time Field / Structure',
@@ -104,7 +105,7 @@ describe('focus', () => {
     },
   );
 
-  it.each(['form-field', 'input', 'textarea', 'select', 'chip-list'])(
+  it.each(['form-field', 'input', 'textarea', 'select', 'chip-list', 'number-field'])(
     'draws the focus of the %s box as a --_focus border and a halo, and as an outline only in forced colors',
     (block) => {
       const halo = `box-shadow: 0 0 0 var(--cck-${block}-focus-ring-width) color-mix(in srgb, var(--_focus) var(--cck-${block}-focus-ring-mix), transparent)`;
@@ -297,6 +298,8 @@ describe('container and hover', () => {
   const SURFACE_FILLS = [
     'Accordion / Structure#trigger-hover-bg',
     'Dialog__content / Structure#close-hover-bg',
+    // The steppers of a number field fill on hover.
+    'Number Field / Structure#stepper-hover-bg',
     'Popover__content / Structure#close-hover-bg',
     'Table / Structure#hover-bg',
   ];
