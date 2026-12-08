@@ -223,3 +223,9 @@ export {
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
 export { default as Skeleton } from './Skeleton.vue';
 export type { SkeletonProps, SkeletonShape, SkeletonAnimation } from './skeleton.types';
+export { default as DateFieldRoot } from './DateFieldRoot.vue';
+export { DateFieldInput } from '@cocokits/vue/date-field';
+export type { DateFieldRootProps, DateFieldSize } from './date-field.types';
+export { default as TimeFieldRoot } from './TimeFieldRoot.vue';
+export { TimeFieldInput } from '@cocokits/vue/time-field';
+export type { TimeFieldRootProps, TimeFieldSize } from './time-field.types';

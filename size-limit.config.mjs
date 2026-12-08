@@ -196,6 +196,14 @@ const entries = [
   { name: '@cocokits/angular/skeleton', path: 'dist/packages/angular/fesm2022/cocokits-angular-skeleton.mjs', limit: '2 kB' },
   { name: '@cocokits/react/skeleton', path: 'packages/react/dist/skeleton/index.js', limit: '2 kB' },
   { name: '@cocokits/vue/skeleton', path: 'packages/vue/dist/skeleton/index.js', limit: '2 kB' },
+  { name: '@cocokits/machines/date-field', path: 'packages/machines/dist/date-field/index.js', limit: '6790 B' },
+  { name: '@cocokits/machines/time-field', path: 'packages/machines/dist/time-field/index.js', limit: '2030 B' },
+  { name: '@cocokits/angular/date-field', path: 'dist/packages/angular/fesm2022/cocokits-angular-date-field.mjs', limit: '5210 B' },
+  { name: '@cocokits/angular/time-field', path: 'dist/packages/angular/fesm2022/cocokits-angular-time-field.mjs', limit: '1440 B' },
+  { name: '@cocokits/react/date-field', path: 'packages/react/dist/date-field/index.js', limit: '5100 B' },
+  { name: '@cocokits/react/time-field', path: 'packages/react/dist/time-field/index.js', limit: '5150 B' },
+  { name: '@cocokits/vue/date-field', path: 'packages/vue/dist/date-field/index.js', limit: '4300 B' },
+  { name: '@cocokits/vue/time-field', path: 'packages/vue/dist/time-field/index.js', limit: '4400 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

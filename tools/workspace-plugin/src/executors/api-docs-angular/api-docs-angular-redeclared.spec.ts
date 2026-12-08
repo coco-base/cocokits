@@ -94,3 +94,20 @@ describe('extractAngularApiDocs: the text of a redeclared member', () => {
     expect(hinted?.examples).toEqual(['<button thing>Save</button>']);
   });
 });
+
+describe('extractAngularApiDocs: an exported @internal directive', () => {
+  it('writes no part for it', () => {
+    const [doc] = extract('internal-directive', 'inherit', (text) =>
+      text.concat(`
+/**
+ * A helper directive of the blocks.
+ * @internal
+ */
+@Directive({ selector: '[thingHelper]' })
+export class ThingHelper {}
+`),
+    );
+    expect(doc?.parts.map((item) => item.name)).toEqual(['Thing']);
+    expect(JSON.stringify(doc)).not.toContain('ThingHelper');
+  });
+});

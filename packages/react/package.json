@@ -62,6 +62,10 @@
       "types": "./dist/chip-list/index.d.ts",
       "default": "./dist/chip-list/index.js"
     },
+    "./date-field": {
+      "types": "./dist/date-field/index.d.ts",
+      "default": "./dist/date-field/index.js"
+    },
     "./dialog": {
       "types": "./dist/dialog/index.d.ts",
       "default": "./dist/dialog/index.js"
@@ -153,6 +157,10 @@
     "./textarea": {
       "types": "./dist/textarea/index.d.ts",
       "default": "./dist/textarea/index.js"
+    },
+    "./time-field": {
+      "types": "./dist/time-field/index.d.ts",
+      "default": "./dist/time-field/index.js"
     },
     "./tooltip": {
       "types": "./dist/tooltip/index.d.ts",

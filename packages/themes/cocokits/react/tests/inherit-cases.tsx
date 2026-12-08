@@ -4,11 +4,13 @@ import {
   AvatarGroup,
   AvatarLabel,
   ChipList,
+  DateField,
   FormField,
   Radio,
   RadioGroup,
   Select,
   Textarea,
+  TimeField,
 } from '../src/index';
 
 type Value = string | null | undefined;
@@ -127,6 +129,30 @@ export const inheritCases: InheritCase[] = [
     ui: (p, o) => (
       <FormField size={loose(p)}>
         <ChipList aria-label="Tags" size={loose(o)} />
+      </FormField>
+    ),
+  },
+  {
+    name: 'date field from form field',
+    root: 'cck-date-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <FormField size={loose(p)}>
+        <DateField.Root aria-label="Day" size={loose(o)} />
+      </FormField>
+    ),
+  },
+  {
+    name: 'time field from form field',
+    root: 'cck-time-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <FormField size={loose(p)}>
+        <TimeField.Root aria-label="Start" size={loose(o)} />
       </FormField>
     ),
   },
