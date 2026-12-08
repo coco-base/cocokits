@@ -227,27 +227,18 @@ export interface MessageDialogProviderProps {
 export interface MessageDialogApi {
   /**
    * Opens an Alert: a message and one button. The Promise resolves when the dialog has closed.
-   *
-   * @example
-   * await dialogs.alert({ title: 'Saved', description: 'Your changes are stored.' });
    * @param options - The title, the message and the other options.
    * @returns A Promise that resolves with nothing.
    */
   alert(options: AlertDialogOptions): Promise<void>;
   /**
    * Opens a Confirm: a question with Cancel and Confirm.
-   *
-   * @example
-   * if (await dialogs.confirm({ title: 'Delete project?', description: name, confirmText: 'Delete' })) remove();
    * @param options - The title, the question and the other options.
    * @returns A Promise of `true` for Confirm, and `false` for Cancel, Close, Escape and a close without an answer.
    */
   confirm(options: ConfirmDialogOptions): Promise<boolean>;
   /**
    * Opens a Prompt: one field with Cancel and Confirm.
-   *
-   * @example
-   * const name = await dialogs.prompt({ title: 'Rename', field: { type: 'input', label: 'Name', required: true } });
    * @param options - The title and the field.
    * @returns A Promise of the value of the field, or `undefined` when the user cancelled.
    */
