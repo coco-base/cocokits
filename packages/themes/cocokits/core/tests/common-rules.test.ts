@@ -229,6 +229,7 @@ describe('typography', () => {
     'Progress / Size#value-font-size': { xs: 'text-xs', sm: 'text-xs', md: 'text-sm', lg: 'text-sm' },
     'Progress / Size#circle-value-font-size': { xs: 'text-sm', sm: 'text-sm', md: 'text-md', lg: 'text-lg' },
     'Tag / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
+    'Alert / Size#font-size': { sm: 'text-xs', md: 'text-sm', lg: 'text-sm' },
     'Tooltip__content / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Tooltip__content / Structure#description-font-size': 'text-xs',
     'Dialog__content / Structure#title-font-size': 'text-lg',

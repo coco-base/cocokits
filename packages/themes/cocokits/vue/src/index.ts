@@ -290,3 +290,14 @@ export type { DateFieldRootProps, DateFieldSize } from './date-field.types';
 export { default as TimeFieldRoot } from './TimeFieldRoot.vue';
 export { TimeFieldInput } from '@cocokits/vue/time-field';
 export type { TimeFieldRootProps, TimeFieldSize } from './time-field.types';
+export { default as AlertRoot } from './AlertRoot.vue';
+export { AlertActions, AlertContent, AlertDescription, AlertIcon, AlertTitle } from '@cocokits/vue/alert';
+export type {
+  AlertActionsProps,
+  AlertContentProps,
+  AlertDescriptionProps,
+  AlertIconProps,
+  AlertRole,
+  AlertTitleProps,
+} from '@cocokits/vue/alert';
+export type { AlertColor, AlertRootProps, AlertSize, AlertVariant } from './alert.types';

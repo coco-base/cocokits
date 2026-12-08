@@ -1,5 +1,6 @@
 import { render } from '@testing-library/angular';
 import { CckAccordionImports } from '@cocokits/angular/accordion';
+import { CckAlertImports } from '@cocokits/angular/alert';
 import { CckAvatarImports } from '@cocokits/angular/avatar';
 import { CckAvatarGroupImports } from '@cocokits/angular/avatar-group';
 import { CckAvatarLabelImports } from '@cocokits/angular/avatar-label';
@@ -28,6 +29,7 @@ import { CckTimeFieldImports } from '@cocokits/angular/time-field';
 import { describe, expect, it, vi } from 'vitest';
 import {
   CckAccordionTheme,
+  CckAlertTheme,
   CckAvatarGroupTheme,
   CckAvatarLabelTheme,
   CckAvatarTheme,
@@ -69,6 +71,12 @@ const rows = [
     imports: [...CckAccordionImports, CckAccordionTheme],
     markup: '<cck-accordion variant="group" size="sm" togglePosition="before" hideToggle></cck-accordion>',
     check: ['variant', 'size', 'toggleposition', 'hidetoggle'],
+  },
+  {
+    host: 'cck-alert',
+    imports: [...CckAlertImports, CckAlertTheme],
+    markup: '<cck-alert variant="solid" color="danger" size="lg">Saved</cck-alert>',
+    check: ['variant', 'color', 'size'],
   },
   {
     host: 'cck-avatar',

@@ -17,6 +17,7 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Theme / Opacity', 'cck-opacity'],
       ['Theme / Shadow', 'cck-shadow'],
       ['Accordion / Size', 'size'],
+      ['Alert / Size', 'size'],
       ['Avatar / Size', 'size'],
       ['Avatar Group / Size', 'size'],
       ['Avatar Label / Size', 'size'],

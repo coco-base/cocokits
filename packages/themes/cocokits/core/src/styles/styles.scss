@@ -38,6 +38,7 @@
 @use 'components/_calendar' as calendar;
 @use 'components/_skeleton' as skeleton;
 @use 'components/_progress' as progress;
+@use 'components/_alert' as alert;
 @use 'components/_side-offset' as side-offset;
 
 @include side-offset.register;
@@ -83,4 +84,5 @@
   @include calendar.rules;
   @include skeleton.rules;
   @include progress.rules;
+  @include alert.rules;
 }

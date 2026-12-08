@@ -97,3 +97,5 @@ export { DateField } from './date-field';
 export type { DateFieldRootProps, DateFieldSize } from './date-field';
 export { TimeField } from './time-field';
 export type { TimeFieldRootProps, TimeFieldSize } from './time-field';
+export { Alert } from './alert';
+export type { AlertColor, AlertRootProps, AlertSize, AlertVariant } from './alert-root';

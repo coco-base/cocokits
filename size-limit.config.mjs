@@ -220,6 +220,10 @@ const entries = [
   { name: '@cocokits/angular/progress', path: 'dist/packages/angular/fesm2022/cocokits-angular-progress.mjs', limit: '2 kB' },
   { name: '@cocokits/react/progress', path: 'packages/react/dist/progress/index.js', limit: '2 kB' },
   { name: '@cocokits/vue/progress', path: 'packages/vue/dist/progress/index.js', limit: '2 kB' },
+  { name: '@cocokits/machines/alert', path: 'packages/machines/dist/alert/index.js', limit: '2 kB' },
+  { name: '@cocokits/angular/alert', path: 'dist/packages/angular/fesm2022/cocokits-angular-alert.mjs', limit: '2 kB' },
+  { name: '@cocokits/react/alert', path: 'packages/react/dist/alert/index.js', limit: '2 kB' },
+  { name: '@cocokits/vue/alert', path: 'packages/vue/dist/alert/index.js', limit: '2 kB' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

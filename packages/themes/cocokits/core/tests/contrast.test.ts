@@ -266,6 +266,20 @@ describe.each(BRANDS)('%s brand', (brand) => {
     });
   });
 
+  describe('alert text in each variant (WCAG 1.4.3, 4.5:1)', () => {
+    it.each(families)('the soft, solid and outline text of %s in %s mode', (family, mode) => {
+      const label = (name: string, background: string): number =>
+        contrast(active(name, family, mode), active(background, family, mode));
+      pair(`alert soft: ${family} ${mode}`, label('on-container', 'container'), 4.5);
+      pair(`alert solid: ${family} ${mode}`, label('on-color', 'color'), 4.5);
+      pair(
+        `alert outline: ${family} on surface/1 ${mode}`,
+        contrast(active('on-container', family, mode), color('surface/1', mode)),
+        4.5,
+      );
+    });
+  });
+
   describe('menu items on the panel (WCAG 1.4.3, 4.5:1)', () => {
     it.each(MODES)('item text on the panel and on the highlighted item in %s mode', (mode) => {
       pair(`menu item: text/1 on surface/1 ${mode}`, ratio('text/1', 'surface/1', mode), 4.5);
@@ -419,6 +433,17 @@ describe('the pointers the pairs above measure', () => {
 
   it('points the tag labels and fills at the Active Color pairs measured above', () => {
     const structure = readTokens('tag.tokens.json').collections.find((c) => c.name === 'Tag / Structure');
+    const value = (name: string): string | number | undefined =>
+      structure?.tokens.find((t) => t.name === name)?.valuesByMode.Default;
+    expect(value('soft-bg')).toBe('{Theme / Active Color#container}');
+    expect(value('soft-text-color')).toBe('{Theme / Active Color#on-container}');
+    expect(value('solid-bg')).toBe('{Theme / Active Color#color}');
+    expect(value('solid-text-color')).toBe('{Theme / Active Color#on-color}');
+    expect(value('outline-text-color')).toBe('{Theme / Active Color#on-container}');
+  });
+
+  it('points the alert text and fills at the Active Color pairs measured above', () => {
+    const structure = readTokens('alert.tokens.json').collections.find((c) => c.name === 'Alert / Structure');
     const value = (name: string): string | number | undefined =>
       structure?.tokens.find((t) => t.name === name)?.valuesByMode.Default;
     expect(value('soft-bg')).toBe('{Theme / Active Color#container}');
