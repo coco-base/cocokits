@@ -1,4 +1,4 @@
-import { InjectionToken, type Provider, type Signal } from '@angular/core';
+import { InjectionToken, numberAttribute, type Provider, type Signal } from '@angular/core';
 import { provideComponentConfig } from '@cocokits/angular-core';
 
 /**
@@ -53,4 +53,10 @@ export const CCK_CHIP_LIST_CONFIG: InjectionToken<CckChipListConfig | Signal<Cck
  */
 export function provideCckChipListConfig(config: CckChipListConfig | Signal<CckChipListConfig>): Provider {
   return provideComponentConfig(CCK_CHIP_LIST_CONFIG, config);
+}
+
+/** Reads `max` as a number; anything else (not set, `null`, text, or the `max` Signal Forms offers) is no limit. */
+export function maxOf(value: unknown): number | undefined {
+  const max = numberAttribute(value, Number.NaN);
+  return Number.isNaN(max) ? undefined : max;
 }

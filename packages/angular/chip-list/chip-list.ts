@@ -52,7 +52,7 @@ import {
 } from '@cocokits/machines/chip-list';
 import type { ValueChangeDetails } from '@cocokits/shared';
 import { visuallyHiddenStyleText } from '@cocokits/utils';
-import { CCK_CHIP_LIST_CONFIG, type CckChipListConfig } from './chip-list-config';
+import { CCK_CHIP_LIST_CONFIG, maxOf, type CckChipListConfig } from './chip-list-config';
 import {
   addPieces,
   chipElements,
@@ -212,7 +212,7 @@ export class CckChipList<T extends ChipListEntry = string>
    * <cck-chip-list aria-label="Tags" [max]="3" />
    * @cckSemantic chip-list.max
    */
-  readonly max = input<number | undefined>(this.config().max);
+  readonly max = input<number | undefined, unknown>(this.config().max, { transform: maxOf });
 
   /**
    * The text that shows in the text box while it is empty. When not set, the text box shows no text then.
