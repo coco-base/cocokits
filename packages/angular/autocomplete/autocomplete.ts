@@ -87,8 +87,16 @@ export interface CckAutocompleteSelectedEvent<V = string> {
  * indicator draws the icon your theme names in `components.autocomplete.icons.optionIndicator`, else `check`.
  * @example
  * <input [cckAutocomplete]="auto" aria-label="Dish" [(value)]="dish" />
+ * <button [cckAutocompleteClearFor]="auto"></button>
  * <cck-autocomplete #auto="cckAutocomplete">
- *   <cck-autocomplete-option value="Cake">Cake</cck-autocomplete-option>
+ *   <cck-autocomplete-option-group label="Desserts">
+ *     <cck-autocomplete-option value="Cake">
+ *       <cck-autocomplete-option-leading><cck-svg-icon iconName="heart" /></cck-autocomplete-option-leading>
+ *       Cake
+ *       <cck-autocomplete-option-description>Sweet</cck-autocomplete-option-description>
+ *     </cck-autocomplete-option>
+ *   </cck-autocomplete-option-group>
+ *   <cck-autocomplete-separator />
  *   <cck-autocomplete-option value="Pizza">Pizza</cck-autocomplete-option>
  *   <cck-autocomplete-empty>No dish matches.</cck-autocomplete-empty>
  * </cck-autocomplete>
