@@ -1,6 +1,7 @@
 import { provideCckConfig } from '@cocokits/angular-core';
 import { describe, expect, it } from 'vitest';
 import * as calendar from '../calendar/index';
+import * as breadcrumb from '../breadcrumb/index';
 import * as dialog from '../dialog/index';
 import * as popover from '../popover/index';
 import * as select from '../select/index';
@@ -17,6 +18,12 @@ const entries = [
   { name: 'tooltip', module: tooltip, token: 'CCK_TOOLTIP_CONFIG', provider: 'provideCckTooltipConfig' },
   { name: 'calendar', module: calendar, token: 'CCK_CALENDAR_CONFIG', provider: 'provideCckCalendarConfig' },
   { name: 'toast', module: toast, token: 'CCK_TOAST_CONFIG', provider: 'provideCckToastConfig' },
+  {
+    name: 'breadcrumb',
+    module: breadcrumb,
+    token: 'CCK_BREADCRUMB_CONFIG',
+    provider: 'provideCckBreadcrumbConfig',
+  },
 ] as const;
 
 describe('component config exports', () => {
@@ -40,6 +47,7 @@ describe('the app-wide config type', () => {
         tooltip: { showDelay: 300 },
         calendar: { firstDayOfWeek: 1, weekdayFormat: 'short' },
         toast: { limit: 5, hotkey: ['F8'] },
+        breadcrumb: { labels: { root: 'Brotkrumen' } },
       }),
     ).toBeDefined();
     // @ts-expect-error `tabz` is not a component key
@@ -50,6 +58,8 @@ describe('the app-wide config type', () => {
     expect(provideCckConfig({ calendar: { firstDayOfWeek: 7 } })).toBeDefined();
     // @ts-expect-error `limit` is a number
     expect(provideCckConfig({ toast: { limit: 'many' } })).toBeDefined();
+    // @ts-expect-error `root` is a text
+    expect(provideCckConfig({ breadcrumb: { labels: { root: 1 } } })).toBeDefined();
     // @ts-expect-error `side` lists the sides
     expect(provideCckConfig({ popover: { side: 'middle' } })).toBeDefined();
   });

@@ -59,6 +59,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly collapsible: CollapsibleOptions;
     readonly 'field-error': NoOptions;
     readonly 'form-field': FormFieldOptions;
+    readonly breadcrumb: NoOptions;
     readonly hint: NoOptions;
     readonly 'icon-button': IconButtonOptions;
     readonly menu: MenuOptions;
@@ -112,6 +113,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     collapsible: collapsibleOptions,
     'field-error': {},
     'form-field': formFieldOptions,
+    breadcrumb: {},
     hint: {},
     'icon-button': iconButtonOptions,
     input: inputOptions,

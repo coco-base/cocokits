@@ -74,6 +74,8 @@ const PARTS = [
   { tag: 'cck-progress', cls: 'cck-progress', element: 'span' },
   { tag: 'cck-progress-label', cls: 'cck-progress__label', element: 'span' },
   { tag: 'cck-progress-value', cls: 'cck-progress__value', element: 'span' },
+  { tag: 'cck-breadcrumb-page', cls: 'cck-breadcrumb__page', element: 'span' },
+  { tag: 'cck-breadcrumb-ellipsis', cls: 'cck-breadcrumb__ellipsis', element: 'span' },
 ] as const;
 
 const displayOf = (name: string, cls: string, parent?: string, hidden = false): string => {

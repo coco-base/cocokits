@@ -314,6 +314,8 @@ describe.each(BRANDS)('%s brand', (brand) => {
       MODES.flatMap((mode) =>
         [
           ['Hint', 'text/3', 'surface/1'],
+          ['Breadcrumb link', 'text/2', 'surface/1'],
+          ['Breadcrumb link on hover and the current page', 'text/1', 'surface/1'],
           ['placeholder', 'text/3', 'surface/1'],
           ['placeholder on the hover and read-only fill', 'text/3', 'surface/2'],
           ['Tabs label', 'text/3', 'surface/1'],

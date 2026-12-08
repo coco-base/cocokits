@@ -232,6 +232,10 @@ const entries = [
   { name: '@cocokits/angular/collapsible', path: 'dist/packages/angular/fesm2022/cocokits-angular-collapsible.mjs', limit: '2 kB' },
   { name: '@cocokits/react/collapsible', path: 'packages/react/dist/collapsible/index.js', limit: '3700 B' },
   { name: '@cocokits/vue/collapsible', path: 'packages/vue/dist/collapsible/index.js', limit: '2 kB' },
+  { name: '@cocokits/machines/breadcrumb', path: 'packages/machines/dist/breadcrumb/index.js', limit: '2 kB' },
+  { name: '@cocokits/angular/breadcrumb', path: 'dist/packages/angular/fesm2022/cocokits-angular-breadcrumb.mjs', limit: '2 kB' },
+  { name: '@cocokits/react/breadcrumb', path: 'packages/react/dist/breadcrumb/index.js', limit: '2 kB' },
+  { name: '@cocokits/vue/breadcrumb', path: 'packages/vue/dist/breadcrumb/index.js', limit: '2 kB' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

@@ -2,6 +2,7 @@ import { render } from '@testing-library/angular';
 import { CckAlertImports } from '@cocokits/angular/alert';
 import { CckBadgeImports } from '@cocokits/angular/badge';
 import { CckBadgeContainerImports } from '@cocokits/angular/badge-container';
+import { CckBreadcrumbImports } from '@cocokits/angular/breadcrumb';
 import { CckButtonImports } from '@cocokits/angular/button';
 import { CckCalendarImports } from '@cocokits/angular/calendar';
 import { CckCheckboxImports } from '@cocokits/angular/checkbox';
@@ -49,6 +50,12 @@ const rows = [
     imports: CckBadgeContainerImports,
     markup: '<cck-badge-container position="top-end">x</cck-badge-container>',
     check: ['position'],
+  },
+  {
+    host: 'nav',
+    imports: CckBreadcrumbImports,
+    markup: '<nav cckBreadcrumb aria-label="x" aria-labelledby="y" labels="z"></nav>',
+    check: ['labels'],
   },
   {
     host: 'a',
