@@ -58,6 +58,7 @@ describe('focus', () => {
     expect(outlined.map((c) => c.name).sort()).toEqual([
       'Accordion / Structure',
       'Button / Structure',
+      'Calendar / Structure',
       'Checkbox / Structure',
       'Chip / Structure',
       'Dialog__content / Structure',

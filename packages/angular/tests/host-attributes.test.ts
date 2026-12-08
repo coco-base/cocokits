@@ -2,6 +2,7 @@ import { render } from '@testing-library/angular';
 import { CckBadgeImports } from '@cocokits/angular/badge';
 import { CckBadgeContainerImports } from '@cocokits/angular/badge-container';
 import { CckButtonImports } from '@cocokits/angular/button';
+import { CckCalendarImports } from '@cocokits/angular/calendar';
 import { CckCheckboxImports } from '@cocokits/angular/checkbox';
 import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
@@ -172,6 +173,32 @@ const rows = [
       'name',
       'form',
     ],
+  },
+  {
+    host: 'cck-calendar',
+    imports: CckCalendarImports,
+    markup:
+      '<cck-calendar aria-label="x" startAt="2026-12-05" view="year" min="2026-12-01" max="2026-12-31" firstDayOfWeek="1" weekdayFormat="short" fixedWeeks locale="de-DE" numberOfMonths="2" pagedNavigation disabled readonly></cck-calendar>',
+    check: [
+      'startat',
+      'view',
+      'min',
+      'max',
+      'firstdayofweek',
+      'weekdayformat',
+      'fixedweeks',
+      'locale',
+      'numberofmonths',
+      'pagednavigation',
+      'disabled',
+      'readonly',
+    ],
+  },
+  {
+    host: 'cck-range-calendar',
+    imports: CckCalendarImports,
+    markup: '<cck-range-calendar aria-label="x" allowNonContiguousRanges disabled></cck-range-calendar>',
+    check: ['allownoncontiguousranges', 'disabled'],
   },
 ];
 
