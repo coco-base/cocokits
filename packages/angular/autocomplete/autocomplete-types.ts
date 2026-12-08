@@ -1,7 +1,6 @@
 import { InjectionToken, type Provider, type Signal, type WritableSignal } from '@angular/core';
 import { provideComponentConfig } from '@cocokits/angular-core';
 import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
-import type { CckAutocomplete } from './autocomplete';
 import type {
   AutocompleteEvent,
   AutocompleteLabels,
@@ -16,15 +15,6 @@ import type {
  * @typeParam V - The type of the value of the Autocomplete.
  */
 export type CckAutocompleteItem<V> = V extends readonly (infer Item)[] ? Item : V;
-
-/**
- * The panel a trigger input opens: a panel of one item of the value, or, when the value is text, a panel of text (a
- * value of a fixed set of texts, such as `'Apple' | 'Banana'`, opens a panel of `string`).
- *
- * @typeParam V - The type of the value of the trigger input.
- */
-export type CckAutocompletePanel<V> =
-  CckAutocomplete<CckAutocompleteItem<NoInfer<V>>> | (V extends string ? CckAutocomplete : never);
 
 /**
  * What `optionSelected` reports of an option: the signals of the option. A `CckAutocompleteOption` has the same members.

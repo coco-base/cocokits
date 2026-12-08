@@ -41,10 +41,11 @@ import {
   type AutocompleteParts,
 } from '@cocokits/machines/autocomplete';
 import { hasAccessibleName } from '@cocokits/utils';
+import type { CckAutocomplete } from './autocomplete';
 import { createAutocompleteOverlay } from './autocomplete-overlay';
 import { autocompleteTextOf, createAutocompleteStateSignals } from './autocomplete-state';
 import { chosenOption, findAutofillMatch, keepOptionsInSync, revealHighlighted } from './autocomplete-sync';
-import type { AutocompleteLink, CckAutocompleteItem, CckAutocompletePanel } from './autocomplete-types';
+import type { AutocompleteLink, CckAutocompleteItem } from './autocomplete-types';
 
 /**
  * The text input of an Autocomplete. It holds the value and the text, opens the list of the linked
@@ -112,15 +113,14 @@ export class CckAutocompleteTrigger<V = string>
   implements FormValueControl<V | null | undefined>
 {
   /**
-   * The panel this input opens. Pass the template reference of the `cck-autocomplete` that holds the options.
-   * With `multiple`, the panel is typed by one item of the list.
-   * @example
-   * <input [cckAutocomplete]="auto" aria-label="Dish" />
-   * <cck-autocomplete #auto="cckAutocomplete">...</cck-autocomplete>
+   * The panel this input opens: the template reference of the `cck-autocomplete` that holds the options. It is typed
+   * by one item of the value; a value of texts, such as `'Apple' | 'Banana'`, also takes a panel of `string`.
    * @cckSemantic none
    * @cckParity Only this framework has this member.
    */
-  readonly cckAutocomplete = input.required<CckAutocompletePanel<V>>();
+  readonly cckAutocomplete = input.required<
+    CckAutocomplete<CckAutocompleteItem<V>> | CckAutocomplete<CckAutocompleteItem<V> extends string ? string : never>
+  >();
 
   /**
    * The selected value. A single Autocomplete holds the value of one option, or the typed text when the panel has
@@ -465,6 +465,7 @@ export class CckAutocompleteTrigger<V = string>
     if (next.focus) this.element.focus();
     if (next.valueReason === 'option' || next.open?.reason === 'select') {
       const option = chosenOption(untracked(panel._options), event, state.highlighted);
+      // Sound: the panel is one member of the input's union, and the event's `source` is that same panel.
       if (option) panel.optionSelected.emit({ source: panel as never, option: option as never });
     }
     return true;

@@ -3,14 +3,16 @@ import { COMPILE_TIMEOUT, compileStrictTemplate } from '../../tests/strict-templ
 
 /**
  * A template compiled with `strictTemplates` types the panel of `[cckAutocomplete]` by one option, so a `multiple`
- * panel works with a list `value` and a panel of another option type is rejected (D14).
+ * panel works with a list `value` and a panel of another option type is rejected (D14). A value of fixed texts, such as
+ * `'Apple' | 'Banana'`, also takes a panel of plain text (D15).
  */
-const HEAD = `import { Component, signal } from '@angular/core';
+const HEAD = `import { Component, input, signal } from '@angular/core';
 import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
 
 interface Dish {
   readonly name: string;
 }
+type Fruit = 'Apple' | 'Banana';
 `;
 
 const CLASS = `
@@ -22,6 +24,11 @@ export class Host {
   readonly dishes = signal<readonly Dish[]>([]);
   readonly name = (d: Dish) => d.name;
   readonly num = (n: number) => String(n);
+  readonly defaultValue = input<'' | 'Apple' | 'Banana'>('');
+  readonly pick = signal<Fruit | null>(null);
+  readonly picks = signal<readonly Fruit[]>([]);
+  readonly fruitLabel = (f: Fruit) => f;
+  readonly report = (value: unknown) => value;
 }
 `;
 
@@ -61,8 +68,18 @@ describe('strict template checking of the Autocomplete trigger', { timeout: COMP
       'H clear button of a multiple panel',
       input('h', '') + panel('h', 'multiple') + '<button [cckAutocompleteClearFor]="h"></button>',
     ],
+    [
+      'U1 fixed texts, one way, with a plain panel',
+      input('u1', '[value]="defaultValue()" (valueChange)="report($event)"') + panel('u1'),
+    ],
+    ['U2 fixed texts, two way, with a plain panel', input('u2', '[(value)]="pick"') + panel('u2')],
+    [
+      'U3 a list of fixed texts with a multiple panel',
+      input('u3', '[value]="picks()" (valueChange)="picks.set($event ?? [])"') + panel('u3', 'multiple'),
+    ],
+    ['U4 fixed texts with displayWith', input('u4', '[(value)]="pick"') + panel('u4', '[displayWith]="fruitLabel"')],
   ])('compiles %s', (title, template) => {
-    const result = compile(`ok-${title[0]}`, template);
+    const result = compile(`ok-${title.split(' ')[0]}`, template);
     expect(result.output).toBe('');
     expect(result.ok).toBe(true);
   });
@@ -73,8 +90,11 @@ describe('strict template checking of the Autocomplete trigger', { timeout: COMP
       'Y a list of Dish with a panel of numbers',
       input('y', '[(value)]="dishes"') + panel('y', 'multiple [displayWith]="num"'),
     ],
+    ['Z1 fixed texts with a panel of numbers', input('z1', '[(value)]="pick"') + panel('z1', '[displayWith]="num"')],
+    ['Z2 a Dish value with a plain panel', input('z2', '[(value)]="dish"') + panel('z2')],
+    ['Z3 a text value with a panel of Dish', input('z3', '[(value)]="dishName"') + panel('z3', '[displayWith]="name"')],
   ])('rejects %s', (title, template) => {
-    const result = compile(`bad-${title[0]}`, template);
+    const result = compile(`bad-${title.split(' ')[0]}`, template);
     expect(result.ok).toBe(false);
     expect(result.output).toMatch(/TS2322/);
   });
