@@ -215,3 +215,5 @@ export {
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
+export { default as Skeleton } from './Skeleton.vue';
+export type { SkeletonProps, SkeletonShape, SkeletonAnimation } from './skeleton.types';

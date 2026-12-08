@@ -31,6 +31,7 @@
 @use 'components/_chip-list' as chip-list;
 @use 'components/_tag' as tag;
 @use 'components/_calendar' as calendar;
+@use 'components/_skeleton' as skeleton;
 @use 'components/_side-offset' as side-offset;
 
 @include side-offset.register;
@@ -68,4 +69,5 @@
   @include avatar-label.rules;
   @include tag.rules;
   @include calendar.rules;
+  @include skeleton.rules;
 }

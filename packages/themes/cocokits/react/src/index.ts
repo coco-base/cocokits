@@ -77,3 +77,5 @@ export type { CalendarCellTriggerProps, CalendarDayTone } from './calendar-cell-
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
+export { Skeleton } from './skeleton';
+export type { SkeletonAnimation, SkeletonProps, SkeletonShape } from './skeleton';

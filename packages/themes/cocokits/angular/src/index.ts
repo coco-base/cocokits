@@ -63,3 +63,5 @@ export type { CckTagColor, CckTagDot, CckTagSize, CckTagVariant } from './tag-th
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
+export { CckSkeletonTheme } from './skeleton-theme';
+export type { CckSkeletonAnimation, CckSkeletonShape } from './skeleton-theme';

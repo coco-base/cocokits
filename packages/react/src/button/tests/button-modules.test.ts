@@ -206,6 +206,7 @@ describe('emitted modules keep their "use client"', () => {
       'select/use-select-presence.js',
       'select/use-select-registry.js',
       'select/use-select-trigger.js',
+      'skeleton/skeleton.js',
       'suffix/suffix.js',
       'svg-icon/svg-icon.js',
       'switch/switch.js',

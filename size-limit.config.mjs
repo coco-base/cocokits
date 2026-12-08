@@ -192,6 +192,10 @@ const entries = [
   { name: '@cocokits/angular/calendar', path: 'dist/packages/angular/fesm2022/cocokits-angular-calendar.mjs', limit: '5870 B' },
   { name: '@cocokits/react/calendar', path: 'packages/react/dist/calendar/index.js', limit: '5.6 kB' },
   { name: '@cocokits/vue/calendar', path: 'packages/vue/dist/calendar/index.js', limit: '6280 B' },
+  { name: '@cocokits/machines/skeleton', path: 'packages/machines/dist/skeleton/index.js', limit: '2 kB' },
+  { name: '@cocokits/angular/skeleton', path: 'dist/packages/angular/fesm2022/cocokits-angular-skeleton.mjs', limit: '2 kB' },
+  { name: '@cocokits/react/skeleton', path: 'packages/react/dist/skeleton/index.js', limit: '2 kB' },
+  { name: '@cocokits/vue/skeleton', path: 'packages/vue/dist/skeleton/index.js', limit: '2 kB' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
