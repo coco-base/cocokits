@@ -69,13 +69,13 @@ export type TimePickerChangeReason = TimePickerValueReason;
 
 /** The `reason` and the `event` of a change. The `valueChangeDetails` output sends them with the `value`. */
 export type TimePickerChangeDetails = ChangeDetails<TimePickerChangeReason> & {
-  /** The new value: a new `Date`, or `null` when every segment was cleared. */
+  /** The new value: a new Date, or null when every segment was cleared. */
   readonly value: Date | null;
 };
 
 /** What the `selected` output sends: the time the user chose, and the picker. */
 export interface CckTimePickerSelected {
-  /** The value after the choice: a new `Date`. */
+  /** The value after the choice: a new Date. */
   readonly value: Date;
   /** The picker that the user chose in. */
   readonly source: CckTimePicker;
