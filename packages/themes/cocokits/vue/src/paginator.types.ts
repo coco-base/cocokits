@@ -42,11 +42,15 @@ export interface PaginatorPageSizeProps {
    * The tag or component to render in place of the element of the part. It is ignored with `asChild`.
    *
    * When not set, the part renders its own element.
+   * @cckSemantic none
+   * @cckParity The render mode only passes through to the base part; it is no theme option.
    */
   readonly as?: AsTag | Component | undefined;
   /**
    * Whether the part merges onto its first child element or component, instead of rendering its own element. When not
    * set, the part renders its own element.
+   * @cckSemantic none
+   * @cckParity The render mode only passes through to the base part; it is no theme option.
    */
   readonly asChild?: boolean | undefined;
 }
