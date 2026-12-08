@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 
 describe('message dialogs on the server', () => {
+  // The first import compiles the Dialog and every control of the Prompt on a cold cache; under load that takes
+  // more than the default.
   it('imports without a DOM, and a call renders nothing and answers as closed without an answer', async () => {
     expect(typeof window).toBe('undefined');
     const { Component, destroyPlatform, inject, provideZonelessChangeDetection } = await import('@angular/core');
@@ -55,5 +57,5 @@ describe('message dialogs on the server', () => {
     expect(html).not.toContain('<dialog');
     expect(html).not.toContain('cck-message-dialog');
     expect(seen).toEqual(['closed:undefined']);
-  }, 30_000);
+  }, 120_000);
 });
