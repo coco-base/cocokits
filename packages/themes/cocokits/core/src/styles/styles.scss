@@ -24,6 +24,7 @@
 @use 'components/_select' as select;
 @use 'components/_menu' as menu;
 @use 'components/_accordion' as accordion;
+@use 'components/_collapsible' as collapsible;
 @use 'components/_divider' as divider;
 @use 'components/_table' as table;
 @use 'components/_icon-button' as icon-button;
@@ -71,6 +72,7 @@
   @include select.rules;
   @include menu.rules;
   @include accordion.rules;
+  @include collapsible.rules;
   @include divider.rules;
   @include table.rules;
   @include icon-button.rules;

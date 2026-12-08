@@ -8,6 +8,7 @@ import { CckCheckboxImports } from '@cocokits/angular/checkbox';
 import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckDateFieldImports } from '@cocokits/angular/date-field';
+import { CckCollapsibleImports } from '@cocokits/angular/collapsible';
 import { CckDividerImports } from '@cocokits/angular/divider';
 import { CckFieldErrorImports } from '@cocokits/angular/field-error';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
@@ -289,6 +290,18 @@ const rows = [
     imports: CckTableImports,
     markup: '<table cckTable aria-label="x" sortStart="descending" sortDisableClear></table>',
     check: ['sortstart', 'sortdisableclear'],
+  },
+  {
+    host: 'cck-collapsible',
+    imports: CckCollapsibleImports,
+    markup: '<cck-collapsible open disabled></cck-collapsible>',
+    check: ['open', 'disabled'],
+  },
+  {
+    host: 'cck-collapsible-content',
+    imports: CckCollapsibleImports,
+    markup: '<cck-collapsible><cck-collapsible-content forceMount>x</cck-collapsible-content></cck-collapsible>',
+    check: ['forcemount'],
   },
 ];
 

@@ -66,6 +66,10 @@
       "types": "./dist/chip-list/index.d.ts",
       "default": "./dist/chip-list/index.js"
     },
+    "./collapsible": {
+      "types": "./dist/collapsible/index.d.ts",
+      "default": "./dist/collapsible/index.js"
+    },
     "./date-field": {
       "types": "./dist/date-field/index.d.ts",
       "default": "./dist/date-field/index.js"

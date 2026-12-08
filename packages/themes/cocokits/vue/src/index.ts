@@ -332,3 +332,6 @@ export type {
   AlertTitleProps,
 } from '@cocokits/vue/alert';
 export type { AlertColor, AlertRootProps, AlertSize, AlertVariant } from './alert.types';
+export { default as CollapsibleRoot } from './CollapsibleRoot.vue';
+export { CollapsibleContent, CollapsibleIndicator, CollapsibleTrigger } from '@cocokits/vue/collapsible';
+export type { CollapsibleRootProps, CollapsibleTogglePosition } from './collapsible.types';

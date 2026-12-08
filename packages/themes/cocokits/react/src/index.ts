@@ -101,3 +101,5 @@ export { TimeField } from './time-field';
 export type { TimeFieldRootProps, TimeFieldSize } from './time-field';
 export { Alert } from './alert';
 export type { AlertColor, AlertRootProps, AlertSize, AlertVariant } from './alert-root';
+export { Collapsible } from './collapsible';
+export type { CollapsibleRootProps, CollapsibleTogglePosition } from './collapsible-root';

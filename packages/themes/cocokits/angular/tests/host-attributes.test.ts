@@ -11,6 +11,7 @@ import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckDateFieldImports } from '@cocokits/angular/date-field';
 import { CckNumberFieldImports } from '@cocokits/angular/number-field';
+import { CckCollapsibleImports } from '@cocokits/angular/collapsible';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckIconButtonImports } from '@cocokits/angular/icon-button';
 import { CckProgressImports } from '@cocokits/angular/progress';
@@ -40,6 +41,7 @@ import {
   CckNumberFieldTheme,
   CckChipTheme,
   CckDateFieldTheme,
+  CckCollapsibleTheme,
   CckFormFieldTheme,
   CckIconButtonTheme,
   CckRadioGroupTheme,
@@ -149,6 +151,12 @@ const rows = [
     imports: [...CckNumberFieldImports, CckNumberFieldTheme],
     markup: '<cck-number-field size="lg"><input cckNumberFieldInput aria-label="x" /></cck-number-field>',
     check: ['size'],
+  },
+  {
+    host: 'cck-collapsible',
+    imports: [...CckCollapsibleImports, CckCollapsibleTheme],
+    markup: '<cck-collapsible togglePosition="before"></cck-collapsible>',
+    check: ['toggleposition'],
   },
   {
     host: 'cck-form-field',

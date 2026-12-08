@@ -18,6 +18,7 @@ const PARTS = [
   { tag: 'cck-badge', cls: 'cck-badge', element: 'span' },
   { tag: 'cck-badge-container', cls: 'cck-badge-container', element: 'div' },
   { tag: 'cck-checkbox', cls: 'cck-checkbox', element: 'div' },
+  { tag: 'cck-collapsible', cls: 'cck-collapsible', element: 'div' },
   { tag: 'cck-dialog-description', cls: 'cck-dialog__description', element: 'p' },
   { tag: 'cck-field-error', cls: 'cck-field-error', element: 'div' },
   { tag: 'cck-form-field', cls: 'cck-form-field', element: 'div' },

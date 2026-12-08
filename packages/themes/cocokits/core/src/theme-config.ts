@@ -8,6 +8,7 @@ import { type CalendarOptions, calendarOptions } from './calendar-config';
 import { type CheckboxOptions, checkboxOptions } from './checkbox-config';
 import { type ChipListOptions, type ChipOptions, chipListOptions, chipOptions } from './chip-config';
 import { type DateFieldOptions, dateFieldOptions } from './date-field-config';
+import { type CollapsibleOptions, collapsibleOptions } from './collapsible-config';
 import { type DialogOptions, dialogOptions } from './dialog-config';
 import { type DividerOptions, dividerOptions } from './divider-config';
 import { type FormFieldOptions, formFieldOptions } from './form-field-config';
@@ -55,6 +56,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly 'chip-list': ChipListOptions;
     readonly 'date-field': DateFieldOptions;
     readonly 'time-field': TimeFieldOptions;
+    readonly collapsible: CollapsibleOptions;
     readonly 'field-error': NoOptions;
     readonly 'form-field': FormFieldOptions;
     readonly hint: NoOptions;
@@ -107,6 +109,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     'chip-list': chipListOptions,
     'date-field': dateFieldOptions,
     'time-field': timeFieldOptions,
+    collapsible: collapsibleOptions,
     'field-error': {},
     'form-field': formFieldOptions,
     hint: {},

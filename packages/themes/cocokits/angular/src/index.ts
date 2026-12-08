@@ -83,3 +83,5 @@ export { CckTimeFieldTheme } from './time-field-theme';
 export type { CckTimeFieldSize } from './time-field-theme';
 export { CckAlertTheme } from './alert-theme';
 export type { CckAlertColor, CckAlertSize, CckAlertVariant } from './alert-theme';
+export { CckCollapsibleTheme } from './collapsible-theme';
+export type { CckCollapsibleTogglePosition } from './collapsible-theme';
