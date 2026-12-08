@@ -18,6 +18,7 @@ import { type InputOptions, inputOptions } from './input-config';
 import { type MenuOptions, menuOptions } from './menu-config';
 import { type NumberFieldOptions, numberFieldOptions } from './number-field-config';
 import { type ProgressOptions, progressOptions } from './progress-config';
+import { type MessageDialogOptions, messageDialogOptions } from './message-dialog-config';
 import { type RadioGroupOptions, type RadioOptions, radioGroupOptions, radioOptions } from './radio-config';
 import { type SelectOptions, selectOptions } from './select-config';
 import { type SkeletonOptions, skeletonOptions } from './skeleton-config';
@@ -62,6 +63,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly hint: NoOptions;
     readonly 'icon-button': IconButtonOptions;
     readonly menu: MenuOptions;
+    readonly 'message-dialog': MessageDialogOptions;
     readonly input: InputOptions;
     readonly 'number-field': NumberFieldOptions;
     readonly label: NoOptions;
@@ -119,6 +121,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     input: inputOptions,
     menu: menuOptions,
     'number-field': numberFieldOptions,
+    'message-dialog': messageDialogOptions,
     label: {},
     leading: {},
     prefix: {},

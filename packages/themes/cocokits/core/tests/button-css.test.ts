@@ -101,6 +101,8 @@ const HOVER_BLOCKS = [
   'table',
   // The link changes its color on hover (breadcrumb-css.test.ts asserts it).
   'breadcrumb',
+  // The two actions of a message dialog are Buttons in look (message-dialog-css.test.ts asserts them).
+  'message-dialog',
 ];
 const defined = (name: string): boolean => INLINE_PROPERTIES.includes(name) || tokensCss.includes(`${name}:`);
 /** A private custom property of one partial (`--_fill`, `--_ink`, `--_focus`): no token, set and read in the partial. */
@@ -146,8 +148,8 @@ const FILL_BLOCKS = sources
   .map(({ block }) => block);
 
 describe('controls with a fill', () => {
-  it('are the Button, the Icon button, the Chip and the Switch', () => {
-    expect([...FILL_BLOCKS].sort()).toEqual(['button', 'chip', 'icon-button', 'switch']);
+  it('are the Button, the Icon button, the Chip, the message dialog actions and the Switch', () => {
+    expect([...FILL_BLOCKS].sort()).toEqual(['button', 'chip', 'icon-button', 'message-dialog', 'switch']);
   });
 
   it.each(FILL_BLOCKS)('%s has a :hover and an :active state layer, and neither reaches a disabled one', (block) => {
@@ -158,9 +160,12 @@ describe('controls with a fill', () => {
     const active = layers.filter(({ item }) => item.includes(':active'));
     expect(hover.length, 'hover').toBeGreaterThan(0);
     expect(active.length, 'active').toBeGreaterThan(0);
-    for (const { body } of hover) expect(body).toContain(`var(--cck-${block}-hover-mix)`);
-    for (const { body } of active) expect(body).toContain(`var(--cck-${block}-active-mix)`);
-    for (const { item } of [...hover, ...active]) expect(item, item).toMatch(/:not\([^)]*disabled/);
+    // The message dialog actions name their tokens `action-*` and are blocked by `data-pending`, not by disabled.
+    const own = block === 'message-dialog' ? 'message-dialog-action' : block;
+    const blocked = block === 'message-dialog' ? /:not\([^)]*pending/ : /:not\([^)]*disabled/;
+    for (const { body } of hover) expect(body).toContain(`var(--cck-${own}-hover-mix)`);
+    for (const { body } of active) expect(body).toContain(`var(--cck-${own}-active-mix)`);
+    for (const { item } of [...hover, ...active]) expect(item, item).toMatch(blocked);
   });
 });
 

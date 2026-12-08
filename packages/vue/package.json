@@ -126,6 +126,10 @@
       "types": "./dist/menu/index.d.ts",
       "default": "./dist/menu/index.js"
     },
+    "./message-dialog": {
+      "types": "./dist/message-dialog/index.d.ts",
+      "default": "./dist/message-dialog/index.js"
+    },
     "./number-field": {
       "types": "./dist/number-field/index.d.ts",
       "default": "./dist/number-field/index.js"

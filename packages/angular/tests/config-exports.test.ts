@@ -4,6 +4,7 @@ import * as calendar from '../calendar/index';
 import * as breadcrumb from '../breadcrumb/index';
 import * as autocomplete from '../autocomplete/index';
 import * as dialog from '../dialog/index';
+import * as messageDialog from '../message-dialog/index';
 import * as popover from '../popover/index';
 import * as select from '../select/index';
 import * as tabs from '../tabs/index';
@@ -15,6 +16,12 @@ const entries = [
   { name: 'select', module: select, token: 'CCK_SELECT_CONFIG', provider: 'provideCckSelectConfig' },
   { name: 'tabs', module: tabs, token: 'CCK_TABS_CONFIG', provider: 'provideCckTabsConfig' },
   { name: 'dialog', module: dialog, token: 'CCK_DIALOG_CONFIG', provider: 'provideCckDialogConfig' },
+  {
+    name: 'message-dialog',
+    module: messageDialog,
+    token: 'CCK_MESSAGE_DIALOG_CONFIG',
+    provider: 'provideCckMessageDialogConfig',
+  },
   { name: 'popover', module: popover, token: 'CCK_POPOVER_CONFIG', provider: 'provideCckPopoverConfig' },
   { name: 'tooltip', module: tooltip, token: 'CCK_TOOLTIP_CONFIG', provider: 'provideCckTooltipConfig' },
   { name: 'calendar', module: calendar, token: 'CCK_CALENDAR_CONFIG', provider: 'provideCckCalendarConfig' },

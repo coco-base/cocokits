@@ -150,6 +150,8 @@ const RESETS: Readonly<Record<string, readonly string[] | undefined>> = {
   'chip-list chip': ['background-color'],
   // The Menu draws a bare Divider in its own separator color (Menu content and sub-content).
   'menu divider': ['border-color'],
+  // The Dialog that holds a message dialog takes its width (D12 of the message dialog spec).
+  'dialog message-dialog': ['max-inline-size'],
 };
 
 interface CrossRule {

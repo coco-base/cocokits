@@ -43,6 +43,7 @@
 @use 'components/_progress' as progress;
 @use 'components/_alert' as alert;
 @use 'components/_breadcrumb' as breadcrumb;
+@use 'components/_message-dialog' as message-dialog;
 @use 'components/_side-offset' as side-offset;
 
 @include side-offset.register;
@@ -93,4 +94,5 @@
   @include progress.rules;
   @include alert.rules;
   @include breadcrumb.rules;
+  @include message-dialog.rules;
 }

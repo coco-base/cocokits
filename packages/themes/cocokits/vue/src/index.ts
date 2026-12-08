@@ -284,6 +284,29 @@ export type {
   TableSortTriggerProps,
 } from '@cocokits/vue/table';
 export type { TableGridLines, TableRootProps, TableRowColor, TableRowProps, TableSize } from './table.types';
+export { default as AlertDialog } from './AlertDialog.vue';
+export { default as ConfirmDialog } from './ConfirmDialog.vue';
+export { default as PromptDialog } from './PromptDialog.vue';
+export { MessageDialogProvider } from '@cocokits/vue/message-dialog';
+export type {
+  MessageDialogField,
+  MessageDialogFieldValue,
+  MessageDialogProviderProps,
+} from '@cocokits/vue/message-dialog';
+export { useMessageDialog } from './use-message-dialog';
+export type {
+  AlertDialogEmits,
+  AlertDialogOptions,
+  AlertDialogProps,
+  ConfirmDialogEmits,
+  ConfirmDialogOptions,
+  ConfirmDialogProps,
+  MessageDialogApi,
+  MessageDialogTone,
+  PromptDialogEmits,
+  PromptDialogOptions,
+  PromptDialogProps,
+} from './message-dialog.types';
 export { default as Tag } from './Tag.vue';
 export type { TagProps, TagVariant, TagColor, TagSize, TagDot } from './tag.types';
 export { default as CalendarCellTrigger } from './CalendarCellTrigger.vue';

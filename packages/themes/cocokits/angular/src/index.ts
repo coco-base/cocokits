@@ -87,3 +87,10 @@ export { CckAlertTheme } from './alert-theme';
 export type { CckAlertColor, CckAlertSize, CckAlertVariant } from './alert-theme';
 export { CckCollapsibleTheme } from './collapsible-theme';
 export type { CckCollapsibleTogglePosition } from './collapsible-theme';
+export { CckMessageDialogTheme, CckThemedMessageDialog } from './message-dialog-theme';
+export type {
+  CckMessageDialogTone,
+  CckThemedAlertDialogOptions,
+  CckThemedConfirmDialogOptions,
+  CckThemedPromptDialogOptions,
+} from './message-dialog-theme';
