@@ -380,6 +380,21 @@ describe.each(BRANDS)('%s brand', (brand) => {
       pair(`switch edge: ${family} ${mode}`, contrast(active('color', family, mode), color('surface/1', mode)), FILL);
     });
 
+    // The done part of a Progress is the information. warning and the Yellow brand sit at their palette floor (spec D23);
+    // the other families reach 3:1 on the page and on the track in every brand and color mode.
+    it.each(families.filter(([family]) => family !== 'neutral'))(
+      'non-text: the Progress done part of %s on the page and on the track in %s mode',
+      (family, mode) => {
+        const floor = family === 'warning' || family === 'brand' ? 1.5 : 3;
+        for (const background of ['surface/1', 'surface/3'])
+          pair(
+            `progress done part: ${family} on ${background} ${mode}`,
+            contrast(active('color', family, mode), color(background, mode)),
+            floor,
+          );
+      },
+    );
+
     // By design the off Switch track (`surface/3` with a `surface/3` border) is not a 3:1 boundary on the page: the
     // thumb, whose border passes on the track and on the page above, and its position tell the state.
     it.each(MODES)('reports the off Switch track on the page in %s mode without asserting 3:1', (mode) => {

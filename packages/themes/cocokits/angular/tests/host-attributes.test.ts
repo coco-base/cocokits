@@ -12,6 +12,7 @@ import { CckDateFieldImports } from '@cocokits/angular/date-field';
 import { CckNumberFieldImports } from '@cocokits/angular/number-field';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckIconButtonImports } from '@cocokits/angular/icon-button';
+import { CckProgressImports } from '@cocokits/angular/progress';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
@@ -49,6 +50,7 @@ import {
   CckSkeletonTheme,
   CckTableRowTheme,
   CckTableTheme,
+  CckProgressTheme,
   CckTagTheme,
   CckTextareaTheme,
   CckTimeFieldTheme,
@@ -226,6 +228,13 @@ const rows = [
     imports: [...CckSkeletonImports, CckSkeletonTheme],
     markup: '<cck-skeleton shape="circle" animation="wave" />',
     check: ['shape', 'animation'],
+  },
+  {
+    host: 'cck-progress',
+    imports: [...CckProgressImports, CckProgressTheme],
+    markup:
+      '<cck-progress aria-label="x" [value]="40" shape="circle" size="lg" color="info" animation="pulse" speed="fast"></cck-progress>',
+    check: ['shape', 'size', 'color', 'animation', 'speed'],
   },
   {
     host: 'textarea',

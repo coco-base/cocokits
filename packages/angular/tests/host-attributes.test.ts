@@ -11,6 +11,7 @@ import { CckDividerImports } from '@cocokits/angular/divider';
 import { CckFieldErrorImports } from '@cocokits/angular/field-error';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckNumberFieldImports } from '@cocokits/angular/number-field';
+import { CckProgressImports } from '@cocokits/angular/progress';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
@@ -46,6 +47,12 @@ const rows = [
     imports: CckButtonImports,
     markup: '<a cckButton href="#go" disabled>Go</a>',
     check: ['disabled'],
+  },
+  {
+    host: 'cck-progress',
+    imports: CckProgressImports,
+    markup: '<cck-progress aria-label="x" value="3" min="0" max="9" format="x" locale="en-US"></cck-progress>',
+    check: ['value', 'min', 'max', 'format', 'locale'],
   },
   {
     host: 'cck-checkbox',

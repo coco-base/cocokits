@@ -79,6 +79,15 @@ export { Tag } from './tag';
 export type { TagColor, TagDot, TagProps, TagSize, TagVariant } from './tag';
 export { Calendar, RangeCalendar } from './calendar';
 export type { CalendarCellTriggerProps, CalendarDayTone } from './calendar-cell-trigger';
+export { Progress } from './progress';
+export type {
+  ProgressAnimation,
+  ProgressColor,
+  ProgressRootProps,
+  ProgressShape,
+  ProgressSize,
+  ProgressSpeed,
+} from './progress-root';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';

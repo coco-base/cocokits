@@ -37,9 +37,11 @@
 @use 'components/_tag' as tag;
 @use 'components/_calendar' as calendar;
 @use 'components/_skeleton' as skeleton;
+@use 'components/_progress' as progress;
 @use 'components/_side-offset' as side-offset;
 
 @include side-offset.register;
+@include progress.register;
 
 @layer cocokits {
   @include button.rules;
@@ -80,4 +82,5 @@
   @include tag.rules;
   @include calendar.rules;
   @include skeleton.rules;
+  @include progress.rules;
 }

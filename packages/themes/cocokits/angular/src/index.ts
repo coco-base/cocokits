@@ -64,6 +64,14 @@ export { CckTagTheme } from './tag-theme';
 export type { CckTagColor, CckTagDot, CckTagSize, CckTagVariant } from './tag-theme';
 export { CckTableRowTheme, CckTableTheme } from './table-theme';
 export type { CckTableGridLines, CckTableRowColor, CckTableSize } from './table-theme';
+export { CckProgressTheme } from './progress-theme';
+export type {
+  CckProgressAnimation,
+  CckProgressColor,
+  CckProgressShape,
+  CckProgressSize,
+  CckProgressSpeed,
+} from './progress-theme';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';

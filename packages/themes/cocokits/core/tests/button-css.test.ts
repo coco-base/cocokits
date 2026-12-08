@@ -47,6 +47,8 @@ const INLINE_PROPERTIES = [
   '--available-height',
   '--cck-popover-slide-x',
   '--cck-popover-slide-y',
+  // Written by the base on the Progress root: the done part as a percentage, not a token.
+  '--progress-percent',
   // The Tooltip partial sets its slide offsets for its keyframes.
   '--cck-tooltip-slide-x',
   '--cck-tooltip-slide-y',
