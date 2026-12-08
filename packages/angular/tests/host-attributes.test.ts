@@ -1,5 +1,6 @@
 import { render } from '@testing-library/angular';
 import { CckAlertImports } from '@cocokits/angular/alert';
+import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
 import { CckBadgeImports } from '@cocokits/angular/badge';
 import { CckBadgeContainerImports } from '@cocokits/angular/badge-container';
 import { CckBreadcrumbImports } from '@cocokits/angular/breadcrumb';
@@ -309,6 +310,29 @@ const rows = [
     imports: CckCollapsibleImports,
     markup: '<cck-collapsible><cck-collapsible-content forceMount>x</cck-collapsible-content></cck-collapsible>',
     check: ['forcemount'],
+  },
+  {
+    host: 'cck-autocomplete',
+    imports: CckAutocompleteImports,
+    markup:
+      '<input [cckAutocomplete]="auto" aria-label="x" /><cck-autocomplete #auto="cckAutocomplete" multiple filter requireSelection autoActiveFirstOption side="bottom" align="start" aria-label="l" aria-labelledby="i"></cck-autocomplete>',
+    check: [
+      'multiple',
+      'filter',
+      'requireselection',
+      'autoactivefirstoption',
+      'side',
+      'align',
+      'aria-label',
+      'aria-labelledby',
+    ],
+  },
+  {
+    host: 'input[role=combobox]',
+    imports: CckAutocompleteImports,
+    markup:
+      '<input [cckAutocomplete]="auto" aria-label="x" value="a" name="n" required disabled readonly form="f" id="i" autocomplete="off" /><cck-autocomplete #auto="cckAutocomplete"></cck-autocomplete>',
+    check: ['name', 'required', 'cckautocomplete'],
   },
 ];
 

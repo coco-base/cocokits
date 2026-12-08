@@ -21,6 +21,7 @@ describe('the theme files stay split', () => {
       '.cck-textarea',
       '.cck-chip-list',
       '.cck-number-field',
+      '.cck-autocomplete__input',
       '.cck-button',
       '.cck-icon-button',
       '.cck-select',

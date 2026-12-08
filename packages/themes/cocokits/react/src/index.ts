@@ -29,6 +29,8 @@ export type { TabNavColor, TabNavHeaderAlign, TabNavRootProps, TabNavSize, TabNa
 export { Table } from './table';
 export type { TableGridLines, TableRootProps, TableSize } from './table-root';
 export type { TableRowColor, TableRowProps } from './table-row';
+export { Autocomplete } from './autocomplete';
+export type { AutocompleteIndicator, AutocompleteRootProps, AutocompleteSize } from './autocomplete-root';
 export { Select } from './select';
 export type { SelectIndicator, SelectRootProps, SelectSize } from './select-root';
 export { Accordion } from './accordion';

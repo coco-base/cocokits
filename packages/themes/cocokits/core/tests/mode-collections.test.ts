@@ -18,6 +18,7 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Theme / Shadow', 'cck-shadow'],
       ['Accordion / Size', 'size'],
       ['Alert / Size', 'size'],
+      ['Autocomplete__input / Size', 'size'],
       ['Avatar / Size', 'size'],
       ['Avatar Group / Size', 'size'],
       ['Avatar Label / Size', 'size'],

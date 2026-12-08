@@ -2,6 +2,7 @@ import { provideCckConfig } from '@cocokits/angular-core';
 import { describe, expect, it } from 'vitest';
 import * as calendar from '../calendar/index';
 import * as breadcrumb from '../breadcrumb/index';
+import * as autocomplete from '../autocomplete/index';
 import * as dialog from '../dialog/index';
 import * as popover from '../popover/index';
 import * as select from '../select/index';
@@ -23,6 +24,12 @@ const entries = [
     module: breadcrumb,
     token: 'CCK_BREADCRUMB_CONFIG',
     provider: 'provideCckBreadcrumbConfig',
+  },
+  {
+    name: 'autocomplete',
+    module: autocomplete,
+    token: 'CCK_AUTOCOMPLETE_CONFIG',
+    provider: 'provideCckAutocompleteConfig',
   },
 ] as const;
 

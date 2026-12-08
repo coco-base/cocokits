@@ -59,6 +59,7 @@ describe('emitted modules keep their "use client"', () => {
     expect(withDirective).toEqual([
       'accordion-root.js',
       'alert-root.js',
+      'autocomplete-root.js',
       'avatar-group.js',
       'avatar-label.js',
       'avatar-root.js',

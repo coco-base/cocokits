@@ -12,6 +12,7 @@ $box-controls: (
   '.cck-date-field',
   '.cck-time-field',
   '.cck-number-field',
+  '.cck-autocomplete__input',
 );
 
 // The controls that are a text box themselves: they take the press, the focus and the disabled state.
@@ -19,6 +20,7 @@ $box-controls: (
 $text-controls: (
   '.cck-input',
   '.cck-textarea',
+  '.cck-autocomplete__input',
 );
 
 // The controls whose root renders `data-focused` while focus is inside them (a group of segments, not one text box).

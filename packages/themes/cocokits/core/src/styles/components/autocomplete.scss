@@ -1,0 +1,10 @@
+@use '_side-offset' as side-offset;
+@use '_autocomplete' as autocomplete;
+@use '_svg-icon' as svg-icon;
+
+@include side-offset.register;
+
+@layer cocokits {
+  @include autocomplete.rules;
+  @include svg-icon.rules;
+}

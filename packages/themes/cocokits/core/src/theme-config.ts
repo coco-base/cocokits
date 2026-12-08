@@ -1,6 +1,7 @@
 import { defineThemeConfig, type ThemeConfig } from '@cocokits/shared';
 import { type AccordionOptions, accordionOptions } from './accordion-config';
 import { type AlertOptions, alertOptions } from './alert-config';
+import { type AutocompleteOptions, autocompleteOptions } from './autocomplete-config';
 import { type AvatarComponentsConfig, avatarComponents } from './avatar-config';
 import { type BadgeOptions, badgeOptions } from './badge-config';
 import { type ButtonOptions, buttonOptions } from './button-config';
@@ -27,15 +28,12 @@ import { type TabsOptions, tabsOptions } from './tabs-config';
 import { type TagOptions, tagOptions } from './tag-config';
 import { type TextareaOptions, textareaOptions } from './textarea-config';
 import { type TimeFieldOptions, timeFieldOptions } from './time-field-config';
+import { type ToastOptions, toastOptions } from './toast-config';
 import { type TooltipOptions, tooltipOptions } from './tooltip-config';
-import type { ViewportOption } from './option-types';
 import { modeCollections } from './generated/token-modes';
 
 /** A component the theme supports with no options of its own (the field or the box that holds it places it). */
 type NoOptions = Record<string, never>;
-
-/** Where the Toast viewport sits on the screen: the block edge, then the inline edge or the middle. */
-const TOAST_PLACEMENTS = ['top-start', 'top-center', 'top-end', 'bottom-start', 'bottom-center', 'bottom-end'] as const;
 
 /** The type of `cocokitsThemeConfig`; theme layers derive their option unions from it. */
 export interface CocokitsThemeConfig extends ThemeConfig {
@@ -43,6 +41,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
   readonly components: AvatarComponentsConfig & {
     readonly accordion: AccordionOptions;
     readonly alert: AlertOptions;
+    readonly autocomplete: AutocompleteOptions;
     readonly badge: BadgeOptions;
     readonly 'badge-container': NoOptions;
     readonly dialog: DialogOptions;
@@ -83,7 +82,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly 'tab-nav': TabsOptions;
     readonly tag: TagOptions;
     readonly textarea: TextareaOptions;
-    readonly toast: Readonly<{ placement: ViewportOption<typeof TOAST_PLACEMENTS> }>;
+    readonly toast: ToastOptions;
     readonly tooltip: TooltipOptions;
     readonly trailing: NoOptions;
   };
@@ -97,6 +96,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     ...avatarComponents,
     accordion: accordionOptions,
     alert: alertOptions,
+    autocomplete: autocompleteOptions,
     badge: badgeOptions,
     'badge-container': {},
     dialog: dialogOptions,
@@ -136,15 +136,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     'tab-nav': tabsOptions,
     tag: tagOptions,
     textarea: textareaOptions,
-    toast: {
-      placement: {
-        attrName: 'placement',
-        values: TOAST_PLACEMENTS,
-        default: 'bottom-end',
-        partNames: ['viewport'],
-        description: 'Where the viewport sits on the screen. It only places the viewport.',
-      },
-    },
+    toast: toastOptions,
     tooltip: tooltipOptions,
     trailing: {},
   },

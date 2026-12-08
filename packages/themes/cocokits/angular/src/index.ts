@@ -21,6 +21,8 @@ export { CckRadioTheme } from './radio-theme';
 export type { CckRadioColor, CckRadioLabelPosition, CckRadioSize } from './radio-theme';
 export { CckSwitchTheme } from './switch-theme';
 export type { CckSwitchColor, CckSwitchLabelPosition, CckSwitchSize, CckSwitchVariant } from './switch-theme';
+export { CckAutocompleteContentTheme, CckAutocompleteTheme } from './autocomplete-theme';
+export type { CckAutocompleteIndicator, CckAutocompleteSize } from './autocomplete-theme';
 export { CckSelectTheme } from './select-theme';
 export type { CckSelectIndicator, CckSelectSize } from './select-theme';
 export { CckTabsTheme } from './tabs-theme';

@@ -8,6 +8,7 @@ export type OptionParents = Readonly<Record<string, Readonly<Record<string, read
  */
 export const optionParents: OptionParents = {
   select: { size: ['form-field'] },
+  autocomplete: { size: ['form-field'] },
   input: { size: ['form-field'] },
   textarea: { size: ['form-field'] },
   'chip-list': { size: ['form-field'] },

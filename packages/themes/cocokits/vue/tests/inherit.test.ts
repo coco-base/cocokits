@@ -5,6 +5,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { provideThemeOptions, ThemeProvider } from '@cocokits/vue-core';
 import { cocokitsThemeConfig, optionParents } from '@cocokits/theme-cocokits';
 import {
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteItemText,
+  AutocompleteRoot,
   AvatarFallback,
   AvatarGroup,
   AvatarLabel,
@@ -47,6 +52,13 @@ const select = (own: Value): VNode =>
     h(SelectTrigger, { 'aria-label': 'Dish' }, () => h(SelectValue, { placeholder: 'Pick' })),
     h(SelectContent, null, () => h(SelectItem, { value: 'a' }, () => h(SelectItemText, null, () => 'A'))),
   ]);
+const autocomplete = (own: Value): VNode =>
+  h(AutocompleteRoot, { size: own } as never, () => [
+    h(AutocompleteInput, { 'aria-label': 'Fruit' }),
+    h(AutocompleteContent, null, () =>
+      h(AutocompleteItem, { value: 'a' }, () => h(AutocompleteItemText, null, () => 'A')),
+    ),
+  ]);
 const avatar = (own: Value): VNode => h(AvatarRoot, { size: own } as never, () => h(AvatarFallback, null, () => 'AL'));
 const radio =
   (option: string): Row['ui'] =>
@@ -64,6 +76,13 @@ const rows: Row[] = [
     parent: 'form-field',
     root: '.cck-select',
     ui: (parent, own, wrap) => field(parent, wrap(select(own))),
+  },
+  {
+    child: 'autocomplete',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-autocomplete__input',
+    ui: (parent, own, wrap) => field(parent, wrap(autocomplete(own))),
   },
   {
     child: 'input',
