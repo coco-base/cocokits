@@ -83,6 +83,8 @@ describe('emitted modules keep their "use client"', () => {
       'svg-icon.js',
       'switch.js',
       'tab-nav-root.js',
+      'table-root.js',
+      'table-row.js',
       'tabs-root.js',
       'tag.js',
       'textarea.js',

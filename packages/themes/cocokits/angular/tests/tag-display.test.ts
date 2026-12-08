@@ -30,6 +30,7 @@ const PARTS = [
   { tag: 'cck-select-separator', cls: 'cck-select__separator', element: 'div' },
   { tag: 'cck-switch', cls: 'cck-switch', element: 'div' },
   { tag: 'cck-skeleton', cls: 'cck-skeleton', element: 'span' },
+  { tag: 'cck-table-container', cls: 'cck-table__container', element: 'div' },
   { tag: 'cck-tag', cls: 'cck-tag', element: 'span' },
   { tag: 'cck-tab-nav-panel', cls: 'cck-tab-nav__panel', element: 'div' },
   { tag: 'cck-tabs', cls: 'cck-tabs', element: 'div' },

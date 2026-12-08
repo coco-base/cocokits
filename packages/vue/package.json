@@ -146,6 +146,10 @@
       "types": "./dist/tab-nav/index.d.ts",
       "default": "./dist/tab-nav/index.js"
     },
+    "./table": {
+      "types": "./dist/table/index.d.ts",
+      "default": "./dist/table/index.js"
+    },
     "./tabs": {
       "types": "./dist/tabs/index.d.ts",
       "default": "./dist/tabs/index.js"

@@ -22,6 +22,7 @@
 @use 'components/_menu' as menu;
 @use 'components/_accordion' as accordion;
 @use 'components/_divider' as divider;
+@use 'components/_table' as table;
 @use 'components/_icon-button' as icon-button;
 @use 'components/_svg-icon' as svg-icon;
 @use 'components/_avatar' as avatar;
@@ -62,6 +63,7 @@
   @include menu.rules;
   @include accordion.rules;
   @include divider.rules;
+  @include table.rules;
   @include icon-button.rules;
   @include chip.rules;
   @include chip-list.rules;

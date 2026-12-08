@@ -199,6 +199,54 @@ export type {
   TooltipTriggerProps,
 } from '@cocokits/vue/tooltip';
 export type { TooltipContentEmits, TooltipContentProps, TooltipRootProps, TooltipSize } from './tooltip.types';
+export { default as TableRoot } from './TableRoot.vue';
+export { default as TableRow } from './TableRow.vue';
+export {
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableContainer,
+  TableDetailCell,
+  TableDetailRow,
+  TableEmptyCell,
+  TableEmptyRow,
+  TableExpandTrigger,
+  TableFooter,
+  TableFooterCell,
+  TableFooterRow,
+  TableHeader,
+  TableHeaderCell,
+  TableHeaderRow,
+  TableRowHeaderCell,
+  TableSortTrigger,
+} from '@cocokits/vue/table';
+export type {
+  TableBodyProps,
+  TableCaptionProps,
+  TableCellProps,
+  TableChangeReason,
+  TableContainerProps,
+  TableDetailCellProps,
+  TableDetailRowProps,
+  TableEmptyCellProps,
+  TableEmptyRowProps,
+  TableExpandTriggerProps,
+  TableFooterCellProps,
+  TableFooterProps,
+  TableFooterRowProps,
+  TableHeaderCellProps,
+  TableHeaderProps,
+  TableHeaderRowProps,
+  TableLabels,
+  TableRootEmits,
+  TableRowConfig,
+  TableRowHeaderCellProps,
+  TableRowState,
+  TableSort,
+  TableSortDirection,
+  TableSortTriggerProps,
+} from '@cocokits/vue/table';
+export type { TableGridLines, TableRootProps, TableRowColor, TableRowProps, TableSize } from './table.types';
 export { default as Tag } from './Tag.vue';
 export type { TagProps, TagVariant, TagColor, TagSize, TagDot } from './tag.types';
 export { default as CalendarCellTrigger } from './CalendarCellTrigger.vue';

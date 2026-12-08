@@ -16,6 +16,7 @@ import { CckSelectImports } from '@cocokits/angular/select';
 import { CckSvgIconImports } from '@cocokits/angular/svg-icon';
 import { CckSwitchImports } from '@cocokits/angular/switch';
 import { CckTabsImports } from '@cocokits/angular/tabs';
+import { CckTableImports } from '@cocokits/angular/table';
 import { CckTagImports } from '@cocokits/angular/tag';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
 import { CckTimeFieldImports } from '@cocokits/angular/time-field';
@@ -229,6 +230,30 @@ const rows = [
       'required',
       'invalid',
     ],
+  },
+  {
+    host: 'tr[cckTableRow]',
+    imports: CckTableImports,
+    markup: '<table cckTable aria-label="x"><tbody><tr cckTableRow value="a" selected disabled></tr></tbody></table>',
+    check: ['value', 'selected', 'disabled'],
+  },
+  {
+    host: 'th[cckTableHeaderCell]',
+    imports: CckTableImports,
+    markup: '<table cckTable aria-label="x"><thead><tr><th cckTableHeaderCell column="a"></th></tr></thead></table>',
+    check: ['column'],
+  },
+  {
+    host: 'tr[cckTableDetailRow]',
+    imports: CckTableImports,
+    markup: '<table cckTable aria-label="x"><tbody><tr cckTableDetailRow value="a"></tr></tbody></table>',
+    check: ['value'],
+  },
+  {
+    host: 'table[cckTable]',
+    imports: CckTableImports,
+    markup: '<table cckTable aria-label="x" sortStart="descending" sortDisableClear></table>',
+    check: ['sortstart', 'sortdisableclear'],
   },
 ];
 

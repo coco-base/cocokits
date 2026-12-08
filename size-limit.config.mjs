@@ -204,6 +204,10 @@ const entries = [
   { name: '@cocokits/react/time-field', path: 'packages/react/dist/time-field/index.js', limit: '5150 B' },
   { name: '@cocokits/vue/date-field', path: 'packages/vue/dist/date-field/index.js', limit: '4300 B' },
   { name: '@cocokits/vue/time-field', path: 'packages/vue/dist/time-field/index.js', limit: '4400 B' },
+  { name: '@cocokits/machines/table', path: 'packages/machines/dist/table/index.js', limit: '2670 B' },
+  { name: '@cocokits/angular/table', path: 'dist/packages/angular/fesm2022/cocokits-angular-table.mjs', limit: '4020 B' },
+  { name: '@cocokits/react/table', path: 'packages/react/dist/table/index.js', limit: '4370 B' },
+  { name: '@cocokits/vue/table', path: 'packages/vue/dist/table/index.js', limit: '4220 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

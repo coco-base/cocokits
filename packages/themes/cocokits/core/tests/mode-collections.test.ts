@@ -37,6 +37,7 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Select / Size', 'size'],
       ['Svg Icon / Size', 'size'],
       ['Switch / Size', 'size'],
+      ['Table / Size', 'size'],
       ['Tabs / Size', 'size'],
       ['Tag / Size', 'size'],
       ['Textarea / Size', 'size'],
