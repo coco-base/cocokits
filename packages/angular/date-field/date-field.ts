@@ -21,7 +21,7 @@ export type DateFieldChangeReason = 'user' | 'form-reset';
 
 /** The `reason` and the `event` of a change. The `valueChangeDetails` output sends them with the `value`. */
 export type DateFieldChangeDetails = ChangeDetails<DateFieldChangeReason> & {
-  /** The new value: a new `Date`, or `null` when every segment was cleared. */
+  /** The new value: a new Date, or null when every segment was cleared. */
   readonly value: Date | null;
 };
 
