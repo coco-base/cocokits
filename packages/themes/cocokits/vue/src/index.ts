@@ -229,6 +229,23 @@ export type {
 export type { TooltipContentEmits, TooltipContentProps, TooltipRootProps, TooltipSize } from './tooltip.types';
 export { default as Tag } from './Tag.vue';
 export type { TagProps, TagVariant, TagColor, TagSize, TagDot } from './tag.types';
+export { default as CalendarCellTrigger } from './CalendarCellTrigger.vue';
+export type { CalendarCellTriggerProps, CalendarDayTone } from './calendar.types';
+export {
+  CalendarCell,
+  CalendarGrid,
+  CalendarGridBody,
+  CalendarGridHead,
+  CalendarHeadCell,
+  CalendarHeader,
+  CalendarHeading,
+  CalendarNext,
+  CalendarPrev,
+  CalendarRoot,
+  CalendarViewTrigger,
+  CalendarViewTriggerIcon,
+  RangeCalendarRoot,
+} from '@cocokits/vue/calendar';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
@@ -246,3 +263,15 @@ export {
   TimePickerContent,
 } from '@cocokits/vue/time-picker';
 export type { TimePickerRootProps, TimePickerSize, TimePickerIndicator } from './time-picker.types';
+export { default as DatePickerRoot } from './DatePickerRoot.vue';
+export { default as DateRangePickerRoot } from './DateRangePickerRoot.vue';
+export {
+  DatePickerCalendar,
+  DatePickerContent,
+  DatePickerField,
+  DatePickerInput,
+  DatePickerSeparator,
+  DatePickerTrigger,
+  DatePickerTriggerIcon,
+} from '@cocokits/vue/date-picker';
+export type { DatePickerRootProps, DatePickerSize, DateRangePickerRootProps } from './date-picker.types';

@@ -16,6 +16,7 @@ import {
   AvatarRoot,
   ChipList,
   DateFieldRoot,
+  DatePickerRoot,
   FormField,
   Input,
   Radio,
@@ -109,6 +110,13 @@ const rows: Row[] = [
     parent: 'form-field',
     root: '.cck-date-field',
     ui: (parent, own, wrap) => field(parent, wrap(h(DateFieldRoot, { 'aria-label': 'Day', size: own } as never))),
+  },
+  {
+    child: 'date-picker',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-date-picker',
+    ui: (parent, own, wrap) => field(parent, wrap(h(DatePickerRoot, { 'aria-label': 'Day', size: own } as never))),
   },
   {
     child: 'time-field',

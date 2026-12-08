@@ -70,6 +70,8 @@ const HOVER_BLOCKS = [
   // The outline and basic variants tint on hover (button-css.test.ts and icon-button-css.test.ts assert it).
   'button',
   'icon-button',
+  // The header buttons and the days tint on hover and press with a state layer (calendar-css.test.ts asserts it).
+  'calendar',
   // The header of a default or group item fills on hover (accordion-css.test.ts asserts it).
   'accordion',
   'form-field',
@@ -86,6 +88,8 @@ const HOVER_BLOCKS = [
   // A chip's remove button tints on hover; a chip list's box shows it on its border, as a text box.
   'chip',
   'chip-list',
+  // The trigger tints on hover and press, as an icon button (date-picker-css.test.ts asserts it).
+  'date-picker',
   'menu',
 ];
 const defined = (name: string): boolean => INLINE_PROPERTIES.includes(name) || tokensCss.includes(`${name}:`);

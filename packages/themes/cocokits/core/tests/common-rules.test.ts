@@ -54,10 +54,11 @@ describe('focus', () => {
   const outlined = collections.filter((c) => c.tokens.some((t) => t.name === 'focus-width'));
   const haloed = collections.filter((c) => c.tokens.some((t) => t.name === 'focus-ring-width'));
 
-  it('names the outline tokens for the button-like parts and the halo tokens for the seven field boxes', () => {
+  it('names the outline tokens for the button-like parts and the halo tokens for the eight field boxes', () => {
     expect(outlined.map((c) => c.name).sort()).toEqual([
       'Accordion / Structure',
       'Button / Structure',
+      'Calendar / Structure',
       'Checkbox / Structure',
       'Chip / Structure',
       'Dialog__content / Structure',
@@ -70,6 +71,7 @@ describe('focus', () => {
     expect(haloed.map((c) => c.name).sort()).toEqual([
       'Chip List / Structure',
       'Date Field / Structure',
+      'Date Picker / Structure',
       'Form Field / Structure',
       'Input / Structure',
       'Select / Structure',

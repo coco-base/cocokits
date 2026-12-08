@@ -10,6 +10,12 @@ export const defaultPartIcons: {
   readonly menu: { readonly itemIndicator: 'check' };
   readonly autocomplete: { readonly clear: 'close'; readonly optionIndicator: 'check' };
   readonly 'time-picker': { readonly triggerIcon: 'clock'; readonly optionIndicator: 'check' };
+  readonly calendar: {
+    readonly prevTrigger: 'chevron-left';
+    readonly nextTrigger: 'chevron-right';
+    readonly viewTriggerIcon: 'chevron-down';
+  };
+  readonly 'date-picker': { readonly triggerIcon: 'calendar' };
 } = {
   select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
   accordion: { indicator: 'chevron-down' },
@@ -18,4 +24,6 @@ export const defaultPartIcons: {
   menu: { itemIndicator: 'check' },
   autocomplete: { clear: 'close', optionIndicator: 'check' },
   'time-picker': { triggerIcon: 'clock', optionIndicator: 'check' },
+  calendar: { prevTrigger: 'chevron-left', nextTrigger: 'chevron-right', viewTriggerIcon: 'chevron-down' },
+  'date-picker': { triggerIcon: 'calendar' },
 };

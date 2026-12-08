@@ -1,6 +1,7 @@
 import { provideCckConfig } from '@cocokits/angular-core';
 import { describe, expect, it } from 'vitest';
 import * as autocomplete from '../autocomplete/index';
+import * as calendar from '../calendar/index';
 import * as dialog from '../dialog/index';
 import * as popover from '../popover/index';
 import * as select from '../select/index';
@@ -20,6 +21,7 @@ const entries = [
     token: 'CCK_AUTOCOMPLETE_CONFIG',
     provider: 'provideCckAutocompleteConfig',
   },
+  { name: 'calendar', module: calendar, token: 'CCK_CALENDAR_CONFIG', provider: 'provideCckCalendarConfig' },
 ] as const;
 
 describe('component config exports', () => {
@@ -32,7 +34,7 @@ describe('component config exports', () => {
 });
 
 describe('the app-wide config type', () => {
-  it('has the five component keys, and a wrong key or value is a type error', () => {
+  it('has the component keys, and a wrong key or value is a type error', () => {
     expect(
       provideCckConfig({
         locale: 'de-DE',
@@ -41,12 +43,15 @@ describe('the app-wide config type', () => {
         dialog: { disableClose: true },
         popover: { side: 'top' },
         tooltip: { showDelay: 300 },
+        calendar: { firstDayOfWeek: 1, weekdayFormat: 'short' },
       }),
     ).toBeDefined();
     // @ts-expect-error `tabz` is not a component key
     expect(provideCckConfig({ tabz: {} })).toBeDefined();
     // @ts-expect-error `preserveContent` is a boolean
     expect(provideCckConfig({ tabs: { preserveContent: 'yes' } })).toBeDefined();
+    // @ts-expect-error `firstDayOfWeek` is a day number from 0 to 6
+    expect(provideCckConfig({ calendar: { firstDayOfWeek: 7 } })).toBeDefined();
     // @ts-expect-error `side` lists the sides
     expect(provideCckConfig({ popover: { side: 'middle' } })).toBeDefined();
   });

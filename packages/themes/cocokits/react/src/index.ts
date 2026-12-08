@@ -74,6 +74,8 @@ export { Tooltip } from './tooltip';
 export type { TooltipRootProps, TooltipSize } from './tooltip-root';
 export { Tag } from './tag';
 export type { TagColor, TagDot, TagProps, TagSize, TagVariant } from './tag';
+export { Calendar, RangeCalendar } from './calendar';
+export type { CalendarCellTriggerProps, CalendarDayTone } from './calendar-cell-trigger';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
@@ -83,3 +85,5 @@ export { TimeField } from './time-field';
 export type { TimeFieldRootProps, TimeFieldSize } from './time-field';
 export { TimePicker } from './time-picker';
 export type { TimePickerIndicator, TimePickerRootProps, TimePickerSize } from './time-picker';
+export { DatePicker, DateRangePicker } from './date-picker';
+export type { DatePickerRootProps, DatePickerSize, DateRangePickerRootProps } from './date-picker';

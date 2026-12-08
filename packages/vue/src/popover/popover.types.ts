@@ -67,7 +67,6 @@ export interface PopoverRootProps {
    * that press does not reach what lies under it.
    *
    * @cckSemantic popover.modal
-   * @cckParity Not available in every framework.
    * @defaultValue false
    */
   readonly modal?: boolean | undefined;

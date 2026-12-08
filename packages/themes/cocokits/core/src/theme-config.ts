@@ -4,9 +4,11 @@ import { type AutocompleteOptions, autocompleteOptions } from './autocomplete-co
 import { type AvatarComponentsConfig, avatarComponents } from './avatar-config';
 import { type BadgeOptions, badgeOptions } from './badge-config';
 import { type ButtonOptions, buttonOptions } from './button-config';
+import { type CalendarOptions, calendarOptions } from './calendar-config';
 import { type CheckboxOptions, checkboxOptions } from './checkbox-config';
 import { type ChipListOptions, type ChipOptions, chipListOptions, chipOptions } from './chip-config';
 import { type DateFieldOptions, dateFieldOptions } from './date-field-config';
+import { type DatePickerOptions, datePickerOptions } from './date-picker-config';
 import { type DialogOptions, dialogOptions } from './dialog-config';
 import { type DividerOptions, dividerOptions } from './divider-config';
 import { type FormFieldOptions, formFieldOptions } from './form-field-config';
@@ -39,11 +41,13 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly dialog: DialogOptions;
     readonly divider: DividerOptions;
     readonly button: ButtonOptions;
+    readonly calendar: CalendarOptions;
     readonly checkbox: CheckboxOptions;
     readonly chip: ChipOptions;
     readonly 'checkbox-group': NoOptions;
     readonly 'chip-list': ChipListOptions;
     readonly 'date-field': DateFieldOptions;
+    readonly 'date-picker': DatePickerOptions;
     readonly 'time-field': TimeFieldOptions;
     readonly 'time-picker': TimePickerOptions;
     readonly 'field-error': NoOptions;
@@ -85,11 +89,13 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     dialog: dialogOptions,
     divider: dividerOptions,
     button: buttonOptions,
+    calendar: calendarOptions,
     checkbox: checkboxOptions,
     chip: chipOptions,
     'checkbox-group': {},
     'chip-list': chipListOptions,
     'date-field': dateFieldOptions,
+    'date-picker': datePickerOptions,
     'time-field': timeFieldOptions,
     'time-picker': timePickerOptions,
     'field-error': {},

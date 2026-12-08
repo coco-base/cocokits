@@ -188,6 +188,10 @@ const entries = [
   { name: '@cocokits/vue/tag', path: 'packages/vue/dist/tag/index.js', limit: '640 B' },
   { name: '@cocokits/cdk/i18n', path: 'packages/cdk/dist/i18n/index.js', limit: '2 kB' },
   { name: '@cocokits/cdk/date', path: 'packages/cdk/dist/date/index.js', limit: '2 kB' },
+  { name: '@cocokits/machines/calendar', path: 'packages/machines/dist/calendar/index.js', limit: '6.85 kB' },
+  { name: '@cocokits/angular/calendar', path: 'dist/packages/angular/fesm2022/cocokits-angular-calendar.mjs', limit: '5870 B' },
+  { name: '@cocokits/react/calendar', path: 'packages/react/dist/calendar/index.js', limit: '5.6 kB' },
+  { name: '@cocokits/vue/calendar', path: 'packages/vue/dist/calendar/index.js', limit: '6280 B' },
   { name: '@cocokits/machines/date-field', path: 'packages/machines/dist/date-field/index.js', limit: '6790 B' },
   { name: '@cocokits/machines/time-field', path: 'packages/machines/dist/time-field/index.js', limit: '2030 B' },
   { name: '@cocokits/angular/date-field', path: 'dist/packages/angular/fesm2022/cocokits-angular-date-field.mjs', limit: '5210 B' },
@@ -204,6 +208,10 @@ const entries = [
   { name: '@cocokits/angular/time-picker', path: 'dist/packages/angular/fesm2022/cocokits-angular-time-picker.mjs', limit: '4500 B' },
   { name: '@cocokits/react/time-picker', path: 'packages/react/dist/time-picker/index.js', limit: '7500 B' },
   { name: '@cocokits/vue/time-picker', path: 'packages/vue/dist/time-picker/index.js', limit: '8200 B' },
+  { name: '@cocokits/machines/date-picker', path: 'packages/machines/dist/date-picker/index.js', limit: '6550 B' },
+  { name: '@cocokits/react/date-picker', path: 'packages/react/dist/date-picker/index.js', limit: '15.6 kB' },
+  { name: '@cocokits/vue/date-picker', path: 'packages/vue/dist/date-picker/index.js', limit: '16.4 kB' },
+  { name: '@cocokits/angular/date-picker', path: 'dist/packages/angular/fesm2022/cocokits-angular-date-picker.mjs', limit: '7300 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

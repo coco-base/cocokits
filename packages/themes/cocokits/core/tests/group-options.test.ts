@@ -24,6 +24,7 @@ describe('optionParents', () => {
       'textarea size form-field',
       'chip-list size form-field',
       'date-field size form-field',
+      'date-picker size form-field',
       'time-field size form-field',
       'time-picker size form-field',
       'avatar size avatar-label',
@@ -131,6 +132,7 @@ const RESETS: Readonly<Record<string, readonly string[] | undefined>> = {
   'form-field textarea': ['opacity', 'contain', 'max-block-size', 'padding-inline-end'],
   'form-field chip-list': ['opacity'],
   'form-field date-field': ['opacity', 'align-self'],
+  'form-field date-picker': ['opacity', 'align-self'],
   'form-field time-field': ['opacity', 'align-self'],
   'form-field time-picker': ['opacity', 'align-self'],
   // A Select trigger in a faded zone, or in the box it shares with a Prefix or Suffix, resets its own fade. A
@@ -227,6 +229,7 @@ describe('no theme CSS rule sets an option of a child from a parent selector', (
       'textarea',
       'chip-list',
       'date-field',
+      'date-picker',
       'time-field',
       'time-picker',
       'avatar',

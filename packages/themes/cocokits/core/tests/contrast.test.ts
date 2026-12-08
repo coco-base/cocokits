@@ -55,6 +55,8 @@ const TEXT_FLOOR: Partial<Record<string, number>> = {
   'placeholder on the hover and read-only fill': 4.3,
   'Menu supporting text and shortcut on the highlight and checked fill': 4.3,
   'Menu danger item on the highlight': 3.9,
+  // Inactive text: WCAG 1.4.3 exempts a day that is outside the month or cannot be picked; the pale text is the look.
+  'Calendar outside month and unavailable day': 2.2,
 };
 /** Pairs below 3:1 (WCAG 1.4.11): the Yellow and Green focus color on the surfaces, and the Yellow Select check. */
 const NON_TEXT_FLOOR: Partial<Record<string, number>> = {
@@ -160,6 +162,11 @@ describe.each(BRANDS)('%s brand', (brand) => {
         ratio('text/3', 'surface/2', mode),
         TEXT_FLOOR[readOnlyFill] ?? 4.5,
       );
+    });
+
+    it.each(MODES)('date picker trigger icon on the box and on its hover fill in %s mode', (mode) => {
+      pair(`trigger icon: text/3 on surface/1 ${mode}`, ratio('text/3', 'surface/1', mode), 4.5);
+      pair(`trigger icon on hover: text/1 on surface/1 ${mode}`, ratio('text/1', 'surface/1', mode), 4.5);
     });
 
     it.each(MODES)('border and invalid border on the surface in %s mode', (mode) => {
@@ -295,6 +302,13 @@ describe.each(BRANDS)('%s brand', (brand) => {
           ['Select empty message and count', 'text/3', 'surface/1'],
           ['Select option description', 'text/2', 'surface/1'],
           ['Select option description on the highlight', 'text/2', 'surface/2'],
+          ['Calendar day', 'text/1', 'surface/1'],
+          ['Calendar weekday and weekend day', 'text/3', 'surface/1'],
+          ['Calendar outside month and unavailable day', 'text/4', 'surface/1'],
+          ['Calendar today', 'brand/on-container', 'surface/1'],
+          ['Calendar holiday', 'danger/text', 'surface/1'],
+          ['Calendar selected day', 'brand/on-color', 'brand/color'],
+          ['Calendar day inside a range', 'brand/on-container', 'brand/container'],
         ].map(([name, text, fill]) => [name, text, fill, mode] as const),
       ),
     )('text: %s, %s on %s in %s mode', (name, text, fill, mode) => {
