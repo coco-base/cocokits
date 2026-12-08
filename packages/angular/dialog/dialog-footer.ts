@@ -3,7 +3,7 @@ import { bindAttrs } from '@cocokits/angular-core';
 import { injectCckDialogRoot } from './dialog-root';
 
 /**
- * The bottom of the dialog. It holds the actions. The theme lays them out in one row, aligned to the end, and draws a divider above it.
+ * The bottom of the dialog. It holds the actions. The theme lays them out in one row, aligned to the end, and can draw a divider above it.
  *
  * @example
  * <dialog cckDialogContent aria-label="Delete project">

@@ -282,15 +282,15 @@ describe('tooltip parts', () => {
 });
 
 describe('dialog parts', () => {
-  it('lays the header, the body and the footer across the content, with no divider between them', () => {
+  it('lays the header, the body and the footer across the content, with no divider unless an option draws one', () => {
     for (const part of ['header', 'body', 'footer']) {
       expect(rule(`.cck-dialog__${part}`)).toContain('align-self: stretch');
       expect(rule(`.cck-dialog__${part}`)).toContain('box-sizing: border-box');
       expect(rule(`.cck-dialog__${part}[hidden]`)).toContain('display: none');
       expect(rule(`.cck-dialog__${part}`)).not.toContain('border-block');
     }
-    expect(structureTokenOf('.cck-dialog__content', 'dialog-divider-color')).toBeUndefined();
-    expect(structureTokenOf('.cck-dialog__content', 'dialog-divider-width')).toBeUndefined();
+    expect(structureTokenOf('.cck-dialog__content', 'dialog-divider-color')).toBe('var(--cck-border-2)');
+    expect(structureTokenOf('.cck-dialog__content', 'dialog-divider-width')).toBe('var(--cck-border-width-1)');
   });
 
   it('puts the footer actions in one row at the end, footer-gap (spacing-4) apart', () => {
