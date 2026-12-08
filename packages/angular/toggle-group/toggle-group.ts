@@ -53,12 +53,10 @@ export type ToggleGroupOrientation = MachineOrientation;
 
 /**
  * What `valueChangeDetails` sends: the new `value`, the `reason` and the `event`.
- * @typeParam T - The type of the Toggle values.
+ * @typeParam V - The type of the value. It comes from the `value` binding: a text, or a list with `multiple`. When nothing sets it, the value is a text, a list or `null`.
  */
-export type ToggleGroupChangeDetails<T extends string = string> = ValueChangeDetails<
-  T | readonly T[] | null,
-  ToggleGroupChangeReason
->;
+export type ToggleGroupChangeDetails<V extends string | readonly string[] = string | readonly string[]> =
+  ValueChangeDetails<V | null, ToggleGroupChangeReason>;
 
 /** What a Toggle tells the group about itself. @internal */
 export interface CckToggleGroupRegistration {
@@ -90,7 +88,7 @@ function sameValue(a: unknown, b: unknown): boolean {
  *
  * The value is a model. Use `[(value)]` to read and change it, `[value]` to only set it, or no binding. The group works with Signal Forms. Through `ngNoCva` it also works with `formControlName`, `[formControl]` and `ngModel`. With a `name`, it makes one hidden native input for each pressed value, so `FormData`, `required`, `form` and form reset work. A form reset sets the value back to the value at the first render.
  *
- * @typeParam T - The type of the Toggle values.
+ * @typeParam V - The type of the value. It comes from the `value` binding: a text, or a list with `multiple`. When nothing sets it, the value is a text, a list or `null`.
  * @example
  * <cck-toggle-group aria-label="Text style" multiple [(value)]="styles">
  *   <button cckToggle value="bold">Bold</button>
@@ -155,7 +153,9 @@ function sameValue(a: unknown, b: unknown): boolean {
     }
   `,
 })
-export class CckToggleGroup<T extends string = string> implements FormValueControl<T | readonly T[] | null> {
+export class CckToggleGroup<
+  V extends string | readonly string[] = string | readonly string[],
+> implements FormValueControl<V | null> {
   private readonly config = injectComponentConfig(
     'toggleGroup',
     CCK_TOGGLE_GROUP_CONFIG,
@@ -169,7 +169,7 @@ export class CckToggleGroup<T extends string = string> implements FormValueContr
    * @cckSemantic toggle-group.value
    * @defaultValue null
    */
-  readonly value = model<T | readonly T[] | null>(null);
+  readonly value = model<V | null>(null);
 
   /**
    * Emits after the user presses or releases a Toggle, and after a form reset that changes the value. It sends the new `value`, the `reason` and the `event`.
@@ -181,7 +181,7 @@ export class CckToggleGroup<T extends string = string> implements FormValueContr
    * <!-- In the class: onChange(details: ToggleGroupChangeDetails) { console.log(details.value, details.reason); } -->
    * @cckSemantic toggle-group.valueChange
    */
-  readonly valueChangeDetails = output<ToggleGroupChangeDetails<T>>();
+  readonly valueChangeDetails = output<ToggleGroupChangeDetails<V>>();
 
   /**
    * Whether several Toggles can be pressed. The value is then a list, and the group is a `group` instead of a `radiogroup`.
@@ -313,7 +313,7 @@ export class CckToggleGroup<T extends string = string> implements FormValueContr
     return toggles.length > 0 && toggles.every((toggle) => toggle.fieldsetDisabled());
   });
   private readonly mounted = signal(false);
-  private mountValue: T | readonly T[] | null = null;
+  private mountValue: V | null = null;
   private lastReset: Event | undefined;
   private shapeLogged = false;
 
@@ -407,7 +407,7 @@ export class CckToggleGroup<T extends string = string> implements FormValueContr
   _userPressed(value: string, event: Event): void {
     const transition = transitionToggleGroup(this.state(), { type: 'TOGGLE.PRESS', value, event });
     if (!('value' in transition)) return;
-    const next = transition.value as T | readonly T[] | null;
+    const next = transition.value as V | null;
     this.value.set(next);
     this.valueChangeDetails.emit({ value: next, reason: 'user', event });
   }
