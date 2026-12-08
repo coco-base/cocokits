@@ -5,6 +5,7 @@ import {
   PLATFORM_ID,
   TemplateRef,
   ViewContainerRef,
+  booleanAttribute,
   effect,
   inject,
   input,
@@ -33,7 +34,9 @@ export abstract class CckMessageDialogTemplate<R> {
   /** The registered name of an icon shown in the header. When not set, there is no icon. */
   readonly icon = input<string>();
   /** Whether the header has a close button. When not set, the `closable` of the config. */
-  readonly closable = input<boolean>();
+  readonly closable = input<boolean | undefined, unknown>(undefined, {
+    transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
+  });
   /** Which element gets the focus when the dialog opens. When not set, the least destructive action. */
   readonly autoFocus = input<CckDialogAutoFocus>();
   /** Where the focus goes when the dialog closes. When not set, it goes to the element that had it before the dialog opened. */
