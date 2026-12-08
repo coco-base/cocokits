@@ -224,6 +224,10 @@ const entries = [
   { name: '@cocokits/angular/alert', path: 'dist/packages/angular/fesm2022/cocokits-angular-alert.mjs', limit: '2 kB' },
   { name: '@cocokits/react/alert', path: 'packages/react/dist/alert/index.js', limit: '2 kB' },
   { name: '@cocokits/vue/alert', path: 'packages/vue/dist/alert/index.js', limit: '2 kB' },
+  { name: '@cocokits/machines/toast', path: 'packages/machines/dist/toast/index.js', limit: '3700 B' },
+  { name: '@cocokits/angular/toast', path: 'dist/packages/angular/fesm2022/cocokits-angular-toast.mjs', limit: '4300 B' },
+  { name: '@cocokits/react/toast', path: 'packages/react/dist/toast/index.js', limit: '3650 B' },
+  { name: '@cocokits/vue/toast', path: 'packages/vue/dist/toast/index.js', limit: '4 kB' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

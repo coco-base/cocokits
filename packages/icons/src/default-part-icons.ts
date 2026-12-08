@@ -15,6 +15,7 @@ export const defaultPartIcons: {
   };
   readonly table: { readonly sortIndicator: 'chevron-down'; readonly expandTrigger: 'chevron-down' };
   readonly 'number-field': { readonly increment: 'plus'; readonly decrement: 'minus' };
+  readonly toast: { readonly close: 'close' };
 } = {
   select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
   accordion: { indicator: 'chevron-down' },
@@ -24,4 +25,5 @@ export const defaultPartIcons: {
   calendar: { prevTrigger: 'chevron-left', nextTrigger: 'chevron-right', viewTriggerIcon: 'chevron-down' },
   table: { sortIndicator: 'chevron-down', expandTrigger: 'chevron-down' },
   'number-field': { increment: 'plus', decrement: 'minus' },
+  toast: { close: 'close' },
 };

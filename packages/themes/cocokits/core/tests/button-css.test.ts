@@ -81,6 +81,8 @@ const HOVER_BLOCKS = [
   'radio',
   'tabs',
   'popover',
+  // The plain action and the plain Close fill on hover (toast-css.test.ts asserts it).
+  'toast',
   'dialog',
   'select',
   // A chip's remove button tints on hover; a chip list's box shows it on its border, as a text box.

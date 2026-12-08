@@ -61,6 +61,7 @@
       "@cocokits/angular/tag": ["./packages/angular/tag/index.ts"],
       "@cocokits/angular/textarea": ["./packages/angular/textarea/index.ts"],
       "@cocokits/angular/time-field": ["./packages/angular/time-field/index.ts"],
+      "@cocokits/angular/toast": ["./packages/angular/toast/index.ts"],
       "@cocokits/angular/tooltip": ["./packages/angular/tooltip/index.ts"],
       "@cocokits/angular/tooltip/testing": ["./packages/angular/tooltip/testing/index.ts"],
       "@cocokits/angular/trailing": ["./packages/angular/trailing/index.ts"],
@@ -120,6 +121,7 @@
       "@cocokits/machines/tag": ["./packages/machines/tag/index.ts"],
       "@cocokits/machines/textarea": ["./packages/machines/textarea/index.ts"],
       "@cocokits/machines/time-field": ["./packages/machines/time-field/index.ts"],
+      "@cocokits/machines/toast": ["./packages/machines/toast/index.ts"],
       "@cocokits/machines/tooltip": ["./packages/machines/tooltip/index.ts"],
       "@cocokits/machines/trailing": ["./packages/machines/trailing/index.ts"],
       "@cocokits/react-core": ["./packages/react/core/src/index.ts"],
@@ -165,6 +167,7 @@
       "@cocokits/react/tag": ["./packages/react/src/tag/index.ts"],
       "@cocokits/react/textarea": ["./packages/react/src/textarea/index.ts"],
       "@cocokits/react/time-field": ["./packages/react/src/time-field/index.ts"],
+      "@cocokits/react/toast": ["./packages/react/src/toast/index.ts"],
       "@cocokits/react/tooltip": ["./packages/react/src/tooltip/index.ts"],
       "@cocokits/react/trailing": ["./packages/react/src/trailing/index.ts"],
       "@cocokits/shared": ["./packages/shared/src/index.ts"],
@@ -220,6 +223,7 @@
       "@cocokits/vue/tag": ["./packages/vue/src/tag/index.ts"],
       "@cocokits/vue/textarea": ["./packages/vue/src/textarea/index.ts"],
       "@cocokits/vue/time-field": ["./packages/vue/src/time-field/index.ts"],
+      "@cocokits/vue/toast": ["./packages/vue/src/toast/index.ts"],
       "@cocokits/vue/tooltip": ["./packages/vue/src/tooltip/index.ts"],
       "@cocokits/vue/trailing": ["./packages/vue/src/trailing/index.ts"]
     }

@@ -279,6 +279,37 @@ export type {
   ProgressSize,
   ProgressSpeed,
 } from './progress.types';
+export { default as ToastViewport } from './ToastViewport.vue';
+export {
+  ToastAction,
+  ToastClose,
+  ToastDescription,
+  ToastProvider,
+  ToastRoot,
+  ToastTitle,
+  createToastManager,
+  provideToastConfig,
+  useToastManager,
+} from '@cocokits/vue/toast';
+export type {
+  ToastActionOptions,
+  ToastActionProps,
+  ToastAddOptions,
+  ToastCloseProps,
+  ToastConfig,
+  ToastDescriptionProps,
+  ToastLabels,
+  ToastManager,
+  ToastObject,
+  ToastPriority,
+  ToastProviderProps,
+  ToastRootProps,
+  ToastTitleProps,
+  ToastType,
+  ToastUpdateOptions,
+  UseToastManagerResult,
+} from '@cocokits/vue/toast';
+export type { ToastPlacement, ToastViewportProps } from './toast.types';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';

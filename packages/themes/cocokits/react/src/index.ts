@@ -88,6 +88,8 @@ export type {
   ProgressSize,
   ProgressSpeed,
 } from './progress-root';
+export { Toast } from './toast';
+export type { ToastPlacement, ToastViewportProps } from './toast-viewport';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';

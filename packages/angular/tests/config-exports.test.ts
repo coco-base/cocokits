@@ -5,6 +5,7 @@ import * as dialog from '../dialog/index';
 import * as popover from '../popover/index';
 import * as select from '../select/index';
 import * as tabs from '../tabs/index';
+import * as toast from '../toast/index';
 import * as tooltip from '../tooltip/index';
 
 /** Every component with a config exports its token and its provider function, and no old `DEFAULT_OPTIONS` name. */
@@ -15,6 +16,7 @@ const entries = [
   { name: 'popover', module: popover, token: 'CCK_POPOVER_CONFIG', provider: 'provideCckPopoverConfig' },
   { name: 'tooltip', module: tooltip, token: 'CCK_TOOLTIP_CONFIG', provider: 'provideCckTooltipConfig' },
   { name: 'calendar', module: calendar, token: 'CCK_CALENDAR_CONFIG', provider: 'provideCckCalendarConfig' },
+  { name: 'toast', module: toast, token: 'CCK_TOAST_CONFIG', provider: 'provideCckToastConfig' },
 ] as const;
 
 describe('component config exports', () => {
@@ -37,6 +39,7 @@ describe('the app-wide config type', () => {
         popover: { side: 'top' },
         tooltip: { showDelay: 300 },
         calendar: { firstDayOfWeek: 1, weekdayFormat: 'short' },
+        toast: { limit: 5, hotkey: ['F8'] },
       }),
     ).toBeDefined();
     // @ts-expect-error `tabz` is not a component key
@@ -45,6 +48,8 @@ describe('the app-wide config type', () => {
     expect(provideCckConfig({ tabs: { preserveContent: 'yes' } })).toBeDefined();
     // @ts-expect-error `firstDayOfWeek` is a day number from 0 to 6
     expect(provideCckConfig({ calendar: { firstDayOfWeek: 7 } })).toBeDefined();
+    // @ts-expect-error `limit` is a number
+    expect(provideCckConfig({ toast: { limit: 'many' } })).toBeDefined();
     // @ts-expect-error `side` lists the sides
     expect(provideCckConfig({ popover: { side: 'middle' } })).toBeDefined();
   });

@@ -19,6 +19,7 @@
 @use 'components/_tabs' as tabs;
 @use 'components/_dialog' as dialog;
 @use 'components/_popover' as popover;
+@use 'components/_toast' as toast;
 @use 'components/_tooltip' as tooltip;
 @use 'components/_select' as select;
 @use 'components/_menu' as menu;
@@ -65,6 +66,7 @@
   @include tabs.nav-rules;
   @include dialog.rules;
   @include popover.rules;
+  @include toast.rules;
   @include tooltip.rules;
   @include select.rules;
   @include menu.rules;
