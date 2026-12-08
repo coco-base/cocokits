@@ -95,13 +95,10 @@ export interface CckTimePickerSelected {
  * <!-- In the class: readonly start = signal<Date | null>(null); -->
  * @cckPart root
  * @cckPart field
- * @cckPart segment
  * @cckPart trigger
  * @cckPart triggerIcon
  * @cckPart content
- * @cckPart option
- * @cckPart optionContent
- * @cckPart optionIndicator
+ * @cckSlot triggerIcon ng-template[cckTimePickerTriggerIcon] - Your own markup for the icon of the trigger. When not set, the part draws the icon of the theme.
  */
 @Component({
   selector: 'cck-time-picker',

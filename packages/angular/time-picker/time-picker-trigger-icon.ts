@@ -7,7 +7,7 @@ import { Directive, TemplateRef, inject } from '@angular/core';
  * <cck-time-picker aria-label="Start">
  *   <ng-template cckTimePickerTriggerIcon><svg viewBox="0 0 8 8" /></ng-template>
  * </cck-time-picker>
- * @cckPart triggerIcon
+ * @cckTemplate ng-template[cckTimePickerTriggerIcon]
  */
 @Directive({ selector: 'ng-template[cckTimePickerTriggerIcon]', exportAs: 'cckTimePickerTriggerIcon' })
 export class CckTimePickerTriggerIcon {
