@@ -56,7 +56,7 @@ function unlinkedParts(): AutocompleteParts<unknown> {
 /**
  * What `optionSelected` sends: the panel and the option the user chose.
  *
- * @typeParam V - The type of the value of the Autocomplete. When not set, it is `string`.
+ * @typeParam V - The type of the value of one option. It comes from `displayWith`, `compareWith` or `optionConfig`. The default is `string`.
  */
 export interface CckAutocompleteSelectedEvent<V = string> {
   /**
@@ -87,12 +87,20 @@ export interface CckAutocompleteSelectedEvent<V = string> {
  * indicator draws the icon your theme names in `components.autocomplete.icons.optionIndicator`, else `check`.
  * @example
  * <input [cckAutocomplete]="auto" aria-label="Dish" [(value)]="dish" />
+ * <button [cckAutocompleteClearFor]="auto"></button>
  * <cck-autocomplete #auto="cckAutocomplete">
- *   <cck-autocomplete-option value="Cake">Cake</cck-autocomplete-option>
+ *   <cck-autocomplete-option-group label="Desserts">
+ *     <cck-autocomplete-option value="Cake">
+ *       <cck-autocomplete-option-leading><cck-svg-icon iconName="heart" /></cck-autocomplete-option-leading>
+ *       Cake
+ *       <cck-autocomplete-option-description>Sweet</cck-autocomplete-option-description>
+ *     </cck-autocomplete-option>
+ *   </cck-autocomplete-option-group>
+ *   <cck-autocomplete-separator />
  *   <cck-autocomplete-option value="Pizza">Pizza</cck-autocomplete-option>
  *   <cck-autocomplete-empty>No dish matches.</cck-autocomplete-empty>
  * </cck-autocomplete>
- * @typeParam V - The type of the value. It comes from the `value` binding. The default is `string`.
+ * @typeParam V - The type of the value of one option. It comes from `displayWith`, `compareWith` or `optionConfig`. The default is `string`.
  * @cckPart root
  * @cckPart content
  * @cckSlot default - The options, the option groups, the separators and the empty message. When not set, the list is empty.

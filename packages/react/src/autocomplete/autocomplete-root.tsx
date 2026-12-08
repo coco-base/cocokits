@@ -306,11 +306,18 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
  * @example
  * <Autocomplete.Root defaultValue="Apple">
  *   <Autocomplete.Input aria-label="Fruit" />
+ *   <Autocomplete.Clear />
  *   <Autocomplete.Content>
- *     <Autocomplete.Item value="Apple">
- *       <Autocomplete.ItemIndicator />
- *       <Autocomplete.ItemText>Apple</Autocomplete.ItemText>
- *     </Autocomplete.Item>
+ *     <Autocomplete.Group>
+ *       <Autocomplete.GroupLabel>Fruit</Autocomplete.GroupLabel>
+ *       <Autocomplete.Item value="Apple">
+ *         <Autocomplete.OptionLeading><SvgIcon iconName="heart" /></Autocomplete.OptionLeading>
+ *         <Autocomplete.ItemIndicator />
+ *         <Autocomplete.ItemText>Apple</Autocomplete.ItemText>
+ *         <Autocomplete.OptionDescription>Sweet and crisp</Autocomplete.OptionDescription>
+ *       </Autocomplete.Item>
+ *     </Autocomplete.Group>
+ *     <Autocomplete.Separator />
  *     <Autocomplete.Item value="Banana">
  *       <Autocomplete.ItemIndicator />
  *       <Autocomplete.ItemText>Banana</Autocomplete.ItemText>
