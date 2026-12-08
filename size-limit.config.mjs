@@ -169,7 +169,7 @@ const entries = [
   { name: '@cocokits/machines/chip', path: 'packages/machines/dist/chip/index.js', limit: '1450 B' },
   { name: '@cocokits/machines/chip-list', path: 'packages/machines/dist/chip-list/index.js', limit: '2580 B' },
   { name: '@cocokits/vue/chip', path: 'packages/vue/dist/chip/index.js', limit: '2490 B' },
-  { name: '@cocokits/vue/chip-list', path: 'packages/vue/dist/chip-list/index.js', limit: '4450 B' },
+  { name: '@cocokits/vue/chip-list', path: 'packages/vue/dist/chip-list/index.js', limit: '5800 B' },
   { name: '@cocokits/react/chip', path: 'packages/react/dist/chip/index.js', limit: '2840 B' },
   { name: '@cocokits/react/chip-list', path: 'packages/react/dist/chip-list/index.js', limit: '4890 B' },
   { name: '@cocokits/angular/chip', path: 'dist/packages/angular/fesm2022/cocokits-angular-chip.mjs', limit: '2160 B' },
@@ -212,6 +212,10 @@ const entries = [
   { name: '@cocokits/angular/number-field', path: 'dist/packages/angular/fesm2022/cocokits-angular-number-field.mjs', limit: '4160 B' },
   { name: '@cocokits/react/number-field', path: 'packages/react/dist/number-field/index.js', limit: '5 kB' },
   { name: '@cocokits/vue/number-field', path: 'packages/vue/dist/number-field/index.js', limit: '4800 B' },
+  { name: '@cocokits/machines/file-upload', path: 'packages/machines/dist/file-upload/index.js', limit: '3460 B' },
+  { name: '@cocokits/angular/file-upload', path: 'dist/packages/angular/fesm2022/cocokits-angular-file-upload.mjs', limit: '3620 B' },
+  { name: '@cocokits/react/file-upload', path: 'packages/react/dist/file-upload/index.js', limit: '3460 B' },
+  { name: '@cocokits/vue/file-upload', path: 'packages/vue/dist/file-upload/index.js', limit: '3430 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

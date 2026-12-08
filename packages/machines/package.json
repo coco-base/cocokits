@@ -78,6 +78,10 @@
       "types": "./dist/field-error/index.d.ts",
       "default": "./dist/field-error/index.js"
     },
+    "./file-upload": {
+      "types": "./dist/file-upload/index.d.ts",
+      "default": "./dist/file-upload/index.js"
+    },
     "./form-field": {
       "types": "./dist/form-field/index.d.ts",
       "default": "./dist/form-field/index.js"

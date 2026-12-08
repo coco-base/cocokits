@@ -44,6 +44,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly checkbox: CheckboxOptions;
     readonly chip: ChipOptions;
     readonly 'checkbox-group': NoOptions;
+    readonly 'file-upload': NoOptions;
     readonly 'chip-list': ChipListOptions;
     readonly 'date-field': DateFieldOptions;
     readonly 'time-field': TimeFieldOptions;
@@ -92,6 +93,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     checkbox: checkboxOptions,
     chip: chipOptions,
     'checkbox-group': {},
+    'file-upload': {},
     'chip-list': chipListOptions,
     'date-field': dateFieldOptions,
     'time-field': timeFieldOptions,

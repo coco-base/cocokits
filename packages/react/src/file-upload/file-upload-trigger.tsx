@@ -1,0 +1,55 @@
+'use client';
+
+import { isValidElement, useRef, type MouseEvent, type ReactElement, type Ref } from 'react';
+import { fileUploadAnatomy } from '@cocokits/machines/file-upload';
+import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
+import { composeEventHandlers } from '../internal/compose-event-handlers';
+import { mergeProps, withoutReserved } from '../internal/merge-props';
+import { renderElement } from '../internal/render-element';
+import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useMergedRef } from '../internal/use-merged-ref';
+import { useFileUploadContext } from './file-upload-context';
+import type { FileUploadPart, FileUploadRenderProps, FileUploadTriggerProps } from './file-upload.types';
+
+/** The attributes that state the trigger; a consumer value can never replace them. */
+const RESERVED = ['type', 'disabled', 'aria-disabled', 'data-disabled', 'data-readonly'];
+
+function FileUploadTriggerImpl({ render, ref, children, ...rest }: FileUploadTriggerProps): ReactElement {
+  const context = useFileUploadContext('FileUpload.Trigger');
+  const themeAttrs = useThemeAttrs(fileUploadAnatomy).trigger;
+  const internalRef = useRef<HTMLElement | null>(null);
+  const elementRef = isValidElement<{ ref?: Ref<HTMLElement> }>(render) ? render.props.ref : undefined;
+  const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, internalRef);
+  const { register } = context;
+  useIsomorphicLayoutEffect(() => register('trigger'), [register]);
+
+  const props = mergeProps(
+    { ...themeAttrs, ...toReactProps(context.trigger), ref: mergedRef },
+    {
+      ...withoutReserved(rest, RESERVED),
+      onClick: composeEventHandlers(rest.onClick, (event: MouseEvent<HTMLElement>) => {
+        if (!event.defaultPrevented) context.open();
+      }),
+      children,
+    },
+  ) as unknown as FileUploadRenderProps;
+  return renderElement<FileUploadRenderProps, undefined>(render, 'button', props, undefined);
+}
+
+/**
+ * Opens the file dialog of its `FileUpload.Root`. It renders a `<button type="button">`; render your Button with
+ * `render`. A click, Enter or Space opens the dialog.
+ *
+ * @remarks
+ * A disabled root makes the button natively disabled. A read-only root keeps the button focusable with
+ * `aria-disabled="true"` and opens nothing.
+ *
+ * @example
+ * <FileUpload.Trigger render={<Button>Choose a file</Button>} />
+ * @cckPart trigger
+ * @param props - The FileUpload.Trigger props.
+ * @returns The rendered button.
+ */
+export const FileUploadTrigger: FileUploadPart<FileUploadTriggerProps> = Object.assign(FileUploadTriggerImpl, {
+  displayName: 'FileUpload.Trigger',
+});

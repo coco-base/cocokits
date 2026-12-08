@@ -4,6 +4,7 @@ import {
   AvatarGroup,
   AvatarLabel,
   AvatarRoot,
+  Chip,
   ChipList,
   DateFieldRoot,
   NumberFieldInput,
@@ -139,6 +140,17 @@ export const inheritCases: InheritCase[] = [
       field(
         p,
         h(NumberFieldRoot, { size: o } as never, () => h(NumberFieldInput, { 'aria-label': 'Quantity' })),
+      ),
+  },
+  {
+    name: 'chip from chip list',
+    root: 'cck-chip',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) =>
+      h(ChipList, { 'aria-label': 'Tags', defaultValue: ['Pizza'], size: p } as never, () =>
+        h(Chip, { size: o } as never, () => 'Pizza'),
       ),
   },
 ];

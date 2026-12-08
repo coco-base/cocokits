@@ -3,6 +3,7 @@ export { formFieldMeta } from './form-field.meta';
 export { getFormFieldControlProps, groupLabelledBy, invalidShown, isFilledText } from './form-field-control';
 export {
   formFieldIds,
+  getFormFieldFactAttrs,
   getFormFieldLabelFor,
   getFormFieldProps,
   mergeDescribedBy,

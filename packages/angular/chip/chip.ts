@@ -11,27 +11,45 @@ import {
   input,
   model,
   output,
+  type Signal,
 } from '@angular/core';
-import { CckAttrs, IdGenerator, injectPartIconName, themeAttrs } from '@cocokits/angular-core';
+import { CckAttrs, IdGenerator, injectComponentConfig, injectPartIconName, themeAttrs } from '@cocokits/angular-core';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
 import {
   chipAnatomy,
+  chipLabels,
   getChipFocusAfterRemove,
   getChipPlace,
   getChipProps,
+  type ChipLabels,
   type ChipPlace,
 } from '@cocokits/machines/chip';
+import { CCK_CHIP_CONFIG, type CckChipConfig } from './chip-config';
 
 /**
- * Marks the chips that a Chip List renders. The list moves the focus after a removal itself, so such a chip does not.
+ * What a Chip list gives the chips in it, the ones it draws and the ones you write inside it. The list moves the
+ * focus after a removal itself, so such a chip does not.
  * @internal
  */
-export const CCK_CHIP_LIST_ITEM = new InjectionToken<true>('CCK_CHIP_LIST_ITEM');
+export interface CckChipListLink {
+  /** Whether the list disables every chip: the list is disabled or read-only. */
+  readonly disabled: Signal<boolean>;
+  /** The remove button of a chip was activated; the chip has emitted `removed` already. */
+  remove(chip: HTMLElement): void;
+  /** The toggle of a selectable chip was pressed; the chip has emitted `selectedChange` already. */
+  toggle(chip: HTMLElement): void;
+}
+
+/**
+ * Marks the chips that are in a Chip list and gives them the link to it.
+ * @internal
+ */
+export const CCK_CHIP_LIST_ITEM = new InjectionToken<CckChipListLink>('CCK_CHIP_LIST_ITEM');
 
 /**
  * A chip: one short value, such as a tag, a filter or a choice. The content you write inside it is the text of the chip. While `removable`, it also shows a button that asks to remove it.
  *
- * The chip never removes itself. Listen to `removed` and take the chip out of your data. The remove button is named "Remove" and the text of the chip, for example "Remove Pizza". Set `removeLabel` to replace the whole name. A disabled chip shows no remove button.
+ * The chip never removes itself. Listen to `removed` and take the chip out of your data. The remove button is named "Remove" and the text of the chip, for example "Remove Pizza". Set `labels` or the Chip config to change the word, or `removeLabel` to replace the whole name. A disabled chip shows no remove button.
  *
  * Set `selected` to make the chip selectable. The content then is a toggle `button` with `aria-pressed`, and a check shows while the chip is selected. Use `[(selected)]` to read and change it. The remove button is a sibling of the toggle, never inside it.
  *
@@ -146,6 +164,15 @@ export class CckChip {
   readonly removeLabel = input<string | undefined>(undefined);
 
   /**
+   * The words the chip shows or announces; give only the ones you change. When not set, the Chip config gives them.
+   * @example
+   * <cck-chip removable [labels]="{ remove: 'Delete' }">Pizza</cck-chip>
+   * @cckSemantic chip.labels
+   * @defaultValue `{ remove: 'Remove' }`
+   */
+  readonly labels = input<Partial<ChipLabels> | undefined>(undefined);
+
+  /**
    * The `id` of the chip. When not set, the chip gets a generated id. The id of the text is `<id>-content`.
    * @cckSemantic chip.id
    */
@@ -163,7 +190,14 @@ export class CckChip {
 
   private readonly generatedId = inject(IdGenerator).getId(chipAnatomy.classes.root);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly inList = inject(CCK_CHIP_LIST_ITEM, { optional: true }) !== null;
+  private readonly list = inject(CCK_CHIP_LIST_ITEM, { optional: true });
+  private readonly inList = this.list !== null;
+  private readonly config = injectComponentConfig<'chip', CckChipConfig & { labels: ChipLabels }>(
+    'chip',
+    CCK_CHIP_CONFIG,
+    { labels: chipLabels },
+    () => ({ labels: this.labels() }),
+  );
   /** Where the chip sat while the focus was inside it; `null` while the focus is elsewhere. */
   private place: ChipPlace | null = null;
 
@@ -180,9 +214,10 @@ export class CckChip {
     getChipProps({
       id: this.id() ?? this.generatedId,
       removable: this.removable(),
-      disabled: this.disabled(),
+      disabled: this.disabled() || (this.list?.disabled() ?? false),
       selected: this.selected(),
       removeLabel: this.removeLabel(),
+      removeText: this.config().labels.remove,
     }),
   );
 
@@ -217,10 +252,12 @@ export class CckChip {
   protected onRemove(): void {
     if (this.place) this.place = getChipPlace(this.element);
     this.removed.emit();
+    this.list?.remove(this.element);
   }
 
   /** A press on the toggle of a selectable chip. */
   protected toggle(): void {
     this.selected.set(!this.selected());
+    this.list?.toggle(this.element);
   }
 }

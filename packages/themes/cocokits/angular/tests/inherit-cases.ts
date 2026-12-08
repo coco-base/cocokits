@@ -3,6 +3,7 @@ import { CckAvatarImports } from '@cocokits/angular/avatar';
 import { CckAvatarGroupImports } from '@cocokits/angular/avatar-group';
 import { CckAvatarLabelImports } from '@cocokits/angular/avatar-label';
 import { CckButton } from '@cocokits/angular/button';
+import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckDateFieldImports } from '@cocokits/angular/date-field';
 import { CckFormField } from '@cocokits/angular/form-field';
@@ -20,6 +21,7 @@ import {
   CckButtonTheme,
   CckChipListTheme,
   CckDateFieldTheme,
+  CckChipTheme,
   CckFormFieldTheme,
   CckInputTheme,
   CckNumberFieldTheme,
@@ -34,6 +36,7 @@ export const imports = [
   ...CckAvatarImports,
   ...CckAvatarGroupImports,
   ...CckAvatarLabelImports,
+  ...CckChipImports,
   ...CckChipListImports,
   ...CckDateFieldImports,
   ...CckTimeFieldImports,
@@ -56,6 +59,7 @@ export const imports = [
   CckDateFieldTheme,
   CckTimeFieldTheme,
   CckNumberFieldTheme,
+  CckChipTheme,
   CckRadioTheme,
   CckRadioGroupTheme,
   CckSelectTheme,
@@ -147,6 +151,15 @@ export const rows: Row[] = [
   { child: 'radio', option: 'size', parent: 'radio-group', template: radioOf('size') },
   { child: 'radio', option: 'color', parent: 'radio-group', template: radioOf('color') },
   { child: 'radio', option: 'labelPosition', parent: 'radio-group', template: radioOf('labelPosition') },
+  {
+    child: 'chip',
+    option: 'size',
+    parent: 'chip-list',
+    template: (wrap) =>
+      `<cck-chip-list aria-label="Tags" [value]="['Pizza']" [size]="parent()">${wrap(
+        '<cck-chip data-testid="child" [size]="own()">Pizza</cck-chip>',
+      )}</cck-chip-list>`,
+  },
 ];
 
 export const attrOf: Record<string, string> = {

@@ -32,23 +32,34 @@ export const chipListMeta: ComponentMeta<'root' | 'input'> = {
       key: 'Backspace',
       context: 'empty text box',
       action:
-        'Focuses the last chip that holds a focus stop. With text in the box, or during an IME composition, it deletes a character as usual.',
+        'Focuses the last chip, as rendered, that holds a focus stop. With text in the box, or during an IME composition, it deletes a character as usual.',
     },
     {
       key: 'Backspace, Delete',
       context: 'focused chip',
       action:
-        'Removes the chip unless it is not removable or is disabled. Focus goes to the previous chip (Delete: the next one), else to the text box.',
+        'Removes the chip only when it shows its remove button, as rendered, unless the entry is not removable or is disabled. Focus goes to the previous chip with a focus stop (Delete: the next one), else to the text box.',
     },
     {
       key: 'Tab, Shift+Tab',
       context: 'chip list',
       action: 'Native order: each enabled remove button, then the text box.',
     },
+    {
+      key: 'The delimiter',
+      context: 'text box, list not full',
+      action: 'Adds the text before it, trimmed, unless it is empty or already a value.',
+    },
+    {
+      key: 'Paste',
+      context: 'text box with `addOnPaste`, list not full',
+      action: 'Splits the pasted text by the delimiter and adds each piece.',
+    },
   ],
   defaultElements: { root: 'div', input: 'input' },
   form:
     'Native through hidden inputs, as the multiple Select: `name` and `form` go to one hidden input per value, ' +
     'and to one empty input while required and empty, so FormData, constraint validation and the `form` attribute ' +
-    'work as plain HTML. The text box has no `name`. A reset restores the default value.',
+    'work as plain HTML. The text box has no `name`, but carries the `form` attribute, so a list outside its form ' +
+    "follows that form's reset and submit. A reset restores the default value.",
 };

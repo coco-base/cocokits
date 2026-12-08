@@ -2,6 +2,8 @@ import { createSSRApp } from 'vue';
 import { describe, expect, it } from 'vitest';
 import { createComponentConfig, provideConfig } from '@cocokits/vue-core';
 import { provideDialogConfig } from '../../dialog';
+import '../../chip';
+import '../../chip-list';
 import '../../popover';
 import '../../select';
 import { provideTabsConfig } from '../../tabs';
@@ -19,6 +21,8 @@ describe('the merged app-wide config type', () => {
         dialog: { modal: false, closePredicate: () => true, width: '40rem' },
         popover: { side: 'top', align: 'start' },
         tooltip: { delayDuration: 300, side: 'bottom' },
+        chip: { labels: { remove: 'Entfernen' } },
+        chipList: { delimiter: /[,;]/, addOnPaste: true, max: 5 },
       },
       app,
     );

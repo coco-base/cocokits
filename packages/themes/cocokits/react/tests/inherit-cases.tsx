@@ -3,6 +3,7 @@ import {
   Avatar,
   AvatarGroup,
   AvatarLabel,
+  Chip,
   ChipList,
   DateField,
   FormField,
@@ -169,6 +170,18 @@ export const inheritCases: InheritCase[] = [
           <NumberField.Input aria-label="Quantity" />
         </NumberField.Root>
       </FormField>
+    ),
+  },
+  {
+    name: 'chip from chip list',
+    root: 'cck-chip',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <ChipList aria-label="Tags" defaultValue={['Pizza']} size={loose(p)}>
+        <Chip size={loose(o)}>Pizza</Chip>
+      </ChipList>
     ),
   },
 ];

@@ -9,6 +9,7 @@ import {
   Avatar,
   AvatarGroup,
   AvatarLabel,
+  Chip,
   ChipList,
   DateField,
   NumberField,
@@ -162,6 +163,17 @@ const rows: Row[] = [
   { child: 'radio', option: 'size', parent: 'radio-group', root: '.cck-radio', ui: radio('size') },
   { child: 'radio', option: 'color', parent: 'radio-group', root: '.cck-radio', ui: radio('color') },
   { child: 'radio', option: 'labelPosition', parent: 'radio-group', root: '.cck-radio', ui: radio('labelPosition') },
+  {
+    child: 'chip',
+    option: 'size',
+    parent: 'chip-list',
+    root: '.cck-chip',
+    ui: (parent, own, wrap) => (
+      <ChipList aria-label="Tags" defaultValue={['Pizza']} size={loose(parent)}>
+        {wrap(<Chip size={loose(own)}>Pizza</Chip>)}
+      </ChipList>
+    ),
+  },
 ];
 
 const attrOf: Record<string, string> = {
