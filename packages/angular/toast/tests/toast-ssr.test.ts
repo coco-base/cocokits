@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 describe('CckToast on the server', () => {
+  // The first import compiles the entry point on a cold cache; under load that takes more than 30 s.
   it('renders nothing and returns a ref that is already dismissed', async () => {
     const { Component, destroyPlatform, inject, provideZonelessChangeDetection } = await import('@angular/core');
     const { bootstrapApplication } = await import('@angular/platform-browser');
@@ -44,5 +45,5 @@ describe('CckToast on the server', () => {
     expect(html).not.toContain('cck-toast');
     expect(html).not.toContain('aria-live');
     expect(seen).toEqual(['dismissed:false']);
-  }, 30_000);
+  }, 120_000);
 });
