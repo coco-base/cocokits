@@ -2,7 +2,6 @@ import { screen, waitFor } from '@testing-library/vue';
 import { expect } from 'vitest';
 import { selectAnatomy } from '@cocokits/machines/select';
 import { defineComponent, h, type Component, type VNode } from 'vue';
-import { vi } from 'vitest';
 import {
   SelectContent,
   SelectIcon,
@@ -29,43 +28,7 @@ export function must<T>(value: T | null | undefined): T {
   return value;
 }
 
-/**
- * The browser features jsdom lacks and the overlay needs: the top layer, a modal `dialog`, `scrollIntoView` and
- * the resize observer. Call it in `beforeEach`; `vi.unstubAllGlobals()` and `vi.restoreAllMocks()` in `afterEach`.
- *
- * @returns The `scrollIntoView` spy.
- */
-export function stubOverlayBrowser(): ReturnType<typeof vi.fn> {
-  const matches = Reflect.get(Element.prototype, 'matches') as (this: Element, selector: string) => boolean;
-  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) {
-    if (selector === ':modal') return this.localName === 'dialog' && this.hasAttribute('data-modal');
-    return matches.call(this, selector);
-  });
-  HTMLElement.prototype.showPopover = function showPopover(this: HTMLElement): void {
-    this.style.display = 'block';
-  };
-  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement): void {
-    this.setAttribute('open', '');
-    this.setAttribute('data-modal', '');
-  };
-  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement): void {
-    if (!this.hasAttribute('open')) return;
-    this.removeAttribute('open');
-    this.removeAttribute('data-modal');
-    this.dispatchEvent(new Event('close'));
-  };
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe = vi.fn();
-      unobserve = vi.fn();
-      disconnect = vi.fn();
-    },
-  );
-  const scrollIntoView = vi.fn();
-  Element.prototype.scrollIntoView = scrollIntoView;
-  return scrollIntoView;
-}
+export { stubOverlayBrowser } from '../../internal/tests/stub-overlay-browser';
 
 /** Lets the portal host, the post-render effects and the animation frame settle. */
 export async function settle(): Promise<void> {

@@ -12,7 +12,7 @@ import {
   PaginatorRoot,
 } from '../index';
 
-export { stubOverlayBrowser } from '../../select/tests/fixtures';
+export { stubOverlayBrowser } from '../../internal/tests/stub-overlay-browser';
 export { mountView } from '../../internal/tests/mount-helpers';
 
 /** The props of the root in a test, with the listeners by their Vue names. */
