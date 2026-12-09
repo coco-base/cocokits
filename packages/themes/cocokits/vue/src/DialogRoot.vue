@@ -26,6 +26,9 @@ const props = withDefaults(defineProps<DialogRootProps>(), {
   maxWidth: undefined,
   maxHeight: undefined,
   size: undefined,
+  placement: undefined,
+  headerDivider: undefined,
+  footerDivider: undefined,
 });
 const emit = defineEmits<DialogRootEmits>();
 
@@ -58,8 +61,13 @@ const models = forwardModels(props, {
   },
 });
 
-// The root renders no element and no attribute: its `DialogContent` reads the size and draws it.
-provide(dialogThemeKey, () => ({ size: props.size }));
+// The root renders no element and no attribute: its `DialogContent` reads the options and gives them to the parts.
+provide(dialogThemeKey, () => ({
+  size: props.size,
+  placement: props.placement,
+  headerDivider: props.headerDivider,
+  footerDivider: props.footerDivider,
+}));
 </script>
 
 <template>

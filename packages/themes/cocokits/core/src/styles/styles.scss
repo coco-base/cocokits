@@ -8,6 +8,7 @@
 @use 'components/_hint' as hint;
 @use 'components/_input' as input;
 @use 'components/_textarea' as textarea;
+@use 'components/_number-field' as number-field;
 @use 'components/_field-error' as field-error;
 @use 'components/_checkbox' as checkbox;
 @use 'components/_switch' as switch;
@@ -15,14 +16,19 @@
 @use 'components/_radio' as radio;
 @use 'components/_radio-group' as radio-group;
 @use 'components/_checkbox-group' as checkbox-group;
+@use 'components/_file-upload' as file-upload;
 @use 'components/_tabs' as tabs;
 @use 'components/_dialog' as dialog;
 @use 'components/_popover' as popover;
+@use 'components/_toast' as toast;
 @use 'components/_tooltip' as tooltip;
 @use 'components/_select' as select;
+@use 'components/_autocomplete' as autocomplete;
 @use 'components/_menu' as menu;
 @use 'components/_accordion' as accordion;
+@use 'components/_collapsible' as collapsible;
 @use 'components/_divider' as divider;
+@use 'components/_table' as table;
 @use 'components/_icon-button' as icon-button;
 @use 'components/_svg-icon' as svg-icon;
 @use 'components/_avatar' as avatar;
@@ -30,10 +36,19 @@
 @use 'components/_avatar-label' as avatar-label;
 @use 'components/_chip' as chip;
 @use 'components/_chip-list' as chip-list;
+@use 'components/_date-field' as date-field;
+@use 'components/_time-field' as time-field;
 @use 'components/_tag' as tag;
+@use 'components/_calendar' as calendar;
+@use 'components/_skeleton' as skeleton;
+@use 'components/_progress' as progress;
+@use 'components/_alert' as alert;
+@use 'components/_breadcrumb' as breadcrumb;
+@use 'components/_message-dialog' as message-dialog;
 @use 'components/_side-offset' as side-offset;
 
 @include side-offset.register;
+@include progress.register;
 
 @layer cocokits {
   @include button.rules;
@@ -44,6 +59,7 @@
   @include hint.rules;
   @include input.rules;
   @include textarea.rules;
+  @include number-field.rules;
   @include field-error.rules;
   @include checkbox.rules;
   @include switch.rules;
@@ -51,21 +67,34 @@
   @include radio.rules;
   @include radio-group.rules;
   @include checkbox-group.rules;
+  @include file-upload.rules;
   @include tabs.rules;
   @include tabs.nav-rules;
   @include dialog.rules;
   @include popover.rules;
+  @include toast.rules;
   @include tooltip.rules;
   @include select.rules;
+  @include autocomplete.rules;
   @include menu.rules;
   @include accordion.rules;
+  @include collapsible.rules;
   @include divider.rules;
+  @include table.rules;
   @include icon-button.rules;
   @include chip.rules;
   @include chip-list.rules;
+  @include date-field.rules;
+  @include time-field.rules;
   @include svg-icon.rules;
   @include avatar.rules;
   @include avatar-group.rules;
   @include avatar-label.rules;
   @include tag.rules;
+  @include calendar.rules;
+  @include skeleton.rules;
+  @include progress.rules;
+  @include alert.rules;
+  @include breadcrumb.rules;
+  @include message-dialog.rules;
 }

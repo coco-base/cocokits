@@ -1,3 +1,9 @@
+/** The words a Chip shows or announces. */
+export interface ChipLabels {
+  /** The word the remove button's name starts with, before the chip text. */
+  readonly remove: string;
+}
+
 /** Inputs of `getChipProps`. */
 export interface ChipProps {
   /** The id of the chip: the author's, or an SSR-stable generated one. The content and remove ids derive from it. */

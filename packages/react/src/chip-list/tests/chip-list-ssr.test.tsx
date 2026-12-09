@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { FormField } from '../../form-field';
 import { Label } from '../../label';
+import { Chip } from '../../chip';
 import { ChipList } from '../index';
 
 describe('ChipList on the server', () => {
@@ -44,5 +45,19 @@ describe('ChipList on the server', () => {
       </FormField>,
     );
     expect(html).toContain('id="tags-control"');
+  });
+});
+
+describe('ChipList with written chips on the server', () => {
+  it('renders the written chips and none of the list', () => {
+    const html = renderToString(
+      <ChipList aria-label="Toppings" value={['A', 'B']}>
+        <Chip removable>One</Chip>
+        <Chip removable>Two</Chip>
+      </ChipList>,
+    );
+    expect(html.match(/class="cck-chip"/g)).toHaveLength(2);
+    expect(html).toContain('>One</span>');
+    expect(html).not.toContain('>A</span>');
   });
 });

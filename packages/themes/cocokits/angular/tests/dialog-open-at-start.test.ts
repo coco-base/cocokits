@@ -4,11 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { CckDialog, CckDialogImports } from '@cocokits/angular/dialog';
 import { cocokitsThemeConfig } from '@cocokits/theme-cocokits';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CckDialogContentTheme, CckDialogTheme } from '../src/index';
+import { CckDialogTheme } from '../src/index';
 import { providers } from './helpers';
 
 @Component({
-  imports: [...CckDialogImports, CckDialogTheme, CckDialogContentTheme],
+  imports: [...CckDialogImports, CckDialogTheme],
   template: `
     <button [cckDialogTriggerFor]="dialog" [open]="true" [dialogSize]="size()" type="button">Open</button>
     <ng-template #dialog>
@@ -21,7 +21,7 @@ class Host {
 }
 
 @Component({
-  imports: [...CckDialogImports, CckDialogTheme, CckDialogContentTheme],
+  imports: [...CckDialogImports, CckDialogTheme],
   template: `
     <ng-template cckDialog [open]="true" [dialogSize]="size()">
       <dialog cckDialogContent><h2 cckDialogTitle>Delete project</h2></dialog>
@@ -38,7 +38,7 @@ class ServiceBody {
 }
 
 @Component({
-  imports: [...CckDialogImports, CckDialogTheme, CckDialogContentTheme],
+  imports: [...CckDialogImports, CckDialogTheme],
   template: `
     <ng-template cckDialog [open]="true" dialogSize="lg">
       <dialog cckDialogContent aria-label="Sized">

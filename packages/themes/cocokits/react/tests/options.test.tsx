@@ -14,6 +14,7 @@ import {
   FormField,
   IconButton,
   Slider,
+  Progress,
   Switch,
   Textarea,
 } from '../src/index';
@@ -169,5 +170,86 @@ describe('theme options of the design match', () => {
     expect(attr('form-field', 'data-width')).toBeNull();
     expect(attr('textarea', 'data-resize')).toBeNull();
     expect(attr('avatar', 'data-cck-color')).toBeNull();
+  });
+});
+
+describe('theme options of the progress', () => {
+  const { progress } = components;
+  const bar = (props: Record<string, unknown>): ReactElement => (
+    <Progress.Root data-testid="progress" aria-label="Upload" value={40} {...props}>
+      <Progress.Label>Upload</Progress.Label>
+      <Progress.Track>
+        <Progress.Indicator />
+      </Progress.Track>
+      <Progress.Value />
+    </Progress.Root>
+  );
+  const part = (name: string): Element | null => screen.getByTestId('progress').querySelector(`.cck-progress__${name}`);
+
+  it('lists the five options with their values', () => {
+    expect(progress.shape.values).toEqual(['bar', 'circle']);
+    expect(progress.size.values).toEqual(['xs', 'sm', 'md', 'lg']);
+    expect(progress.color.values).toEqual(['brand', 'info', 'success', 'warning', 'danger', 'contrast']);
+    expect(progress.animation.values).toEqual(['loop', 'elastic', 'pulse']);
+    expect(progress.speed.values).toEqual(['normal', 'slow', 'fast']);
+  });
+
+  it('renders the defaults: data-shape on every part, data-animation on the indicator only', () => {
+    render(themed(bar({})));
+    const root = screen.getByTestId('progress');
+    expect(root.getAttribute('data-shape')).toBe('bar');
+    expect(root.getAttribute('data-size')).toBe('md');
+    expect(root.getAttribute('data-cck-color')).toBe('brand');
+    expect(root.getAttribute('data-speed')).toBe('normal');
+    expect(root.hasAttribute('data-animation')).toBe(false);
+    for (const name of ['track', 'indicator', 'label', 'value']) {
+      expect(part(name)?.getAttribute('data-shape'), name).toBe('bar');
+    }
+    expect(part('indicator')?.getAttribute('data-animation')).toBe('loop');
+    expect(part('track')?.hasAttribute('data-animation')).toBe(false);
+  });
+
+  it.each([
+    ['shape', 'data-shape'],
+    ['size', 'data-size'],
+    ['color', 'data-cck-color'],
+    ['speed', 'data-speed'],
+  ] as const)('the %s prop renders %s for every value and null removes it', (option, name) => {
+    for (const value of progress[option].values) {
+      render(themed(bar({ [option]: value })));
+      expect(attr('progress', name)).toBe(value);
+      cleanup();
+    }
+    render(themed(bar({ [option]: null })));
+    expect(attr('progress', name)).toBeNull();
+  });
+
+  it('renders the animation prop on the indicator and every shape on every part', () => {
+    render(themed(bar({ animation: 'pulse', shape: 'circle' })));
+    expect(part('indicator')?.getAttribute('data-animation')).toBe('pulse');
+    expect(part('value')?.getAttribute('data-shape')).toBe('circle');
+  });
+
+  it('lets a provider override win over the default, and the prop over the override', () => {
+    render(
+      <ThemeProvider themeConfig={cocokitsThemeConfig} overrides={{ progress: { shape: 'circle', speed: 'slow' } }}>
+        {bar({})}
+      </ThemeProvider>,
+    );
+    expect(attr('progress', 'data-shape')).toBe('circle');
+    expect(attr('progress', 'data-speed')).toBe('slow');
+    cleanup();
+    render(
+      <ThemeProvider themeConfig={cocokitsThemeConfig} overrides={{ progress: { shape: 'circle' } }}>
+        {bar({ shape: 'bar' })}
+      </ThemeProvider>,
+    );
+    expect(attr('progress', 'data-shape')).toBe('bar');
+  });
+
+  it('renders no theme attribute without a theme provider', () => {
+    render(bar({}));
+    expect(attr('progress', 'data-shape')).toBeNull();
+    expect(part('indicator')?.hasAttribute('data-animation')).toBe(false);
   });
 });

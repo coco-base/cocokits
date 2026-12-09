@@ -57,6 +57,51 @@
     block-size: fit-content;
   }
 
+  // A docked panel (a side panel). Margins dock it: the content keeps the user agent's `inset: 0` and auto margins,
+  // and the margin of the touched edge is 0 (the margin of the open edge stays auto, which keeps the panel at the
+  // edge). Same specificity as the non-modal rule above and after it, so they win for a non-modal dialog too. The
+  // root's own width, height and limits still win (inline style). `center` is the shipped look and has no rule.
+  .cck-dialog__content[open][data-placement='start'],
+  .cck-dialog__content[open][data-placement='end'] {
+    inline-size: calc(100% - var(--cck-dialog-viewport-margin));
+    block-size: 100%;
+    max-block-size: 100%;
+    margin-block: 0;
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  .cck-dialog__content[open][data-placement='start'] {
+    margin-inline: 0 auto;
+    border-inline-end-width: var(--cck-dialog-border-width);
+  }
+
+  .cck-dialog__content[open][data-placement='end'] {
+    margin-inline: auto 0;
+    border-inline-start-width: var(--cck-dialog-border-width);
+  }
+
+  .cck-dialog__content[open][data-placement='top'],
+  .cck-dialog__content[open][data-placement='bottom'] {
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: fit-content;
+    max-block-size: calc(100% - var(--cck-dialog-viewport-margin));
+    margin-inline: 0;
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  .cck-dialog__content[open][data-placement='top'] {
+    margin-block: 0 auto;
+    border-block-end-width: var(--cck-dialog-border-width);
+  }
+
+  .cck-dialog__content[open][data-placement='bottom'] {
+    margin-block: auto 0;
+    border-block-start-width: var(--cck-dialog-border-width);
+  }
+
   // The three sections fill the content's width. The header is a row with the title and the Close part at its end
   // (at the top when the title wraps), the body takes the free height, the footer is a row of actions at the end.
   // The gap of the content alone separates them.
@@ -116,9 +161,26 @@
   }
 
   // A footer inside a wrapper of the author (a form around the body and the footer) is outside the gap of the
-  // content, so it keeps the same space above itself.
+  // content, so it keeps the same space above itself. A margin, so the line of a divider comes after that space.
   .cck-dialog__footer:not(.cck-dialog__content > *) {
+    margin-block-start: var(--cck-dialog-gap);
+  }
+
+  // The line of a divider runs from one inner edge of the content's border to the other: the part reaches over the
+  // content's inline padding and gives it back. The content gap is the space on both sides of the line (the part's
+  // padding on its inner side, the gap of the content or the footer margin on the other).
+  .cck-dialog__header[data-header-divider] {
+    margin-inline: calc(-1 * var(--cck-dialog-padding));
+    padding-inline: var(--cck-dialog-padding);
+    padding-block-end: var(--cck-dialog-gap);
+    border-block-end: var(--cck-dialog-divider-width) solid var(--cck-dialog-divider-color);
+  }
+
+  .cck-dialog__footer[data-footer-divider] {
+    margin-inline: calc(-1 * var(--cck-dialog-padding));
+    padding-inline: var(--cck-dialog-padding);
     padding-block-start: var(--cck-dialog-gap);
+    border-block-start: var(--cck-dialog-divider-width) solid var(--cck-dialog-divider-color);
   }
 
   .cck-dialog__title {
@@ -220,12 +282,33 @@
         animation: cck-dialog-backdrop-out var(--cck-dialog-motion-duration) ease-in forwards;
       }
     }
+
+    // A docked panel slides in from its own edge by its own size and back out, with no fade; the backdrop keeps the
+    // shipped fade (its rule is above and matches the same `data-state`). `start` and `end` are physical here.
+    @each $placement in (start, end, top, bottom) {
+      .cck-dialog__content[data-state='open'][data-placement='#{$placement}'] {
+        animation: cck-dialog-#{$placement}-in var(--cck-dialog-motion-duration) ease-out;
+      }
+
+      .cck-dialog__content[data-state='closed'][data-placement='#{$placement}'] {
+        animation: cck-dialog-#{$placement}-out var(--cck-dialog-motion-duration) ease-in forwards;
+      }
+    }
   }
 
   @media (forced-colors: active) {
     .cck-dialog__content {
       border-color: CanvasText;
       box-shadow: none;
+    }
+
+    .cck-dialog__content[data-placement] {
+      border-color: CanvasText;
+    }
+
+    .cck-dialog__header[data-header-divider],
+    .cck-dialog__footer[data-footer-divider] {
+      border-color: CanvasText;
     }
 
     .cck-dialog__content:focus-visible,
@@ -245,6 +328,20 @@
     to {
       opacity: 0;
       translate: 0 var(--cck-dialog-motion-distance);
+    }
+  }
+
+  @each $placement, $from in (start: -100% 0, end: 100% 0, top: 0 -100%, bottom: 0 100%) {
+    @keyframes cck-dialog-#{$placement}-in {
+      from {
+        translate: $from;
+      }
+    }
+
+    @keyframes cck-dialog-#{$placement}-out {
+      to {
+        translate: $from;
+      }
     }
   }
 

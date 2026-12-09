@@ -1,0 +1,149 @@
+@use '../state';
+
+// The rules of a segmented field (the Date field and the Time field), for the block `$prefix`: both blocks have the
+// same tokens and the same look, so each block file includes this mixin with its own name. Wrapped in
+// `@layer cocokits` by the entries that include it.
+// A standalone field draws its own box at its size, as the standalone Input does. Inside a FormField input wrapper
+// the wrapper draws the box (_form-field.scss) and the field is borderless and fills it. The root sets `display`, so
+// it restates its `[hidden]`. State rules keep the specificity of the base rule (`:where()`), so the wrapper reset
+// below always wins and source order decides between the states. The facts come from the root (`data-focused`: focus
+// is in a segment). Focus is the border in the focus color and a halo around the box; `--_focus` is that color,
+// which an invalid field replaces. A segment shows no outline: the fill of the focused segment is its focus look.
+@mixin rules($prefix) {
+  $root: '.cck-#{$prefix}';
+  $segment: '.cck-#{$prefix}__segment';
+  $token: '--cck-#{$prefix}';
+
+  #{$root} {
+    --_focus: var(#{$token}-focus-color);
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(#{$token}-height);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(#{$token}-padding-inline);
+    border: var(#{$token}-border-width) solid var(#{$token}-border-color);
+    border-radius: var(#{$token}-radius);
+    background-color: var(#{$token}-bg);
+    box-shadow: var(#{$token}-shadow);
+    color: var(#{$token}-text-color);
+    font-family: var(#{$token}-font-family);
+    font-size: var(#{$token}-font-size);
+    line-height: var(#{$token}-line-height);
+    letter-spacing: var(#{$token}-letter-spacing);
+    white-space: nowrap;
+
+    @include state.transition(background-color, border-color, box-shadow);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    &:where(:hover) {
+      border-color: var(#{$token}-hover-border-color);
+    }
+
+    &:where([data-invalid]) {
+      --_focus: var(#{$token}-invalid-border-color);
+
+      border-color: var(#{$token}-invalid-border-color);
+    }
+
+    &:where([data-readonly]) {
+      background-color: var(#{$token}-readonly-bg);
+    }
+
+    // After the other states, so it wins at equal specificity. The field keeps its look and fades.
+    &:where([data-disabled]) {
+      border-color: var(#{$token}-border-color);
+      opacity: var(#{$token}-disabled-opacity);
+      cursor: not-allowed;
+    }
+
+    &:where([data-focused]) {
+      border-color: var(--_focus);
+      box-shadow: 0 0 0 var(#{$token}-focus-ring-width) state.tint(var(--_focus), var(#{$token}-focus-ring-mix));
+    }
+  }
+
+  // In a field the wrapper holds the box, its states and its focus halo, so the field keeps no box of its own. It is
+  // as high as the box, so a press anywhere in the box reaches it.
+  .cck-form-field__input-wrapper > #{$root} {
+    flex: 1;
+    align-self: stretch;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    opacity: 1;
+  }
+
+  #{$segment} {
+    box-sizing: border-box;
+    padding-inline: var(#{$token}-segment-padding-inline);
+    border-radius: var(#{$token}-segment-radius);
+    outline: none;
+    caret-color: transparent;
+    font-variant-numeric: tabular-nums;
+
+    // A segment with no value shows its hint in the placeholder color.
+    &:where([data-placeholder]) {
+      color: var(#{$token}-placeholder-color);
+    }
+
+    &:focus {
+      background-color: var(#{$token}-segment-focus-bg);
+      color: var(#{$token}-segment-focus-text-color);
+    }
+  }
+
+  #{$root}:where(:not([data-filled])) > #{$segment}:where([data-type='literal']) {
+    color: var(#{$token}-placeholder-color);
+  }
+
+  @media (forced-colors: active) {
+    #{$root} {
+      border-color: CanvasText;
+
+      // The fill is dropped, so a dashed border tells a read-only box from an editable one.
+      &:where([data-readonly]) {
+        border-style: dashed;
+      }
+
+      &:where([data-disabled]) {
+        border-color: GrayText;
+        color: GrayText;
+        opacity: 1;
+      }
+
+      // The halo is a shadow, which forced colors drop: an outline takes its place.
+      &:where([data-focused]) {
+        border-color: Highlight;
+        outline: var(#{$token}-focus-ring-width) solid Highlight;
+      }
+    }
+
+    .cck-form-field__input-wrapper > #{$root}:where([data-focused]) {
+      outline: none;
+    }
+
+    #{$segment}:focus {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    #{$segment}:where([data-placeholder]) {
+      color: inherit;
+    }
+
+    #{$root}:where([data-disabled]) #{$segment} {
+      color: GrayText;
+    }
+  }
+}

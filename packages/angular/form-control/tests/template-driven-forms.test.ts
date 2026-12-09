@@ -5,12 +5,15 @@ import userEvent from '@testing-library/user-event';
 import { CckCheckboxImports } from '@cocokits/angular/checkbox';
 import { CckCheckboxGroupImports } from '@cocokits/angular/checkbox-group';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
+import { CckDateFieldImports } from '@cocokits/angular/date-field';
 import { CckInputImports } from '@cocokits/angular/input';
+import { CckNumberFieldImports } from '@cocokits/angular/number-field';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
 import { CckSliderImports } from '@cocokits/angular/slider';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
+import { CckTimeFieldImports } from '@cocokits/angular/time-field';
 import { describe, expect, it } from 'vitest';
 
 const imports = [
@@ -22,6 +25,9 @@ const imports = [
   ...CckSelectImports,
   ...CckSliderImports,
   ...CckChipListImports,
+  ...CckDateFieldImports,
+  ...CckTimeFieldImports,
+  ...CckNumberFieldImports,
   ...CckCheckboxGroupImports,
   ...CckCheckboxImports,
 ];
@@ -39,6 +45,11 @@ const imports = [
         <cck-select-option value="a">A</cck-select-option>
       </cck-select>
       <cck-chip-list name="chips" [(ngModel)]="list" required aria-label="Chips" />
+      <cck-date-field name="day" [(ngModel)]="day" required aria-label="Day" />
+      <cck-time-field name="time" [(ngModel)]="day" required aria-label="Time" />
+      <cck-number-field name="number" [(ngModel)]="amount" required>
+        <input cckNumberFieldInput aria-label="Number" />
+      </cck-number-field>
     </form>
   `,
 })
@@ -46,6 +57,8 @@ class RequiredHost {
   readonly text = signal('');
   readonly choice = signal<string | null>(null);
   readonly list = signal<readonly string[]>([]);
+  readonly day = signal<Date | null>(null);
+  readonly amount = signal<number | null>(null);
 }
 
 @Component({
@@ -78,6 +91,11 @@ class NullHost {
         <cck-select-option value="a">A</cck-select-option>
       </cck-select>
       <cck-chip-list name="chips" [ngModel]="[]" [required]="flag()" aria-label="Chips" />
+      <cck-date-field name="day" [ngModel]="null" [required]="flag()" aria-label="Day" />
+      <cck-time-field name="time" [ngModel]="null" [required]="flag()" aria-label="Time" />
+      <cck-number-field name="number" [ngModel]="null" [required]="flag()">
+        <input cckNumberFieldInput aria-label="Number" />
+      </cck-number-field>
       <cck-checkbox-group name="group" [ngModel]="[]" [required]="flag()" aria-label="Group">
         <cck-checkbox submitValue="a">A</cck-checkbox>
       </cck-checkbox-group>
@@ -89,7 +107,7 @@ class ToggledRequiredHost {
 }
 
 describe('Template-driven forms (ngModel)', () => {
-  it.each(['input', 'textarea', 'radio', 'select', 'chips', 'group'])(
+  it.each(['input', 'textarea', 'radio', 'select', 'chips', 'group', 'day', 'time', 'number'])(
     'validates again when `required` of %s changes and the value does not',
     async (name) => {
       const { fixture } = await render(ToggledRequiredHost);
@@ -109,14 +127,16 @@ describe('Template-driven forms (ngModel)', () => {
     const { fixture } = await render(RequiredHost);
     await fixture.whenStable();
     const form = fixture.debugElement.query((element) => element.name === 'form').injector.get(NgForm);
-    for (const name of ['input', 'textarea', 'radio', 'select', 'chips']) {
+    for (const name of ['input', 'textarea', 'radio', 'select', 'chips', 'day', 'time', 'number']) {
       expect(form.controls[name].errors, name).toEqual({ required: true });
     }
     fixture.componentInstance.text.set('x');
     fixture.componentInstance.choice.set('a');
     fixture.componentInstance.list.set(['one']);
+    fixture.componentInstance.day.set(new Date(2026, 11, 5));
+    fixture.componentInstance.amount.set(3);
     await fixture.whenStable();
-    for (const name of ['input', 'textarea', 'radio', 'select', 'chips']) {
+    for (const name of ['input', 'textarea', 'radio', 'select', 'chips', 'day', 'time', 'number']) {
       expect(form.controls[name].errors, name).toBeNull();
     }
   });

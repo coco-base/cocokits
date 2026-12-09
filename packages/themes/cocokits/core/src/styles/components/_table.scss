@@ -1,0 +1,375 @@
+@use '../state';
+
+// Table rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// The theme options sit on the root (`data-size`, `data-grid-lines`, `data-hover-effect`, `data-sticky-*`) and the row
+// (`data-color`), so every part is reached through child combinators from the root: a Table inside a detail cell keeps
+// its own options. The container is outside the root: it takes the structure tokens through `alsoFor`, and the size
+// tokens stay on the root. The look is the rows of a Menu inside one bordered box. Sticky cells are the cells, never
+// the `thead`, and take the fill of their row (`inherit`) so the rows behind them never show through.
+// Paths below the root, so a rule reads `.cck-table[data-x] > …` and never matches a Table inside a detail cell.
+$header-cells: '> .cck-table__header > .cck-table__header-row > .cck-table__header-cell';
+$footer-cells: '> .cck-table__footer > .cck-table__footer-row > .cck-table__footer-cell';
+$row: '> .cck-table__body > .cck-table__row';
+$row-cells: ('#{$row} > .cck-table__row-header-cell', '#{$row} > .cck-table__cell');
+$detail-cells: '> .cck-table__body > .cck-table__detail-row > .cck-table__detail-cell';
+$empty-cells: '> .cck-table__body > .cck-table__empty-row > .cck-table__empty-cell';
+$body-cells: join(join($row-cells, $detail-cells, comma), $empty-cells, comma);
+$all-cells: join(join($header-cells, $body-cells, comma), $footer-cells, comma);
+$row-groups: ('> .cck-table__header > .cck-table__header-row', $row, '> .cck-table__footer > .cck-table__footer-row');
+$sort-trigger: '#{$header-cells} > .cck-table__sort-trigger';
+$expand-trigger: '#{$row} > :is(.cck-table__row-header-cell, .cck-table__cell) > .cck-table__expand-trigger';
+
+/// The selector list of `$paths` below a Table that has the attributes `$options`, with `$suffix` on each.
+@function scope($options, $paths, $suffix: '') {
+  $list: ();
+  @each $path in $paths {
+    $list: append($list, '.cck-table#{$options} #{$path}#{$suffix}', comma);
+  }
+  @return $list;
+}
+
+@mixin rules {
+  // The container is a block in every framework, including where its tag is unknown to the browser.
+  .cck-table__container {
+    box-sizing: border-box;
+    display: block;
+    overflow: auto;
+    border: var(--cck-table-border-width) solid var(--cck-table-border-color);
+    border-radius: var(--cck-table-radius);
+    background-color: var(--cck-table-bg);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    // A focused control stays clear of the sticky cells.
+    &:has(> .cck-table[data-sticky-header]) {
+      scroll-padding-block-start: var(--cck-table-sticky-scroll-padding);
+    }
+
+    &:has(> .cck-table[data-sticky-footer]) {
+      scroll-padding-block-end: var(--cck-table-sticky-scroll-padding);
+    }
+  }
+
+  .cck-table {
+    box-sizing: border-box;
+    inline-size: 100%;
+    // Separate borders: a sticky cell keeps its own dividers.
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--cck-table-text-color);
+    font-family: var(--cck-table-font-family);
+    font-size: var(--cck-table-font-size);
+    line-height: var(--cck-table-line-height);
+    letter-spacing: var(--cck-table-letter-spacing);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-table > .cck-table__caption {
+    box-sizing: border-box;
+    padding-block: var(--cck-table-cell-padding-block);
+    padding-inline: var(--cck-table-cell-padding-inline);
+    color: var(--cck-table-caption-color);
+    text-align: start;
+  }
+
+  // The rows hold the minimum height; a table row grows with its content.
+  #{scope('', $row-groups)} {
+    box-sizing: border-box;
+    block-size: var(--cck-table-min-row-height);
+  }
+
+  #{scope('', $all-cells)} {
+    box-sizing: border-box;
+    padding-block: var(--cck-table-cell-padding-block);
+    padding-inline: var(--cck-table-cell-padding-inline);
+    vertical-align: middle;
+    text-align: start;
+  }
+
+  // Header: the fill and the text of a label, a divider below.
+  #{scope('', $header-cells)} {
+    background-color: var(--cck-table-header-bg);
+    color: var(--cck-table-header-color);
+    font-weight: var(--cck-table-header-font-weight);
+    border-block-end: var(--cck-table-border-width) solid var(--cck-table-border-color);
+  }
+
+  // The rows paint the fill, so a sticky cell can inherit it and stay opaque.
+  #{scope('', ($row, '> .cck-table__body > .cck-table__detail-row', '> .cck-table__body > .cck-table__empty-row'))} {
+    box-sizing: border-box;
+    background-color: var(--cck-table-bg);
+    color: var(--cck-table-text-color);
+  }
+
+  #{scope('', $body-cells)} {
+    border-block-end: var(--cck-table-border-width) solid var(--cck-table-border-color);
+    color: inherit;
+    font-weight: var(--cck-table-cell-font-weight);
+  }
+
+  #{scope('', $row + ' > .cck-table__row-header-cell')} {
+    font-weight: var(--cck-table-row-header-font-weight);
+  }
+
+  // No divider under the last row of the last body: the box has its own border, and a footer draws its own divider
+  // above. A last row whose detail row is collapsed counts as the last row.
+  #{scope('', ('> .cck-table__body:last-of-type > :last-child > *', '> .cck-table__body:last-of-type > :nth-last-child(2):has(+ .cck-table__detail-row[hidden]) > *'))} {
+    border-block-end: 0;
+  }
+
+  #{scope('', $footer-cells)} {
+    background-color: var(--cck-table-footer-bg);
+    font-weight: var(--cck-table-footer-font-weight);
+    border-block-start: var(--cck-table-border-width) solid var(--cck-table-border-color);
+  }
+
+  // Dividers: `full` adds one between the columns, `none` removes every one.
+  #{scope("[data-grid-lines='full']", $all-cells, ':not(:last-child)')} {
+    border-inline-end: var(--cck-table-border-width) solid var(--cck-table-border-color);
+  }
+
+  #{scope("[data-grid-lines='none']", $all-cells)} {
+    border-block-end: 0;
+    border-block-start: 0;
+  }
+
+  // The detail row and the empty row.
+  #{scope('', $detail-cells)} {
+    background-color: var(--cck-table-detail-bg);
+  }
+
+  #{scope('', $empty-cells)} {
+    padding-block: var(--cck-table-empty-padding-block);
+    color: var(--cck-table-empty-color);
+    text-align: center;
+  }
+
+  // Row states. Hover only with the option, and never on a disabled row; a selected row wins over a `color`.
+  @each $family in (success, warning, danger) {
+    #{scope('', $row, "[data-color='#{$family}']")} {
+      background-color: var(#{'--cck-table-' + $family + '-bg'});
+      color: var(#{'--cck-table-' + $family + '-color'});
+    }
+
+    #{scope('[data-hover-effect]', $row, "[data-color='#{$family}']:hover:not([data-disabled])")} {
+      background-color: state.layer(
+        var(#{'--cck-table-' + $family + '-bg'}),
+        var(#{'--cck-table-' + $family + '-color'}),
+        var(--cck-table-trigger-hover-mix)
+      );
+    }
+  }
+
+  #{scope('[data-hover-effect]', $row, ':not([data-color], [data-disabled]):hover')} {
+    background-color: var(--cck-table-hover-bg);
+  }
+
+  #{scope('', $row, '[data-selected]')} {
+    background-color: var(--cck-table-selected-bg);
+  }
+
+  #{scope('[data-hover-effect]', $row, '[data-selected]:not([data-disabled]):hover')} {
+    background-color: var(--cck-table-selected-highlight-bg);
+  }
+
+  // The cells keep their look and fade.
+  #{scope('', $row, '[data-disabled] > *')} {
+    opacity: var(--cck-table-disabled-opacity);
+  }
+
+  // The sort trigger: no fill, the ink of the header; the hover is a tint of that ink.
+  #{scope('', $sort-trigger)} {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cck-table-trigger-gap);
+    min-block-size: var(--cck-table-trigger-min-size);
+    min-inline-size: var(--cck-table-trigger-min-size);
+    // The hover fill reaches past the text; the margin keeps the text on the column edge.
+    margin-inline: calc(-1 * var(--cck-table-trigger-gap));
+    padding-block: 0;
+    padding-inline: var(--cck-table-trigger-gap);
+    border: 0;
+    border-radius: var(--cck-table-trigger-radius);
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    @include state.transition(background-color);
+
+    &:hover:not(:disabled) {
+      background-color: state.tint(var(--cck-table-header-color), var(--cck-table-trigger-hover-mix));
+    }
+
+    &:focus-visible {
+      outline: var(--cck-table-focus-width) solid var(--cck-table-focus-color);
+      outline-offset: calc(-1 * var(--cck-table-focus-offset));
+    }
+
+    &:disabled {
+      opacity: var(--cck-table-disabled-opacity);
+      cursor: not-allowed;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // The indicator is always rendered so the header never changes width; it shows once its column is sorted.
+  #{scope('', $sort-trigger + ' > .cck-table__sort-indicator')} {
+    box-sizing: border-box;
+    flex: none;
+    display: inline-flex;
+    color: var(--cck-table-indicator-color);
+    font-size: var(--cck-table-indicator-size);
+    visibility: hidden;
+
+    &[data-sort-direction] {
+      visibility: visible;
+    }
+
+    &[data-sort-direction='ascending'] {
+      rotate: 180deg;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // The expand trigger: a square, no fill; its icon points to the side while the row is collapsed.
+  #{scope('', $expand-trigger)} {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--cck-table-expand-size);
+    block-size: var(--cck-table-expand-size);
+    min-inline-size: var(--cck-table-trigger-min-size);
+    min-block-size: var(--cck-table-trigger-min-size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--cck-table-trigger-radius);
+    background-color: transparent;
+    color: var(--cck-table-expand-color);
+    font-size: var(--cck-table-indicator-size);
+    cursor: pointer;
+
+    @include state.transition(background-color);
+
+    &:hover:not(:disabled) {
+      background-color: state.tint(var(--cck-table-text-color), var(--cck-table-trigger-hover-mix));
+    }
+
+    &:focus-visible {
+      outline: var(--cck-table-focus-width) solid var(--cck-table-focus-color);
+      outline-offset: calc(-1 * var(--cck-table-focus-offset));
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  #{scope('', $expand-trigger, ' > .cck-svg-icon:not([data-size])')} {
+    font-size: var(--cck-table-indicator-size);
+  }
+
+  #{scope('', $expand-trigger, ':not([data-expanded]) > .cck-svg-icon')} {
+    rotate: -90deg;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #{scope('', $expand-trigger, ' > .cck-svg-icon')} {
+      transition: rotate var(--cck-table-motion-duration) ease;
+    }
+  }
+
+  // Sticky cells: the cell sticks, not the group. Header and footer sit above the body, the corner above both.
+  #{scope('[data-sticky-header]', $header-cells)} {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: calc(var(--cck-table-sticky-z-index) + 1);
+  }
+
+  #{scope('[data-sticky-footer]', $footer-cells)} {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: calc(var(--cck-table-sticky-z-index) + 1);
+  }
+
+  // The first and the last cell of a header, body or footer row; a detail row and an empty row hold one cell that
+  // spans the columns, so they are not in the lists.
+  $first-cells: ();
+  $last-cells: ();
+  @each $group in $row-groups {
+    $first-cells: append($first-cells, '#{$group} > :first-child', comma);
+    $last-cells: append($last-cells, '#{$group} > :last-child', comma);
+  }
+
+  #{scope('[data-sticky-first-column]', $first-cells)} {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: var(--cck-table-sticky-z-index);
+  }
+
+  #{scope('[data-sticky-last-column]', $last-cells)} {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: var(--cck-table-sticky-z-index);
+  }
+
+  // A body cell takes the fill of its row, so the cells that scroll behind it never show through.
+  #{scope('[data-sticky-first-column]', $row + ' > :first-child')},
+  #{scope('[data-sticky-last-column]', $row + ' > :last-child')} {
+    background-color: inherit;
+  }
+
+  // The corner cells sit above the header (or the footer) cells and the sticky column.
+  #{scope('[data-sticky-header][data-sticky-first-column]', '> .cck-table__header > .cck-table__header-row > :first-child')},
+  #{scope('[data-sticky-header][data-sticky-last-column]', '> .cck-table__header > .cck-table__header-row > :last-child')},
+  #{scope('[data-sticky-footer][data-sticky-first-column]', '> .cck-table__footer > .cck-table__footer-row > :first-child')},
+  #{scope('[data-sticky-footer][data-sticky-last-column]', '> .cck-table__footer > .cck-table__footer-row > :last-child')} {
+    z-index: calc(var(--cck-table-sticky-z-index) + 2);
+  }
+
+  @media (forced-colors: active) {
+    .cck-table__container,
+    #{scope('', $all-cells)} {
+      border-color: CanvasText;
+    }
+
+    #{scope('', $row, '[data-selected]')} {
+      outline: var(--cck-table-focus-width) solid Highlight;
+      outline-offset: calc(-1 * var(--cck-table-focus-offset));
+    }
+
+    #{scope('', $row, '[data-color] > :first-child')} {
+      border-inline-start: var(--cck-table-focus-width) solid CanvasText;
+    }
+
+    #{scope('', $row, '[data-disabled] > *')} {
+      color: GrayText;
+      opacity: 1;
+    }
+
+    #{scope('', $sort-trigger, ':focus-visible')},
+    #{scope('', $expand-trigger, ':focus-visible')} {
+      outline-color: Highlight;
+    }
+  }
+}

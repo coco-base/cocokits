@@ -1,6 +1,8 @@
 import { CckChipList } from './chip-list';
 
 export { CckChipList } from './chip-list';
+export { CCK_CHIP_LIST_CONFIG, provideCckChipListConfig } from './chip-list-config';
+export type { CckChipListConfig } from './chip-list-config';
 export type {
   ChipListChangeDetails,
   ChipListChangeReason,

@@ -110,6 +110,15 @@ describe('extractThemeApiDocs, Vue', () => {
     expect(doc?.parts.map((part) => part.name)).toEqual(['DialogContent', 'DialogRoot']);
   });
 
+  it('leaves a composable out of the exports and reports no problem for it', () => {
+    const doc = extract('composable', {
+      'src/use-thing.ts': 'export const useThing = (): number => 1;',
+      'src/index.ts': `${INDEX}export { useThing } from './use-thing';
+`,
+    })[0];
+    expect(doc?.exports).toEqual(['DialogContent', 'DialogRoot', 'DialogTrigger']);
+  });
+
   it('reads the props type of a types file: the inherited base props are declaredIn base', () => {
     const root = extract('root')[0]?.parts.find((part) => part.name === 'DialogRoot');
     expect(root).toMatchObject({ semanticId: 'dialog.root' });

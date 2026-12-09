@@ -1,0 +1,227 @@
+'use client';
+
+import { useCallback, useId, useMemo, useState, type HTMLAttributes } from 'react';
+import { coerceDate, type DateRange } from '@cocokits/cdk/date';
+import {
+  getCalendarProps,
+  getInitialFocusedDate,
+  transitionCalendar,
+  type CalendarEvent,
+  type CalendarParts,
+  type CalendarSelection,
+  type CalendarState as MachineState,
+  type CalendarView,
+} from '@cocokits/machines/calendar';
+import { useLocale } from '@cocokits/react-core';
+import { useControllableState } from '../internal/use-controllable-state';
+import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useCalendarConfig } from './calendar-config';
+import type { CalendarDateInput, RangeCalendarRootProps } from './calendar-root.types';
+import type { CalendarChangeDetails } from './calendar.types';
+
+/** The props both roots read; the value types differ, so the model works on `Date | DateRange`. */
+export interface CalendarModelProps extends Omit<
+  RangeCalendarRootProps,
+  'value' | 'defaultValue' | 'onValueChange' | 'children' | 'render'
+> {
+  readonly value?: Date | DateRange | null | undefined;
+  readonly defaultValue?: CalendarDateInput | DateRange<CalendarDateInput> | null | undefined;
+  readonly onValueChange?: ((value: never, details: CalendarChangeDetails) => void) | undefined;
+}
+
+/** What the roots draw from. */
+export interface CalendarModel {
+  /** The props of the root element: the props the model does not read. */
+  readonly element: Omit<HTMLAttributes<HTMLElement>, 'color' | 'defaultValue' | 'children'>;
+  /** Whether the calendar is disabled. */
+  readonly disabled: boolean;
+  /** Whether the calendar is read-only. */
+  readonly readOnly: boolean;
+  /** The props of every part. */
+  readonly parts: CalendarParts;
+  /** The shown view. */
+  readonly view: CalendarView;
+  /** A key that changes when the focused date, the view or the visible month changes. */
+  readonly focusKey: string;
+}
+
+const isDateRange = (value: unknown): value is DateRange<CalendarDateInput> =>
+  typeof value === 'object' && value !== null && !(value instanceof Date) && 'start' in value;
+
+/** The value as native dates: a day, a range, or `null` for anything that is not a valid date. */
+function coerceValue(
+  selection: CalendarSelection,
+  raw: CalendarDateInput | DateRange<CalendarDateInput> | null | undefined,
+): Date | DateRange | null {
+  if (isDateRange(raw)) {
+    const start = coerceDate(raw.start);
+    const end = coerceDate(raw.end);
+    return selection === 'range' && start !== null && end !== null ? { start, end } : null;
+  }
+  return selection === 'single' ? coerceDate(raw) : null;
+}
+
+/** Gives back the previous date while the new one is the same instant, so a new `Date` object does not re-render. */
+function useStableDate<T extends Date | null>(next: T): T {
+  const [stable, setStable] = useState(next);
+  if (stable?.getTime() === next?.getTime()) return stable;
+  setStable(next);
+  return next;
+}
+
+type ValueHandler = (value: Date | DateRange, details: CalendarChangeDetails) => void;
+
+/**
+ * The state of a calendar: the value, the focused date and the view as controlled or uncontrolled state, the visible
+ * month, the range anchor and preview, and the machine props of every part. A change the user makes goes through
+ * `dispatch`; a change the parent makes is never reported.
+ */
+export function useCalendarModel(selection: CalendarSelection, props: CalendarModelProps): CalendarModel {
+  const {
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    focusedValue,
+    defaultFocusedValue,
+    onFocusedValueChange,
+    view: viewProp,
+    defaultView = 'day',
+    onViewChange,
+    min: minProp,
+    max: maxProp,
+    isDateUnavailable,
+    dayConfig,
+    labels,
+    firstDayOfWeek,
+    weekdayFormat,
+    fixedWeeks,
+    locale: localeProp,
+    numberOfMonths,
+    pagedNavigation,
+    allowsNonContiguousRanges,
+    disabled = false,
+    readOnly = false,
+    ...element
+  } = props;
+  const id = useId();
+  const locale = useLocale(localeProp);
+  const config = useCalendarConfig({ firstDayOfWeek, weekdayFormat, fixedWeeks, labels, dayConfig });
+  const min = useStableDate(coerceDate(minProp));
+  const max = useStableDate(coerceDate(maxProp));
+
+  // Read once: the clock is read here, but the machine gets `today` only after mount, so the server marks no day.
+  const [created] = useState(() => new Date());
+  const [today, setToday] = useState<Date | undefined>(undefined);
+  useIsomorphicLayoutEffect(() => {
+    setToday(created);
+  }, [created]);
+
+  const [value, setValue] = useControllableState<Date | DateRange | null, CalendarChangeDetails>({
+    value: valueProp,
+    defaultValue: coerceValue(selection, defaultValue),
+    onChange: (next, details) => {
+      if (next !== null) (onValueChange as ValueHandler | undefined)?.(next, details);
+    },
+    name: '<Calendar.Root value>',
+  });
+  const startDate = coerceDate(defaultFocusedValue);
+  const [initialFocus] = useState(() =>
+    getInitialFocusedDate({
+      value: valueProp ?? coerceValue(selection, defaultValue),
+      startAt: startDate,
+      today: created,
+      min,
+      max,
+    }),
+  );
+  const [rawFocus, setFocusedDate] = useControllableState<Date, CalendarChangeDetails>({
+    value: focusedValue,
+    defaultValue: initialFocus,
+    onChange: onFocusedValueChange,
+    name: '<Calendar.Root focusedValue>',
+  });
+  const [view, setView] = useControllableState<CalendarView, CalendarChangeDetails>({
+    value: viewProp,
+    defaultValue: defaultView,
+    onChange: onViewChange,
+    name: '<Calendar.Root view>',
+  });
+  const [visibleStart, setVisibleStart] = useState<Date | undefined>(undefined);
+  const [anchor, setAnchor] = useState<Date | null>(null);
+  const [preview, setPreview] = useState<Date | null>(null);
+
+  const focusedDate = useStableDate(getInitialFocusedDate({ startAt: rawFocus, today: created, min, max }));
+
+  const machineState = useMemo<MachineState>(
+    () => ({
+      id,
+      selection,
+      locale,
+      value,
+      focusedDate,
+      visibleStart,
+      view,
+      min,
+      max,
+      isDateUnavailable,
+      numberOfMonths,
+      pagedNavigation,
+      allowNonContiguousRanges: allowsNonContiguousRanges,
+      disabled,
+      readonly: readOnly,
+      today,
+      anchor,
+      preview,
+      firstDayOfWeek: config.firstDayOfWeek,
+      weekdayFormat: config.weekdayFormat,
+      fixedWeeks: config.fixedWeeks,
+      labels: config.labels,
+      dayConfig: config.dayConfig,
+    }),
+    [
+      id,
+      selection,
+      locale,
+      value,
+      focusedDate,
+      visibleStart,
+      view,
+      min,
+      max,
+      isDateUnavailable,
+      numberOfMonths,
+      pagedNavigation,
+      allowsNonContiguousRanges,
+      disabled,
+      readOnly,
+      today,
+      anchor,
+      preview,
+      config.firstDayOfWeek,
+      config.weekdayFormat,
+      config.fixedWeeks,
+      config.labels,
+      config.dayConfig,
+    ],
+  );
+
+  const dispatch = useCallback(
+    (event: CalendarEvent): void => {
+      const result = transitionCalendar(machineState, event);
+      const details = (): CalendarChangeDetails => ({ reason: 'select', event: 'event' in event ? event.event : null });
+      if (result.anchor !== undefined) setAnchor(result.anchor);
+      if (result.preview !== undefined) setPreview(result.preview);
+      if (result.visibleStart !== undefined) setVisibleStart(result.visibleStart);
+      if (result.focusedDate !== undefined && result.focusedDate.getTime() !== machineState.focusedDate.getTime()) {
+        setFocusedDate(result.focusedDate, details());
+      }
+      if (result.view !== undefined) setView(result.view, details());
+      if (result.value !== undefined) setValue(result.value, details());
+    },
+    [machineState, setFocusedDate, setView, setValue],
+  );
+
+  const parts = useMemo(() => getCalendarProps(machineState, dispatch), [machineState, dispatch]);
+  const focusKey = `${String(focusedDate.getTime())}|${view}|${String(visibleStart?.getTime())}`;
+  return { element, disabled, readOnly, parts, view, focusKey };
+}

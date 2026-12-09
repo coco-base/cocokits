@@ -39,17 +39,16 @@ describe('dialog design match', () => {
     ['close-hover-color', 'text-1'],
     ['close-hover-bg', 'surface-2'],
     ['close-active-bg', 'surface-3'],
+    ['divider-color', 'border-2'],
+    ['divider-width', 'border-width-1'],
   ])('structure token %s is %s', (name, value) => {
     expect(own(name)).toBe(ref(value));
   });
 
-  it.each([['close-padding-block'], ['section-gap'], ['divider-color'], ['divider-width']])(
-    'has no token %s',
-    (name) => {
-      expect(own(name)).toBeUndefined();
-      expect(css).not.toContain(`--cck-dialog-${name}`);
-    },
-  );
+  it.each([['close-padding-block'], ['section-gap']])('has no token %s', (name) => {
+    expect(own(name)).toBeUndefined();
+    expect(css).not.toContain(`--cck-dialog-${name}`);
+  });
 
   it.each([
     ['xs', 320, 'spacing-6', 'spacing-5'],

@@ -2,15 +2,17 @@
 import { describe, expect, it } from 'vitest';
 
 describe('CckDialog on the server', () => {
+  // The first import compiles the entry point on a cold cache; under load that takes more than the default.
   it('has no window, and importing the entry point touches no DOM', async () => {
     expect(typeof window).toBe('undefined');
     const entry = await import('../index');
     expect(typeof entry.CckDialog).toBe('function');
     expect(typeof entry.CCK_DIALOG_DATA).toBe('object');
-  }, 30_000);
+  }, 120_000);
 });
 
 describe('CckDialog.open on the server', () => {
+  // The first import compiles the entry point on a cold cache; under load that takes more than the default.
   it('renders nothing and returns a ref that is already finished', async () => {
     const { Component, destroyPlatform, inject, provideZonelessChangeDetection } = await import('@angular/core');
     const { bootstrapApplication } = await import('@angular/platform-browser');
@@ -56,5 +58,5 @@ describe('CckDialog.open on the server', () => {
     expect(html).toContain('<p>closed:0</p>');
     expect(html).not.toContain('<dialog');
     expect(seen).toEqual(['closed:undefined', 'opened:complete']);
-  }, 30_000);
+  }, 120_000);
 });

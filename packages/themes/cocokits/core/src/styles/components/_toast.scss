@@ -1,0 +1,286 @@
+@use '../state';
+
+// Toast rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// The viewport sits in the toast layer (the top layer), so its rules set no `z-index`. It is fixed to the edges its
+// `data-placement` names (default `bottom-end`; the theme option) and stacks the toasts in a column: top placements
+// list the newest first, bottom placements show the newest nearest the screen edge. Each toast is a grid: title and
+// description in the first column, the action beside them, the close at the top end. Motion keys off `data-state`
+// and runs only with `prefers-reduced-motion: no-preference`; the end state is right without it.
+// The action and the close are plain parts (not a Button or an IconButton): an author who renders a Button in the
+// part gets the Button look, so these rules skip a part that holds a `.cck-button` or `.cck-icon-button` class.
+@mixin rules {
+  .cck-toast__viewport {
+    box-sizing: border-box;
+    position: fixed;
+    inset-block-end: var(--cck-toast-viewport-offset);
+    inset-inline-end: var(--cck-toast-viewport-offset);
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: var(--cck-toast-viewport-gap);
+    margin: 0;
+    padding: 0;
+    // The slide of a toast comes from the block edge the viewport is fixed to.
+    --_slide-y: var(--cck-toast-motion-distance);
+
+    &[data-placement='top-start'],
+    &[data-placement='top-center'],
+    &[data-placement='top-end'] {
+      inset-block: var(--cck-toast-viewport-offset) auto;
+      flex-direction: column;
+      --_slide-y: calc(-1 * var(--cck-toast-motion-distance));
+    }
+
+    &[data-placement='bottom-start'],
+    &[data-placement='bottom-center'],
+    &[data-placement='bottom-end'] {
+      inset-block: auto var(--cck-toast-viewport-offset);
+      flex-direction: column-reverse;
+    }
+
+    &[data-placement='top-start'],
+    &[data-placement='bottom-start'] {
+      inset-inline: var(--cck-toast-viewport-offset) auto;
+      align-items: flex-start;
+    }
+
+    &[data-placement='top-end'],
+    &[data-placement='bottom-end'] {
+      inset-inline: auto var(--cck-toast-viewport-offset);
+      align-items: flex-end;
+    }
+
+    // Centred: fixed to both inline edges, as wide as its content, the auto margins centre it.
+    &[data-placement='top-center'],
+    &[data-placement='bottom-center'] {
+      inset-inline: var(--cck-toast-viewport-offset);
+      inline-size: fit-content;
+      margin-inline: auto;
+      align-items: center;
+    }
+
+    &:focus-visible {
+      outline: var(--cck-toast-viewport-focus-width) solid var(--cck-toast-viewport-focus-color);
+      outline-offset: var(--cck-toast-viewport-focus-offset);
+    }
+  }
+
+  .cck-toast {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--cck-toast-column-gap);
+    row-gap: var(--cck-toast-row-gap);
+    align-items: start;
+    inline-size: min(var(--cck-toast-inline-size), calc(100vw - 2 * var(--cck-toast-viewport-offset)));
+    padding-block: var(--cck-toast-padding-block);
+    padding-inline: var(--cck-toast-padding-inline);
+    border: var(--cck-toast-border-width) solid var(--cck-toast-border-color);
+    border-radius: var(--cck-toast-radius);
+    background-color: var(--cck-toast-bg);
+    box-shadow: var(--cck-toast-shadow);
+    color: var(--cck-toast-text-color);
+    font-family: var(--cck-toast-font-family);
+    font-size: var(--cck-toast-font-size);
+    line-height: var(--cck-toast-line-height);
+    letter-spacing: var(--cck-toast-letter-spacing);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it (a toast over the limit is hidden).
+    &[hidden] {
+      display: none;
+    }
+
+    // A toast with no action has two columns: the text and the close.
+    &:not(:has(> .cck-toast__action)) {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    &:focus-visible {
+      outline: var(--cck-toast-focus-width) solid var(--cck-toast-focus-color);
+      outline-offset: var(--cck-toast-focus-offset);
+    }
+
+    &[data-type='info'] {
+      border-color: var(--cck-toast-info-border-color);
+      background-color: var(--cck-toast-info-bg);
+      color: var(--cck-toast-info-text-color);
+    }
+
+    &[data-type='success'] {
+      border-color: var(--cck-toast-success-border-color);
+      background-color: var(--cck-toast-success-bg);
+      color: var(--cck-toast-success-text-color);
+    }
+
+    &[data-type='warning'] {
+      border-color: var(--cck-toast-warning-border-color);
+      background-color: var(--cck-toast-warning-bg);
+      color: var(--cck-toast-warning-text-color);
+    }
+
+    &[data-type='error'] {
+      border-color: var(--cck-toast-error-border-color);
+      background-color: var(--cck-toast-error-bg);
+      color: var(--cck-toast-error-text-color);
+    }
+  }
+
+  .cck-toast__title {
+    box-sizing: border-box;
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--cck-toast-title-color);
+    font-family: var(--cck-toast-title-font-family);
+    font-size: var(--cck-toast-title-font-size);
+    font-weight: var(--cck-toast-title-font-weight);
+    line-height: var(--cck-toast-title-line-height);
+    letter-spacing: var(--cck-toast-title-letter-spacing);
+  }
+
+  .cck-toast__description {
+    box-sizing: border-box;
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--cck-toast-description-color);
+
+    // A toast without a title puts the description in the first row.
+    .cck-toast:not(:has(> .cck-toast__title)) > & {
+      grid-row: 1;
+    }
+  }
+
+  // A typed toast keeps the text of its look: the title and the description follow the toast color.
+  .cck-toast[data-type] > :is(.cck-toast__title, .cck-toast__description) {
+    color: inherit;
+  }
+
+  .cck-toast__action:not(.cck-button) {
+    box-sizing: border-box;
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--cck-toast-action-height);
+    padding: 0 var(--cck-toast-action-padding-inline);
+    border: var(--cck-toast-action-border-width) solid var(--cck-toast-action-border-color);
+    border-radius: var(--cck-toast-action-radius);
+    background-color: var(--cck-toast-action-bg);
+    color: var(--cck-toast-action-color);
+    cursor: pointer;
+    font: inherit;
+    font-weight: var(--cck-toast-action-font-weight);
+
+    @include state.transition(background-color, color);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover {
+      background-color: var(--cck-toast-action-hover-bg);
+    }
+
+    &:active {
+      background-color: var(--cck-toast-action-active-bg);
+    }
+  }
+
+  .cck-toast__close:not(.cck-button, .cck-icon-button) {
+    box-sizing: border-box;
+    grid-column: -2 / -1;
+    grid-row: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--cck-toast-close-size);
+    min-inline-size: var(--cck-toast-close-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--cck-toast-close-radius);
+    background-color: transparent;
+    color: var(--cck-toast-close-color);
+    cursor: pointer;
+    font: inherit;
+
+    @include state.transition(background-color, color);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover {
+      background-color: var(--cck-toast-close-hover-bg);
+      color: var(--cck-toast-close-hover-color);
+    }
+
+    &:active {
+      background-color: var(--cck-toast-close-active-bg);
+      color: var(--cck-toast-close-hover-color);
+    }
+  }
+
+  .cck-toast__action:not(.cck-button):focus-visible,
+  .cck-toast__close:not(.cck-button, .cck-icon-button):focus-visible {
+    outline: var(--cck-toast-focus-width) solid var(--cck-toast-focus-color);
+    outline-offset: var(--cck-toast-focus-offset);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cck-toast[data-state='open'] {
+      animation: cck-toast-in var(--cck-toast-enter-duration) ease-out;
+    }
+
+    .cck-toast[data-state='closed'] {
+      animation: cck-toast-out var(--cck-toast-exit-duration) ease-in forwards;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .cck-toast,
+    .cck-toast[data-type] {
+      border-color: CanvasText;
+      background-color: Canvas;
+      box-shadow: none;
+      color: CanvasText;
+    }
+
+    .cck-toast__title,
+    .cck-toast__description {
+      color: CanvasText;
+    }
+
+    .cck-toast__action:not(.cck-button),
+    .cck-toast__close:not(.cck-button, .cck-icon-button) {
+      border: 1px solid ButtonText;
+    }
+
+    .cck-toast:focus-visible,
+    .cck-toast__viewport:focus-visible,
+    .cck-toast__action:not(.cck-button):focus-visible,
+    .cck-toast__close:not(.cck-button, .cck-icon-button):focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
+  @keyframes cck-toast-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--_slide-y, 0px);
+    }
+  }
+
+  @keyframes cck-toast-out {
+    to {
+      opacity: 0;
+      translate: 0 var(--_slide-y, 0px);
+    }
+  }
+}

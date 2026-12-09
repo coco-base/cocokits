@@ -2,8 +2,11 @@
 
 import {
   isValidElement,
+  useEffect,
   useRef,
   useState,
+  type ChangeEvent,
+  type ClipboardEvent,
   type FocusEvent,
   type KeyboardEvent,
   type ReactElement,
@@ -17,7 +20,9 @@ import {
   getChipListProps,
   getChipListRemoveKey,
   isChipListAddKey,
+  isChipListFull,
   removeChipListValue,
+  splitChipListText,
   toggleChipListItem,
   type ChipListEntry,
   type ChipListValue,
@@ -25,9 +30,11 @@ import {
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import { toReactProps, useFormParticipation, useThemeAttrs } from '@cocokits/react-core';
 import { Chip } from '../chip';
-import { ChipListContext } from '../internal/chip-list-context';
+import { ChipListContext, type ChipListLink } from '../internal/chip-list-context';
+import { isDevelopment } from '../internal/dev';
 import { useFormFieldContext } from '../internal/form-field-context';
 import { FormHiddenInputs } from '../internal/form-hidden-inputs';
+import { hasContent } from '../internal/has-content';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
 import { useControllableState } from '../internal/use-controllable-state';
@@ -35,7 +42,15 @@ import { useControlClaim, useControlReport } from '../internal/use-field-control
 import { useControlHandle } from '../internal/use-control-handle';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
-import type { ChipListChangeDetails, ChipListProps, ChipListRenderProps } from './chip-list.types';
+import { addChipListPieces, getPastedPieces, isTypedDelimiter } from './chip-list-add';
+import { useChipListConfig } from './chip-list-config';
+import { getChipPosition, getListChips, hasRemoveButton } from './chip-list-dom';
+import type {
+  ChipListChangeDetails,
+  ChipListChangeReason,
+  ChipListProps,
+  ChipListRenderProps,
+} from './chip-list.types';
 import { useChipListFocus } from './use-chip-list-focus';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
@@ -52,7 +67,10 @@ function ChipListImpl<T extends ChipListEntry = string>({
   onValueChange,
   name,
   form,
-  addOnBlur = false,
+  addOnBlur: addOnBlurProp,
+  addOnPaste: addOnPasteProp,
+  delimiter: delimiterProp,
+  max: maxProp,
   placeholder,
   id,
   'aria-label': ariaLabel,
@@ -69,8 +87,17 @@ function ChipListImpl<T extends ChipListEntry = string>({
   submitted,
   render,
   ref,
+  children,
   ...rest
 }: ChipListProps<T>): ReactElement {
+  const { addOnBlur, addOnPaste, delimiter, max } = useChipListConfig({
+    addOnBlur: addOnBlurProp,
+    addOnPaste: addOnPasteProp,
+    delimiter: delimiterProp,
+    max: maxProp,
+  });
+  // The list draws its chips only while none is written inside it.
+  const written = hasContent(children);
   const themeAttrs = useThemeAttrs(chipListAnatomy);
   const field = useFormFieldContext();
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -143,6 +170,7 @@ function ChipListImpl<T extends ChipListEntry = string>({
       disabled: disabled === true || participation.fieldsetDisabled,
       readOnly,
       required,
+      form,
       invalid: invalid === true || blocked,
       pending,
       touched: touched ?? touchedState,
@@ -166,48 +194,51 @@ function ChipListImpl<T extends ChipListEntry = string>({
     parts.control.readOnly === true && parts.control.disabled !== true,
   );
 
-  const add = (text: string, event: Event): void => {
-    updateDraft('');
-    const next = addChipListValue(list, text);
+  const commit = (next: ChipListValue<T>, event: Event | null, reason: ChipListChangeReason): void => {
     if (next === list) return;
     setDirtyState(true);
     setBlocked(false);
-    setList(next, { reason: 'add', event });
+    setList(next, { reason, event });
   };
 
-  const remove = (index: number): void => {
+  // A full list adds nothing and keeps the text.
+  const add = (text: string, event: Event): void => {
+    if (isChipListFull(list, max)) return;
+    updateDraft('');
+    commit(addChipListValue(list, text, max), event, 'add');
+  };
+
+  const remove = (chip: HTMLElement): void => {
     const event = focus.takeActivation();
     focus.focusInput();
-    const next = removeChipListValue(list, index);
-    if (next === list) return;
-    setDirtyState(true);
-    setBlocked(false);
-    setList(next, { reason: 'remove', event });
+    commit(removeChipListValue(list, getChipPosition(chip)), event, 'remove');
   };
 
-  const toggle = (index: number, event: Event | null): void => {
-    const next = toggleChipListItem(list, index);
+  const toggle = (chip: HTMLElement, event: Event | null): void => {
+    const next = toggleChipListItem(list, getChipPosition(chip));
     if (next === list) return;
     setDirtyState(true);
     setList(next, { reason: 'toggle', event });
   };
 
-  // Backspace or Delete on a chip removes it and moves the focus to a neighbour chip, else to the text box.
-  const onChipKeyDown = (index: number, event: KeyboardEvent<HTMLElement>): void => {
+  // Backspace or Delete on a chip removes it, only while it shows its remove button, and moves the focus to a
+  // neighbour chip, else to the text box. The keys read the chips as rendered, in both modes.
+  const onChipKeyDown = (chip: HTMLElement, event: KeyboardEvent<HTMLElement>): void => {
     const key = getChipListRemoveKey(event.nativeEvent);
-    if (key === null || !(event.target instanceof HTMLButtonElement)) return;
+    if (key === null || !(event.target instanceof HTMLButtonElement) || !hasRemoveButton(chip)) return;
+    const index = getChipPosition(chip);
     const next = removeChipListValue(list, index);
     if (next === list) return;
     event.preventDefault();
-    setDirtyState(true);
-    setBlocked(false);
-    focus.focusAfterCommit(getChipListFocusAfterRemove(list, index, key));
-    setList(next, { reason: 'remove', event: event.nativeEvent });
+    focus.focusAfterCommit(getChipListFocusAfterRemove(focus.readEntries(), index, key));
+    commit(next, event.nativeEvent, 'remove');
   };
+
+  const link: ChipListLink = { disabled: parts.chipDisabled, remove, toggle, keyDown: onChipKeyDown };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     const text = event.currentTarget.value;
-    const last = getChipListBackspaceTarget(event.nativeEvent, text, list);
+    const last = getChipListBackspaceTarget(event.nativeEvent, text, focus.readEntries());
     if (last !== null) {
       event.preventDefault();
       focus.focusChip(last);
@@ -218,10 +249,43 @@ function ChipListImpl<T extends ChipListEntry = string>({
     add(text, event.nativeEvent);
   };
 
+  // Typing the delimiter adds every piece before the last one, in order; the last piece stays in the text box.
+  const onInput = (event: ChangeEvent<HTMLInputElement>): void => {
+    const text = event.currentTarget.value;
+    const native = event.nativeEvent;
+    if (parts.chipDisabled || isChipListFull(list, max) || !isTypedDelimiter(native, delimiter)) {
+      updateDraft(text);
+      return;
+    }
+    const pieces = splitChipListText(text, delimiter);
+    updateDraft(pieces[pieces.length - 1] ?? '');
+    commit(addChipListPieces(list, pieces.slice(0, -1), max), native, 'add');
+  };
+
+  // A paste into a list that can add is split into chips, as one change; the text in the box stays.
+  const onPaste = (event: ClipboardEvent<HTMLInputElement>): void => {
+    if (!addOnPaste || parts.chipDisabled || isChipListFull(list, max)) return;
+    event.preventDefault();
+    const pieces = getPastedPieces(event.clipboardData.getData('text/plain'), delimiter);
+    commit(addChipListPieces(list, pieces, max), event.nativeEvent, 'add');
+  };
+
   const onInputBlur = (event: FocusEvent<HTMLInputElement>): void => {
     const text = event.currentTarget.value;
     if (addOnBlur && !parts.chipDisabled && text.trim() !== '') add(text, event.nativeEvent);
   };
+
+  // Development only, after the render has settled: written chips must match the values in number.
+  const warned = useRef(false);
+  useEffect(() => {
+    if (!written || warned.current || !isDevelopment()) return;
+    const chipCount = getListChips(rootElement.current).length;
+    if (chipCount === list.length) return;
+    warned.current = true;
+    console.warn(
+      `CocoKits: a Chip list has ${String(list.length)} values and ${String(chipCount)} chips. Write one chip per value, in the same order, and bind the value.`,
+    );
+  });
 
   const onInvalid = (): void => {
     setBlocked(true);
@@ -238,45 +302,29 @@ function ChipListImpl<T extends ChipListEntry = string>({
       onClickCapture: (event: { nativeEvent: Event }) => {
         focus.rememberActivation(event.nativeEvent);
       },
-      onFocus: () => {
+      onFocus: (event: FocusEvent<HTMLElement>) => {
         setFocused(true);
+        focus.rememberFocus(event.target);
       },
       onBlur: (event: FocusEvent<HTMLElement>) => {
+        focus.forgetFocus(event.target, event.relatedTarget);
         if (event.currentTarget.contains(event.relatedTarget)) return;
         setFocused(false);
         setTouchedState(true);
       },
       children: (
-        <ChipListContext value>
-          {list.map((entry, index) => {
-            const chip = parts.chip(entry);
-            return (
-              // The chips are tracked by position, so a value with equal texts renders without a warning.
-              <Chip
-                key={index}
-                removable={chip.removable}
-                disabled={chip.disabled}
-                selected={chip.selected}
-                onSelectedChange={(_selected, details) => {
-                  toggle(index, details.event);
-                }}
-                onRemove={() => {
-                  remove(index);
-                }}
-                onKeyDown={(event) => {
-                  onChipKeyDown(index, event);
-                }}
-                onFocus={(event) => {
-                  if (event.target !== event.currentTarget) focus.rememberFocus(event.target);
-                }}
-                onBlur={(event) => {
-                  focus.forgetFocus(event.target, event.relatedTarget);
-                }}
-              >
-                {chip.value}
-              </Chip>
-            );
-          })}
+        <ChipListContext value={link}>
+          {written
+            ? children
+            : list.map((entry, index) => {
+                const chip = parts.chip(entry);
+                // The chips are tracked by position, so a value with equal texts renders without a warning.
+                return (
+                  <Chip key={index} removable={chip.removable} disabled={chip.disabled} selected={chip.selected}>
+                    {chip.value}
+                  </Chip>
+                );
+              })}
           <input
             {...themeAttrs.input}
             {...toReactProps(parts.input)}
@@ -284,10 +332,9 @@ function ChipListImpl<T extends ChipListEntry = string>({
             aria-labelledby={ariaLabelledBy}
             ref={inputRef}
             value={draft}
-            onChange={(event) => {
-              updateDraft(event.currentTarget.value);
-            }}
+            onChange={onInput}
             onKeyDown={onKeyDown}
+            onPaste={onPaste}
             onBlur={onInputBlur}
           />
           <FormHiddenInputs input={parts.formInput} multiple form={form} onInvalid={onInvalid} />
@@ -318,6 +365,10 @@ interface ChipListComponent {
  * An item with `selected` set is a selectable chip: a press toggles it and reports the change with the reason
  * `toggle`. Backspace in the empty text box moves focus to the last chip. Backspace or Delete on a focused chip
  * removes it and moves focus to the previous chip (Delete: the next), else to the text box.
+ *
+ * The list draws one chip per value itself. To write the chips yourself, give it one `Chip` per value as `children`, in
+ * the order of the value, and bind the value. `delimiter` makes a typed separator add a chip, `addOnPaste` splits pasted
+ * text into chips, and `max` limits the values the user can add.
  *
  * Control the values with `value` and `onValueChange`, or set `defaultValue` and let the list keep them. A change
  * that you do not take is undone.

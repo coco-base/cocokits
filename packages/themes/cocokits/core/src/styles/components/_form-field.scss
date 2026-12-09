@@ -2,10 +2,10 @@
 
 // FormField rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
 // Layout, the four zones, and the box of an input wrapper that holds an Input or a Textarea
-// (`:has(> .cck-input, > .cck-textarea, > .cck-chip-list)`): a native control of another kind keeps its own box, and
-// a Select draws its own box, unless a Prefix or Suffix is beside it: then the wrapper draws one box around them. A
-// Button, an IconButton or a Select in a Leading or Trailing is the zone. The size of the field reaches an Input, a
-// Textarea, a Chip list and a Select through the theme layer (each takes its own `size` from the field), never
+// (`:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-number-field)`): a native control of another
+// kind keeps its own box, and a Select draws its own box, unless a Prefix or Suffix is beside it: then the wrapper
+// draws one box around them. A Button, an IconButton or a Select in a Leading or Trailing is the zone. The size of
+// the field reaches an Input, a Textarea, a Chip list, a Number field and a Select through the theme layer (each takes its own `size` from the field), never
 // through this sheet. The
 // look follows the facts the root renders, reached through child combinators only. The balance
 // indent is padding on the Label, not a margin on a component root; the feedback wrapper is an
@@ -75,7 +75,7 @@
 
   // A press anywhere in the box of a text control, its padding and its Prefix and Suffix included, goes to the
   // control, so the whole box shows the text cursor. A Button in a zone keeps its own.
-  .cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea) {
+  .cck-form-field__input-wrapper:has(#{controls.$text-children}) {
     cursor: text;
   }
 
@@ -257,6 +257,21 @@
     // The border and the halo are on the box, not on the borderless control.
     &#{controls.$focused} {
       @include controls.box-focus;
+    }
+  }
+
+  // A Number field holds the inline padding itself (its input), so the steppers sit flush against the border; a
+  // Prefix or Suffix takes the padding on its outer side.
+  #{controls.$box}:has(> .cck-number-field) {
+    gap: 0;
+    padding-inline: 0;
+
+    > .cck-prefix {
+      padding-inline-start: var(--cck-form-field-padding-inline);
+    }
+
+    > .cck-suffix {
+      padding-inline-end: var(--cck-form-field-padding-inline);
     }
   }
 

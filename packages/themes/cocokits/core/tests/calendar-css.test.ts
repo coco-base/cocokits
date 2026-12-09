@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import {
+  declarationsOf,
+  declarationsOfAll,
+  outsideReducedMotion,
+  read,
+  ref,
+  selectorsOf,
+  structureTokenOf,
+  tokensCss,
+} from './css-test-helpers';
+
+const stylesCss = read('dist', 'styles.css');
+const entryCss = read('dist', 'components', 'calendar.css');
+const rule = (selector: string): string => declarationsOfAll(entryCss, selector);
+const token = (name: string): string | undefined => structureTokenOf('.cck-calendar', `calendar-${name}`);
+const forced = entryCss.slice(entryCss.indexOf('@media (forced-colors: active)'));
+
+describe('calendar output', () => {
+  it.each(['styles.css', 'components/calendar.css'])('puts the rules of dist/%s inside @layer cocokits', (name) => {
+    const css = read('dist', name);
+    expect(css).toContain('@layer cocokits {');
+    expect(css).toContain('.cck-calendar__cell-trigger');
+  });
+
+  it('is part of the whole theme sheet', () => {
+    expect(stylesCss).toContain('.cck-calendar__grid');
+  });
+
+  it('names only calendar classes, no tag and no other component', () => {
+    for (const selector of selectorsOf(entryCss)) {
+      expect(selector).toMatch(/^\.cck-calendar/);
+      expect(selector).not.toMatch(/^(cck-|button|table|td|th)/);
+    }
+  });
+
+  it('emits the tokens on the root class and never on :root', () => {
+    expect(tokensCss).toMatch(/\.cck-calendar[^{]*\{[^}]*--cck-calendar-bg:/);
+    const blocks = tokensCss.split('  }').filter((block) => block.includes(':root'));
+    expect(blocks.join('')).not.toContain('--cck-calendar');
+  });
+
+  it('restates the native hidden with display none on every part that sets display', () => {
+    for (const part of [
+      '.cck-calendar',
+      '.cck-calendar__header',
+      '.cck-calendar__heading',
+      '.cck-calendar__view-trigger-icon',
+      '.cck-calendar__cell-trigger',
+    ]) {
+      expect(rule(`${part}[hidden]`), part).toContain('display: none');
+    }
+  });
+
+  it('uses no motion', () => {
+    expect(entryCss).not.toMatch(/transition|animation/);
+  });
+
+  it('has no physical left or right', () => {
+    expect(outsideReducedMotion(entryCss)).not.toMatch(
+      /\b(?:margin|padding|border)-(?:left|right)\b|\b(?:left|right):/,
+    );
+  });
+});
+
+describe('calendar look', () => {
+  it('draws the root as the popover content without the shadow', () => {
+    const root = rule('.cck-calendar');
+    expect(root).toContain('background-color: var(--cck-calendar-bg)');
+    expect(root).toContain('border: var(--cck-calendar-border-width) solid var(--cck-calendar-border-color)');
+    expect(root).toContain('padding: var(--cck-calendar-padding)');
+    expect(root).not.toContain('box-shadow');
+    expect(token('bg')).toBe(ref('surface-1'));
+  });
+
+  it('gives each month one table of seven day columns, and the header the whole first line', () => {
+    expect(rule('.cck-calendar__grid')).toContain('inline-size: calc(7 * var(--cck-calendar-day-size))');
+    expect(rule('.cck-calendar__header')).toContain('flex: 0 0 100%');
+    expect(rule('.cck-calendar__header')).toContain('contain: inline-size');
+    expect(rule('.cck-calendar')).toContain('column-gap: var(--cck-calendar-gap)');
+  });
+
+  it('sizes the day from the control size and the weekday from the day', () => {
+    expect(token('day-size')).toBe(ref('control-lg'));
+    expect(token('weekday-size')).toBe(ref('control-lg'));
+    expect(token('nav-size')).toBe(ref('control-sm'));
+    expect(token('view-height')).toBe(ref('control-sm'));
+    expect(token('header-height')).toBe(ref('control-md'));
+  });
+
+  it('gives hover and press to the buttons and the days as a state layer', () => {
+    expect(rule('.cck-calendar__cell-trigger:hover:not([data-disabled])')).toContain('color-mix');
+    expect(rule('.cck-calendar__cell-trigger:active:not([data-disabled])')).toContain('color-mix');
+    expect(rule('.cck-calendar__prev-trigger:hover:not([data-disabled], :disabled)')).toContain('color-mix');
+  });
+
+  it.each([
+    ['[data-today]', 'color: var(--cck-calendar-today-color)'],
+    ['[data-selected]', 'background-color: var(--cck-calendar-selected-bg)'],
+    ['[data-outside-month]', 'color: var(--cck-calendar-outside-color)'],
+    ['[data-weekend]', 'color: var(--cck-calendar-weekend-color)'],
+    ['[data-day-tone=holiday]', 'color: var(--cck-calendar-holiday-color)'],
+    ['[data-unavailable]', 'text-decoration: line-through'],
+  ])('styles a day with %s', (attribute, declaration) => {
+    expect(rule(`.cck-calendar__cell-trigger${attribute}`)).toContain(declaration);
+  });
+
+  it('makes a range end square on its inner side with logical corners', () => {
+    expect(rule('.cck-calendar__cell-trigger[data-range-start]:not([data-range-end])')).toContain(
+      'border-start-end-radius: 0',
+    );
+    expect(rule('.cck-calendar__cell-trigger[data-range-end]:not([data-range-start])')).toContain(
+      'border-start-start-radius: 0',
+    );
+  });
+
+  it('fills a day inside a range with the container colors and no rounding', () => {
+    const inside = declarationsOf(
+      entryCss,
+      '.cck-calendar__grid[data-view=day][aria-multiselectable=true] .cck-calendar__cell-trigger[data-selected]:not([data-range-start], [data-range-end])',
+    );
+    expect(inside).toContain('background-color: var(--cck-calendar-range-bg)');
+    expect(inside).toContain('border-radius: 0');
+    expect(token('range-bg')).toBe(ref('brand-container'));
+    expect(token('selected-bg')).toBe(ref('brand-color'));
+    expect(token('today-color')).toBe(ref('brand-on-container'));
+  });
+
+  it('fades a disabled day, but not an outside day, and fades a disabled root once', () => {
+    expect(rule('.cck-calendar__cell-trigger[data-disabled]:not([data-outside-month])')).toContain('opacity');
+    expect(rule('.cck-calendar[data-disabled]')).toContain('opacity: var(--cck-calendar-disabled-opacity)');
+    expect(rule('.cck-calendar[data-disabled] .cck-calendar__cell-trigger[data-disabled]')).toContain('opacity: 1');
+    expect(rule('.cck-calendar__cell-trigger[data-disabled]')).toContain('cursor: not-allowed');
+  });
+
+  it('draws the focus as an outline from the focus tokens', () => {
+    expect(rule('.cck-calendar__cell-trigger:focus-visible')).toContain(
+      'outline: var(--cck-calendar-focus-width) solid var(--cck-calendar-focus-color)',
+    );
+  });
+
+  it('hides the abbreviation underline of the weekday', () => {
+    expect(rule('.cck-calendar__head-cell > abbr')).toContain('text-decoration: none');
+  });
+});
+
+describe('calendar forced colors', () => {
+  it('uses Highlight for selected and range, CanvasText for today, GrayText for disabled and unavailable', () => {
+    expect(forced).toContain('background-color: Highlight');
+    expect(forced).toContain('color: HighlightText');
+    expect(forced).toContain('solid CanvasText');
+    expect(forced).toContain('color: GrayText');
+    expect(forced).toContain('outline-color: Highlight');
+  });
+});

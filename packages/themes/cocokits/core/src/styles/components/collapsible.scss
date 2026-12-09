@@ -1,0 +1,7 @@
+@use '_collapsible' as collapsible;
+@use '_svg-icon' as svg-icon;
+
+@layer cocokits {
+  @include collapsible.rules;
+  @include svg-icon.rules;
+}

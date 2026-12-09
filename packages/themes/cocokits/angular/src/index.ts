@@ -21,6 +21,8 @@ export { CckRadioTheme } from './radio-theme';
 export type { CckRadioColor, CckRadioLabelPosition, CckRadioSize } from './radio-theme';
 export { CckSwitchTheme } from './switch-theme';
 export type { CckSwitchColor, CckSwitchLabelPosition, CckSwitchSize, CckSwitchVariant } from './switch-theme';
+export { CckAutocompleteContentTheme, CckAutocompleteTheme } from './autocomplete-theme';
+export type { CckAutocompleteIndicator, CckAutocompleteSize } from './autocomplete-theme';
 export { CckSelectTheme } from './select-theme';
 export type { CckSelectIndicator, CckSelectSize } from './select-theme';
 export { CckTabsTheme } from './tabs-theme';
@@ -46,20 +48,51 @@ export { CckChipTheme } from './chip-theme';
 export type { CckChipSize } from './chip-theme';
 export { CckChipListTheme } from './chip-list-theme';
 export type { CckChipListSize } from './chip-list-theme';
+export { CckCalendarCellTriggerTheme } from './calendar-theme';
+export type { CckCalendarDayTone } from './calendar-theme';
+export { CckNumberFieldTheme } from './number-field-theme';
+export type { CckNumberFieldSize } from './number-field-theme';
 export { CckMenuItemTheme, CckMenuTheme } from './menu-theme';
 export type { CckMenuItemColor, CckMenuSize } from './menu-theme';
 export { CckRadioGroupTheme } from './radio-group-theme';
 export type { CckRadioGroupColor, CckRadioGroupLabelPosition, CckRadioGroupSize } from './radio-group-theme';
 export { CckInputTheme } from './input-theme';
 export type { CckInputSize } from './input-theme';
-export { CckDialogContentTheme, CckDialogTheme } from './dialog-theme';
-export type { CckDialogSize } from './dialog-theme';
+export { CckDialogTheme, provideCckDialogThemeOptions } from './dialog-theme';
+export type { CckDialogPlacement, CckDialogSize, CckDialogThemeOptions } from './dialog-theme';
 export { CckTooltipContentTheme, CckTooltipTheme } from './tooltip-theme';
 export type { CckTooltipSize } from './tooltip-theme';
 export { CckSliderTheme } from './slider-theme';
 export type { CckSliderColor, CckSliderSize } from './slider-theme';
 export { CckTagTheme } from './tag-theme';
 export type { CckTagColor, CckTagDot, CckTagSize, CckTagVariant } from './tag-theme';
+export { CckTableRowTheme, CckTableTheme } from './table-theme';
+export type { CckTableGridLines, CckTableRowColor, CckTableSize } from './table-theme';
+export { CckProgressTheme } from './progress-theme';
+export type {
+  CckProgressAnimation,
+  CckProgressColor,
+  CckProgressShape,
+  CckProgressSize,
+  CckProgressSpeed,
+} from './progress-theme';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
+export { CckSkeletonTheme } from './skeleton-theme';
+export type { CckSkeletonAnimation, CckSkeletonShape } from './skeleton-theme';
+export { CckDateFieldTheme } from './date-field-theme';
+export type { CckDateFieldSize } from './date-field-theme';
+export { CckTimeFieldTheme } from './time-field-theme';
+export type { CckTimeFieldSize } from './time-field-theme';
+export { CckAlertTheme } from './alert-theme';
+export type { CckAlertColor, CckAlertSize, CckAlertVariant } from './alert-theme';
+export { CckCollapsibleTheme } from './collapsible-theme';
+export type { CckCollapsibleTogglePosition } from './collapsible-theme';
+export { CckMessageDialogTheme, CckThemedMessageDialog } from './message-dialog-theme';
+export type {
+  CckMessageDialogTone,
+  CckThemedAlertDialogOptions,
+  CckThemedConfirmDialogOptions,
+  CckThemedPromptDialogOptions,
+} from './message-dialog-theme';

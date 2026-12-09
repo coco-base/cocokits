@@ -1,0 +1,173 @@
+import { Component, signal } from '@angular/core';
+import { render } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stubOverlayApis } from './overlay-stubs';
+import { CckMessageDialogImports, type MessageDialogField } from '../index';
+import { dialogElement, maybePart, must, part, text } from './fixtures';
+
+beforeEach(stubOverlayApis);
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.documentElement.removeAttribute('style');
+  document.body.innerHTML = '';
+});
+
+@Component({
+  selector: 'tpl-host',
+  imports: [CckMessageDialogImports],
+  template: `
+    <button id="opener" type="button" (click)="alertOpen.set(true)">Open</button>
+    <ng-template
+      cckAlertDialog
+      title="Saved"
+      description="Stored."
+      [(open)]="alertOpen"
+      (closed)="log('alert', $event)"
+    >
+      <p id="own">Own content</p>
+    </ng-template>
+    <ng-template
+      cckConfirmDialog
+      title="Delete?"
+      description="Gone."
+      icon="check"
+      [open]="confirmOpen()"
+      (openChange)="changes.push($event)"
+      (closed)="log('confirm', $event)"
+    />
+    <ng-template
+      cckPromptDialog
+      title="Rename"
+      [field]="field"
+      [(open)]="promptOpen"
+      (closed)="log('prompt', $event)"
+    />
+  `,
+})
+class Host {
+  readonly alertOpen = signal(false);
+  readonly confirmOpen = signal(false);
+  readonly promptOpen = signal(false);
+  readonly changes: boolean[] = [];
+  readonly answers: string[] = [];
+  readonly field: MessageDialogField<unknown> = { type: 'input', label: 'Name', defaultValue: 'a' };
+  log(name: string, value: unknown): void {
+    this.answers.push(`${name}:${String(value)}`);
+  }
+}
+
+/** The dialog has left the page and given its answer (`closed` comes after the focus is back). */
+const closedDialogs = async (host?: Host, answers = 1): Promise<void> => {
+  await vi.waitFor(() => {
+    expect(document.querySelector('cck-message-dialog')).toBeNull();
+    if (host) expect(host.answers.length).toBeGreaterThanOrEqual(answers);
+  });
+};
+
+describe('the template dialogs', () => {
+  it('open shows and hides the alert, and own content comes after the description', async () => {
+    const { fixture } = await render(Host);
+    const host = fixture.componentInstance;
+    expect(document.querySelector('cck-message-dialog')).toBeNull();
+    host.alertOpen.set(true);
+    const dialog = await dialogElement();
+    expect(text('.cck-dialog__title')).toBe('Saved');
+    const order = [...dialog.querySelectorAll('.cck-dialog__description, #own')].map(
+      (node) => node.id || node.className,
+    );
+    expect(order).toEqual([expect.stringContaining('description'), 'own']);
+    expect(must(dialog.querySelector('cck-message-dialog')).getAttribute('data-type')).toBe('alert');
+    host.alertOpen.set(false);
+    await closedDialogs();
+  });
+
+  it('the confirm press closes it once: the state follows and closed carries the answer', async () => {
+    const { fixture } = await render(Host);
+    const host = fixture.componentInstance;
+    host.alertOpen.set(true);
+    await dialogElement();
+    await userEvent.setup().click(part('confirm'));
+    await closedDialogs(host);
+    expect(host.alertOpen()).toBe(false);
+    expect(host.answers).toEqual(['alert:undefined']);
+  });
+
+  it('the confirm template: an icon, Cancel gives false and does not emit openChange for a parent change', async () => {
+    const { fixture } = await render(Host);
+    const host = fixture.componentInstance;
+    host.confirmOpen.set(true);
+    await dialogElement();
+    expect(maybePart('icon')).not.toBeNull();
+    await userEvent.setup().click(part('cancel'));
+    await closedDialogs(host);
+    expect(host.answers).toEqual(['confirm:false']);
+    // The parent changed `open` to true; the dialog closing itself reports false once.
+    expect(host.changes).toEqual([false]);
+  });
+
+  it('the prompt template: closed carries the value', async () => {
+    const { fixture } = await render(Host);
+    const host = fixture.componentInstance;
+    host.promptOpen.set(true);
+    await dialogElement();
+    await userEvent.setup().click(part('confirm'));
+    await closedDialogs(host);
+    expect(host.answers).toEqual(['prompt:a']);
+    expect(host.promptOpen()).toBe(false);
+  });
+
+  it('setting open to false from outside closes it, and closed carries no answer', async () => {
+    const { fixture } = await render(Host);
+    const host = fixture.componentInstance;
+    host.promptOpen.set(true);
+    await dialogElement();
+    host.promptOpen.set(false);
+    await closedDialogs(host);
+    expect(host.answers).toEqual(['prompt:undefined']);
+    host.alertOpen.set(true);
+    await dialogElement();
+    host.alertOpen.set(false);
+    await closedDialogs(host, 2);
+    expect(host.answers).toEqual(['prompt:undefined', 'alert:undefined']);
+  });
+
+  it('a confirm closed from outside gives undefined', async () => {
+    const { fixture } = await render(Host);
+    const host = fixture.componentInstance;
+    host.confirmOpen.set(true);
+    await dialogElement();
+    host.confirmOpen.set(false);
+    await closedDialogs(host);
+    expect(host.answers).toEqual(['confirm:undefined']);
+  });
+
+  it('opens again after it closed', async () => {
+    const { fixture } = await render(Host);
+    const host = fixture.componentInstance;
+    for (let round = 0; round < 2; round++) {
+      host.alertOpen.set(true);
+      await dialogElement();
+      await userEvent.setup().click(part('confirm'));
+      await closedDialogs(host, round + 1);
+    }
+    expect(host.answers).toEqual(['alert:undefined', 'alert:undefined']);
+  });
+});
+
+describe('type safety', () => {
+  it('requires a description on the Alert and the Confirm, not on the Prompt', () => {
+    // The checks run in `typecheck` (the spec project includes this file): see the calls below.
+    const calls = {
+      // @ts-expect-error an Alert needs a description
+      alert: (d: import('../index').CckMessageDialog) => d.alert({ title: 'x' }),
+      // @ts-expect-error a Confirm needs a description
+      confirm: (d: import('../index').CckMessageDialog) => d.confirm({ title: 'x' }),
+      prompt: (d: import('../index').CckMessageDialog) =>
+        d.prompt({ title: 'x', field: { type: 'checkbox', label: 'a' } }),
+      // @ts-expect-error `tone` is a theme option, not a base option
+      tone: (d: import('../index').CckMessageDialog) => d.confirm({ title: 'x', description: 'y', tone: 'danger' }),
+    };
+    expect(Object.keys(calls)).toHaveLength(4);
+  });
+});
