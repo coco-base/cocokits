@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, type Provider } from '@angular/core';
 import { provideCckConfig } from '@cocokits/angular-core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -32,8 +32,8 @@ class Host {
   readonly pageSize = signal<number | undefined>(undefined);
 }
 
-const provider = (config: CckPaginatorConfig): unknown => provideCckPaginatorConfig(config);
-const appWide = (config: CckPaginatorConfig): unknown => provideCckConfig({ paginator: config });
+const provider = (config: CckPaginatorConfig): Provider => provideCckPaginatorConfig(config);
+const appWide = (config: CckPaginatorConfig): Provider => provideCckConfig({ paginator: config });
 const items = (container: Element): string[] =>
   [...container.querySelectorAll('.cck-paginator__item')].map((item) => item.textContent.trim());
 
