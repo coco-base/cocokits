@@ -4,10 +4,12 @@ import {
   Avatar,
   AvatarGroup,
   AvatarLabel,
+  Chip,
   ChipList,
   DateField,
   DatePicker,
   FormField,
+  NumberField,
   Radio,
   RadioGroup,
   Select,
@@ -200,6 +202,32 @@ export const inheritCases: InheritCase[] = [
       <FormField size={loose(p)}>
         <TimePicker.Root aria-label="Start" size={loose(o)} />
       </FormField>
+    ),
+  },
+  {
+    name: 'number field from form field',
+    root: 'cck-number-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <FormField size={loose(p)}>
+        <NumberField.Root size={loose(o)}>
+          <NumberField.Input aria-label="Quantity" />
+        </NumberField.Root>
+      </FormField>
+    ),
+  },
+  {
+    name: 'chip from chip list',
+    root: 'cck-chip',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <ChipList aria-label="Tags" defaultValue={['Pizza']} size={loose(p)}>
+        <Chip size={loose(o)}>Pizza</Chip>
+      </ChipList>
     ),
   },
 ];

@@ -1,8 +1,12 @@
 import { screen } from '@testing-library/angular';
-import { must } from '../../date-field/tests/fixtures';
 
-export { must, nextTask } from '../../date-field/tests/fixtures';
-export { stubOverlayApis } from '../../popover/tests/overlay-stubs';
+export { stubOverlayApis } from './overlay-stubs';
+
+/** The value, or a failed test when it is missing. */
+export function must<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error('Expected the value to exist.');
+  return value;
+}
 
 /** The picker root element. */
 export const root = (): HTMLElement => must(document.querySelector<HTMLElement>('.cck-date-picker'));

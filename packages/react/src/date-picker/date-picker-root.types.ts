@@ -1,8 +1,7 @@
 import type { ComponentPropsWithRef, FocusEvent, ReactNode, Ref } from 'react';
 import type { DatePickerConfig, DatePickerLabels } from '@cocokits/machines/date-picker';
 import type { PopoverChangeReason } from '@cocokits/machines/popover';
-import type { CalendarDateInput } from '../calendar/calendar-root.types';
-import type { CalendarDay, CalendarDayConfig, CalendarView, DateRange } from '../calendar/calendar.types';
+import type { CalendarDateInput, CalendarDay, CalendarDayConfig, CalendarView, DateRange } from '../calendar';
 import type { CancelableChangeDetails } from '../internal/cancelable-change-details';
 import type { RenderProp } from '../internal/render-element';
 import type {

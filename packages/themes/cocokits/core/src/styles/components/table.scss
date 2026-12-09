@@ -1,0 +1,7 @@
+@use '_table' as table;
+@use '_svg-icon' as svg-icon;
+
+@layer cocokits {
+  @include table.rules;
+  @include svg-icon.rules;
+}

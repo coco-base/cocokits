@@ -1,9 +1,10 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { useContext, type ReactElement } from 'react';
 import { Chip as BaseChip, type ChipProps as BaseChipProps } from '@cocokits/react/chip';
 import { ThemeOptionsProvider } from '@cocokits/react-core';
-import type { CocokitsThemeConfig } from '@cocokits/theme-cocokits';
+import { resolveInheritedValue, type CocokitsThemeConfig } from '@cocokits/theme-cocokits';
+import { ChipListThemeContext } from './theme-contexts';
 
 type ChipOptions = CocokitsThemeConfig['components']['chip'];
 
@@ -19,8 +20,9 @@ export interface ChipProps extends BaseChipProps {
 }
 
 function ThemedChip({ size, ...props }: ChipProps): ReactElement {
+  const list = useContext(ChipListThemeContext);
   return (
-    <ThemeOptionsProvider componentName="chip" options={{ size }}>
+    <ThemeOptionsProvider componentName="chip" options={{ size: resolveInheritedValue(size, list.size) }}>
       <BaseChip {...props} />
     </ThemeOptionsProvider>
   );
@@ -34,8 +36,9 @@ interface ChipComponent {
 
 /**
  * The cocokits Chip. It renders the base Chip and supplies `size` to it, which renders `data-size` on the root.
- * The option resolves in order: the prop, then the `ThemeProvider` override, then the config default; `null`
- * removes the attribute. Inside a `ChipList` the list sets the height of its chips. The remove button draws the
+ * The option resolves in order: the prop, then the size of the `ChipList` it is written in, then the `ThemeProvider`
+ * override, then the config default; `null` removes the attribute. A chip the list draws keeps the default size and
+ * the list sets its height. The remove button draws the
  * icon the theme names in `components.chip.icons.remove`. The theme needs a `ThemeProvider`.
  *
  * @example

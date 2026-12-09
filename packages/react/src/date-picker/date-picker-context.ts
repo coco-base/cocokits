@@ -7,14 +7,14 @@ import type {
   DatePickerPosition,
 } from '@cocokits/machines/date-picker';
 import type { SegmentedFieldHandle } from '../internal/segmented-field';
-import type { CalendarDateInput } from '../calendar/calendar-root.types';
 import type {
+  CalendarDateInput,
   CalendarChangeDetails,
   CalendarDay,
   CalendarDayConfig,
   CalendarView,
   DateRange,
-} from '../calendar/calendar.types';
+} from '../calendar';
 
 /** What the Calendar part of the picker gives its Calendar. */
 export interface DatePickerCalendarModel {

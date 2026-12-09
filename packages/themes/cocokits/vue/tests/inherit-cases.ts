@@ -9,9 +9,12 @@ import {
   AvatarGroup,
   AvatarLabel,
   AvatarRoot,
+  Chip,
   ChipList,
   DateFieldRoot,
   DatePickerRoot,
+  NumberFieldInput,
+  NumberFieldRoot,
   FormField,
   Radio,
   RadioGroup,
@@ -166,6 +169,29 @@ export const inheritCases: InheritCase[] = [
     parent: 'sm',
     own: 'lg',
     ui: (p, o) => field(p, h(TimePickerRoot, { 'aria-label': 'Start', size: o } as never)),
+  },
+  {
+    name: 'number field from form field',
+    root: 'cck-number-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) =>
+      field(
+        p,
+        h(NumberFieldRoot, { size: o } as never, () => h(NumberFieldInput, { 'aria-label': 'Quantity' })),
+      ),
+  },
+  {
+    name: 'chip from chip list',
+    root: 'cck-chip',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) =>
+      h(ChipList, { 'aria-label': 'Tags', defaultValue: ['Pizza'], size: p } as never, () =>
+        h(Chip, { size: o } as never, () => 'Pizza'),
+      ),
   },
 ];
 

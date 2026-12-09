@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chipAnatomy, chipMeta, getChipProps, type ChipProps } from '../index';
+import { chipAnatomy, chipLabels, chipMeta, getChipProps, type ChipProps } from '../index';
 
 const keysOf = (props: object | null, prefix: string): string[] =>
   Object.entries(props ?? {})
@@ -150,5 +150,11 @@ describe('chipMeta', () => {
       'Enter, Space | selectable chip',
       'Enter, Space | remove button',
     ]);
+  });
+});
+
+describe('chipLabels', () => {
+  it('has the default remove word', () => {
+    expect(chipLabels).toEqual({ remove: 'Remove' });
   });
 });

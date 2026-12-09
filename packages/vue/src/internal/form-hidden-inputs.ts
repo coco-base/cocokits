@@ -18,7 +18,10 @@ export interface FormHiddenInputsOptions {
   readonly onInvalid: (event: Event) => void;
   /** A browser autofill wrote to an input. Leave it out for a control that has no autofill source. */
   readonly onWrite?: ((event: Event) => void) | undefined;
-  /** A template ref for each input, so the control can bind the form participation to the input it renders. */
+  /**
+   * A template ref of the first input, so the control can bind the form participation to the input it renders and write
+   * its value at once. Pass the same function on every render.
+   */
   readonly inputRef?: VNodeRef | undefined;
 }
 
@@ -49,7 +52,7 @@ export function formHiddenInputs(options: FormHiddenInputsOptions): VNode[] {
       onInvalid,
       onInput: onWrite,
       onChange: onWrite,
-      ref: inputRef,
+      ...(index === 0 && inputRef ? { ref: inputRef } : {}),
     }),
   );
 }

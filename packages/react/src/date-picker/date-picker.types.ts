@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react';
 import type { RenderProp } from '../internal/render-element';
 import type { FieldSegment, SegmentedFieldSegmentBaseProps } from '../internal/segmented-field.types';
-import type { PopoverContentProps, PopoverTriggerProps } from '../popover/popover.types';
+import type { PopoverContentProps, PopoverTriggerProps } from '../popover';
 import type { DatePickerRenderProps } from './date-picker-root.types';
 
 /**

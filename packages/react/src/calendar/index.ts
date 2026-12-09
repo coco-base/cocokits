@@ -13,8 +13,8 @@ export { CalendarGridBody } from './calendar-grid-body';
 export { CalendarHeadCell } from './calendar-head-cell';
 export { CalendarCell } from './calendar-cell';
 export { CalendarCellTrigger } from './calendar-cell-trigger';
-export { CalendarConfigProvider } from './calendar-config';
-export type { CalendarConfig } from './calendar-config.types';
+export { CalendarConfigProvider } from '../internal/calendar-config';
+export type { CalendarConfig } from '../internal/calendar-config.types';
 export type {
   CalendarDateInput,
   CalendarRootBaseProps,

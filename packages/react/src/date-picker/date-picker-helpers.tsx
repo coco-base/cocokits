@@ -9,8 +9,8 @@ import {
 } from '@cocokits/machines/date-picker';
 import type { FormFieldControlContext } from '@cocokits/machines/form-field';
 import type { FormParticipationBinding } from '@cocokits/react-core';
-import { useCalendarConfig } from '../calendar/calendar-config';
-import type { CalendarChangeDetails, DateRange } from '../calendar/calendar.types';
+import { useCalendarConfig } from '../internal/calendar-config';
+import type { CalendarChangeDetails, DateRange } from '../calendar';
 import { useDateFieldConfig } from '../internal/date-field-config';
 import type { DatePickerCalendarModel } from './date-picker-context';
 import { DatePickerContent } from './date-picker-content';

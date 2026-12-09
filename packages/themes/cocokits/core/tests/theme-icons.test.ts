@@ -52,30 +52,33 @@ describe('cocokitsThemeConfig components.*.icons', () => {
     accordion,
     checkbox,
     chip,
-    autocomplete,
     calendar,
     'date-picker': datePicker,
+    collapsible,
+    autocomplete,
     'time-picker': timePicker,
   } = cocokitsThemeConfig.components;
 
-  it('names the icon of the Select, the Accordion, the Checkbox, the Chip, the Autocomplete, the Calendar, the Date picker and the Time picker', () => {
+  it('names the icon of the Select, the Accordion, the Checkbox, the Chip, the Calendar, the Date picker, the Collapsible, the Autocomplete and the Time picker', () => {
     expect({
       select: select.icons,
       accordion: accordion.icons,
       checkbox: checkbox.icons,
       chip: chip.icons,
-      autocomplete: autocomplete.icons,
       calendar: calendar.icons,
       datePicker: datePicker.icons,
+      collapsible: collapsible.icons,
+      autocomplete: autocomplete.icons,
       'time-picker': timePicker.icons,
     }).toEqual({
       select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
       accordion: { indicator: 'chevron-down' },
       checkbox: { background: 'check' },
       chip: { remove: 'circle-xmark', check: 'check' },
-      autocomplete: { clear: 'circle-xmark', optionIndicator: 'check' },
       calendar: { prevTrigger: 'chevron-left', nextTrigger: 'chevron-right', viewTriggerIcon: 'chevron-down' },
       datePicker: { triggerIcon: 'calendar' },
+      collapsible: { indicator: 'chevron-down' },
+      autocomplete: { clear: 'circle-xmark', optionIndicator: 'check' },
       'time-picker': { triggerIcon: 'clock', optionIndicator: 'check' },
     });
   });
@@ -85,9 +88,10 @@ describe('cocokitsThemeConfig components.*.icons', () => {
     accordion,
     checkbox,
     chip,
-    autocomplete,
     calendar,
     'date-picker': datePicker,
+    collapsible,
+    autocomplete,
     'time-picker': timePicker,
   }).flatMap(([block, config]) => Object.entries(config.icons).map(([part, icon]) => ({ block, part, icon })));
 

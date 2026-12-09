@@ -16,8 +16,10 @@ export const optionParents: OptionParents = {
   'date-picker': { size: ['form-field'] },
   'time-field': { size: ['form-field'] },
   'time-picker': { size: ['form-field'] },
+  'number-field': { size: ['form-field'] },
   avatar: { size: ['avatar-label', 'avatar-group'] },
   radio: { size: ['radio-group'], color: ['radio-group'], labelPosition: ['radio-group'] },
+  chip: { size: ['chip-list'] },
 };
 
 /**

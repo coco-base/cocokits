@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import {
+  declarationsOf,
+  outsideReducedMotion,
+  read,
+  reducedMotionBlocks,
+  structureTokenOf,
+  tokensCss,
+} from './css-test-helpers';
+
+const css = read('dist', 'components', 'toast.css');
+const CLOSE = '.cck-toast__close:not(.cck-button, .cck-icon-button)';
+const ACTION = '.cck-toast__action:not(.cck-button)';
+
+describe('toast output', () => {
+  it('puts the rules inside @layer cocokits and into the whole theme', () => {
+    expect(css.startsWith('@layer cocokits {')).toBe(true);
+    expect(read('dist', 'styles.css')).toContain('.cck-toast {');
+  });
+
+  it('emits the tokens on the toast and viewport classes and never on :root', () => {
+    expect(tokensCss).toContain('.cck-toast {');
+    expect(tokensCss).toContain('.cck-toast__viewport {');
+    const blocks = tokensCss.split('  }').filter((block) => block.includes(':root'));
+    expect(blocks.join('')).not.toContain('--cck-toast-');
+  });
+
+  it('draws the surface with the Popover values and sets no z-index', () => {
+    const own = (name: string): string | undefined => structureTokenOf('.cck-toast', `toast-${name}`);
+    expect(own('bg')).toBe('var(--cck-surface-1)');
+    expect(own('border-color')).toBe('var(--cck-border-1)');
+    expect(own('radius')).toBe('var(--cck-radius-lg)');
+    expect(own('shadow')).toBe('var(--cck-shadow-lg)');
+    expect(own('inline-size')).toBe('352px');
+    expect(css).not.toContain('z-index');
+    const rule = declarationsOf(css, '.cck-toast') ?? '';
+    expect(rule).toContain(
+      'inline-size: min(var(--cck-toast-inline-size), 100vw - 2 * var(--cck-toast-viewport-offset))',
+    );
+    expect(rule).toContain('background-color: var(--cck-toast-bg)');
+  });
+
+  it('aliases the type looks to the soft family colors, error to danger', () => {
+    const own = (name: string): string | undefined => structureTokenOf('.cck-toast', `toast-${name}`);
+    for (const [type, family] of [
+      ['info', 'info'],
+      ['success', 'success'],
+      ['warning', 'warning'],
+      ['error', 'danger'],
+    ]) {
+      expect(own(`${type}-bg`)).toBe(`var(--cck-${family}-container)`);
+      expect(own(`${type}-border-color`)).toBe(`var(--cck-${family}-edge)`);
+      expect(own(`${type}-text-color`)).toBe(`var(--cck-${family}-on-container)`);
+      expect(declarationsOf(css, `.cck-toast[data-type=${type}]`)).toContain(
+        `background-color: var(--cck-toast-${type}-bg)`,
+      );
+    }
+  });
+
+  it('restates [hidden] on the toast, which sets a display', () => {
+    expect(css).toMatch(/\.cck-toast\[hidden\]\s*\{\s*display: none/);
+  });
+
+  it('places the viewport on the edges its data-placement names', () => {
+    const viewport = declarationsOf(css, '.cck-toast__viewport') ?? '';
+    expect(viewport).toContain('position: fixed');
+    expect(viewport).toContain('inset-block-end: var(--cck-toast-viewport-offset)');
+    for (const placement of ['top-start', 'top-center', 'top-end', 'bottom-start', 'bottom-center', 'bottom-end']) {
+      expect(css).toContain(`.cck-toast__viewport[data-placement=${placement}]`);
+    }
+    expect(css).toMatch(/\[data-placement=top-center\][^{]*\{[^}]*margin-inline: auto/);
+    expect(css).toMatch(/\[data-placement=bottom-end\][^{]*\{[^}]*flex-direction: column-reverse/);
+  });
+
+  it('puts the description in the first row when there is no title', () => {
+    expect(css).toMatch(
+      /\.cck-toast:not\(:has\(> \.cck-toast__title\)\) > \.cck-toast__description\s*\{\s*grid-row: 1/,
+    );
+  });
+
+  it('styles only a plain action and a plain close, 32 px and 24 px', () => {
+    expect(declarationsOf(css, ACTION)).toContain('min-block-size: var(--cck-toast-action-height)');
+    expect(declarationsOf(css, CLOSE)).toContain('min-block-size: var(--cck-toast-close-size)');
+    expect(structureTokenOf('.cck-toast', 'toast-action-height')).toBe('var(--cck-control-sm)');
+    expect(structureTokenOf('.cck-toast', 'toast-close-size')).toBe('var(--cck-size-24)');
+    expect(css).not.toMatch(/__close(?!:not\(\.cck-button, \.cck-icon-button\))/);
+    expect(css).toMatch(/\.cck-toast__close:not\(\.cck-button, \.cck-icon-button\)\[hidden\]\s*\{\s*display: none/);
+  });
+
+  it('runs its motion only without a reduced-motion preference, keyed on data-state', () => {
+    const motion = reducedMotionBlocks(css).join('\n');
+    expect(motion).toContain('.cck-toast[data-state=open]');
+    expect(motion).toContain('.cck-toast[data-state=closed]');
+    expect(structureTokenOf('.cck-toast', 'toast-enter-duration')).toBe('200ms');
+    expect(structureTokenOf('.cck-toast', 'toast-exit-duration')).toBe('150ms');
+    expect(outsideReducedMotion(css)).not.toMatch(/animation:|transition/);
+  });
+
+  it('is CanvasText with a Highlight ring in forced colors', () => {
+    const forced = css.split('@media (forced-colors: active)')[1] ?? '';
+    expect(forced).toContain('border-color: CanvasText');
+    expect(forced).toContain('box-shadow: none');
+    expect(forced).toContain('outline-color: Highlight');
+  });
+});

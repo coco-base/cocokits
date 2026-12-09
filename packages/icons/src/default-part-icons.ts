@@ -5,10 +5,10 @@
 export const defaultPartIcons: {
   readonly select: { readonly dropdownIcon: 'chevron-down'; readonly optionIndicator: 'check' };
   readonly accordion: { readonly indicator: 'chevron-down' };
+  readonly collapsible: { readonly indicator: 'chevron-down' };
   readonly checkbox: { readonly background: 'check' };
   readonly chip: { readonly remove: 'close'; readonly check: 'check' };
   readonly menu: { readonly itemIndicator: 'check' };
-  readonly autocomplete: { readonly clear: 'close'; readonly optionIndicator: 'check' };
   readonly 'time-picker': { readonly triggerIcon: 'clock'; readonly optionIndicator: 'check' };
   readonly calendar: {
     readonly prevTrigger: 'chevron-left';
@@ -16,14 +16,24 @@ export const defaultPartIcons: {
     readonly viewTriggerIcon: 'chevron-down';
   };
   readonly 'date-picker': { readonly triggerIcon: 'calendar' };
+  readonly table: { readonly sortIndicator: 'chevron-down'; readonly expandTrigger: 'chevron-down' };
+  readonly 'number-field': { readonly increment: 'plus'; readonly decrement: 'minus' };
+  readonly toast: { readonly close: 'close' };
+  readonly breadcrumb: { readonly separator: 'chevron-right'; readonly ellipsis: 'more' };
+  readonly autocomplete: { readonly clear: 'close'; readonly optionIndicator: 'check' };
 } = {
   select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
   accordion: { indicator: 'chevron-down' },
+  collapsible: { indicator: 'chevron-down' },
   checkbox: { background: 'check' },
   chip: { remove: 'close', check: 'check' },
   menu: { itemIndicator: 'check' },
-  autocomplete: { clear: 'close', optionIndicator: 'check' },
-  'time-picker': { triggerIcon: 'clock', optionIndicator: 'check' },
   calendar: { prevTrigger: 'chevron-left', nextTrigger: 'chevron-right', viewTriggerIcon: 'chevron-down' },
   'date-picker': { triggerIcon: 'calendar' },
+  table: { sortIndicator: 'chevron-down', expandTrigger: 'chevron-down' },
+  'number-field': { increment: 'plus', decrement: 'minus' },
+  toast: { close: 'close' },
+  breadcrumb: { separator: 'chevron-right', ellipsis: 'more' },
+  autocomplete: { clear: 'close', optionIndicator: 'check' },
+  'time-picker': { triggerIcon: 'clock', optionIndicator: 'check' },
 };

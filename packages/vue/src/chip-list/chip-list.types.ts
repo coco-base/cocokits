@@ -26,6 +26,11 @@ export type { ChipListEntry, ChipListItem, ChipListValue };
  * restores `defaultValue`. `required` blocks a submit while the list is empty, and the text box carries
  * `aria-required`. The text box itself never has a name.
  *
+ * The list draws one chip per value itself. To write the chips yourself, put one `Chip` per value in the default
+ * slot, in the order of `v-model`, and bind `v-model`. The list finds the value of a chip by its position. Each chip
+ * says for itself whether it is `removable` or `disabled`. `delimiter` makes a typed separator add a chip. `addOnPaste`
+ * splits pasted text into chips. `max` limits the values the user can add.
+ *
  * @typeParam T - The type of the entries you give: `string`, or `ChipListItem` or a type that extends it. Vue takes it
  * from the state you bind. The value also holds the texts the user types, as strings. When not set, it is `string`.
  *
@@ -81,8 +86,8 @@ export interface ChipListProps<T extends ChipListEntry = string> {
    */
   readonly name?: string | undefined;
   /**
-   * The id of the form the entries belong to, when it is not the form around the list. When not set, the entries
-   * belong to the form around the list.
+   * The id of the form the entries belong to, when it is not the form around the list. The text box carries it too,
+   * so the form's reset and submit reach the list. When not set, the entries belong to the form around the list.
    *
    * @cckSemantic chip-list.form
    * @cckParity A native attribute of the hidden inputs that carry the values.
@@ -91,9 +96,51 @@ export interface ChipListProps<T extends ChipListEntry = string> {
   /**
    * Whether leaving the text box adds the text as a chip, as Enter does.
    *
+   * @remarks A full list (see `max`) adds nothing.
+   *
+   * @cckSemantic chip-list.addOnBlur
    * @defaultValue false
    */
   readonly addOnBlur?: boolean | undefined;
+  /**
+   * The text or pattern that makes typed text a chip. When the user types it, the text before it becomes a chip, and
+   * the text after the last one stays in the text box. When not set, only Enter (and `addOnBlur`) adds.
+   *
+   * @remarks Only typing splits. A pasted text that holds the delimiter stays until the user types it or presses
+   * Enter. With a RegExp, any match counts. An empty string counts as not set. A full list keeps the typed text.
+   *
+   * @example
+   * <ChipList v-model="tags" delimiter="," aria-label="Tags" />
+   *
+   * @cckSemantic chip-list.delimiter
+   */
+  readonly delimiter?: string | RegExp | undefined;
+  /**
+   * Whether a paste into the text box is split into chips by the `delimiter` (with none, the whole text is one chip).
+   * The text already in the box stays. The list reports one change for a paste.
+   *
+   * @remarks A full, disabled or read-only list leaves the paste to the browser. Line breaks are taken out of each
+   * piece, as a text box does.
+   *
+   * @example
+   * <ChipList v-model="tags" delimiter="," add-on-paste aria-label="Tags" />
+   *
+   * @cckSemantic chip-list.addOnPaste
+   * @defaultValue false
+   */
+  readonly addOnPaste?: boolean | undefined;
+  /**
+   * The largest number of values the user can add. When not set, there is no limit.
+   *
+   * @remarks A full list adds nothing and keeps the typed text. A value you set from code above it is shown as it is.
+   * Removing a chip makes room again.
+   *
+   * @example
+   * <ChipList v-model="tags" :max="3" aria-label="Tags" />
+   *
+   * @cckSemantic chip-list.max
+   */
+  readonly max?: number | undefined;
   /**
    * Whether the list is disabled. The text box and every remove button are natively disabled. A disabled `fieldset`
    * around it and the `disabled` of the field disable it too.
@@ -186,7 +233,7 @@ export interface ChipListProps<T extends ChipListEntry = string> {
   readonly as?: AsTag | Component | undefined;
   /**
    * Whether the root merges onto the one child of the default slot. The list puts its chips and its text box inside
-   * the child, in place of the child's own children.
+   * the child. The children of the child are the chips you write; when there are none, the list draws one per value.
    *
    * @cckSemantic none
    * @cckParity Merges the props onto the single child.

@@ -1,0 +1,5 @@
+@use '_toast' as toast;
+
+@layer cocokits {
+  @include toast.rules;
+}

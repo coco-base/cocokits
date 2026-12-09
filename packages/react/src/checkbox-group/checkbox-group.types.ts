@@ -91,6 +91,17 @@ export interface CheckboxGroupProps extends Omit<ComponentPropsWithRef<'div'>, '
    */
   readonly disabled?: boolean | undefined;
   /**
+   * Whether the group needs at least one checked checkbox. The group is also required when its `FormField` is.
+   *
+   * @remarks
+   * The root gets `data-required`, and `data-invalid` while nothing is checked. The group has no `required` or
+   * `aria-required` attribute, and the browser does not block a submit for it: read the invalid state.
+   *
+   * @cckSemantic checkbox-group.required
+   * @defaultValue false
+   */
+  readonly required?: boolean | undefined;
+  /**
    * The `name` that every checkbox of the group sends with the form. A `name` on a checkbox wins. When not set, the
    * checkboxes send no name.
    *

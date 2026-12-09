@@ -5,6 +5,10 @@ import { h, nextTick, type Component, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   Checkbox,
+  ProgressIndicator,
+  ProgressRoot,
+  ProgressTrack,
+  ProgressValue,
   Radio,
   SelectRoot,
   Switch,
@@ -328,5 +332,32 @@ describe('theme control default values', () => {
     render(themed(() => h(Textarea, { modelValue: 'Bob', defaultValue: 'Ada' })));
     await userEvent.type(screen.getByRole<HTMLTextAreaElement>('textbox'), 'x');
     expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('Bobx');
+  });
+});
+
+describe('theme progress composition', () => {
+  it('forwards as, the value and the name to the base root', () => {
+    const { container } = render(
+      themed(() =>
+        h(ProgressRoot, { as: 'div', value: 42, 'aria-label': 'Upload' }, () => [
+          h(ProgressTrack, null, () => h(ProgressIndicator)),
+          h(ProgressValue),
+        ]),
+      ),
+    );
+    const root = container.querySelector('.cck-progress');
+    expect(root?.localName).toBe('div');
+    expect(root?.getAttribute('role')).toBe('progressbar');
+    expect(root?.getAttribute('aria-valuenow')).toBe('42');
+    expect(root?.getAttribute('aria-label')).toBe('Upload');
+    expect(container.querySelector('.cck-progress__value')?.textContent).toBe('42%');
+  });
+
+  it('is indeterminate without a value', () => {
+    const { container } = render(themed(() => h(ProgressRoot, { 'aria-label': 'Busy' })));
+    const root = container.querySelector('.cck-progress');
+    expect(root?.localName).toBe('span');
+    expect(root?.hasAttribute('data-indeterminate')).toBe(true);
+    expect(root?.hasAttribute('aria-valuenow')).toBe(false);
   });
 });

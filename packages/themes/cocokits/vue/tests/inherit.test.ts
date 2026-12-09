@@ -14,9 +14,12 @@ import {
   AvatarGroup,
   AvatarLabel,
   AvatarRoot,
+  Chip,
   ChipList,
   DateFieldRoot,
   DatePickerRoot,
+  NumberFieldInput,
+  NumberFieldRoot,
   FormField,
   Input,
   Radio,
@@ -133,6 +136,17 @@ const rows: Row[] = [
     ui: (parent, own, wrap) => field(parent, wrap(h(TimePickerRoot, { 'aria-label': 'Start', size: own } as never))),
   },
   {
+    child: 'number-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-number-field',
+    ui: (parent, own, wrap) =>
+      field(
+        parent,
+        wrap(h(NumberFieldRoot, { size: own } as never, () => h(NumberFieldInput, { 'aria-label': 'Quantity' }))),
+      ),
+  },
+  {
     child: 'avatar',
     option: 'size',
     parent: 'avatar-label',
@@ -149,6 +163,16 @@ const rows: Row[] = [
   { child: 'radio', option: 'size', parent: 'radio-group', root: '.cck-radio', ui: radio('size') },
   { child: 'radio', option: 'color', parent: 'radio-group', root: '.cck-radio', ui: radio('color') },
   { child: 'radio', option: 'labelPosition', parent: 'radio-group', root: '.cck-radio', ui: radio('labelPosition') },
+  {
+    child: 'chip',
+    option: 'size',
+    parent: 'chip-list',
+    root: '.cck-chip',
+    ui: (parent, own, wrap) =>
+      h(ChipList, { 'aria-label': 'Tags', defaultValue: ['Pizza'], size: parent } as never, () =>
+        wrap(h(Chip, { size: own } as never, () => 'Pizza')),
+      ),
+  },
 ];
 
 const attrOf: Record<string, string> = {

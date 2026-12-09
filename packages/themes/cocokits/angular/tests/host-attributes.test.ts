@@ -1,5 +1,6 @@
 import { render } from '@testing-library/angular';
 import { CckAccordionImports } from '@cocokits/angular/accordion';
+import { CckAlertImports } from '@cocokits/angular/alert';
 import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
 import { CckAvatarImports } from '@cocokits/angular/avatar';
 import { CckAvatarGroupImports } from '@cocokits/angular/avatar-group';
@@ -11,8 +12,11 @@ import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckDateFieldImports } from '@cocokits/angular/date-field';
 import { CckDatePickerImports } from '@cocokits/angular/date-picker';
+import { CckNumberFieldImports } from '@cocokits/angular/number-field';
+import { CckCollapsibleImports } from '@cocokits/angular/collapsible';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckIconButtonImports } from '@cocokits/angular/icon-button';
+import { CckProgressImports } from '@cocokits/angular/progress';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
@@ -20,6 +24,8 @@ import { CckSvgIconImports } from '@cocokits/angular/svg-icon';
 import { CckSwitchImports } from '@cocokits/angular/switch';
 import { CckTabNavImports } from '@cocokits/angular/tab-nav';
 import { CckTabsImports } from '@cocokits/angular/tabs';
+import { CckSkeletonImports } from '@cocokits/angular/skeleton';
+import { CckTableImports } from '@cocokits/angular/table';
 import { CckTagImports } from '@cocokits/angular/tag';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
 import { CckTimeFieldImports } from '@cocokits/angular/time-field';
@@ -27,6 +33,7 @@ import { CckTimePickerImports } from '@cocokits/angular/time-picker';
 import { describe, expect, it, vi } from 'vitest';
 import {
   CckAccordionTheme,
+  CckAlertTheme,
   CckAutocompleteContentTheme,
   CckAutocompleteTheme,
   CckAvatarGroupTheme,
@@ -36,9 +43,11 @@ import {
   CckButtonTheme,
   CckCheckboxTheme,
   CckChipListTheme,
+  CckNumberFieldTheme,
   CckChipTheme,
   CckDateFieldTheme,
   CckDatePickerTheme,
+  CckCollapsibleTheme,
   CckFormFieldTheme,
   CckIconButtonTheme,
   CckRadioGroupTheme,
@@ -48,6 +57,10 @@ import {
   CckSwitchTheme,
   CckTabNavTheme,
   CckTabsTheme,
+  CckSkeletonTheme,
+  CckTableRowTheme,
+  CckTableTheme,
+  CckProgressTheme,
   CckTagTheme,
   CckTextareaTheme,
   CckTimeFieldTheme,
@@ -67,6 +80,12 @@ const rows = [
     imports: [...CckAccordionImports, CckAccordionTheme],
     markup: '<cck-accordion variant="group" size="sm" togglePosition="before" hideToggle></cck-accordion>',
     check: ['variant', 'size', 'toggleposition', 'hidetoggle'],
+  },
+  {
+    host: 'cck-alert',
+    imports: [...CckAlertImports, CckAlertTheme],
+    markup: '<cck-alert variant="solid" color="danger" size="lg">Saved</cck-alert>',
+    check: ['variant', 'color', 'size'],
   },
   {
     host: 'cck-avatar',
@@ -153,6 +172,18 @@ const rows = [
     check: ['size', 'indicator'],
   },
   {
+    host: 'cck-number-field',
+    imports: [...CckNumberFieldImports, CckNumberFieldTheme],
+    markup: '<cck-number-field size="lg"><input cckNumberFieldInput aria-label="x" /></cck-number-field>',
+    check: ['size'],
+  },
+  {
+    host: 'cck-collapsible',
+    imports: [...CckCollapsibleImports, CckCollapsibleTheme],
+    markup: '<cck-collapsible togglePosition="before"></cck-collapsible>',
+    check: ['toggleposition'],
+  },
+  {
     host: 'cck-form-field',
     imports: [...CckFormFieldImports, CckFormFieldTheme],
     markup: '<cck-form-field size="lg" width="md"></cck-form-field>',
@@ -220,10 +251,44 @@ const rows = [
     check: ['variant', 'color', 'size', 'headeralign'],
   },
   {
+    host: 'table[cckTable]',
+    imports: [...CckTableImports, CckTableTheme],
+    markup:
+      '<table cckTable aria-label="x" size="sm" gridLines="full" hoverEffect stickyHeader stickyFooter stickyFirstColumn stickyLastColumn></table>',
+    check: [
+      'size',
+      'gridlines',
+      'hovereffect',
+      'stickyheader',
+      'stickyfooter',
+      'stickyfirstcolumn',
+      'stickylastcolumn',
+    ],
+  },
+  {
+    host: 'tr[cckTableRow]',
+    imports: [...CckTableImports, CckTableTheme, CckTableRowTheme],
+    markup: '<table cckTable aria-label="x"><tbody><tr cckTableRow color="danger"></tr></tbody></table>',
+    check: ['color'],
+  },
+  {
     host: 'cck-tag',
     imports: [...CckTagImports, CckTagTheme],
     markup: '<cck-tag variant="solid" color="info" size="lg" dot>Paid</cck-tag>',
     check: ['variant', 'color', 'size', 'dot'],
+  },
+  {
+    host: 'cck-skeleton',
+    imports: [...CckSkeletonImports, CckSkeletonTheme],
+    markup: '<cck-skeleton shape="circle" animation="wave" />',
+    check: ['shape', 'animation'],
+  },
+  {
+    host: 'cck-progress',
+    imports: [...CckProgressImports, CckProgressTheme],
+    markup:
+      '<cck-progress aria-label="x" [value]="40" shape="circle" size="lg" color="info" animation="pulse" speed="fast"></cck-progress>',
+    check: ['shape', 'size', 'color', 'animation', 'speed'],
   },
   {
     host: 'textarea',

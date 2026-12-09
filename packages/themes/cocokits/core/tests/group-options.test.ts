@@ -27,11 +27,13 @@ describe('optionParents', () => {
       'date-picker size form-field',
       'time-field size form-field',
       'time-picker size form-field',
+      'number-field size form-field',
       'avatar size avatar-label',
       'avatar size avatar-group',
       'radio size radio-group',
       'radio color radio-group',
       'radio labelPosition radio-group',
+      'chip size chip-list',
     ]);
   });
 
@@ -100,8 +102,12 @@ const PLACEMENT: Readonly<Record<string, readonly string[] | undefined>> = {
   ],
   // A Label spaces an icon before its text and a Badge or Tag after it with its own gap.
   'label svg-icon': ['margin-inline-end'],
+  // The Breadcrumb spaces an icon before the text of a link or the page.
+  'breadcrumb svg-icon': ['margin-inline-end', 'vertical-align'],
   'label badge': ['margin-inline-start'],
   'label tag': ['margin-inline-start'],
+  // The icon of the expand trigger turns while its row is collapsed, over the motion duration of the Table.
+  'table svg-icon': ['rotate', 'transition'],
   // The Divider in a Menu runs from edge to edge of the list: its inline margin undoes the padding of the list.
   'menu divider': ['margin-block', 'margin-inline'],
   // A parent that renders its children passes its size to them through CSS, from its own size tokens.
@@ -135,6 +141,7 @@ const RESETS: Readonly<Record<string, readonly string[] | undefined>> = {
   'form-field date-picker': ['opacity', 'align-self'],
   'form-field time-field': ['opacity', 'align-self'],
   'form-field time-picker': ['opacity', 'align-self'],
+  'form-field number-field': ['opacity'],
   // A Select trigger in a faded zone, or in the box it shares with a Prefix or Suffix, resets its own fade. A
   // Select in a zone drops the fixed width of a standalone Select (`inline-size: auto`), so the zone is as wide as
   // the value.
@@ -147,6 +154,8 @@ const RESETS: Readonly<Record<string, readonly string[] | undefined>> = {
   'chip-list chip': ['background-color'],
   // The Menu draws a bare Divider in its own separator color (Menu content and sub-content).
   'menu divider': ['border-color'],
+  // The Dialog that holds a message dialog takes its width (D12 of the message dialog spec).
+  'dialog message-dialog': ['max-inline-size'],
 };
 
 interface CrossRule {
@@ -222,7 +231,7 @@ describe('no theme CSS rule sets an option of a child from a parent selector', (
     expect(bad).toEqual([]);
   });
 
-  it('sets no size or text of a Select, Input, Textarea, Chip list, Avatar or Chip from its parent, only a listed reset to auto', () => {
+  it('sets no size or text of a Select, Input, Textarea, Chip list, Date field, Date picker, Time field, Number field, Avatar or Chip from its parent, only a listed reset to auto', () => {
     const sized = [
       'select',
       'input',
@@ -232,6 +241,7 @@ describe('no theme CSS rule sets an option of a child from a parent selector', (
       'date-picker',
       'time-field',
       'time-picker',
+      'number-field',
       'avatar',
       'chip',
     ];

@@ -25,7 +25,7 @@ describe('the TSDoc of the theme options', () => {
       'dialog-theme.ts',
       'dialogSize',
       'dialog.size',
-      'A dialog opened by `CckDialogService` has no root directive, so it shows the override or the default',
+      'A dialog opened by the `CckDialog` service takes it from `provideCckDialogThemeOptions` instead',
     ],
     ['tooltip-theme.ts', 'tooltipSize', 'tooltip.size', 'a size needs a `cck-tooltip-content`'],
   ])('documents %s: the %s description holds its limit and the @cckSemantic %s tag', (file, input, id, sentence) => {

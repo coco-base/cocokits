@@ -112,6 +112,23 @@ describe('theme Chip', () => {
 });
 
 describe('theme ChipList', () => {
+  it('lets a written chip take the list size and a drawn chip keep md', () => {
+    render(
+      themed(() => [
+        h(ChipList, { 'data-testid': 'root', ariaLabel: 'Toppings', size: 'lg' }, () => [
+          h(Chip, null, () => 'Ham'),
+          h(Chip, { size: 'sm' }, () => 'Olives'),
+        ]),
+        h(ChipList, { 'data-testid': 'drawn', ariaLabel: 'Drawn', size: 'lg', defaultValue: ['Ham'] }),
+      ]),
+    );
+    const sizes = [...root().querySelectorAll(':scope > .cck-chip')].map((element) =>
+      element.getAttribute('data-size'),
+    );
+    expect(sizes).toEqual(['lg', 'sm']);
+    expect(screen.getByTestId('drawn').querySelector('.cck-chip')?.getAttribute('data-size')).toBe('md');
+  });
+
   it('gives each chip of a list its own data-size and the remove icon', () => {
     render(
       themed(() =>

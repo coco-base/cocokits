@@ -1,0 +1,294 @@
+@use '../state';
+
+// Progress rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// Reads only its own --cck-progress-* tokens. The base writes `--progress-percent` on the root and
+// `data-indeterminate` / `data-complete` on every part; this file turns them into a bar or a ring. The bar is a grid:
+// label and value on the first row, the track below; without a label the track and the value share the row.
+// The ring is one cell: the track, the value on top of it, the label below. The ring is drawn with CSS only
+// (a masked square and a conic gradient), so its ends are flat. All motion is inside
+// `prefers-reduced-motion: no-preference`; without it an indeterminate indicator rests as a full bar or ring at
+// `idle-opacity`.
+$bar: '.cck-progress:where(:not([data-shape="circle"]))';
+$label: '.cck-progress__label';
+$value: '.cck-progress__value';
+$indicator: '.cck-progress__indicator';
+$ring: '[data-shape="circle"]';
+$wait: '[data-indeterminate]';
+
+// The arc of the ring that is done, a registered property so that it can be eased and animated.
+@mixin register {
+  @property --_progress-arc {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+  }
+}
+
+@mixin rules {
+  .cck-progress {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--cck-progress-gap);
+    row-gap: var(--cck-progress-label-gap);
+    inline-size: 100%;
+  }
+
+  // The root sets `display`, so the theme restates the native `hidden`.
+  .cck-progress[hidden] {
+    display: none;
+  }
+
+  .cck-progress__track,
+  #{$indicator},
+  #{$label},
+  #{$value} {
+    box-sizing: border-box;
+    display: block;
+  }
+
+  #{$label} {
+    min-inline-size: 0;
+    color: var(--cck-progress-label-text-color);
+    font-family: var(--cck-progress-label-font-family);
+    font-size: var(--cck-progress-label-font-size);
+    line-height: var(--cck-progress-label-line-height);
+    letter-spacing: var(--cck-progress-label-letter-spacing);
+    font-weight: var(--cck-progress-label-font-weight);
+  }
+
+  #{$value} {
+    color: var(--cck-progress-value-text-color);
+    font-family: var(--cck-progress-value-font-family);
+    font-size: var(--cck-progress-value-font-size);
+    line-height: var(--cck-progress-value-line-height);
+    letter-spacing: var(--cck-progress-value-letter-spacing);
+    font-weight: var(--cck-progress-value-font-weight);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .cck-progress__track {
+    block-size: var(--cck-progress-track-height);
+    border-radius: var(--cck-progress-track-radius);
+    background-color: var(--cck-progress-track-bg);
+    overflow: hidden;
+  }
+
+  // The done part is as long as the value. With no value the indicator rests full and dimmed.
+  #{$indicator} {
+    --_progress-arc: var(--progress-percent, 0%);
+
+    position: relative;
+    block-size: 100%;
+    inline-size: var(--progress-percent, 0%);
+    background-color: var(--cck-progress-indicator-bg);
+  }
+
+  #{$indicator}#{$wait} {
+    inline-size: 100%;
+    opacity: var(--cck-progress-idle-opacity);
+  }
+
+  // Bar placement. With a label: label and value on row 1, the track under both. Without a label the track shares
+  // row 1 with the value.
+  #{$bar} > #{$label} {
+    grid-area: 1 / 1;
+  }
+
+  #{$bar} > #{$value} {
+    grid-area: 1 / 2;
+  }
+
+  #{$bar} > .cck-progress__track {
+    grid-area: 2 / 1 / 2 / -1;
+  }
+
+  #{$bar}:not(:has(> #{$label})) > .cck-progress__track {
+    grid-row: 1;
+  }
+
+  #{$bar}:not(:has(> #{$label})):has(> #{$value}) > .cck-progress__track {
+    grid-column: 1;
+  }
+
+  // Ring. One column and one cell for the track and the value; the label sits under it.
+  .cck-progress[data-shape='circle'] {
+    display: inline-grid;
+    grid-template-columns: auto;
+    justify-items: center;
+    inline-size: auto;
+    row-gap: var(--cck-progress-label-gap);
+  }
+
+  .cck-progress[data-shape='circle'][hidden] {
+    display: none;
+  }
+
+  .cck-progress__track#{$ring} {
+    --_ring: calc(100% - var(--cck-progress-ring-thickness));
+
+    grid-area: 1 / 1;
+    inline-size: var(--cck-progress-circle-size);
+    block-size: var(--cck-progress-circle-size);
+    border-radius: 50%;
+    mask: radial-gradient(farthest-side, transparent var(--_ring), #000 calc(var(--_ring) + 0.5px));
+  }
+
+  #{$indicator}#{$ring} {
+    inline-size: 100%;
+    background-color: transparent;
+    background-image: conic-gradient(var(--cck-progress-indicator-bg) var(--_progress-arc), transparent 0);
+  }
+
+  #{$value}#{$ring} {
+    position: relative;
+    grid-area: 1 / 1;
+    place-self: center;
+    font-family: var(--cck-progress-circle-value-font-family);
+    font-size: var(--cck-progress-circle-value-font-size);
+    line-height: var(--cck-progress-circle-value-line-height);
+    letter-spacing: var(--cck-progress-circle-value-letter-spacing);
+    font-weight: var(--cck-progress-circle-value-font-weight);
+    text-align: center;
+  }
+
+  // A 16px ring has no room for text.
+  .cck-progress[data-size='xs'] > #{$value}#{$ring} {
+    display: none;
+  }
+
+  #{$label}#{$ring} {
+    grid-area: 2 / 1;
+    text-align: center;
+  }
+
+  // A ring with no value rests as the full ring.
+  #{$indicator}#{$ring}#{$wait} {
+    --_progress-arc: 100%;
+  }
+
+  // A change of the value moves the done part; the mixin holds the reduced-motion guard.
+  #{$indicator} {
+    @include state.transition(inline-size, --_progress-arc);
+  }
+
+  // Movement of a progress without a value, for a user who has not asked for reduced motion.
+  @media (prefers-reduced-motion: no-preference) {
+    #{$indicator}#{$wait} {
+      animation-duration: var(--cck-progress-motion-duration);
+      animation-iteration-count: infinite;
+      animation-timing-function: linear;
+    }
+
+    #{$indicator}#{$wait}:not(#{$ring})[data-animation='loop'] {
+      inline-size: 40%;
+      opacity: 1;
+      animation-name: cck-progress-bar-loop;
+    }
+
+    #{$indicator}#{$wait}:not(#{$ring})[data-animation='elastic'] {
+      opacity: 1;
+      animation-name: cck-progress-bar-elastic;
+      animation-timing-function: ease-in-out;
+    }
+
+    #{$indicator}#{$wait}[data-animation='pulse'] {
+      animation-name: cck-progress-pulse;
+      animation-direction: alternate;
+      animation-timing-function: ease-in-out;
+    }
+
+    #{$indicator}#{$wait}#{$ring}[data-animation='loop'] {
+      --_progress-arc: 25%;
+
+      opacity: 1;
+      animation-name: cck-progress-turn;
+    }
+
+    #{$indicator}#{$wait}#{$ring}[data-animation='elastic'] {
+      opacity: 1;
+      animation-name: cck-progress-turn, cck-progress-swing;
+      animation-direction: normal, alternate;
+      animation-timing-function: linear, ease-in-out;
+    }
+
+    @keyframes cck-progress-bar-loop {
+      from {
+        inset-inline-start: -40%;
+      }
+
+      to {
+        inset-inline-start: 100%;
+      }
+    }
+
+    @keyframes cck-progress-bar-elastic {
+      from {
+        inset-inline-start: -20%;
+        inline-size: 20%;
+      }
+
+      50% {
+        inset-inline-start: 20%;
+        inline-size: 70%;
+      }
+
+      to {
+        inset-inline-start: 100%;
+        inline-size: 20%;
+      }
+    }
+
+    @keyframes cck-progress-pulse {
+      from {
+        opacity: var(--cck-progress-idle-opacity);
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes cck-progress-turn {
+      to {
+        rotate: 360deg;
+      }
+    }
+
+    @keyframes cck-progress-swing {
+      from {
+        --_progress-arc: 8%;
+      }
+
+      to {
+        --_progress-arc: 70%;
+      }
+    }
+  }
+
+  // The track and the done part tell apart with system colors. The ring is a drawn graphic, so it keeps its own.
+  @media (forced-colors: active) {
+    .cck-progress__track {
+      outline: 1px solid CanvasText;
+      background-color: Canvas;
+    }
+
+    #{$indicator} {
+      background-color: Highlight;
+      opacity: 1;
+    }
+
+    .cck-progress__track#{$ring} {
+      outline: none;
+      background-color: CanvasText;
+    }
+
+    #{$indicator}#{$ring} {
+      forced-color-adjust: none;
+      background-color: transparent;
+      background-image: conic-gradient(Highlight var(--_progress-arc), transparent 0);
+    }
+  }
+}
