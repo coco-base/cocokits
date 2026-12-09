@@ -10,7 +10,7 @@ describe('Slider limits', () => {
     await render(
       `<cck-slider aria-label="Level" min="10" max="20" [value]="15"><input cckSliderThumb /></cck-slider>`,
       {
-        imports: CckSliderImports,
+        imports: [...CckSliderImports],
       },
     );
     expect(slider().min).toBe('10');
@@ -20,7 +20,7 @@ describe('Slider limits', () => {
 
   it('takes a bad limit for no limit', async () => {
     await render(`<cck-slider aria-label="Level" min="low" max="" [value]="15"><input cckSliderThumb /></cck-slider>`, {
-      imports: CckSliderImports,
+      imports: [...CckSliderImports],
     });
     expect(slider().min).toBe('0');
     expect(slider().max).toBe('100');
