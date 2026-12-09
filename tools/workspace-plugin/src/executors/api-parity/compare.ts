@@ -87,6 +87,7 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'accordion.content.forceMount',
     'dialog.modal',
     'dialog.content.forceMount',
+    'popover.modal',
     'popover.content.forceMount',
     'tooltip.content.forceMount',
     'select.content.forceMount',
