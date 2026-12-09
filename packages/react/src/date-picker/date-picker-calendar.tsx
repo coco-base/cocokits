@@ -1,9 +1,7 @@
 'use client';
 
 import type { ReactElement } from 'react';
-import { CalendarRoot } from '../calendar/calendar-root';
-import type { DateRange } from '../calendar/calendar.types';
-import { RangeCalendarRoot } from '../calendar/range-calendar-root';
+import { CalendarRoot, RangeCalendarRoot, type DateRange } from '../calendar';
 import { useDatePickerContext } from './date-picker-context';
 import type { DatePickerCalendarProps, DatePickerPart } from './date-picker.types';
 

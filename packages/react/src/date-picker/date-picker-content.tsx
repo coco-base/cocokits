@@ -5,7 +5,7 @@ import { datePickerAnatomy, getContentProps } from '@cocokits/machines/date-pick
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { hasContent } from '../internal/has-content';
 import { useMergedRef } from '../internal/use-merged-ref';
-import { PopoverContent } from '../popover/popover-content';
+import { PopoverContent } from '../popover';
 import { DatePickerCalendar } from './date-picker-calendar';
 import { useDatePickerContext } from './date-picker-context';
 import type { DatePickerContentProps, DatePickerPart } from './date-picker.types';

@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { datePickerAnatomy, getTriggerProps } from '@cocokits/machines/date-picker';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { hasContent } from '../internal/has-content';
-import { PopoverTrigger } from '../popover/popover-trigger';
+import { PopoverTrigger } from '../popover';
 import { useDatePickerContext } from './date-picker-context';
 import { DatePickerTriggerIcon } from './date-picker-trigger-icon';
 import type { DatePickerPart, DatePickerTriggerProps } from './date-picker.types';

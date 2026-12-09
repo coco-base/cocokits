@@ -30,8 +30,7 @@ import { FieldZoneContext, useControlClaim, useControlReport } from '../internal
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
-import { PopoverAnchor } from '../popover/popover-anchor';
-import { PopoverRoot } from '../popover/popover-root';
+import { PopoverAnchor, PopoverRoot } from '../popover';
 import { useDatePickerConfig } from './date-picker-config';
 import { DatePickerContext, type DatePickerContextValue } from './date-picker-context';
 import {

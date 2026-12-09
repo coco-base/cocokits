@@ -107,7 +107,7 @@ describe('emitted modules keep their "use client"', () => {
       'calendar/calendar-announcement.js',
       'calendar/calendar-cell-trigger.js',
       'calendar/calendar-cell.js',
-      'calendar/calendar-config.js',
+      'internal/calendar-config.js',
       'calendar/calendar-context.js',
       'calendar/calendar-default-layout.js',
       'calendar/calendar-focus.js',
