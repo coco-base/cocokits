@@ -148,7 +148,7 @@ describe('ToggleGroup value', () => {
         {
           modelValue: value.value,
           'aria-label': 'Alignment',
-          'onUpdate:modelValue': (v: string | null) => updates.push(v),
+          'onUpdate:modelValue': (v: unknown) => updates.push(v),
         },
         () => ['left', 'right'].map((entry) => h(Toggle, { key: entry, value: entry }, () => entry)),
       ),
