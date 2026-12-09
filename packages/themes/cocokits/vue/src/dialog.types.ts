@@ -10,14 +10,18 @@ type DialogOptions = CocokitsThemeConfig['components']['dialog'];
 /** The `size` values of the cocokits theme. */
 export type DialogSize = DialogOptions['size']['values'][number];
 
+/** The `placement` values of the cocokits theme. */
+export type DialogPlacement = DialogOptions['placement']['values'][number];
+
 /**
- * Props of the cocokits DialogRoot. It renders the base DialogRoot and keeps `size` for its `DialogContent`, which
- * draws it as `data-size` on the window. The root renders no element and no attribute itself. The option resolves as
- * the size of the root, then `ThemeProvider` override, then config default; `null` removes the attribute. Bind the
+ * Props of the cocokits DialogRoot. It renders the base DialogRoot and keeps `size`, `placement`, `headerDivider` and
+ * `footerDivider` for its `DialogContent`, which gives them to the window, the header and the footer. The root renders
+ * no element and no attribute itself. Each option resolves as the prop of the root, then the `ThemeProvider`
+ * override, then the config default; `null` removes the attribute. Bind the
  * open state with `v-model:open`.
  *
  * @example
- * <DialogRoot size="lg">
+ * <DialogRoot size="lg" placement="end" header-divider>
  *   <DialogTrigger>Open</DialogTrigger>
  *   <DialogContent><DialogTitle>Delete project</DialogTitle></DialogContent>
  * </DialogRoot>
@@ -28,10 +32,28 @@ export interface DialogRootProps extends BaseDialogRootProps {
    * Width, padding and gap of the window, drawn on the content. The `DialogContent` of this dialog reads it.
    */
   readonly size?: DialogSize | null | undefined;
+  /**
+   * Where the window sits: the middle of the viewport, or docked to one edge as a side panel. Drawn on the content.
+   *
+   * @cckSemantic dialog.placement
+   */
+  readonly placement?: DialogPlacement | null | undefined;
+  /**
+   * A line below the header. Drawn on the header.
+   *
+   * @cckSemantic dialog.headerDivider
+   */
+  readonly headerDivider?: boolean | null | undefined;
+  /**
+   * A line above the footer. Drawn on the footer.
+   *
+   * @cckSemantic dialog.footerDivider
+   */
+  readonly footerDivider?: boolean | null | undefined;
 }
 
 /**
- * Props of the cocokits DialogContent. It renders the base DialogContent and draws the window, from the `size` of its `DialogRoot`. It has no option of its own.
+ * Props of the cocokits DialogContent. It renders the base DialogContent and draws the window, the header and the footer, from the options of its `DialogRoot`. It has no option of its own.
  *
  * @example
  * <DialogContent><DialogTitle>Delete project</DialogTitle></DialogContent>

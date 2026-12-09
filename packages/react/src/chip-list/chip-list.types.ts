@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, HTMLAttributes, Ref, RefCallback } from 'react';
+import type { ComponentPropsWithRef, HTMLAttributes, ReactNode, Ref, RefCallback } from 'react';
 import type { ChipListChangeReason, ChipListEntry, ChipListItem, ChipListValue } from '@cocokits/machines/chip-list';
 import type { ChangeDetails } from '@cocokits/shared';
 import type { RenderProp } from '../internal/render-element';
@@ -46,15 +46,7 @@ export interface ChipListElement extends HTMLElement {
  */
 export interface ChipListProps<T extends ChipListEntry = string> extends Omit<
   ComponentPropsWithRef<'div'>,
-  | 'ref'
-  | 'children'
-  | 'color'
-  | 'defaultValue'
-  | 'id'
-  | 'hidden'
-  | 'aria-label'
-  | 'aria-labelledby'
-  | 'aria-describedby'
+  'ref' | 'color' | 'defaultValue' | 'id' | 'hidden' | 'aria-label' | 'aria-labelledby' | 'aria-describedby'
 > {
   /**
    * The ref of the list. It reaches the root element, with the methods `focus()` and `reset()` added. When not
@@ -64,6 +56,25 @@ export interface ChipListProps<T extends ChipListEntry = string> extends Omit<
    * @cckParity A native attribute of the element.
    */
   readonly ref?: Ref<ChipListElement> | Ref<HTMLDivElement> | undefined;
+  /**
+   * The chips you write yourself, one `Chip` per value, in the order of the value. The content of the list is chips
+   * only. When not set, the list draws one chip per value itself.
+   *
+   * @remarks
+   * The nth chip is the chip of the nth value, so loop over the value you bind and write one `Chip` per entry. Give
+   * each chip `removable` to show its remove button. Written chips need `value` and `onValueChange`: a list with
+   * `defaultValue` and written chips warns in development when their numbers differ. The list removes the value
+   * at the position of a chip whose remove button is activated, and flips `selected` of a selectable entry.
+   *
+   * @example
+   * <ChipList aria-label="Tags" value={tags} onValueChange={setTags}>
+   *   {tags.map((tag) => (
+   *     <Chip key={tag} removable>{tag}</Chip>
+   *   ))}
+   * </ChipList>
+   * @cckSemantic chip-list.default
+   */
+  readonly children?: ReactNode;
   /**
    * The entries of the list, in the order they were added: a string, or a {@link ChipListItem} with options. An
    * item with `selected` set is a selectable chip. Setting `value` makes the list controlled.
@@ -110,15 +121,47 @@ export interface ChipListProps<T extends ChipListEntry = string> extends Omit<
    */
   readonly name?: string | undefined;
   /**
-   * The id of the form that owns the hidden inputs. When not set, the nearest form around the list owns them.
+   * The id of the form that owns the hidden inputs and the text box, so reset and submit follow that form. When not
+   * set, the nearest form around the list owns them.
    */
   readonly form?: string | undefined;
   /**
-   * Whether text that is still in the text box becomes a chip when focus leaves the text box.
+   * Whether text that is still in the text box becomes a chip when focus leaves the text box. When not set, the
+   * config decides, else `false`.
    *
    * @defaultValue false
    */
   readonly addOnBlur?: boolean | undefined;
+  /**
+   * The text that, typed in the text box, adds the text before it as a chip: a string such as `','`, or a
+   * `RegExp`. Only typing splits; pasted, dropped and undone text is never split, and Enter adds as before. When not
+   * set, the config decides, else only Enter adds.
+   *
+   * @example
+   * <ChipList aria-label="Tags" delimiter="," />
+   * @cckSemantic chip-list.delimiter
+   * @defaultValue not set
+   */
+  readonly delimiter?: string | RegExp | undefined;
+  /**
+   * Whether text pasted into the text box becomes chips, split by `delimiter` (no delimiter: one chip). Every piece
+   * goes through the add rule, and the list reports one change. When not set, the config decides, else a paste is
+   * the browser's own.
+   *
+   * @defaultValue false
+   */
+  readonly addOnPaste?: boolean | undefined;
+  /**
+   * The largest number of values the user can add. A full list adds nothing and keeps the text in the text box.
+   * When not set, the config decides, else there is no limit.
+   *
+   * @remarks
+   * Removing a chip makes room again. A value you set from code above `max` is shown as it is.
+   *
+   * @cckSemantic chip-list.max
+   * @defaultValue not set
+   */
+  readonly max?: number | undefined;
   /**
    * The hint that shows in the text box while it is empty. When not set, the text box shows no hint.
    *

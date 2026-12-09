@@ -1,12 +1,20 @@
 import { h, type VNode } from 'vue';
 import {
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteItemText,
+  AutocompleteRoot,
   AvatarFallback,
   AvatarGroup,
   AvatarLabel,
   AvatarRoot,
+  Chip,
   ChipList,
   DateFieldRoot,
   DatePickerRoot,
+  NumberFieldInput,
+  NumberFieldRoot,
   FormField,
   Radio,
   RadioGroup,
@@ -97,6 +105,23 @@ export const inheritCases: InheritCase[] = [
       ),
   },
   {
+    name: 'autocomplete from form field',
+    root: 'cck-autocomplete__input',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) =>
+      field(
+        p,
+        h(AutocompleteRoot, { size: o } as never, () => [
+          h(AutocompleteInput, { 'aria-label': 'Fruit' }),
+          h(AutocompleteContent, null, () =>
+            h(AutocompleteItem, { value: 'a' }, () => h(AutocompleteItemText, null, () => 'A')),
+          ),
+        ]),
+      ),
+  },
+  {
     name: 'textarea from form field',
     root: 'cck-textarea',
     attr: 'data-size',
@@ -135,6 +160,29 @@ export const inheritCases: InheritCase[] = [
     parent: 'sm',
     own: 'lg',
     ui: (p, o) => field(p, h(TimeFieldRoot, { 'aria-label': 'Start', size: o } as never)),
+  },
+  {
+    name: 'number field from form field',
+    root: 'cck-number-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) =>
+      field(
+        p,
+        h(NumberFieldRoot, { size: o } as never, () => h(NumberFieldInput, { 'aria-label': 'Quantity' })),
+      ),
+  },
+  {
+    name: 'chip from chip list',
+    root: 'cck-chip',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) =>
+      h(ChipList, { 'aria-label': 'Tags', defaultValue: ['Pizza'], size: p } as never, () =>
+        h(Chip, { size: o } as never, () => 'Pizza'),
+      ),
   },
 ];
 

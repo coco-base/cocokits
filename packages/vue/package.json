@@ -18,6 +18,14 @@
       "types": "./dist/accordion/index.d.ts",
       "default": "./dist/accordion/index.js"
     },
+    "./alert": {
+      "types": "./dist/alert/index.d.ts",
+      "default": "./dist/alert/index.js"
+    },
+    "./autocomplete": {
+      "types": "./dist/autocomplete/index.d.ts",
+      "default": "./dist/autocomplete/index.js"
+    },
     "./avatar": {
       "types": "./dist/avatar/index.d.ts",
       "default": "./dist/avatar/index.js"
@@ -37,6 +45,10 @@
     "./badge-container": {
       "types": "./dist/badge-container/index.d.ts",
       "default": "./dist/badge-container/index.js"
+    },
+    "./breadcrumb": {
+      "types": "./dist/breadcrumb/index.d.ts",
+      "default": "./dist/breadcrumb/index.js"
     },
     "./button": {
       "types": "./dist/button/index.d.ts",
@@ -62,6 +74,10 @@
       "types": "./dist/chip-list/index.d.ts",
       "default": "./dist/chip-list/index.js"
     },
+    "./collapsible": {
+      "types": "./dist/collapsible/index.d.ts",
+      "default": "./dist/collapsible/index.js"
+    },
     "./date-field": {
       "types": "./dist/date-field/index.d.ts",
       "default": "./dist/date-field/index.js"
@@ -81,6 +97,10 @@
     "./field-error": {
       "types": "./dist/field-error/index.d.ts",
       "default": "./dist/field-error/index.js"
+    },
+    "./file-upload": {
+      "types": "./dist/file-upload/index.d.ts",
+      "default": "./dist/file-upload/index.js"
     },
     "./form-field": {
       "types": "./dist/form-field/index.d.ts",
@@ -110,6 +130,14 @@
       "types": "./dist/menu/index.d.ts",
       "default": "./dist/menu/index.js"
     },
+    "./message-dialog": {
+      "types": "./dist/message-dialog/index.d.ts",
+      "default": "./dist/message-dialog/index.js"
+    },
+    "./number-field": {
+      "types": "./dist/number-field/index.d.ts",
+      "default": "./dist/number-field/index.js"
+    },
     "./popover": {
       "types": "./dist/popover/index.d.ts",
       "default": "./dist/popover/index.js"
@@ -117,6 +145,10 @@
     "./prefix": {
       "types": "./dist/prefix/index.d.ts",
       "default": "./dist/prefix/index.js"
+    },
+    "./progress": {
+      "types": "./dist/progress/index.d.ts",
+      "default": "./dist/progress/index.js"
     },
     "./radio": {
       "types": "./dist/radio/index.d.ts",
@@ -129,6 +161,10 @@
     "./select": {
       "types": "./dist/select/index.d.ts",
       "default": "./dist/select/index.js"
+    },
+    "./skeleton": {
+      "types": "./dist/skeleton/index.d.ts",
+      "default": "./dist/skeleton/index.js"
     },
     "./suffix": {
       "types": "./dist/suffix/index.d.ts",
@@ -146,6 +182,10 @@
       "types": "./dist/tab-nav/index.d.ts",
       "default": "./dist/tab-nav/index.js"
     },
+    "./table": {
+      "types": "./dist/table/index.d.ts",
+      "default": "./dist/table/index.js"
+    },
     "./tabs": {
       "types": "./dist/tabs/index.d.ts",
       "default": "./dist/tabs/index.js"
@@ -161,6 +201,10 @@
     "./time-field": {
       "types": "./dist/time-field/index.d.ts",
       "default": "./dist/time-field/index.js"
+    },
+    "./toast": {
+      "types": "./dist/toast/index.d.ts",
+      "default": "./dist/toast/index.js"
     },
     "./tooltip": {
       "types": "./dist/tooltip/index.d.ts",

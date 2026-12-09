@@ -2,9 +2,10 @@
 import { createSSRApp, defineComponent, h, type App, type VNode } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ThemeProvider } from '@cocokits/vue-core';
+import { IconProvider, ThemeProvider } from '@cocokits/vue-core';
 import { cocokitsThemeConfig } from '@cocokits/theme-cocokits';
 import { attrIn, dataAttrsIn, inheritCases } from './inherit-cases';
+import { testIcons } from './helpers';
 
 let app: App | undefined;
 
@@ -16,7 +17,12 @@ afterEach(() => {
 });
 
 const makeApp = (ui: () => VNode): App =>
-  createSSRApp(defineComponent({ setup: () => () => h(ThemeProvider, { themeConfig: cocokitsThemeConfig }, ui) }));
+  createSSRApp(
+    defineComponent({
+      setup: () => () =>
+        h(IconProvider, { icons: testIcons }, () => h(ThemeProvider, { themeConfig: cocokitsThemeConfig }, ui)),
+    }),
+  );
 
 describe.each(inheritCases)('group inheritance hydration: $name', (c) => {
   it.each([

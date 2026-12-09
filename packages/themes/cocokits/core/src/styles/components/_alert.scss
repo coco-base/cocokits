@@ -1,0 +1,118 @@
+// Alert rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// Reads only its own --cck-alert-* tokens. A static message box: each variant sets a fill, a border and a text color
+// from the color family of its `color` option; it has no hover, focus or pressed look and no pointer cursor.
+@mixin rules {
+  .cck-alert {
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--cck-alert-gap);
+    padding-block: var(--cck-alert-padding-block);
+    padding-inline: var(--cck-alert-padding-inline);
+    margin: 0;
+    border: var(--cck-alert-border-width) solid transparent;
+    border-radius: var(--cck-alert-radius);
+    font-family: var(--cck-alert-font-family);
+    font-size: var(--cck-alert-font-size);
+    line-height: var(--cck-alert-line-height);
+    letter-spacing: var(--cck-alert-letter-spacing);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it on every part with a display.
+    &[hidden] {
+      display: none;
+    }
+
+    &[data-variant='soft'] {
+      background-color: var(--cck-alert-soft-bg);
+      color: var(--cck-alert-soft-text-color);
+    }
+
+    &[data-variant='solid'] {
+      background-color: var(--cck-alert-solid-bg);
+      color: var(--cck-alert-solid-text-color);
+    }
+
+    &[data-variant='outline'] {
+      border-color: var(--cck-alert-outline-border-color);
+      color: var(--cck-alert-outline-text-color);
+    }
+  }
+
+  // One text line high, so the icon and the end actions line up with the first line of text.
+  .cck-alert__icon {
+    box-sizing: border-box;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    block-size: calc(var(--cck-alert-font-size) * var(--cck-alert-line-height));
+    color: inherit;
+
+    &[hidden] {
+      display: none;
+    }
+
+    // A direct SvgIcon child without its own `size` takes the icon size; an icon of another kind keeps its own.
+    > .cck-svg-icon:not([data-size]) {
+      font-size: var(--cck-alert-icon-size);
+    }
+  }
+
+  .cck-alert__content {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--cck-alert-content-gap);
+    min-inline-size: 0;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-alert__title {
+    box-sizing: border-box;
+    font-weight: var(--cck-alert-title-font-weight);
+  }
+
+  .cck-alert__description {
+    box-sizing: border-box;
+    display: block;
+    font-weight: normal;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-alert__actions {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cck-alert-actions-gap);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // Under the text: the content gap is already there, so the margin adds only the difference.
+  .cck-alert__content > .cck-alert__actions {
+    margin-block-start: calc(var(--cck-alert-actions-margin) - var(--cck-alert-content-gap));
+  }
+
+  // At the end of the row: one text line high, so a one-line Alert stays as high as its text and the controls
+  // overflow that line evenly.
+  .cck-alert > .cck-alert__actions {
+    flex-shrink: 0;
+    block-size: calc(var(--cck-alert-font-size) * var(--cck-alert-line-height));
+  }
+
+  // Forced colors remove the fills, so a border keeps the box shape.
+  @media (forced-colors: active) {
+    .cck-alert {
+      border-color: CanvasText;
+    }
+  }
+}

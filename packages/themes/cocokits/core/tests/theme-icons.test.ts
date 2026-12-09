@@ -45,9 +45,18 @@ describe('cocokitsThemeIcons', () => {
 });
 
 describe('cocokitsThemeConfig components.*.icons', () => {
-  const { select, accordion, checkbox, chip, calendar, 'date-picker': datePicker } = cocokitsThemeConfig.components;
+  const {
+    select,
+    accordion,
+    checkbox,
+    chip,
+    calendar,
+    'date-picker': datePicker,
+    collapsible,
+    autocomplete,
+  } = cocokitsThemeConfig.components;
 
-  it('names the icon of the Select, the Accordion, the Checkbox, the Chip and the Calendar', () => {
+  it('names the icon of the Select, the Accordion, the Checkbox, the Chip, the Calendar, the Date picker, the Collapsible and the Autocomplete', () => {
     expect({
       select: select.icons,
       accordion: accordion.icons,
@@ -55,6 +64,8 @@ describe('cocokitsThemeConfig components.*.icons', () => {
       chip: chip.icons,
       calendar: calendar.icons,
       datePicker: datePicker.icons,
+      collapsible: collapsible.icons,
+      autocomplete: autocomplete.icons,
     }).toEqual({
       select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
       accordion: { indicator: 'chevron-down' },
@@ -62,12 +73,21 @@ describe('cocokitsThemeConfig components.*.icons', () => {
       chip: { remove: 'circle-xmark', check: 'check' },
       calendar: { prevTrigger: 'chevron-left', nextTrigger: 'chevron-right', viewTriggerIcon: 'chevron-down' },
       datePicker: { triggerIcon: 'calendar' },
+      collapsible: { indicator: 'chevron-down' },
+      autocomplete: { clear: 'circle-xmark', optionIndicator: 'check' },
     });
   });
 
-  const rows = Object.entries({ select, accordion, checkbox, chip, calendar, 'date-picker': datePicker }).flatMap(
-    ([block, config]) => Object.entries(config.icons).map(([part, icon]) => ({ block, part, icon })),
-  );
+  const rows = Object.entries({
+    select,
+    accordion,
+    checkbox,
+    chip,
+    calendar,
+    'date-picker': datePicker,
+    collapsible,
+    autocomplete,
+  }).flatMap(([block, config]) => Object.entries(config.icons).map(([part, icon]) => ({ block, part, icon })));
 
   it.each(rows)(
     '$block.$part names a key of cocokitsThemeIcons and a part of the $block anatomy',

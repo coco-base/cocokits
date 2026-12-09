@@ -1,0 +1,22 @@
+{
+  "$meta": { "globalPrefix": "cck" },
+  "collections": [
+    {
+      "name": "Skeleton / Structure",
+      "tier": 3,
+      "prefix": "skeleton",
+      "defaultMode": "Default",
+      "modes": ["Default"],
+      "tokens": [
+        { "name": "bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#contrast/alpha-6}" } },
+        { "name": "wave-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#contrast/alpha-6}" } },
+        { "name": "radius", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Radius#radius-sm}" } },
+        { "name": "circle-radius", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Radius#radius-full}" } },
+        { "name": "circle-size", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-40}" } },
+        { "name": "rectangle-height", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-64}" } },
+        { "name": "pulse-opacity", "type": "number", "unit": "%", "valuesByMode": { "Default": "{Theme / Opacity#opacity-50}" } },
+        { "name": "motion-duration", "type": "string", "valuesByMode": { "Default": "1.5s" } }
+      ]
+    }
+  ]
+}

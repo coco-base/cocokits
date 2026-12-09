@@ -1,6 +1,9 @@
 import type { ComponentPropsWithRef, HTMLAttributes, ReactNode, RefCallback } from 'react';
+import type { ChipLabels } from '@cocokits/machines/chip';
 import type { ChangeDetails } from '@cocokits/shared';
 import type { RenderProp } from '../internal/render-element';
+
+export type { ChipLabels };
 
 /**
  * Why the selected state of a Chip changed.
@@ -91,6 +94,18 @@ export interface ChipProps extends Omit<ComponentPropsWithRef<'div'>, 'children'
    */
   readonly removeLabel?: string | undefined;
   /**
+   * The words the chip shows or announces: `remove`, the word before the chip text in the name of the remove button.
+   * A word you leave out comes from the config, then from the built-in text. `removeLabel` replaces the whole name.
+   *
+   * @example
+   * <Chip removable labels={{ remove: 'Delete' }}>
+   *   Pizza
+   * </Chip>
+   * @cckSemantic chip.labels
+   * @defaultValue { remove: 'Remove' }
+   */
+  readonly labels?: Partial<ChipLabels> | undefined;
+  /**
    * The `id` of the chip. The content wrapper gets the id `<id>-content`. When not set, the chip gets a generated
    * id that is the same on the server and in the browser.
    */
@@ -104,6 +119,9 @@ export interface ChipProps extends Omit<ComponentPropsWithRef<'div'>, 'children'
    *   Pizza
    * </Chip>
    * @remarks
+   * A chip written inside a `ChipList` also reports to the list. The list removes the value at the position of the
+   * chip after this callback, and moves focus to the text box.
+   *
    * A chip outside a `ChipList` that leaves the page while it holds focus passes the focus on. The target is the
    * first enabled button of the next chip with the same parent.
    * Without one, it is the previous chip, then the last tabbable element before the chip, then the first one after

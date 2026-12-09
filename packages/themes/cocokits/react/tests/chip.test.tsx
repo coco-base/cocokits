@@ -100,6 +100,25 @@ describe.each(rows)('theme $name', ({ name, displayName, ui, base }) => {
 });
 
 describe('theme Chip remove icon and list chips', () => {
+  it('lets a written chip take the list size and a drawn chip keep md', () => {
+    render(
+      themed(
+        <>
+          <ChipList data-testid="root" aria-label="Toppings" size="lg">
+            <Chip>Ham</Chip>
+            <Chip size="sm">Olives</Chip>
+          </ChipList>
+          <ChipList data-testid="drawn" aria-label="Drawn" size="lg" defaultValue={['Ham']} />
+        </>,
+      ),
+    );
+    const sizes = [...root().querySelectorAll(':scope > .cck-chip')].map((element) =>
+      element.getAttribute('data-size'),
+    );
+    expect(sizes).toEqual(['lg', 'sm']);
+    expect(screen.getByTestId('drawn').querySelector('.cck-chip')?.getAttribute('data-size')).toBe('md');
+  });
+
   it('draws the close icon the theme names in the remove button', () => {
     render(
       themed(

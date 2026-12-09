@@ -1,6 +1,9 @@
 import { render } from '@testing-library/angular';
+import { CckAlertImports } from '@cocokits/angular/alert';
+import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
 import { CckBadgeImports } from '@cocokits/angular/badge';
 import { CckBadgeContainerImports } from '@cocokits/angular/badge-container';
+import { CckBreadcrumbImports } from '@cocokits/angular/breadcrumb';
 import { CckButtonImports } from '@cocokits/angular/button';
 import { CckCalendarImports } from '@cocokits/angular/calendar';
 import { CckCheckboxImports } from '@cocokits/angular/checkbox';
@@ -8,15 +11,19 @@ import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckDateFieldImports } from '@cocokits/angular/date-field';
 import { CckDatePickerImports } from '@cocokits/angular/date-picker';
+import { CckCollapsibleImports } from '@cocokits/angular/collapsible';
 import { CckDividerImports } from '@cocokits/angular/divider';
 import { CckFieldErrorImports } from '@cocokits/angular/field-error';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
+import { CckNumberFieldImports } from '@cocokits/angular/number-field';
+import { CckProgressImports } from '@cocokits/angular/progress';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
 import { CckSvgIconImports } from '@cocokits/angular/svg-icon';
 import { CckSwitchImports } from '@cocokits/angular/switch';
 import { CckTabsImports } from '@cocokits/angular/tabs';
+import { CckTableImports } from '@cocokits/angular/table';
 import { CckTagImports } from '@cocokits/angular/tag';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
 import { CckTimeFieldImports } from '@cocokits/angular/time-field';
@@ -28,6 +35,12 @@ import { describe, expect, it, vi } from 'vitest';
  * writes on it that are not native attributes of that element.
  */
 const rows = [
+  {
+    host: 'cck-alert',
+    imports: CckAlertImports,
+    markup: '<cck-alert role="none">Note</cck-alert>',
+    check: [],
+  },
   {
     host: 'cck-badge',
     imports: CckBadgeImports,
@@ -41,10 +54,22 @@ const rows = [
     check: ['position'],
   },
   {
+    host: 'nav',
+    imports: CckBreadcrumbImports,
+    markup: '<nav cckBreadcrumb aria-label="x" aria-labelledby="y" labels="z"></nav>',
+    check: ['labels'],
+  },
+  {
     host: 'a',
     imports: CckButtonImports,
     markup: '<a cckButton href="#go" disabled>Go</a>',
     check: ['disabled'],
+  },
+  {
+    host: 'cck-progress',
+    imports: CckProgressImports,
+    markup: '<cck-progress aria-label="x" value="3" min="0" max="9" format="x" locale="en-US"></cck-progress>',
+    check: ['value', 'min', 'max', 'format', 'locale'],
   },
   {
     host: 'cck-checkbox',
@@ -108,6 +133,26 @@ const rows = [
     markup:
       '<cck-chip-list aria-label="x" name="n" form="f" disabled readonly required addOnBlur placeholder="p" invalid />',
     check: ['name', 'form', 'disabled', 'readonly', 'required', 'addonblur', 'placeholder', 'invalid'],
+  },
+  {
+    host: 'cck-number-field',
+    imports: CckNumberFieldImports,
+    markup:
+      '<cck-number-field name="n" form="f" value="1" min="0" max="9" step="1" largeStep="5" locale="en-US" disabled readonly required invalid><input cckNumberFieldInput aria-label="x" /></cck-number-field>',
+    check: [
+      'name',
+      'form',
+      'value',
+      'min',
+      'max',
+      'step',
+      'largestep',
+      'locale',
+      'disabled',
+      'readonly',
+      'required',
+      'invalid',
+    ],
   },
   {
     host: 'hr',
@@ -266,6 +311,65 @@ const rows = [
       'required',
       'invalid',
     ],
+  },
+  {
+    host: 'tr[cckTableRow]',
+    imports: CckTableImports,
+    markup: '<table cckTable aria-label="x"><tbody><tr cckTableRow value="a" selected disabled></tr></tbody></table>',
+    check: ['value', 'selected', 'disabled'],
+  },
+  {
+    host: 'th[cckTableHeaderCell]',
+    imports: CckTableImports,
+    markup: '<table cckTable aria-label="x"><thead><tr><th cckTableHeaderCell column="a"></th></tr></thead></table>',
+    check: ['column'],
+  },
+  {
+    host: 'tr[cckTableDetailRow]',
+    imports: CckTableImports,
+    markup: '<table cckTable aria-label="x"><tbody><tr cckTableDetailRow value="a"></tr></tbody></table>',
+    check: ['value'],
+  },
+  {
+    host: 'table[cckTable]',
+    imports: CckTableImports,
+    markup: '<table cckTable aria-label="x" sortStart="descending" sortDisableClear></table>',
+    check: ['sortstart', 'sortdisableclear'],
+  },
+  {
+    host: 'cck-collapsible',
+    imports: CckCollapsibleImports,
+    markup: '<cck-collapsible open disabled></cck-collapsible>',
+    check: ['open', 'disabled'],
+  },
+  {
+    host: 'cck-collapsible-content',
+    imports: CckCollapsibleImports,
+    markup: '<cck-collapsible><cck-collapsible-content forceMount>x</cck-collapsible-content></cck-collapsible>',
+    check: ['forcemount'],
+  },
+  {
+    host: 'cck-autocomplete',
+    imports: CckAutocompleteImports,
+    markup:
+      '<input [cckAutocomplete]="auto" aria-label="x" /><cck-autocomplete #auto="cckAutocomplete" multiple filter requireSelection autoActiveFirstOption side="bottom" align="start" aria-label="l" aria-labelledby="i"></cck-autocomplete>',
+    check: [
+      'multiple',
+      'filter',
+      'requireselection',
+      'autoactivefirstoption',
+      'side',
+      'align',
+      'aria-label',
+      'aria-labelledby',
+    ],
+  },
+  {
+    host: 'input[role=combobox]',
+    imports: CckAutocompleteImports,
+    markup:
+      '<input [cckAutocomplete]="auto" aria-label="x" value="a" name="n" required disabled readonly form="f" id="i" autocomplete="off" /><cck-autocomplete #auto="cckAutocomplete"></cck-autocomplete>',
+    check: ['name', 'required', 'cckautocomplete'],
   },
 ];
 

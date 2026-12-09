@@ -1,0 +1,7 @@
+@use '_breadcrumb' as breadcrumb;
+@use '_svg-icon' as svg-icon;
+
+@layer cocokits {
+  @include breadcrumb.rules;
+  @include svg-icon.rules;
+}

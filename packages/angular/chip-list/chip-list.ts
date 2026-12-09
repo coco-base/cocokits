@@ -2,8 +2,10 @@ import {
   Component,
   ElementRef,
   ViewEncapsulation,
+  afterEveryRender,
   afterNextRender,
   booleanAttribute,
+  contentChildren,
   computed,
   effect,
   inject,
@@ -17,10 +19,20 @@ import {
   viewChild,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { CckAttrs, checkNameWhenAttached, injectFormParticipation, themeAttrs } from '@cocokits/angular-core';
-import { CCK_CHIP_LIST_ITEM, CckChip } from '@cocokits/angular/chip';
-import { CckFormControlBase, handleHiddenInputInvalid, hiddenInputEntries } from '@cocokits/angular/form-control';
-import { chipAnatomy } from '@cocokits/machines/chip';
+import {
+  CckAttrs,
+  checkNameWhenAttached,
+  injectComponentConfig,
+  injectFormParticipation,
+  themeAttrs,
+} from '@cocokits/angular-core';
+import { CCK_CHIP_LIST_ITEM, CckChip, type CckChipListLink } from '@cocokits/angular/chip';
+import {
+  CckFormControlBase,
+  handleHiddenInputInvalid,
+  hiddenInputEntries,
+  reportRequiredList,
+} from '@cocokits/angular/form-control';
 import {
   addChipListValue,
   chipListAnatomy,
@@ -29,7 +41,9 @@ import {
   getChipListProps,
   getChipListRemoveKey,
   isChipListAddKey,
+  isChipListFull,
   removeChipListValue,
+  splitChipListText,
   toggleChipListItem,
   type ChipListChangeReason,
   type ChipListEntry,
@@ -37,7 +51,20 @@ import {
   type ChipListValue,
 } from '@cocokits/machines/chip-list';
 import type { ValueChangeDetails } from '@cocokits/shared';
-import { hasAccessibleName, visuallyHiddenStyleText } from '@cocokits/utils';
+import { visuallyHiddenStyleText } from '@cocokits/utils';
+import { CCK_CHIP_LIST_CONFIG, maxOf, type CckChipListConfig } from './chip-list-config';
+import {
+  addPieces,
+  chipElements,
+  chipIndexOf,
+  chipStopOf,
+  focusInputWhenRemoveGoes,
+  isTypedDelimiter,
+  pastedPieces,
+  warnChipCount,
+  warnWithoutName,
+  writtenChipFacts,
+} from './chip-list-dom';
 
 export type { ChipListChangeReason, ChipListEntry, ChipListItem, ChipListValue } from '@cocokits/machines/chip-list';
 
@@ -53,28 +80,28 @@ export type ChipListChangeDetails<T extends ChipListEntry = string> = ValueChang
 /**
  * A text box for entering several values. Each value the user types and confirms with Enter becomes a removable chip in front of the text box. Inside a `cck-form-field` it is the control of the field.
  *
- * The value is a list, in the order the entries were added. The list is generic over its entries. With a state of `readonly string[]` the value is `readonly string[]`. With a state of `readonly ChipListItem[]` the entries are `ChipListItem`. The value also holds the texts the user types, so its type is `ChipListValue<T>`. An entry is a text, or a `ChipListItem` with `value`, `removable`, `disabled` and `selected`. A text is a removable chip with no options. An item with `selected` set is selectable: a press on it toggles `selected`. It is a model: use `[(value)]` to read and change it, `[value]` to only set it, or no binding. The list shows one chip for each entry, so it needs no content, and the chips take the size of the list through the theme. An entry you set that has duplicates or empty texts is shown as it is; only what the user types is checked.
+ * The value is a list, in the order the entries were added. The list is generic over its entries. With a state of `readonly string[]` the value is `readonly string[]`. With a state of `readonly ChipListItem[]` the entries are `ChipListItem`. The value also holds the texts the user types, so its type is `ChipListValue<T>`. An entry is a text, or a `ChipListItem` with `value`, `removable`, `disabled` and `selected`. A text is a removable chip with no options. An item with `selected` set is selectable: a press on it toggles `selected`. It is a model: use `[(value)]` to read and change it, `[value]` to only set it, or no binding. The list shows one chip for each entry, so it needs no content, and the chips take the size of the list through the theme. To write the chips yourself, put one `cck-chip` inside the list for each value, in the same order, and bind the value. The list then draws no chips. The nth chip is the chip of the nth value. Write `removable` on each chip that shows a remove button. The content of a chip list is chips only. An entry you set that has duplicates or empty texts is shown as it is; only what the user types is checked.
  *
- * Enter adds the text, trimmed, unless the list has it already, and keeps the form from submitting. Enter with no text submits the form as usual. With `addOnBlur`, leaving the text box adds the text too. Each remove button and each toggle is a tab stop before the text box. Backspace in an empty text box moves the focus to the last chip. Backspace or Delete on a focused chip removes it, unless it is not removable or is disabled. The focus moves to the previous chip (Delete: the next one), else to the text box. Removing a chip with its button moves the focus to the text box.
+ * Enter adds the text, trimmed, unless the list has it already, and keeps the form from submitting. Enter with no text submits the form as usual. With `addOnBlur`, leaving the text box adds the text too. With a `delimiter`, typing it adds the text before it. With `addOnPaste`, pasted text is split by the `delimiter` into chips. With `max`, the user cannot add more values than that. Each remove button and each toggle is a tab stop before the text box. Backspace in an empty text box moves the focus to the last chip. Backspace or Delete on a focused chip removes it, unless it is not removable or is disabled. The focus moves to the previous chip (Delete: the next one), else to the text box. Removing a chip with its button moves the focus to the text box.
  *
  * The chip list works with Signal Forms. Through `ngNoCva` it also works with `formControlName`, `[formControl]` and `ngModel`. With a `name`, it makes one hidden native input for each value, so `FormData`, `required`, `form` and reset work. While `required` and empty, one empty hidden input blocks the submit; the blocked submit moves the focus to the text box. The text box has no `name` of its own.
  *
  * Name the list with the label of its field, `aria-label` or `aria-labelledby`. `id`, `aria-label`, `aria-labelledby`, `aria-describedby` and `placeholder` go to the text box, and every other attribute stays on the root.
  *
  * @typeParam T - The entry type of the list: `string`, or a subtype of `ChipListItem`. It follows the state you bind. When not set, it is `string`.
- *
  * @example
  * <cck-chip-list [(value)]="dishes" placeholder="Add a dish" aria-label="Dishes" />
  * <!-- In the class: readonly dishes = signal(['Pizza']); -->
  * @cckPart root
  * @cckPart input
+ * @cckSlot default - The chips you write yourself, one `cck-chip` for each value, in the order of the value. The content of the list is chips only. When not set, the list draws one chip for each value.
  */
 @Component({
   selector: 'cck-chip-list',
   exportAs: 'cckChipList',
   encapsulation: ViewEncapsulation.None,
   imports: [CckAttrs, CckChip],
-  viewProviders: [{ provide: CCK_CHIP_LIST_ITEM, useValue: true }],
+  providers: [{ provide: CCK_CHIP_LIST_ITEM, useFactory: () => inject(CckChipList)._link }],
   host: {
     '[attr.name]': 'null',
     '[attr.form]': 'null',
@@ -88,65 +115,26 @@ export type ChipListChangeDetails<T extends ChipListEntry = string> = ValueChang
     '[attr.placeholder]': 'null',
     '[attr.value]': 'null',
     '[attr.addonblur]': 'null',
+    '[attr.addonpaste]': 'null',
+    '[attr.delimiter]': 'null',
+    '[attr.max]': 'null',
     '[attr.data-filled]': 'parts().root["data-filled"]',
     '(focusin)': 'focused.set(true)',
     '(focusout)': 'onFocusOut($event)',
+    '(click)': 'onChipClick($event)',
+    '(keydown)': 'onChipKeyDown($event)',
   },
-  template: `
-    @for (entry of items(); track $index) {
-      @let chip = parts().chip(entry);
-      <cck-chip
-        [removable]="chip.removable"
-        [disabled]="chip.disabled"
-        [selected]="chip.selected"
-        (removed)="onRemove($index)"
-        (selectedChange)="onToggle($index)"
-        (click)="onChipClick($event)"
-        (keydown)="onChipKeyDown($event, $index)"
-        >{{ chip.value }}</cck-chip
-      >
-    }
-    <input
-      #input
-      [class]="parts().input.class"
-      [cckAttrs]="theme().input"
-      [attr.type]="parts().input.type"
-      [attr.id]="parts().input.id"
-      [attr.autocomplete]="parts().input.autocomplete"
-      [attr.placeholder]="parts().input.placeholder"
-      [attr.disabled]="parts().input.disabled ? '' : null"
-      [attr.readonly]="parts().input.readonly ? '' : null"
-      [attr.aria-required]="parts().input['aria-required']"
-      [attr.aria-invalid]="parts().input['aria-invalid']"
-      [attr.aria-describedby]="parts().input['aria-describedby']"
-      [attr.aria-label]="ariaLabel() ?? null"
-      [attr.aria-labelledby]="ariaLabelledBy() ?? null"
-      [value]="draft()"
-      (input)="onInput($event)"
-      (keydown)="onKeyDown($event)"
-      (blur)="onInputBlur($event)"
-    />
-    @for (entry of hiddenEntries(); track $index) {
-      <input
-        type="text"
-        tabindex="-1"
-        aria-hidden="true"
-        autocomplete="off"
-        [attr.style]="hiddenStyle"
-        [attr.name]="parts().formInput.name"
-        [attr.form]="form() ?? null"
-        [attr.required]="parts().formInput.required ? '' : null"
-        [attr.disabled]="parts().formInput.disabled ? '' : null"
-        [attr.value]="entry"
-        (invalid)="onInvalid($event)"
-      />
-    }
-  `,
+  templateUrl: './chip-list.html',
 })
 export class CckChipList<T extends ChipListEntry = string>
   extends CckFormControlBase
-  implements FormValueControl<ChipListValue<T>>
+  implements Omit<FormValueControl<ChipListValue<T>>, 'max'>
 {
+  private readonly config = injectComponentConfig<'chipList', CckChipListConfig>('chipList', CCK_CHIP_LIST_CONFIG, {
+    addOnBlur: false,
+    addOnPaste: false,
+  });
+
   /**
    * The values, in the order they were added. Each one is a chip.
    *
@@ -185,17 +173,46 @@ export class CckChipList<T extends ChipListEntry = string>
   override readonly name = input('');
 
   /**
-   * The `id` of the form that the hidden inputs belong to. Use it when the list is outside its form. When not set, the form around the list owns the inputs.
+   * The `id` of the form that the hidden inputs and the text box belong to. Use it when the list is outside its form, so the reset and the submit of that form reach the list. When not set, the form around the list owns them.
    * @cckSemantic chip-list.form
    */
   readonly form = input<string | undefined>(undefined);
 
   /**
-   * Whether leaving the text box adds the text as a chip. When not set, only Enter adds it.
+   * Whether leaving the text box adds the text as a chip. When not set, the Chip list config gives the value; without a config only Enter adds it.
+   * @remarks The config is read once, when the list is created.
    * @cckSemantic chip-list.addOnBlur
    * @defaultValue false
    */
-  readonly addOnBlur = input(false, { transform: booleanAttribute });
+  readonly addOnBlur = input(this.config().addOnBlur ?? false, { transform: booleanAttribute });
+
+  /**
+   * The text that adds a chip while the user types it, for example `','`. A RegExp such as `/[,;]/` works too. When not set, the Chip list config gives the value; without it only Enter adds a chip.
+   * @remarks Only typing splits. Pasted, dropped and composed text stays until the user types the delimiter or presses Enter. An empty string counts as not set.
+   * @example
+   * <cck-chip-list aria-label="Tags" delimiter="," />
+   * @cckSemantic chip-list.delimiter
+   */
+  readonly delimiter = input<string | RegExp | undefined>(this.config().delimiter);
+
+  /**
+   * Whether pasted text is split by the `delimiter` into chips, one for each piece. Line breaks are taken out of each piece. When not set, the Chip list config gives the value; without it the browser pastes the text.
+   * @remarks A full, disabled or read-only list leaves the paste to the browser.
+   * @example
+   * <cck-chip-list aria-label="Tags" delimiter="," addOnPaste />
+   * @cckSemantic chip-list.addOnPaste
+   * @defaultValue false
+   */
+  readonly addOnPaste = input(this.config().addOnPaste ?? false, { transform: booleanAttribute });
+
+  /**
+   * The largest number of values the user may add. A full list adds nothing and keeps the text. When not set, the Chip list config gives the value; without it there is no limit.
+   * @remarks A value you set from code above `max` is shown as it is. Removing a chip makes room again.
+   * @example
+   * <cck-chip-list aria-label="Tags" [max]="3" />
+   * @cckSemantic chip-list.max
+   */
+  readonly max = input<number | undefined, unknown>(this.config().max, { transform: maxOf });
 
   /**
    * The text that shows in the text box while it is empty. When not set, the text box shows no text then.
@@ -242,7 +259,10 @@ export class CckChipList<T extends ChipListEntry = string>
   private readonly items = computed(
     (): ChipListValue<T> => (this.value() as ChipListValue<T> | null | undefined) ?? [],
   );
+  /** The chips written inside the list, in the order of the document. */
+  protected readonly written = contentChildren(CckChip, { descendants: false });
   private mountValue: ChipListValue<T> = [];
+  private warnedCount = false;
   private chipAction: { readonly kind: 'remove' | 'toggle'; readonly index: number } | null = null;
 
   /** Whether a submit was blocked because the list is required and empty. The next value change clears it. */
@@ -263,6 +283,7 @@ export class CckChipList<T extends ChipListEntry = string>
       {
         ...this.facts(),
         id: this.id(),
+        form: this.form(),
         value: this.items(),
         draft: this.draft(),
         placeholder: this.placeholder(),
@@ -274,34 +295,47 @@ export class CckChipList<T extends ChipListEntry = string>
 
   protected readonly hiddenEntries = computed(() => hiddenInputEntries(this.parts().formInput, true));
 
+  /** The chips as rendered: the written chips' own facts, else the entries. The keys read these. */
+  private readonly rendered = computed((): readonly ChipListEntry[] =>
+    this.written().length === 0 ? this.items() : writtenChipFacts(this.written(), this.parts().chipDisabled),
+  );
+
+  /** What the chips in the list report to. @internal */
+  readonly _link: CckChipListLink = {
+    disabled: computed(() => this.parts().chipDisabled),
+    remove: this.onChipAction.bind(this, 'remove'),
+    toggle: this.onChipAction.bind(this, 'toggle'),
+  };
+
   constructor() {
     super();
+    reportRequiredList(this.value, this.required);
     afterNextRender(() => {
       this.mountValue = this.items();
     });
     checkNameWhenAttached(
       () => this.inputRef().nativeElement,
       () => {
-        this.warnWithoutName();
+        if (typeof ngDevMode === 'undefined' || ngDevMode)
+          warnWithoutName(this.inputRef().nativeElement, this.field !== null);
       },
     );
+    afterEveryRender({
+      read: () => {
+        this.warnWrittenCount();
+      },
+    });
     // Runs before the view updates, while the focused remove button is still in the document: the focus goes to the
     // text box when the button goes away (its position is no longer in the value) or the list turns read-only.
     effect(() => {
       const length = this.items().length;
       const { disabled, readOnly } = this.parts().control;
       untracked(() => {
-        const remove = '.' + chipAnatomy.classes.remove;
-        const active = this.element.ownerDocument.activeElement;
-        const position = active?.matches(remove)
-          ? Array.from(this.element.querySelectorAll(remove)).indexOf(active)
-          : -1;
-        if (position >= 0 && !disabled && (readOnly || position >= length)) this.inputRef().nativeElement.focus();
+        focusInputWhenRemoveGoes(this.element, this.inputRef().nativeElement, { length, disabled, readOnly });
       });
     });
   }
 
-  /** The text box, which takes the focus. */
   /**
    * Moves the focus to the control. Signal Forms calls it to focus the first invalid field.
    * @example
@@ -335,14 +369,34 @@ export class CckChipList<T extends ChipListEntry = string>
   }
 
   protected onInput(event: Event): void {
-    this.draft.set((event.target as HTMLInputElement).value);
+    const text = (event.target as HTMLInputElement).value;
+    this.draft.set(text);
+    const delimiter = this.delimiter();
+    if (!isTypedDelimiter(event, delimiter) || this.parts().chipDisabled || isChipListFull(this.items(), this.max())) {
+      return;
+    }
+    const pieces = splitChipListText(text, delimiter);
+    const last = pieces.length - 1;
+    const next = addPieces(this.items(), pieces.slice(0, last), this.max());
+    this.setDraft(pieces[last] ?? '');
+    if (next !== this.items()) this.commit(next, 'add', event);
+  }
+
+  /** The browser's paste is replaced by one chip for each piece of the text, when the list can add. */
+  protected onPaste(event: ClipboardEvent): void {
+    const text = event.clipboardData?.getData('text/plain');
+    if (!this.addOnPaste() || text === undefined || this.parts().chipDisabled) return;
+    if (isChipListFull(this.items(), this.max())) return;
+    event.preventDefault();
+    const next = addPieces(this.items(), pastedPieces(text, this.delimiter()), this.max());
+    if (next !== this.items()) this.commit(next, 'add', event);
   }
 
   protected onKeyDown(event: KeyboardEvent): void {
-    const last = getChipListBackspaceTarget(event, this.draft(), this.items());
+    const last = getChipListBackspaceTarget(event, this.draft(), this.rendered());
     if (last !== null && !this.parts().chipDisabled) {
       event.preventDefault();
-      this.chipStop(last)?.focus();
+      chipStopOf(this.element, last)?.focus();
       return;
     }
     if (this.parts().chipDisabled || !isChipListAddKey(event) || this.draft().trim() === '') return;
@@ -360,16 +414,16 @@ export class CckChipList<T extends ChipListEntry = string>
     if (!(next instanceof Node && this.element.contains(next))) this.onBlur();
   }
 
-  /** The remove button emits `removed` first; the same click then reaches `onChipClick`, which has the event. */
-  protected onRemove(index: number): void {
+  /**
+   * The remove button or the toggle of a chip was used; the chip emitted its own event first, and the same click then
+   * reaches `onChipClick`, which has the event.
+   */
+  private onChipAction(kind: 'remove' | 'toggle', chip: HTMLElement): void {
+    const index = chipElements(this.element).indexOf(chip);
+    if (index < 0) return;
     // The focus moves first: the button is still in the document and the focus never leaves the list.
-    this.inputRef().nativeElement.focus();
-    this.chipAction = { kind: 'remove', index };
-  }
-
-  /** A press on the toggle of a selectable chip emits `selectedChange` first; the same click then reaches `onChipClick`. */
-  protected onToggle(index: number): void {
-    this.chipAction = { kind: 'toggle', index };
+    if (kind === 'remove') this.inputRef().nativeElement.focus();
+    this.chipAction = { kind, index };
   }
 
   protected onChipClick(event: Event): void {
@@ -383,14 +437,18 @@ export class CckChipList<T extends ChipListEntry = string>
   }
 
   /** Backspace or Delete on a focused chip removes it, and the focus moves to a neighbour or the text box. */
-  protected onChipKeyDown(event: KeyboardEvent, index: number): void {
+  protected onChipKeyDown(event: KeyboardEvent): void {
+    const index = chipIndexOf(this.element, event.target);
     const key = getChipListRemoveKey(event);
-    if (key === null) return;
+    if (index < 0 || key === null) return;
+    const rendered = this.rendered();
+    // Only a chip that shows its remove button, and an entry that allows it, goes.
+    if (removeChipListValue(rendered, index) === rendered) return;
     const value = this.items();
     const next = removeChipListValue(value, index);
     if (next === value) return;
     event.preventDefault();
-    const target = getChipListFocusAfterRemove(value, index, key);
+    const target = getChipListFocusAfterRemove(rendered, index, key);
     this.commit(next, 'remove', event);
     this.focusAfterRender(target);
   }
@@ -405,29 +463,23 @@ export class CckChipList<T extends ChipListEntry = string>
   /** Adds the typed text, if it is new, and clears the text box either way. */
   private add(event: Event): void {
     const value = this.items();
+    if (isChipListFull(value, this.max())) return;
     const next = addChipListValue(value, this.draft());
-    this.draft.set('');
+    this.setDraft('');
     if (next !== value) this.commit(next, 'add', event);
   }
 
-  /** The element of a chip that takes focus: its toggle while it is selectable, else its remove button. */
-  private chipStop(index: number): HTMLElement | null {
-    const { classes } = chipAnatomy;
-    const chip = Array.from(this.element.children)
-      .filter((child) => child.classList.contains(classes.root))
-      .at(index);
-    return (
-      chip?.querySelector<HTMLElement>(`button.${classes.contentWrapper}`) ??
-      chip?.querySelector<HTMLElement>(`.${classes.remove}`) ??
-      null
-    );
+  /** Sets the text of the text box; the element too, as the signal may not change. */
+  private setDraft(text: string): void {
+    this.draft.set(text);
+    this.inputRef().nativeElement.value = text;
   }
 
   /** Focuses a chip, or the text box, once the list has rendered the removal. */
   private focusAfterRender(target: ChipListFocusTarget): void {
     afterNextRender(
       () => {
-        const element = target === 'input' ? this.inputRef().nativeElement : this.chipStop(target);
+        const element = target === 'input' ? this.inputRef().nativeElement : chipStopOf(this.element, target);
         element?.focus();
       },
       { injector: this.injector },
@@ -440,12 +492,9 @@ export class CckChipList<T extends ChipListEntry = string>
     this.valueChangeDetails.emit({ value, reason, event });
   }
 
-  private warnWithoutName(): void {
-    if (typeof ngDevMode !== 'undefined' && !ngDevMode) return;
-    if (hasAccessibleName(this.inputRef().nativeElement)) return;
-    const fix = this.field
-      ? 'Add a <label cckLabel> with text to the FormField, or an aria-label or an aria-labelledby that points to an element with text.'
-      : 'Add an aria-label or an aria-labelledby that points to an element with text.';
-    console.warn(`CocoKits: a Chip list${this.field ? ' in a FormField' : ''} has no accessible name. ${fix}`);
+  /** Warns once, in development, when written chips and values do not match after a settled render. */
+  private warnWrittenCount(): void {
+    if (this.warnedCount || (typeof ngDevMode !== 'undefined' && !ngDevMode)) return;
+    this.warnedCount = warnChipCount(untracked(this.items).length, untracked(this.written).length);
   }
 }

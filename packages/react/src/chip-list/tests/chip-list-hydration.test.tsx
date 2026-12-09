@@ -5,12 +5,20 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { Label } from '../../label';
+import { Chip } from '../../chip';
 import { ChipList } from '../index';
 
 const cases: readonly [string, ReactElement][] = [
   ['empty', <ChipList aria-label="Toppings" />],
   ['with chips and a name', <ChipList aria-label="Toppings" name="t" defaultValue={['Pizza', 'Salad']} />],
   ['required and empty', <ChipList aria-label="Toppings" name="t" required />],
+  [
+    'written chips',
+    <ChipList aria-label="Toppings" value={['A', 'B']}>
+      <Chip removable>A</Chip>
+      <Chip removable>B</Chip>
+    </ChipList>,
+  ],
   ['duplicates from the parent', <ChipList aria-label="Toppings" value={['A', 'A']} />],
   ['disabled', <ChipList aria-label="Toppings" defaultValue={['A']} disabled />],
   [

@@ -1,0 +1,208 @@
+@use '../state';
+
+// Number field rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// Reads only its own --cck-number-field-* tokens (its size mode on the root, the rest from the structure). A
+// standalone field draws its own box as the standalone Input does, on the root: an inline row of the input and the
+// steppers, which `overflow: hidden` clips to the radius. A stepper is as high as the inside of the box, so it is
+// square and its hover fill reaches the border. Inside a FormField input wrapper the wrapper draws the box
+// (_form-field.scss) and the root is borderless. State rules keep the specificity of the base rule (`:where()`), so
+// the wrapper reset below always wins and source order decides between the states. The root sets `display`, so it
+// restates its `[hidden]`. Focus is the border in the focus color and a halo around the box, while the input has
+// the focus; `--_focus` is that color, which an invalid field replaces. The steppers show the pointer on their
+// fill and their icon only.
+@mixin rules {
+  .cck-number-field {
+    --_focus: var(--cck-number-field-focus-color);
+    // The inside of the box: a stepper is a square of it.
+    --_stepper: calc(var(--cck-number-field-height) - 2 * var(--cck-number-field-border-width));
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: var(--cck-number-field-height);
+    overflow: hidden;
+    border: var(--cck-number-field-border-width) solid var(--cck-number-field-border-color);
+    border-radius: var(--cck-number-field-radius);
+    background-color: var(--cck-number-field-bg);
+    box-shadow: var(--cck-number-field-shadow);
+    color: var(--cck-number-field-text-color);
+    font-family: var(--cck-number-field-font-family);
+    font-size: var(--cck-number-field-font-size);
+    line-height: var(--cck-number-field-line-height);
+    letter-spacing: var(--cck-number-field-letter-spacing);
+
+    @include state.transition(background-color, border-color, box-shadow);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    &:where(:hover) {
+      border-color: var(--cck-number-field-hover-border-color);
+    }
+
+    &:where([data-invalid]):where([data-touched], [data-submitted]) {
+      --_focus: var(--cck-number-field-invalid-border-color);
+
+      border-color: var(--cck-number-field-invalid-border-color);
+    }
+
+    &:where([data-readonly]) {
+      background-color: var(--cck-number-field-readonly-bg);
+    }
+
+    // After the other states, so it wins at equal specificity. The field keeps its look and fades. The native state
+    // covers a field in a `<fieldset disabled>`, which the root does not tell.
+    &:where([data-disabled], :has(> .cck-number-field__input:disabled)) {
+      border-color: var(--cck-number-field-border-color);
+      opacity: var(--cck-number-field-disabled-opacity);
+      cursor: not-allowed;
+    }
+
+    // The box shows the focus of the input inside it; a press on a stepper never focuses a stepper.
+    &:has(> .cck-number-field__input:focus-visible) {
+      border-color: var(--_focus);
+      box-shadow: 0 0 0 var(--cck-number-field-focus-ring-width)
+        state.tint(var(--_focus), var(--cck-number-field-focus-ring-mix));
+    }
+  }
+
+  // In a field the wrapper holds the box, its states and its focus halo, so the root keeps no box of its own. It
+  // takes the corners of the wrapper, so a stepper fill does not leave them.
+  .cck-form-field__input-wrapper > .cck-number-field {
+    flex: 1;
+    min-block-size: 0;
+    border: 0;
+    border-radius: inherit;
+    background-color: transparent;
+    box-shadow: none;
+    opacity: 1;
+
+    &:has(> .cck-number-field__input:focus-visible) {
+      box-shadow: none;
+    }
+  }
+
+  .cck-number-field__input {
+    box-sizing: border-box;
+    flex: 1;
+    align-self: stretch;
+    min-inline-size: 0;
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--cck-number-field-padding-inline);
+    border: 0;
+    outline: none;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    font-variant-numeric: tabular-nums;
+
+    &::placeholder {
+      color: var(--cck-number-field-placeholder-color);
+      opacity: 1;
+    }
+
+    &:where(:disabled, [data-disabled]) {
+      cursor: not-allowed;
+    }
+  }
+
+  .cck-number-field__increment,
+  .cck-number-field__decrement {
+    box-sizing: border-box;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--_stepper);
+    block-size: var(--_stepper);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--cck-number-field-stepper-icon-color);
+    font-size: var(--cck-number-field-stepper-icon-size);
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+
+    @include state.transition(background-color, color);
+
+    &:where(:hover) {
+      background-color: var(--cck-number-field-stepper-hover-bg);
+      color: var(--cck-number-field-stepper-hover-icon-color);
+    }
+
+    &:where(:active) {
+      background-color: var(--cck-number-field-stepper-pressed-bg);
+    }
+
+    // After the pointer states: a stepper that cannot step shows none of them.
+    &:where([data-disabled], :disabled) {
+      background-color: transparent;
+      color: var(--cck-number-field-stepper-icon-color);
+      opacity: var(--cck-number-field-stepper-disabled-opacity);
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  // A disabled field fades as a whole (its box, or the wrapper of a FormField): its steppers do not fade a second time.
+  .cck-number-field:where([data-disabled], :has(> .cck-number-field__input:disabled)) {
+    > .cck-number-field__increment,
+    > .cck-number-field__decrement {
+      opacity: 1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .cck-number-field {
+      border-color: CanvasText;
+
+      // The fill is dropped, so a dashed border tells a read-only box from an editable one.
+      &:where([data-readonly]) {
+        border-style: dashed;
+      }
+
+      &:where([data-disabled], :has(> .cck-number-field__input:disabled)) {
+        border-style: solid;
+        border-color: GrayText;
+        color: GrayText;
+        opacity: 1;
+      }
+
+      // The halo is a shadow, which forced colors drop: an outline takes its place.
+      &:has(> .cck-number-field__input:focus-visible) {
+        border-color: Highlight;
+        outline: var(--cck-number-field-focus-ring-width) solid Highlight;
+      }
+    }
+
+    .cck-form-field__input-wrapper > .cck-number-field:has(> .cck-number-field__input:focus-visible) {
+      outline: none;
+    }
+
+    // The fill is dropped too, so the icon shows hover and press.
+    .cck-number-field__increment,
+    .cck-number-field__decrement {
+      color: CanvasText;
+
+      &:where(:hover, :active) {
+        color: Highlight;
+      }
+
+      &:where([data-disabled], :disabled) {
+        color: GrayText;
+        opacity: 1;
+      }
+    }
+  }
+}

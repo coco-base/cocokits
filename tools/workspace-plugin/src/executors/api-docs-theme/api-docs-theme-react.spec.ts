@@ -205,6 +205,19 @@ export type ${alias} = Options['${name}']['values'][number];`,
     expect(doc?.exports).not.toContain('DialogRootProps');
   });
 
+  it('lists a component re-exported by name from a base entry point as an export, not as a problem', () => {
+    const doc = extract('named-re-export', {
+      '../base/dialog.ts': `${BASE_DIALOG}export function DialogProvider(_props: { readonly delay?: number }): null {
+  return null;
+}
+`,
+      'src/index.ts': `${FILES['src/index.ts'] ?? ''}export { DialogProvider } from '@cocokits/react/dialog';
+`,
+    })[0];
+    expect(doc?.exports).toContain('DialogProvider');
+    expect(doc?.parts.map((part) => part.name)).toEqual(['Dialog.Content', 'Dialog.Root']);
+  });
+
   it.each([
     [
       'a file that imports no base component',

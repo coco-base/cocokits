@@ -5,6 +5,7 @@ import { h, nextTick, ref, type VNode } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import ChipList from '../../chip-list/ChipList.vue';
 import Input from '../../input/Input.vue';
+import { NumberFieldInput, NumberFieldRoot } from '../../number-field';
 import Textarea from '../../textarea/Textarea.vue';
 import { mountView } from './mount-helpers';
 
@@ -21,6 +22,13 @@ const ROWS: readonly { name: string; render: Render; selector: string; props: Re
   { name: 'Input', render: (props) => h(Input, props), selector: 'input', props: {} },
   { name: 'Textarea', render: (props) => h(Textarea, props), selector: 'textarea', props: {} },
   { name: 'ChipList', render: (props) => h(ChipList, props), selector: 'input', props: { defaultValue: ['A'] } },
+  {
+    name: 'NumberField',
+    render: ({ 'aria-label': label, ...props }) =>
+      h(NumberFieldRoot, props, () => h(NumberFieldInput, { 'aria-label': label as string })),
+    selector: 'input',
+    props: { defaultValue: 1 },
+  },
 ];
 
 describe.each(ROWS)('$name public methods (Q30)', ({ render, selector, props }) => {

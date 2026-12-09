@@ -35,6 +35,20 @@ class Fixed {
   readonly label = 'Toppings';
 }
 
+@Component({
+  imports: [CckChipImports, CckChipTheme, CckChipListImports, CckChipListTheme],
+  template: `
+    <cck-chip-list [attr.aria-label]="label" size="lg">
+      <cck-chip>Ham</cck-chip>
+      <cck-chip size="sm">Olives</cck-chip>
+    </cck-chip-list>
+    <cck-chip-list aria-label="Drawn" size="lg" [value]="['Ham']" />
+  `,
+})
+class WrittenHost {
+  readonly label = 'Written';
+}
+
 const themed = { providers };
 const first = (container: Element, selector: string): Element => {
   const element = container.querySelector(selector);
@@ -102,6 +116,14 @@ describe('theme directives of the chip and the chip list', () => {
       expect(chip.getAttribute('data-size')).toBe('md');
       expect(chip.querySelector('.cck-chip__remove .cck-svg-icon')?.getAttribute('data-icon')).toBe('circle-xmark');
     }
+  });
+
+  it('lets a written chip take the list size and a drawn chip keep md', async () => {
+    const { container } = await render(WrittenHost, themed);
+    const sizes = [...container.querySelectorAll('.cck-chip-list > .cck-chip')].map((chip) =>
+      chip.getAttribute('data-size'),
+    );
+    expect(sizes).toEqual(['lg', 'sm', 'md']);
   });
 
   it('draws the icon the theme names for the remove button', async () => {

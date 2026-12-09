@@ -1,0 +1,140 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h } from 'vue';
+import { ToastClose, ToastDescription, ToastRoot, ToastTitle, useToastManager } from '../index';
+import { flush, resetToastBrowser, roots, stack, stubToastBrowser, viewportElement, type Handle } from './fixtures';
+
+const handle = {} as Handle;
+beforeEach(() => {
+  stubToastBrowser();
+  vi.useFakeTimers();
+});
+afterEach(resetToastBrowser);
+
+async function open(options: Parameters<Handle['manager']['add']>[0]): Promise<HTMLElement> {
+  handle.manager.add(options);
+  await flush(20);
+  return roots()[0];
+}
+
+describe('Toast default layout', () => {
+  it('draws the viewport with its role, label and tab stop in the toast layer', async () => {
+    stack(handle);
+    await flush(20);
+    const viewport = viewportElement();
+    expect(viewport.getAttribute('role')).toBe('region');
+    expect(viewport.getAttribute('aria-label')).toBe('Notifications (F8)');
+    expect(viewport.getAttribute('tabindex')).toBe('-1');
+    expect(viewport.parentElement?.querySelectorAll('[role="status"]')).toHaveLength(2);
+    expect(viewport.closest('[popover]')).not.toBeNull();
+  });
+
+  it('draws title, description, action and close in that order, with the ids and ARIA of the anatomy', async () => {
+    stack(handle);
+    await flush(20);
+    const root = await open({
+      id: 'a',
+      title: 'Saved',
+      description: 'Your changes are saved.',
+      actionProps: { label: 'Undo' },
+    });
+    expect([...root.children].map((child) => child.className)).toEqual([
+      'cck-toast__title',
+      'cck-toast__description',
+      'cck-toast__action',
+      'cck-toast__close',
+    ]);
+    expect(root.getAttribute('role')).toBe('dialog');
+    expect(root.getAttribute('aria-modal')).toBe('false');
+    expect(root.getAttribute('tabindex')).toBe('0');
+    expect(root.getAttribute('data-state')).toBe('open');
+    expect(root.getAttribute('aria-labelledby')).toBe('a-title');
+    expect(root.getAttribute('aria-describedby')).toBe('a-description');
+    expect(root.querySelector('.cck-toast__title')?.id).toBe('a-title');
+    expect(root.querySelector('.cck-toast__description')?.id).toBe('a-description');
+    expect(root.querySelector('.cck-toast__action')?.textContent).toBe('Undo');
+    expect(root.querySelector('.cck-toast__action')?.getAttribute('type')).toBe('button');
+    const close = root.querySelector('.cck-toast__close');
+    expect(close?.getAttribute('type')).toBe('button');
+    expect(close?.getAttribute('aria-label')).toBe('Close');
+    expect(close?.querySelector('svg, [data-icon], use')).not.toBeNull();
+  });
+
+  it('labels the root by the description when there is no title, and has no action part without an action', async () => {
+    stack(handle);
+    await flush(20);
+    const root = await open({ id: 'b', description: 'Link copied' });
+    expect(root.getAttribute('aria-labelledby')).toBe('b-description');
+    expect(root.hasAttribute('aria-describedby')).toBe(false);
+    expect(root.querySelector('.cck-toast__title')).toBeNull();
+    expect(root.querySelector('.cck-toast__action')).toBeNull();
+  });
+
+  it('sets data-type only for a toast with a type', async () => {
+    stack(handle);
+    await flush(20);
+    await open({ id: 'c', description: 'Plain' });
+    await open({ id: 'd', description: 'Done', type: 'success' });
+    const [typed, plain] = roots();
+    expect(typed.getAttribute('data-type')).toBe('success');
+    expect(plain.hasAttribute('data-type')).toBe(false);
+  });
+});
+
+describe('Toast limit', () => {
+  it('limits the oldest toasts with data-limited, hidden and inert', async () => {
+    stack(handle, { provider: { limit: 2 } });
+    await flush(20);
+    for (const id of ['1', '2', '3']) handle.manager.add({ id, description: id });
+    await flush(20);
+    const [newest, middle, oldest] = roots();
+    expect([newest, middle].map((root) => root.hasAttribute('data-limited'))).toEqual([false, false]);
+    expect(oldest.hasAttribute('data-limited')).toBe(true);
+    expect(oldest.hasAttribute('hidden')).toBe(true);
+    expect(oldest.hasAttribute('inert')).toBe(true);
+    expect(newest.hasAttribute('hidden')).toBe(false);
+    expect(newest.hasAttribute('inert')).toBe(false);
+  });
+});
+
+describe('Toast parts with content', () => {
+  it('draws the Roots the author writes, and a Close that keeps its own aria-label', async () => {
+    const own = {} as Handle;
+    stack(own, { content: () => [h(ToastList)] });
+    await flush(20);
+    own.manager.add({ id: 'x', title: 'Hello', description: 'World' });
+    await flush(20);
+    const [root] = roots();
+    expect(root.querySelector('.cck-toast__title')?.textContent).toBe('Hello');
+    expect(root.querySelector('.cck-toast__description')?.textContent).toBe('World');
+    expect(root.querySelector('.cck-toast__close')?.getAttribute('aria-label')).toBe('Dismiss');
+    expect(root.querySelector('.cck-toast__close')?.textContent).toBe('x');
+    expect(root.getAttribute('aria-labelledby')).toBe('x-title');
+    expect(root.getAttribute('aria-describedby')).toBe('x-description');
+  });
+
+  it('shows the text a part is given instead of the text of the toast', async () => {
+    const own = {} as Handle;
+    stack(own, { content: () => [h(ToastList, { text: 'Custom' })] });
+    await flush(20);
+    own.manager.add({ id: 'y', description: 'Plain' });
+    await flush(20);
+    expect(roots()[0].querySelector('.cck-toast__description')?.textContent).toBe('Custom');
+    expect(roots()[0].getAttribute('aria-labelledby')).toBe('y-description');
+  });
+});
+
+const ToastList = defineComponent({
+  props: { text: { type: String, default: undefined } },
+  setup(props) {
+    const { toasts } = useToastManager();
+    return () =>
+      toasts.value.map((toast) =>
+        h(ToastRoot, { key: toast.id, toast }, () => [
+          h(ToastTitle),
+          props.text ? h(ToastDescription, null, () => props.text) : h(ToastDescription),
+          h(ToastClose, { 'aria-label': 'Dismiss' }, () => 'x'),
+        ]),
+      );
+  },
+});

@@ -18,7 +18,7 @@ interface DialogNamespace {
 /**
  * The cocokits Dialog as a namespace: the themed `Dialog.Root` and `Dialog.Content` and the base `Dialog.Trigger`,
  * `Dialog.Title`, `Dialog.Description`, `Dialog.Close`, `Dialog.Header`, `Dialog.Body` and `Dialog.Footer`. The root
- * takes `size`, which the content draws.
+ * takes `size`, `placement`, `headerDivider` and `footerDivider`, which the content, header and footer draw.
  */
 export const Dialog: DialogNamespace = {
   Root: DialogRoot,

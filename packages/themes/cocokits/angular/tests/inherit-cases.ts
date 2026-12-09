@@ -1,12 +1,15 @@
 import { Component, signal, type Type } from '@angular/core';
+import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
 import { CckAvatarImports } from '@cocokits/angular/avatar';
 import { CckAvatarGroupImports } from '@cocokits/angular/avatar-group';
 import { CckAvatarLabelImports } from '@cocokits/angular/avatar-label';
 import { CckButton } from '@cocokits/angular/button';
+import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckDateFieldImports } from '@cocokits/angular/date-field';
 import { CckDatePickerImports } from '@cocokits/angular/date-picker';
 import { CckFormField } from '@cocokits/angular/form-field';
+import { CckNumberFieldImports } from '@cocokits/angular/number-field';
 import { CckInput } from '@cocokits/angular/input';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
@@ -14,6 +17,8 @@ import { CckSelectImports } from '@cocokits/angular/select';
 import { CckTimeFieldImports } from '@cocokits/angular/time-field';
 import { CckTextarea } from '@cocokits/angular/textarea';
 import {
+  CckAutocompleteContentTheme,
+  CckAutocompleteTheme,
   CckAvatarGroupTheme,
   CckAvatarLabelTheme,
   CckAvatarTheme,
@@ -21,8 +26,10 @@ import {
   CckChipListTheme,
   CckDateFieldTheme,
   CckDatePickerTheme,
+  CckChipTheme,
   CckFormFieldTheme,
   CckInputTheme,
+  CckNumberFieldTheme,
   CckRadioGroupTheme,
   CckRadioTheme,
   CckSelectTheme,
@@ -31,13 +38,18 @@ import {
 } from '../src/index';
 
 export const imports = [
+  ...CckAutocompleteImports,
+  CckAutocompleteTheme,
+  CckAutocompleteContentTheme,
   ...CckAvatarImports,
   ...CckAvatarGroupImports,
   ...CckAvatarLabelImports,
+  ...CckChipImports,
   ...CckChipListImports,
   ...CckDateFieldImports,
   ...CckDatePickerImports,
   ...CckTimeFieldImports,
+  ...CckNumberFieldImports,
   ...CckRadioImports,
   ...CckRadioGroupImports,
   ...CckSelectImports,
@@ -56,6 +68,8 @@ export const imports = [
   CckDateFieldTheme,
   CckDatePickerTheme,
   CckTimeFieldTheme,
+  CckNumberFieldTheme,
+  CckChipTheme,
   CckRadioTheme,
   CckRadioGroupTheme,
   CckSelectTheme,
@@ -88,6 +102,16 @@ export const rows: Row[] = [
     template: (wrap) =>
       fieldOf(
         '<cck-select data-testid="child" aria-label="Dish" [size]="own()"><cck-select-option value="a">A</cck-select-option></cck-select>',
+        wrap,
+      ),
+  },
+  {
+    child: 'autocomplete',
+    option: 'size',
+    parent: 'form-field',
+    template: (wrap) =>
+      fieldOf(
+        '<input [cckAutocomplete]="auto" data-testid="child" aria-label="Fruit" [size]="own()" /><cck-autocomplete #auto="cckAutocomplete"><cck-autocomplete-option value="a">A</cck-autocomplete-option></cck-autocomplete>',
         wrap,
       ),
   },
@@ -129,6 +153,16 @@ export const rows: Row[] = [
     template: (wrap) => fieldOf('<cck-time-field data-testid="child" aria-label="Start" [size]="own()" />', wrap),
   },
   {
+    child: 'number-field',
+    option: 'size',
+    parent: 'form-field',
+    template: (wrap) =>
+      fieldOf(
+        '<cck-number-field data-testid="child" [size]="own()"><input cckNumberFieldInput aria-label="Quantity" /></cck-number-field>',
+        wrap,
+      ),
+  },
+  {
     child: 'avatar',
     option: 'size',
     parent: 'avatar-label',
@@ -143,6 +177,15 @@ export const rows: Row[] = [
   { child: 'radio', option: 'size', parent: 'radio-group', template: radioOf('size') },
   { child: 'radio', option: 'color', parent: 'radio-group', template: radioOf('color') },
   { child: 'radio', option: 'labelPosition', parent: 'radio-group', template: radioOf('labelPosition') },
+  {
+    child: 'chip',
+    option: 'size',
+    parent: 'chip-list',
+    template: (wrap) =>
+      `<cck-chip-list aria-label="Tags" [value]="['Pizza']" [size]="parent()">${wrap(
+        '<cck-chip data-testid="child" [size]="own()">Pizza</cck-chip>',
+      )}</cck-chip-list>`,
+  },
 ];
 
 export const attrOf: Record<string, string> = {
