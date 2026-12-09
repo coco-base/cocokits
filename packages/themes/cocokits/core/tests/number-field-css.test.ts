@@ -270,7 +270,7 @@ describe('number field inside a Form field', () => {
 
   it('lets the wrapper hold no inline padding or gap, so the steppers sit flush; Prefix and Suffix take the padding', () => {
     const fieldCss = read('dist', 'components', 'form-field.css');
-    const box = `.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-date-field, > .cck-date-picker, > .cck-time-field, > .cck-number-field, > .cck-autocomplete__input):has(> .cck-number-field)`;
+    const box = `.cck-form-field__input-wrapper:has(> .cck-input, > .cck-textarea, > .cck-chip-list, > .cck-date-field, > .cck-date-picker, > .cck-time-field, > .cck-time-picker, > .cck-number-field, > .cck-autocomplete__input):has(> .cck-number-field)`;
     const rule = declarationsOf(fieldCss, box) ?? '';
     expect(rule).toContain('gap: 0');
     expect(rule).toContain('padding-inline: 0');

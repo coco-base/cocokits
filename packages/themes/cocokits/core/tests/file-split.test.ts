@@ -7,7 +7,8 @@ const lines = (...path: string[]): number =>
 
 describe('the theme files stay split', () => {
   it('keeps theme-config.ts as the join of the per-component config files', () => {
-    expect(lines('src', 'theme-config.ts')).toBeLessThan(150);
+    // Each component adds three lines (import, type row, value row); the limit catches options written inline.
+    expect(lines('src', 'theme-config.ts')).toBeLessThan(160);
   });
 
   it('keeps the control lists of the form field in their own partial', () => {
