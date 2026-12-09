@@ -1,0 +1,186 @@
+@use '../state';
+
+// Collapsible rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// The look of the Accordion `basic` variant at `md`, without the divider. The theme option `togglePosition` sits on the
+// root as `data-toggle-position`; the root turns it into two custom properties, which the indicator reads. Custom
+// properties inherit, so an indicator follows its nearest root, also inside a Button trigger and inside a nested root.
+// The trigger's own look applies only when it is not a Button or an Icon button: those keep their own look (D12), and
+// `order` and the auto margin work because the Button is a flex box. The content animates its height over
+// `--collapsible-content-height`, which the base writes after the first toggle; while it is unset (the first render)
+// both ends of the keyframes are invalid and resolve to `auto`, so nothing moves. The space above and below the
+// content is a pseudo-element each, so it is inside the measured height and needs no animation of its own.
+$trigger: '.cck-collapsible__trigger';
+$own-trigger: '#{$trigger}:not(.cck-button, .cck-icon-button)';
+
+@mixin rules {
+  // A custom element has no block layout of its own, so the root sets `display`; the theme restates the native `hidden`.
+  .cck-collapsible {
+    --cck-collapsible-indicator-order: 0;
+    --cck-collapsible-indicator-margin-start: auto;
+
+    box-sizing: border-box;
+    display: block;
+
+    &[hidden] {
+      display: none;
+    }
+
+    // The indicator, then the label, both at the start.
+    &[data-toggle-position='before'] {
+      --cck-collapsible-indicator-order: -1;
+      --cck-collapsible-indicator-margin-start: 0;
+    }
+  }
+
+  // The label parts sit at the start, `trigger-gap` apart; the indicator goes to the end.
+  #{$own-trigger} {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--cck-collapsible-trigger-gap);
+    inline-size: 100%;
+    margin: 0;
+    padding-block: var(--cck-collapsible-trigger-padding-block);
+    padding-inline: 0;
+    border: 0;
+    border-radius: var(--cck-collapsible-trigger-radius);
+    background-color: transparent;
+    color: var(--cck-collapsible-trigger-color);
+    font-family: var(--cck-collapsible-font-family);
+    font-size: var(--cck-collapsible-font-size);
+    line-height: var(--cck-collapsible-line-height);
+    letter-spacing: var(--cck-collapsible-letter-spacing);
+    font-weight: var(--cck-collapsible-trigger-font-weight);
+    text-align: start;
+    cursor: pointer;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: var(--cck-collapsible-focus-width) solid var(--cck-collapsible-focus-color);
+      outline-offset: var(--cck-collapsible-focus-offset);
+    }
+
+    // The trigger keeps its look and fades.
+    &[data-disabled],
+    &:disabled {
+      opacity: var(--cck-collapsible-disabled-opacity);
+      cursor: not-allowed;
+    }
+
+    // A direct SvgIcon child without its own `size` takes the icon size; an icon of another kind keeps its own.
+    > .cck-svg-icon:not([data-size]) {
+      font-size: var(--cck-collapsible-icon-size);
+    }
+
+    // The muted icon at the end of the trigger; a Button keeps its own ink and its own `gap`.
+    > .cck-collapsible__indicator {
+      margin-inline-start: var(--cck-collapsible-indicator-margin-start);
+      color: var(--cck-collapsible-icon-color);
+    }
+  }
+
+  // The icon box: its font size is the icon size, and the icon (1em) takes the box's color.
+  .cck-collapsible__indicator {
+    box-sizing: border-box;
+    flex: none;
+    display: inline-flex;
+    order: var(--cck-collapsible-indicator-order);
+    font-size: var(--cck-collapsible-icon-size);
+
+    &[hidden] {
+      display: none;
+    }
+
+    // The chevron is symmetric, so a right-to-left page needs no counterpart.
+    &[data-state='open'] {
+      rotate: 180deg;
+    }
+  }
+
+  .cck-collapsible__content {
+    box-sizing: border-box;
+    display: block;
+    color: var(--cck-collapsible-content-color);
+    font-family: var(--cck-collapsible-font-family);
+    font-size: var(--cck-collapsible-font-size);
+    line-height: var(--cck-collapsible-line-height);
+    letter-spacing: var(--cck-collapsible-letter-spacing);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    &::before {
+      content: '';
+      box-sizing: border-box;
+      display: block;
+      block-size: var(--cck-collapsible-content-padding-block-start);
+    }
+
+    &::after {
+      content: '';
+      box-sizing: border-box;
+      display: block;
+      block-size: var(--cck-collapsible-content-padding-block-end);
+    }
+  }
+
+  @keyframes cck-collapsible-open {
+    from {
+      block-size: calc(var(--collapsible-content-height) * 0);
+    }
+
+    to {
+      block-size: var(--collapsible-content-height);
+    }
+  }
+
+  @keyframes cck-collapsible-close {
+    from {
+      block-size: var(--collapsible-content-height);
+    }
+
+    to {
+      block-size: calc(var(--collapsible-content-height) * 0);
+    }
+  }
+
+  // The base hides the content when its animation ends, so without one (reduced motion) it is hidden at once.
+  // The content is clipped on the block axis only, where its height grows or shrinks; the inline axis stays open for
+  // the focus ring of a child that is flush with the content. The indicator turns over the same time.
+  @media (prefers-reduced-motion: no-preference) {
+    .cck-collapsible__content {
+      overflow-y: clip;
+
+      &[data-state='open'] {
+        animation: cck-collapsible-open var(--cck-collapsible-motion-duration) ease;
+      }
+
+      &[data-state='closed'] {
+        animation: cck-collapsible-close var(--cck-collapsible-motion-duration) ease forwards;
+      }
+    }
+
+    .cck-collapsible__indicator {
+      transition-property: rotate;
+      transition-duration: var(--cck-collapsible-motion-duration);
+    }
+  }
+
+  @media (forced-colors: active) {
+    #{$own-trigger}[data-disabled],
+    #{$own-trigger}:disabled {
+      color: GrayText;
+      opacity: 1;
+    }
+
+    #{$own-trigger}:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

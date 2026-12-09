@@ -1,0 +1,114 @@
+import { computed, type Signal } from '@angular/core';
+import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
+import type { FormFieldControlContext, FormFieldControlProps } from '@cocokits/machines/form-field';
+import {
+  autocompleteValueText,
+  createAutocompleteState,
+  getAutocompleteProps,
+  type AutocompleteEvent,
+  type AutocompleteParts,
+  type AutocompleteState,
+} from '@cocokits/machines/autocomplete';
+import type { AutocompletePanelView } from './autocomplete-types';
+
+/** What {@link createAutocompleteStateSignals} reads from the input directive. @internal */
+export interface AutocompleteStateInputs {
+  readonly panel: Signal<AutocompletePanelView>;
+  /** The facts every form control tracks: disabled, read-only, required, touched and so on. */
+  readonly facts: Signal<Omit<FormFieldControlProps, 'id' | 'filled'>>;
+  readonly fieldContext: Signal<FormFieldControlContext | undefined>;
+  readonly id: string;
+  readonly isOpen: Signal<boolean>;
+  readonly mounted: Signal<boolean>;
+  readonly highlighted: Signal<string | undefined>;
+  readonly value: Signal<unknown>;
+  readonly text: Signal<string>;
+  readonly query: Signal<string>;
+  readonly itemToStringValue: Signal<(value: never) => string>;
+  readonly ariaLabel: Signal<string | undefined>;
+  readonly ariaLabelledBy: Signal<string | undefined>;
+  readonly placement: Signal<{ side: OverlaySide; align: OverlayAlign } | null>;
+  readonly blockedSubmit: Signal<boolean>;
+  /** Applies a machine event. */
+  readonly send: (event: AutocompleteEvent) => void;
+}
+
+/**
+ * The machine state of an Autocomplete worked out from its signals, and the props of every part. Call it in an
+ * injection context.
+ *
+ * @param o - The signals of the input directive and its panel.
+ * @returns The state and the props.
+ * @internal
+ */
+export function createAutocompleteStateSignals(o: AutocompleteStateInputs): {
+  readonly state: Signal<AutocompleteState<unknown>>;
+  readonly parts: Signal<AutocompleteParts<unknown>>;
+} {
+  const items = computed(() => {
+    const panel = o.panel();
+    panel._labelVersion();
+    return panel._options().map((option) => ({
+      key: option.key,
+      value: option.value(),
+      id: option.id(),
+      hasDescription: option.hasDescription(),
+      get label() {
+        return option.label();
+      },
+      disabled: option.disabled(),
+    }));
+  });
+
+  const state = computed<AutocompleteState<unknown>>(() => {
+    const panel = o.panel();
+    const config = panel._config();
+    const placement = o.placement();
+    return createAutocompleteState<unknown>({
+      ...o.facts(),
+      id: o.id,
+      open: o.isOpen(),
+      mounted: o.mounted(),
+      items: items(),
+      highlighted: o.highlighted(),
+      value: o.value(),
+      multiple: panel.multiple(),
+      isItemEqual: panel.compareWith() as (a: unknown, b: unknown) => boolean,
+      itemToStringLabel: panel.displayWith() as ((value: unknown) => string) | undefined,
+      itemToStringValue: o.itemToStringValue() as (value: unknown) => string,
+      filter: panel.filter(),
+      query: o.query(),
+      inputValue: o.text(),
+      requireSelection: config.requireSelection,
+      autoHighlight: config.autoActiveFirstOption,
+      hasEmpty: panel._empties() > 0,
+      labels: config.labels,
+      labelledBy: o.ariaLabelledBy(),
+      ariaLabel: o.ariaLabel(),
+      listLabelledBy: panel.ariaLabelledBy(),
+      listAriaLabel: panel.ariaLabel(),
+      side: placement?.side ?? panel.side(),
+      align: placement?.align ?? panel.align(),
+      blockedSubmit: o.blockedSubmit(),
+    });
+  });
+
+  const parts = computed(() => getAutocompleteProps(state(), o.send, o.fieldContext()));
+  return { state, parts };
+}
+
+/**
+ * The text of a value: its label, or `''` with `multiple`, where the text is only the search text.
+ *
+ * @param panel - The panel of the input.
+ * @param value - The value.
+ * @returns The text.
+ * @internal
+ */
+export function autocompleteTextOf(panel: AutocompletePanelView, value: unknown): string {
+  if (panel.multiple()) return '';
+  return autocompleteValueText(
+    { itemToStringLabel: panel.displayWith() as ((value: unknown) => string) | undefined },
+    value,
+  );
+}

@@ -1,0 +1,58 @@
+{
+  "$meta": { "globalPrefix": "cck" },
+  "collections": [
+    {
+      "name": "Message Dialog / Structure",
+      "tier": 3,
+      "prefix": "message-dialog",
+      "alsoFor": ["dialog__content"],
+      "defaultMode": "Default",
+      "modes": ["Default"],
+      "tokens": [
+        { "name": "max-inline-size", "type": "number", "unit": "px", "valuesByMode": { "Default": 480 } },
+        { "name": "padding", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Spacing#spacing-6}" } },
+        { "name": "gap", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Spacing#spacing-5}" } },
+        { "name": "icon-size", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-24}" } },
+        { "name": "action-height", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Spacing#control-md}" } },
+        { "name": "action-padding-inline", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Spacing#spacing-6}" } },
+        { "name": "action-gap", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Spacing#spacing-4}" } },
+        { "name": "action-radius", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Radius#radius-md}" } },
+        { "name": "action-border-width", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Border Width#border-width-1}" } },
+        { "name": "action-shadow", "type": "string", "valuesByMode": { "Default": "{Theme / Shadow#shadow-xs}" } },
+        { "name": "action-font-family", "type": "string", "valuesByMode": { "Default": "{Theme / Typography#text-sm/font-family}" } },
+        { "name": "action-font-size", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Typography#text-sm/font-size}" } },
+        { "name": "action-font-line-height", "type": "number", "unit": "unitless", "valuesByMode": { "Default": "{Theme / Typography#text-sm/line-height}" } },
+        { "name": "action-font-letter-spacing", "type": "number", "unit": "em", "valuesByMode": { "Default": "{Theme / Typography#text-sm/letter-spacing}" } },
+        { "name": "action-font-weight", "type": "number", "unit": "unitless", "valuesByMode": { "Default": "{Core / Typography#font-weight/medium}" } },
+        { "name": "action-hover-mix", "type": "number", "unit": "%", "valuesByMode": { "Default": "{Theme / Opacity#opacity-10}" } },
+        { "name": "action-active-mix", "type": "number", "unit": "%", "valuesByMode": { "Default": "{Theme / Opacity#opacity-20}" } },
+        { "name": "action-disabled-opacity", "type": "number", "unit": "%", "valuesByMode": { "Default": "{Theme / Opacity#opacity-50}" } },
+        { "name": "action-focus-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#focus/2}" } },
+        { "name": "action-focus-width", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Border Width#border-width-2}" } },
+        { "name": "action-focus-offset", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Spacing#spacing-2}" } },
+        { "name": "cancel-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#surface/1}" } },
+        { "name": "cancel-label-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#brand/on-container}" } },
+        { "name": "cancel-border-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#brand/edge}" } }
+      ]
+    },
+    {
+      "name": "Message Dialog__icon / Structure",
+      "tier": 3,
+      "prefix": "message-dialog",
+      "defaultMode": "Default",
+      "modes": ["Default"],
+      "tokens": [{ "name": "icon-color", "type": "color", "valuesByMode": { "Default": "{Theme / Active Color#color}" } }]
+    },
+    {
+      "name": "Message Dialog__confirm / Structure",
+      "tier": 3,
+      "prefix": "message-dialog",
+      "defaultMode": "Default",
+      "modes": ["Default"],
+      "tokens": [
+        { "name": "confirm-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Active Color#color}" } },
+        { "name": "confirm-label-color", "type": "color", "valuesByMode": { "Default": "{Theme / Active Color#on-color}" } }
+      ]
+    }
+  ]
+}

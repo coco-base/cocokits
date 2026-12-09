@@ -9,7 +9,7 @@ export type ChipListSize = ChipListOptions['size']['values'][number];
 /**
  * Props of the cocokits ChipList. It renders the base ChipList and supplies `size` to it, which renders
  * `data-size` on the root; the theme sizes the row and the text box from it. The chips the list renders keep the size
- * of a chip. The option resolves as own option, then the size of the `FormField` around it, then `ThemeProvider`
+ * of a chip; a `Chip` you write inside it takes the size of the list. The option resolves as own option, then the size of the `FormField` around it, then `ThemeProvider`
  * override, then config default; `null` removes the attribute. Native attributes and listeners fall through to the root.
  *
  * @example

@@ -66,6 +66,7 @@ const NAMES = [
   'align-right',
   'list',
   'grid',
+  'upload',
 ];
 
 const camel = (name: string): string => name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()) + 'Icon';
@@ -146,5 +147,11 @@ describe('@cocokits/icons base icons and defaults', () => {
     const names = Object.values(entry.defaultPartIcons).flatMap((parts) => Object.values(parts));
     expect(names.length).toBeGreaterThan(0);
     for (const name of names) expect(Object.keys(entry.baseIcons)).toContain(name);
+  });
+});
+
+describe('@cocokits/icons upload', () => {
+  it('is drawn in the 24 by 24 view box', () => {
+    expect(entry.uploadIcon.viewBox).toBe('0 0 24 24');
   });
 });

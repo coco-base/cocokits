@@ -1,0 +1,124 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { focusFirst } from '@cocokits/cdk/focus';
+import {
+  getInitialFieldValue,
+  validateField,
+  type MessageDialogField,
+  type MessageDialogFieldState,
+} from '@cocokits/machines/message-dialog';
+import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+
+/** What the Prompt keeps while it is open. */
+export interface PromptModel {
+  readonly value: MessageDialogFieldState;
+  /** The text of the shown error, or `null`. */
+  readonly error: string | null;
+  /** Whether a `validate` Promise runs. */
+  readonly pending: boolean;
+  /** The `form` of the field, for the focus. */
+  readonly formRef: RefObject<HTMLFormElement | null>;
+  /** The user changed the value: the error leaves. */
+  readonly change: (next: MessageDialogFieldState) => void;
+  /** The confirm press: the rules of the confirm table. */
+  readonly submit: () => void;
+}
+
+/**
+ * The value, the error and the pending state of a Prompt, and its confirm press. The dialog closes only with a value
+ * that passed `required` and `validate`.
+ *
+ * @param field - The field of the Prompt; `undefined` for the other two dialogs.
+ * @param open - Whether the dialog is open; the state starts again on every open.
+ * @param requiredText - The error of an empty required field.
+ * @param give - Gives the answer: the value that passed.
+ * @param answered - Whether the dialog already has its answer (a cancel, for one).
+ * @returns The model.
+ */
+export function usePrompt(
+  field: MessageDialogField<unknown> | undefined,
+  open: boolean,
+  requiredText: string,
+  give: (value: MessageDialogFieldState) => void,
+  answered: () => boolean,
+): PromptModel {
+  const [value, setValue] = useState<MessageDialogFieldState>(() => (field ? getInitialFieldValue(field) : null));
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const formRef = useRef<HTMLFormElement | null>(null);
+  // The version counts value changes: a verdict for an older value is ignored.
+  const version = useRef(0);
+  const running = useRef(false);
+  const alive = useRef(true);
+  const latest = useRef({ field, requiredText, give, answered });
+  useIsomorphicLayoutEffect(() => {
+    latest.current = { field, requiredText, give, answered };
+  });
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  // Every open starts from the start value. The first open already has it.
+  const opened = useRef(false);
+  useIsomorphicLayoutEffect(() => {
+    if (!open) return;
+    if (opened.current && latest.current.field) {
+      setValue(getInitialFieldValue(latest.current.field));
+      setError(null);
+      setPending(false);
+      running.current = false;
+      version.current += 1;
+    }
+    opened.current = true;
+  }, [open]);
+
+  const change = useCallback((next: MessageDialogFieldState) => {
+    version.current += 1;
+    setValue(next);
+    setError(null);
+  }, []);
+
+  const fail = useCallback((text: string) => {
+    setError(text);
+    if (formRef.current) focusFirst(formRef.current);
+  }, []);
+
+  const submit = useCallback(() => {
+    const current = latest.current;
+    if (!current.field || running.current || current.answered()) return;
+    const verdict = validateField(current.field, value, current.requiredText);
+    if (typeof verdict === 'string') {
+      fail(verdict);
+      return;
+    }
+    if (verdict === null) {
+      current.give(value);
+      return;
+    }
+    running.current = true;
+    setPending(true);
+    const started = version.current;
+    // The rejection is not caught: it reaches the page as an unhandled rejection, with the dialog still open.
+    void verdict.then(
+      (text) => {
+        running.current = false;
+        if (!alive.current) return;
+        setPending(false);
+        if (started !== version.current || latest.current.answered()) return;
+        if (text) fail(text);
+        else latest.current.give(value);
+      },
+      (reason: unknown) => {
+        running.current = false;
+        if (alive.current) setPending(false);
+        throw reason;
+      },
+    );
+  }, [value, fail]);
+
+  return { value, error, pending, formRef, change, submit };
+}

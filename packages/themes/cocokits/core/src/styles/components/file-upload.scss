@@ -1,0 +1,5 @@
+@use '_file-upload' as file-upload;
+
+@layer cocokits {
+  @include file-upload.rules;
+}

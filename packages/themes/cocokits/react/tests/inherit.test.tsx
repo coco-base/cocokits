@@ -6,16 +6,21 @@ import { Input as BaseInput } from '@cocokits/react/input';
 import { ThemeOptionsProvider, ThemeProvider } from '@cocokits/react-core';
 import { cocokitsThemeConfig, optionParents } from '@cocokits/theme-cocokits';
 import {
+  Autocomplete,
   Avatar,
   AvatarGroup,
   AvatarLabel,
+  Chip,
   ChipList,
+  DateField,
+  NumberField,
   FormField,
   Input,
   Radio,
   RadioGroup,
   Select,
   Textarea,
+  TimeField,
   Toggle,
   ToggleGroup,
 } from '../src/index';
@@ -49,6 +54,16 @@ const select = (own: Value): ReactElement => (
       </Select.Item>
     </Select.Content>
   </Select.Root>
+);
+const autocomplete = (own: Value): ReactElement => (
+  <Autocomplete.Root size={loose(own)}>
+    <Autocomplete.Input aria-label="Fruit" />
+    <Autocomplete.Content>
+      <Autocomplete.Item value="a">
+        <Autocomplete.ItemText>A</Autocomplete.ItemText>
+      </Autocomplete.Item>
+    </Autocomplete.Content>
+  </Autocomplete.Root>
 );
 const avatar = (own: Value): ReactElement => (
   <Avatar.Root size={loose(own)}>
@@ -96,6 +111,13 @@ const rows: Row[] = [
     ui: (parent, own, wrap) => <FormField size={loose(parent)}>{wrap(select(own))}</FormField>,
   },
   {
+    child: 'autocomplete',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-autocomplete__input',
+    ui: (parent, own, wrap) => <FormField size={loose(parent)}>{wrap(autocomplete(own))}</FormField>,
+  },
+  {
     child: 'input',
     option: 'size',
     parent: 'form-field',
@@ -123,6 +145,39 @@ const rows: Row[] = [
     ),
   },
   {
+    child: 'date-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-date-field',
+    ui: (parent, own, wrap) => (
+      <FormField size={loose(parent)}>{wrap(<DateField.Root aria-label="Day" size={loose(own)} />)}</FormField>
+    ),
+  },
+  {
+    child: 'time-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-time-field',
+    ui: (parent, own, wrap) => (
+      <FormField size={loose(parent)}>{wrap(<TimeField.Root aria-label="Start" size={loose(own)} />)}</FormField>
+    ),
+  },
+  {
+    child: 'number-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-number-field',
+    ui: (parent, own, wrap) => (
+      <FormField size={loose(parent)}>
+        {wrap(
+          <NumberField.Root size={loose(own)}>
+            <NumberField.Input aria-label="Quantity" />
+          </NumberField.Root>,
+        )}
+      </FormField>
+    ),
+  },
+  {
     child: 'avatar',
     option: 'size',
     parent: 'avatar-label',
@@ -145,6 +200,17 @@ const rows: Row[] = [
   { child: 'radio', option: 'labelPosition', parent: 'radio-group', root: '.cck-radio', ui: radio('labelPosition') },
   { child: 'toggle', option: 'size', parent: 'toggle-group', root: '.cck-toggle', ui: toggle('size') },
   { child: 'toggle', option: 'color', parent: 'toggle-group', root: '.cck-toggle', ui: toggle('color') },
+  {
+    child: 'chip',
+    option: 'size',
+    parent: 'chip-list',
+    root: '.cck-chip',
+    ui: (parent, own, wrap) => (
+      <ChipList aria-label="Tags" defaultValue={['Pizza']} size={loose(parent)}>
+        {wrap(<Chip size={loose(own)}>Pizza</Chip>)}
+      </ChipList>
+    ),
+  },
 ];
 
 const attrOf: Record<string, string> = {

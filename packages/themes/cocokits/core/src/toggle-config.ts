@@ -50,3 +50,9 @@ export const toggleGroupOptions: ToggleGroupOptions = {
   color: inheritable('cck-color', themeActiveColorModes, 'Color family of its Toggles that set none of their own.'),
   size: inheritable('size', toggleSizeModes, 'Size of its box and of its Toggles that set none of their own.'),
 };
+
+/** The Toggle and the Toggle group as one entry of the theme config, so `theme-config.ts` stays a short join. */
+export type ToggleComponentsConfig = Readonly<{ toggle: ToggleOptions; 'toggle-group': ToggleGroupOptions }>;
+
+/** The options of the Toggle and the Toggle group, spread into the theme config. */
+export const toggleComponents: ToggleComponentsConfig = { toggle: toggleOptions, 'toggle-group': toggleGroupOptions };

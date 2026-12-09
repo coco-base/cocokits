@@ -6,7 +6,9 @@ import {
   chipListMeta,
   getChipListProps,
   isChipListAddKey,
+  isChipListFull,
   removeChipListValue,
+  splitChipListText,
 } from '../index';
 
 const dataKeys = (props: object): string[] =>
@@ -224,10 +226,74 @@ describe('chipListMeta', () => {
       'Backspace | empty text box',
       'Backspace, Delete | focused chip',
       'Tab, Shift+Tab | chip list',
+      'The delimiter | text box, list not full',
+      'Paste | text box with `addOnPaste`, list not full',
     ]);
   });
 
   it('states the form contract', () => {
     expect(chipListMeta.form).toMatch(/hidden input/);
+  });
+});
+
+describe('splitChipListText', () => {
+  it.each([
+    ['a string delimiter', 'a,b', ',', ['a', 'b']],
+    ['a RegExp delimiter', 'a;b c', /[;\s]/, ['a', 'b', 'c']],
+    ['no delimiter', 'a,b', undefined, ['a,b']],
+    ['an empty string delimiter', 'a,b', '', ['a,b']],
+    ['a leading delimiter', ',a', ',', ['', 'a']],
+    ['a trailing delimiter', 'a,', ',', ['a', '']],
+    ['doubled delimiters', 'a,,b', ',', ['a', '', 'b']],
+    ['no match', 'abc', ',', ['abc']],
+  ])('splits with %s', (_name, text, delimiter, expected) => {
+    expect(splitChipListText(text, delimiter)).toEqual(expected);
+  });
+
+  it.each([['g'], ['y'], ['gy']])('gives equal results for a reused RegExp with the %s flag', (flags) => {
+    const delimiter = new RegExp(',', flags);
+    delimiter.lastIndex = 0;
+    expect(splitChipListText('a,b,c', delimiter)).toEqual(['a', 'b', 'c']);
+    expect(delimiter.lastIndex).toBe(0);
+    expect(splitChipListText('a,b,c', delimiter)).toEqual(['a', 'b', 'c']);
+    expect(delimiter.lastIndex).toBe(0);
+  });
+});
+
+describe('isChipListFull', () => {
+  it.each([
+    ['max not set', ['a', 'b'], undefined, false],
+    ['fewer than max', ['a'], 2, false],
+    ['as many as max', ['a', 'b'], 2, true],
+    ['more than max', ['a', 'b', 'c'], 2, true],
+    ['an empty list and max 0', [], 0, true],
+  ])('is %s', (_name, value, max, expected) => {
+    expect(isChipListFull(value, max)).toBe(expected);
+  });
+});
+
+describe('addChipListValue with max', () => {
+  it('adds while the list is not full', () => {
+    expect(addChipListValue(['a'], 'b', 2)).toEqual(['a', 'b']);
+  });
+
+  it('returns the same list when it is full', () => {
+    const value = ['a', 'b'];
+    expect(addChipListValue(value, 'c', 2)).toBe(value);
+  });
+
+  it('returns the same list for an already present text on a not full list', () => {
+    const value = ['a'];
+    expect(addChipListValue(value, ' a ', 3)).toBe(value);
+  });
+});
+
+describe('form on the text box', () => {
+  it('copies the form prop to the text box props', () => {
+    expect(getChipListProps({ value: [], form: 'f1' }).input.form).toBe('f1');
+  });
+
+  it('leaves it out when not set', () => {
+    expect(getChipListProps({ value: [] }).input.form).toBeUndefined();
   });
 });

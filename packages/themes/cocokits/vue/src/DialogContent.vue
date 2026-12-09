@@ -16,9 +16,14 @@ defineSlots<{
   default?(): unknown;
 }>();
 
-// The size of the `DialogRoot` around it; the content draws it, whatever theme wrapper sits between them.
+// The options of the `DialogRoot` around it; its window, header and footer draw them, whatever theme wrapper sits between them.
 const root = inject(dialogThemeKey, null);
-provideThemeOptions('dialog', () => ({ size: root?.().size }));
+provideThemeOptions('dialog', () => ({
+  size: root?.().size,
+  placement: root?.().placement,
+  headerDivider: root?.().headerDivider,
+  footerDivider: root?.().footerDivider,
+}));
 </script>
 
 <template>

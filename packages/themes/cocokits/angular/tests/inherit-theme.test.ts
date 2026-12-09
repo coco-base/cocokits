@@ -6,7 +6,7 @@ import { CckFormField } from '@cocokits/angular/form-field';
 import { CckInput } from '@cocokits/angular/input';
 import { cocokitsThemeConfig, optionParents } from '@cocokits/theme-cocokits';
 import { describe, expect, it } from 'vitest';
-import { CckChipListTheme, CckFormFieldTheme } from '../src/index';
+import { CckChipListTheme, CckFormFieldTheme, CckNumberFieldTheme } from '../src/index';
 import { attrOf, imports, rows, valuesOf, type Row, type Value } from './inherit-cases';
 import { providers } from './helpers';
 
@@ -108,6 +108,18 @@ describe('group inheritance in the Angular theme (D29, AC 12)', () => {
     );
     const lists = fixture.debugElement.queryAll(By.directive(CckChipListTheme));
     expect(lists.map((list) => list.injector.get(CckChipListTheme)._size())).toEqual(['lg', 'sm', undefined]);
+  });
+
+  it('chains the Form field size through the Number field: its own, else the field size', async () => {
+    const input = '<input cckNumberFieldInput aria-label="Quantity" />';
+    const { fixture } = await render(
+      `<cck-form-field size="lg"><cck-number-field>${input}</cck-number-field></cck-form-field>
+       <cck-form-field size="lg"><cck-number-field size="sm">${input}</cck-number-field></cck-form-field>
+       <cck-number-field>${input}</cck-number-field>`,
+      { imports, providers },
+    );
+    const fields = fixture.debugElement.queryAll(By.directive(CckNumberFieldTheme));
+    expect(fields.map((field) => field.injector.get(CckNumberFieldTheme)._size())).toEqual(['lg', 'sm', undefined]);
   });
 
   it.each(['sm', 'md', 'lg'])(

@@ -8,7 +8,9 @@ export {
   getChipListProps,
   getChipListRemoveKey,
   isChipListAddKey,
+  isChipListFull,
   removeChipListValue,
+  splitChipListText,
   toggleChipListItem,
 } from './chip-list';
 export type {

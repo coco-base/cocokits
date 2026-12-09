@@ -5,11 +5,20 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { provideThemeOptions, ThemeProvider } from '@cocokits/vue-core';
 import { cocokitsThemeConfig, optionParents } from '@cocokits/theme-cocokits';
 import {
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteItemText,
+  AutocompleteRoot,
   AvatarFallback,
   AvatarGroup,
   AvatarLabel,
   AvatarRoot,
+  Chip,
   ChipList,
+  DateFieldRoot,
+  NumberFieldInput,
+  NumberFieldRoot,
   FormField,
   Input,
   Radio,
@@ -23,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
+  TimeFieldRoot,
 } from '../src/index';
 
 afterEach(cleanup);
@@ -43,6 +53,13 @@ const select = (own: Value): VNode =>
   h(SelectRoot, { size: own } as never, () => [
     h(SelectTrigger, { 'aria-label': 'Dish' }, () => h(SelectValue, { placeholder: 'Pick' })),
     h(SelectContent, null, () => h(SelectItem, { value: 'a' }, () => h(SelectItemText, null, () => 'A'))),
+  ]);
+const autocomplete = (own: Value): VNode =>
+  h(AutocompleteRoot, { size: own } as never, () => [
+    h(AutocompleteInput, { 'aria-label': 'Fruit' }),
+    h(AutocompleteContent, null, () =>
+      h(AutocompleteItem, { value: 'a' }, () => h(AutocompleteItemText, null, () => 'A')),
+    ),
   ]);
 const avatar = (own: Value): VNode => h(AvatarRoot, { size: own } as never, () => h(AvatarFallback, null, () => 'AL'));
 const radio =
@@ -69,6 +86,13 @@ const rows: Row[] = [
     ui: (parent, own, wrap) => field(parent, wrap(select(own))),
   },
   {
+    child: 'autocomplete',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-autocomplete__input',
+    ui: (parent, own, wrap) => field(parent, wrap(autocomplete(own))),
+  },
+  {
     child: 'input',
     option: 'size',
     parent: 'form-field',
@@ -90,6 +114,31 @@ const rows: Row[] = [
     ui: (parent, own, wrap) => field(parent, wrap(h(ChipList, { 'aria-label': 'Tags', size: own } as never))),
   },
   {
+    child: 'date-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-date-field',
+    ui: (parent, own, wrap) => field(parent, wrap(h(DateFieldRoot, { 'aria-label': 'Day', size: own } as never))),
+  },
+  {
+    child: 'time-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-time-field',
+    ui: (parent, own, wrap) => field(parent, wrap(h(TimeFieldRoot, { 'aria-label': 'Start', size: own } as never))),
+  },
+  {
+    child: 'number-field',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-number-field',
+    ui: (parent, own, wrap) =>
+      field(
+        parent,
+        wrap(h(NumberFieldRoot, { size: own } as never, () => h(NumberFieldInput, { 'aria-label': 'Quantity' }))),
+      ),
+  },
+  {
     child: 'avatar',
     option: 'size',
     parent: 'avatar-label',
@@ -108,6 +157,16 @@ const rows: Row[] = [
   { child: 'radio', option: 'labelPosition', parent: 'radio-group', root: '.cck-radio', ui: radio('labelPosition') },
   { child: 'toggle', option: 'size', parent: 'toggle-group', root: '.cck-toggle', ui: toggle('size') },
   { child: 'toggle', option: 'color', parent: 'toggle-group', root: '.cck-toggle', ui: toggle('color') },
+  {
+    child: 'chip',
+    option: 'size',
+    parent: 'chip-list',
+    root: '.cck-chip',
+    ui: (parent, own, wrap) =>
+      h(ChipList, { 'aria-label': 'Tags', defaultValue: ['Pizza'], size: parent } as never, () =>
+        wrap(h(Chip, { size: own } as never, () => 'Pizza')),
+      ),
+  },
 ];
 
 const attrOf: Record<string, string> = {

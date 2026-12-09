@@ -1,7 +1,14 @@
-import { checkIcon, chevronDownIcon, circleXmarkIcon, type Icon } from '@cocokits/icons';
+import {
+  checkIcon,
+  chevronDownIcon,
+  chevronLeftIcon,
+  chevronRightIcon,
+  circleXmarkIcon,
+  type Icon,
+} from '@cocokits/icons';
 
 /**
- * The icons the cocokits theme names in `components.<name>.icons`. The chevron and the check are base icons and
+ * The icons the cocokits theme names in `components.<name>.icons`. The chevrons and the check are base icons and
  * always registered; the `circle-xmark` of the Chip remove button is not, so an app registers this object. An app
  * that names another icon in `components.<name>.icons` must register it too, or the part draws its default and
  * development logs an error.
@@ -14,10 +21,14 @@ import { checkIcon, chevronDownIcon, circleXmarkIcon, type Icon } from '@cocokit
  */
 export const cocokitsThemeIcons: {
   readonly 'chevron-down': Icon;
+  readonly 'chevron-left': Icon;
+  readonly 'chevron-right': Icon;
   readonly check: Icon;
   readonly 'circle-xmark': Icon;
 } = {
   'chevron-down': chevronDownIcon,
+  'chevron-left': chevronLeftIcon,
+  'chevron-right': chevronRightIcon,
   check: checkIcon,
   'circle-xmark': circleXmarkIcon,
 };

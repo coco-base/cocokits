@@ -59,3 +59,4 @@ export { alignCenterIcon } from './align-center';
 export { alignRightIcon } from './align-right';
 export { listIcon } from './list';
 export { gridIcon } from './grid';
+export { uploadIcon } from './upload';

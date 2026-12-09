@@ -10,9 +10,15 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 const PARTS = [
   { tag: 'cck-accordion', cls: 'cck-accordion', element: 'div' },
   { tag: 'cck-accordion-item', cls: 'cck-accordion__item', element: 'div', parent: 'cck-accordion' },
+  { tag: 'cck-alert', cls: 'cck-alert', element: 'div' },
+  { tag: 'cck-alert-actions', cls: 'cck-alert__actions', element: 'div' },
+  { tag: 'cck-alert-content', cls: 'cck-alert__content', element: 'div' },
+  { tag: 'cck-alert-description', cls: 'cck-alert__description', element: 'div' },
+  { tag: 'cck-alert-icon', cls: 'cck-alert__icon', element: 'span' },
   { tag: 'cck-badge', cls: 'cck-badge', element: 'span' },
   { tag: 'cck-badge-container', cls: 'cck-badge-container', element: 'div' },
   { tag: 'cck-checkbox', cls: 'cck-checkbox', element: 'div' },
+  { tag: 'cck-collapsible', cls: 'cck-collapsible', element: 'div' },
   { tag: 'cck-dialog-description', cls: 'cck-dialog__description', element: 'p' },
   { tag: 'cck-field-error', cls: 'cck-field-error', element: 'div' },
   { tag: 'cck-form-field', cls: 'cck-form-field', element: 'div' },
@@ -30,6 +36,8 @@ const PARTS = [
   { tag: 'cck-select-option-group', cls: 'cck-select__option-group', element: 'div' },
   { tag: 'cck-select-separator', cls: 'cck-select__separator', element: 'div' },
   { tag: 'cck-switch', cls: 'cck-switch', element: 'div' },
+  { tag: 'cck-skeleton', cls: 'cck-skeleton', element: 'span' },
+  { tag: 'cck-table-container', cls: 'cck-table__container', element: 'div' },
   { tag: 'cck-tag', cls: 'cck-tag', element: 'span' },
   { tag: 'cck-tab-nav-panel', cls: 'cck-tab-nav__panel', element: 'div' },
   { tag: 'cck-tabs', cls: 'cck-tabs', element: 'div' },
@@ -64,6 +72,11 @@ const PARTS = [
   { tag: 'cck-select-option-leading', cls: 'cck-select__option-leading', element: 'span' },
   { tag: 'cck-tooltip-title', cls: 'cck-tooltip__title', element: 'div' },
   { tag: 'cck-tooltip-description', cls: 'cck-tooltip__description', element: 'div' },
+  { tag: 'cck-progress', cls: 'cck-progress', element: 'span' },
+  { tag: 'cck-progress-label', cls: 'cck-progress__label', element: 'span' },
+  { tag: 'cck-progress-value', cls: 'cck-progress__value', element: 'span' },
+  { tag: 'cck-breadcrumb-page', cls: 'cck-breadcrumb__page', element: 'span' },
+  { tag: 'cck-breadcrumb-ellipsis', cls: 'cck-breadcrumb__ellipsis', element: 'span' },
 ] as const;
 
 const displayOf = (name: string, cls: string, parent?: string, hidden = false): string => {

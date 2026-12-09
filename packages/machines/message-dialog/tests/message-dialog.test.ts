@@ -1,0 +1,249 @@
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
+import {
+  getInitialFieldValue,
+  getMessageDialogProps,
+  isFieldEmpty,
+  messageDialogAnatomy,
+  messageDialogLabels,
+  messageDialogMeta,
+  validateField,
+  type MessageDialogField,
+  type MessageDialogFieldValue,
+  type MessageDialogType,
+} from '../index';
+
+const options = [
+  { value: 'a', label: 'A' },
+  { value: 'b', label: 'B' },
+];
+const dataKeys = (props: object): string[] =>
+  Object.entries(props)
+    .filter(([name, value]) => name.startsWith('data-') && value !== undefined)
+    .map(([name]) => name);
+
+describe('anatomy and meta', () => {
+  it('has the five parts with their classes', () => {
+    expect(messageDialogAnatomy.classes).toEqual({
+      root: 'cck-message-dialog',
+      icon: 'cck-message-dialog__icon',
+      field: 'cck-message-dialog__field',
+      cancel: 'cck-message-dialog__cancel',
+      confirm: 'cck-message-dialog__confirm',
+    });
+  });
+
+  it('declares data-type and data-pending, roles, keyboard rows and default elements', () => {
+    expect(messageDialogMeta.dataAttrs.root).toEqual(['data-type']);
+    expect(messageDialogMeta.dataAttrs.confirm).toEqual(['data-pending']);
+    expect(messageDialogMeta.dataAttrDetails?.['data-type']?.values).toEqual(['alert', 'confirm', 'prompt']);
+    expect(messageDialogMeta.roles.root).toBeNull();
+    expect(messageDialogMeta.keyboard.map((row) => row.key)).toContain('Escape');
+    expect(messageDialogMeta.defaultElements).toMatchObject({ field: 'form', confirm: 'button' });
+    expect(messageDialogMeta.apg).toContain('alertdialog');
+  });
+
+  it('declares every data-* attribute getMessageDialogProps emits, and only those', () => {
+    const parts = getMessageDialogProps({ type: 'prompt', fieldId: 'f', pending: true });
+    for (const part of ['root', 'icon', 'field', 'cancel', 'confirm'] as const) {
+      expect(dataKeys(parts[part])).toEqual([...messageDialogMeta.dataAttrs[part]]);
+    }
+    const idle = getMessageDialogProps({ type: 'alert' });
+    expect(dataKeys(idle.confirm)).toEqual([]);
+  });
+});
+
+describe('labels', () => {
+  it('has the default texts', () => {
+    expect(messageDialogLabels).toEqual({
+      confirm: 'OK',
+      cancel: 'Cancel',
+      close: 'Close',
+      required: 'This field is required.',
+    });
+  });
+});
+
+describe('getMessageDialogProps', () => {
+  it.each<MessageDialogType>(['alert', 'confirm', 'prompt'])('sets data-type %s on the root', (type) => {
+    expect(getMessageDialogProps({ type }).root).toEqual({ class: 'cck-message-dialog', 'data-type': type });
+  });
+
+  it('makes the icon decorative and the field a novalidate form with its id', () => {
+    const parts = getMessageDialogProps({ type: 'prompt', fieldId: 'f1' });
+    expect(parts.icon['aria-hidden']).toBe('true');
+    expect(parts.field).toEqual({ class: 'cck-message-dialog__field', id: 'f1', noValidate: true });
+  });
+
+  it('gives Alert and Confirm a button confirm and the Prompt a submit linked to the field', () => {
+    expect(getMessageDialogProps({ type: 'alert' }).confirm).toMatchObject({ type: 'button', form: undefined });
+    expect(getMessageDialogProps({ type: 'confirm' }).confirm.type).toBe('button');
+    expect(getMessageDialogProps({ type: 'prompt', fieldId: 'f1' }).confirm).toMatchObject({
+      type: 'submit',
+      form: 'f1',
+    });
+    expect(getMessageDialogProps({ type: 'alert' }).cancel.type).toBe('button');
+  });
+
+  it('marks the confirm pending with aria-busy and aria-disabled, never disabled', () => {
+    const confirm = getMessageDialogProps({ type: 'prompt', fieldId: 'f', pending: true }).confirm;
+    expect(confirm['data-pending']).toBe('');
+    expect(confirm['aria-busy']).toBe('true');
+    expect(confirm['aria-disabled']).toBe('true');
+    expect(confirm).not.toHaveProperty('disabled');
+    const idle = getMessageDialogProps({ type: 'prompt', fieldId: 'f' }).confirm;
+    expect([idle['data-pending'], idle['aria-busy'], idle['aria-disabled']]).toEqual([undefined, undefined, undefined]);
+  });
+});
+
+type Case = readonly [string, MessageDialogField<unknown>, unknown, unknown, boolean];
+const cases: readonly Case[] = [
+  ['input', { type: 'input', label: 'L' }, '', 'x', true],
+  ['textarea', { type: 'textarea', label: 'L' }, '', 'x', true],
+  ['select', { type: 'select', label: 'L', options }, null, 'a', true],
+  ['select multiple', { type: 'select', label: 'L', options, multiple: true }, [], ['a'], true],
+  ['radio', { type: 'radio', label: 'L', options }, null, 'a', true],
+  ['checkbox', { type: 'checkbox', label: 'L' }, false, true, true],
+  ['checkbox-group', { type: 'checkbox-group', label: 'L', options }, [], ['a'], true],
+  ['autocomplete', { type: 'autocomplete', label: 'L', options }, null, 'a', true],
+  ['autocomplete multiple', { type: 'autocomplete', label: 'L', options, multiple: true }, [], ['b'], true],
+];
+
+describe('getInitialFieldValue and isFieldEmpty', () => {
+  it.each(cases)('%s: start value, empty verdict', (_name, field, start, filled) => {
+    expect(getInitialFieldValue(field)).toEqual(start);
+    expect(isFieldEmpty(field, start as never)).toBe(true);
+    expect(isFieldEmpty(field, filled as never)).toBe(false);
+  });
+
+  it('starts at the defaultValue when there is one', () => {
+    expect(getInitialFieldValue({ type: 'input', label: 'L', defaultValue: 'Inbox' })).toBe('Inbox');
+    expect(getInitialFieldValue({ type: 'select', label: 'L', options, defaultValue: 'b' })).toBe('b');
+    expect(getInitialFieldValue({ type: 'checkbox', label: 'L', defaultValue: true })).toBe(true);
+    expect(getInitialFieldValue({ type: 'checkbox-group', label: 'L', options, defaultValue: ['a'] })).toEqual(['a']);
+  });
+
+  it('keeps an empty-looking default as given and judges it empty', () => {
+    const field: MessageDialogField<unknown> = { type: 'input', label: 'L', defaultValue: '' };
+    expect(getInitialFieldValue(field)).toBe('');
+    expect(isFieldEmpty(field, '')).toBe(true);
+  });
+});
+
+describe('validateField', () => {
+  it('passes with nothing to check', () => {
+    expect(validateField({ type: 'input', label: 'L' }, 'x')).toBeNull();
+    expect(validateField({ type: 'input', label: 'L', required: true }, 'x')).toBeNull();
+  });
+
+  it('returns the required text for an empty required value and does not call validate', () => {
+    const validate = vi.fn(() => 'never');
+    const field: MessageDialogField<unknown> = { type: 'input', label: 'L', required: true, validate };
+    expect(validateField(field, '')).toBe('This field is required.');
+    expect(validateField(field, '', 'Fill it.')).toBe('Fill it.');
+    expect(validate).not.toHaveBeenCalled();
+  });
+
+  it('does not require an empty value when required is not set', () => {
+    const validate = vi.fn(() => null);
+    expect(validateField({ type: 'input', label: 'L', validate }, '')).toBeNull();
+    expect(validate).toHaveBeenCalledWith('');
+  });
+
+  it('returns the text of a validate that answers at once, and null for nothing', () => {
+    const taken = (value: string): string | null => (value === 'Inbox' ? 'This name is taken.' : null);
+    const field: MessageDialogField<unknown> = { type: 'input', label: 'L', validate: taken };
+    expect(validateField(field, 'Inbox')).toBe('This name is taken.');
+    expect(validateField(field, 'Other')).toBeNull();
+    expect(validateField({ type: 'input', label: 'L', validate: () => undefined }, 'x')).toBeNull();
+  });
+
+  it('returns the Promise of an async validate untouched', async () => {
+    const validate = vi.fn(() => Promise.resolve('Nope'));
+    const result = validateField({ type: 'input', label: 'L', validate }, 'x');
+    expect(result).toBeInstanceOf(Promise);
+    await expect(result).resolves.toBe('Nope');
+    const fine = validateField({ type: 'input', label: 'L', validate: () => Promise.resolve(null) }, 'x');
+    await expect(fine).resolves.toBeNull();
+    expect(validate).toHaveBeenCalledTimes(1);
+  });
+});
+
+// The signature of a `prompt` call: the result type follows the inline config.
+declare function prompt<F extends MessageDialogField<unknown>>(options: {
+  title: string;
+  field: F;
+}): Promise<MessageDialogFieldValue<F> | undefined>;
+describe('MessageDialogFieldValue', () => {
+  const title = 't';
+
+  it('gives the result type of each member', () => {
+    const run = (): void => {
+      expectTypeOf(prompt({ title, field: { type: 'input', label: 'Name' } })).resolves.toEqualTypeOf<
+        string | undefined
+      >();
+      expectTypeOf(
+        prompt({
+          title,
+          field: { type: 'input', label: 'Name', validate: (v) => (v === 'Inbox' ? 'This name is taken.' : null) },
+        }),
+      ).resolves.toEqualTypeOf<string | undefined>();
+      expectTypeOf(
+        prompt({ title, field: { type: 'textarea', label: 'Why', defaultValue: '', rows: 3 } }),
+      ).resolves.toEqualTypeOf<string | undefined>();
+      expectTypeOf(
+        prompt({
+          title,
+          field: {
+            type: 'select',
+            label: 'Role',
+            options: [
+              { value: 'admin', label: 'Admin' },
+              { value: 'viewer', label: 'Viewer', disabled: true },
+            ],
+          },
+        }),
+      ).resolves.toEqualTypeOf<string | null | undefined>();
+      expectTypeOf(
+        prompt({
+          title,
+          field: { type: 'select', label: 'Role', multiple: true, options: [{ value: 'admin', label: 'Admin' }] },
+        }),
+      ).resolves.toEqualTypeOf<readonly string[] | undefined>();
+      expectTypeOf(
+        prompt({
+          title,
+          field: { type: 'autocomplete', label: 'Who', multiple: true, options: [{ value: 'a', label: 'A' }] },
+        }),
+      ).resolves.toEqualTypeOf<readonly string[] | undefined>();
+      expectTypeOf(prompt({ title, field: { type: 'checkbox', label: 'Accept' } })).resolves.toEqualTypeOf<
+        boolean | undefined
+      >();
+      expectTypeOf(
+        prompt({
+          title,
+          field: { type: 'checkbox-group', label: 'Notify', options: [{ value: 'email', label: 'Email' }] },
+        }),
+      ).resolves.toEqualTypeOf<readonly string[] | undefined>();
+      expectTypeOf(
+        prompt({
+          title,
+          field: {
+            type: 'radio',
+            label: 'Plan',
+            options: [{ value: 1, label: 'One' }],
+            validate: (v) => (v === 1 ? 'no' : null),
+          },
+        }),
+      ).resolves.toEqualTypeOf<number | null | undefined>();
+    };
+    expect(run).toBeTypeOf('function');
+  });
+
+  it('refuses members that do not belong to the type', () => {
+    // @ts-expect-error options on input
+    const bad: MessageDialogField = { type: 'input', label: 'Name', options: [] };
+    // @ts-expect-error multiple on radio
+    const bad2: MessageDialogField = { type: 'radio', label: 'Plan', options: [], multiple: true };
+    expect([bad, bad2]).toHaveLength(2);
+  });
+});

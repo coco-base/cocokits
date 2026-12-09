@@ -1,38 +1,56 @@
 import { Component, signal, type Type } from '@angular/core';
+import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
 import { CckAvatarImports } from '@cocokits/angular/avatar';
 import { CckAvatarGroupImports } from '@cocokits/angular/avatar-group';
 import { CckAvatarLabelImports } from '@cocokits/angular/avatar-label';
 import { CckButton } from '@cocokits/angular/button';
+import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
+import { CckDateFieldImports } from '@cocokits/angular/date-field';
 import { CckFormField } from '@cocokits/angular/form-field';
+import { CckNumberFieldImports } from '@cocokits/angular/number-field';
 import { CckInput } from '@cocokits/angular/input';
 import { CckRadioImports } from '@cocokits/angular/radio';
 import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckToggleImports } from '@cocokits/angular/toggle';
 import { CckToggleGroupImports } from '@cocokits/angular/toggle-group';
 import { CckSelectImports } from '@cocokits/angular/select';
+import { CckTimeFieldImports } from '@cocokits/angular/time-field';
 import { CckTextarea } from '@cocokits/angular/textarea';
 import {
+  CckAutocompleteContentTheme,
+  CckAutocompleteTheme,
   CckAvatarGroupTheme,
   CckAvatarLabelTheme,
   CckAvatarTheme,
   CckButtonTheme,
   CckChipListTheme,
+  CckDateFieldTheme,
+  CckChipTheme,
   CckFormFieldTheme,
   CckInputTheme,
+  CckNumberFieldTheme,
   CckRadioGroupTheme,
   CckToggleGroupTheme,
   CckToggleTheme,
   CckRadioTheme,
   CckSelectTheme,
   CckTextareaTheme,
+  CckTimeFieldTheme,
 } from '../src/index';
 
 export const imports = [
+  ...CckAutocompleteImports,
+  CckAutocompleteTheme,
+  CckAutocompleteContentTheme,
   ...CckAvatarImports,
   ...CckAvatarGroupImports,
   ...CckAvatarLabelImports,
+  ...CckChipImports,
   ...CckChipListImports,
+  ...CckDateFieldImports,
+  ...CckTimeFieldImports,
+  ...CckNumberFieldImports,
   ...CckRadioImports,
   ...CckRadioGroupImports,
   ...CckToggleImports,
@@ -50,6 +68,10 @@ export const imports = [
   CckAvatarGroupTheme,
   CckAvatarLabelTheme,
   CckChipListTheme,
+  CckDateFieldTheme,
+  CckTimeFieldTheme,
+  CckNumberFieldTheme,
+  CckChipTheme,
   CckRadioTheme,
   CckRadioGroupTheme,
   CckToggleTheme,
@@ -92,6 +114,16 @@ export const rows: Row[] = [
       ),
   },
   {
+    child: 'autocomplete',
+    option: 'size',
+    parent: 'form-field',
+    template: (wrap) =>
+      fieldOf(
+        '<input [cckAutocomplete]="auto" data-testid="child" aria-label="Fruit" [size]="own()" /><cck-autocomplete #auto="cckAutocomplete"><cck-autocomplete-option value="a">A</cck-autocomplete-option></cck-autocomplete>',
+        wrap,
+      ),
+  },
+  {
     child: 'input',
     option: 'size',
     parent: 'form-field',
@@ -111,6 +143,28 @@ export const rows: Row[] = [
     template: (wrap) => fieldOf('<cck-chip-list data-testid="child" aria-label="Tags" [size]="own()" />', wrap),
   },
   {
+    child: 'date-field',
+    option: 'size',
+    parent: 'form-field',
+    template: (wrap) => fieldOf('<cck-date-field data-testid="child" aria-label="Day" [size]="own()" />', wrap),
+  },
+  {
+    child: 'time-field',
+    option: 'size',
+    parent: 'form-field',
+    template: (wrap) => fieldOf('<cck-time-field data-testid="child" aria-label="Start" [size]="own()" />', wrap),
+  },
+  {
+    child: 'number-field',
+    option: 'size',
+    parent: 'form-field',
+    template: (wrap) =>
+      fieldOf(
+        '<cck-number-field data-testid="child" [size]="own()"><input cckNumberFieldInput aria-label="Quantity" /></cck-number-field>',
+        wrap,
+      ),
+  },
+  {
     child: 'avatar',
     option: 'size',
     parent: 'avatar-label',
@@ -127,6 +181,15 @@ export const rows: Row[] = [
   { child: 'radio', option: 'labelPosition', parent: 'radio-group', template: radioOf('labelPosition') },
   { child: 'toggle', option: 'size', parent: 'toggle-group', template: toggleOf('size') },
   { child: 'toggle', option: 'color', parent: 'toggle-group', template: toggleOf('color') },
+  {
+    child: 'chip',
+    option: 'size',
+    parent: 'chip-list',
+    template: (wrap) =>
+      `<cck-chip-list aria-label="Tags" [value]="['Pizza']" [size]="parent()">${wrap(
+        '<cck-chip data-testid="child" [size]="own()">Pizza</cck-chip>',
+      )}</cck-chip-list>`,
+  },
 ];
 
 export const attrOf: Record<string, string> = {

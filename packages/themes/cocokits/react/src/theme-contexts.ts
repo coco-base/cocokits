@@ -28,7 +28,13 @@ export interface ParentThemeValues {
     readonly size?: Values<'toggle-group', 'size'>;
     readonly color?: Values<'toggle-group', 'color'>;
   };
-  readonly dialog: { readonly size?: Values<'dialog', 'size'> };
+  readonly chipList: { readonly size?: Values<'chip-list', 'size'> };
+  readonly dialog: {
+    readonly size?: Values<'dialog', 'size'>;
+    readonly placement?: Values<'dialog', 'placement'>;
+    readonly headerDivider?: Values<'dialog', 'headerDivider'>;
+    readonly footerDivider?: Values<'dialog', 'footerDivider'>;
+  };
   readonly tooltip: { readonly size?: Values<'tooltip', 'size'> };
 }
 
@@ -40,5 +46,6 @@ export const AvatarGroupThemeContext: Context<ParentThemeValues['avatarGroup']> 
 export const AvatarLabelThemeContext: Context<ParentThemeValues['avatarLabel']> = parentContext<'avatarLabel'>();
 export const RadioGroupThemeContext: Context<ParentThemeValues['radioGroup']> = parentContext<'radioGroup'>();
 export const ToggleGroupThemeContext: Context<ParentThemeValues['toggleGroup']> = parentContext<'toggleGroup'>();
+export const ChipListThemeContext: Context<ParentThemeValues['chipList']> = parentContext<'chipList'>();
 export const DialogThemeContext: Context<ParentThemeValues['dialog']> = parentContext<'dialog'>();
 export const TooltipThemeContext: Context<ParentThemeValues['tooltip']> = parentContext<'tooltip'>();

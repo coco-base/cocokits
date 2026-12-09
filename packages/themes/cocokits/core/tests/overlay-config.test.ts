@@ -26,10 +26,62 @@ describe('cocokitsThemeConfig overlay and group options', () => {
       expect(resolveThemeAttrs(cocokitsThemeConfig, anatomy)).toEqual({
         root: {},
         trigger: {},
-        content: { 'data-size': 'md' },
+        content: block === 'dialog' ? { 'data-size': 'md', 'data-placement': 'center' } : { 'data-size': 'md' },
       });
-      expect(resolveThemeAttrs(cocokitsThemeConfig, anatomy, { size: null }).content).toEqual({});
+      const withoutSize = resolveThemeAttrs(cocokitsThemeConfig, anatomy, { size: null }).content;
+      expect(withoutSize).toEqual(block === 'dialog' ? { 'data-placement': 'center' } : {});
     }
+  });
+
+  it('gives the dialog a placement on the content and a divider option on the header and on the footer', () => {
+    const { placement, headerDivider, footerDivider } = cocokitsThemeConfig.components.dialog;
+    expect(placement).toMatchObject({
+      attrName: 'placement',
+      values: ['center', 'start', 'end', 'top', 'bottom'],
+      default: 'center',
+      partNames: ['content'],
+    });
+    expect(headerDivider).toMatchObject({
+      attrName: 'header-divider',
+      values: [true, false],
+      default: false,
+      partNames: ['header'],
+    });
+    expect(footerDivider).toMatchObject({
+      attrName: 'footer-divider',
+      values: [true, false],
+      default: false,
+      partNames: ['footer'],
+    });
+  });
+
+  it('renders each dialog option on its own part only', () => {
+    const anatomy = defineAnatomy({
+      block: 'dialog',
+      parts: {
+        root: { name: 'Root', description: 'The root.' },
+        trigger: { name: 'Trigger', description: 'The trigger.' },
+        content: { name: 'Content', description: 'The content.' },
+        header: { name: 'Header', description: 'The header.' },
+        footer: { name: 'Footer', description: 'The footer.' },
+      },
+    });
+    const own = { placement: 'end', headerDivider: true, footerDivider: true } as const;
+    expect(resolveThemeAttrs(cocokitsThemeConfig, anatomy)).toEqual({
+      root: {},
+      trigger: {},
+      content: { 'data-size': 'md', 'data-placement': 'center' },
+      header: {},
+      footer: {},
+    });
+    expect(resolveThemeAttrs(cocokitsThemeConfig, anatomy, own)).toEqual({
+      root: {},
+      trigger: {},
+      content: { 'data-size': 'md', 'data-placement': 'end' },
+      header: { 'data-header-divider': '' },
+      footer: { 'data-footer-divider': '' },
+    });
+    expect(resolveThemeAttrs(cocokitsThemeConfig, anatomy, { placement: null }).content).toEqual({ 'data-size': 'md' });
   });
 
   it('gives the radio group the three options of its radios, with no default', () => {

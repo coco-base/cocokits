@@ -1,5 +1,8 @@
 import type { Component } from 'vue';
 import type { AsTag } from '@cocokits/vue-core';
+import type { ChipLabels } from '@cocokits/machines/chip';
+
+export type { ChipLabels };
 
 /**
  * A chip: one short value, such as a tag or a filter, with an optional button that removes it. It renders a
@@ -19,6 +22,10 @@ import type { AsTag } from '@cocokits/vue-core';
  * chip with the same parent. Without one, it is the previous chip, then the last tabbable element before the chip,
  * then the first one after it. Nothing moves when you keep the chip, or when focus is elsewhere. A `ChipList` moves
  * the focus of its own chips.
+ *
+ * A chip written inside a `ChipList` reports to the list. After `remove`, the list removes the value at the position
+ * of the chip. After `update:selected`, it flips `selected` of that value. A disabled or read-only list disables the
+ * chip. Write one chip per value, in order. The theme gives a chip written in a themed list the size of the list.
  *
  * @example
  * <Chip removable @remove="remove('Pizza')">Pizza</Chip>
@@ -87,6 +94,17 @@ export interface ChipProps {
    * @defaultValue "Remove <chip text>"
    */
   readonly removeLabel?: string | undefined;
+  /**
+   * The words the chip shows or announces: `remove`, the word before the chip text in the name of the remove button.
+   * A word you leave out comes from the config, then from the built-in text. `removeLabel` replaces the whole name.
+   *
+   * @example
+   * <Chip removable :labels="{ remove: 'Delete' }">Pizza</Chip>
+   *
+   * @cckSemantic chip.labels
+   * @defaultValue { remove: 'Remove' }
+   */
+  readonly labels?: Partial<ChipLabels> | undefined;
   /**
    * The tag or component to render as the root. The remove button is always a native `<button>`. It is ignored with
    * `asChild`.

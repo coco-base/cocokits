@@ -10,16 +10,40 @@ type DialogOptions = CocokitsThemeConfig['components']['dialog'];
 /** The `size` values of the cocokits theme. */
 export type DialogSize = DialogOptions['size']['values'][number];
 
-/** Props of the themed {@link Dialog.Root}: the base props plus the cocokits `size`. */
+/** The `placement` values of the cocokits theme. */
+export type DialogPlacement = DialogOptions['placement']['values'][number];
+
+/** Props of the themed {@link Dialog.Root}: the base props plus the cocokits theme options. */
 export interface DialogRootProps extends BaseDialogRootProps {
   /**
    * Width, padding and gap of the window, drawn on the content. The `Dialog.Content` of this dialog reads it.
    */
   readonly size?: DialogSize | null | undefined;
+  /**
+   * Where the window sits: the middle of the viewport, or docked to one edge as a side panel. Drawn on the content.
+   *
+   * @cckSemantic dialog.placement
+   */
+  readonly placement?: DialogPlacement | null | undefined;
+  /**
+   * A line below the header. Drawn on the header.
+   *
+   * @cckSemantic dialog.headerDivider
+   */
+  readonly headerDivider?: boolean | null | undefined;
+  /**
+   * A line above the footer. Drawn on the footer.
+   *
+   * @cckSemantic dialog.footerDivider
+   */
+  readonly footerDivider?: boolean | null | undefined;
 }
 
-function ThemedDialogRoot({ size, ...props }: DialogRootProps): ReactElement {
-  const parent = useMemo(() => ({ size }), [size]);
+function ThemedDialogRoot({ size, placement, headerDivider, footerDivider, ...props }: DialogRootProps): ReactElement {
+  const parent = useMemo(
+    () => ({ size, placement, headerDivider, footerDivider }),
+    [size, placement, headerDivider, footerDivider],
+  );
   return (
     <DialogThemeContext value={parent}>
       <BaseDialog.Root {...props} />
@@ -34,12 +58,13 @@ export interface DialogRootComponent {
 }
 
 /**
- * The cocokits Dialog root. It renders the base root and keeps `size` for its `Dialog.Content`, which draws it. It
- * renders no element and no attribute itself. The option resolves in order: the prop, then the `ThemeProvider`
- * override, then the config default; `null` removes the attribute. The theme needs a `ThemeProvider`.
+ * The cocokits Dialog root. It renders the base root and keeps `size`, `placement`, `headerDivider` and
+ * `footerDivider` for its `Dialog.Content`, which gives them to the window, the header and the footer. It renders no
+ * element and no attribute itself. Each option resolves in order: the prop, then the `ThemeProvider` override, then
+ * the config default; `null` removes the attribute. The theme needs a `ThemeProvider`.
  *
  * @example
- * <Dialog.Root size="lg">
+ * <Dialog.Root size="lg" placement="end" headerDivider>
  *   <Dialog.Trigger>Open</Dialog.Trigger>
  *   <Dialog.Content><Dialog.Title>Delete project</Dialog.Title></Dialog.Content>
  * </Dialog.Root>

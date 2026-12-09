@@ -54,26 +54,34 @@ describe('focus', () => {
   const outlined = collections.filter((c) => c.tokens.some((t) => t.name === 'focus-width'));
   const haloed = collections.filter((c) => c.tokens.some((t) => t.name === 'focus-ring-width'));
 
-  it('names the outline tokens for the button-like parts and the halo tokens for the five field boxes', () => {
+  it('names the outline tokens for the button-like parts and the halo tokens for the field boxes', () => {
     expect(outlined.map((c) => c.name).sort()).toEqual([
       'Accordion / Structure',
+      'Breadcrumb / Structure',
       'Button / Structure',
+      'Calendar / Structure',
       'Checkbox / Structure',
       'Chip / Structure',
+      'Collapsible / Structure',
       'Dialog__content / Structure',
       'Icon Button / Structure',
       'Popover__content / Structure',
       'Radio / Structure',
       'Switch / Structure',
+      'Table / Structure',
       'Tabs / Structure',
+      'Toast / Structure',
       'Toggle / Structure',
     ]);
     expect(haloed.map((c) => c.name).sort()).toEqual([
       'Chip List / Structure',
+      'Date Field / Structure',
       'Form Field / Structure',
       'Input / Structure',
+      'Number Field / Structure',
       'Select / Structure',
       'Textarea / Structure',
+      'Time Field / Structure',
     ]);
   });
 
@@ -101,7 +109,7 @@ describe('focus', () => {
     },
   );
 
-  it.each(['form-field', 'input', 'textarea', 'select', 'chip-list'])(
+  it.each(['form-field', 'input', 'textarea', 'select', 'chip-list', 'number-field'])(
     'draws the focus of the %s box as a --_focus border and a halo, and as an outline only in forced colors',
     (block) => {
       const halo = `box-shadow: 0 0 0 var(--cck-${block}-focus-ring-width) color-mix(in srgb, var(--_focus) var(--cck-${block}-focus-ring-mix), transparent)`;
@@ -222,7 +230,10 @@ describe('typography', () => {
     'Badge / Size#font-size': { sm: 'text-2xs', md: 'text-xs', lg: 'text-xs', xl: 'text-sm' },
     'Chip / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Chip List / Size#chip-font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
+    'Progress / Size#value-font-size': { xs: 'text-xs', sm: 'text-xs', md: 'text-sm', lg: 'text-sm' },
+    'Progress / Size#circle-value-font-size': { xs: 'text-sm', sm: 'text-sm', md: 'text-md', lg: 'text-lg' },
     'Tag / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
+    'Alert / Size#font-size': { sm: 'text-xs', md: 'text-sm', lg: 'text-sm' },
     'Tooltip__content / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Tooltip__content / Structure#description-font-size': 'text-xs',
     'Dialog__content / Structure#title-font-size': 'text-lg',
@@ -231,6 +242,8 @@ describe('typography', () => {
     'Menu__content / Structure#item-secondary-font-size': 'text-xs',
     'Select__content / Structure#group-label-font-size': 'text-xs',
     'Select__content / Structure#option-description-font-size': 'text-xs',
+    'Autocomplete__content / Structure#group-label-font-size': 'text-xs',
+    'Autocomplete__content / Structure#option-description-font-size': 'text-xs',
   };
   const fontSizes = allTokens.filter((t) => t.name.endsWith('font-size') && t.collection !== 'Theme / Typography');
 
@@ -294,7 +307,12 @@ describe('container and hover', () => {
   const SURFACE_FILLS = [
     'Accordion / Structure#trigger-hover-bg',
     'Dialog__content / Structure#close-hover-bg',
+    // The steppers of a number field fill on hover.
+    'Number Field / Structure#stepper-hover-bg',
     'Popover__content / Structure#close-hover-bg',
+    'Table / Structure#hover-bg',
+    'Toast / Structure#action-hover-bg',
+    'Toast / Structure#close-hover-bg',
   ];
 
   it('has no hover color token besides the neutral surface of a row and of a plain Close', () => {

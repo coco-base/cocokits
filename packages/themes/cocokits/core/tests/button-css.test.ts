@@ -22,7 +22,10 @@ const componentsDir = join(root, 'src', 'styles', 'components');
  * helper partials of the `select` and `form-field` blocks. Entries without rules have no `var()`.
  */
 const sources = readdirSync(componentsDir)
-  .filter((file) => file.endsWith('.scss'))
+  // `_segmented-field.scss` is the shared mixin of the Date field and the Time field: it builds its token names from
+  // the block it is given, so its blocks are checked through their compiled sheets (date-field-css.test.ts).
+  // `_option-list.scss` takes its block as a parameter: the built sheets that include it are checked instead.
+  .filter((file) => file.endsWith('.scss') && file !== '_segmented-field.scss' && file !== '_option-list.scss')
   .map((file) => ({
     file,
     block: basename(file, '.scss')
@@ -45,6 +48,8 @@ const INLINE_PROPERTIES = [
   '--available-height',
   '--cck-popover-slide-x',
   '--cck-popover-slide-y',
+  // Written by the base on the Progress root: the done part as a percentage, not a token.
+  '--progress-percent',
   // The Tooltip partial sets its slide offsets for its keyframes.
   '--cck-tooltip-slide-x',
   '--cck-tooltip-slide-y',
@@ -59,6 +64,10 @@ const INLINE_PROPERTIES = [
   '--cck-select-content-max-height',
   // Written by the base on the Accordion content: measured geometry, not a token (architecture §4).
   '--accordion-content-height',
+  // Written by the base on the Collapsible content, and by the Collapsible root for its indicator.
+  '--collapsible-content-height',
+  '--cck-collapsible-indicator-order',
+  '--cck-collapsible-indicator-margin-start',
 ];
 /** Tokens a block reads besides its own: the Toggle group reads the size tokens of the Toggle (`alsoFor`) and the Toggle's focus width. */
 const ALSO_READS: Readonly<Record<string, readonly string[]>> = { 'toggle-group': ['--cck-toggle-'] };
@@ -67,6 +76,8 @@ const HOVER_BLOCKS = [
   // The outline and basic variants tint on hover (button-css.test.ts and icon-button-css.test.ts assert it).
   'button',
   'icon-button',
+  // The header buttons and the days tint on hover and press with a state layer (calendar-css.test.ts asserts it).
+  'calendar',
   // The header of a default or group item fills on hover (accordion-css.test.ts asserts it).
   'accordion',
   'form-field',
@@ -77,15 +88,26 @@ const HOVER_BLOCKS = [
   'radio',
   'tabs',
   'popover',
+  // The plain action and the plain Close fill on hover (toast-css.test.ts asserts it).
+  'toast',
   'dialog',
   'select',
+  'autocomplete',
   // A chip's remove button tints on hover; a chip list's box shows it on its border, as a text box.
   'chip',
   'chip-list',
+  // The steppers of a number field fill on hover and press; its box shows hover on its border.
+  'number-field',
   'menu',
   // The Toggle tints on hover as the Button; in a group its label takes the main text color on hover.
   'toggle',
   'toggle-group',
+  // A body row highlights on hover, and the triggers tint (table-css.test.ts asserts it).
+  'table',
+  // The link changes its color on hover (breadcrumb-css.test.ts asserts it).
+  'breadcrumb',
+  // The two actions of a message dialog are Buttons in look (message-dialog-css.test.ts asserts them).
+  'message-dialog',
 ];
 const defined = (name: string): boolean => INLINE_PROPERTIES.includes(name) || tokensCss.includes(`${name}:`);
 /** A private custom property of one partial (`--_fill`, `--_ink`, `--_focus`): no token, set and read in the partial. */
@@ -137,8 +159,8 @@ const FILL_BLOCKS = sources
   .map(({ block }) => block);
 
 describe('controls with a fill', () => {
-  it('are the Button, the Icon button, the Chip, the Switch and the Toggle', () => {
-    expect([...FILL_BLOCKS].sort()).toEqual(['button', 'chip', 'icon-button', 'switch', 'toggle']);
+  it('are the Button, the Icon button, the Chip, the message dialog actions, the Switch and the Toggle', () => {
+    expect([...FILL_BLOCKS].sort()).toEqual(['button', 'chip', 'icon-button', 'message-dialog', 'switch', 'toggle']);
   });
 
   it.each(FILL_BLOCKS)('%s has a :hover and an :active state layer, and neither reaches a disabled one', (block) => {
@@ -149,9 +171,12 @@ describe('controls with a fill', () => {
     const active = layers.filter(({ item }) => item.includes(':active'));
     expect(hover.length, 'hover').toBeGreaterThan(0);
     expect(active.length, 'active').toBeGreaterThan(0);
-    for (const { body } of hover) expect(body).toContain(`var(--cck-${block}-hover-mix)`);
-    for (const { body } of active) expect(body).toContain(`var(--cck-${block}-active-mix)`);
-    for (const { item } of [...hover, ...active]) expect(item, item).toMatch(/:not\([^)]*disabled/);
+    // The message dialog actions name their tokens `action-*` and are blocked by `data-pending`, not by disabled.
+    const own = block === 'message-dialog' ? 'message-dialog-action' : block;
+    const blocked = block === 'message-dialog' ? /:not\([^)]*pending/ : /:not\([^)]*disabled/;
+    for (const { body } of hover) expect(body).toContain(`var(--cck-${own}-hover-mix)`);
+    for (const { body } of active) expect(body).toContain(`var(--cck-${own}-active-mix)`);
+    for (const { item } of [...hover, ...active]) expect(item, item).toMatch(blocked);
   });
 });
 

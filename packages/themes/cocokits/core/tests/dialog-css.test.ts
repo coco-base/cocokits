@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { declarationsOf, outsideReducedMotion, read, reducedMotionBlocks, tokensCss } from './css-test-helpers';
+import {
+  declarationsInList,
+  declarationsOf,
+  outsideReducedMotion,
+  read,
+  reducedMotionBlocks,
+  selectorsOf,
+  tokensCss,
+} from './css-test-helpers';
 
 const css = read('dist', 'components', 'dialog.css');
 /** The plain Close: a Button or an IconButton used as Close keeps its own look. */
@@ -117,5 +125,106 @@ describe('dialog output', () => {
     expect(rule).toContain(`--_room: ${ROOM}`);
     expect(rule).toContain('padding: var(--_room)');
     expect(rule).toContain('margin: calc(-1 * var(--_room))');
+  });
+
+  describe('placement', () => {
+    const at = (placement: string): string => `.cck-dialog__content[open][data-placement=${placement}]`;
+    // The rule of one placement: its own declarations and those of the rule it shares with its pair.
+    const ruleOf = (placement: string): string =>
+      `${declarationsOf(css, at(placement)) ?? ''}${declarationsInList(css, at(placement)) ?? ''}`;
+    const DOCKED = [
+      ['start', ['margin-inline: 0 auto', 'margin-block: 0'], 'border-inline-end-width', '100%'],
+      ['end', ['margin-inline: auto 0', 'margin-block: 0'], 'border-inline-start-width', '100%'],
+      ['top', ['margin-block: 0 auto', 'margin-inline: 0'], 'border-block-end-width', 'fit-content'],
+      ['bottom', ['margin-block: auto 0', 'margin-inline: 0'], 'border-block-start-width', 'fit-content'],
+    ] as const;
+
+    it.each(DOCKED)('docks %s with margins, no radius and one border side', (placement, margins, side, block) => {
+      const rule = ruleOf(placement);
+      for (const line of margins) expect(rule, line).toContain(line);
+      expect(rule).toContain('border-radius: 0');
+      expect(rule).toContain('border-width: 0');
+      expect(rule).toContain(`${side}: var(--cck-dialog-border-width)`);
+      expect(rule).toContain(`block-size: ${block}`);
+      expect(rule).not.toMatch(/(^|[\s;])(position|inset|transform)\s*:/);
+    });
+
+    it('fills the height at start and end, and the width at top and bottom', () => {
+      for (const placement of ['start', 'end']) {
+        const rule = ruleOf(placement);
+        expect(rule).toContain('inline-size: calc(100% - var(--cck-dialog-viewport-margin))');
+        expect(rule).toContain('max-block-size: 100%');
+      }
+      for (const placement of ['top', 'bottom']) {
+        const rule = ruleOf(placement);
+        expect(rule).toContain('inline-size: 100%');
+        expect(rule).toContain('max-inline-size: none');
+        expect(rule).toContain('max-block-size: calc(100% - var(--cck-dialog-viewport-margin))');
+      }
+    });
+
+    it('has no rule for center and outranks the non-modal rule by order and specificity', () => {
+      expect(css).not.toContain('data-placement=center');
+      const nonModal = css.indexOf('.cck-dialog__content[open]:not(:modal)');
+      expect(nonModal).toBeGreaterThan(-1);
+      for (const [placement] of DOCKED) expect(css.indexOf(at(placement))).toBeGreaterThan(nonModal);
+    });
+
+    it('slides each docked placement from its own edge with an animation, only without a reduced-motion preference', () => {
+      const motion = reducedMotionBlocks(css).join('\n');
+      for (const [placement] of DOCKED) {
+        expect(motion).toContain(`.cck-dialog__content[data-state=open][data-placement=${placement}]`);
+        expect(motion).toContain(`.cck-dialog__content[data-state=closed][data-placement=${placement}]`);
+        expect(motion).toContain(`cck-dialog-${placement}-in`);
+        expect(motion).toContain(`cck-dialog-${placement}-out`);
+      }
+      expect(css).not.toMatch(/transition:[^;]*translate/);
+    });
+
+    it('draws the inner edge of a docked panel in CanvasText in forced colors', () => {
+      const forced = css.split('@media (forced-colors: active)')[1] ?? '';
+      expect(forced).toContain('[data-placement]');
+      expect(forced).toContain('CanvasText');
+    });
+  });
+
+  describe('dividers', () => {
+    const HEADER = '.cck-dialog__header[data-header-divider]';
+    const FOOTER = '.cck-dialog__footer[data-footer-divider]';
+    const line = (side: string): string =>
+      `${side}: var(--cck-dialog-divider-width) solid var(--cck-dialog-divider-color)`;
+
+    it('draws the header line at its block end, from border to border, with the content gap on both sides', () => {
+      const rule = declarationsOf(css, HEADER) ?? '';
+      expect(rule).toContain(line('border-block-end'));
+      expect(rule).toContain('margin-inline: calc(-1 * var(--cck-dialog-padding))');
+      expect(rule).toContain('padding-inline: var(--cck-dialog-padding)');
+      expect(rule).toContain('padding-block-end: var(--cck-dialog-gap)');
+    });
+
+    it('draws the footer line at its block start, with the content gap on both sides', () => {
+      const rule = declarationsOf(css, FOOTER) ?? '';
+      expect(rule).toContain(line('border-block-start'));
+      expect(rule).toContain('margin-inline: calc(-1 * var(--cck-dialog-padding))');
+      expect(rule).toContain('padding-inline: var(--cck-dialog-padding)');
+      expect(rule).toContain('padding-block-start: var(--cck-dialog-gap)');
+    });
+
+    it('uses the part own attribute, never a selector from the content down', () => {
+      const selectors = selectorsOf(css).filter((s) => /data-(header|footer)-divider/.test(s));
+      expect(selectors.length).toBeGreaterThan(0);
+      for (const selector of selectors) expect(selector).not.toMatch(/\.cck-dialog__content[\s>+~]/);
+    });
+
+    it('is CanvasText in forced colors', () => {
+      const forced = css.split('@media (forced-colors: active)')[1] ?? '';
+      expect(forced).toContain('data-header-divider');
+      expect(forced).toContain('data-footer-divider');
+    });
+
+    it('keeps the footer space of a wrapper of the author as a margin, so the line has the gap above it too', () => {
+      const rule = declarationsOf(css, '.cck-dialog__footer:not(.cck-dialog__content > *)') ?? '';
+      expect(rule).toContain('margin-block-start: var(--cck-dialog-gap)');
+    });
   });
 });

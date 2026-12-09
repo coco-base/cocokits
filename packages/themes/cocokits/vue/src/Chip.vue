@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue';
+import { inject, useTemplateRef } from 'vue';
 import { Chip as BaseChip, type ChipEmits } from '@cocokits/vue/chip';
 import { provideThemeOptions } from '@cocokits/vue-core';
+import { resolveInheritedValue } from '@cocokits/theme-cocokits';
 import { forwardModels } from './forward-models';
+import { chipListThemeKey } from './theme-keys';
 import type { ChipProps } from './chip.types';
 
 defineOptions({ name: 'Chip' });
@@ -14,6 +16,7 @@ const props = withDefaults(defineProps<ChipProps>(), {
   selected: undefined,
   defaultSelected: undefined,
   removeLabel: undefined,
+  labels: undefined,
   as: undefined,
   asChild: undefined,
   size: undefined,
@@ -47,7 +50,8 @@ defineExpose({
   },
 });
 
-provideThemeOptions('chip', () => ({ size: props.size }));
+const list = inject(chipListThemeKey, null);
+provideThemeOptions('chip', () => ({ size: resolveInheritedValue(props.size, list?.().size) }));
 </script>
 
 <template>
@@ -59,6 +63,7 @@ provideThemeOptions('chip', () => ({ size: props.size }));
     :disabled="disabled"
     :default-selected="defaultSelected"
     :remove-label="removeLabel"
+    :labels="labels"
     :as="as"
     :as-child="asChild"
     @remove="emit('remove')"

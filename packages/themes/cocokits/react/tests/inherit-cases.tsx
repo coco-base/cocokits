@@ -1,16 +1,21 @@
 import type { ReactElement } from 'react';
 import {
+  Autocomplete,
   Avatar,
   AvatarGroup,
   AvatarLabel,
+  Chip,
   ChipList,
+  DateField,
   FormField,
+  NumberField,
   Radio,
   RadioGroup,
   Toggle,
   ToggleGroup,
   Select,
   Textarea,
+  TimeField,
 } from '../src/index';
 
 type Value = string | null | undefined;
@@ -132,6 +137,25 @@ export const inheritCases: InheritCase[] = [
     ),
   },
   {
+    name: 'autocomplete from form field',
+    root: 'cck-autocomplete__input',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <FormField size={loose(p)}>
+        <Autocomplete.Root size={loose(o)}>
+          <Autocomplete.Input aria-label="Fruit" />
+          <Autocomplete.Content>
+            <Autocomplete.Item value="a">
+              <Autocomplete.ItemText>A</Autocomplete.ItemText>
+            </Autocomplete.Item>
+          </Autocomplete.Content>
+        </Autocomplete.Root>
+      </FormField>
+    ),
+  },
+  {
     name: 'textarea from form field',
     root: 'cck-textarea',
     attr: 'data-size',
@@ -153,6 +177,56 @@ export const inheritCases: InheritCase[] = [
       <FormField size={loose(p)}>
         <ChipList aria-label="Tags" size={loose(o)} />
       </FormField>
+    ),
+  },
+  {
+    name: 'date field from form field',
+    root: 'cck-date-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <FormField size={loose(p)}>
+        <DateField.Root aria-label="Day" size={loose(o)} />
+      </FormField>
+    ),
+  },
+  {
+    name: 'time field from form field',
+    root: 'cck-time-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <FormField size={loose(p)}>
+        <TimeField.Root aria-label="Start" size={loose(o)} />
+      </FormField>
+    ),
+  },
+  {
+    name: 'number field from form field',
+    root: 'cck-number-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <FormField size={loose(p)}>
+        <NumberField.Root size={loose(o)}>
+          <NumberField.Input aria-label="Quantity" />
+        </NumberField.Root>
+      </FormField>
+    ),
+  },
+  {
+    name: 'chip from chip list',
+    root: 'cck-chip',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => (
+      <ChipList aria-label="Tags" defaultValue={['Pizza']} size={loose(p)}>
+        <Chip size={loose(o)}>Pizza</Chip>
+      </ChipList>
     ),
   },
 ];

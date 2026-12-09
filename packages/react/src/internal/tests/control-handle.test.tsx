@@ -4,8 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { createRef, type ReactElement, type RefObject } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ChipList, type ChipListElement } from '../../chip-list';
+import { DateField, type DateFieldElement } from '../../date-field';
 import { Input, type InputElement } from '../../input';
+import { NumberField, type NumberFieldElement } from '../../number-field';
 import { Textarea, type TextareaElement } from '../../textarea';
+import { TimeField, type TimeFieldElement } from '../../time-field';
 
 afterEach(cleanup);
 
@@ -16,6 +19,16 @@ const submittedControls: [string, (ref: ResetRef) => ReactElement][] = [
   ['Input', (ref) => <Input ref={ref as RefObject<InputElement | null>} aria-label="Name" />],
   ['Textarea', (ref) => <Textarea ref={ref as RefObject<TextareaElement | null>} aria-label="Name" />],
   ['ChipList', (ref) => <ChipList ref={ref as RefObject<ChipListElement | null>} aria-label="Name" />],
+  ['DateField', (ref) => <DateField.Root ref={ref as RefObject<DateFieldElement | null>} aria-label="Name" />],
+  ['TimeField', (ref) => <TimeField.Root ref={ref as RefObject<TimeFieldElement | null>} aria-label="Name" />],
+  [
+    'NumberField',
+    (ref) => (
+      <NumberField.Root ref={ref as RefObject<NumberFieldElement | null>}>
+        <NumberField.Input aria-label="Name" />
+      </NumberField.Root>
+    ),
+  ],
 ];
 
 describe('focus() and reset() through the ref', () => {
@@ -80,6 +93,40 @@ describe('focus() and reset() through the ref', () => {
     expect(container.querySelector('[data-submitted]')).toBeNull();
   });
 
+  it.each([
+    [
+      'DateField',
+      'month',
+      (ref: RefObject<DateFieldElement | null>) => (
+        <DateField.Root ref={ref} aria-label="Day" locale="en-US" defaultValue="2026-06-15" />
+      ),
+    ],
+    [
+      'TimeField',
+      'hour',
+      (ref: RefObject<TimeFieldElement | null>) => (
+        <TimeField.Root ref={ref} aria-label="Start" locale="en-US" defaultValue="2026-06-15T09:30" />
+      ),
+    ],
+  ] as const)(
+    '%s: focus() focuses the first segment and reset() keeps the value and tells nobody',
+    async (_name, first, renderField) => {
+      const user = userEvent.setup();
+      const ref = createRef<{ focus: () => void; reset: () => void }>();
+      render(renderField(ref as never));
+      act(() => {
+        ref.current?.focus();
+      });
+      expect(document.activeElement).toBe(document.querySelector(`[data-type="${first}"]`));
+      await user.keyboard('{ArrowUp}');
+      const text = document.activeElement?.textContent;
+      act(() => {
+        ref.current?.reset();
+      });
+      expect(document.querySelector(`[data-type="${first}"]`)?.textContent).toBe(text);
+    },
+  );
+
   it('ChipList: focus() focuses the text box and reset() keeps values and text', async () => {
     const user = userEvent.setup();
     const ref = createRef<ChipListElement>();
@@ -94,6 +141,27 @@ describe('focus() and reset() through the ref', () => {
     });
     expect(document.querySelectorAll('.cck-chip')).toHaveLength(2);
     expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('C');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('NumberField: focus() focuses the input and reset() keeps the number and the text', async () => {
+    const user = userEvent.setup();
+    const ref = createRef<NumberFieldElement>();
+    const onValueChange = vi.fn();
+    render(
+      <NumberField.Root ref={ref} defaultValue={2} onValueChange={onValueChange}>
+        <NumberField.Input aria-label="Quantity" />
+      </NumberField.Root>,
+    );
+    ref.current?.focus();
+    expect(document.activeElement).toBe(screen.getByRole('spinbutton'));
+    await user.type(screen.getByRole('spinbutton'), '5');
+    onValueChange.mockClear();
+    act(() => {
+      ref.current?.reset();
+    });
+    expect(screen.getByRole<HTMLInputElement>('spinbutton').value).toBe('25');
+    expect(document.querySelector('[data-dirty]')).toBeNull();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });

@@ -1,0 +1,41 @@
+<ng-content />
+@if (written().length === 0) { @for (entry of items(); track $index) { @let chip = parts().chip(entry);
+<cck-chip [removable]="chip.removable" [disabled]="chip.disabled" [selected]="chip.selected">{{ chip.value }}</cck-chip>
+} }
+<input
+  #input
+  [class]="parts().input.class"
+  [cckAttrs]="theme().input"
+  [attr.type]="parts().input.type"
+  [attr.id]="parts().input.id"
+  [attr.autocomplete]="parts().input.autocomplete"
+  [attr.form]="parts().input.form ?? null"
+  [attr.placeholder]="parts().input.placeholder"
+  [attr.disabled]="parts().input.disabled ? '' : null"
+  [attr.readonly]="parts().input.readonly ? '' : null"
+  [attr.aria-required]="parts().input['aria-required']"
+  [attr.aria-invalid]="parts().input['aria-invalid']"
+  [attr.aria-describedby]="parts().input['aria-describedby']"
+  [attr.aria-label]="ariaLabel() ?? null"
+  [attr.aria-labelledby]="ariaLabelledBy() ?? null"
+  [value]="draft()"
+  (input)="onInput($event)"
+  (keydown)="onKeyDown($event)"
+  (paste)="onPaste($event)"
+  (blur)="onInputBlur($event)"
+/>
+@for (entry of hiddenEntries(); track $index) {
+<input
+  type="text"
+  tabindex="-1"
+  aria-hidden="true"
+  autocomplete="off"
+  [attr.style]="hiddenStyle"
+  [attr.name]="parts().formInput.name"
+  [attr.form]="form() ?? null"
+  [attr.required]="parts().formInput.required ? '' : null"
+  [attr.disabled]="parts().formInput.disabled ? '' : null"
+  [attr.value]="entry"
+  (invalid)="onInvalid($event)"
+/>
+}
