@@ -50,7 +50,7 @@ defineSlots<{
      * @cckSemantic none
      * @cckParity Slot prop: the list of the visible nodes.
      */
-    nodes: readonly TreeNode[];
+    nodes: readonly TreeNode<T>[];
   }): unknown;
 }>();
 
@@ -75,7 +75,7 @@ const activeKey = shallowRef<string | undefined>(undefined);
 // The mounted items. Empty on the server and in the first client render, so the markup matches.
 const registered = shallowRef<readonly TreeItemRegistration[]>([]);
 let focused: { readonly key: string; readonly element: HTMLElement } | undefined;
-let previousNodes: readonly TreeNode[] = nodes.value;
+let previousNodes: readonly TreeNode<T>[] = nodes.value;
 
 const itemFacts = computed(() => {
   const facts: Record<string, TreeItemFacts> = {};

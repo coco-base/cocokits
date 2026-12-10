@@ -30,7 +30,7 @@ defineSlots<{
      * @cckParity Slot prop: the list of the visible nodes.
      * @remarks Slot prop: the list of the visible nodes.
      */
-    nodes: readonly TreeNode[];
+    nodes: readonly TreeNode<T>[];
   }): unknown;
 }>();
 

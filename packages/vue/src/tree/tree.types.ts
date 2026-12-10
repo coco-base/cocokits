@@ -4,9 +4,6 @@ import type { TreeChangeReason, TreeNode, TreeNodeConfig, TreeSelectionMode } fr
 
 export type { TreeChangeReason, TreeNode, TreeNodeConfig, TreeSelectionMode };
 
-/** The list of visible nodes the root gives its slot. */
-export type TreeNodeList<T> = readonly TreeNode<T>[];
-
 /**
  * The root of a tree: a list of nodes that open and close, such as a file explorer or a nested navigation. It
  * renders a `<div role="tree">`. You give it your data with `items`, `getKey` and `getChildren`, and it gives the
