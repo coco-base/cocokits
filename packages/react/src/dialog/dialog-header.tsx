@@ -9,8 +9,8 @@ function DialogHeaderImpl(props: DialogSectionProps): ReactElement {
 }
 
 /**
- * The first block of the dialog: the title and the Close button belong here. It has no role, and the theme draws
- * the divider below it. It renders a `<div>` inside `Dialog.Content`.
+ * The first block of the dialog: the title and the Close button belong here. It has no role, and the theme can
+ * draw a divider below it. It renders a `<div>` inside `Dialog.Content`.
  *
  * @example
  * <Dialog.Content>

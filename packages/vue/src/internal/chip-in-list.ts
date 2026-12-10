@@ -1,9 +1,24 @@
 import type { InjectionKey } from 'vue';
 
 /**
- * Provided by a Chip List to the chips it renders. A chip that finds it is not standalone: the list moves the focus
+ * What a Chip List gives the chips inside it, written or drawn by the list. The chips are found by position: the nth
+ * chip, a direct child of the list root, is the chip of the nth value.
+ *
+ * @internal
+ */
+export interface ChipListLink {
+  /** Whether the list disables every chip (it is disabled or read-only). */
+  readonly disabled: () => boolean;
+  /** Removes the entry at the position of this chip, after the chip has reported its own removal. */
+  readonly remove: (chip: HTMLElement) => void;
+  /** Flips the selected state of the entry at the position of this chip, after the chip has reported it. */
+  readonly toggle: (chip: HTMLElement) => void;
+}
+
+/**
+ * Provided by a Chip List to the chips it holds. A chip that finds it is not standalone: the list moves the focus
  * after a removal, so the chip tracks nothing.
  *
  * @internal
  */
-export const CHIP_IN_LIST_KEY: InjectionKey<true> = Symbol('cck-chip-in-list');
+export const CHIP_LIST_LINK_KEY: InjectionKey<ChipListLink> = Symbol('cck-chip-list-link');

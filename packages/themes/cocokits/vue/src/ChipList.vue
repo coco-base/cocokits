@@ -1,10 +1,10 @@
 <script setup lang="ts" generic="T extends ChipListEntry = string">
-import { inject, useTemplateRef } from 'vue';
+import { inject, provide, useTemplateRef } from 'vue';
 import { ChipList as BaseChipList, type ChipListEmits, type ChipListEntry } from '@cocokits/vue/chip-list';
 import { provideThemeOptions } from '@cocokits/vue-core';
 import { resolveInheritedValue } from '@cocokits/theme-cocokits';
 import { forwardModels } from './forward-models';
-import { formFieldThemeKey } from './theme-keys';
+import { chipListThemeKey, formFieldThemeKey } from './theme-keys';
 import type { ChipListProps } from './chip-list.types';
 
 defineOptions({ name: 'ChipList' });
@@ -19,6 +19,9 @@ const props = withDefaults(defineProps<ChipListProps<T>>(), {
   name: undefined,
   form: undefined,
   addOnBlur: undefined,
+  addOnPaste: undefined,
+  delimiter: undefined,
+  max: undefined,
   disabled: undefined,
   readonly: undefined,
   required: undefined,
@@ -38,7 +41,7 @@ const props = withDefaults(defineProps<ChipListProps<T>>(), {
 const emit = defineEmits<ChipListEmits<T>>();
 
 defineSlots<{
-  /** The one child the root merges onto, used with `asChild` only. When not set, the list renders its own element. */
+  /** The chips written in the list, or with `asChild` the one child the root merges onto. When not set, the list draws its chips. */
   default?(): unknown;
 }>();
 
@@ -78,6 +81,8 @@ defineExpose({
 const field = inject(formFieldThemeKey, null);
 const size = () => resolveInheritedValue(props.size, field?.().size);
 provideThemeOptions('chip-list', () => ({ size: size() }));
+// The chips written inside that set no size of their own take it.
+provide(chipListThemeKey, () => ({ size: size() }));
 </script>
 
 <template>
@@ -93,6 +98,9 @@ provideThemeOptions('chip-list', () => ({ size: size() }));
     :name="name"
     :form="form"
     :add-on-blur="addOnBlur"
+    :add-on-paste="addOnPaste"
+    :delimiter="delimiter"
+    :max="max"
     :disabled="disabled"
     :readonly="readonly"
     :required="required"

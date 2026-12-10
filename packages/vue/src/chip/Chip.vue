@@ -21,13 +21,14 @@ import {
   type ChipPlace,
 } from '@cocokits/machines/chip';
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
-import { CHIP_IN_LIST_KEY } from '../internal/chip-in-list';
+import { CHIP_LIST_LINK_KEY } from '../internal/chip-in-list';
 import { Nodes } from '../internal/own-content';
 import { useDefaultModel } from '../internal/use-default-model';
 import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import { usePartIcon } from '../internal/use-part-icon';
 import { SvgIcon } from '../svg-icon';
+import { useChipConfig } from './chip.config';
 import type { ChipEmits, ChipProps } from './chip.types';
 
 defineOptions({ name: 'CckChip', inheritAttrs: false });
@@ -40,6 +41,7 @@ const props = withDefaults(defineProps<ChipProps>(), {
   selected: undefined,
   defaultSelected: undefined,
   removeLabel: undefined,
+  labels: undefined,
   as: 'div',
   asChild: false,
 });
@@ -64,21 +66,26 @@ const removeIcon = usePartIcon(chipAnatomy.block, 'remove');
 const checkIcon = usePartIcon(chipAnatomy.block, 'check');
 // `undefined` is a plain chip; `true` or `false` is a selectable one.
 const selected = useDefaultModel(props, 'selected', props.defaultSelected);
+const config = useChipConfig(() => ({ labels: props.labels }));
+// A chip in a Chip List (written or drawn by it) reports to the list, and the list disables it with itself.
+const link = inject(CHIP_LIST_LINK_KEY, undefined);
+const disabled = computed(() => props.disabled === true || link?.disabled() === true);
 const parts = computed(() =>
   getChipProps({
     id: props.id ?? generatedId,
     removable: props.removable,
-    disabled: props.disabled,
+    disabled: disabled.value,
     selected: selected.value,
     removeLabel: props.removeLabel,
+    removeText: config.value.labels?.remove,
   }),
 );
 
 const root = useTemplateRef<ComponentPublicInstance>('root');
 
-// A chip a Chip List renders tracks nothing: the list moves the focus. A standalone chip keeps where it sat while
+// A chip in a Chip List tracks nothing: the list moves the focus. A standalone chip keeps where it sat while
 // focus is inside it, because removing a focused node fires no reliable `focusout`.
-const inList = inject(CHIP_IN_LIST_KEY, false);
+const inList = link !== undefined;
 let focusInside = false;
 let place: ChipPlace | undefined;
 
@@ -127,12 +134,17 @@ const rootBound = (): Record<string, unknown> =>
 /** The remove button, a native button; a disabled chip never gets here, but the guard keeps the promise. */
 function onRemove(): void {
   recordPlace();
-  if (props.disabled !== true) emit('remove');
+  if (!disabled.value) emit('remove');
+  const element = rootElementOf(root.value);
+  if (element) link?.remove(element as HTMLElement);
 }
 
 /** A press on the toggle of a selectable chip flips `selected`. */
 function onToggle(): void {
-  if (props.disabled !== true && selected.value !== undefined) selected.value = !selected.value;
+  if (disabled.value || selected.value === undefined) return;
+  selected.value = !selected.value;
+  const element = rootElementOf(root.value);
+  if (element) link?.toggle(element as HTMLElement);
 }
 
 /** The check, the text wrapper (a toggle button on a selectable chip) and the remove button, written once for both renderings. */

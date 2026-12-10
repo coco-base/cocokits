@@ -1,0 +1,5 @@
+@use '_message-dialog' as message-dialog;
+
+@layer cocokits {
+  @include message-dialog.rules;
+}

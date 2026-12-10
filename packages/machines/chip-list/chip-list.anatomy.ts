@@ -8,7 +8,7 @@ export const chipListAnatomy: Anatomy<'chip-list', { readonly root: AnatomyPart;
       root: {
         name: 'Root',
         description:
-          'The box. It holds one chip per value, then the text box, and renders the facts as `data-*`; it has no role.',
+          'The box. It holds the chips, its own or the ones written inside it, then the text box, and renders the facts as `data-*`; it has no role.',
       },
       input: {
         name: 'Input',

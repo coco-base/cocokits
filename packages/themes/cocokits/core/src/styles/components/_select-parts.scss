@@ -123,83 +123,6 @@
     border-block-start: var(--cck-select-content-border-width) solid var(--cck-select-content-border-color);
   }
 
-  // The message while no option matches: a centred line of muted text.
-  .cck-select__empty {
-    box-sizing: border-box;
-    display: block;
-    flex: none;
-    padding: var(--cck-select-empty-padding-block) var(--cck-select-option-padding-inline);
-    color: var(--cck-select-empty-color);
-    text-align: center;
-
-    // The status region is in the DOM before its message, so while it is empty it takes no box. It keeps its
-    // `display`, so it stays in the accessibility tree.
-    &:empty {
-      padding: 0;
-      block-size: 0;
-    }
-
-    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
-    &[hidden] {
-      display: none;
-    }
-  }
-
-  .cck-select__option-leading {
-    box-sizing: border-box;
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    order: 1;
-    font-size: var(--cck-select-option-leading-icon-size);
-    color: var(--cck-select-option-leading-color);
-
-    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
-    &[hidden] {
-      display: none;
-    }
-  }
-
-  // A second line under the text, as wide as the row, after the leading part, the text and the check. The indents
-  // below put it under the text: the leading part and the box of a multiple list come before the text. Its own
-  // width stays out of the width of the row (`contain`), so the list is as wide as its widest single line and a
-  // long description wraps.
-  .cck-select__option-description {
-    box-sizing: border-box;
-    display: block;
-    flex: 1 0 100%;
-    contain: inline-size;
-    order: 4;
-    color: var(--cck-select-option-description-color);
-    font-family: var(--cck-select-option-description-font-family);
-    font-size: var(--cck-select-option-description-font-size);
-    font-weight: var(--cck-select-option-description-font-weight);
-    line-height: var(--cck-select-option-description-line-height);
-    letter-spacing: var(--cck-select-option-description-letter-spacing);
-
-    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
-    &[hidden] {
-      display: none;
-    }
-  }
-
-  .cck-select__option:has(> .cck-select__option-leading) > .cck-select__option-description {
-    padding-inline-start: calc(var(--cck-select-option-leading-icon-size) + var(--cck-select-option-gap));
-  }
-
-  $box: '.cck-select__content:is([data-multiple]:not([data-indicator]), [data-indicator="checkbox"])';
-
-  #{$box} .cck-select__option > .cck-select__option-description {
-    padding-inline-start: calc(var(--cck-select-indicator-size) + var(--cck-select-option-gap));
-  }
-
-  #{$box} .cck-select__option:has(> .cck-select__option-leading) > .cck-select__option-description {
-    padding-inline-start: calc(
-      var(--cck-select-indicator-size) + var(--cck-select-option-leading-icon-size) + 2 * var(--cck-select-option-gap)
-    );
-  }
-
   @media (forced-colors: active) {
     .cck-select__header {
       border-block-end-color: CanvasText;
@@ -218,24 +141,6 @@
     .cck-select__header,
     .cck-select__footer {
       background-color: Canvas;
-    }
-
-    .cck-select__empty,
-    .cck-select__count,
-    .cck-select__option-description,
-    .cck-select__option-leading {
-      color: CanvasText;
-    }
-
-    .cck-select__option[data-disabled] > .cck-select__option-leading,
-    .cck-select__option[data-disabled] .cck-select__option-description {
-      color: GrayText;
-    }
-
-    // The highlighted option is Highlight on HighlightText; its parts follow it.
-    .cck-select__option[data-highlighted] > .cck-select__option-leading,
-    .cck-select__option[data-highlighted] .cck-select__option-description {
-      color: HighlightText;
     }
   }
 }

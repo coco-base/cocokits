@@ -32,6 +32,40 @@ export type { TabsRootProps, TabsVariant, TabsColor, TabsSize, TabsHeaderAlign }
 export { default as TabNavRoot } from './TabNavRoot.vue';
 export { TabNavIndicator, TabNavLink, TabNavList, TabNavPanel } from '@cocokits/vue/tab-nav';
 export type { TabNavRootProps, TabNavVariant, TabNavColor, TabNavSize, TabNavHeaderAlign } from './tab-nav.types';
+export { default as AutocompleteRoot } from './AutocompleteRoot.vue';
+export {
+  AutocompleteCancel,
+  AutocompleteContent,
+  AutocompleteEmpty,
+  AutocompleteGroup,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteItemIndicator,
+  AutocompleteItemText,
+  AutocompleteLabel,
+  AutocompleteOptionDescription,
+  AutocompleteOptionLeading,
+  AutocompleteSeparator,
+} from '@cocokits/vue/autocomplete';
+export type {
+  AutocompleteCancelProps,
+  AutocompleteContentProps,
+  AutocompleteEmptyProps,
+  AutocompleteGroupProps,
+  AutocompleteInputEmits,
+  AutocompleteInputProps,
+  AutocompleteItemEmits,
+  AutocompleteItemIndicatorProps,
+  AutocompleteItemProps,
+  AutocompleteItemTextProps,
+  AutocompleteLabelProps,
+  AutocompleteOptionDescriptionProps,
+  AutocompleteOptionLeadingProps,
+  AutocompleteRootEmits,
+  AutocompleteSeparatorProps,
+  AutocompleteValueOf,
+} from '@cocokits/vue/autocomplete';
+export type { AutocompleteIndicator, AutocompleteRootProps, AutocompleteSize } from './autocomplete.types';
 export { default as SelectRoot } from './SelectRoot.vue';
 export { default as SelectContent } from './SelectContent.vue';
 export {
@@ -105,6 +139,9 @@ export type {
 } from './avatar-label.types';
 export { default as Chip } from './Chip.vue';
 export type { ChipProps, ChipSize } from './chip.types';
+export { default as NumberFieldRoot } from './NumberFieldRoot.vue';
+export { NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput } from '@cocokits/vue/number-field';
+export type { NumberFieldRootProps, NumberFieldSize } from './number-field.types';
 export { default as ChipList } from './ChipList.vue';
 export type { ChipListProps, ChipListSize } from './chip-list.types';
 export { default as MenuContent } from './MenuContent.vue';
@@ -179,7 +216,13 @@ export type {
   DialogTitleProps,
   DialogTriggerProps,
 } from '@cocokits/vue/dialog';
-export type { DialogContentEmits, DialogContentProps, DialogRootProps, DialogSize } from './dialog.types';
+export type {
+  DialogContentEmits,
+  DialogContentProps,
+  DialogPlacement,
+  DialogRootProps,
+  DialogSize,
+} from './dialog.types';
 export { default as TooltipRoot } from './TooltipRoot.vue';
 export { default as TooltipContent } from './TooltipContent.vue';
 export { TooltipArrow, TooltipDescription, TooltipProvider, TooltipTitle, TooltipTrigger } from '@cocokits/vue/tooltip';
@@ -193,6 +236,77 @@ export type {
   TooltipTriggerProps,
 } from '@cocokits/vue/tooltip';
 export type { TooltipContentEmits, TooltipContentProps, TooltipRootProps, TooltipSize } from './tooltip.types';
+export { default as TableRoot } from './TableRoot.vue';
+export { default as TableRow } from './TableRow.vue';
+export {
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableContainer,
+  TableDetailCell,
+  TableDetailRow,
+  TableEmptyCell,
+  TableEmptyRow,
+  TableExpandTrigger,
+  TableFooter,
+  TableFooterCell,
+  TableFooterRow,
+  TableHeader,
+  TableHeaderCell,
+  TableHeaderRow,
+  TableRowHeaderCell,
+  TableSortTrigger,
+} from '@cocokits/vue/table';
+export type {
+  TableBodyProps,
+  TableCaptionProps,
+  TableCellProps,
+  TableChangeReason,
+  TableContainerProps,
+  TableDetailCellProps,
+  TableDetailRowProps,
+  TableEmptyCellProps,
+  TableEmptyRowProps,
+  TableExpandTriggerProps,
+  TableFooterCellProps,
+  TableFooterProps,
+  TableFooterRowProps,
+  TableHeaderCellProps,
+  TableHeaderProps,
+  TableHeaderRowProps,
+  TableLabels,
+  TableRootEmits,
+  TableRowConfig,
+  TableRowHeaderCellProps,
+  TableRowState,
+  TableSort,
+  TableSortDirection,
+  TableSortTriggerProps,
+} from '@cocokits/vue/table';
+export type { TableGridLines, TableRootProps, TableRowColor, TableRowProps, TableSize } from './table.types';
+export { default as AlertDialog } from './AlertDialog.vue';
+export { default as ConfirmDialog } from './ConfirmDialog.vue';
+export { default as PromptDialog } from './PromptDialog.vue';
+export { MessageDialogProvider } from '@cocokits/vue/message-dialog';
+export type {
+  MessageDialogField,
+  MessageDialogFieldValue,
+  MessageDialogProviderProps,
+} from '@cocokits/vue/message-dialog';
+export { useMessageDialog } from './use-message-dialog';
+export type {
+  AlertDialogEmits,
+  AlertDialogOptions,
+  AlertDialogProps,
+  ConfirmDialogEmits,
+  ConfirmDialogOptions,
+  ConfirmDialogProps,
+  MessageDialogApi,
+  MessageDialogTone,
+  PromptDialogEmits,
+  PromptDialogOptions,
+  PromptDialogProps,
+} from './message-dialog.types';
 export { default as Tag } from './Tag.vue';
 export type { TagProps, TagVariant, TagColor, TagSize, TagDot } from './tag.types';
 export { default as TreeRoot } from './TreeRoot.vue';
@@ -207,6 +321,86 @@ export type {
   TreeSelectionMode,
 } from '@cocokits/vue/tree';
 export type { TreeItemColor, TreeItemProps, TreeRootProps, TreeSize } from './tree.types';
+export { default as CalendarCellTrigger } from './CalendarCellTrigger.vue';
+export type { CalendarCellTriggerProps, CalendarDayTone } from './calendar.types';
+export {
+  CalendarCell,
+  CalendarGrid,
+  CalendarGridBody,
+  CalendarGridHead,
+  CalendarHeadCell,
+  CalendarHeader,
+  CalendarHeading,
+  CalendarNext,
+  CalendarPrev,
+  CalendarRoot,
+  CalendarViewTrigger,
+  CalendarViewTriggerIcon,
+  RangeCalendarRoot,
+} from '@cocokits/vue/calendar';
+export { default as ProgressRoot } from './ProgressRoot.vue';
+export { ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from '@cocokits/vue/progress';
+export type {
+  ProgressAnimation,
+  ProgressColor,
+  ProgressRootProps,
+  ProgressShape,
+  ProgressSize,
+  ProgressSpeed,
+} from './progress.types';
+export { default as ToastViewport } from './ToastViewport.vue';
+export {
+  ToastAction,
+  ToastClose,
+  ToastDescription,
+  ToastProvider,
+  ToastRoot,
+  ToastTitle,
+  createToastManager,
+  provideToastConfig,
+  useToastManager,
+} from '@cocokits/vue/toast';
+export type {
+  ToastActionOptions,
+  ToastActionProps,
+  ToastAddOptions,
+  ToastCloseProps,
+  ToastConfig,
+  ToastDescriptionProps,
+  ToastLabels,
+  ToastManager,
+  ToastObject,
+  ToastPriority,
+  ToastProviderProps,
+  ToastRootProps,
+  ToastTitleProps,
+  ToastType,
+  ToastUpdateOptions,
+  UseToastManagerResult,
+} from '@cocokits/vue/toast';
+export type { ToastPlacement, ToastViewportProps } from './toast.types';
 
 /** The icons the cocokits theme names in `components.<name>.icons`; register them as the `icons` of the icon registry. */
 export { cocokitsThemeIcons } from '@cocokits/theme-cocokits';
+export { default as Skeleton } from './Skeleton.vue';
+export type { SkeletonProps, SkeletonShape, SkeletonAnimation } from './skeleton.types';
+export { default as DateFieldRoot } from './DateFieldRoot.vue';
+export { DateFieldInput } from '@cocokits/vue/date-field';
+export type { DateFieldRootProps, DateFieldSize } from './date-field.types';
+export { default as TimeFieldRoot } from './TimeFieldRoot.vue';
+export { TimeFieldInput } from '@cocokits/vue/time-field';
+export type { TimeFieldRootProps, TimeFieldSize } from './time-field.types';
+export { default as AlertRoot } from './AlertRoot.vue';
+export { AlertActions, AlertContent, AlertDescription, AlertIcon, AlertTitle } from '@cocokits/vue/alert';
+export type {
+  AlertActionsProps,
+  AlertContentProps,
+  AlertDescriptionProps,
+  AlertIconProps,
+  AlertRole,
+  AlertTitleProps,
+} from '@cocokits/vue/alert';
+export type { AlertColor, AlertRootProps, AlertSize, AlertVariant } from './alert.types';
+export { default as CollapsibleRoot } from './CollapsibleRoot.vue';
+export { CollapsibleContent, CollapsibleIndicator, CollapsibleTrigger } from '@cocokits/vue/collapsible';
+export type { CollapsibleRootProps, CollapsibleTogglePosition } from './collapsible.types';

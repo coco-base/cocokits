@@ -8,7 +8,15 @@ import { DialogThemeContext } from './theme-contexts';
 function ThemedDialogContent(props: DialogContentProps): ReactElement {
   const root = useContext(DialogThemeContext); // a portal keeps the context
   return (
-    <ThemeOptionsProvider componentName="dialog" options={{ size: root.size }}>
+    <ThemeOptionsProvider
+      componentName="dialog"
+      options={{
+        size: root.size,
+        placement: root.placement,
+        headerDivider: root.headerDivider,
+        footerDivider: root.footerDivider,
+      }}
+    >
       <BaseDialog.Content {...props} />
     </ThemeOptionsProvider>
   );
@@ -21,8 +29,9 @@ export interface DialogContentComponent {
 }
 
 /**
- * The cocokits Dialog content. It renders the base content and supplies the `size` of its `Dialog.Root` to it, which
- * renders `data-size` on the window. The option resolves in order: the `size` of the root, then the `ThemeProvider`
+ * The cocokits Dialog content. It renders the base content and supplies the options of its `Dialog.Root` to it: `data-size` and
+ * `data-placement` on the window, `data-header-divider` on the header and `data-footer-divider` on the footer. Each
+ * option resolves in order: the prop of the root, then the `ThemeProvider`
  * override, then the config default; `null` removes the attribute. The theme needs a `ThemeProvider`.
  *
  * @example

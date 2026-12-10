@@ -168,7 +168,7 @@ describe('cocokitsThemeConfig badge-container', () => {
   });
 });
 
-describe.each(['label', 'hint', 'field-error', 'prefix', 'suffix', 'leading', 'trailing'] as const)(
+describe.each(['label', 'hint', 'breadcrumb', 'field-error', 'prefix', 'suffix', 'leading', 'trailing'] as const)(
   'cocokitsThemeConfig %s',
   (name) => {
     const anatomy = defineAnatomy({

@@ -1,0 +1,6 @@
+@use 'segmented-field';
+
+// The rules of the Time field: the shared rules of a segmented field under its own name and tokens.
+@mixin rules {
+  @include segmented-field.rules('time-field');
+}

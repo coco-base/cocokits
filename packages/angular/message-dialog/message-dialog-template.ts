@@ -1,0 +1,210 @@
+import { isPlatformBrowser } from '@angular/common';
+import {
+  DestroyRef,
+  Directive,
+  PLATFORM_ID,
+  TemplateRef,
+  ViewContainerRef,
+  booleanAttribute,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  untracked,
+} from '@angular/core';
+import type { CckDialogAutoFocus, CckDialogRestoreFocus } from '@cocokits/angular/dialog';
+import type { CckDialogRef } from '@cocokits/angular/dialog';
+import type { MessageDialogField, MessageDialogFieldValue, MessageDialogType } from '@cocokits/machines/message-dialog';
+import { CckMessageDialog, type OpenedMessageDialog } from './message-dialog';
+
+/**
+ * The shared behaviour of the three template dialogs: `open` shows the dialog through `CckMessageDialog`, in the view
+ * container of the template, and `closed` carries the answer.
+ *
+ * @typeParam R - The answer type.
+ * @internal
+ */
+@Directive()
+export abstract class CckMessageDialogTemplate<R> {
+  /** The title; it names the dialog. */
+  readonly title = input.required<string>();
+  /** The text of the confirm button. When not set, the `labels.confirm` of the config. */
+  readonly confirmText = input<string>();
+  /** The registered name of an icon shown in the header. When not set, there is no icon. */
+  readonly icon = input<string>();
+  /** Whether the header has a close button. When not set, the `closable` of the config. */
+  readonly closable = input<boolean | undefined, unknown>(undefined, {
+    transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
+  });
+  /** Which element gets the focus when the dialog opens. When not set, the least destructive action. */
+  readonly autoFocus = input<CckDialogAutoFocus>();
+  /** Where the focus goes when the dialog closes. When not set, it goes to the element that had it before the dialog opened. */
+  readonly restoreFocus = input<CckDialogRestoreFocus>();
+  /**
+   * When the dialog closes because the location changes. When not set, it closes on `'pop-state'`.
+   * @cckValue true - The same as `'pop-state'`.
+   * @cckValue 'pop-state' - The dialog closes when the user goes back or forward in the history, or the hash changes.
+   * @cckValue 'url-change' - The dialog closes on any change of the URL that `Location` reports.
+   * @cckValue false - The dialog never closes on navigation.
+   */
+  readonly closeOnNavigation = input<boolean | 'pop-state' | 'url-change'>();
+
+  /**
+   * Whether the dialog is open. Use `[(open)]` to read and change it.
+   * @remarks `openChange` emits `false` when the dialog closes itself. It never emits when the parent changes `open`.
+   * @defaultValue false
+   */
+  readonly open = model(false);
+
+  /**
+   * Emits the answer once after the dialog has closed and the focus is back. When the parent sets `open` to false it
+   * emits `undefined`.
+   * @example
+   * <ng-template cckConfirmDialog title="Delete?" description="Gone." [(open)]="asking" (closed)="onAnswer($event)" />
+   * <!-- In the class: onAnswer(confirmed: boolean | undefined) { if (confirmed) this.remove(); } -->
+   * @cckParity Declared as the result event of the dialog.
+   */
+  readonly closed = output<R | undefined>();
+
+  private readonly service = inject(CckMessageDialog);
+  private readonly viewContainerRef = inject(ViewContainerRef);
+  private readonly content = inject<TemplateRef<unknown>>(TemplateRef);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private opened: OpenedMessageDialog<R> | undefined;
+  private destroyed = false;
+
+  constructor() {
+    effect(() => {
+      const open = this.open();
+      untracked(() => {
+        if (open) this.show();
+        else this.opened?.closeUnanswered();
+      });
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      this.opened?.closeUnanswered();
+    });
+  }
+
+  /** The dialog type. @internal */
+  protected abstract readonly type: MessageDialogType;
+
+  /** The message fields the subclass reads from its inputs. @internal */
+  protected abstract messageOptions(): {
+    readonly description?: string | undefined;
+    readonly cancelText?: string | undefined;
+  };
+
+  /** The field of a Prompt. @internal */
+  protected fieldOf(): MessageDialogField<unknown> | undefined {
+    return undefined;
+  }
+
+  private show(): void {
+    if (this.opened || !this.browser) return;
+    const { description, cancelText } = this.messageOptions();
+    const opened = this.service._open<R>(this.type, {
+      options: {
+        title: this.title(),
+        ...(description === undefined ? {} : { description }),
+        ...(cancelText === undefined ? {} : { cancelText }),
+        ...optional('confirmText', this.confirmText()),
+        ...optional('icon', this.icon()),
+        ...optional('closable', this.closable()),
+        ...optional('autoFocus', this.autoFocus()),
+        ...optional('restoreFocus', this.restoreFocus()),
+        ...optional('closeOnNavigation', this.closeOnNavigation()),
+        viewContainerRef: this.viewContainerRef,
+      },
+      field: this.fieldOf(),
+      content: this.content,
+    });
+    this.opened = opened;
+    const ref: CckDialogRef<unknown, R> = opened.ref;
+    ref.afterClosed().subscribe((result) => {
+      this.opened = undefined;
+      if (this.destroyed) return;
+      // The state follows the dialog; the parent's own `false` has nothing to change.
+      if (this.open()) this.open.set(false);
+      this.closed.emit(result);
+    });
+  }
+}
+
+function optional<K extends string, V>(key: K, value: V | undefined): Partial<Record<K, V>> {
+  return value === undefined ? {} : ({ [key]: value } as Record<K, V>);
+}
+
+/**
+ * A dialog with a message and one button, written in a template. It makes no element: write its inputs and outputs
+ * on the `ng-template`. The content you write inside it shows in the body, after the description.
+ *
+ * @example
+ * <ng-template cckAlertDialog title="Session expired" description="Sign in again." confirmText="Sign in" [(open)]="expired" />
+ * @cckPart alertDialog
+ * @cckNoElement
+ * @cckSlot default - Your own content, shown in the body after the description. When not set, the body has only the description.
+ */
+@Directive({ selector: 'ng-template[cckAlertDialog]', exportAs: 'cckAlertDialog' })
+export class CckAlertDialog extends CckMessageDialogTemplate<void> {
+  /** The message. It describes the dialog. */
+  readonly description = input.required<string>();
+  protected readonly type = 'alert';
+  protected messageOptions(): { readonly description: string } {
+    return { description: this.description() };
+  }
+}
+
+/**
+ * A dialog with a question, a Cancel button and a Confirm button, written in a template. `closed` carries `true` for
+ * Confirm and `false` for Cancel, Close and Escape.
+ *
+ * @example
+ * <ng-template cckConfirmDialog title="Delete project?" description="This cannot be undone." [(open)]="asking" (closed)="onAnswer($event)" />
+ * @cckPart confirmDialog
+ * @cckNoElement
+ * @cckSlot default - Your own content, shown in the body after the description. When not set, the body has only the description.
+ */
+@Directive({ selector: 'ng-template[cckConfirmDialog]', exportAs: 'cckConfirmDialog' })
+export class CckConfirmDialog extends CckMessageDialogTemplate<boolean> {
+  /** The question. It describes the dialog. */
+  readonly description = input.required<string>();
+  /** The text of the cancel button. When not set, the `labels.cancel` of the config. */
+  readonly cancelText = input<string>();
+  protected readonly type = 'confirm';
+  protected messageOptions(): { readonly description: string; readonly cancelText: string | undefined } {
+    return { description: this.description(), cancelText: this.cancelText() };
+  }
+}
+
+/**
+ * A dialog with one field, a Cancel button and a Confirm button, written in a template. `closed` carries the value of
+ * the field, or `undefined` when the dialog was cancelled.
+ *
+ * @typeParam F - The field; the answer type follows its `type`, `multiple` and `options`.
+ * @example
+ * <ng-template cckPromptDialog title="Rename" [field]="nameField" [(open)]="renaming" (closed)="onName($event)" />
+ * @cckPart promptDialog
+ * @cckNoElement
+ * @cckSlot default - Your own content, shown in the body after the description. When not set, the body has only the description and the field.
+ */
+@Directive({ selector: 'ng-template[cckPromptDialog]', exportAs: 'cckPromptDialog' })
+export class CckPromptDialog<
+  F extends MessageDialogField<unknown> = MessageDialogField<unknown>,
+> extends CckMessageDialogTemplate<MessageDialogFieldValue<F>> {
+  /** What the dialog says. When not set, the dialog has no description. */
+  readonly description = input<string>();
+  /** The text of the cancel button. When not set, the `labels.cancel` of the config. */
+  readonly cancelText = input<string>();
+  /** The one field of the dialog. */
+  readonly field = input.required<F>();
+  protected readonly type = 'prompt';
+  protected override fieldOf(): MessageDialogField<unknown> {
+    return this.field();
+  }
+  protected messageOptions(): { readonly description: string | undefined; readonly cancelText: string | undefined } {
+    return { description: this.description(), cancelText: this.cancelText() };
+  }
+}

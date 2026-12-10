@@ -1,0 +1,354 @@
+@use '../state';
+
+// Calendar rules, for the Calendar and the Range calendar. Wrapped in `@layer cocokits` by the entries that include
+// this mixin. Reads only its own --cck-calendar-* tokens. The root is a wrapping row: the header takes the whole
+// first line (its own width counts for nothing, so the root is as wide as its months) and each month is one table.
+// A table is seven day columns wide in every view, so the month and the year view lay their cells out four to a
+// row on the same width. Hover and press are a state layer (the day color mixed into nothing), so no color token
+// per state exists. The disabled root dims as a whole; its parts do not dim a second time. No motion.
+@mixin rules {
+  .cck-calendar {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    column-gap: var(--cck-calendar-gap);
+    padding: var(--cck-calendar-padding);
+    border: var(--cck-calendar-border-width) solid var(--cck-calendar-border-color);
+    border-radius: var(--cck-calendar-radius);
+    background-color: var(--cck-calendar-bg);
+    color: var(--cck-calendar-text-color);
+    font-family: var(--cck-calendar-font-family);
+    font-size: var(--cck-calendar-font-size);
+    line-height: var(--cck-calendar-line-height);
+    letter-spacing: var(--cck-calendar-letter-spacing);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    &[data-disabled] {
+      opacity: var(--cck-calendar-disabled-opacity);
+      cursor: not-allowed;
+    }
+  }
+
+  .cck-calendar__header {
+    box-sizing: border-box;
+    display: flex;
+    flex: 0 0 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cck-calendar-view-gap);
+    block-size: var(--cck-calendar-header-height);
+    margin-block-end: var(--cck-calendar-header-margin-bottom);
+    // The header is as wide as the months, not the other way round.
+    contain: inline-size;
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-calendar__prev-trigger,
+  .cck-calendar__next-trigger,
+  .cck-calendar__view-trigger {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover:not([data-disabled], :disabled) {
+      background-color: state.tint(var(--cck-calendar-day-color), var(--cck-calendar-hover-mix));
+    }
+
+    &:active:not([data-disabled], :disabled) {
+      background-color: state.tint(var(--cck-calendar-day-color), var(--cck-calendar-active-mix));
+    }
+
+    // A disabled previous or next button keeps its look and fades; a disabled calendar fades as a whole.
+    &[data-disabled],
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: var(--cck-calendar-focus-width) solid var(--cck-calendar-focus-color);
+      outline-offset: var(--cck-calendar-focus-offset);
+    }
+  }
+
+  .cck-calendar:not([data-disabled]) :is(.cck-calendar__prev-trigger, .cck-calendar__next-trigger)[data-disabled] {
+    opacity: var(--cck-calendar-disabled-opacity);
+  }
+
+  .cck-calendar__prev-trigger,
+  .cck-calendar__next-trigger {
+    inline-size: var(--cck-calendar-nav-size);
+    block-size: var(--cck-calendar-nav-size);
+    padding: 0;
+    border: var(--cck-calendar-border-width) solid var(--cck-calendar-nav-border-color);
+    border-radius: var(--cck-calendar-nav-radius);
+    font-size: var(--cck-calendar-nav-icon-size);
+  }
+
+  .cck-calendar__view-trigger {
+    gap: var(--cck-calendar-view-gap);
+    block-size: var(--cck-calendar-view-height);
+    padding-block: 0;
+    padding-inline: var(--cck-calendar-view-padding-inline);
+    border: 0;
+    border-radius: var(--cck-calendar-view-radius);
+    font-weight: var(--cck-calendar-view-font-weight);
+  }
+
+  // The heading is the text of the view button; its icon is a box whose font size is the icon size.
+  .cck-calendar__heading {
+    box-sizing: border-box;
+    display: inline;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-calendar__view-trigger-icon {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--cck-calendar-nav-icon-size);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // An icon in a header button takes the icon size unless it has its own `size`.
+  .cck-calendar__header .cck-svg-icon:not([data-size]) {
+    font-size: var(--cck-calendar-nav-icon-size);
+  }
+
+  .cck-calendar__grid {
+    box-sizing: border-box;
+    flex: none;
+    table-layout: fixed;
+    inline-size: calc(7 * var(--cck-calendar-day-size));
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+
+  .cck-calendar__head-cell {
+    box-sizing: border-box;
+    block-size: var(--cck-calendar-weekday-size);
+    padding: 0;
+    color: var(--cck-calendar-weekday-color);
+    font-weight: var(--cck-calendar-weekday-font-weight);
+    text-align: center;
+
+    // The abbreviation carries the long name; it is not drawn as one.
+    > abbr {
+      text-decoration: none;
+    }
+
+    &[data-weekend] {
+      color: var(--cck-calendar-weekend-color);
+    }
+  }
+
+  .cck-calendar__cell {
+    box-sizing: border-box;
+    padding: 0;
+    text-align: center;
+  }
+
+  .cck-calendar__cell-trigger {
+    box-sizing: border-box;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: var(--cck-calendar-day-size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--cck-calendar-day-radius);
+    background-color: transparent;
+    color: var(--cck-calendar-day-color);
+    font: inherit;
+    cursor: pointer;
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    &[data-weekend] {
+      color: var(--cck-calendar-weekend-color);
+    }
+
+    &[data-outside-month] {
+      color: var(--cck-calendar-outside-color);
+    }
+
+    &[data-today] {
+      color: var(--cck-calendar-today-color);
+      font-weight: var(--cck-calendar-today-font-weight);
+    }
+
+    &[data-day-tone='holiday'] {
+      color: var(--cck-calendar-holiday-color);
+    }
+
+    &[data-unavailable] {
+      color: var(--cck-calendar-unavailable-color);
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    &:hover:not([data-disabled]) {
+      background-color: state.tint(var(--cck-calendar-day-color), var(--cck-calendar-hover-mix));
+    }
+
+    &:active:not([data-disabled]) {
+      background-color: state.tint(var(--cck-calendar-day-color), var(--cck-calendar-active-mix));
+    }
+
+    // The selected day, a selected month or year, and the two ends of a range.
+    &[data-selected] {
+      background-color: var(--cck-calendar-selected-bg);
+      color: var(--cck-calendar-selected-color);
+    }
+
+    &[data-selected]:hover:not([data-disabled]) {
+      background-color: state.layer(
+        var(--cck-calendar-selected-bg),
+        var(--cck-calendar-selected-color),
+        var(--cck-calendar-hover-mix)
+      );
+    }
+
+    // A range end is square on its inner side.
+    &[data-range-start]:not([data-range-end]) {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    &[data-range-end]:not([data-range-start]) {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+
+    // A day inside the shown range (a Range calendar, day view): the container fill, no rounding.
+    .cck-calendar__grid[data-view='day'][aria-multiselectable='true']
+      &[data-selected]:not([data-range-start], [data-range-end]) {
+      border-radius: 0;
+      background-color: var(--cck-calendar-range-bg);
+      color: var(--cck-calendar-range-color);
+
+      &:hover:not([data-disabled]) {
+        background-color: state.layer(
+          var(--cck-calendar-range-bg),
+          var(--cck-calendar-range-color),
+          var(--cck-calendar-hover-mix)
+        );
+      }
+    }
+
+    // A day outside the neighbouring month is only drawn: it keeps its pale text and does not fade a second time.
+    &[data-disabled]:not([data-outside-month]) {
+      opacity: var(--cck-calendar-disabled-opacity);
+      cursor: not-allowed;
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      z-index: 1;
+      outline: var(--cck-calendar-focus-width) solid var(--cck-calendar-focus-color);
+      outline-offset: var(--cck-calendar-focus-offset);
+    }
+  }
+
+  // The disabled root dims as a whole, so its days do not fade again.
+  .cck-calendar[data-disabled] .cck-calendar__cell-trigger[data-disabled] {
+    opacity: 1;
+  }
+
+  // The text of the description is read by assistive technology only.
+  .cck-calendar__cell-description {
+    box-sizing: border-box;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .cck-calendar__cell-trigger {
+      &[data-selected],
+      &[data-range-start],
+      &[data-range-end] {
+        background-color: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+
+      &[data-today] {
+        outline: var(--cck-calendar-focus-width) solid CanvasText;
+        outline-offset: calc(-1 * var(--cck-calendar-focus-width));
+      }
+
+      &[data-disabled],
+      &[data-unavailable] {
+        color: GrayText;
+        opacity: 1;
+      }
+
+      &:focus-visible {
+        outline-color: Highlight;
+        outline-offset: var(--cck-calendar-focus-offset);
+      }
+    }
+
+    .cck-calendar__prev-trigger,
+    .cck-calendar__next-trigger {
+      border-color: ButtonText;
+
+      &[data-disabled],
+      &:disabled {
+        border-color: GrayText;
+        color: GrayText;
+        opacity: 1;
+      }
+    }
+
+    .cck-calendar__prev-trigger,
+    .cck-calendar__next-trigger,
+    .cck-calendar__view-trigger {
+      &:focus-visible {
+        outline-color: Highlight;
+      }
+    }
+  }
+}

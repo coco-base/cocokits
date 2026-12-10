@@ -9,7 +9,7 @@ import { posix } from '../posix-path';
 import { aliasResolverAt, aliasValuesOf, expandAliases, sharedTypeProblems } from '../api-docs-common/expand-alias';
 import { exportedTypesOf, memberTypeTexts } from '../api-docs-common/exported-types';
 import { docOfNode, docOfSymbol, tagLikeLineProblems } from '../api-docs-common/jsdoc';
-import { defaultOf, partRemarksOf, portalSelectors, tagsOf } from '../api-docs-common/tags';
+import { defaultOf, isInternal, partRemarksOf, portalSelectors, tagsOf } from '../api-docs-common/tags';
 import { typeParameterDefaults, withDefaultArguments } from '../api-docs-common/generic';
 import { contextGuardType, scopeOfType } from '../api-docs-common/scope';
 import { partOf, type DocDirective, type ExpandedType } from './convert';
@@ -238,6 +238,8 @@ export function extractAngularApiDocs(root: string, projectRoot: string, tsConfi
       if (whole === undefined) continue;
       // A template directive (`ng-template[cckSelectTrigger]`) renders no anatomy part, so it is no part.
       if (portals.has((entry as unknown as DocDirective).selector.trim())) continue;
+      // An @internal directive (the segment of a block built on the date field) is no public part.
+      if (isInternal((entry as unknown as DocDirective).jsdocTags)) continue;
       const cls = classNamed(tsProgram, entry);
       if (!cls) {
         problems.push(

@@ -1,0 +1,160 @@
+import type { ComponentMeta } from '@cocokits/shared';
+import type { CalendarPartName } from './calendar.anatomy';
+
+/** Calendar meta: data for tests and docs, never read at runtime. */
+export const calendarMeta: ComponentMeta<CalendarPartName> = {
+  apg: 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/',
+  dataAttrs: {
+    root: ['data-view', 'data-disabled', 'data-readonly'],
+    header: [],
+    prevTrigger: ['data-disabled'],
+    nextTrigger: ['data-disabled'],
+    viewTrigger: ['data-disabled'],
+    viewTriggerIcon: [],
+    heading: [],
+    announcement: [],
+    grid: ['data-view'],
+    gridHead: [],
+    gridBody: [],
+    gridRow: [],
+    headCell: ['data-weekend'],
+    cell: [],
+    cellTrigger: [
+      'data-value',
+      'data-selected',
+      'data-range-start',
+      'data-range-end',
+      'data-today',
+      'data-weekend',
+      'data-outside-month',
+      'data-unavailable',
+      'data-disabled',
+    ],
+    cellDescription: [],
+  },
+  dataAttrDetails: {
+    'data-view': {
+      values: ['day', 'month', 'year'],
+      default: 'day',
+      setWhen:
+        'Always set: the view that is shown. `day` shows the days of a month, `month` the months of a year, `year` a page of 24 years.',
+    },
+    'data-disabled': {
+      setWhen:
+        'On the root while the calendar is disabled. On a previous or next button: the page is outside `min` / `max`, or the calendar is disabled. On a cell: outside `min` / `max`, an outside day, blocked while a range is picked, or the calendar is disabled.',
+    },
+    'data-readonly': { setWhen: 'The calendar is read-only: the user can move around but not select.' },
+    'data-weekend': { setWhen: 'The weekday or the day is a weekend day of the locale.' },
+    'data-value': {
+      setWhen:
+        'Always set on a cell trigger: the Gregorian `YYYY-MM-DD` of the day, or of the first day of the month or the year that the cell shows.',
+    },
+    'data-selected': { setWhen: 'The day is the value or is inside the shown range; a month or year that holds it.' },
+    'data-range-start': { setWhen: 'The day is the first day of the shown range.' },
+    'data-range-end': { setWhen: 'The day is the last day of the shown range.' },
+    'data-today': { setWhen: 'The cell holds today. Set only after mount, so the server marks no wrong day.' },
+    'data-outside-month': { setWhen: 'The day belongs to the neighbouring month.' },
+    'data-unavailable': { setWhen: 'The blocking function or the day config blocks the day. It stays focusable.' },
+  },
+  roles: {
+    root: 'group',
+    header: null,
+    prevTrigger: 'button',
+    nextTrigger: 'button',
+    viewTrigger: 'button',
+    viewTriggerIcon: null,
+    heading: null,
+    announcement: null,
+    grid: 'grid',
+    gridHead: null,
+    gridBody: null,
+    gridRow: null,
+    headCell: 'columnheader',
+    cell: 'gridcell',
+    cellTrigger: 'button',
+    cellDescription: null,
+  },
+  keyboard: [
+    {
+      key: 'ArrowLeft / ArrowRight',
+      context: 'day view',
+      action: 'Previous / next day; pages when it leaves the visible months; stops at `min` / `max`.',
+    },
+    {
+      key: 'ArrowUp / ArrowDown',
+      context: 'day view',
+      action: 'Same weekday of the previous / next week.',
+    },
+    { key: 'Home / End', context: 'day view', action: 'First / last day of the week.' },
+    {
+      key: 'PageUp / PageDown',
+      context: 'day view',
+      action: 'Same day of the previous / next month, clamped to the month length.',
+    },
+    {
+      key: 'Shift+PageUp / Shift+PageDown',
+      context: 'day view',
+      action: 'Same day of the previous / next year.',
+    },
+    {
+      key: 'Enter / Space',
+      context: 'a day',
+      action: 'Selects it (single), or sets the anchor or the end (range). Native: the button click.',
+    },
+    {
+      key: 'Escape',
+      context: 'range with an anchor',
+      action: 'Drops the anchor and shows the value again; the key is consumed. Without an anchor it is not handled.',
+    },
+    {
+      key: 'ArrowLeft / ArrowRight, ArrowUp / ArrowDown',
+      context: 'month or year view',
+      action: 'One cell back / on; one row (four cells) up / down.',
+    },
+    {
+      key: 'Home / End',
+      context: 'month or year view',
+      action: 'First / last month of the year; first / last year of the page.',
+    },
+    {
+      key: 'PageUp / PageDown',
+      context: 'month view; year view',
+      action: 'Previous / next year; previous / next page of 24 years.',
+    },
+    {
+      key: 'Shift+PageUp / Shift+PageDown',
+      context: 'month view; year view',
+      action: 'Ten years; ten pages.',
+    },
+    {
+      key: 'Enter / Space',
+      context: 'a year; a month',
+      action: 'Opens the month view of the year; the day view of the month. Native: the button click.',
+    },
+    {
+      key: 'Tab / Shift+Tab',
+      context: 'anywhere',
+      action:
+        'Native. Previous button, view trigger, next button, then the one cell stop for all grids. A cell is never a Tab stop except the focused date.',
+    },
+  ],
+  defaultElements: {
+    root: 'div',
+    header: 'div',
+    prevTrigger: 'button',
+    nextTrigger: 'button',
+    viewTrigger: 'button',
+    viewTriggerIcon: 'span',
+    heading: 'span',
+    announcement: 'span',
+    grid: 'table',
+    gridHead: 'thead',
+    gridBody: 'tbody',
+    gridRow: 'tr',
+    headCell: 'th',
+    cell: 'td',
+    cellTrigger: 'button',
+    cellDescription: 'span',
+  },
+  form: 'None: Calendar is not a form control. The Date picker owns form participation.',
+};

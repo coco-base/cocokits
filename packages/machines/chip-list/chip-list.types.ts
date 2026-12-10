@@ -83,6 +83,8 @@ export interface ChipListProps extends Omit<FormFieldControlProps, 'filled'> {
   readonly draft?: string | undefined;
   /** The placeholder of the text box. An empty string counts as none. */
   readonly placeholder?: string | undefined;
+  /** The id of the form the text box belongs to, so reset and submit tracking follow that form. */
+  readonly form?: string | undefined;
 }
 
 /** Props of the root part: the class and the ten facts of the FormField root, with native `hidden`. */
@@ -101,6 +103,8 @@ export interface ChipListInputProps {
   readonly id?: string | undefined;
   /** Always `'off'`: the list suggests nothing. */
   readonly autocomplete: 'off';
+  /** The id of the form the text box belongs to. It has no `name`, so it submits nothing. */
+  readonly form?: string | undefined;
   /** The placeholder. */
   readonly placeholder?: string | undefined;
   /** Native `disabled`. */

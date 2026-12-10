@@ -1,10 +1,19 @@
 import { h, type VNode } from 'vue';
 import {
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteItemText,
+  AutocompleteRoot,
   AvatarFallback,
   AvatarGroup,
   AvatarLabel,
   AvatarRoot,
+  Chip,
   ChipList,
+  DateFieldRoot,
+  NumberFieldInput,
+  NumberFieldRoot,
   FormField,
   Radio,
   RadioGroup,
@@ -15,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
+  TimeFieldRoot,
 } from '../src/index';
 
 type Value = string | null | undefined;
@@ -94,6 +104,23 @@ export const inheritCases: InheritCase[] = [
       ),
   },
   {
+    name: 'autocomplete from form field',
+    root: 'cck-autocomplete__input',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) =>
+      field(
+        p,
+        h(AutocompleteRoot, { size: o } as never, () => [
+          h(AutocompleteInput, { 'aria-label': 'Fruit' }),
+          h(AutocompleteContent, null, () =>
+            h(AutocompleteItem, { value: 'a' }, () => h(AutocompleteItemText, null, () => 'A')),
+          ),
+        ]),
+      ),
+  },
+  {
     name: 'textarea from form field',
     root: 'cck-textarea',
     attr: 'data-size',
@@ -108,6 +135,45 @@ export const inheritCases: InheritCase[] = [
     parent: 'sm',
     own: 'lg',
     ui: (p, o) => field(p, h(ChipList, { 'aria-label': 'Tags', size: o } as never)),
+  },
+  {
+    name: 'date field from form field',
+    root: 'cck-date-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => field(p, h(DateFieldRoot, { 'aria-label': 'Day', size: o } as never)),
+  },
+  {
+    name: 'time field from form field',
+    root: 'cck-time-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => field(p, h(TimeFieldRoot, { 'aria-label': 'Start', size: o } as never)),
+  },
+  {
+    name: 'number field from form field',
+    root: 'cck-number-field',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) =>
+      field(
+        p,
+        h(NumberFieldRoot, { size: o } as never, () => h(NumberFieldInput, { 'aria-label': 'Quantity' })),
+      ),
+  },
+  {
+    name: 'chip from chip list',
+    root: 'cck-chip',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) =>
+      h(ChipList, { 'aria-label': 'Tags', defaultValue: ['Pizza'], size: p } as never, () =>
+        h(Chip, { size: o } as never, () => 'Pizza'),
+      ),
   },
 ];
 

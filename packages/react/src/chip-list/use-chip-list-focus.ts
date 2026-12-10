@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useRef, type RefObject } from 'react';
-import { chipAnatomy } from '@cocokits/machines/chip';
-import type { ChipListFocusTarget } from '@cocokits/machines/chip-list';
+import type { ChipListFocusTarget, ChipListItem } from '@cocokits/machines/chip-list';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { getListChips, getRenderedEntries } from './chip-list-dom';
 
 /** What {@link useChipListFocus} returns. */
 export interface ChipListFocus {
@@ -11,6 +11,8 @@ export interface ChipListFocus {
   readonly focusInput: () => void;
   /** Moves focus to the first enabled button of the chip at a position, or to the text box when it has none. */
   readonly focusChip: (position: number) => void;
+  /** The facts of the chips as rendered, so the keys read what the user sees. */
+  readonly readEntries: () => ChipListItem[];
   /** Moves focus to `target` after the next commit, so the chips already show the removal. */
   readonly focusAfterCommit: (target: ChipListFocusTarget) => void;
   /** Keeps the click that activated a remove button, so the change can report it. Call it in the capture phase. */
@@ -44,14 +46,12 @@ export function useChipListFocus(
 
   const focusChip = useCallback(
     (position: number) => {
-      const chips = [...(rootRef.current?.children ?? [])].filter((child) =>
-        child.classList.contains(chipAnatomy.classes.root),
-      );
-      const target = chips[position]?.querySelector<HTMLElement>('button:not(:disabled)');
+      const target = getListChips(rootRef.current)[position]?.querySelector<HTMLElement>('button:not(:disabled)');
       (target ?? inputRef.current)?.focus();
     },
     [rootRef, inputRef],
   );
+  const readEntries = useCallback(() => getRenderedEntries(rootRef.current), [rootRef]);
   const focusAfterCommit = useCallback((target: ChipListFocusTarget) => {
     pending.current = target;
     // A parent that refuses the change renders nothing, so the request ends with the current event loop turn.
@@ -89,12 +89,25 @@ export function useChipListFocus(
     activation.current = null;
     return event;
   }, []);
-  const rememberFocus = useCallback((button: HTMLElement) => {
-    focusedButton.current = button;
-  }, []);
+  const rememberFocus = useCallback(
+    (target: HTMLElement) => {
+      // The text box and the root are not remove buttons: only what is inside a chip counts.
+      if (target !== inputRef.current && target !== rootRef.current) focusedButton.current = target;
+    },
+    [inputRef, rootRef],
+  );
   const forgetFocus = useCallback((button: EventTarget, next: EventTarget | null) => {
     if (next !== null && focusedButton.current === button) focusedButton.current = null;
   }, []);
 
-  return { focusInput, focusChip, focusAfterCommit, rememberActivation, takeActivation, rememberFocus, forgetFocus };
+  return {
+    focusInput,
+    focusChip,
+    readEntries,
+    focusAfterCommit,
+    rememberActivation,
+    takeActivation,
+    rememberFocus,
+    forgetFocus,
+  };
 }

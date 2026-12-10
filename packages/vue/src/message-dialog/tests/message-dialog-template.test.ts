@@ -1,0 +1,179 @@
+// @vitest-environment jsdom
+import userEvent from '@testing-library/user-event';
+import { cleanup, render, screen, waitFor } from '@testing-library/vue';
+import { defineComponent, h, ref, type Component } from 'vue';
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
+import { AlertDialog, ConfirmDialog, PromptDialog, type MessageDialogApi } from '../index';
+import { must, openDialog, stubTopLayer } from './fixtures';
+
+beforeEach(stubTopLayer);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  document.body.innerHTML = '';
+  document.documentElement.removeAttribute('style');
+});
+
+const gone = (): Promise<void> =>
+  waitFor(() => {
+    expect(openDialog()).toBeNull();
+  });
+
+/** A Confirm bound with `v-model:open`, with two buttons that set the state from outside. */
+function controlled(onClose: (result: boolean) => void, onUpdate?: (open: boolean) => void) {
+  return defineComponent({
+    setup() {
+      const open = ref(false);
+      return () => [
+        h('button', { onClick: () => (open.value = true) }, 'ask'),
+        h('button', { onClick: () => (open.value = false) }, 'away'),
+        h(
+          // The lint program types the SFC loosely: the props below are checked by `vue-tsc`.
+          ConfirmDialog as Component,
+          {
+            title: 'Delete?',
+            description: 'Sure?',
+            open: open.value,
+            'onUpdate:open': (next: boolean) => {
+              onUpdate?.(next);
+              open.value = next;
+            },
+            onClose,
+          },
+          () => h('p', 'Own content'),
+        ),
+      ];
+    },
+  });
+}
+
+describe('The template form', () => {
+  it('shows and hides the dialog with open, and reports the answer once', async () => {
+    const onClose = vi.fn();
+    const onUpdate = vi.fn();
+    render(controlled(onClose, onUpdate));
+    expect(openDialog()).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'ask' }));
+    await screen.findByRole('alertdialog', { name: 'Delete?' });
+    await userEvent.click(must('confirm'));
+    await gone();
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledWith(true);
+    });
+    expect(onUpdate).toHaveBeenCalledExactlyOnceWith(false);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(onClose).toHaveBeenCalledOnce();
+    // a second open period answers again
+    await userEvent.click(screen.getByRole('button', { name: 'ask' }));
+    await screen.findByRole('alertdialog');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(onClose).toHaveBeenLastCalledWith(false);
+    });
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('closes without an answer when open is set to false from outside, without update:open', async () => {
+    const onClose = vi.fn();
+    const onUpdate = vi.fn();
+    render(controlled(onClose, onUpdate));
+    await userEvent.click(screen.getByRole('button', { name: 'ask' }));
+    await screen.findByRole('alertdialog');
+    screen.getByRole<HTMLButtonElement>('button', { name: 'away', hidden: true }).click();
+    await gone();
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledExactlyOnceWith(false);
+    });
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  it('puts its own content in the body after the description', async () => {
+    render(controlled(vi.fn()));
+    await userEvent.click(screen.getByRole('button', { name: 'ask' }));
+    const dialog = await screen.findByRole('alertdialog');
+    const body = dialog.querySelector('.cck-dialog__body');
+    expect(Array.from(body?.children ?? []).map((child) => child.textContent)).toEqual(['Sure?', 'Own content']);
+  });
+
+  it('keeps its own open state with defaultOpen', async () => {
+    const onClose = vi.fn();
+    render(
+      defineComponent({
+        setup: () => () => h(AlertDialog, { defaultOpen: true, title: 'Hi', description: 'There', onClose }),
+      }),
+    );
+    await screen.findByRole('alertdialog', { name: 'Hi' });
+    await userEvent.click(must('confirm'));
+    await gone();
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+  });
+
+  it('gives the value of a Prompt in close, and nothing for a Prompt that was cancelled', async () => {
+    const onClose = vi.fn();
+    render(
+      defineComponent({
+        setup: () => () =>
+          h(PromptDialog, {
+            defaultOpen: true,
+            title: 'Rename',
+            field: { type: 'input', label: 'Name', defaultValue: 'a' },
+            onClose,
+          }),
+      }),
+    );
+    await screen.findByRole('dialog', { name: 'Rename' });
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'b{Enter}');
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledExactlyOnceWith('ab');
+    });
+  });
+
+  it('opens again with the start value of the field', async () => {
+    const results: unknown[] = [];
+    const open = ref(true);
+    render(
+      defineComponent({
+        setup: () => () =>
+          h(PromptDialog, {
+            title: 'Rename',
+            field: { type: 'input', label: 'Name', defaultValue: 'a' },
+            open: open.value,
+            'onUpdate:open': (next: boolean) => (open.value = next),
+            onClose: (result: unknown) => results.push(result),
+          }),
+      }),
+    );
+    await screen.findByRole('dialog', { name: 'Rename' });
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'b');
+    await userEvent.click(must('cancel'));
+    await gone();
+    await waitFor(() => {
+      expect(results).toEqual([undefined]);
+    });
+    open.value = true;
+    await screen.findByRole('dialog', { name: 'Rename' });
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Name' }).value).toBe('a');
+  });
+});
+
+describe('The types of the dialogs', () => {
+  it('refuses an Alert and a Confirm without a description, and a tone on the base', () => {
+    h(AlertDialog, { title: 'T', description: 'D' });
+    h(ConfirmDialog, { title: 'T', description: 'D' });
+    // @ts-expect-error the Alert needs a description
+    h(AlertDialog, { title: 'T' });
+    // @ts-expect-error the Confirm needs a description
+    h(ConfirmDialog, { title: 'T' });
+    // The base has no visual value: neither a prop nor an option of a call.
+    expectTypeOf<InstanceType<typeof ConfirmDialog>['$props']>().not.toHaveProperty('tone');
+    const dialogs = null as unknown as MessageDialogApi;
+    // @ts-expect-error no visual value on the base call
+    const refused = (): Promise<boolean> => dialogs.confirm({ title: 'T', description: 'D', tone: 'danger' });
+    expect(refused).toBeTypeOf('function');
+    h(PromptDialog, { title: 'T', field: { type: 'input', label: 'L' } });
+    expect(true).toBe(true);
+  });
+});
