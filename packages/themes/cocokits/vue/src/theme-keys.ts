@@ -22,6 +22,10 @@ export interface ParentThemeValues {
     readonly color?: Values<'radio-group', 'color'>;
     readonly labelPosition?: Values<'radio-group', 'labelPosition'>;
   };
+  readonly toggleGroup: {
+    readonly size?: Values<'toggle-group', 'size'>;
+    readonly color?: Values<'toggle-group', 'color'>;
+  };
   readonly chipList: { readonly size?: Values<'chip-list', 'size'> };
   readonly dialog: {
     readonly size?: Values<'dialog', 'size'>;
@@ -42,6 +46,7 @@ export const formFieldThemeKey: ParentKey<'formField'> = Symbol('cck-form-field-
 export const avatarGroupThemeKey: ParentKey<'avatarGroup'> = Symbol('cck-avatar-group-theme');
 export const avatarLabelThemeKey: ParentKey<'avatarLabel'> = Symbol('cck-avatar-label-theme');
 export const radioGroupThemeKey: ParentKey<'radioGroup'> = Symbol('cck-radio-group-theme');
+export const toggleGroupThemeKey: ParentKey<'toggleGroup'> = Symbol('cck-toggle-group-theme');
 export const chipListThemeKey: ParentKey<'chipList'> = Symbol('cck-chip-list-theme');
 export const dialogThemeKey: ParentKey<'dialog'> = Symbol('cck-dialog-theme');
 export const tooltipThemeKey: ParentKey<'tooltip'> = Symbol('cck-tooltip-theme');

@@ -28,6 +28,8 @@ import { CckTabsImports } from '@cocokits/angular/tabs';
 import { CckTableImports } from '@cocokits/angular/table';
 import { CckTagImports } from '@cocokits/angular/tag';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
+import { CckToggleImports } from '@cocokits/angular/toggle';
+import { CckToggleGroupImports } from '@cocokits/angular/toggle-group';
 import { CckTimeFieldImports } from '@cocokits/angular/time-field';
 import { CckTimePickerImports } from '@cocokits/angular/time-picker';
 import { describe, expect, it, vi } from 'vitest';
@@ -267,6 +269,31 @@ const rows = [
       'required',
       'name',
       'form',
+    ],
+  },
+  {
+    host: 'button',
+    imports: CckToggleImports,
+    markup: '<button cckToggle aria-label="x" pressed value="a">x</button>',
+    check: ['pressed', 'value'],
+  },
+  {
+    host: 'cck-toggle-group',
+    imports: [...CckToggleGroupImports, ...CckToggleImports],
+    markup:
+      '<cck-toggle-group aria-label="x" value="a" multiple disallowEmpty orientation="vertical" loop disabled name="n" form="f" required touched submitted><button cckToggle value="a">a</button></cck-toggle-group>',
+    check: [
+      'value',
+      'multiple',
+      'disallowempty',
+      'orientation',
+      'loop',
+      'disabled',
+      'name',
+      'form',
+      'required',
+      'touched',
+      'submitted',
     ],
   },
   {

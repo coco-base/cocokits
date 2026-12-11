@@ -31,6 +31,7 @@ const PARTS = [
   { tag: 'cck-radio', cls: 'cck-radio', element: 'div' },
   { tag: 'cck-radio-group', cls: 'cck-radio-group', element: 'div' },
   { tag: 'cck-select', cls: 'cck-select', element: 'div' },
+  { tag: 'cck-toggle-group', cls: 'cck-toggle-group', element: 'div' },
   { tag: 'cck-select-option', cls: 'cck-select__option', element: 'div' },
   { tag: 'cck-select-option-group', cls: 'cck-select__option-group', element: 'div' },
   { tag: 'cck-select-separator', cls: 'cck-select__separator', element: 'div' },

@@ -24,6 +24,10 @@ export interface ParentThemeValues {
     readonly color?: Values<'radio-group', 'color'>;
     readonly labelPosition?: Values<'radio-group', 'labelPosition'>;
   };
+  readonly toggleGroup: {
+    readonly size?: Values<'toggle-group', 'size'>;
+    readonly color?: Values<'toggle-group', 'color'>;
+  };
   readonly chipList: { readonly size?: Values<'chip-list', 'size'> };
   readonly dialog: {
     readonly size?: Values<'dialog', 'size'>;
@@ -43,6 +47,7 @@ export const FormFieldThemeContext: Context<ParentThemeValues['formField']> = pa
 export const AvatarGroupThemeContext: Context<ParentThemeValues['avatarGroup']> = parentContext<'avatarGroup'>();
 export const AvatarLabelThemeContext: Context<ParentThemeValues['avatarLabel']> = parentContext<'avatarLabel'>();
 export const RadioGroupThemeContext: Context<ParentThemeValues['radioGroup']> = parentContext<'radioGroup'>();
+export const ToggleGroupThemeContext: Context<ParentThemeValues['toggleGroup']> = parentContext<'toggleGroup'>();
 export const ChipListThemeContext: Context<ParentThemeValues['chipList']> = parentContext<'chipList'>();
 export const DialogThemeContext: Context<ParentThemeValues['dialog']> = parentContext<'dialog'>();
 export const TooltipThemeContext: Context<ParentThemeValues['tooltip']> = parentContext<'tooltip'>();

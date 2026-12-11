@@ -194,6 +194,10 @@ export type {
   MenuRadioItemProps,
   MenuSubTriggerProps,
 } from './menu-item.types';
+export { default as Toggle } from './Toggle.vue';
+export type { ToggleProps, ToggleVariant, ToggleColor, ToggleSize } from './toggle.types';
+export { default as ToggleGroup } from './ToggleGroup.vue';
+export type { ToggleGroupProps, ToggleGroupColor, ToggleGroupSize } from './toggle-group.types';
 export { default as DialogRoot } from './DialogRoot.vue';
 export { default as DialogContent } from './DialogContent.vue';
 export {

@@ -18,6 +18,8 @@ import {
   FormField,
   Radio,
   RadioGroup,
+  Toggle,
+  ToggleGroup,
   SelectContent,
   SelectItem,
   SelectItemText,
@@ -47,6 +49,10 @@ const radio = (option: string, parent: Value, own: Value): VNode =>
   h(RadioGroup, { 'aria-label': 'Plan', [option]: parent } as never, () =>
     h(Radio, { value: 'a', [option]: own } as never, () => 'A'),
   );
+const toggle = (option: string, parent: Value, own: Value): VNode =>
+  h(ToggleGroup, { 'aria-label': 'Style', [option]: parent } as never, () =>
+    h(Toggle, { value: 'a', [option]: own } as never, () => 'A'),
+  );
 const field = (parent: Value, child: VNode): VNode => h(FormField, { size: parent } as never, () => child);
 
 export const inheritCases: InheritCase[] = [
@@ -73,6 +79,22 @@ export const inheritCases: InheritCase[] = [
     parent: 'before',
     own: 'after',
     ui: (p, o) => radio('labelPosition', p, o),
+  },
+  {
+    name: 'toggle size',
+    root: 'cck-toggle',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => toggle('size', p, o),
+  },
+  {
+    name: 'toggle color',
+    root: 'cck-toggle',
+    attr: 'data-cck-color',
+    parent: 'success',
+    own: 'info',
+    ui: (p, o) => toggle('color', p, o),
   },
   {
     name: 'avatar from avatar group',

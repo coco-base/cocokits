@@ -19,6 +19,7 @@ export const optionParents: OptionParents = {
   'number-field': { size: ['form-field'] },
   avatar: { size: ['avatar-label', 'avatar-group'] },
   radio: { size: ['radio-group'], color: ['radio-group'], labelPosition: ['radio-group'] },
+  toggle: { size: ['toggle-group'], color: ['toggle-group'] },
   chip: { size: ['chip-list'] },
 };
 

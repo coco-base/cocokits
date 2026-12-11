@@ -23,6 +23,8 @@ import {
   Textarea,
   TimeField,
   TimePicker,
+  Toggle,
+  ToggleGroup,
 } from '../src/index';
 
 afterEach(cleanup);
@@ -70,6 +72,21 @@ const avatar = (own: Value): ReactElement => (
     <Avatar.Fallback>AL</Avatar.Fallback>
   </Avatar.Root>
 );
+const toggle =
+  (option: string): Row['ui'] =>
+  (parent, own, wrap) => {
+    const group = { [option]: loose(parent) };
+    const child = { [option]: loose(own) };
+    return (
+      <ToggleGroup aria-label="Style" {...group}>
+        {wrap(
+          <Toggle value="a" {...child}>
+            A
+          </Toggle>,
+        )}
+      </ToggleGroup>
+    );
+  };
 const radio =
   (option: string): Row['ui'] =>
   (parent, own, wrap) => {
@@ -201,6 +218,8 @@ const rows: Row[] = [
   { child: 'radio', option: 'size', parent: 'radio-group', root: '.cck-radio', ui: radio('size') },
   { child: 'radio', option: 'color', parent: 'radio-group', root: '.cck-radio', ui: radio('color') },
   { child: 'radio', option: 'labelPosition', parent: 'radio-group', root: '.cck-radio', ui: radio('labelPosition') },
+  { child: 'toggle', option: 'size', parent: 'toggle-group', root: '.cck-toggle', ui: toggle('size') },
+  { child: 'toggle', option: 'color', parent: 'toggle-group', root: '.cck-toggle', ui: toggle('color') },
   {
     child: 'chip',
     option: 'size',
@@ -225,6 +244,11 @@ const values: Record<string, { parent: string; own: string; override: string; fa
   color: { parent: 'success', own: 'info', override: 'danger', fallback: 'brand' },
   labelPosition: { parent: 'before', own: 'after', override: 'before', fallback: 'after' },
 };
+/** The Toggle is neutral until it sets a color, so its color default differs from the others. */
+const valuesOf = (row: Row): (typeof values)[string] => ({
+  ...values[row.option],
+  ...(row.child === 'toggle' && row.option === 'color' ? { fallback: 'neutral' } : {}),
+});
 
 const direct: Wrap = (inner) => <>{inner}</>;
 /** A foreign theme wrapper between the parent and the child, as a Button theme would be. */
@@ -260,7 +284,7 @@ describe('group inheritance in the React theme (D29, AC 12)', () => {
   describe.each(rows.map((row) => [`${row.child} ${row.option} from ${row.parent}`, row] as const))(
     '%s',
     (_name, row) => {
-      const v = values[row.option];
+      const v = valuesOf(row);
 
       it('takes the value of the parent when it sets none of its own', () => {
         expect(attr(row, v.parent, undefined)).toBe(v.parent);

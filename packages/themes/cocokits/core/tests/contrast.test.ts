@@ -1,33 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { base, index, readTokens } from './contrast-tokens';
+import {
+  activeColor,
+  base,
+  BRANDS,
+  buttonMix,
+  buttonToken,
+  contrast,
+  FAMILIES,
+  mix,
+  MODES,
+  readTokens,
+  resolve,
+} from './contrast-tokens';
 
-/** The five brand modes of Theme / Brand; every pair runs for each of them in both color modes. */
-const BRANDS = ['Neutral', 'Blue', 'Green', 'Yellow', 'Red'];
-const MODES = ['Light', 'Dark'];
-const FAMILIES = ['brand', 'neutral', 'info', 'success', 'warning', 'danger', 'contrast'];
-
-/** Follows the alias chain of a token down to its hex value, in one color mode and one brand mode. */
-function resolve(key: string, mode: string, brand: string): string {
-  const token = index.get(key);
-  if (!token) throw new Error(`no token ${key}`);
-  const value = String(token.valuesByMode[mode]);
-  const alias = /^\{(.+)\}$/.exec(value)?.[1];
-  if (!alias) return value;
-  const collection = alias.split('#')[0] ?? '';
-  const next = collection === 'Core / Color' ? 'Default' : collection === 'Theme / Brand' ? brand : mode;
-  return resolve(alias, next, brand);
-}
-
-function luminance(hex: string): number {
-  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const [r = 0, g = 0, b = 0] = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function contrast(a: string, b: string): number {
-  const [high = 0, low = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (high + 0.05) / (low + 0.05);
-}
+/** The share of the ink a hovered and a pressed Button mix into their fill. */
+const HOVER_MIX = buttonMix('hover-mix');
+const ACTIVE_MIX = buttonMix('active-mix');
 
 /** Checked fills of the neutral, warning and Yellow brand are 1.27 to 1.92 on the page, below the 3:1 of WCAG 1.4.11. */
 const FILL = 1.2;
@@ -47,23 +35,6 @@ const NON_TEXT_FLOOR: Partial<Record<string, number>> = {
   'Accordion, Tabs, Menu item, Chip and Select option ring on the second surface': 1.7,
   'Accordion, Tabs, Menu item, Chip and Select option ring on the third surface': 1.5,
 };
-
-const activeColor = base.collections.find((c) => c.name === 'Theme / Active Color');
-
-/** `color-mix(in srgb, fill, ink amount%)`, the hover fill of a solid control, rounded to whole channels. */
-function mix(fill: string, ink: string, amount: number): string {
-  const channel = (hex: string, i: number): number => parseInt(hex.slice(i, i + 2), 16);
-  const mixed = [1, 3, 5].map((i) =>
-    Math.round(channel(fill, i) * (1 - amount / 100) + channel(ink, i) * (amount / 100)),
-  );
-  return `#${mixed.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
-}
-
-const buttonStructure = readTokens('button.tokens.json').collections.find((c) => c.name === 'Button / Structure');
-const buttonToken = (name: string): string =>
-  String(buttonStructure?.tokens.find((t) => t.name === name)?.valuesByMode.Default);
-/** The share of the ink a hovered Button mixes into its fill, followed to its number. */
-const HOVER_MIX = Number(index.get(/^\{(.+)\}$/.exec(buttonToken('hover-mix'))?.[1] ?? '')?.valuesByMode.Default);
 
 /**
  * Asserts one pair at its level, softly so every pair of a test reports; the message carries the measured ratio to two
@@ -301,6 +272,8 @@ describe.each(BRANDS)('%s brand', (brand) => {
           ['placeholder on the hover and read-only fill', 'text/3', 'surface/2'],
           ['Tabs label', 'text/3', 'surface/1'],
           ['Tabs fill label', 'text/2', 'surface/2'],
+          ['Toggle group item label', 'text/3', 'surface/1'],
+          ['Toggle group item label on hover', 'text/1', 'surface/2'],
           ['Avatar label description', 'text/3', 'surface/1'],
           ['Tooltip text', 'contrast/on-color', 'contrast/color'],
           ['Select option label', 'text/1', 'surface/2'],
@@ -350,6 +323,22 @@ describe.each(BRANDS)('%s brand', (brand) => {
         4.5,
       );
     });
+
+    it.each(families)(
+      'text: the Toggle label (on-container) of %s on the outline fill, and the Toggle group label (text/1) on the pressed fill and its hover and active fills, in %s mode',
+      (family, mode) => {
+        const container = active('container', family, mode);
+        const ink = color('text/1', mode);
+        pair(
+          `toggle outline label: ${family} ${mode}`,
+          contrast(active('on-container', family, mode), color('surface/1', mode)),
+          4.5,
+        );
+        pair(`toggle group pressed: ${family} ${mode}`, contrast(ink, container), 4.5);
+        pair(`toggle group pressed hover: ${family} ${mode}`, contrast(ink, mix(container, ink, HOVER_MIX)), 4.5);
+        pair(`toggle group pressed active: ${family} ${mode}`, contrast(ink, mix(container, ink, ACTIVE_MIX)), 4.5);
+      },
+    );
 
     it.each(families)('text: the Avatar fallback on-color on the color of %s in %s mode', (family, mode) => {
       pair(

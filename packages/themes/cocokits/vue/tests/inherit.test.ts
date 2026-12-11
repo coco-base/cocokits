@@ -24,6 +24,8 @@ import {
   Input,
   Radio,
   RadioGroup,
+  Toggle,
+  ToggleGroup,
   SelectContent,
   SelectItem,
   SelectItemText,
@@ -67,6 +69,12 @@ const radio =
   (parent, own, wrap) =>
     h(RadioGroup, { 'aria-label': 'Plan', [option]: parent } as never, () =>
       wrap(h(Radio, { value: 'a', [option]: own } as never, () => 'A')),
+    );
+const toggle =
+  (option: string): Row['ui'] =>
+  (parent, own, wrap) =>
+    h(ToggleGroup, { 'aria-label': 'Style', [option]: parent } as never, () =>
+      wrap(h(Toggle, { value: 'a', [option]: own } as never, () => 'A')),
     );
 const field = (parent: Value, child: VNode): VNode => h(FormField, { size: parent } as never, () => child);
 
@@ -163,6 +171,8 @@ const rows: Row[] = [
   { child: 'radio', option: 'size', parent: 'radio-group', root: '.cck-radio', ui: radio('size') },
   { child: 'radio', option: 'color', parent: 'radio-group', root: '.cck-radio', ui: radio('color') },
   { child: 'radio', option: 'labelPosition', parent: 'radio-group', root: '.cck-radio', ui: radio('labelPosition') },
+  { child: 'toggle', option: 'size', parent: 'toggle-group', root: '.cck-toggle', ui: toggle('size') },
+  { child: 'toggle', option: 'color', parent: 'toggle-group', root: '.cck-toggle', ui: toggle('color') },
   {
     child: 'chip',
     option: 'size',
@@ -186,6 +196,11 @@ const values: Record<string, { parent: string; own: string; override: string; fa
   color: { parent: 'success', own: 'info', override: 'danger', fallback: 'brand' },
   labelPosition: { parent: 'before', own: 'after', override: 'before', fallback: 'after' },
 };
+/** The Toggle is neutral until it sets a color, so its color default differs from the others. */
+const valuesOf = (row: Row): (typeof values)[string] => ({
+  ...values[row.option],
+  ...(row.child === 'toggle' && row.option === 'color' ? { fallback: 'neutral' } : {}),
+});
 
 const direct: Wrap = (inner) => inner;
 /** A foreign theme wrapper between the parent and the child, as a Button theme would be. */
@@ -240,7 +255,7 @@ describe('group inheritance in the Vue theme (D29, AC 12)', () => {
   describe.each(rows.map((row) => [`${row.child} ${row.option} from ${row.parent}`, row] as const))(
     '%s',
     (_name, row) => {
-      const v = values[row.option];
+      const v = valuesOf(row);
 
       it('takes the value of the parent when it sets none of its own', () => {
         expect(mount(row, v.parent, undefined).attr()).toBe(v.parent);

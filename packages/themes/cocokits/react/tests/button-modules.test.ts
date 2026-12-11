@@ -102,6 +102,8 @@ describe('emitted modules keep their "use client"', () => {
       'time-field.js',
       'time-picker.js',
       'toast-viewport.js',
+      'toggle-group.js',
+      'toggle.js',
       'tooltip-content.js',
       'tooltip-root.js',
       'use-message-dialog.js',

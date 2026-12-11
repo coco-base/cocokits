@@ -30,6 +30,8 @@ import { CckSkeletonImports } from '@cocokits/angular/skeleton';
 import { CckTableImports } from '@cocokits/angular/table';
 import { CckTagImports } from '@cocokits/angular/tag';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
+import { CckToggleImports } from '@cocokits/angular/toggle';
+import { CckToggleGroupImports } from '@cocokits/angular/toggle-group';
 import { CckTimeFieldImports } from '@cocokits/angular/time-field';
 import { CckTimePickerImports } from '@cocokits/angular/time-picker';
 import { describe, expect, it, vi } from 'vitest';
@@ -55,6 +57,8 @@ import {
   CckPaginatorTheme,
   CckRadioGroupTheme,
   CckRadioTheme,
+  CckToggleGroupTheme,
+  CckToggleTheme,
   CckSelectTheme,
   CckSliderTheme,
   CckSvgIconTheme,
@@ -210,6 +214,18 @@ const rows = [
     imports: [...CckRadioGroupImports, CckRadioGroupTheme],
     markup: '<cck-radio-group aria-label="x" size="lg" color="info" labelPosition="before"></cck-radio-group>',
     check: ['size', 'color', 'labelposition'],
+  },
+  {
+    host: 'button',
+    imports: [...CckToggleImports, CckToggleTheme],
+    markup: '<button cckToggle aria-label="x" variant="basic" color="info" size="sm"></button>',
+    check: ['variant', 'color', 'size'],
+  },
+  {
+    host: 'cck-toggle-group',
+    imports: [...CckToggleGroupImports, CckToggleGroupTheme],
+    markup: '<cck-toggle-group aria-label="x" size="lg" color="info"></cck-toggle-group>',
+    check: ['size', 'color'],
   },
   {
     host: 'input',

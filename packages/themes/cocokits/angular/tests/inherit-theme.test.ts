@@ -7,7 +7,7 @@ import { CckInput } from '@cocokits/angular/input';
 import { cocokitsThemeConfig, optionParents } from '@cocokits/theme-cocokits';
 import { describe, expect, it } from 'vitest';
 import { CckChipListTheme, CckFormFieldTheme, CckNumberFieldTheme } from '../src/index';
-import { attrOf, imports, rows, values, type Row, type Value } from './inherit-cases';
+import { attrOf, imports, rows, valuesOf, type Row, type Value } from './inherit-cases';
 import { providers } from './helpers';
 
 interface Signals {
@@ -45,7 +45,7 @@ describe('group inheritance in the Angular theme (D29, AC 12)', () => {
   describe.each(rows.map((row) => [`${row.child} ${row.option} from ${row.parent}`, row] as const))(
     '%s',
     (_name, row) => {
-      const v = values[row.option];
+      const v = valuesOf(row);
 
       it('takes the value of the parent when it sets none of its own', async () => {
         const { attr } = await mount(row, { parent: v.parent });

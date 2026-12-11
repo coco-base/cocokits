@@ -42,6 +42,8 @@
 @use 'components/_time-picker' as time-picker;
 @use 'components/_tag' as tag;
 @use 'components/_paginator' as paginator;
+@use 'components/_toggle' as toggle;
+@use 'components/_toggle-group' as toggle-group;
 @use 'components/_calendar' as calendar;
 @use 'components/_skeleton' as skeleton;
 @use 'components/_progress' as progress;
@@ -97,6 +99,8 @@
   @include avatar-label.rules;
   @include tag.rules;
   @include paginator.rules;
+  @include toggle.rules;
+  @include toggle-group.rules;
   @include calendar.rules;
   @include skeleton.rules;
   @include progress.rules;
