@@ -106,6 +106,8 @@ describe('emitted modules keep their "use client"', () => {
       'toggle.js',
       'tooltip-content.js',
       'tooltip-root.js',
+      'tree-item.js',
+      'tree-root.js',
       'use-message-dialog.js',
     ]);
     expect(emitted.has('index.js')).toBe(true);

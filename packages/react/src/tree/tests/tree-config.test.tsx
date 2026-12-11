@@ -1,0 +1,97 @@
+// @vitest-environment jsdom
+import { cleanup, render } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ConfigProvider } from '@cocokits/react-core';
+import { TreeConfigProvider, type TreeConfig, type TreeNode, type TreeNodeConfig } from '../index';
+import { Example, item } from './fixtures';
+
+afterEach(cleanup);
+
+/** A config that marks one key: disabled, with a description naming its level. */
+const marking =
+  (key: string, level: string) =>
+  (node: TreeNode): TreeNodeConfig =>
+    node.key === key ? { disabled: true, description: level } : {};
+
+describe('Tree nodeConfig, from each level', () => {
+  const rows: readonly {
+    readonly name: string;
+    readonly app?: TreeConfig;
+    readonly outer?: TreeConfig;
+    readonly nearest?: TreeConfig;
+    readonly instance?: TreeConfig['nodeConfig'];
+    readonly marked: string | null;
+  }[] = [
+    { name: 'none', marked: null },
+    { name: 'the app-wide key', app: { nodeConfig: marking('docs', 'app') }, marked: 'app' },
+    {
+      name: 'a provider over the app-wide key',
+      app: { nodeConfig: marking('docs', 'app') },
+      nearest: { nodeConfig: marking('docs', 'nearest') },
+      marked: 'nearest',
+    },
+    {
+      name: 'the nearest provider over the outer one',
+      outer: { nodeConfig: marking('docs', 'outer') },
+      nearest: { nodeConfig: marking('docs', 'nearest') },
+      marked: 'nearest',
+    },
+    {
+      name: 'the instance over every provider',
+      app: { nodeConfig: marking('docs', 'app') },
+      nearest: { nodeConfig: marking('docs', 'nearest') },
+      instance: marking('docs', 'instance'),
+      marked: 'instance',
+    },
+  ];
+
+  it.each(rows)('reads $name', ({ app, outer, nearest, instance, marked }) => {
+    render(
+      <ConfigProvider tree={app}>
+        <TreeConfigProvider {...outer}>
+          <TreeConfigProvider {...nearest}>
+            <Example {...(instance ? { nodeConfig: instance } : {})} />
+          </TreeConfigProvider>
+        </TreeConfigProvider>
+      </ConfigProvider>,
+    );
+    expect(item('docs').getAttribute('aria-description')).toBe(marked);
+    expect(item('docs').hasAttribute('data-disabled')).toBe(marked !== null);
+    expect(item('zeta').hasAttribute('aria-description')).toBe(false);
+  });
+
+  it('lets the own disabled of an item win over nodeConfig, both ways', () => {
+    render(<Example nodeConfig={(node) => ({ disabled: node.key === 'locked' || node.key === 'zeta' })} />);
+    expect(item('locked').hasAttribute('data-disabled')).toBe(true);
+    expect(item('zeta').hasAttribute('data-disabled')).toBe(true);
+  });
+
+  it('hands the node to nodeConfig', () => {
+    const nodeConfig = vi.fn(() => ({}));
+    render(<Example nodeConfig={nodeConfig} />);
+    expect(nodeConfig).toHaveBeenCalledWith(expect.objectContaining({ key: 'docs', level: 1, hasChildren: true }));
+  });
+});
+
+describe('Tree name warning', () => {
+  it.each([
+    ['no name', {}, 1],
+    ['an aria-label', { 'aria-label': 'Files' }, 0],
+    ['an aria-labelledby', { 'aria-labelledby': 'heading' }, 0],
+  ] as const)('warns %s %i times', (_name, attributes, count) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const frame = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((callback) => {
+      callback(0);
+      return 0;
+    });
+    render(
+      <>
+        <h2 id="heading">Files</h2>
+        <Example aria-label={undefined} {...attributes} />
+      </>,
+    );
+    expect(warn).toHaveBeenCalledTimes(count);
+    if (count > 0) expect(warn.mock.calls[0]?.[0]).toContain('CocoKits: a Tree has no accessible name');
+    frame.mockRestore();
+  });
+});

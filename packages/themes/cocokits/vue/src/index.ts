@@ -350,6 +350,18 @@ export type {
 } from './message-dialog.types';
 export { default as Tag } from './Tag.vue';
 export type { TagProps, TagVariant, TagColor, TagSize, TagDot } from './tag.types';
+export { default as TreeRoot } from './TreeRoot.vue';
+export { default as TreeItem } from './TreeItem.vue';
+export { TreeItemIndicator } from '@cocokits/vue/tree';
+export type {
+  TreeChangeReason,
+  TreeItemIndicatorProps,
+  TreeNode,
+  TreeNodeConfig,
+  TreeRootEmits,
+  TreeSelectionMode,
+} from '@cocokits/vue/tree';
+export type { TreeItemColor, TreeItemProps, TreeRootProps, TreeSize } from './tree.types';
 export { default as CalendarCellTrigger } from './CalendarCellTrigger.vue';
 export type { CalendarCellTriggerProps, CalendarDayTone } from './calendar.types';
 export {

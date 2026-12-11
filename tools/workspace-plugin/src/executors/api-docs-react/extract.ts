@@ -140,10 +140,14 @@ function scopeOf(
 ): NonNullable<ApiSlotJson['scope']> {
   const parameter = fn.parameters[0]?.type;
   const type = parameter === undefined ? undefined : checker.getTypeFromTypeNode(parameter);
-  const properties = (type?.getProperties() ?? []).filter((property) => !isPrimitiveMember(type, property));
+  // A list (`(nodes: readonly Node[]) => ReactNode`) is no object: its members belong to the array, not to the scope.
+  const properties =
+    type !== undefined && checker.isArrayType(type)
+      ? []
+      : (type?.getProperties() ?? []).filter((property) => !isPrimitiveMember(type, property));
   if (properties.length === 0 && parameter !== undefined) {
-    // A parameter that is not an object (`(value: V) => ReactNode`) is one field, named after the parameter; its text
-    // is the `@param` tag of the prop.
+    // A parameter that is not an object (`(value: V) => ReactNode`, or a list) is one field named after the
+    // parameter; its text is the `@param` tag of the prop.
     const name = fn.parameters[0]?.name.getText() ?? 'value';
     const text = tagsOf(tags, 'param')
       .map((tag) =>

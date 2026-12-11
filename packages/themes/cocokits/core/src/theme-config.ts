@@ -35,6 +35,7 @@ import { type TimeFieldOptions, timeFieldOptions } from './time-field-config';
 import { type TimePickerOptions, timePickerOptions } from './time-picker-config';
 import { type ToastOptions, toastOptions } from './toast-config';
 import { type TooltipOptions, tooltipOptions } from './tooltip-config';
+import { type TreeOptions, treeOptions } from './tree-config';
 import { modeCollections } from './generated/token-modes';
 
 /** The type of `cocokitsThemeConfig`; theme layers derive their option unions from it. */
@@ -79,6 +80,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly textarea: TextareaOptions;
     readonly toast: ToastOptions;
     readonly tooltip: TooltipOptions;
+    readonly tree: TreeOptions;
   };
 }
 
@@ -126,5 +128,6 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     textarea: textareaOptions,
     toast: toastOptions,
     tooltip: tooltipOptions,
+    tree: treeOptions,
   },
 });

@@ -16,6 +16,7 @@ export const defaultPartIcons: {
     readonly next: 'chevron-right';
     readonly last: 'chevrons-right';
   };
+  readonly tree: { readonly itemIndicator: 'chevron-down' };
   readonly calendar: {
     readonly prevTrigger: 'chevron-left';
     readonly nextTrigger: 'chevron-right';
@@ -35,6 +36,7 @@ export const defaultPartIcons: {
   chip: { remove: 'close', check: 'check' },
   menu: { itemIndicator: 'check' },
   paginator: { first: 'chevrons-left', previous: 'chevron-left', next: 'chevron-right', last: 'chevrons-right' },
+  tree: { itemIndicator: 'chevron-down' },
   calendar: { prevTrigger: 'chevron-left', nextTrigger: 'chevron-right', viewTriggerIcon: 'chevron-down' },
   'date-picker': { triggerIcon: 'calendar' },
   table: { sortIndicator: 'chevron-down', expandTrigger: 'chevron-down' },

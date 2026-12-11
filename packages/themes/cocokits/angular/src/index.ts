@@ -72,6 +72,8 @@ export { CckSliderTheme } from './slider-theme';
 export type { CckSliderColor, CckSliderSize } from './slider-theme';
 export { CckTagTheme } from './tag-theme';
 export type { CckTagColor, CckTagDot, CckTagSize, CckTagVariant } from './tag-theme';
+export { CckTreeItemTheme, CckTreeTheme } from './tree-theme';
+export type { CckTreeItemColor, CckTreeSize } from './tree-theme';
 export { CckTableRowTheme, CckTableTheme } from './table-theme';
 export type { CckTableGridLines, CckTableRowColor, CckTableSize } from './table-theme';
 export { CckProgressTheme } from './progress-theme';

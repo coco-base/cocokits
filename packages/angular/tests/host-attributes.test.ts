@@ -1,3 +1,4 @@
+import type { Type } from '@angular/core';
 import { render } from '@testing-library/angular';
 import { CckAlertImports } from '@cocokits/angular/alert';
 import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
@@ -33,13 +34,22 @@ import { CckToggleGroupImports } from '@cocokits/angular/toggle-group';
 import { CckTimeFieldImports } from '@cocokits/angular/time-field';
 import { CckTimePickerImports } from '@cocokits/angular/time-picker';
 import { describe, expect, it, vi } from 'vitest';
+import { treeRows } from './tree-host-rows';
+
+interface HostRow {
+  host: string;
+  imports: readonly Type<unknown>[];
+  markup: string;
+  check: string[];
+  props?: Record<string, unknown>;
+}
 
 /**
  * No Angular host keeps an input of the component as an attribute: a static attribute on a tag makes an input and
  * is also written to the element, unless the host nulls it. Each row is one host with the attributes the author
  * writes on it that are not native attributes of that element.
  */
-const rows = [
+const rows: readonly HostRow[] = [
   {
     host: 'cck-alert',
     imports: CckAlertImports,
@@ -228,6 +238,7 @@ const rows = [
     markup: '<cck-tag role="status">Saved</cck-tag>',
     check: [],
   },
+  ...treeRows,
   {
     host: 'textarea',
     imports: CckTextareaImports,
@@ -473,10 +484,10 @@ const rows = [
 ];
 
 describe('Angular host attributes', () => {
-  it.each(rows)('$host keeps no input as an attribute', async ({ host, imports, markup, check }) => {
+  it.each(rows)('$host keeps no input as an attribute', async ({ host, imports, markup, check, props }) => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await render(markup, { imports: [...imports] });
+    await render(markup, { imports: [...imports], componentProperties: props ?? {} });
     const element = document.querySelector(host);
     expect(element, host).not.toBeNull();
     expect(

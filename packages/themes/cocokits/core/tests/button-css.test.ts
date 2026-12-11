@@ -68,6 +68,10 @@ const INLINE_PROPERTIES = [
   '--cck-select-content-max-height',
   // Written by the base on the Accordion content: measured geometry, not a token (architecture §4).
   '--accordion-content-height',
+  // Written by the base on each Tree item: the depth of the node (architecture §4).
+  '--tree-level',
+  // Documented custom property: the author sets it, the theme reads it with the indicator box plus the gap.
+  '--cck-tree-indent',
   // Written by the base on the Collapsible content, and by the Collapsible root for its indicator.
   '--collapsible-content-height',
   '--cck-collapsible-indicator-order',
@@ -114,6 +118,8 @@ const HOVER_BLOCKS = [
   // The Toggle tints on hover as the Button; in a group its label takes the main text color on hover.
   'toggle',
   'toggle-group',
+  // A node fills on hover, as a Menu item (tree-css.test.ts asserts it).
+  'tree',
   // A body row highlights on hover, and the triggers tint (table-css.test.ts asserts it).
   'table',
   // The link changes its color on hover (breadcrumb-css.test.ts asserts it).

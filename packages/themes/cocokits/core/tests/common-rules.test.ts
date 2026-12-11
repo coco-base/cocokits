@@ -74,6 +74,7 @@ describe('focus', () => {
       'Tabs / Structure',
       'Toast / Structure',
       'Toggle / Structure',
+      'Tree / Structure',
     ]);
     expect(haloed.map((c) => c.name).sort()).toEqual([
       'Chip List / Structure',
@@ -217,10 +218,8 @@ describe('typography', () => {
     expect(styles).not.toMatch(/line-height:\s*[\d.]+px/);
   });
 
-  /**
-   * Every control and label is `text-sm` at every size. The exceptions are the scales and small parts the component
-   * guides name (css-controls.md, css-fields.md, css-surfaces.md).
-   */
+  // Every control and label is `text-sm` at every size, except the scales and small parts the component guides name
+  // (css-controls.md, css-fields.md, css-surfaces.md).
   const TEXT_EXCEPTIONS: Readonly<Record<string, string | Readonly<Record<string, string>>>> = {
     'Button / Size#label-font-size': { xs: 'text-xs', sm: 'text-sm', md: 'text-sm', lg: 'text-sm', xl: 'text-md' },
     'Avatar / Size#fallback-font-size': { xs: 'text-2xs', sm: 'text-xs', md: 'text-sm', lg: 'text-sm', xl: 'text-md' },

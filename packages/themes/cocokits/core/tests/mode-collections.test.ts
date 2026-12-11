@@ -53,6 +53,7 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Time Picker / Size', 'size'],
       ['Toggle / Size', 'size'],
       ['Tooltip__content / Size', 'size'],
+      ['Tree / Size', 'size'],
     ]);
   });
 

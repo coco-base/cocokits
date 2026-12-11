@@ -1,0 +1,163 @@
+// Tree rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// A node is a Menu item row; a selected node is a Select option of a list without indicator. The theme options sit on
+// the root (`data-size`) and on the item (`data-color`), so every part below the root is reached through child
+// combinators: the items are direct children of the root (flat list) and the indicator is a child of its item. The
+// size tokens are emitted on the root and read by the items from it. The base writes the depth of a node as the
+// unprefixed `--tree-level` (from 1); each level indents by `--cck-tree-indent`, a documented custom property that an
+// app may set on the tree or above it, and that defaults to the indicator box plus the gap. A node that cannot open
+// has no indicator, so it adds the same width and its text lines up with the text of a folder. The indicator box is
+// 24px or more each way (the pointer target) and holds the icon centred. The row has no hover transition (a list),
+// the indicator turns over `prefers-reduced-motion: no-preference` only.
+$item: '.cck-tree > .cck-tree__item';
+$indicator: '#{$item} > .cck-tree__item-indicator';
+$indent: var(--cck-tree-indent, calc(var(--cck-tree-item-indicator-min-size) + var(--cck-tree-item-gap)));
+$level: calc((var(--tree-level, 1) - 1) * #{$indent});
+
+@mixin rules {
+  .cck-tree {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    color: var(--cck-tree-text-color);
+    font-family: var(--cck-tree-font-family);
+    font-size: var(--cck-tree-font-size);
+    line-height: var(--cck-tree-line-height);
+    letter-spacing: var(--cck-tree-letter-spacing);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  #{$item} {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0 var(--cck-tree-item-gap);
+    // The height is a minimum, so a long label wraps instead of overflowing.
+    min-block-size: var(--cck-tree-item-height);
+    padding-block: var(--cck-tree-item-padding-block);
+    padding-inline: var(--cck-tree-item-padding-inline);
+    padding-inline-start: calc(var(--cck-tree-item-padding-inline) + #{$level});
+    border-radius: var(--cck-tree-item-radius);
+    outline: none;
+    cursor: pointer;
+    font-weight: var(--cck-tree-item-font-weight);
+    user-select: none;
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    // A node that cannot open has no indicator: it takes the room of one.
+    &:not([data-expandable]) {
+      padding-inline-start: calc(
+        var(--cck-tree-item-padding-inline) + #{$level} + var(--cck-tree-item-indicator-min-size) +
+          var(--cck-tree-item-gap)
+      );
+    }
+
+    &:hover:not([data-disabled]) {
+      background-color: var(--cck-tree-item-highlight-bg);
+    }
+
+    // A selected node takes a fill of its own, stronger than the highlight, and a heavier text.
+    &[data-selected] {
+      background-color: var(--cck-tree-item-selected-bg);
+      font-weight: var(--cck-tree-item-selected-font-weight);
+
+      &:hover:not([data-disabled]) {
+        background-color: var(--cck-tree-item-selected-highlight-bg);
+      }
+    }
+
+    &:focus-visible {
+      outline: var(--cck-tree-focus-width) solid var(--cck-tree-focus-color);
+      outline-offset: calc(-1 * var(--cck-tree-focus-width));
+    }
+
+    &[data-color='danger'] {
+      color: var(--cck-tree-item-danger-color);
+
+      &:hover:not([data-disabled]) {
+        background-color: var(--cck-tree-item-danger-highlight-bg);
+      }
+    }
+
+    // The item keeps its look and fades.
+    &[data-disabled] {
+      opacity: var(--cck-tree-item-disabled-opacity);
+      cursor: default;
+    }
+
+    // An icon in the node takes the icon size unless it has its own `size`.
+    > .cck-svg-icon {
+      flex: none;
+
+      &:not([data-size]) {
+        font-size: var(--cck-tree-item-icon-size);
+      }
+    }
+  }
+
+  // The sign that a node opens: a box of the icon size, at least 24px each way, with the icon centred in it.
+  #{$indicator} {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--cck-tree-item-indicator-min-size);
+    min-block-size: var(--cck-tree-item-indicator-min-size);
+    font-size: var(--cck-tree-item-icon-size);
+    color: var(--cck-tree-item-indicator-color);
+    rotate: -90deg;
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    &[data-expanded] {
+      rotate: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #{$indicator} {
+      transition: rotate var(--cck-tree-item-indicator-duration) ease-out;
+    }
+  }
+
+  @media (forced-colors: active) {
+    #{$item} {
+      &[data-selected] {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+
+      &:focus-visible {
+        outline: var(--cck-tree-focus-width) solid Highlight;
+        outline-offset: calc(-1 * var(--cck-tree-focus-width));
+      }
+
+      &[data-color='danger'] {
+        color: CanvasText;
+      }
+
+      &[data-disabled],
+      &[data-disabled] > .cck-svg-icon,
+      &[data-disabled] > .cck-tree__item-indicator {
+        color: GrayText;
+        opacity: 1;
+      }
+    }
+
+    #{$indicator} {
+      color: CanvasText;
+    }
+  }
+}

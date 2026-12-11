@@ -75,6 +75,7 @@
       "@cocokits/angular/tooltip": ["./packages/angular/tooltip/index.ts"],
       "@cocokits/angular/tooltip/testing": ["./packages/angular/tooltip/testing/index.ts"],
       "@cocokits/angular/trailing": ["./packages/angular/trailing/index.ts"],
+      "@cocokits/angular/tree": ["./packages/angular/tree/index.ts"],
       "@cocokits/cdk/active-indicator": ["./packages/cdk/src/active-indicator/index.ts"],
       "@cocokits/cdk/content-size": ["./packages/cdk/src/content-size/index.ts"],
       "@cocokits/cdk/date": ["./packages/cdk/src/date/index.ts"],
@@ -144,6 +145,7 @@
       "@cocokits/machines/toggle-group": ["./packages/machines/toggle-group/index.ts"],
       "@cocokits/machines/tooltip": ["./packages/machines/tooltip/index.ts"],
       "@cocokits/machines/trailing": ["./packages/machines/trailing/index.ts"],
+      "@cocokits/machines/tree": ["./packages/machines/tree/index.ts"],
       "@cocokits/react-core": ["./packages/react/core/src/index.ts"],
       "@cocokits/react/accordion": ["./packages/react/src/accordion/index.ts"],
       "@cocokits/react/alert": ["./packages/react/src/alert/index.ts"],
@@ -200,6 +202,7 @@
       "@cocokits/react/toggle-group": ["./packages/react/src/toggle-group/index.ts"],
       "@cocokits/react/tooltip": ["./packages/react/src/tooltip/index.ts"],
       "@cocokits/react/trailing": ["./packages/react/src/trailing/index.ts"],
+      "@cocokits/react/tree": ["./packages/react/src/tree/index.ts"],
       "@cocokits/shared": ["./packages/shared/src/index.ts"],
       "@cocokits/theme-cocokits": ["./packages/themes/cocokits/core/src/index.ts"],
       "@cocokits/theme-cocokits-angular": ["./packages/themes/cocokits/angular/src/index.ts"],
@@ -265,7 +268,8 @@
       "@cocokits/vue/toggle": ["./packages/vue/src/toggle/index.ts"],
       "@cocokits/vue/toggle-group": ["./packages/vue/src/toggle-group/index.ts"],
       "@cocokits/vue/tooltip": ["./packages/vue/src/tooltip/index.ts"],
-      "@cocokits/vue/trailing": ["./packages/vue/src/trailing/index.ts"]
+      "@cocokits/vue/trailing": ["./packages/vue/src/trailing/index.ts"],
+      "@cocokits/vue/tree": ["./packages/vue/src/tree/index.ts"]
     }
   }
 }

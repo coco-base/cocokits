@@ -1,0 +1,7 @@
+@use '_tree' as tree;
+@use '_svg-icon' as svg-icon;
+
+@layer cocokits {
+  @include tree.rules;
+  @include svg-icon.rules;
+}
