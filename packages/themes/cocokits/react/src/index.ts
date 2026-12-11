@@ -77,6 +77,8 @@ export { Dialog } from './dialog';
 export type { DialogPlacement, DialogRootProps, DialogSize } from './dialog-root';
 export { Tooltip } from './tooltip';
 export type { TooltipRootProps, TooltipSize } from './tooltip-root';
+export { Paginator } from './paginator';
+export type { PaginatorRootProps, PaginatorSize } from './paginator-root';
 export { Tag } from './tag';
 export type { TagColor, TagDot, TagProps, TagSize, TagVariant } from './tag';
 export { Calendar, RangeCalendar } from './calendar';

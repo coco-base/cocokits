@@ -9,6 +9,8 @@ import {
   chevronDownIcon,
   chevronLeftIcon,
   chevronRightIcon,
+  chevronsLeftIcon,
+  chevronsRightIcon,
   circleXmarkIcon,
   clockIcon,
   defaultPartIcons,
@@ -30,18 +32,28 @@ const partsOf = (block: string): string[] => {
 };
 
 describe('cocokitsThemeIcons', () => {
-  it('holds the three chevrons, the calendar, the check, the clock and the circle-xmark icon of the pack', () => {
+  it('holds the chevrons, the calendar, the check, the clock and the circle-xmark icon of the pack', () => {
     expect(cocokitsThemeIcons).toEqual({
       calendar: calendarIcon,
       'chevron-down': chevronDownIcon,
       'chevron-left': chevronLeftIcon,
       'chevron-right': chevronRightIcon,
+      'chevrons-left': chevronsLeftIcon,
+      'chevrons-right': chevronsRightIcon,
       check: checkIcon,
       clock: clockIcon,
       'circle-xmark': circleXmarkIcon,
     });
     expectTypeOf<ThemeIconName>().toEqualTypeOf<
-      'calendar' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'check' | 'clock' | 'circle-xmark'
+      | 'calendar'
+      | 'chevron-down'
+      | 'chevron-left'
+      | 'chevron-right'
+      | 'chevrons-left'
+      | 'chevrons-right'
+      | 'check'
+      | 'clock'
+      | 'circle-xmark'
     >();
   });
 });
@@ -57,9 +69,10 @@ describe('cocokitsThemeConfig components.*.icons', () => {
     collapsible,
     autocomplete,
     'time-picker': timePicker,
+    paginator,
   } = cocokitsThemeConfig.components;
 
-  it('names the icon of the Select, the Accordion, the Checkbox, the Chip, the Calendar, the Date picker, the Collapsible, the Autocomplete and the Time picker', () => {
+  it('names the icon of the Select, the Accordion, the Checkbox, the Chip, the Calendar, the Date picker, the Collapsible, the Autocomplete, the Time picker and the Paginator', () => {
     expect({
       select: select.icons,
       accordion: accordion.icons,
@@ -70,6 +83,7 @@ describe('cocokitsThemeConfig components.*.icons', () => {
       collapsible: collapsible.icons,
       autocomplete: autocomplete.icons,
       'time-picker': timePicker.icons,
+      paginator: paginator.icons,
     }).toEqual({
       select: { dropdownIcon: 'chevron-down', optionIndicator: 'check' },
       accordion: { indicator: 'chevron-down' },
@@ -80,6 +94,7 @@ describe('cocokitsThemeConfig components.*.icons', () => {
       collapsible: { indicator: 'chevron-down' },
       autocomplete: { clear: 'circle-xmark', optionIndicator: 'check' },
       'time-picker': { triggerIcon: 'clock', optionIndicator: 'check' },
+      paginator: { first: 'chevrons-left', previous: 'chevron-left', next: 'chevron-right', last: 'chevrons-right' },
     });
   });
 
@@ -93,6 +108,7 @@ describe('cocokitsThemeConfig components.*.icons', () => {
     collapsible,
     autocomplete,
     'time-picker': timePicker,
+    paginator,
   }).flatMap(([block, config]) => Object.entries(config.icons).map(([part, icon]) => ({ block, part, icon })));
 
   it.each(rows)(

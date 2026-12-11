@@ -10,6 +10,8 @@ describe('theme icons', () => {
       'chevron-down',
       'chevron-left',
       'chevron-right',
+      'chevrons-left',
+      'chevrons-right',
       'check',
       'clock',
       'circle-xmark',

@@ -76,6 +76,8 @@ const HOVER_BLOCKS = [
   // The outline and basic variants tint on hover (button-css.test.ts and icon-button-css.test.ts assert it).
   'button',
   'icon-button',
+  // The controls and the items tint on hover and press (paginator-css.test.ts asserts it).
+  'paginator',
   // The header buttons and the days tint on hover and press with a state layer (calendar-css.test.ts asserts it).
   'calendar',
   // The header of a default or group item fills on hover (accordion-css.test.ts asserts it).
@@ -152,8 +154,8 @@ const FILL_BLOCKS = sources
   .map(({ block }) => block);
 
 describe('controls with a fill', () => {
-  it('are the Button, the Icon button, the Chip, the message dialog actions and the Switch', () => {
-    expect([...FILL_BLOCKS].sort()).toEqual(['button', 'chip', 'icon-button', 'message-dialog', 'switch']);
+  it('are the Button, the Icon button, the Chip, the message dialog actions, the Paginator and the Switch', () => {
+    expect([...FILL_BLOCKS].sort()).toEqual(['button', 'chip', 'icon-button', 'message-dialog', 'paginator', 'switch']);
   });
 
   it.each(FILL_BLOCKS)('%s has a :hover and an :active state layer, and neither reaches a disabled one', (block) => {

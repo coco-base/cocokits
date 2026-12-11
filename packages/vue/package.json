@@ -138,6 +138,10 @@
       "types": "./dist/number-field/index.d.ts",
       "default": "./dist/number-field/index.js"
     },
+    "./paginator": {
+      "types": "./dist/paginator/index.d.ts",
+      "default": "./dist/paginator/index.js"
+    },
     "./popover": {
       "types": "./dist/popover/index.d.ts",
       "default": "./dist/popover/index.js"

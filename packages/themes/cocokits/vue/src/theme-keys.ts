@@ -30,6 +30,8 @@ export interface ParentThemeValues {
     readonly footerDivider?: Values<'dialog', 'footerDivider'>;
   };
   readonly tooltip: { readonly size?: Values<'tooltip', 'size'> };
+  /** The size the page-size Select follows, resolved by the paginator root. */
+  readonly paginator: { readonly selectSize?: Values<'select', 'size'> };
   readonly select: { readonly size?: Values<'select', 'size'>; readonly indicator?: Values<'select', 'indicator'> };
 }
 
@@ -44,3 +46,4 @@ export const chipListThemeKey: ParentKey<'chipList'> = Symbol('cck-chip-list-the
 export const dialogThemeKey: ParentKey<'dialog'> = Symbol('cck-dialog-theme');
 export const tooltipThemeKey: ParentKey<'tooltip'> = Symbol('cck-tooltip-theme');
 export const selectThemeKey: ParentKey<'select'> = Symbol('cck-select-theme');
+export const paginatorThemeKey: ParentKey<'paginator'> = Symbol('cck-paginator-theme');

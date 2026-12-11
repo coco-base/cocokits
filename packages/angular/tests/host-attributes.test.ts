@@ -15,6 +15,7 @@ import { CckCollapsibleImports } from '@cocokits/angular/collapsible';
 import { CckDividerImports } from '@cocokits/angular/divider';
 import { CckFieldErrorImports } from '@cocokits/angular/field-error';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
+import { CckPaginatorImports } from '@cocokits/angular/paginator';
 import { CckNumberFieldImports } from '@cocokits/angular/number-field';
 import { CckProgressImports } from '@cocokits/angular/progress';
 import { CckRadioImports } from '@cocokits/angular/radio';
@@ -203,6 +204,24 @@ const rows = [
     imports: CckTextareaImports,
     markup: '<textarea cckTextarea aria-label="x" value="v"></textarea>',
     check: ['value'],
+  },
+  {
+    host: 'cck-paginator',
+    imports: CckPaginatorImports,
+    markup:
+      '<cck-paginator pageIndex="0" pageSize="10" length="100" siblingCount="1" showEdges disabled hidePageSize hideRangeLabel showFirstLastButtons showPageLinks></cck-paginator>',
+    check: [
+      'pageindex',
+      'pagesize',
+      'length',
+      'siblingcount',
+      'showedges',
+      'disabled',
+      'hidepagesize',
+      'hiderangelabel',
+      'showfirstlastbuttons',
+      'showpagelinks',
+    ],
   },
   {
     host: 'cck-select',

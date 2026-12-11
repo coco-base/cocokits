@@ -82,6 +82,8 @@ describe('emitted modules keep their "use client"', () => {
       'menu-items.js',
       'message-dialog-components.js',
       'number-field-root.js',
+      'paginator-page-size.js',
+      'paginator-root.js',
       'progress-root.js',
       'radio-group.js',
       'radio.js',

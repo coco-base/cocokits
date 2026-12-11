@@ -22,6 +22,7 @@ import { CckRadioGroupImports } from '@cocokits/angular/radio-group';
 import { CckSelectImports } from '@cocokits/angular/select';
 import { CckSvgIconImports } from '@cocokits/angular/svg-icon';
 import { CckSwitchImports } from '@cocokits/angular/switch';
+import { CckPaginatorImports } from '@cocokits/angular/paginator';
 import { CckTabNavImports } from '@cocokits/angular/tab-nav';
 import { CckTabsImports } from '@cocokits/angular/tabs';
 import { CckSkeletonImports } from '@cocokits/angular/skeleton';
@@ -50,6 +51,7 @@ import {
   CckCollapsibleTheme,
   CckFormFieldTheme,
   CckIconButtonTheme,
+  CckPaginatorTheme,
   CckRadioGroupTheme,
   CckRadioTheme,
   CckSelectTheme,
@@ -237,6 +239,12 @@ const rows = [
     imports: [...CckSwitchImports, CckSwitchTheme],
     markup: '<cck-switch aria-label="x" variant="rail" size="lg" color="info" labelPosition="before"></cck-switch>',
     check: ['variant', 'size', 'color', 'labelposition'],
+  },
+  {
+    host: 'cck-paginator',
+    imports: [...CckPaginatorImports, CckPaginatorTheme],
+    markup: '<cck-paginator [length]="10" size="md"></cck-paginator>',
+    check: ['size'],
   },
   {
     host: 'nav',

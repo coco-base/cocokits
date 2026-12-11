@@ -32,6 +32,8 @@ export interface ParentThemeValues {
     readonly footerDivider?: Values<'dialog', 'footerDivider'>;
   };
   readonly tooltip: { readonly size?: Values<'tooltip', 'size'> };
+  /** The size the page-size Select of a paginator follows, resolved by the paginator root. */
+  readonly paginator: { readonly selectSize?: Values<'select', 'size'> };
 }
 
 const parentContext = <K extends keyof ParentThemeValues>(): Context<ParentThemeValues[K]> =>
@@ -44,3 +46,4 @@ export const RadioGroupThemeContext: Context<ParentThemeValues['radioGroup']> = 
 export const ChipListThemeContext: Context<ParentThemeValues['chipList']> = parentContext<'chipList'>();
 export const DialogThemeContext: Context<ParentThemeValues['dialog']> = parentContext<'dialog'>();
 export const TooltipThemeContext: Context<ParentThemeValues['tooltip']> = parentContext<'tooltip'>();
+export const PaginatorThemeContext: Context<ParentThemeValues['paginator']> = parentContext<'paginator'>();

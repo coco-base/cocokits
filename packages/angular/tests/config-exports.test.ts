@@ -4,6 +4,7 @@ import * as calendar from '../calendar/index';
 import * as breadcrumb from '../breadcrumb/index';
 import * as autocomplete from '../autocomplete/index';
 import * as dialog from '../dialog/index';
+import * as paginator from '../paginator/index';
 import * as messageDialog from '../message-dialog/index';
 import * as popover from '../popover/index';
 import * as select from '../select/index';
@@ -24,6 +25,7 @@ const entries = [
   },
   { name: 'popover', module: popover, token: 'CCK_POPOVER_CONFIG', provider: 'provideCckPopoverConfig' },
   { name: 'tooltip', module: tooltip, token: 'CCK_TOOLTIP_CONFIG', provider: 'provideCckTooltipConfig' },
+  { name: 'paginator', module: paginator, token: 'CCK_PAGINATOR_CONFIG', provider: 'provideCckPaginatorConfig' },
   { name: 'calendar', module: calendar, token: 'CCK_CALENDAR_CONFIG', provider: 'provideCckCalendarConfig' },
   { name: 'toast', module: toast, token: 'CCK_TOAST_CONFIG', provider: 'provideCckToastConfig' },
   {
@@ -59,6 +61,7 @@ describe('the app-wide config type', () => {
         dialog: { disableClose: true },
         popover: { side: 'top' },
         tooltip: { showDelay: 300 },
+        paginator: { pageSizeOptions: [10, 25], showEdges: true },
         calendar: { firstDayOfWeek: 1, weekdayFormat: 'short' },
         toast: { limit: 5, hotkey: ['F8'] },
         breadcrumb: { labels: { root: 'Brotkrumen' } },

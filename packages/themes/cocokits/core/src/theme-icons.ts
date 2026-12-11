@@ -4,6 +4,8 @@ import {
   chevronDownIcon,
   chevronLeftIcon,
   chevronRightIcon,
+  chevronsLeftIcon,
+  chevronsRightIcon,
   circleXmarkIcon,
   clockIcon,
   type Icon,
@@ -26,6 +28,8 @@ export const cocokitsThemeIcons: {
   readonly 'chevron-down': Icon;
   readonly 'chevron-left': Icon;
   readonly 'chevron-right': Icon;
+  readonly 'chevrons-left': Icon;
+  readonly 'chevrons-right': Icon;
   readonly check: Icon;
   readonly clock: Icon;
   readonly 'circle-xmark': Icon;
@@ -34,6 +38,8 @@ export const cocokitsThemeIcons: {
   'chevron-down': chevronDownIcon,
   'chevron-left': chevronLeftIcon,
   'chevron-right': chevronRightIcon,
+  'chevrons-left': chevronsLeftIcon,
+  'chevrons-right': chevronsRightIcon,
   check: checkIcon,
   clock: clockIcon,
   'circle-xmark': circleXmarkIcon,

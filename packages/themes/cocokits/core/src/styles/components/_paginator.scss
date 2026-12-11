@@ -1,0 +1,182 @@
+@use '../state';
+
+// Paginator rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
+// Reads only its own --cck-paginator-* tokens. The controls and the items follow the outline Icon button: a square
+// of the control size with a fill, a border and a shadow; hover and press mix the text into the fill. The current
+// item takes the brand fill. The inner Select is a shipped component and keeps its own rules.
+@mixin rules {
+  .cck-paginator {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--cck-paginator-gap);
+    container-type: inline-size;
+    font-family: var(--cck-paginator-font-family);
+    font-size: var(--cck-paginator-font-size);
+    line-height: var(--cck-paginator-line-height);
+    letter-spacing: var(--cck-paginator-letter-spacing);
+    color: var(--cck-paginator-label-color);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-paginator__page-size-label,
+  .cck-paginator__range-label {
+    box-sizing: border-box;
+    color: var(--cck-paginator-label-color);
+  }
+
+  .cck-paginator__page-size {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .cck-paginator__range-label {
+    margin-inline: auto;
+    white-space: nowrap;
+  }
+
+  .cck-paginator__controls,
+  .cck-paginator__list {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--cck-paginator-gap);
+  }
+
+  .cck-paginator__controls {
+    flex-wrap: wrap;
+  }
+
+  .cck-paginator__first,
+  .cck-paginator__previous,
+  .cck-paginator__next,
+  .cck-paginator__last,
+  .cck-paginator__item,
+  .cck-paginator__ellipsis {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--cck-paginator-size);
+    block-size: var(--cck-paginator-size);
+    padding: 0;
+    border: var(--cck-paginator-border-width) solid transparent;
+    border-radius: var(--cck-paginator-radius);
+    font: inherit;
+    font-weight: var(--cck-paginator-font-weight);
+    color: var(--cck-paginator-text-color);
+  }
+
+  .cck-paginator__first,
+  .cck-paginator__previous,
+  .cck-paginator__next,
+  .cck-paginator__last,
+  .cck-paginator__item {
+    --_fill: var(--cck-paginator-bg);
+    --_ink: var(--cck-paginator-text-color);
+
+    background-color: var(--_fill);
+    border-color: var(--cck-paginator-border-color);
+    box-shadow: var(--cck-paginator-shadow);
+    color: var(--_ink);
+    cursor: pointer;
+
+    @include state.transition(background-color, border-color, color, box-shadow);
+
+    &:hover:not([data-disabled], :disabled) {
+      background-color: state.layer(var(--_fill), var(--_ink), var(--cck-paginator-hover-mix));
+    }
+
+    &:active:not([data-disabled], :disabled) {
+      background-color: state.layer(var(--_fill), var(--_ink), var(--cck-paginator-active-mix));
+    }
+
+    &:focus-visible {
+      outline: var(--cck-paginator-focus-width) solid var(--cck-paginator-focus-color);
+      outline-offset: var(--cck-paginator-focus-offset);
+    }
+
+    // The control stays focusable and keeps its look; it fades (the base sets `data-disabled`, not `disabled`).
+    &[data-disabled],
+    &:disabled {
+      opacity: var(--cck-paginator-disabled-opacity);
+      cursor: not-allowed;
+    }
+  }
+
+  .cck-paginator__first,
+  .cck-paginator__previous,
+  .cck-paginator__next,
+  .cck-paginator__last {
+    font-size: var(--cck-paginator-icon-size);
+  }
+
+  .cck-paginator__item {
+    padding-inline: var(--cck-paginator-item-padding-inline);
+    font-variant-numeric: tabular-nums;
+
+    // The current page keeps its fill on hover and press.
+    &[data-current] {
+      --_fill: var(--cck-paginator-current-bg);
+      --_ink: var(--cck-paginator-current-text-color);
+
+      border-color: var(--cck-paginator-current-bg);
+    }
+
+    &[data-current]:hover:not([data-disabled], :disabled),
+    &[data-current]:active:not([data-disabled], :disabled) {
+      background-color: var(--cck-paginator-current-bg);
+    }
+  }
+
+  .cck-paginator__ellipsis {
+    color: var(--cck-paginator-ellipsis-color);
+    user-select: none;
+  }
+
+  // A narrow container stacks the page size, the range label and the controls: each takes a full row. The root is
+  // the container, so the rules name its children.
+  @container (max-inline-size: 36rem) {
+    .cck-paginator > * {
+      flex: 1 1 100%;
+      justify-content: center;
+      margin-inline: 0;
+      text-align: center;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .cck-paginator__first,
+    .cck-paginator__previous,
+    .cck-paginator__next,
+    .cck-paginator__last,
+    .cck-paginator__item {
+      border-color: ButtonText;
+
+      &[data-current] {
+        background-color: Highlight;
+        border-color: Highlight;
+        color: HighlightText;
+      }
+
+      &[data-disabled],
+      &:disabled {
+        border-color: GrayText;
+        color: GrayText;
+        opacity: 1;
+      }
+
+      &:focus-visible {
+        outline-color: Highlight;
+      }
+    }
+  }
+}

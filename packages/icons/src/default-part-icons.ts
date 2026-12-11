@@ -10,6 +10,12 @@ export const defaultPartIcons: {
   readonly chip: { readonly remove: 'close'; readonly check: 'check' };
   readonly menu: { readonly itemIndicator: 'check' };
   readonly 'time-picker': { readonly triggerIcon: 'clock'; readonly optionIndicator: 'check' };
+  readonly paginator: {
+    readonly first: 'chevrons-left';
+    readonly previous: 'chevron-left';
+    readonly next: 'chevron-right';
+    readonly last: 'chevrons-right';
+  };
   readonly calendar: {
     readonly prevTrigger: 'chevron-left';
     readonly nextTrigger: 'chevron-right';
@@ -28,6 +34,7 @@ export const defaultPartIcons: {
   checkbox: { background: 'check' },
   chip: { remove: 'close', check: 'check' },
   menu: { itemIndicator: 'check' },
+  paginator: { first: 'chevrons-left', previous: 'chevron-left', next: 'chevron-right', last: 'chevrons-right' },
   calendar: { prevTrigger: 'chevron-left', nextTrigger: 'chevron-right', viewTriggerIcon: 'chevron-down' },
   'date-picker': { triggerIcon: 'calendar' },
   table: { sortIndicator: 'chevron-down', expandTrigger: 'chevron-down' },

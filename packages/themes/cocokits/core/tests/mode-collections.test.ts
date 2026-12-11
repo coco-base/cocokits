@@ -37,6 +37,7 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Input / Size', 'size'],
       ['Menu__content / Size', 'size'],
       ['Number Field / Size', 'size'],
+      ['Paginator / Size', 'size'],
       ['Progress / Size', 'size'],
       ['Progress / Speed', 'speed'],
       ['Radio / Size', 'size'],
