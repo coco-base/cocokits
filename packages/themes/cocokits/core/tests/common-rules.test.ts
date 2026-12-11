@@ -82,6 +82,7 @@ describe('focus', () => {
       'Select / Structure',
       'Textarea / Structure',
       'Time Field / Structure',
+      'Time Picker / Structure',
     ]);
   });
 
@@ -311,6 +312,7 @@ describe('container and hover', () => {
     'Number Field / Structure#stepper-hover-bg',
     'Popover__content / Structure#close-hover-bg',
     'Table / Structure#hover-bg',
+    'Time Picker / Structure#trigger-hover-bg',
     'Toast / Structure#action-hover-bg',
     'Toast / Structure#close-hover-bg',
   ];

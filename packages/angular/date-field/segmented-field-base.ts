@@ -416,8 +416,15 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
     if (edge !== undefined) this.handleEdge(edge);
   }
 
+  /** The element whose children are the segments: the host, or the field part of a picker. */
+  protected segmentHost(): HTMLElement {
+    return this.element;
+  }
+
   private segmentElements(): HTMLElement[] {
-    return Array.from(this.element.children).filter((child): child is HTMLElement => child instanceof HTMLElement);
+    return Array.from(this.segmentHost().children).filter(
+      (child): child is HTMLElement => child instanceof HTMLElement,
+    );
   }
 
   private focusUnit(unit: EditableUnit): void {

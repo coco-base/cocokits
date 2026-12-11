@@ -1,10 +1,11 @@
-import type { Component, ComponentPublicInstance, ComputedRef, Ref, VNode } from 'vue';
+import type { Component, ComponentPublicInstance, ComputedRef, Ref, ShallowRef, VNode } from 'vue';
 import type {
   FieldSegment,
   SegmentType,
   SegmentedFieldContext,
   SegmentedFieldEdge,
   SegmentedFieldParts,
+  SegmentedFieldState,
 } from '@cocokits/machines/date-field';
 import type { AsTag } from '@cocokits/vue-core';
 
@@ -300,6 +301,12 @@ export interface SegmentedFieldHandle<R extends string = never> {
    * entering it from outside is focus in the field. Returns the function that stops counting it.
    */
   readonly registerInside: (element: Element) => () => void;
+  /** The engine state the segments show: a block that builds on it (a picker) reads the value and the parts from it. */
+  readonly state: Readonly<ShallowRef<SegmentedFieldState>>;
+  /** The engine context: the facts, the value, the ids and the field context. */
+  readonly context: ComputedRef<SegmentedFieldContext>;
+  /** The element a list lines up with: the Form field's input wrapper while this control is its primary one. */
+  readonly anchor: ComputedRef<HTMLElement | null>;
   /** Moves the focus to the first editable segment. */
   readonly focus: (options?: FocusOptions) => void;
   /** Clears the touched, dirty and submitted facts and shows the value again. The value does not change. */

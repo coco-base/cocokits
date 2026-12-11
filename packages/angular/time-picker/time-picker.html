@@ -1,0 +1,81 @@
+<span [class]="parts().field.class" [cckAttrs]="theme().field" #field>
+  @for (segment of segments(); track segment.id) {
+  <span [cckFieldSegment]="segment" [cckAttrs]="theme().segment">{{ segment.text }}</span>
+  }
+</span>
+<button
+  #trigger
+  [class]="parts().trigger.class"
+  [cckAttrs]="theme().trigger"
+  [attr.id]="parts().trigger.id"
+  [attr.type]="parts().trigger.type"
+  [attr.role]="parts().trigger.role"
+  [attr.aria-haspopup]="parts().trigger['aria-haspopup']"
+  [attr.aria-expanded]="parts().trigger['aria-expanded']"
+  [attr.aria-controls]="parts().trigger['aria-controls']"
+  [attr.aria-activedescendant]="parts().trigger['aria-activedescendant']"
+  [attr.aria-labelledby]="parts().trigger['aria-labelledby']"
+  [attr.aria-label]="parts().trigger['aria-label']"
+  [attr.disabled]="parts().trigger.disabled ? '' : null"
+  [attr.data-state]="parts().trigger['data-state']"
+  (click)="parts().trigger.onClick($event)"
+  (keydown)="parts().trigger.onKeyDown($event)"
+  (keyup)="parts().trigger.onKeyUp($event)"
+>
+  <span
+    [class]="parts().triggerIcon.class"
+    [attr.aria-hidden]="parts().triggerIcon['aria-hidden']"
+    [cckAttrs]="theme().triggerIcon"
+  >
+    @if (iconSlot(); as slot) {
+    <ng-container [ngTemplateOutlet]="slot._template" />
+    } @else {
+    <cck-svg-icon [iconName]="triggerIconName()" />
+    }
+  </span>
+</button>
+@for (entry of hiddenEntries(); track $index) {
+<input [cckFieldHiddenInput]="entry" />
+}
+<ng-template #listbox>
+  <div
+    #content
+    [class]="parts().content.class"
+    [cckAttrs]="theme().content"
+    [attr.id]="parts().content.id"
+    [attr.role]="parts().content.role"
+    [attr.aria-labelledby]="parts().content['aria-labelledby']"
+    [attr.aria-label]="parts().content['aria-label']"
+    [attr.data-state]="parts().content['data-state']"
+    [attr.data-side]="parts().content['data-side']"
+    [attr.data-align]="parts().content['data-align']"
+    (mousedown)="parts().content.onMouseDown($event)"
+  >
+    @for (item of items(); track item.key) { @let props = parts().option(item);
+    <div
+      [class]="props.class"
+      [cckAttrs]="theme().option"
+      [attr.id]="props.id"
+      [attr.role]="props.role"
+      [attr.aria-selected]="props['aria-selected']"
+      [attr.aria-disabled]="props['aria-disabled']"
+      [attr.data-selected]="props['data-selected']"
+      [attr.data-highlighted]="props['data-highlighted']"
+      [attr.data-disabled]="props['data-disabled']"
+      (click)="props.onClick($event)"
+      (pointermove)="props.onPointerMove($event)"
+    >
+      <span
+        [class]="parts().optionIndicator.class"
+        [attr.aria-hidden]="parts().optionIndicator['aria-hidden']"
+        [cckAttrs]="theme().optionIndicator"
+      >
+        @if (props['data-selected'] !== undefined) {
+        <cck-svg-icon [iconName]="indicatorIconName()" />
+        }
+      </span>
+      <span [class]="parts().optionContent.class" [cckAttrs]="theme().optionContent">{{ item.label }}</span>
+    </div>
+    }
+  </div>
+</ng-template>

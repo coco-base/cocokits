@@ -11,6 +11,7 @@ describe('theme icons', () => {
       'chevron-left',
       'chevron-right',
       'check',
+      'clock',
       'circle-xmark',
     ]);
   });

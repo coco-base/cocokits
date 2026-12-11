@@ -71,7 +71,7 @@ const AUTOCOMPLETE_ON_THE_OTHER_PART: readonly (readonly [string, ReadonlySet<st
  * tagged `none`), so React and Vue have `items`, `itemToStringLabel`, `open` and the item `textValue` that Angular has
  * no input for; its `ng-template[cckSelectTrigger]` is the `Select.Value` children of React and the default slot of the Vue
  * `SelectValue`. The Angular Dialog is always modal and keeps nothing mounted, and Angular gets no keep-mounted option, so the
- * `modal` switch of the Dialog and the `forceMount` of the Dialog, Popover, Tooltip and Select contents are
+ * `modal` switch of the Dialog and the Popover and the `forceMount` of the Dialog, Popover, Tooltip and Select contents are
  * React and Vue only. The Angular Autocomplete keeps its open state in methods of its input, like the Select, so
  * `open` and its change event are React and Vue only, and so is the item `textValue`.
  */
@@ -87,6 +87,7 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'accordion.content.forceMount',
     'dialog.modal',
     'dialog.content.forceMount',
+    'popover.modal',
     'popover.content.forceMount',
     'tooltip.content.forceMount',
     'select.content.forceMount',
@@ -101,6 +102,8 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'autocomplete.open',
     'autocomplete.openChange',
     'autocomplete.option.textValue',
+    'time-picker.default',
+    'time-picker.triggerIcon',
   ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular'])]),
   ...['tabs.content', 'tabs.default', 'tab-nav.default', 'select.trigger'].map((id): [string, ReadonlySet<string>] => [
     id,

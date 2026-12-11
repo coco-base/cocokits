@@ -22,6 +22,7 @@ import {
   Select,
   Textarea,
   TimeField,
+  TimePicker,
 } from '../src/index';
 
 afterEach(cleanup);
@@ -153,6 +154,15 @@ const rows: Row[] = [
     root: '.cck-time-field',
     ui: (parent, own, wrap) => (
       <FormField size={loose(parent)}>{wrap(<TimeField.Root aria-label="Start" size={loose(own)} />)}</FormField>
+    ),
+  },
+  {
+    child: 'time-picker',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-time-picker',
+    ui: (parent, own, wrap) => (
+      <FormField size={loose(parent)}>{wrap(<TimePicker.Root aria-label="Start" size={loose(own)} />)}</FormField>
     ),
   },
   {

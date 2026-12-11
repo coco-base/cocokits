@@ -9,6 +9,7 @@ import { Input, type InputElement } from '../../input';
 import { NumberField, type NumberFieldElement } from '../../number-field';
 import { Textarea, type TextareaElement } from '../../textarea';
 import { TimeField, type TimeFieldElement } from '../../time-field';
+import { TimePicker, type TimePickerElement } from '../../time-picker';
 
 afterEach(cleanup);
 
@@ -21,6 +22,7 @@ const submittedControls: [string, (ref: ResetRef) => ReactElement][] = [
   ['ChipList', (ref) => <ChipList ref={ref as RefObject<ChipListElement | null>} aria-label="Name" />],
   ['DateField', (ref) => <DateField.Root ref={ref as RefObject<DateFieldElement | null>} aria-label="Name" />],
   ['TimeField', (ref) => <TimeField.Root ref={ref as RefObject<TimeFieldElement | null>} aria-label="Name" />],
+  ['TimePicker', (ref) => <TimePicker.Root ref={ref as RefObject<TimePickerElement | null>} aria-label="Name" />],
   [
     'NumberField',
     (ref) => (
@@ -106,6 +108,13 @@ describe('focus() and reset() through the ref', () => {
       'hour',
       (ref: RefObject<TimeFieldElement | null>) => (
         <TimeField.Root ref={ref} aria-label="Start" locale="en-US" defaultValue="2026-06-15T09:30" />
+      ),
+    ],
+    [
+      'TimePicker',
+      'hour',
+      (ref: RefObject<TimePickerElement | null>) => (
+        <TimePicker.Root ref={ref} aria-label="Start" locale="en-US" defaultValue="2026-06-15T09:30" />
       ),
     ],
   ] as const)(

@@ -18,6 +18,7 @@ import { type IconButtonOptions, iconButtonOptions } from './icon-button-config'
 import { type InputOptions, inputOptions } from './input-config';
 import { type MenuOptions, menuOptions } from './menu-config';
 import { type NumberFieldOptions, numberFieldOptions } from './number-field-config';
+import type { NoOptions } from './option-types';
 import { type ProgressOptions, progressOptions } from './progress-config';
 import { type MessageDialogOptions, messageDialogOptions } from './message-dialog-config';
 import { type RadioGroupOptions, type RadioOptions, radioGroupOptions, radioOptions } from './radio-config';
@@ -30,12 +31,10 @@ import { type TabsOptions, tabsOptions } from './tabs-config';
 import { type TagOptions, tagOptions } from './tag-config';
 import { type TextareaOptions, textareaOptions } from './textarea-config';
 import { type TimeFieldOptions, timeFieldOptions } from './time-field-config';
+import { type TimePickerOptions, timePickerOptions } from './time-picker-config';
 import { type ToastOptions, toastOptions } from './toast-config';
 import { type TooltipOptions, tooltipOptions } from './tooltip-config';
 import { modeCollections } from './generated/token-modes';
-
-/** A component the theme supports with no options of its own (the field or the box that holds it places it). */
-type NoOptions = Record<string, never>;
 
 /** The type of `cocokitsThemeConfig`; theme layers derive their option unions from it. */
 export interface CocokitsThemeConfig extends ThemeConfig {
@@ -58,6 +57,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly 'date-field': DateFieldOptions;
     readonly 'date-picker': DatePickerOptions;
     readonly 'time-field': TimeFieldOptions;
+    readonly 'time-picker': TimePickerOptions;
     readonly collapsible: CollapsibleOptions;
     readonly 'field-error': NoOptions;
     readonly 'form-field': FormFieldOptions;
@@ -114,6 +114,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     'date-field': dateFieldOptions,
     'date-picker': datePickerOptions,
     'time-field': timeFieldOptions,
+    'time-picker': timePickerOptions,
     collapsible: collapsibleOptions,
     'field-error': {},
     'form-field': formFieldOptions,

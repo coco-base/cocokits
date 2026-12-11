@@ -250,6 +250,10 @@ const entries = [
   { name: '@cocokits/angular/autocomplete', path: 'dist/packages/angular/fesm2022/cocokits-angular-autocomplete.mjs', limit: '8540 B' },
   { name: '@cocokits/react/autocomplete', path: 'packages/react/dist/autocomplete/index.js', limit: '7800 B' },
   { name: '@cocokits/vue/autocomplete', path: 'packages/vue/dist/autocomplete/index.js', limit: '8900 B' },
+  { name: '@cocokits/machines/time-picker', path: 'packages/machines/dist/time-picker/index.js', limit: '10700 B' },
+  { name: '@cocokits/angular/time-picker', path: 'dist/packages/angular/fesm2022/cocokits-angular-time-picker.mjs', limit: '4500 B' },
+  { name: '@cocokits/react/time-picker', path: 'packages/react/dist/time-picker/index.js', limit: '7500 B' },
+  { name: '@cocokits/vue/time-picker', path: 'packages/vue/dist/time-picker/index.js', limit: '8200 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

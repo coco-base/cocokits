@@ -101,6 +101,8 @@ export { DateField } from './date-field';
 export type { DateFieldRootProps, DateFieldSize } from './date-field';
 export { TimeField } from './time-field';
 export type { TimeFieldRootProps, TimeFieldSize } from './time-field';
+export { TimePicker } from './time-picker';
+export type { TimePickerIndicator, TimePickerRootProps, TimePickerSize } from './time-picker';
 export { DatePicker, DateRangePicker } from './date-picker';
 export type { DatePickerRootProps, DatePickerSize, DateRangePickerRootProps } from './date-picker';
 export { Alert } from './alert';

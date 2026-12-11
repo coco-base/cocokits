@@ -9,6 +9,7 @@ export const defaultPartIcons: {
   readonly checkbox: { readonly background: 'check' };
   readonly chip: { readonly remove: 'close'; readonly check: 'check' };
   readonly menu: { readonly itemIndicator: 'check' };
+  readonly 'time-picker': { readonly triggerIcon: 'clock'; readonly optionIndicator: 'check' };
   readonly calendar: {
     readonly prevTrigger: 'chevron-left';
     readonly nextTrigger: 'chevron-right';
@@ -34,4 +35,5 @@ export const defaultPartIcons: {
   toast: { close: 'close' },
   breadcrumb: { separator: 'chevron-right', ellipsis: 'more' },
   autocomplete: { clear: 'close', optionIndicator: 'check' },
+  'time-picker': { triggerIcon: 'clock', optionIndicator: 'check' },
 };

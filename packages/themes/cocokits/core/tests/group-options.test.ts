@@ -26,6 +26,7 @@ describe('optionParents', () => {
       'date-field size form-field',
       'date-picker size form-field',
       'time-field size form-field',
+      'time-picker size form-field',
       'number-field size form-field',
       'avatar size avatar-label',
       'avatar size avatar-group',
@@ -139,6 +140,7 @@ const RESETS: Readonly<Record<string, readonly string[] | undefined>> = {
   'form-field date-field': ['opacity', 'align-self'],
   'form-field date-picker': ['opacity', 'align-self'],
   'form-field time-field': ['opacity', 'align-self'],
+  'form-field time-picker': ['opacity', 'align-self'],
   'form-field number-field': ['opacity'],
   // A Select trigger in a faded zone, or in the box it shares with a Prefix or Suffix, resets its own fade. A
   // Select in a zone drops the fixed width of a standalone Select (`inline-size: auto`), so the zone is as wide as
@@ -238,6 +240,7 @@ describe('no theme CSS rule sets an option of a child from a parent selector', (
       'date-field',
       'date-picker',
       'time-field',
+      'time-picker',
       'number-field',
       'avatar',
       'chip',

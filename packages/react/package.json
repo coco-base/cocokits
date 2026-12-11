@@ -202,6 +202,10 @@
       "types": "./dist/time-field/index.d.ts",
       "default": "./dist/time-field/index.js"
     },
+    "./time-picker": {
+      "types": "./dist/time-picker/index.d.ts",
+      "default": "./dist/time-picker/index.js"
+    },
     "./toast": {
       "types": "./dist/toast/index.d.ts",
       "default": "./dist/toast/index.js"

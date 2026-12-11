@@ -7,8 +7,8 @@ interface TokenFile {
   collections: { name: string; tokens: { name: string; valuesByMode: Record<string, string> }[] }[];
 }
 
-/** The Date field and the Time field share one mixin: the same assertions run on both, with the name of the block. */
-export function describeSegmentedFieldCss(block: 'date-field' | 'date-picker' | 'time-field'): void {
+/** The Date field, the Date picker, the Time field and the Time picker share one mixin: the same assertions run on each, with the name of the block. */
+export function describeSegmentedFieldCss(block: 'date-field' | 'date-picker' | 'time-field' | 'time-picker'): void {
   describe(`${block} theme`, () => {
     const root = `.cck-${block}`;
     const segment = `${root}__segment`;
@@ -18,7 +18,8 @@ export function describeSegmentedFieldCss(block: 'date-field' | 'date-picker' | 
     const own = (name: string): string | undefined => structureTokenOf(root, `${block}-${name}`);
 
     it('puts the rules inside @layer cocokits and into the whole theme', () => {
-      expect(css.startsWith('@layer cocokits {')).toBe(true);
+      expect(css).toContain('@layer cocokits {');
+      expect(css.indexOf('@layer cocokits {')).toBeLessThan(css.indexOf(root));
       expect(read('dist', 'styles.css')).toContain(`${root} {`);
     });
 

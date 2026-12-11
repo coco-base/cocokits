@@ -83,6 +83,8 @@ export { CckDateFieldTheme } from './date-field-theme';
 export type { CckDateFieldSize } from './date-field-theme';
 export { CckTimeFieldTheme } from './time-field-theme';
 export type { CckTimeFieldSize } from './time-field-theme';
+export { CckTimePickerTheme } from './time-picker-theme';
+export type { CckTimePickerIndicator, CckTimePickerSize } from './time-picker-theme';
 export { CckDatePickerTheme } from './date-picker-theme';
 export type { CckDatePickerSize } from './date-picker-theme';
 export { CckAlertTheme } from './alert-theme';

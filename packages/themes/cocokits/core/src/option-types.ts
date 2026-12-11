@@ -26,3 +26,6 @@ export type ContentOption<V extends readonly (string | boolean)[]> = Option<V, r
 
 /** An option on the viewport part only. */
 export type ViewportOption<V extends readonly (string | boolean)[]> = Option<V, readonly ['viewport']>;
+
+/** A component the theme supports with no options of its own (the field or the box that holds it places it). */
+export type NoOptions = Record<string, never>;

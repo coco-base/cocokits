@@ -3,7 +3,7 @@ import { act, cleanup, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DateRange } from '../../calendar/calendar.types';
+import type { DateRange } from '../../calendar';
 import {
   content,
   dayButton,

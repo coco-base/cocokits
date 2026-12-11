@@ -38,6 +38,7 @@
 @use 'components/_date-field' as date-field;
 @use 'components/_date-picker' as date-picker;
 @use 'components/_time-field' as time-field;
+@use 'components/_time-picker' as time-picker;
 @use 'components/_tag' as tag;
 @use 'components/_calendar' as calendar;
 @use 'components/_skeleton' as skeleton;
@@ -86,6 +87,7 @@
   @include date-field.rules;
   @include date-picker.rules;
   @include time-field.rules;
+  @include time-picker.rules;
   @include svg-icon.rules;
   @include avatar.rules;
   @include avatar-group.rules;

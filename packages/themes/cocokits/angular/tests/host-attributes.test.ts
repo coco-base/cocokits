@@ -29,6 +29,7 @@ import { CckTableImports } from '@cocokits/angular/table';
 import { CckTagImports } from '@cocokits/angular/tag';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
 import { CckTimeFieldImports } from '@cocokits/angular/time-field';
+import { CckTimePickerImports } from '@cocokits/angular/time-picker';
 import { describe, expect, it, vi } from 'vitest';
 import {
   CckAccordionTheme,
@@ -63,6 +64,7 @@ import {
   CckTagTheme,
   CckTextareaTheme,
   CckTimeFieldTheme,
+  CckTimePickerTheme,
 } from '../src/index';
 import { providers } from './helpers';
 
@@ -162,6 +164,12 @@ const rows = [
     imports: [...CckTimeFieldImports, CckTimeFieldTheme],
     markup: '<cck-time-field aria-label="x" size="lg"></cck-time-field>',
     check: ['size'],
+  },
+  {
+    host: 'cck-time-picker',
+    imports: [...CckTimePickerImports, CckTimePickerTheme],
+    markup: '<cck-time-picker aria-label="x" size="lg" indicator="none"></cck-time-picker>',
+    check: ['size', 'indicator'],
   },
   {
     host: 'cck-number-field',

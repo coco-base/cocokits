@@ -27,6 +27,7 @@ import { CckTableImports } from '@cocokits/angular/table';
 import { CckTagImports } from '@cocokits/angular/tag';
 import { CckTextareaImports } from '@cocokits/angular/textarea';
 import { CckTimeFieldImports } from '@cocokits/angular/time-field';
+import { CckTimePickerImports } from '@cocokits/angular/time-picker';
 import { describe, expect, it, vi } from 'vitest';
 
 /**
@@ -305,6 +306,31 @@ const rows = [
       'max',
       'granularity',
       'hourcycle',
+      'value',
+      'disabled',
+      'readonly',
+      'required',
+      'invalid',
+    ],
+  },
+  {
+    host: 'cck-time-picker',
+    imports: CckTimePickerImports,
+    markup:
+      '<cck-time-picker aria-label="x" name="n" form="f" locale="en-US" labels="l" min="09:00" max="17:00" granularity="second" hourCycle="12" interval="15m" side="bottom" align="start" opened value="v" disabled readonly required invalid />',
+    check: [
+      'name',
+      'form',
+      'locale',
+      'labels',
+      'min',
+      'max',
+      'granularity',
+      'hourcycle',
+      'interval',
+      'side',
+      'align',
+      'opened',
       'value',
       'disabled',
       'readonly',
