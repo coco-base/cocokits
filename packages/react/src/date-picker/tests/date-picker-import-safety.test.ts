@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 describe('@cocokits/react/date-picker import safety', () => {
+  // The first import compiles the whole entry graph on a cold cache; that takes more than 15 s.
   it('imports without window or document and exports the parts', async () => {
     expect(typeof document).toBe('undefined');
     const entry = await import('../index');
@@ -24,5 +25,5 @@ describe('@cocokits/react/date-picker import safety', () => {
     expect(Object.keys(entry.DatePicker).sort()).toEqual(
       ['Calendar', 'Content', 'Field', 'Root', 'Segment', 'Separator', 'Trigger', 'TriggerIcon'].sort(),
     );
-  });
+  }, 60_000);
 });
