@@ -4,6 +4,7 @@ import { defineAnatomy, resolveThemeAttrs } from '@cocokits/shared';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { iconButtonSizeModes, svgIconSizeModes } from '../src/generated/token-modes';
 import {
+  calendarIcon,
   checkIcon,
   chevronDownIcon,
   chevronLeftIcon,
@@ -19,14 +20,18 @@ const machines = join(import.meta.dirname, '..', '..', '..', '..', 'machines');
 const partsOf = (block: string): string[] => {
   const source = readFileSync(join(machines, block, `${block}.anatomy.ts`), 'utf8');
   // Either `readonly name: AnatomyPart` members or a union of quoted part names (`| 'root'`).
-  return [...source.matchAll(/readonly (\w+): AnatomyPart|^\s*\| '(\w+)'/gm)].map(
+  const named = [...source.matchAll(/readonly (\w+): AnatomyPart|^\s*\| '(\w+)'/gm)].map(
     (match) => match.slice(1).find(Boolean) ?? '',
   );
+  // A short union fits on the line of its type: `type XPartName = 'root' | 'field';`.
+  const inline = [...(/PartName =([^;]+);/.exec(source)?.[1] ?? '').matchAll(/'(\w+)'/g)].map((match) => match[1]);
+  return [...new Set([...named, ...inline])];
 };
 
 describe('cocokitsThemeIcons', () => {
-  it('holds the three chevrons, the check and the circle-xmark icon of the pack', () => {
+  it('holds the three chevrons, the calendar, the check and the circle-xmark icon of the pack', () => {
     expect(cocokitsThemeIcons).toEqual({
+      calendar: calendarIcon,
       'chevron-down': chevronDownIcon,
       'chevron-left': chevronLeftIcon,
       'chevron-right': chevronRightIcon,
@@ -34,21 +39,31 @@ describe('cocokitsThemeIcons', () => {
       'circle-xmark': circleXmarkIcon,
     });
     expectTypeOf<ThemeIconName>().toEqualTypeOf<
-      'chevron-down' | 'chevron-left' | 'chevron-right' | 'check' | 'circle-xmark'
+      'calendar' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'check' | 'circle-xmark'
     >();
   });
 });
 
 describe('cocokitsThemeConfig components.*.icons', () => {
-  const { select, accordion, checkbox, chip, calendar, collapsible, autocomplete } = cocokitsThemeConfig.components;
+  const {
+    select,
+    accordion,
+    checkbox,
+    chip,
+    calendar,
+    'date-picker': datePicker,
+    collapsible,
+    autocomplete,
+  } = cocokitsThemeConfig.components;
 
-  it('names the icon of the Select, the Accordion, the Checkbox, the Chip, the Calendar, the Collapsible and the Autocomplete', () => {
+  it('names the icon of the Select, the Accordion, the Checkbox, the Chip, the Calendar, the Date picker, the Collapsible and the Autocomplete', () => {
     expect({
       select: select.icons,
       accordion: accordion.icons,
       checkbox: checkbox.icons,
       chip: chip.icons,
       calendar: calendar.icons,
+      datePicker: datePicker.icons,
       collapsible: collapsible.icons,
       autocomplete: autocomplete.icons,
     }).toEqual({
@@ -57,14 +72,22 @@ describe('cocokitsThemeConfig components.*.icons', () => {
       checkbox: { background: 'check' },
       chip: { remove: 'circle-xmark', check: 'check' },
       calendar: { prevTrigger: 'chevron-left', nextTrigger: 'chevron-right', viewTriggerIcon: 'chevron-down' },
+      datePicker: { triggerIcon: 'calendar' },
       collapsible: { indicator: 'chevron-down' },
       autocomplete: { clear: 'circle-xmark', optionIndicator: 'check' },
     });
   });
 
-  const rows = Object.entries({ select, accordion, checkbox, chip, calendar, collapsible, autocomplete }).flatMap(
-    ([block, config]) => Object.entries(config.icons).map(([part, icon]) => ({ block, part, icon })),
-  );
+  const rows = Object.entries({
+    select,
+    accordion,
+    checkbox,
+    chip,
+    calendar,
+    'date-picker': datePicker,
+    collapsible,
+    autocomplete,
+  }).flatMap(([block, config]) => Object.entries(config.icons).map(([part, icon]) => ({ block, part, icon })));
 
   it.each(rows)(
     '$block.$part names a key of cocokitsThemeIcons and a part of the $block anatomy',

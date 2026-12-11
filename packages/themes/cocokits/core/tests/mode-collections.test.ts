@@ -28,6 +28,7 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Chip / Size', 'size'],
       ['Chip List / Size', 'size'],
       ['Date Field / Size', 'size'],
+      ['Date Picker / Size', 'size'],
       ['Dialog__content / Size', 'size'],
       ['Divider / Size', 'size'],
       ['Form Field / Size', 'size'],

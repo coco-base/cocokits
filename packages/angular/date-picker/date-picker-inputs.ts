@@ -1,0 +1,206 @@
+import { booleanAttribute, Directive, input, model, numberAttribute } from '@angular/core';
+import { CckFormControlBase } from '@cocokits/angular/form-control';
+import type { CckCalendarDay, CckCalendarDayConfig, CckCalendarView } from '@cocokits/angular/calendar';
+import { coerceDate } from '@cocokits/cdk/date';
+import type { DatePickerLabels } from '@cocokits/machines/date-picker';
+import type { PopoverAlign, PopoverSide } from '@cocokits/machines/popover';
+
+/** An optional boolean input: a value that is not set stays `undefined`, so the config levels below can apply. */
+function optionalBoolean(value: unknown): boolean | undefined {
+  return value === undefined ? undefined : booleanAttribute(value);
+}
+
+/** A limit as a `Date`: a `Date` or an ISO text; anything else is no limit. */
+function asBound(value: unknown): Date | undefined {
+  return coerceDate(value) ?? undefined;
+}
+
+/**
+ * The inputs and models that the Date picker and the Date range picker share: the open state, the calendar options,
+ * the texts, the naming and the placement. `CckDatePickerBase` extends it and adds the value and the logic.
+ *
+ * Not for direct use or extension outside CocoKits: it is exported only so that both pickers are one entry point.
+ * @internal
+ */
+@Directive({
+  host: {
+    '[attr.closeonselect]': 'null',
+    '[attr.min]': 'null',
+    '[attr.max]': 'null',
+    '[attr.datefilter]': 'null',
+    '[attr.dayconfig]': 'null',
+    '[attr.startat]': 'null',
+    '[attr.startview]': 'null',
+    '[attr.numberofmonths]': 'null',
+    '[attr.pagednavigation]': 'null',
+    '[attr.locale]': 'null',
+    '[attr.labels]': 'null',
+    '[attr.form]': 'null',
+    '[attr.side]': 'null',
+    '[attr.align]': 'null',
+    '[attr.disabled]': 'null',
+    '[attr.readonly]': 'null',
+    '[attr.required]': 'null',
+    '[attr.opened]': 'null',
+    '[attr.value]': 'null',
+  },
+})
+export abstract class CckDatePickerInputs extends CckFormControlBase {
+  /**
+   * Whether the popup is open. Use `[(opened)]` to read and change it.
+   * @remarks `openedChange` emits when the user opens or closes the popup. It never emits when you change `opened` yourself, or call `open()` or `close()`.
+   * @example
+   * <cck-date-picker [(opened)]="isOpen" aria-label="Birthday" />
+   * <!-- In the class: readonly isOpen = signal(false); -->
+   * @cckSemantic date-picker.open
+   * @defaultValue false
+   */
+  readonly opened = model(false);
+
+  /**
+   * Whether picking a day closes the popup. A range closes after the second day. When not set, the nearest `provideCckDatePickerConfig()`, then the app-wide `datePicker` key applies.
+   * @example
+   * <cck-date-picker [closeOnSelect]="false" aria-label="Birthday" />
+   * @cckSemantic date-picker.closeOnSelect
+   * @defaultValue true
+   */
+  readonly closeOnSelect = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+
+  /**
+   * The first day that is valid. It takes a `Date` or an ISO 8601 text. When not set, there is no first day.
+   * @remarks The calendar disables the days before it. A typed day before it is kept, but the picker is invalid.
+   * @example
+   * <cck-date-picker min="2026-12-01" aria-label="Appointment" />
+   * @cckSemantic date-picker.min
+   */
+  readonly min = input<Date | undefined, unknown>(undefined, { transform: asBound });
+
+  /**
+   * The last day that is valid. It takes a `Date` or an ISO 8601 text. When not set, there is no last day.
+   * @remarks The calendar disables the days after it. A typed day after it is kept, but the picker is invalid.
+   * @example
+   * <cck-date-picker max="2026-12-31" aria-label="Appointment" />
+   * @cckSemantic date-picker.max
+   */
+  readonly max = input<Date | undefined, unknown>(undefined, { transform: asBound });
+
+  /**
+   * A function that tells whether a day can be chosen. Return `true` for a day that can, `false` for one that cannot. When not set, every day can be chosen.
+   * @remarks A typed day it blocks is kept, and the picker is invalid. The function runs for each drawn day on each render, so it must be pure.
+   * @example
+   * <cck-date-picker [dateFilter]="weekdaysOnly" aria-label="Visit" />
+   * <!-- In the class: weekdaysOnly = (date: Date) => date.getDay() !== 0 && date.getDay() !== 6; -->
+   * @cckSemantic date-picker.blocking
+   * @cckParity A function that returns `true` for a day that can be chosen.
+   */
+  readonly dateFilter = input<((date: Date) => boolean) | undefined>(undefined);
+
+  /**
+   * A function that sets the tone, the unavailable state and a description of a day in the calendar. It wins over the `dayConfig` of the Calendar config as a whole. When not set, the Calendar config decides.
+   * @remarks The function runs for each drawn day on each render, so it must be pure.
+   * @example
+   * <cck-date-picker [dayConfig]="holidays" aria-label="Visit" />
+   * <!-- In the class: holidays = (day: CckCalendarDay) => day.iso === '2026-12-25' ? { unavailable: true } : undefined; -->
+   * @cckSemantic date-picker.dayConfig
+   */
+  readonly dayConfig = input<((day: CckCalendarDay) => CckCalendarDayConfig | undefined) | undefined>(undefined);
+
+  /**
+   * The day the calendar starts on each time it opens, when the picker has no value (a range: no start). It takes a `Date` or an ISO 8601 text. When not set, the calendar starts on the value, else on today.
+   * @example
+   * <cck-date-picker startAt="1990-06-01" startView="year" aria-label="Birthday" />
+   * @cckSemantic date-picker.startDate
+   */
+  readonly startAt = input<Date | null, Date | string | null | undefined>(null, { transform: coerceDate });
+
+  /**
+   * The view the calendar starts in each time it opens.
+   * @example
+   * <cck-date-picker startView="year" aria-label="Birthday" />
+   * @cckSemantic date-picker.startView
+   * @defaultValue 'day'
+   */
+  readonly startView = input<CckCalendarView>('day');
+
+  /**
+   * How many months the calendar shows side by side.
+   * @example
+   * <cck-date-range-picker [numberOfMonths]="2" aria-label="Trip" />
+   * @cckSemantic date-picker.numberOfMonths
+   * @defaultValue 1
+   */
+  readonly numberOfMonths = input(1, { transform: numberAttribute });
+
+  /**
+   * Whether the previous and next buttons of the calendar move by `numberOfMonths` instead of one month.
+   * @example
+   * <cck-date-range-picker [numberOfMonths]="2" pagedNavigation aria-label="Trip" />
+   * @cckSemantic date-picker.pagedNavigation
+   * @defaultValue false
+   */
+  readonly pagedNavigation = input(false, { transform: booleanAttribute });
+
+  /**
+   * The BCP 47 language tag, such as `'de-DE'`. It sets the order of the segments, the separators, the digits and the calendar. When not set, the app-wide locale gives the tag, then the locale of Angular.
+   * @example
+   * <cck-date-picker locale="de-DE" aria-label="Datum" />
+   * @cckSemantic *.locale
+   */
+  readonly locale = input<string | undefined>(undefined);
+
+  /**
+   * The texts of the picker: the names of the trigger, the popup and, in a range picker, the two fields. Each key replaces one text. When not set, the nearest `provideCckDatePickerConfig()`, then the app-wide `datePicker` key, then the English texts apply.
+   * @example
+   * <cck-date-picker [labels]="{ openCalendar: 'Kalender öffnen' }" aria-label="Datum" />
+   * @cckSemantic date-picker.labels
+   */
+  readonly labels = input<Partial<DatePickerLabels> | undefined>(undefined);
+
+  /**
+   * The `name` of the hidden form input. `FormData` then has the date as `YYYY-MM-DD`. When not set, no hidden input is made.
+   * @remarks Signal Forms writes its field name into this input. When not set, the name is the path of the bound forms control.
+   * @cckSemantic *.name
+   * @defaultValue ''
+   */
+  override readonly name = input('');
+
+  /**
+   * The `id` of the picker. Inside a form field, an `id` you write wins, and the label follows it. When not set, the picker gets `<fieldId>-control` inside a form field, or a generated id outside one.
+   * @cckSemantic *.id
+   */
+  readonly id = input<string | undefined>(undefined);
+
+  /**
+   * The `id` of the form that owns the hidden inputs. Use it when the picker is outside its form. When not set, the form around the picker owns them.
+   * @cckSemantic *.form
+   */
+  readonly form = input<string | undefined>(undefined);
+
+  /**
+   * The accessible name of the picker, as `aria-label`. Each segment is named by its unit and then by this text. When not set, name the picker with the label of a form field or with `aria-labelledby`.
+   * @cckSemantic *.ariaLabel
+   */
+  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+
+  /**
+   * The ids of the elements that name the picker, as `aria-labelledby`. When not set, no element names the picker through this input.
+   * @cckSemantic *.ariaLabelledBy
+   */
+  readonly ariaLabelledBy = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
+
+  /**
+   * The side of the picker where the popup prefers to open. The popup opens on the other side when there is no room.
+   * @example
+   * <cck-date-picker side="top" aria-label="Birthday" />
+   * @defaultValue 'bottom'
+   */
+  readonly side = input<PopoverSide>('bottom');
+
+  /**
+   * How the popup lines up with the edge of the picker.
+   * @example
+   * <cck-date-picker align="end" aria-label="Birthday" />
+   * @defaultValue 'start'
+   */
+  readonly align = input<PopoverAlign>('start');
+}

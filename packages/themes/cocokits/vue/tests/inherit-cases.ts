@@ -12,6 +12,7 @@ import {
   Chip,
   ChipList,
   DateFieldRoot,
+  DatePickerRoot,
   NumberFieldInput,
   NumberFieldRoot,
   FormField,
@@ -143,6 +144,14 @@ export const inheritCases: InheritCase[] = [
     parent: 'sm',
     own: 'lg',
     ui: (p, o) => field(p, h(DateFieldRoot, { 'aria-label': 'Day', size: o } as never)),
+  },
+  {
+    name: 'date picker from form field',
+    root: 'cck-date-picker',
+    attr: 'data-size',
+    parent: 'sm',
+    own: 'lg',
+    ui: (p, o) => field(p, h(DatePickerRoot, { 'aria-label': 'Day', size: o } as never)),
   },
   {
     name: 'time field from form field',

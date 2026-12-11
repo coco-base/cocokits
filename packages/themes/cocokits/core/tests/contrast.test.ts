@@ -346,6 +346,8 @@ describe.each(BRANDS)('%s brand', (brand) => {
           ['Calendar holiday', 'danger/text', 'surface/1'],
           ['Calendar selected day', 'brand/on-color', 'brand/color'],
           ['Calendar day inside a range', 'brand/on-container', 'brand/container'],
+          ['Date picker trigger icon', 'text/3', 'surface/1'],
+          ['Date picker trigger icon on hover', 'text/1', 'surface/1'],
         ].map(([name, text, fill]) => [name, text, fill, mode] as const),
       ),
     )('text: %s, %s on %s in %s mode', (name, text, fill, mode) => {

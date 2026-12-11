@@ -15,7 +15,7 @@ import {
 import { useLocale } from '@cocokits/react-core';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
-import { useCalendarConfig } from './calendar-config';
+import { useCalendarConfig } from '../internal/calendar-config';
 import type { CalendarDateInput, RangeCalendarRootProps } from './calendar-root.types';
 import type { CalendarChangeDetails } from './calendar.types';
 

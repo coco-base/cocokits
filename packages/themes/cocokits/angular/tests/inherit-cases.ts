@@ -7,6 +7,7 @@ import { CckButton } from '@cocokits/angular/button';
 import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckDateFieldImports } from '@cocokits/angular/date-field';
+import { CckDatePickerImports } from '@cocokits/angular/date-picker';
 import { CckFormField } from '@cocokits/angular/form-field';
 import { CckNumberFieldImports } from '@cocokits/angular/number-field';
 import { CckInput } from '@cocokits/angular/input';
@@ -24,6 +25,7 @@ import {
   CckButtonTheme,
   CckChipListTheme,
   CckDateFieldTheme,
+  CckDatePickerTheme,
   CckChipTheme,
   CckFormFieldTheme,
   CckInputTheme,
@@ -45,6 +47,7 @@ export const imports = [
   ...CckChipImports,
   ...CckChipListImports,
   ...CckDateFieldImports,
+  ...CckDatePickerImports,
   ...CckTimeFieldImports,
   ...CckNumberFieldImports,
   ...CckRadioImports,
@@ -63,6 +66,7 @@ export const imports = [
   CckAvatarLabelTheme,
   CckChipListTheme,
   CckDateFieldTheme,
+  CckDatePickerTheme,
   CckTimeFieldTheme,
   CckNumberFieldTheme,
   CckChipTheme,
@@ -135,6 +139,12 @@ export const rows: Row[] = [
     option: 'size',
     parent: 'form-field',
     template: (wrap) => fieldOf('<cck-date-field data-testid="child" aria-label="Day" [size]="own()" />', wrap),
+  },
+  {
+    child: 'date-picker',
+    option: 'size',
+    parent: 'form-field',
+    template: (wrap) => fieldOf('<cck-date-picker data-testid="child" aria-label="Day" [size]="own()" />', wrap),
   },
   {
     child: 'time-field',

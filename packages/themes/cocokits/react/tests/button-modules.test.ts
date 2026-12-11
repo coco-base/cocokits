@@ -71,6 +71,7 @@ describe('emitted modules keep their "use client"', () => {
       'chip.js',
       'collapsible-root.js',
       'date-field.js',
+      'date-picker.js',
       'dialog-content.js',
       'dialog-root.js',
       'divider.js',

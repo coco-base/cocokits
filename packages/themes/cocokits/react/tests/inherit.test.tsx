@@ -13,6 +13,7 @@ import {
   Chip,
   ChipList,
   DateField,
+  DatePicker,
   NumberField,
   FormField,
   Input,
@@ -134,6 +135,15 @@ const rows: Row[] = [
     root: '.cck-date-field',
     ui: (parent, own, wrap) => (
       <FormField size={loose(parent)}>{wrap(<DateField.Root aria-label="Day" size={loose(own)} />)}</FormField>
+    ),
+  },
+  {
+    child: 'date-picker',
+    option: 'size',
+    parent: 'form-field',
+    root: '.cck-date-picker',
+    ui: (parent, own, wrap) => (
+      <FormField size={loose(parent)}>{wrap(<DatePicker.Root aria-label="Day" size={loose(own)} />)}</FormField>
     ),
   },
   {

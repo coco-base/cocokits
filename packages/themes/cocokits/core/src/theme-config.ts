@@ -9,6 +9,7 @@ import { type CalendarOptions, calendarOptions } from './calendar-config';
 import { type CheckboxOptions, checkboxOptions } from './checkbox-config';
 import { type ChipListOptions, type ChipOptions, chipListOptions, chipOptions } from './chip-config';
 import { type DateFieldOptions, dateFieldOptions } from './date-field-config';
+import { type DatePickerOptions, datePickerOptions } from './date-picker-config';
 import { type CollapsibleOptions, collapsibleOptions } from './collapsible-config';
 import { type DialogOptions, dialogOptions } from './dialog-config';
 import { type DividerOptions, dividerOptions } from './divider-config';
@@ -55,6 +56,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly 'file-upload': NoOptions;
     readonly 'chip-list': ChipListOptions;
     readonly 'date-field': DateFieldOptions;
+    readonly 'date-picker': DatePickerOptions;
     readonly 'time-field': TimeFieldOptions;
     readonly collapsible: CollapsibleOptions;
     readonly 'field-error': NoOptions;
@@ -80,8 +82,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly 'svg-icon': SvgIconOptions;
     readonly table: TableOptions;
     readonly tabs: TabsOptions;
-    /** Link tabs: the Tabs options, the same look. */
-    readonly 'tab-nav': TabsOptions;
+    readonly 'tab-nav': TabsOptions; // Link tabs: the Tabs options, the same look.
     readonly tag: TagOptions;
     readonly textarea: TextareaOptions;
     readonly toast: ToastOptions;
@@ -111,6 +112,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     'file-upload': {},
     'chip-list': chipListOptions,
     'date-field': dateFieldOptions,
+    'date-picker': datePickerOptions,
     'time-field': timeFieldOptions,
     collapsible: collapsibleOptions,
     'field-error': {},

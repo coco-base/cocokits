@@ -11,6 +11,7 @@ import { CckCheckboxImports } from '@cocokits/angular/checkbox';
 import { CckChipImports } from '@cocokits/angular/chip';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckDateFieldImports } from '@cocokits/angular/date-field';
+import { CckDatePickerImports } from '@cocokits/angular/date-picker';
 import { CckNumberFieldImports } from '@cocokits/angular/number-field';
 import { CckCollapsibleImports } from '@cocokits/angular/collapsible';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
@@ -44,6 +45,7 @@ import {
   CckNumberFieldTheme,
   CckChipTheme,
   CckDateFieldTheme,
+  CckDatePickerTheme,
   CckCollapsibleTheme,
   CckFormFieldTheme,
   CckIconButtonTheme,
@@ -141,6 +143,18 @@ const rows = [
     host: 'cck-date-field',
     imports: [...CckDateFieldImports, CckDateFieldTheme],
     markup: '<cck-date-field aria-label="x" size="lg"></cck-date-field>',
+    check: ['size'],
+  },
+  {
+    host: 'cck-date-picker',
+    imports: [...CckDatePickerImports, CckDatePickerTheme],
+    markup: '<cck-date-picker aria-label="x" size="lg"></cck-date-picker>',
+    check: ['size'],
+  },
+  {
+    host: 'cck-date-range-picker',
+    imports: [...CckDatePickerImports, CckDatePickerTheme],
+    markup: '<cck-date-range-picker aria-label="x" size="lg"></cck-date-range-picker>',
     check: ['size'],
   },
   {

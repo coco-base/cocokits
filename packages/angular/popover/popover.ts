@@ -7,6 +7,7 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   signal,
@@ -16,9 +17,16 @@ import {
 } from '@angular/core';
 import { CckDirection, IdGenerator, createOverlayOutlet, injectZoneBoundary, themeAttrs } from '@cocokits/angular-core';
 import { createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
-import { captureFocusReturn, connectFocusGuards, focusFirst, scheduleFocus } from '@cocokits/cdk/focus';
+import {
+  captureFocusReturn,
+  connectFocusGuards,
+  focusFirst,
+  makeOutsideInert,
+  scheduleFocus,
+} from '@cocokits/cdk/focus';
 import { startOverlayPosition } from '@cocokits/cdk/positioning';
 import { createPresence } from '@cocokits/cdk/presence';
+import { lockScroll } from '@cocokits/cdk/scroll-lock';
 import {
   getPopoverProps,
   popoverAnatomy,
@@ -57,7 +65,7 @@ export type PopoverOpenChangeReason = PopoverChangeReason;
 export type PopoverChangeDetails = ChangeDetails<PopoverOpenChangeReason>;
 
 /**
- * A panel that opens next to a button and does not block the page. The trigger applies the root, so it makes no element: write its inputs and outputs on the `cckPopoverTriggerFor` button. It holds the open state and links the trigger, the content and the close button.
+ * A panel that opens next to a button and does not block the page, unless you set `modal`. The trigger applies the root, so it makes no element: write its inputs and outputs on the `cckPopoverTriggerFor` button. It holds the open state and links the trigger, the content and the close button.
  *
  * You write the content in an `ng-template` and give it to the trigger by reference. It shows in the overlay container, not next to the trigger.
  *
@@ -87,6 +95,19 @@ export class CckPopover {
    * @defaultValue false
    */
   readonly open = model(false);
+
+  /**
+   * Whether the popover is modal. A modal popover makes the page outside its content inert and stops the page from
+   * scrolling. Tab and Shift+Tab stay inside the content.
+   *
+   * A press outside closes it and does not reach the element under it. The content gets `aria-modal="true"`, so
+   * give it a name with a `cckPopoverTitle` or an `aria-label`.
+   *
+   * @remarks A change while the popover is open applies at the next open.
+   * @defaultValue false
+   * @cckSemantic popover.modal
+   */
+  readonly modal = input(false, { transform: booleanAttribute });
 
   /**
    * Whether Escape, a press outside and a focus leave keep the popover open. The close button, the trigger and a change from the parent still close it.
@@ -154,6 +175,11 @@ export class CckPopover {
   readonly _trigger = signal<HTMLElement | null>(null);
   /** The element the content is placed against instead of the trigger: the nearest anchor around the trigger. @internal */
   readonly _anchor = signal<HTMLElement | null>(null);
+  /**
+   * Runs in place of the move of focus to the first tabbable element, one frame after the popover opens. A part that
+   * knows where focus belongs, such as a date picker with its calendar, sets it. @internal
+   */
+  readonly _openFocus = signal<(() => void) | null>(null);
   /** @internal */
   readonly _content = signal<PopoverContentRegistration | null>(null);
   /** The template of the content; the trigger gives its input. @internal */
@@ -182,11 +208,19 @@ export class CckPopover {
   private readonly renderer = inject(Renderer2);
   private readonly zone = injectZoneBoundary();
   private dismissLayer: DismissLayer | null = null;
+  /** The two focus guards of the open content; a modal layer counts them as inside, as they move the focus. */
+  private guardElements: readonly HTMLElement[] = [];
   private readonly presence = createPresence({
     getElement: () => this._content()?.element ?? null,
     onStateChange: (state) => {
       this.mounted.set(state !== 'unmounted');
     },
+  });
+
+  /** The `modal` of the current open period: a change of the input while the popover is open waits for the next open. */
+  private readonly modalNow = linkedSignal<{ open: boolean; modal: boolean }, boolean>({
+    source: () => ({ open: this.open(), modal: this.modal() }),
+    computation: (source, previous) => (previous?.source.open && source.open ? previous.value : source.modal),
   });
 
   private readonly state = computed<PopoverState>(() => ({
@@ -196,6 +230,7 @@ export class CckPopover {
     hasTitle: this._titles() > 0,
     hasDescription: this._descriptions() > 0,
     arrowHidden: this.arrowHidden(),
+    modal: this.modalNow(),
     side: this.placement()?.side ?? this._content()?.side(),
     align: this.placement()?.align ?? this._content()?.align(),
   }));
@@ -309,7 +344,9 @@ export class CckPopover {
    */
   private engage(trigger: HTMLElement, content: HTMLElement): () => void {
     const host = content.parentElement;
+    const modal = this.modalNow();
     const [start, end] = [this.createGuard(), this.createGuard()];
+    this.guardElements = [start, end];
     if (host) {
       this.renderer.insertBefore(host, start, content);
       this.renderer.appendChild(host, end);
@@ -319,19 +356,30 @@ export class CckPopover {
       getContent: () => this._content()?.element ?? null,
       getTrigger: () => this._trigger(),
       getGuards: () => [start, end],
+      loop: modal,
     });
     const focusReturn = captureFocusReturn({
       getTrigger: () => this._trigger(),
       getContent: () => this._content()?.element ?? null,
     });
+    // Everything outside the content is inert (the guards are inside) and the page does not scroll, until it closes.
+    const releaseInert = modal ? makeOutsideInert(() => [content, start, end]) : undefined;
+    const unlockScroll = modal ? lockScroll(trigger.ownerDocument) : undefined;
     const cancelFocus = scheduleFocus(trigger.ownerDocument, () => {
       const current = this._content()?.element;
-      if (this.open() && current) focusFirst(current);
+      if (!this.open() || !current) return;
+      const custom = this._openFocus();
+      if (custom) custom();
+      else focusFirst(current);
     });
     return () => {
       cancelFocus();
       this.stopDismissLayer();
       guards.destroy();
+      this.guardElements = [];
+      // Before focus returns: the trigger is outside the inert set, so it must be usable again.
+      releaseInert?.();
+      unlockScroll?.();
       for (const guard of [start, end]) this.renderer.removeChild(guard.parentNode, guard);
       // A cleanup caused by closing returns focus; one caused by the Popover being destroyed does not. It waits
       // a frame, so a press on empty space (which blurs to the body after the layer saw it) cannot undo it.
@@ -352,7 +400,12 @@ export class CckPopover {
     if (this.dismissLayer) return;
     const layer = this.zone.outside(() =>
       createDismissLayer({
-        getInsideElements: () => [this._trigger(), this._content()?.element ?? null],
+        getInsideElements: () => [
+          this._trigger(),
+          this._content()?.element ?? null,
+          ...(this.modalNow() ? this.guardElements : []),
+        ],
+        modal: this.modalNow(),
         onDismiss: (intent) => {
           const { reason, event } = intent;
           this.zone.inside(() => {

@@ -94,6 +94,8 @@ const HOVER_BLOCKS = [
   // A chip's remove button tints on hover; a chip list's box shows it on its border, as a text box.
   'chip',
   'chip-list',
+  // The trigger tints on hover and press, as an icon button (date-picker-css.test.ts asserts it).
+  'date-picker',
   // The steppers of a number field fill on hover and press; its box shows hover on its border.
   'number-field',
   'menu',

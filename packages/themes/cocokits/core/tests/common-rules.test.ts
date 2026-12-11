@@ -75,6 +75,7 @@ describe('focus', () => {
     expect(haloed.map((c) => c.name).sort()).toEqual([
       'Chip List / Structure',
       'Date Field / Structure',
+      'Date Picker / Structure',
       'Form Field / Structure',
       'Input / Structure',
       'Number Field / Structure',

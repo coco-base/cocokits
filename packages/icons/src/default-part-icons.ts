@@ -14,6 +14,7 @@ export const defaultPartIcons: {
     readonly nextTrigger: 'chevron-right';
     readonly viewTriggerIcon: 'chevron-down';
   };
+  readonly 'date-picker': { readonly triggerIcon: 'calendar' };
   readonly table: { readonly sortIndicator: 'chevron-down'; readonly expandTrigger: 'chevron-down' };
   readonly 'number-field': { readonly increment: 'plus'; readonly decrement: 'minus' };
   readonly toast: { readonly close: 'close' };
@@ -27,6 +28,7 @@ export const defaultPartIcons: {
   chip: { remove: 'close', check: 'check' },
   menu: { itemIndicator: 'check' },
   calendar: { prevTrigger: 'chevron-left', nextTrigger: 'chevron-right', viewTriggerIcon: 'chevron-down' },
+  'date-picker': { triggerIcon: 'calendar' },
   table: { sortIndicator: 'chevron-down', expandTrigger: 'chevron-down' },
   'number-field': { increment: 'plus', decrement: 'minus' },
   toast: { close: 'close' },

@@ -6,6 +6,7 @@ import { CckCheckboxImports } from '@cocokits/angular/checkbox';
 import { CckCheckboxGroupImports } from '@cocokits/angular/checkbox-group';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
 import { CckDateFieldImports } from '@cocokits/angular/date-field';
+import { CckDatePickerImports } from '@cocokits/angular/date-picker';
 import { CckInputImports } from '@cocokits/angular/input';
 import { CckNumberFieldImports } from '@cocokits/angular/number-field';
 import { CckRadioImports } from '@cocokits/angular/radio';
@@ -24,6 +25,7 @@ const imports = [
   ...CckSelectImports,
   ...CckChipListImports,
   ...CckDateFieldImports,
+  ...CckDatePickerImports,
   ...CckTimeFieldImports,
   ...CckNumberFieldImports,
   ...CckCheckboxGroupImports,
@@ -44,6 +46,8 @@ const imports = [
       </cck-select>
       <cck-chip-list name="chips" [(ngModel)]="list" required aria-label="Chips" />
       <cck-date-field name="day" [(ngModel)]="day" required aria-label="Day" />
+      <cck-date-picker name="visit" [(ngModel)]="visit" required aria-label="Visit" />
+      <cck-date-range-picker name="trip" [(ngModel)]="trip" required aria-label="Trip" />
       <cck-time-field name="time" [(ngModel)]="day" required aria-label="Time" />
       <cck-number-field name="number" [(ngModel)]="amount" required>
         <input cckNumberFieldInput aria-label="Number" />
@@ -56,6 +60,8 @@ class RequiredHost {
   readonly choice = signal<string | null>(null);
   readonly list = signal<readonly string[]>([]);
   readonly day = signal<Date | null>(null);
+  readonly visit = signal<Date | null>(null);
+  readonly trip = signal<{ start: Date; end: Date } | null>(null);
   readonly amount = signal<number | null>(null);
 }
 
@@ -90,6 +96,8 @@ class NullHost {
       </cck-select>
       <cck-chip-list name="chips" [ngModel]="[]" [required]="flag()" aria-label="Chips" />
       <cck-date-field name="day" [ngModel]="null" [required]="flag()" aria-label="Day" />
+      <cck-date-picker name="visit" [ngModel]="null" [required]="flag()" aria-label="Visit" />
+      <cck-date-range-picker name="trip" [ngModel]="null" [required]="flag()" aria-label="Trip" />
       <cck-time-field name="time" [ngModel]="null" [required]="flag()" aria-label="Time" />
       <cck-number-field name="number" [ngModel]="null" [required]="flag()">
         <input cckNumberFieldInput aria-label="Number" />
@@ -105,7 +113,7 @@ class ToggledRequiredHost {
 }
 
 describe('Template-driven forms (ngModel)', () => {
-  it.each(['input', 'textarea', 'radio', 'select', 'chips', 'group', 'day', 'time', 'number'])(
+  it.each(['input', 'textarea', 'radio', 'select', 'chips', 'group', 'day', 'visit', 'trip', 'time', 'number'])(
     'validates again when `required` of %s changes and the value does not',
     async (name) => {
       const { fixture } = await render(ToggledRequiredHost);
@@ -125,16 +133,18 @@ describe('Template-driven forms (ngModel)', () => {
     const { fixture } = await render(RequiredHost);
     await fixture.whenStable();
     const form = fixture.debugElement.query((element) => element.name === 'form').injector.get(NgForm);
-    for (const name of ['input', 'textarea', 'radio', 'select', 'chips', 'day', 'time', 'number']) {
+    for (const name of ['input', 'textarea', 'radio', 'select', 'chips', 'day', 'visit', 'trip', 'time', 'number']) {
       expect(form.controls[name].errors, name).toEqual({ required: true });
     }
     fixture.componentInstance.text.set('x');
     fixture.componentInstance.choice.set('a');
     fixture.componentInstance.list.set(['one']);
     fixture.componentInstance.day.set(new Date(2026, 11, 5));
+    fixture.componentInstance.visit.set(new Date(2026, 11, 5));
+    fixture.componentInstance.trip.set({ start: new Date(2026, 11, 5), end: new Date(2026, 11, 12) });
     fixture.componentInstance.amount.set(3);
     await fixture.whenStable();
-    for (const name of ['input', 'textarea', 'radio', 'select', 'chips', 'day', 'time', 'number']) {
+    for (const name of ['input', 'textarea', 'radio', 'select', 'chips', 'day', 'visit', 'trip', 'time', 'number']) {
       expect(form.controls[name].errors, name).toBeNull();
     }
   });
