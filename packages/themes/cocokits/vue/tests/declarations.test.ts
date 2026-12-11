@@ -47,6 +47,12 @@ describe('the declaration emit of the layer', () => {
     expect(declaration).not.toContain('unknown[]');
   });
 
+  it('types the update:modelValue and valueCommit events of SliderRoot with the value type', () => {
+    const declaration = readFileSync(join(out, 'SliderRoot.vue.d.ts'), 'utf8');
+    expect(declaration).toMatch(/"update:modelValue": \(value: .*SliderValue\) => any/);
+    expect(declaration).toMatch(/valueCommit: \(value: .*SliderValue\) => any/);
+  });
+
   it('types the five options of the ProgressRoot', () => {
     const declaration = readFileSync(join(out, 'ProgressRoot.vue.d.ts'), 'utf8');
     for (const name of ['shape', 'size', 'color', 'animation', 'speed']) expect(declaration).toContain(name);

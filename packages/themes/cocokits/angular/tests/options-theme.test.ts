@@ -10,6 +10,7 @@ import { CckButton } from '@cocokits/angular/button';
 import { CckFormField } from '@cocokits/angular/form-field';
 import { CckIconButton } from '@cocokits/angular/icon-button';
 import { CckInput } from '@cocokits/angular/input';
+import { CckSliderImports } from '@cocokits/angular/slider';
 import { CckProgressImports } from '@cocokits/angular/progress';
 import { CckSwitch } from '@cocokits/angular/switch';
 import { CckTextarea } from '@cocokits/angular/textarea';
@@ -24,6 +25,7 @@ import {
   CckButtonTheme,
   CckFormFieldTheme,
   CckIconButtonTheme,
+  CckSliderTheme,
   CckProgressTheme,
   CckSwitchTheme,
   CckTextareaTheme,
@@ -50,6 +52,8 @@ import { providers } from './helpers';
     CckIconButton,
     CckIconButtonTheme,
     CckInput,
+    CckSliderImports,
+    CckSliderTheme,
     CckSwitch,
     CckSwitchTheme,
     CckTextarea,
@@ -64,6 +68,9 @@ import { providers } from './helpers';
     <cck-accordion data-testid="accordion" [size]="value()">
       <cck-accordion-item label="Shipping">Orders leave in two days.</cck-accordion-item>
     </cck-accordion>
+    <cck-slider data-testid="slider" aria-label="Volume" [size]="value()" [color]="value()">
+      <input cckSliderThumb />
+    </cck-slider>
     <cck-switch data-testid="switch" [variant]="value()">Alerts</cck-switch>
     <cck-form-field data-testid="form-field" [width]="value()"><input cckInput aria-label="Name" /></cck-form-field>
     <textarea cckTextarea data-testid="textarea" aria-label="Notes" [resize]="resize()"></textarea>
@@ -89,6 +96,8 @@ describe('theme options of the design match', () => {
     ['avatar-label', 'data-size', components['avatar-label'].size.values],
     ['accordion', 'data-size', components.accordion.size.values],
     ['avatar', 'data-cck-color', components.avatar.color.values],
+    ['slider', 'data-size', components.slider.size.values],
+    ['slider', 'data-cck-color', components.slider.color.values],
     ['switch', 'data-variant', components.switch.variant.values],
     ['form-field', 'data-width', components['form-field'].width.values],
   ] as const)('the %s input renders %s for every value', async (id, name, values) => {
@@ -109,6 +118,8 @@ describe('theme options of the design match', () => {
 
   it.each([
     ['avatar', 'data-cck-color', 'neutral'],
+    ['slider', 'data-size', 'md'],
+    ['slider', 'data-cck-color', 'brand'],
     ['switch', 'data-variant', 'contained'],
     ['form-field', 'data-width', null],
     ['badge', 'data-cck-color', 'brand'],
@@ -120,6 +131,8 @@ describe('theme options of the design match', () => {
 
   it.each([
     ['avatar', 'data-cck-color'],
+    ['slider', 'data-size'],
+    ['slider', 'data-cck-color'],
     ['switch', 'data-variant'],
     ['form-field', 'data-width'],
   ] as const)('the %s removes %s with null', async (id, name) => {

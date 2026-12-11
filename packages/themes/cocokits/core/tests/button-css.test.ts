@@ -39,6 +39,10 @@ const INLINE_PROPERTIES = [
   '--cck-badge-offset-y',
   '--cck-textarea-min-rows',
   '--cck-textarea-max-rows',
+  // Written by the base on the Slider range and thumb: measured geometry in percent, not tokens.
+  '--slider-range-start',
+  '--slider-range-end',
+  '--slider-thumb-position',
   // Written by the base on the Tabs indicator: measured geometry, not a token.
   '--active-tab-left',
   '--active-tab-top',
@@ -86,6 +90,8 @@ const HOVER_BLOCKS = [
   'input',
   'textarea',
   'switch',
+  // The thumb tints on hover and press, as the Switch pill (slider-css.test.ts asserts it).
+  'slider',
   'checkbox',
   'radio',
   'tabs',
@@ -154,8 +160,16 @@ const FILL_BLOCKS = sources
   .map(({ block }) => block);
 
 describe('controls with a fill', () => {
-  it('are the Button, the Icon button, the Chip, the message dialog actions, the Paginator and the Switch', () => {
-    expect([...FILL_BLOCKS].sort()).toEqual(['button', 'chip', 'icon-button', 'message-dialog', 'paginator', 'switch']);
+  it('are the Button, the Icon button, the Chip, the message dialog actions, the Paginator, the Slider and the Switch', () => {
+    expect([...FILL_BLOCKS].sort()).toEqual([
+      'button',
+      'chip',
+      'icon-button',
+      'message-dialog',
+      'paginator',
+      'slider',
+      'switch',
+    ]);
   });
 
   it.each(FILL_BLOCKS)('%s has a :hover and an :active state layer, and neither reaches a disabled one', (block) => {

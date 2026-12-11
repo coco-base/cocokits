@@ -23,6 +23,7 @@ import { type ProgressOptions, progressOptions } from './progress-config';
 import { type MessageDialogOptions, messageDialogOptions } from './message-dialog-config';
 import { type RadioGroupOptions, type RadioOptions, radioGroupOptions, radioOptions } from './radio-config';
 import { type SelectOptions, selectOptions } from './select-config';
+import { type SliderOptions, sliderOptions } from './slider-config';
 import { type SkeletonOptions, skeletonOptions } from './skeleton-config';
 import { type SvgIconOptions, svgIconOptions } from './svg-icon-config';
 import { type SwitchOptions, switchOptions } from './switch-config';
@@ -67,6 +68,7 @@ export interface CocokitsThemeConfig extends ThemeConfig {
     readonly radio: RadioOptions;
     readonly 'radio-group': RadioGroupOptions;
     readonly select: SelectOptions;
+    readonly slider: SliderOptions;
     readonly skeleton: SkeletonOptions;
     readonly switch: SwitchOptions;
     readonly 'svg-icon': SvgIconOptions;
@@ -113,6 +115,7 @@ export const cocokitsThemeConfig: CocokitsThemeConfig = defineThemeConfig({
     radio: radioOptions,
     'radio-group': radioGroupOptions,
     select: selectOptions,
+    slider: sliderOptions,
     skeleton: skeletonOptions,
     switch: switchOptions,
     'svg-icon': svgIconOptions,

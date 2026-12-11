@@ -7,6 +7,7 @@ import { ChipList, type ChipListElement } from '../../chip-list';
 import { DateField, type DateFieldElement } from '../../date-field';
 import { Input, type InputElement } from '../../input';
 import { NumberField, type NumberFieldElement } from '../../number-field';
+import { Slider, type SliderElement } from '../../slider';
 import { Textarea, type TextareaElement } from '../../textarea';
 import { TimeField, type TimeFieldElement } from '../../time-field';
 import { TimePicker, type TimePickerElement } from '../../time-picker';
@@ -29,6 +30,16 @@ const submittedControls: [string, (ref: ResetRef) => ReactElement][] = [
       <NumberField.Root ref={ref as RefObject<NumberFieldElement | null>}>
         <NumberField.Input aria-label="Name" />
       </NumberField.Root>
+    ),
+  ],
+  [
+    'Slider',
+    (ref) => (
+      <Slider.Root ref={ref as RefObject<SliderElement | null>} aria-label="Name">
+        <Slider.Track>
+          <Slider.Thumb />
+        </Slider.Track>
+      </Slider.Root>
     ),
   ],
 ];
@@ -171,6 +182,29 @@ describe('focus() and reset() through the ref', () => {
     });
     expect(screen.getByRole<HTMLInputElement>('spinbutton').value).toBe('25');
     expect(document.querySelector('[data-dirty]')).toBeNull();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('Slider: focus() focuses the first thumb and reset() keeps the value and tells nobody', async () => {
+    const user = userEvent.setup();
+    const ref = createRef<SliderElement>();
+    const onValueChange = vi.fn();
+    render(
+      <Slider.Root ref={ref} aria-label="Volume" defaultValue={40} onValueChange={onValueChange}>
+        <Slider.Track>
+          <Slider.Thumb />
+        </Slider.Track>
+      </Slider.Root>,
+    );
+    ref.current?.focus();
+    const input = screen.getByRole<HTMLInputElement>('slider');
+    expect(document.activeElement).toBe(input);
+    await user.keyboard('{ArrowRight}');
+    onValueChange.mockClear();
+    act(() => {
+      ref.current?.reset();
+    });
+    expect(input.value).toBe('41');
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });

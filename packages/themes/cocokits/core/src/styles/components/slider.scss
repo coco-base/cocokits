@@ -1,0 +1,5 @@
+@use '_slider' as slider;
+
+@layer cocokits {
+  @include slider.rules;
+}

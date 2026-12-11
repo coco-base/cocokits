@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Checkbox } from '../src/checkbox';
 import { Input } from '../src/input';
 import { Radio } from '../src/radio';
+import { SliderRoot } from '../src/slider';
 import { Switch } from '../src/switch';
 import { Textarea } from '../src/textarea';
 
@@ -51,6 +52,7 @@ describe.each([
   ['Checkbox', Checkbox],
   ['Radio', Radio],
   ['Switch', Switch],
+  ['SliderRoot', SliderRoot],
 ] as [string, Component][])('%s with a model modifier', (_name, component) => {
   it('adds no attribute', () => {
     const host = mount(component, { modelValue: false, modelModifiers: { trim: true } });

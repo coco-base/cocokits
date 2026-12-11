@@ -10,6 +10,7 @@ import { Label } from '../../label';
 import { Popover } from '../../popover';
 import { Radio } from '../../radio';
 import { Dishes, Opt, stubTopLayer } from '../../select/tests/fixtures';
+import { Slider } from '../../slider';
 import { Switch } from '../../switch';
 import { TabNav } from '../../tab-nav';
 import { Textarea } from '../../textarea';
@@ -229,5 +230,33 @@ describe('Named when shown', () => {
       </details>
     );
     expect(await nameWarnings(ui)).toEqual([]);
+  });
+});
+
+const SLIDER =
+  'CocoKits: a Slider has no accessible name. Add an aria-label or aria-labelledby to Slider.Root, a <label for> with text that points at the id of the input, or a Label in a FormField.';
+
+describe('Slider name', () => {
+  const slider = (props: object = {}, range = false): ReactElement => (
+    <Slider.Root {...props} {...(range ? { defaultValue: [10, 90] as const } : {})}>
+      <Slider.Track>
+        <Slider.Thumb index={0} />
+        {range ? <Slider.Thumb index={1} /> : null}
+      </Slider.Track>
+    </Slider.Root>
+  );
+
+  it('warns for one thumb with no name, not for a name, a Label or a range', async () => {
+    expect(await nameWarnings(slider())).toEqual([SLIDER]);
+    expect(await nameWarnings(slider({ 'aria-labelledby': 'nowhere' }))).toEqual([SLIDER]);
+    expect(await nameWarnings(slider({ 'aria-label': 'Volume' }))).toEqual([]);
+    expect(await nameWarnings(slider({}, true))).toEqual([]);
+    expect(
+      await nameWarnings(
+        <FormField id="f" label={<Label>Volume</Label>}>
+          {slider()}
+        </FormField>,
+      ),
+    ).toEqual([]);
   });
 });

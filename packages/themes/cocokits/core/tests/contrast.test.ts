@@ -1,25 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { base, index, readTokens } from './contrast-tokens';
 
-interface Token {
-  name: string;
-  valuesByMode: Record<string, string | number>;
-}
-interface Collection {
-  name: string;
-  modes: string[];
-  tokens: Token[];
-}
-
-const tokensDir = join(import.meta.dirname, '..', 'src', 'tokens');
-const readTokens = (file: string): { collections: Collection[] } =>
-  JSON.parse(readFileSync(join(tokensDir, file), 'utf8')) as { collections: Collection[] };
-
-const base = readTokens('base.tokens.json');
-const index = new Map<string, Token>(
-  base.collections.flatMap((c) => c.tokens.map((t) => [`${c.name}#${t.name}`, t] as const)),
-);
 /** The five brand modes of Theme / Brand; every pair runs for each of them in both color modes. */
 const BRANDS = ['Neutral', 'Blue', 'Green', 'Yellow', 'Red'];
 const MODES = ['Light', 'Dark'];
@@ -384,6 +365,7 @@ describe.each(BRANDS)('%s brand', (brand) => {
           ['Checkbox and Radio border', 'on-surface/1', 'surface/1'],
           ['Select check', 'brand/color', 'surface/2'],
           ['Switch thumb border on the page', 'on-surface/3', 'surface/1'],
+          ['Slider thumb border on the page', 'on-surface/3', 'surface/1'],
           ['field active outline', 'focus/2', 'surface/1'],
           ['Accordion, Tabs, Menu item, Chip and Select option ring on the page', 'focus/2', 'surface/1'],
           ['Accordion, Tabs, Menu item, Chip and Select option ring on the second surface', 'focus/2', 'surface/2'],
@@ -415,6 +397,17 @@ describe.each(BRANDS)('%s brand', (brand) => {
     it.each(families)('non-text: the checked Switch rail of %s on the page in %s mode', (family, mode) => {
       pair(`switch edge: ${family} ${mode}`, contrast(active('color', family, mode), color('surface/1', mode)), FILL);
     });
+
+    // The Slider range is the Switch checked fill on the page: the warning and the Yellow brand are below 3:1 (D30), the
+    // thumb border (above) and the thumb position carry the value.
+    it.each(families.filter(([family]) => family !== 'neutral'))(
+      'non-text: the Slider range of %s on the page in %s mode',
+      (family, mode) => {
+        const low = family === 'warning' || (family === 'brand' && brand === 'Yellow');
+        const measured = contrast(active('color', family, mode), color('surface/1', mode));
+        pair(`slider range: ${family} ${mode}`, measured, low ? 1.9 : 3);
+      },
+    );
 
     // The done part of a Progress is the information. warning and the Yellow brand sit at their palette floor (spec D23);
     // the other families reach 3:1 on the page and on the track in every brand and color mode.

@@ -270,6 +270,9 @@ export type {
   PaginatorRootEmits,
 } from '@cocokits/vue/paginator';
 export type { PaginatorPageSizeProps, PaginatorRootProps, PaginatorSize } from './paginator.types';
+export { default as SliderRoot } from './SliderRoot.vue';
+export { SliderRange, SliderThumb, SliderTrack, SliderValue } from '@cocokits/vue/slider';
+export type { SliderColor, SliderRootProps, SliderSize } from './slider.types';
 export { default as TableRoot } from './TableRoot.vue';
 export { default as TableRow } from './TableRow.vue';
 export {

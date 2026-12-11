@@ -79,6 +79,8 @@ export { Tooltip } from './tooltip';
 export type { TooltipRootProps, TooltipSize } from './tooltip-root';
 export { Paginator } from './paginator';
 export type { PaginatorRootProps, PaginatorSize } from './paginator-root';
+export { Slider } from './slider';
+export type { SliderColor, SliderRootProps, SliderSize } from './slider';
 export { Tag } from './tag';
 export type { TagColor, TagDot, TagProps, TagSize, TagVariant } from './tag';
 export { Calendar, RangeCalendar } from './calendar';

@@ -89,6 +89,7 @@ describe('emitted modules keep their "use client"', () => {
       'radio.js',
       'select-root.js',
       'skeleton.js',
+      'slider.js',
       'svg-icon.js',
       'switch.js',
       'tab-nav-root.js',

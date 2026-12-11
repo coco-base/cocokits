@@ -42,6 +42,7 @@ describe('modeCollections, the modes index the theme exports', () => {
       ['Progress / Speed', 'speed'],
       ['Radio / Size', 'size'],
       ['Select / Size', 'size'],
+      ['Slider / Size', 'size'],
       ['Svg Icon / Size', 'size'],
       ['Switch / Size', 'size'],
       ['Table / Size', 'size'],

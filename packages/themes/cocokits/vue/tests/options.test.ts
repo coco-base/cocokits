@@ -16,6 +16,10 @@ import {
   Button,
   FormField,
   IconButton,
+  SliderRange,
+  SliderRoot,
+  SliderThumb,
+  SliderTrack,
   ProgressIndicator,
   ProgressLabel,
   ProgressRoot,
@@ -56,6 +60,10 @@ const make = (id: string, props: Record<string, unknown>): VNode => {
           h(AccordionContent, null, () => 'Orders leave in two days.'),
         ]),
       );
+    case 'slider':
+      return h(SliderRoot, { 'aria-label': 'Volume', ...all }, () =>
+        h(SliderTrack, null, () => [h(SliderRange), h(SliderThumb)]),
+      );
     case 'switch':
       return h(Switch, all, () => 'Alerts');
     case 'form-field':
@@ -76,6 +84,8 @@ describe('theme options of the design match', () => {
     ['avatar-label', 'size', 'data-size', components['avatar-label'].size.values],
     ['accordion', 'size', 'data-size', components.accordion.size.values],
     ['avatar', 'color', 'data-cck-color', components.avatar.color.values],
+    ['slider', 'size', 'data-size', components.slider.size.values],
+    ['slider', 'color', 'data-cck-color', components.slider.color.values],
     ['switch', 'variant', 'data-variant', components.switch.variant.values],
     ['form-field', 'width', 'data-width', components['form-field'].width.values],
   ] as const)('the %s %s prop renders %s for every value', (id, option, name, values) => {
@@ -95,6 +105,8 @@ describe('theme options of the design match', () => {
 
   it.each([
     ['avatar', 'data-cck-color', 'neutral'],
+    ['slider', 'data-size', 'md'],
+    ['slider', 'data-cck-color', 'brand'],
     ['switch', 'data-variant', 'contained'],
     ['form-field', 'data-width', null],
     ['badge', 'data-cck-color', 'brand'],
@@ -106,6 +118,8 @@ describe('theme options of the design match', () => {
 
   it.each([
     ['avatar', 'color', 'data-cck-color'],
+    ['slider', 'size', 'data-size'],
+    ['slider', 'color', 'data-cck-color'],
     ['switch', 'variant', 'data-variant'],
     ['form-field', 'width', 'data-width'],
   ] as const)('the %s %s prop removes %s with null', (id, option, name) => {

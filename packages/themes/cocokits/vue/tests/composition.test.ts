@@ -11,6 +11,10 @@ import {
   ProgressValue,
   Radio,
   SelectRoot,
+  SliderRange,
+  SliderRoot,
+  SliderThumb,
+  SliderTrack,
   Switch,
   TabNavLink,
   TabNavRoot,
@@ -238,6 +242,42 @@ describe('theme control default values', () => {
     expect(screen.getByRole<HTMLInputElement>('checkbox').checked).toBe(true);
     await userEvent.click(screen.getByRole<HTMLInputElement>('checkbox'));
     expect(screen.getByRole<HTMLInputElement>('checkbox').checked).toBe(false);
+  });
+
+  const slider = (props: Record<string, unknown>): VNode =>
+    h(SliderRoot, { 'aria-label': 'Volume', ...props }, () =>
+      h(SliderTrack, null, () => [h(SliderRange), h(SliderThumb)]),
+    );
+
+  it('Slider: forwards defaultValue and stays uncontrolled beside a listener', async () => {
+    const update = vi.fn();
+    render(themed(() => slider({ defaultValue: 40, 'onUpdate:modelValue': update })));
+    const input = screen.getByRole<HTMLInputElement>('slider');
+    expect(input.value).toBe('40');
+    input.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(input.value).toBe('41');
+    expect(update).toHaveBeenCalledExactlyOnceWith(41);
+  });
+
+  it('Slider: ignores defaultValue when the model is bound with a listener', async () => {
+    const update = vi.fn();
+    render(themed(() => slider({ modelValue: 10, defaultValue: 40, 'onUpdate:modelValue': update })));
+    const input = screen.getByRole<HTMLInputElement>('slider');
+    expect(input.value).toBe('10');
+    input.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await nextTick();
+    expect(update).toHaveBeenCalledExactlyOnceWith(11);
+    expect(input.value).toBe('10');
+  });
+
+  it('Slider: emits valueCommit once per key', async () => {
+    const commit = vi.fn();
+    render(themed(() => slider({ defaultValue: 40, onValueCommit: commit })));
+    screen.getByRole<HTMLInputElement>('slider').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(commit).toHaveBeenCalledExactlyOnceWith(41);
   });
 
   it('Switch: forwards defaultChecked and stays uncontrolled beside a listener', async () => {
