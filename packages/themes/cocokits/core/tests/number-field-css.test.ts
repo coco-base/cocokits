@@ -201,7 +201,9 @@ describe('number field steppers', () => {
     for (const stepper of STEPPERS) {
       const rule = declarationsInList(css, stepper) ?? '';
       for (const line of [
-        'inline-size: var(--_stepper)',
+        'inline-size: auto',
+        'min-inline-size: var(--_stepper)',
+        'padding-inline: calc((var(--_stepper) - var(--cck-number-field-stepper-icon-size)) / 2)',
         'block-size: var(--_stepper)',
         'background-color: transparent',
         'border: 0',

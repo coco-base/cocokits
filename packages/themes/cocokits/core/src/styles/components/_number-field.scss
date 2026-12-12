@@ -118,10 +118,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: var(--_stepper);
+    // A square for the icon; wider custom content grows it and keeps the same padding.
+    inline-size: auto;
+    min-inline-size: var(--_stepper);
     block-size: var(--_stepper);
     margin: 0;
-    padding: 0;
+    padding-block: 0;
+    padding-inline: calc((var(--_stepper) - var(--cck-number-field-stepper-icon-size)) / 2);
     border: 0;
     border-radius: 0;
     background-color: transparent;
