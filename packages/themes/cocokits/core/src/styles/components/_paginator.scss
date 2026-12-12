@@ -12,7 +12,6 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--cck-paginator-gap);
-    container-type: inline-size;
     font-family: var(--cck-paginator-font-family);
     font-size: var(--cck-paginator-font-size);
     line-height: var(--cck-paginator-line-height);
@@ -28,6 +27,7 @@
   .cck-paginator__page-size-label,
   .cck-paginator__range-label {
     box-sizing: border-box;
+    white-space: nowrap;
     color: var(--cck-paginator-label-color);
   }
 
@@ -35,11 +35,17 @@
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
+
+    // The shipped Select sets its own width; the page size is a short number, so the paginator narrows it.
+    .cck-select {
+      inline-size: var(--cck-paginator-select-inline-size);
+      min-inline-size: var(--cck-paginator-select-inline-size);
+    }
   }
 
+  // The range label follows the page size at the start edge; the controls sit at the end edge.
   .cck-paginator__range-label {
-    margin-inline: auto;
-    white-space: nowrap;
+    margin-inline-end: auto;
   }
 
   .cck-paginator__controls,
@@ -47,11 +53,8 @@
     box-sizing: border-box;
     display: flex;
     align-items: center;
+    flex-wrap: nowrap;
     gap: var(--cck-paginator-gap);
-  }
-
-  .cck-paginator__controls {
-    flex-wrap: wrap;
   }
 
   .cck-paginator__first,
@@ -123,6 +126,9 @@
     padding-inline: var(--cck-paginator-item-padding-inline);
     font-variant-numeric: tabular-nums;
 
+    // The pressed item sits under the pointer: the current and the hover fill change at once, with no fade.
+    transition: none;
+
     // The current page keeps its fill on hover and press.
     &[data-current] {
       --_fill: var(--cck-paginator-current-bg);
@@ -140,17 +146,6 @@
   .cck-paginator__ellipsis {
     color: var(--cck-paginator-ellipsis-color);
     user-select: none;
-  }
-
-  // A narrow container stacks the page size, the range label and the controls: each takes a full row. The root is
-  // the container, so the rules name its children.
-  @container (max-inline-size: 36rem) {
-    .cck-paginator > * {
-      flex: 1 1 100%;
-      justify-content: center;
-      margin-inline: 0;
-      text-align: center;
-    }
   }
 
   @media (forced-colors: active) {

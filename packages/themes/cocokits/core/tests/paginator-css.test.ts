@@ -126,9 +126,32 @@ describe('paginator output', () => {
     expect(sizeTokenOf(ROOT, 'md', 'paginator-icon-size')).toBe(ref('size-20'));
   });
 
-  it('stacks the page size, the range label and the controls in a narrow container', () => {
-    expect(declarationsOf(css, ROOT)).toContain('container-type: inline-size');
-    expect(css).toMatch(/@container \(max-inline-size: 36rem\) \{\s*\.cck-paginator > \* \{[^}]*flex: 1 1 100%/);
+  it('keeps one wrapping row with no container query, and no label or control wraps', () => {
+    expect(css).not.toContain('container-type');
+    expect(css).not.toContain('@container');
+    const root = declarationsOf(css, ROOT) ?? '';
+    expect(root).toContain('flex-wrap: wrap');
+    expect(root).toContain('justify-content: flex-end');
+    expect(css).toMatch(/\.cck-paginator__page-size-label,\s*\.cck-paginator__range-label \{[^}]*white-space: nowrap/);
+    const range = declarationsOf(css, `${ROOT}__range-label`) ?? '';
+    expect(range).toContain('margin-inline-end: auto');
+    expect(range).not.toMatch(/margin-inline(-start)?: auto/);
+    expect(css).toMatch(/\.cck-paginator__controls,\s*\.cck-paginator__list \{[^}]*flex-wrap: nowrap/);
+  });
+
+  it('sizes the page-size Select from the paginator token: 80px at sm, 96px at md', () => {
+    expect(css).toMatch(
+      /\.cck-paginator__page-size \.cck-select \{\s*inline-size: var\(--cck-paginator-select-inline-size\);\s*min-inline-size: var\(--cck-paginator-select-inline-size\)/,
+    );
+    expect(sizeTokenOf(ROOT, 'sm', 'paginator-select-inline-size')).toBe(ref('size-80'));
+    expect(sizeTokenOf(ROOT, 'md', 'paginator-select-inline-size')).toBe(ref('size-96'));
+  });
+
+  it('gives the items no colour transition, and keeps it on the four controls', () => {
+    expect(declarationsOf(css, `${ROOT}__item`) ?? '').toContain('transition: none');
+    expect(css).toMatch(
+      /@media \(prefers-reduced-motion: no-preference\) \{[^}]*transition-property: background-color/,
+    );
   });
 
   it('has the forced-colors rules: Highlight current item, GrayText disabled, Highlight focus', () => {
@@ -147,6 +170,6 @@ describe('paginator output', () => {
     expect(declarationsOf(css, `${ROOT}[hidden]`)).toContain('display: none');
     for (const selector of selectorsOf(css))
       for (const [name] of selector.matchAll(/\.cck-[\w-]+/g))
-        expect(name, selector).toMatch(/^\.cck-paginator(__[\w-]+)?$/);
+        expect(name, selector).toMatch(/^\.cck-(paginator(__[\w-]+)?|select)$/);
   });
 });
