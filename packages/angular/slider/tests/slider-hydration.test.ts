@@ -23,6 +23,13 @@ import { must } from './slider-fixtures';
       <input cckSliderStartThumb />
       <input cckSliderEndThumb />
     </cck-slider>
+    <cck-slider aria-label="Level" [value]="50" showTickMarks [step]="25"><input cckSliderThumb /></cck-slider>
+    <cck-slider aria-label="Range" [value]="[20, 60]">
+      <cck-slider-mark [value]="25">Quarter</cck-slider-mark>
+      <cck-slider-mark [value]="50">Half</cck-slider-mark>
+      <input cckSliderStartThumb />
+      <input cckSliderEndThumb />
+    </cck-slider>
   `,
 })
 class Root {
@@ -81,6 +88,9 @@ describe('Slider server render and hydration (criterion 13)', () => {
     expect(html).toContain('--slider-thumb-position: 25%');
     expect(html).toContain('--slider-range-start: 20%');
     expect(html).toContain('--slider-range-end: 80%');
+    expect(html).toContain('--slider-mark-position: 75%');
+    expect(html).toContain('Quarter');
+    expect(html).toContain('data-in-range');
 
     document.body.innerHTML = '<app-root></app-root>';
     const reference = await bootstrapOnClient(false);

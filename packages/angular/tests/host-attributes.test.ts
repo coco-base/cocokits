@@ -127,7 +127,7 @@ const rows: readonly HostRow[] = [
     host: 'cck-slider',
     imports: CckSliderImports,
     markup:
-      '<cck-slider aria-label="x" value="1" min="0" max="9" step="1" largeStep="5" minStepsBetweenThumbs="1" orientation="vertical" id="i" name="n" form="f" disabled readonly required invalid pending touched dirty submitted><input cckSliderThumb /></cck-slider>',
+      '<cck-slider aria-label="x" value="1" min="0" max="9" step="1" largeStep="5" minStepsBetweenThumbs="1" orientation="vertical" showTickMarks id="i" name="n" form="f" disabled readonly required invalid pending touched dirty submitted><input cckSliderThumb /></cck-slider>',
     check: [
       'value',
       'min',
@@ -136,6 +136,7 @@ const rows: readonly HostRow[] = [
       'largestep',
       'minstepsbetweenthumbs',
       'orientation',
+      'showtickmarks',
       'id',
       'name',
       'form',

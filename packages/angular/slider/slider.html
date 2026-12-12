@@ -1,0 +1,65 @@
+<span
+  #track
+  [class]="parts().track.class"
+  [attr.data-orientation]="parts().track['data-orientation']"
+  [attr.data-disabled]="parts().track['data-disabled']"
+  [cckAttrs]="theme().track"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerEnd($event)"
+  (pointercancel)="onPointerEnd($event)"
+>
+  <span
+    [class]="parts().range.class"
+    [attr.data-orientation]="parts().range['data-orientation']"
+    [attr.data-disabled]="parts().range['data-disabled']"
+    [style]="parts().range.style"
+    [cckAttrs]="theme().range"
+  ></span>
+  @if (hasMarks()) {
+  <span
+    [class]="parts().marks.class"
+    [attr.data-orientation]="parts().marks['data-orientation']"
+    [attr.data-disabled]="parts().marks['data-disabled']"
+    aria-hidden="true"
+    [cckAttrs]="theme().marks"
+  >
+    @for (value of automaticMarks(); track value) { @let mark = parts().mark(value);
+    <span
+      [class]="mark.class"
+      [attr.data-orientation]="mark['data-orientation']"
+      [attr.data-disabled]="mark['data-disabled']"
+      [attr.data-in-range]="mark['data-in-range']"
+      [style]="mark.style"
+      [cckAttrs]="theme().mark"
+    ></span>
+    }
+    <ng-content select="cck-slider-mark" />
+  </span>
+  }
+  <span
+    [class]="parts().thumb(0).class"
+    [attr.data-orientation]="parts().thumb(0)['data-orientation']"
+    [attr.data-disabled]="parts().thumb(0)['data-disabled']"
+    [attr.data-dragging]="parts().thumb(0)['data-dragging']"
+    [attr.data-thumb]="parts().thumb(0)['data-thumb']"
+    [style]="parts().thumb(0).style"
+    [cckAttrs]="theme().thumb"
+  >
+    <ng-content select="input[cckSliderThumb], input[cckSliderStartThumb]" />
+  </span>
+  @if (parts().count === 2) {
+  <span
+    [class]="parts().thumb(1).class"
+    [attr.data-orientation]="parts().thumb(1)['data-orientation']"
+    [attr.data-disabled]="parts().thumb(1)['data-disabled']"
+    [attr.data-dragging]="parts().thumb(1)['data-dragging']"
+    [attr.data-thumb]="parts().thumb(1)['data-thumb']"
+    [style]="parts().thumb(1).style"
+    [cckAttrs]="theme().thumb"
+  >
+    <ng-content select="input[cckSliderEndThumb]" />
+  </span>
+  }
+</span>
+<ng-content />

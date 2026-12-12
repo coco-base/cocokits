@@ -1,5 +1,6 @@
 import {
   Component,
+  booleanAttribute,
   ElementRef,
   ViewEncapsulation,
   afterNextRender,
@@ -26,8 +27,11 @@ import { CckFormControlBase } from '@cocokits/angular/form-control';
 import type { NumberFormatOptions } from '@cocokits/cdk/i18n';
 import {
   DEFAULT_SLIDER_LABELS,
+  getSliderMarkIssues,
+  getSliderMarkValues,
   getSliderPointer,
   getSliderProps,
+  resolveSliderScale,
   sliderAnatomy,
   transitionSlider,
   type SliderChangeReason,
@@ -79,6 +83,15 @@ export interface SliderThumbRegistration {
 }
 
 /**
+ * What the Slider knows about one written mark, which registers itself.
+ * @internal
+ */
+export interface SliderMarkRegistration {
+  /** The value the mark stands at. */
+  readonly value: Signal<number>;
+}
+
+/**
  * A slider that picks a number on a track with one thumb, or a range with two thumbs. Each thumb is a native `<input type="range">` that you write inside it, so keys, screen readers, touch and forms work as the platform does. Use `cckSliderThumb` for one thumb, or `cckSliderStartThumb` and `cckSliderEndThumb` for a range.
  *
  * The value is a number for one thumb, or a pair `[start, end]` for a range. The shape of the value must match the thumbs you write; a mismatch logs an error in development.
@@ -98,6 +111,7 @@ export interface SliderThumbRegistration {
  * @cckPart root
  * @cckPart track
  * @cckPart range
+ * @cckPart marks
  * @cckSlot default - Content after the track, such as the value text. When not set, the slider shows only the track.
  */
 @Component({
@@ -119,6 +133,7 @@ export interface SliderThumbRegistration {
     '[attr.largestep]': 'null',
     '[attr.minstepsbetweenthumbs]': 'null',
     '[attr.orientation]': 'null',
+    '[attr.showtickmarks]': 'null',
     '[attr.id]': 'null',
     '[attr.name]': 'null',
     '[attr.form]': 'null',
@@ -128,52 +143,7 @@ export interface SliderThumbRegistration {
     '(focusin)': 'focused.set(true)',
     '(focusout)': 'onFocusOut($event)',
   },
-  template: `
-    <span
-      #track
-      [class]="parts().track.class"
-      [attr.data-orientation]="parts().track['data-orientation']"
-      [attr.data-disabled]="parts().track['data-disabled']"
-      [cckAttrs]="theme().track"
-      (pointerdown)="onPointerDown($event)"
-      (pointermove)="onPointerMove($event)"
-      (pointerup)="onPointerEnd($event)"
-      (pointercancel)="onPointerEnd($event)"
-    >
-      <span
-        [class]="parts().range.class"
-        [attr.data-orientation]="parts().range['data-orientation']"
-        [attr.data-disabled]="parts().range['data-disabled']"
-        [style]="parts().range.style"
-        [cckAttrs]="theme().range"
-      ></span>
-      <span
-        [class]="parts().thumb(0).class"
-        [attr.data-orientation]="parts().thumb(0)['data-orientation']"
-        [attr.data-disabled]="parts().thumb(0)['data-disabled']"
-        [attr.data-dragging]="parts().thumb(0)['data-dragging']"
-        [attr.data-thumb]="parts().thumb(0)['data-thumb']"
-        [style]="parts().thumb(0).style"
-        [cckAttrs]="theme().thumb"
-      >
-        <ng-content select="input[cckSliderThumb], input[cckSliderStartThumb]" />
-      </span>
-      @if (parts().count === 2) {
-        <span
-          [class]="parts().thumb(1).class"
-          [attr.data-orientation]="parts().thumb(1)['data-orientation']"
-          [attr.data-disabled]="parts().thumb(1)['data-disabled']"
-          [attr.data-dragging]="parts().thumb(1)['data-dragging']"
-          [attr.data-thumb]="parts().thumb(1)['data-thumb']"
-          [style]="parts().thumb(1).style"
-          [cckAttrs]="theme().thumb"
-        >
-          <ng-content select="input[cckSliderEndThumb]" />
-        </span>
-      }
-    </span>
-    <ng-content />
-  `,
+  templateUrl: './slider.html',
 })
 export class CckSlider extends CckFormControlBase {
   private readonly idGenerator = inject(IdGenerator);
@@ -181,6 +151,7 @@ export class CckSlider extends CckFormControlBase {
   private readonly appLocale = injectLocale();
   private readonly trackRef = viewChild<ElementRef<HTMLElement>>('track');
   private readonly thumbList = signal<readonly SliderThumbRegistration[]>([]);
+  private readonly markList = signal<readonly SliderMarkRegistration[]>([]);
   private readonly gesture = signal<SliderProps['gesture']>(null);
   private readonly shownLabels = injectComponentConfig(
     'slider',
@@ -256,6 +227,15 @@ export class CckSlider extends CckFormControlBase {
    * @defaultValue 'horizontal'
    */
   readonly orientation = input<SliderOrientation>('horizontal');
+
+  /**
+   * Whether the track shows a mark at every step. A mark under the filled range is marked as in range. To mark chosen values, with or without a label, write a `cck-slider-mark` for each instead.
+   * @remarks A `cck-slider-mark` replaces the automatic marks; with both, a warning is logged in development.
+   * @cckSemantic none
+   * @cckParity The marks are drawn from an input here, not a part.
+   * @defaultValue false
+   */
+  readonly showTickMarks = input(false, { transform: booleanAttribute });
 
   /**
    * The `Intl.NumberFormat` options for every shown number: the value text and the `aria-valuetext` of the inputs. When not set, the plain number is shown.
@@ -345,6 +325,15 @@ export class CckSlider extends CckFormControlBase {
     gesture: this.gesture(),
   }));
 
+  private readonly scale = computed(() => resolveSliderScale(this.state()));
+
+  /** The values of the automatic marks: every step with `showTickMarks`, none when a mark is written. */
+  protected readonly automaticMarks = computed(() =>
+    this.showTickMarks() && this.markList().length === 0 ? getSliderMarkValues(this.scale()) : [],
+  );
+
+  protected readonly hasMarks = computed(() => this.showTickMarks() || this.markList().length > 0);
+
   /** The props of every part, from the machine. @internal */
   readonly _parts: Signal<SliderParts> = computed(() =>
     getSliderProps(
@@ -366,6 +355,25 @@ export class CckSlider extends CckFormControlBase {
     effect(() => {
       for (const issue of this._parts().issues) this.report(issue.level, issue.message);
     });
+    effect(() => {
+      const written = this.markList();
+      const issues =
+        written.length > 0
+          ? getSliderMarkIssues(
+              this.scale(),
+              written.map((mark) => mark.value()),
+            )
+          : this.showTickMarks()
+            ? getSliderMarkIssues(this.scale())
+            : [];
+      for (const issue of issues) this.report(issue.level, issue.message);
+      if (written.length > 0 && this.showTickMarks()) {
+        this.report(
+          'warning',
+          'CocoKits: the Slider has `showTickMarks` and a cck-slider-mark; only the written marks are drawn. Remove `showTickMarks`.',
+        );
+      }
+    });
     checkNameWhenAttached(
       () => this.thumbs().at(0)?._element,
       (element) => {
@@ -384,6 +392,14 @@ export class CckSlider extends CckFormControlBase {
     this.thumbList.update((list) => [...list, thumb]);
     return () => {
       this.thumbList.update((list) => list.filter((candidate) => candidate !== thumb));
+    };
+  }
+
+  /** Registers a mark element, which the root projects into the marks part. @internal */
+  _registerMark(mark: SliderMarkRegistration): () => void {
+    this.markList.update((list) => [...list, mark]);
+    return () => {
+      this.markList.update((list) => list.filter((candidate) => candidate !== mark));
     };
   }
 
