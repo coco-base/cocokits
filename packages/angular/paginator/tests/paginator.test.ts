@@ -99,6 +99,22 @@ describe('Paginator', () => {
     ]);
   });
 
+  it('keeps the page window still when a visible page is pressed, and moves it when the page leaves the window', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(Host);
+    const items = (): string[] =>
+      Array.from(container.querySelectorAll('.cck-paginator__item'), (item) => item.textContent.trim());
+    expect(items()).toEqual(['1', '2', '3']);
+    await user.click(btn('Page 3'));
+    expect(items()).toEqual(['1', '2', '3']);
+    await user.click(btn('Next page'));
+    expect(items()).toEqual(['3', '4', '5']);
+    await user.click(btn('Page 5'));
+    expect(items()).toEqual(['3', '4', '5']);
+    await user.click(btn('Page 3'));
+    expect(items()).toEqual(['3', '4', '5']);
+  });
+
   it('keeps focus on a control that becomes disabled', async () => {
     const user = userEvent.setup();
     const { fixture } = await render(Host);

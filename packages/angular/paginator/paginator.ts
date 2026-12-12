@@ -1,4 +1,13 @@
-import { Component, ViewEncapsulation, booleanAttribute, computed, input, model, numberAttribute } from '@angular/core';
+import {
+  Component,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  input,
+  model,
+  numberAttribute,
+  signal,
+} from '@angular/core';
 import { CckAttrs, injectComponentConfig, injectLocale, injectPartIconName, themeAttrs } from '@cocokits/angular-core';
 import { CckSelect, CckSelectOption } from '@cocokits/angular/select';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
@@ -9,6 +18,7 @@ import {
   getPageIndexAfterPageSizeChange,
   getPageItems,
   getPageTarget,
+  getPageWindowStart,
   getPaginatorProps,
   getRangeDetails,
   paginatorAnatomy,
@@ -231,7 +241,10 @@ export class CckPaginator {
   readonly pageSizeOptions = input<readonly number[] | undefined>(undefined);
 
   /**
-   * The pages shown on each side of the current page.
+   * Sizes the window of page items: it holds `2 * siblingCount + 1` pages.
+   * @remarks On the first draw the window is centred on the current page, so `siblingCount` pages sit on each side. After
+   * that the window stays still while the current page is one of its pages, so a press on a visible page does not move
+   * the items.
    * @cckSemantic paginator.siblingCount
    * @cckDefaultDiffers The default belongs to the Paginator config.
    * @defaultValue 2
@@ -354,21 +367,46 @@ export class CckPaginator {
     this._labels().range(getRangeDetails(this.index(), this._size(), this.length(), this._format())),
   );
 
+  /** The first page of the window the last press led to; none on the first draw. @internal */
+  private readonly windowStart = signal<number | undefined>(undefined);
+
+  /** The first page of the window to draw: the remembered one while it draws the current page. @internal */
+  private readonly drawnStart = computed(() =>
+    getPageWindowStart(
+      this.index(),
+      this.pageCount(),
+      this._config().siblingCount,
+      this._config().showEdges,
+      this.windowStart(),
+    ),
+  );
+
   /** The page items with the props of the page ones. @internal */
   readonly _items = computed(() => {
     const parts = this._parts();
-    return getPageItems(this.index(), this.pageCount(), this._config().siblingCount, this._config().showEdges).map(
-      (item, position) =>
-        item.type === 'page'
-          ? {
-              type: 'page' as const,
-              key: `page-${String(item.pageIndex)}`,
-              pageIndex: item.pageIndex,
-              props: parts.item(item.pageIndex),
-            }
-          : { type: 'ellipsis' as const, key: `ellipsis-${String(position)}` },
+    return getPageItems(
+      this.index(),
+      this.pageCount(),
+      this._config().siblingCount,
+      this._config().showEdges,
+      this.drawnStart(),
+    ).map((item, position) =>
+      item.type === 'page'
+        ? {
+            type: 'page' as const,
+            key: `page-${String(item.pageIndex)}`,
+            pageIndex: item.pageIndex,
+            props: parts.item(item.pageIndex),
+          }
+        : { type: 'ellipsis' as const, key: `ellipsis-${String(position)}` },
     );
   });
+
+  /** Remembers the window that draws `pageIndex` of `pageCount`, starting from the window drawn now. */
+  private remember(pageIndex: number, pageCount: number): void {
+    const { siblingCount, showEdges } = this._config();
+    this.windowStart.set(getPageWindowStart(pageIndex, pageCount, siblingCount, showEdges, this.drawnStart()));
+  }
 
   /**
    * Goes to the page of a control or an item. A disabled paginator, a control that cannot move and the current item do
@@ -377,7 +415,9 @@ export class CckPaginator {
   _press(target: PaginatorControl | number): void {
     if (this.disabled()) return;
     const next = getPageTarget(target, this.index(), this.pageCount());
-    if (next !== null) this.pageIndex.set(next);
+    if (next === null) return;
+    this.remember(next, this.pageCount());
+    this.pageIndex.set(next);
   }
 
   /** The user picked a size: emit `pageSize`, then `pageIndex` when it moved. @internal */
@@ -385,6 +425,7 @@ export class CckPaginator {
     if (reason !== 'user' || value === null || value === this._size()) return;
     const previous = this._size();
     const index = getPageIndexAfterPageSizeChange(this.index(), previous, value);
+    this.remember(index, getPageCount(this.length(), value));
     this.pageSize.set(value);
     if (index !== this.pageIndex()) this.pageIndex.set(index);
   }

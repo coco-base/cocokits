@@ -19,7 +19,8 @@ export interface CckPaginatorConfig {
    */
   readonly pageSizeOptions?: readonly number[] | undefined;
   /**
-   * The pages shown on each side of the current page.
+   * Sizes the window of page items: it holds `2 * siblingCount + 1` pages, centred on the current page on the first
+   * draw.
    * @defaultValue 2
    */
   readonly siblingCount?: number | undefined;
