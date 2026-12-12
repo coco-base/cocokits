@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -122,5 +124,23 @@ describe('Slider marks (criteria 25, 26, 28)', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith(75);
     expect(document.activeElement).toBe(container.querySelector('input'));
+  });
+  it('data-disabled and data-orientation follow the root on written and automatic marks (criterion 25)', async () => {
+    const { container } = await render(
+      `<cck-slider disabled orientation="vertical" aria-label="A"><cck-slider-mark [value]="0"></cck-slider-mark><cck-slider-mark [value]="50"></cck-slider-mark><input cckSliderThumb /></cck-slider>
+       <cck-slider disabled showTickMarks [step]="50" aria-label="B"><input cckSliderThumb /></cck-slider>`,
+      { imports },
+    );
+    const list = marksOf(container);
+    expect(list).toHaveLength(5);
+    expect(list.every((mark) => mark.hasAttribute('data-disabled'))).toBe(true);
+    expect(list.slice(0, 2).every((mark) => mark.getAttribute('data-orientation') === 'vertical')).toBe(true);
+  });
+
+  it('marks register through DI, not content queries (criterion 26)', () => {
+    for (const file of ['slider.ts', 'slider-mark.ts']) {
+      const source = readFileSync(join(process.cwd(), 'slider', file), 'utf8');
+      expect(source, file).not.toMatch(/contentChildren|ContentChildren/i);
+    }
   });
 });
