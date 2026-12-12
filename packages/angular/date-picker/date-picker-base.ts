@@ -38,6 +38,7 @@ import {
   getEdgeFocus,
   getFieldContext,
   getFieldProps,
+  getPeriodStart,
   getRootProps,
   getSeparatorProps,
   getTriggerIconProps,
@@ -175,6 +176,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
       ...this.facts(),
       ...(this.blockedSubmit() ? { invalid: true, submitted: true } : {}),
       ...this.rangeContext(),
+      minView: this.minViewValue(),
       id: this.id(),
       range: this.range,
       locale: this.locale() ?? this.appLocale(),
@@ -359,7 +361,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   /** @internal */
   _onFieldValue(position: DatePickerPosition, date: Date | null, event: Event | null): void {
     if (!this.range) {
-      this.commit(date, event);
+      this.commit(date && getPeriodStart(untracked(this.context), date), event);
       return;
     }
     const join = joinRangeDraft(this.draft(), position, date, this.valueNow());

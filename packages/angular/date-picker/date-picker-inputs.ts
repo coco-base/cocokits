@@ -203,4 +203,9 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
    * @defaultValue 'start'
    */
   readonly align = input<PopoverAlign>('start');
+
+  /** The finest view of the calendar and the fields. Only the Date picker sets it; the range picker keeps the days. @internal */
+  protected minViewValue(): CckCalendarView {
+    return 'day';
+  }
 }

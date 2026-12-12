@@ -232,10 +232,15 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
     computation: ({ value, layout }, previous) => {
       const context = untracked(this.context);
       if (previous === undefined) return createSegmentedFieldState({ ...context, value });
-      if (previous.source.layout === layout && sameTime(previous.value.value, value)) return previous.value;
+      if (previous.source.layout === layout && this.isSameValue(previous.value.value, value)) return previous.value;
       return segmentedFieldReducer(previous.value, { type: 'VALUE.SYNC', value }, context).state;
     },
   });
+
+  /** Whether a value shows what the engine already shows, so it changes nothing. A block that reports a changed value may widen it. @internal */
+  protected isSameValue(shown: Date | null, value: Date | null): boolean {
+    return sameTime(shown, value);
+  }
 
   /** The segments of the field, for the `@for` of the block's template. */
   protected readonly segments = computed(() => getFieldSegments(this.segmentState(), this.context()));

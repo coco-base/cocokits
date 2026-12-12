@@ -1,4 +1,5 @@
 import { Component, ElementRef, ViewEncapsulation, computed, forwardRef, inject, input } from '@angular/core';
+import { toCalendarDate, toLocaleCalendar } from '@cocokits/cdk/date';
 import { CckAttrs, bindAttrs, themeAttrs } from '@cocokits/angular-core';
 import { CCK_SEGMENTED_FIELD, CckFieldSegment, CckSegmentedFieldBase } from '@cocokits/angular/date-field';
 import {
@@ -75,6 +76,15 @@ export class CckDatePickerField extends CckSegmentedFieldBase {
   constructor() {
     super();
     bindAttrs(inject<ElementRef<Element>>(ElementRef).nativeElement, () => this.theme().field);
+  }
+
+  /** With a month or year field the picker reports the first day of the period, so the same period is the same value. */
+  protected override isSameValue(shown: Date | null, value: Date | null): boolean {
+    if (shown === null || value === null) return shown === value;
+    const { units, locale } = this.context();
+    if (units.includes('day')) return super.isSameValue(shown, value);
+    const [a, b] = [shown, value].map((date) => toLocaleCalendar(toCalendarDate(date), locale));
+    return a.year === b.year && (!units.includes('month') || a.month === b.month);
   }
 
   protected override handleEdge(edge: SegmentedFieldEdge): void {

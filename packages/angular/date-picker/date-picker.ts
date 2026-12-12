@@ -1,7 +1,7 @@
-import { Component, ViewEncapsulation, forwardRef, model, signal } from '@angular/core';
+import { Component, ViewEncapsulation, forwardRef, input, model, signal } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { CCK_CONTROL_GROUP } from '@cocokits/angular/form-control';
-import { provideCckCalendarHost } from '@cocokits/angular/calendar';
+import { provideCckCalendarHost, type CckCalendarView } from '@cocokits/angular/calendar';
 import { CckDatePickerBase } from './date-picker-base';
 import { CCK_DATE_PICKER } from './date-picker-host';
 import { DATE_PICKER_LAYOUT_IMPORTS } from './date-picker-layout';
@@ -38,6 +38,7 @@ import { DATE_PICKER_LAYOUT_IMPORTS } from './date-picker-layout';
   exportAs: 'cckDatePicker',
   encapsulation: ViewEncapsulation.None,
   imports: DATE_PICKER_LAYOUT_IMPORTS,
+  host: { '[attr.minview]': 'null' },
   providers: [
     provideCckCalendarHost(),
     { provide: CCK_CONTROL_GROUP, useValue: true },
@@ -56,6 +57,21 @@ export class CckDatePicker extends CckDatePickerBase<Date> implements FormValueC
    * @defaultValue null
    */
   readonly value = model<Date | null>(null);
+
+  /**
+   * The finest view of the calendar. The segments are the units of that view and coarser: `'month'` shows year and month, `'year'` shows the year only. When not set, the picker picks days.
+   * @remarks It goes to the calendar, where a pick in this view sets the value and closes the popup. A typed month or year gives the same `Date` as a pick of it: its first day, the time of the old value kept, moved to `min` when it starts before it. `dateFilter` and `dayConfig` judge days only, so they are not read with `'month'` or `'year'`. A value from code is shown by its month or year and is not changed.
+   * @example
+   * <cck-date-picker minView="month" aria-label="Card expiry" />
+   * @cckSemantic date-picker.minView
+   * @cckParity Material has `startView` with `monthSelected` and `yearSelected`; CocoKits uses one value event and `minView`.
+   * @defaultValue 'day'
+   */
+  readonly minView = input<CckCalendarView>('day');
+
+  protected override minViewValue(): CckCalendarView {
+    return this.minView();
+  }
 
   protected readonly range = false;
   protected readonly separatorText = signal('');
