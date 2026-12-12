@@ -59,7 +59,7 @@ const ordering =
   };
 
 /**
- * The built-in filter rules, named as in PrimeNG's `FilterMatchMode`. Text rules ignore case and accents; `lt`, `lte`,
+ * The built-in filter rules, named by what they test. Text rules ignore case and accents; `lt`, `lte`,
  * `gt` and `gte` compare numbers by value, dates by time and everything else as text.
  */
 export const tableMatchers: Readonly<Record<string, TableMatcher<unknown>>> = {
@@ -188,7 +188,7 @@ function resolveComparator<Row>(
 }
 
 /**
- * Filters, then sorts, then pages rows, in Material's order. Pure: the input is never changed.
+ * Filters, then sorts, then pages rows, in that order. Pure: the input is never changed.
  *
  * @param rows - The rows.
  * @param query - What the user asked of the rows.
