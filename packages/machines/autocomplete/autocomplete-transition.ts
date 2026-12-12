@@ -78,8 +78,12 @@ function type<T>(state: AutocompleteState<T>, text: string): AutocompleteTransit
   };
 }
 
-/** The text a close leaves in the input: the text of the value (single, `requireSelection`), `''` (multiple), else as it is. */
+/**
+ * The text a close leaves in the input: as it is with `keepTextOnClose`, the text of the value (single,
+ * `requireSelection`), `''` (multiple), else as it is.
+ */
 function closedText<T>(state: AutocompleteState<T>): Pick<AutocompleteTransition<T>, 'inputValue'> {
+  if (state.keepTextOnClose === true) return {};
   if (state.multiple === true) return { inputValue: '' };
   return state.requireSelection === false ? {} : { inputValue: autocompleteStateText(state) };
 }
@@ -140,7 +144,7 @@ function clear<T>(state: AutocompleteState<T>): AutocompleteTransition<T> | null
  * - Choosing an option sets the text to its label and closes (single), or toggles it, empties the text and stays
  *   open (`multiple`).
  * - A close without a choice puts the label of the value back (single, `requireSelection`), empties the text
- *   (`multiple`) or leaves it (free text).
+ *   (`multiple`) or leaves it (free text); with `keepTextOnClose` it always leaves it.
  *
  * @param state - The state, from `createAutocompleteState`.
  * @param event - The event a handler sent.

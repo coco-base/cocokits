@@ -197,6 +197,26 @@ describe('typing and closing (criteria 3 and 4)', () => {
     }
   });
 
+  it.each<[string, Partial<AutocompleteState>]>([
+    ['single, requireSelection', { requireSelection: true, value: 'Cake' }],
+    ['single, free text', { requireSelection: false, value: 'Cake' }],
+    ['multiple', { multiple: true, value: ['Cake'] }],
+  ])('keepTextOnClose keeps the text for every close, %s', (_name, over) => {
+    const state = opened({ ...over, keepTextOnClose: true, inputValue: 'ca', query: 'ca' });
+    for (const close of CLOSES) {
+      const result = run(state, close);
+      expect(result?.open).toEqual({ open: false, reason: close.reason });
+      expect(result).not.toHaveProperty('inputValue');
+      expect(result).not.toHaveProperty('value');
+      expect(result?.query).toBe('');
+    }
+  });
+
+  it('keepTextOnClose false or unset keeps the shipped close rule', () => {
+    const state = opened({ multiple: true, value: ['Cake'], keepTextOnClose: false, inputValue: 'ca', query: 'ca' });
+    expect(run(state, CLOSES[0])?.inputValue).toBe('');
+  });
+
   it('does nothing on a close while closed', () => {
     expect(run(closed(), CLOSES[0])).toBeNull();
   });

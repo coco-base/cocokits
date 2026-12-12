@@ -80,6 +80,13 @@ export interface AutocompleteState<T = string>
    * typing does not change the value. With `false` the typed text is the value. @defaultValue true
    */
   readonly requireSelection?: boolean | undefined;
+  /**
+   * A close (Escape, Tab, blur, outside press) leaves the text of the input as it is, whatever `multiple` and
+   * `requireSelection` say. Set only by a Chip list that hosts the Autocomplete, whose text is a tag in progress.
+   * @internal
+   * @defaultValue undefined: a close sets the text by the shipped rule
+   */
+  readonly keepTextOnClose?: boolean | undefined;
   /** The first enabled visible option is highlighted after the list opens and after each text change. @defaultValue false */
   readonly autoHighlight?: boolean | undefined;
   /** Turns a value into the string the hidden form inputs submit. @defaultValue String */
