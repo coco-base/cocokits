@@ -230,7 +230,7 @@ describe('tabs design match', () => {
     expect(
       declarationsOf(
         css,
-        `${ROOT}:is([data-variant=border], [data-variant=fill]) > .cck-tabs__list > :is(.cck-tabs__trigger, .cck-tabs__indicator)`,
+        `${ROOT}:is([data-variant=border], [data-variant=fill]) > .cck-tabs__list > :is(.cck-tabs__trigger:not(.cck-button, .cck-icon-button), .cck-tabs__indicator)`,
       ),
     ).toContain(
       'border-radius: max(var(--cck-tabs-trigger-radius), var(--_list-radius, var(--cck-tabs-list-radius)) - var(--_inset))',
@@ -238,7 +238,7 @@ describe('tabs design match', () => {
     expect(
       declarationsOf(
         css,
-        `${ROOT}[data-variant=basic] > .cck-tabs__list > :is(.cck-tabs__trigger, .cck-tabs__indicator)`,
+        `${ROOT}[data-variant=basic] > .cck-tabs__list > :is(.cck-tabs__trigger:not(.cck-button, .cck-icon-button), .cck-tabs__indicator)`,
       ),
     ).toContain('border-radius: var(--cck-tabs-basic-trigger-radius)');
   });
@@ -364,4 +364,24 @@ describe('tabs and tab nav items rendered as a Button or an IconButton', () => {
     }
     expect(declarationsOf(sheet, `${item}${skip}[${selected}]`)).toContain('color:');
   });
+
+  it.each([
+    ['tabs', 'trigger', css],
+    ['tab-nav', 'link', navCss],
+  ])(
+    'scopes the icon size, radius, focus ring and forced-colors rules of a %s %s away from a Button',
+    (_b, part, sheet) => {
+      const itemClass = new RegExp(String.raw`\.cck-[\w-]+__${part}(?![\w-])`);
+      const rules = [...sheet.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+        .map((match) => ({ selector: match[1].trim(), body: match[2] }))
+        .filter(
+          ({ selector, body }) =>
+            itemClass.test(selector) &&
+            !selector.includes(`__${part}-label`) &&
+            /font-size|border-radius|outline|GrayText|HighlightText/.test(body),
+        );
+      expect(rules.length).toBeGreaterThan(5);
+      for (const { selector } of rules) expect(selector, selector).toContain(skip);
+    },
+  );
 });

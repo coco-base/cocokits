@@ -139,13 +139,15 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
   }
 
   // A direct SvgIcon child without its own `size` takes the icon size; an icon of another kind keeps its own.
-  #{$trigger} > .cck-svg-icon:not([data-size]) {
+  #{$look} > .cck-svg-icon:not([data-size]) {
     font-size: var(--cck-tabs-trigger-icon-size);
   }
 
   // The tabs and the indicator of a list with a box keep their corners concentric with the box, never squarer than a
   // tab.
-  #{$root}#{$boxed} > .cck-#{$block}__list > :is(.cck-#{$block}__#{$item}, .cck-#{$block}__indicator) {
+  #{$root}#{$boxed}
+    > .cck-#{$block}__list
+    > :is(.cck-#{$block}__#{$item}:not(.cck-button, .cck-icon-button), .cck-#{$block}__indicator) {
     border-radius: max(
       var(--cck-tabs-trigger-radius),
       calc(var(--_list-radius, var(--cck-tabs-list-radius)) - var(--_inset))
@@ -153,7 +155,9 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
   }
 
   // The indicator alone of the `basic` variant is as round as a control.
-  #{$root}[data-variant='basic'] > .cck-#{$block}__list > :is(.cck-#{$block}__#{$item}, .cck-#{$block}__indicator) {
+  #{$root}[data-variant='basic']
+    > .cck-#{$block}__list
+    > :is(.cck-#{$block}__#{$item}:not(.cck-button, .cck-icon-button), .cck-#{$block}__indicator) {
     border-radius: var(--cck-tabs-basic-trigger-radius);
   }
 
@@ -181,7 +185,7 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
   }
 
   // Inside the tab's own box: the list scrolls, so it clips a ring drawn outside a tab at its edge.
-  #{$trigger}:focus-visible {
+  #{$look}:focus-visible {
     outline: var(--cck-tabs-focus-width) solid var(--cck-tabs-focus-color);
     outline-offset: calc(-1 * var(--cck-tabs-focus-width));
   }
@@ -286,7 +290,9 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
       background-color: Highlight;
     }
 
-    #{$root}#{$filled} > .cck-#{$block}__list > .cck-#{$block}__#{$item}[#{$selected}] {
+    #{$root}#{$filled}
+      > .cck-#{$block}__list
+      > .cck-#{$block}__#{$item}[#{$selected}]:not(.cck-button, .cck-icon-button) {
       color: HighlightText;
     }
 
@@ -311,13 +317,13 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
       box-shadow: none;
     }
 
-    #{$trigger}[data-disabled],
-    #{$trigger}:disabled {
+    #{$look}[data-disabled],
+    #{$look}:disabled {
       color: GrayText;
       opacity: 1;
     }
 
-    #{$trigger}:focus-visible {
+    #{$look}:focus-visible {
       outline-color: Highlight;
     }
   }
