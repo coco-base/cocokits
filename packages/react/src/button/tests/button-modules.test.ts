@@ -387,6 +387,11 @@ describe('emitted modules keep their "use client"', () => {
       'tooltip/tooltip-trigger.js',
       'tooltip/use-tooltip-text-part.js',
       'trailing/trailing.js',
+      'tree/tree-config.js',
+      'tree/tree-context.js',
+      'tree/tree-item-indicator.js',
+      'tree/tree-item.js',
+      'tree/tree-root.js',
     ]);
     expect(emitted.has('button/index.js')).toBe(true);
   });
