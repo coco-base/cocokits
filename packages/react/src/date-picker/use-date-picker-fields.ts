@@ -5,10 +5,12 @@ import type { SegmentedFieldEdge } from '@cocokits/machines/date-field';
 import {
   getEdgeFocus,
   getFieldContext,
+  getPeriodStart,
   joinRangeDraft,
   type DatePickerContext as DatePickerMachineContext,
   type DatePickerPosition,
 } from '@cocokits/machines/date-picker';
+import { toCalendarDate, toLocaleCalendar } from '@cocokits/cdk/date';
 import { useSegmentedField, type SegmentedFieldHandle } from '../internal/segmented-field';
 import type { SetDatePickerOpen } from './use-date-picker-open';
 import type { DatePickerValueState } from './use-date-picker-value';
@@ -64,7 +66,7 @@ export function useDatePickerFields(
   const onValueChange =
     (position: DatePickerPosition) => (date: Date | null, details: Parameters<typeof commit>[1]) => {
       if (!range) {
-        commit(date, details);
+        commit(date === null ? null : getPeriodStart(machine, date), details);
         return;
       }
       const join = joinRangeDraft(live.current.draft, position, date, live.current.value);
@@ -76,10 +78,19 @@ export function useDatePickerFields(
     const target = getEdgeFocus(range ? position : undefined, edge);
     if (target !== undefined) focusSegment(target.position, target.segment);
   };
+  // With a month or year field the picker reports the first day of the period, so the same period is the same value.
+  const isSameValue = (shown: Date | null, next: Date | null): boolean => {
+    if (shown === null || next === null) return shown === next;
+    const { units } = getFieldContext(machine, 'start');
+    if (units.includes('day')) return shown.getTime() === next.getTime();
+    const [a, b] = [shown, next].map((date) => toLocaleCalendar(toCalendarDate(date), machine.locale));
+    return a.year === b.year && (!units.includes('month') || a.month === b.month);
+  };
   const args = (position: DatePickerPosition) => ({
     componentName,
     ...getFieldContext(machine, position),
     ariaDescribedBy: describedBy,
+    isSameValue,
     value: side(position),
     onValueChange: onValueChange(position),
     onEdge: onEdge(position),

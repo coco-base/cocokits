@@ -2,12 +2,15 @@ import { coerceDate } from '@cocokits/cdk/date';
 import type { SegmentedFieldFacts } from '@cocokits/machines/date-field';
 import type { DatePickerValue } from '@cocokits/machines/date-picker';
 import type { Ref } from 'react';
+import type { CalendarView } from '../calendar';
 import type { FieldSegment } from '../internal/segmented-field.types';
 import type { DatePickerBaseRootProps, DatePickerChangeDetails } from './date-picker-root.types';
 
 /** What both roots read: the shared props and the value props of their kind. */
 export interface DatePickerRootInput extends Omit<DatePickerBaseRootProps, 'ref'> {
   readonly ref?: Ref<HTMLElement> | undefined;
+  /** The Date picker only; the range root has no such prop. */
+  readonly minView?: CalendarView | undefined;
   readonly value?: unknown;
   readonly defaultValue?: unknown;
   readonly onValueChange?: ((value: DatePickerValue, details: DatePickerChangeDetails) => void) | undefined;

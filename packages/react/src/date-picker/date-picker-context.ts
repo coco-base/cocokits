@@ -27,6 +27,8 @@ export interface DatePickerCalendarModel {
   /** The start date of the calendar: the value (a range: its start), else the author's start date. */
   readonly defaultFocusedValue: CalendarDateInput | undefined;
   readonly defaultView: CalendarView | undefined;
+  /** The finest view; the Date picker only. */
+  readonly minView: CalendarView | undefined;
   readonly numberOfMonths: number | undefined;
   readonly pagedNavigation: boolean | undefined;
   readonly locale: string;

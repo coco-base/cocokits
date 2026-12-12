@@ -33,7 +33,12 @@ function DatePickerCalendarImpl({ children }: DatePickerCalendarProps): ReactEle
     );
   }
   return (
-    <CalendarRoot {...shared} value={calendar.value as Date | null} onValueChange={calendar.onPick}>
+    <CalendarRoot
+      {...shared}
+      minView={calendar.minView}
+      value={calendar.value as Date | null}
+      onValueChange={calendar.onPick}
+    >
       {children}
     </CalendarRoot>
   );

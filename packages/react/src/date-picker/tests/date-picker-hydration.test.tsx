@@ -12,6 +12,8 @@ const cases: readonly [string, ReactElement][] = [
   ['empty', <DatePicker.Root aria-label="Visit" locale="en-US" />],
   ['with a value', <DatePicker.Root aria-label="Visit" locale="en-US" name="d" defaultValue="2026-12-05" />],
   ['de-DE', <DatePicker.Root aria-label="Visit" locale="de-DE" defaultValue="2026-12-05" />],
+  ['minView month', <DatePicker.Root aria-label="Expiry" locale="en-US" minView="month" defaultValue="2026-12-05" />],
+  ['minView year', <DatePicker.Root aria-label="Grad" locale="en-US" minView="year" defaultValue="2026-12-05" />],
   ['required and empty', <DatePicker.Root aria-label="Visit" name="d" required />],
   [
     'range',

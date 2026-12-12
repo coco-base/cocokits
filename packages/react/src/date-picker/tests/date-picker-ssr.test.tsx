@@ -28,6 +28,18 @@ describe('DatePicker on the server', () => {
     expect(/<input[^>]*name="v"[^>]*>/.test(html)).toBe(true);
   });
 
+  it('renders the segments of the minView, with no minview attribute', () => {
+    const month = renderToString(
+      <DatePicker.Root aria-label="Expiry" locale="en-US" minView="month" defaultValue="2026-12-05" />,
+    );
+    expect(segmentTexts(month)).toEqual(['12', '/', '2026']);
+    expect(month).not.toContain('minview');
+    const year = renderToString(
+      <DatePicker.Root aria-label="Grad" locale="en-US" minView="year" defaultValue="2026-12-05" />,
+    );
+    expect(segmentTexts(year)).toEqual(['2026']);
+  });
+
   it('renders no content with defaultOpen: the popup appears after hydration', () => {
     const html = renderToString(<DatePicker.Root aria-label="Visit" defaultOpen />);
     expect(html).not.toContain('cck-date-picker__content');

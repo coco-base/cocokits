@@ -99,6 +99,11 @@ export interface SegmentedFieldArgs<R extends string = never> extends Omit<
     ((value: Date | null, details: ChangeDetails<'user' | 'form-reset' | R>) => void) | undefined;
   /** The id of the form that owns the hidden input. */
   readonly form?: string | undefined;
+  /**
+   * Whether a value shows what the segments already show, so the segments keep their typing buffer. When not set,
+   * the same time is the same value. A block that reports a changed value, such as the first day of a month, widens it.
+   */
+  readonly isSameValue?: ((shown: Date | null, value: Date | null) => boolean) | undefined;
   /** Called for each `edge` effect of the engine: focus stayed because no segment lies further on. */
   readonly onEdge?: ((edge: SegmentedFieldEdge) => void) | undefined;
   /**
@@ -179,6 +184,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     defaultValue,
     onValueChange,
     form,
+    isSameValue = sameTime,
     onEdge,
     onKeyDown,
     onFocus,
@@ -238,7 +244,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   const [held, setHeld] = useState(() => ({ layout, state: createSegmentedFieldState(context) }));
   let { state } = held;
   // A value written from outside, a value the parent kept, or a new layout: the segments show the value again.
-  if (held.layout !== layout || !sameTime(state.value, value)) {
+  if (held.layout !== layout || !isSameValue(state.value, value)) {
     state = segmentedFieldReducer<R>(state, { type: 'VALUE.SYNC', value }, context).state;
     setHeld({ layout, state });
   }
