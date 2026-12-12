@@ -20,7 +20,7 @@ describe('alert output', () => {
     expect(selectors.length).toBeGreaterThan(0);
     for (const selector of selectors) {
       expect(selector).toMatch(
-        /^\.cck-alert(\[data-variant=(soft|solid|outline)\]|\[hidden\]|__(icon|content|title|description|actions)(\[hidden\]| > \.cck-svg-icon:not\(\[data-size\]\))?| > \.cck-alert__actions|__content > \.cck-alert__actions)?$/,
+        /^\.cck-alert(\[data-variant=(soft|solid|outline)\]|\[hidden\]|__(icon|content|title|description|actions)(\[hidden\]| > \.cck-svg-icon:not\(\[data-size\]\))?| > \.cck-alert__actions|:has\(> \.cck-alert__actions:not\(\[hidden\]\)\)|__content > \.cck-alert__actions)?$/,
       );
     }
   });
@@ -145,7 +145,8 @@ describe('alert parts', () => {
     );
     const end = rule('.cck-alert > .cck-alert__actions');
     expect(end).toContain('flex-shrink: 0');
-    expect(end).toContain('block-size: calc(var(--cck-alert-font-size) * var(--cck-alert-line-height))');
+    expect(end).not.toContain('block-size');
+    expect(rule('.cck-alert:has(> .cck-alert__actions:not([hidden]))')).toContain('align-items: center');
   });
 
   it('keeps the border in forced colors only', () => {

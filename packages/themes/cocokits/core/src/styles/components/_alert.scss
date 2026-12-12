@@ -38,7 +38,7 @@
     }
   }
 
-  // One text line high, so the icon and the end actions line up with the first line of text.
+  // One text line high, so the icon lines up with the first line of text.
   .cck-alert__icon {
     box-sizing: border-box;
     display: flex;
@@ -102,11 +102,14 @@
     margin-block-start: calc(var(--cck-alert-actions-margin) - var(--cck-alert-content-gap));
   }
 
-  // At the end of the row: one text line high, so a one-line Alert stays as high as its text and the controls
-  // overflow that line evenly.
+  // At the end of the row: the box keeps its natural height and the row centres icon, text and controls, so a
+  // control stays inside the Alert.
   .cck-alert > .cck-alert__actions {
     flex-shrink: 0;
-    block-size: calc(var(--cck-alert-font-size) * var(--cck-alert-line-height));
+  }
+
+  .cck-alert:has(> .cck-alert__actions:not([hidden])) {
+    align-items: center;
   }
 
   // Forced colors remove the fills, so a border keeps the box shape.
