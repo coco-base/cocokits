@@ -13,6 +13,8 @@ import { CckAutocompleteTrigger } from './autocomplete-trigger';
 export { CckAutocomplete } from './autocomplete';
 export type { CckAutocompleteSelectedEvent } from './autocomplete';
 export { CckAutocompleteTrigger } from './autocomplete-trigger';
+export { CCK_AUTOCOMPLETE_HOST } from './autocomplete-host';
+export type { CckAutocompleteHost, CckAutocompleteHostInput, CckAutocompleteHostedInput } from './autocomplete-host';
 export { CckAutocompleteClear } from './autocomplete-clear';
 export { CckAutocompleteOption } from './autocomplete-option';
 export { CckAutocompleteOptionGroup, CckAutocompleteOptionGroupLabel } from './autocomplete-option-group';

@@ -44,7 +44,8 @@ import { hasAccessibleName } from '@cocokits/utils';
 import type { CckAutocomplete } from './autocomplete';
 import { createAutocompleteOverlay } from './autocomplete-overlay';
 import { autocompleteTextOf, createAutocompleteStateSignals } from './autocomplete-state';
-import { chosenOption, findAutofillMatch, keepOptionsInSync, revealHighlighted } from './autocomplete-sync';
+import { CCK_AUTOCOMPLETE_HOST, attachHost, hostedChoose, hostedParts, hostedZone } from './autocomplete-host';
+import { chosenOption, findAutofillMatch, keepOptionsInSync, linkPanel, revealHighlighted } from './autocomplete-sync';
 import type { AutocompleteLink, CckAutocompleteItem } from './autocomplete-types';
 
 /**
@@ -74,7 +75,7 @@ import type { AutocompleteLink, CckAutocompleteItem } from './autocomplete-types
 @Directive({
   selector: 'input[cckAutocomplete]',
   exportAs: 'cckAutocompleteTrigger',
-  providers: [CckPortal, CckOverlayLayer],
+  providers: [CckPortal, CckOverlayLayer, hostedZone],
   host: {
     '[attr.id]': 'id() ?? ap().input.id',
     '[value]': 'text()',
@@ -195,6 +196,7 @@ export class CckAutocompleteTrigger<V = string>
     },
   });
 
+  private readonly host = inject(CCK_AUTOCOMPLETE_HOST, { optional: true });
   private readonly portal = inject(CckPortal);
   private readonly layer = inject(CckOverlayLayer);
   private readonly stateId = inject(IdGenerator).getId(autocompleteAnatomy.classes.root);
@@ -220,7 +222,7 @@ export class CckAutocompleteTrigger<V = string>
 
   /** The text of the input: the text of the value until the user, or an outside change of the text, moves it. */
   protected readonly text = linkedSignal<{ value: unknown; text: string }, string>({
-    source: () => ({ value: this.value(), text: this.inputValue() }),
+    source: () => ({ value: this.host ? null : this.value(), text: this.host?.text() ?? this.inputValue() }),
     computation: (source, previous) => {
       if (!previous) return source.text === '' ? this.valueText(source.value) : source.text;
       if (source.text !== previous.source.text) return source.text;
@@ -244,6 +246,7 @@ export class CckAutocompleteTrigger<V = string>
     value: this.value,
     text: this.text,
     query: this.query,
+    host: this.host,
     itemToStringValue: this.itemToStringValue,
     ariaLabel: this.ariaLabel,
     ariaLabelledBy: this.ariaLabelledBy,
@@ -257,8 +260,7 @@ export class CckAutocompleteTrigger<V = string>
 
   /** The props of every part. @internal */
   readonly _parts: Signal<AutocompleteParts<unknown>> = this.model.parts;
-  /** The props of the input part. */
-  protected readonly ap = computed(() => this._parts());
+  protected readonly ap = computed(() => hostedParts(this._parts(), this.host));
 
   protected readonly parts = computed<FormControlParts>(() => {
     const input = this.ap().input;
@@ -293,7 +295,7 @@ export class CckAutocompleteTrigger<V = string>
     input: this.element,
     listbox: computed(() => this.cckAutocomplete()._listbox()),
     content: computed(() => this.cckAutocomplete()._contentElement()),
-    fieldAnchor: this.fieldAnchor,
+    fieldAnchor: this.host?.anchor ?? this.fieldAnchor,
     side: computed(() => this.cckAutocomplete().side()),
     align: computed(() => this.cckAutocomplete().align()),
     setPlacement: (placement) => {
@@ -337,14 +339,8 @@ export class CckAutocompleteTrigger<V = string>
       },
     };
     // The panel and the input find each other through the `[cckAutocomplete]` binding.
-    effect((onCleanup) => {
-      const panel = this.cckAutocomplete();
-      panel._link.set(link);
-      onCleanup(() => {
-        panel._link.update((current) => (current === link ? null : current));
-      });
-    });
-
+    linkPanel(this.cckAutocomplete, link);
+    attachHost(this.host, { hasHighlight: () => this.isOpen() && this.highlighted() !== undefined });
     // The text and the `inputValue` model say the same thing: an outside change of the value moves both.
     effect(() => {
       const text = this.text();
@@ -364,7 +360,7 @@ export class CckAutocompleteTrigger<V = string>
     checkNameWhenAttached(
       () => this.element,
       (input) => {
-        if (!hasAccessibleName(input)) {
+        if (!this.host && !hasAccessibleName(input)) {
           console.warn(
             'CocoKits: an Autocomplete has no accessible name. Add a <label cckLabel> with text to its FormField, ' +
               'or an aria-label, or an aria-labelledby that points to an element with text, to the input.',
@@ -412,6 +408,10 @@ export class CckAutocompleteTrigger<V = string>
   }
 
   protected restoreMount(): void {
+    if (this.host) {
+      this.closePanel();
+      return;
+    }
     const panel = this.cckAutocomplete();
     const value = (this.mountValue ?? (panel.multiple() ? [] : null)) as V | null;
     this.value.set(value);
@@ -464,6 +464,7 @@ export class CckAutocompleteTrigger<V = string>
     if (next.reveal) this.revealTick.update((tick) => tick + 1);
     if (next.focus) this.element.focus();
     if (next.valueReason === 'option' || next.open?.reason === 'select') {
+      hostedChoose(this.host, untracked(panel._options), event, state.highlighted);
       const option = chosenOption(untracked(panel._options), event, state.highlighted);
       // Sound: the panel is one member of the input's union, and the event's `source` is that same panel.
       if (option) panel.optionSelected.emit({ source: panel as never, option: option as never });

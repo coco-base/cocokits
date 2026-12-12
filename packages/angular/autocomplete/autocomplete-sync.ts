@@ -1,7 +1,19 @@
-import { afterEveryRender, afterRenderEffect, untracked, type Signal, type WritableSignal } from '@angular/core';
+import {
+  afterEveryRender,
+  afterRenderEffect,
+  effect,
+  untracked,
+  type Signal,
+  type WritableSignal,
+} from '@angular/core';
 import { sortByDomOrderOf } from '@cocokits/angular-core';
 import type { AutocompleteEvent } from '@cocokits/machines/autocomplete';
-import type { AutocompleteOptionRegistration } from './autocomplete-types';
+import type { AutocompleteLink, AutocompleteOptionRegistration } from './autocomplete-types';
+
+/** The link a panel keeps to the input that owns it. @internal */
+export interface AutocompletePanelLink {
+  readonly _link: WritableSignal<AutocompleteLink | null>;
+}
 
 /** What the registry of a panel gives the helpers. @internal */
 export interface AutocompleteRegistry {
@@ -67,7 +79,25 @@ export function revealHighlighted(
 }
 
 /**
- * The option a choice event chose: the pressed option, or the highlighted one for Enter.
+ * The registration of the option a choice event chose: the pressed option, or the highlighted one for Enter.
+ *
+ * @param options - The registered options.
+ * @param event - The event the machine got.
+ * @param highlighted - The key of the highlighted option when the event came.
+ * @returns The registration, or `undefined`.
+ * @internal
+ */
+export function chosenRegistration(
+  options: readonly AutocompleteOptionRegistration[],
+  event: AutocompleteEvent,
+  highlighted: string | undefined,
+): AutocompleteOptionRegistration | undefined {
+  const key = event.type === 'OPTION.CLICK' ? event.key : highlighted;
+  return options.find((candidate) => candidate.key === key);
+}
+
+/**
+ * The option a choice event chose, as the option registered itself.
  *
  * @param options - The registered options.
  * @param event - The event the machine got.
@@ -80,8 +110,25 @@ export function chosenOption(
   event: AutocompleteEvent,
   highlighted: string | undefined,
 ): unknown {
-  const key = event.type === 'OPTION.CLICK' ? event.key : highlighted;
-  return options.find((candidate) => candidate.key === key)?.option;
+  return chosenRegistration(options, event, highlighted)?.option;
+}
+
+/**
+ * Links the panel to the input that owns it: the panel reads the props and the form inputs from the link. The link
+ * ends when the input goes away. Call it in an injection context.
+ *
+ * @param panel - The panel of the input, from the `[cckAutocomplete]` binding.
+ * @param link - What the panel needs from the input.
+ * @internal
+ */
+export function linkPanel(panel: Signal<AutocompletePanelLink>, link: AutocompleteLink): void {
+  effect((onCleanup) => {
+    const current = panel();
+    current._link.set(link);
+    onCleanup(() => {
+      current._link.update((candidate) => (candidate === link ? null : candidate));
+    });
+  });
 }
 
 /**

@@ -9,6 +9,7 @@ import {
   type AutocompleteParts,
   type AutocompleteState,
 } from '@cocokits/machines/autocomplete';
+import type { CckAutocompleteHost } from './autocomplete-host';
 import type { AutocompletePanelView } from './autocomplete-types';
 
 /** What {@link createAutocompleteStateSignals} reads from the input directive. @internal */
@@ -29,6 +30,11 @@ export interface AutocompleteStateInputs {
   readonly ariaLabelledBy: Signal<string | undefined>;
   readonly placement: Signal<{ side: OverlaySide; align: OverlayAlign } | null>;
   readonly blockedSubmit: Signal<boolean>;
+  /**
+   * The host of the input, if a Chip list hosts it. The value is the host's texts, the input always behaves as
+   * `multiple`, keeps its text on a close and compares by identity, and a typed query follows the text of the host.
+   */
+  readonly host?: CckAutocompleteHost | null | undefined;
   /** Applies a machine event. */
   readonly send: (event: AutocompleteEvent) => void;
 }
@@ -64,6 +70,7 @@ export function createAutocompleteStateSignals(o: AutocompleteStateInputs): {
     const panel = o.panel();
     const config = panel._config();
     const placement = o.placement();
+    const host = o.host ?? null;
     return createAutocompleteState<unknown>({
       ...o.facts(),
       id: o.id,
@@ -71,13 +78,14 @@ export function createAutocompleteStateSignals(o: AutocompleteStateInputs): {
       mounted: o.mounted(),
       items: items(),
       highlighted: o.highlighted(),
-      value: o.value(),
-      multiple: panel.multiple(),
-      isItemEqual: panel.compareWith() as (a: unknown, b: unknown) => boolean,
+      value: host ? host.texts() : o.value(),
+      multiple: panel.multiple() || host !== null,
+      keepTextOnClose: host ? true : undefined,
+      isItemEqual: host ? Object.is : (panel.compareWith() as (a: unknown, b: unknown) => boolean),
       itemToStringLabel: panel.displayWith() as ((value: unknown) => string) | undefined,
       itemToStringValue: o.itemToStringValue() as (value: unknown) => string,
       filter: panel.filter(),
-      query: o.query(),
+      query: host && o.query() !== '' ? host.text() : o.query(),
       inputValue: o.text(),
       requireSelection: config.requireSelection,
       autoHighlight: config.autoActiveFirstOption,
