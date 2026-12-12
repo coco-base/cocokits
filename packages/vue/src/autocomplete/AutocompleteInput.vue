@@ -68,6 +68,26 @@ watch(
   { flush: 'post' },
 );
 
+/**
+ * A Chip list that hosts the input keeps its id, description and native state, and the input shows two `data-*` of
+ * its own: `data-state` and `data-multiple`.
+ */
+function hostedAttrs(): Record<string, unknown> {
+  const hosted = ctx.hostedInput.value;
+  if (!hosted) return {};
+  return {
+    id: hosted.id,
+    'aria-required': hosted['aria-required'],
+    'aria-invalid': hosted['aria-invalid'],
+    'aria-describedby': hosted['aria-describedby'],
+    'data-multiple': '',
+    'data-disabled': undefined,
+    'data-readonly': undefined,
+    'data-required': undefined,
+    'data-invalid': undefined,
+  };
+}
+
 // The machine's attributes win over the author's (they carry the author's `aria-*` already); the handlers are bound
 // with the names Vue uses, and the author's listeners run first.
 const bound = computed(() => {
@@ -91,6 +111,7 @@ const bound = computed(() => {
       'autocomplete',
     ),
     { ...native, ...(readOnly === undefined ? {} : { readonly: true }) },
+    hostedAttrs(),
     {
       onInput: (event: Event) => {
         machine.onInput(event);

@@ -1,5 +1,16 @@
 <script setup lang="ts" generic="T, M extends boolean = false">
-import { computed, h, onBeforeUnmount, ref, shallowRef, useId, watch, type FunctionalComponent, type VNode } from 'vue';
+import {
+  computed,
+  h,
+  onBeforeUnmount,
+  provide,
+  ref,
+  shallowRef,
+  useId,
+  watch,
+  type FunctionalComponent,
+  type VNode,
+} from 'vue';
 import {
   autocompleteValueText,
   createAutocompleteState,
@@ -11,7 +22,14 @@ import {
   type AutocompleteTransition,
 } from '@cocokits/machines/autocomplete';
 import { visuallyHiddenStyle } from '@cocokits/utils';
-import { useFormParticipation } from '@cocokits/vue-core';
+import { isDevelopment, useFormParticipation } from '@cocokits/vue-core';
+import {
+  AUTOCOMPLETE_HOST_KEY,
+  HOSTED_BINDING_WARNING,
+  hostedChoice,
+  type AutocompleteHost,
+  type AutocompleteHostSlot,
+} from '../internal/autocomplete-host';
 import { useFormFieldContext } from '../internal/form-field-context';
 import { formHiddenEntries, formHiddenInputs } from '../internal/form-hidden-inputs';
 import { liveElementRef } from '../internal/live-element';
@@ -25,6 +43,7 @@ import {
   type AutocompleteItemRegistration,
 } from './autocomplete.context';
 import type { AutocompleteOptionConfig, AutocompleteRootEmits, AutocompleteRootProps } from './autocomplete.types';
+import { hostedQuery, hostedState } from './use-autocomplete-host';
 import { useAutocompleteHighlight } from './use-autocomplete-highlight';
 import { useAutocompleteModel } from './use-autocomplete-model';
 import { useAutocompleteRegistry } from './use-autocomplete-registry';
@@ -95,6 +114,10 @@ const config = useAutocompleteConfig(() => ({
 }));
 const { model, openModel, mountValue, multiple, current, single, write, same } = useAutocompleteModel<T, M>(props);
 
+// The Chip list that hosts the input, if there is one: it gives the Root its entries, text, field facts and anchor.
+const hostSource = shallowRef<(() => AutocompleteHost) | null>(null);
+const host = computed(() => hostSource.value?.() ?? null);
+
 const input = liveElementRef();
 const inputElement = input.element;
 const clearElement = shallowRef<HTMLElement | null>(null);
@@ -130,11 +153,15 @@ function labelOf(value: unknown): string {
 
 // The text the user typed or chose; until then the text of the value, which follows it when it changes from outside.
 const localText = shallowRef<string | null>(null);
-const text = computed(() => binding.value?.boundText() ?? localText.value ?? (multiple.value ? '' : labelOf(single())));
+const text = computed(
+  () => host.value?.text ?? binding.value?.boundText() ?? localText.value ?? (multiple.value ? '' : labelOf(single())),
+);
 const mountText = multiple.value ? '' : labelOf(mountValue);
 
 /** Changes the text and tells the input; `previous` is the text before the event that changes it. */
 function setText(next: string, previous = text.value): void {
+  // A hosted text is the list's: the list sets it from its own handlers.
+  if (host.value) return;
   localText.value = next;
   if (next === previous) return;
   binding.value?.emitText(next);
@@ -154,15 +181,23 @@ const participation = useFormParticipation({
     dirty.value = false;
     blockedMessage.value = null;
     inputsKey.value += 1;
+    // The list restores its own value and text; the suggestions close.
+    if (host.value) {
+      openModel.value = false;
+      return;
+    }
     userValue = { value: mountValue };
     model.value = mountValue;
     setText(mountText);
   },
 });
 
-const isDisabled = computed(() => props.disabled === true || participation.fieldsetDisabled.value);
+const isDisabled = computed(
+  () => props.disabled === true || participation.fieldsetDisabled.value || host.value?.input.disabled === true,
+);
+const isReadOnly = computed(() => props.readonly === true || host.value?.input.readonly === true);
 const interactive = computed(
-  () => ![isDisabled.value, props.readonly, field?.own.value.disabled, field?.own.value.readOnly].some(Boolean),
+  () => ![isDisabled.value, isReadOnly.value, field?.own.value.disabled, field?.own.value.readOnly].some(Boolean),
 );
 const isOpen = computed(() => openModel.value === true && interactive.value);
 const { registry, items, registerItem } = useAutocompleteRegistry<T>(isOpen);
@@ -188,7 +223,7 @@ const baseState = computed<AutocompleteState<T>>(() =>
     blockedSubmit: blockedMessage.value !== null,
     name: props.name,
     disabled: isDisabled.value,
-    readOnly: props.readonly,
+    readOnly: isReadOnly.value,
     required: props.required,
     invalid: props.invalid,
     touched: props.touched ?? touched.value,
@@ -197,7 +232,8 @@ const baseState = computed<AutocompleteState<T>>(() =>
     focused: focused.value,
     filter: !props.ignoreFilter,
     inputValue: text.value,
-    query: isOpen.value ? query.value : '',
+    query: hostedQuery(isOpen.value, query.value, host.value),
+    ...hostedState<T>(host.value),
   }),
 );
 const { highlighted, reveal, begin } = useAutocompleteHighlight<T>({
@@ -219,13 +255,24 @@ function chosenOption(event: AutocompleteEvent): AutocompleteItemRegistration<T>
   return registry.value.find((option) => option.key === key);
 }
 
+/** A choice of a hosted Root goes to the host, which changes both value and text; `true` when the host took it. */
+function hostedChoose(value: unknown): boolean {
+  if (!host.value) return false;
+  const choice = hostedChoice(host.value.texts, value as readonly string[]);
+  if (choice !== undefined) host.value.choose(choice);
+  return true;
+}
+
 /** The value and the text a transition changes; each reports its change once, and only when it differs. */
 function applyChange(next: AutocompleteTransition<T>, previousText: string): void {
   if (next.value !== undefined && next.valueReason !== undefined) {
-    userValue = { value: next.value };
-    dirty.value = true;
-    blockedMessage.value = null;
-    write(next.value);
+    const choice = hostedChoose(next.value);
+    if (!choice) {
+      userValue = { value: next.value };
+      dirty.value = true;
+      blockedMessage.value = null;
+      write(next.value);
+    }
   }
   if (next.inputValue !== undefined) setText(next.inputValue, previousText);
 }
@@ -280,7 +327,25 @@ watch(
   },
 );
 
-useUnnamedWarning(field ? 'Autocomplete in a FormField' : 'Autocomplete', inputElement, {
+// A hosted Root takes its value and text from the list: binding either logs once, in development.
+let warnedHosted = false;
+watch(
+  () => host.value !== null && (props.modelValue !== undefined || binding.value?.boundText() !== undefined),
+  (bound) => {
+    if (!bound || warnedHosted || !isDevelopment()) return;
+    warnedHosted = true;
+    console.warn(HOSTED_BINDING_WARNING);
+  },
+  { immediate: true },
+);
+
+// A hosted input has the name of the list, which warns for itself.
+const nameTarget = {
+  get value(): HTMLElement | null {
+    return host.value ? null : inputElement.value;
+  },
+};
+useUnnamedWarning(field ? 'Autocomplete in a FormField' : 'Autocomplete', nameTarget, {
   fix: 'Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text, to the AutocompleteInput.',
 });
 onBeforeUnmount(() => {
@@ -296,6 +361,14 @@ function onInvalid(event: Event): void {
   }, 0);
 }
 
+const hostSlot: AutocompleteHostSlot = {
+  set: (source) => {
+    hostSource.value = source;
+  },
+  hasHighlight: () => isOpen.value && state.value.highlighted !== undefined,
+};
+provide(AUTOCOMPLETE_HOST_KEY, hostSlot);
+
 provideAutocomplete({
   parts,
   state,
@@ -304,7 +377,10 @@ provideAutocomplete({
   mounted,
   inputElement,
   followInput: input.follow,
-  anchorElement: computed(() => (primary.value ? field?.inputWrapper.value : null) ?? inputElement.value),
+  anchorElement: computed(
+    () => host.value?.anchor ?? (primary.value ? field?.inputWrapper.value : null) ?? inputElement.value,
+  ),
+  hostedInput: computed(() => host.value?.input ?? null),
   clearElement,
   contentElement,
   layerActive,

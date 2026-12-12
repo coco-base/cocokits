@@ -8,6 +8,7 @@ import {
 } from 'vue';
 import type { AutocompleteEvent, AutocompleteParts, AutocompleteState } from '@cocokits/machines/autocomplete';
 import type { FormFieldControlContext } from '@cocokits/machines/form-field';
+import type { AutocompleteHostInput } from '../internal/autocomplete-host';
 
 /** What an option tells the Root about itself. */
 export interface AutocompleteItemRegistration<T> {
@@ -66,6 +67,8 @@ export interface AutocompleteContextValue<T = unknown> {
   readonly followInput: (instance: ComponentPublicInstance | null) => void;
   /** The element the list lines up with: the FormField's input wrapper, else the input. */
   readonly anchorElement: ComputedRef<HTMLElement | null>;
+  /** The facts of the text box that a Chip list hosts as the input; `null` for a standalone input. */
+  readonly hostedInput: ComputedRef<AutocompleteHostInput | null>;
   /** The clear part element: a press on it does not close the list. */
   readonly clearElement: ShallowRef<HTMLElement | null>;
   /** The list element; `null` while it is not rendered. */
