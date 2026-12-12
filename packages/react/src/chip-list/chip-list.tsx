@@ -30,6 +30,7 @@ import {
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import { toReactProps, useFormParticipation, useThemeAttrs } from '@cocokits/react-core';
 import { Chip } from '../chip';
+import type { AutocompleteHostInput } from '../internal/autocomplete-host';
 import { ChipListContext, type ChipListLink } from '../internal/chip-list-context';
 import { isDevelopment } from '../internal/dev';
 import { useFormFieldContext } from '../internal/form-field-context';
@@ -51,7 +52,9 @@ import type {
   ChipListProps,
   ChipListRenderProps,
 } from './chip-list.types';
+import { ChipListTextBox } from './chip-list-text-box';
 import { useChipListFocus } from './use-chip-list-focus';
+import { useChipListSuggestions } from './use-chip-list-suggestions';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = [...formFieldStateAttrs];
@@ -182,6 +185,14 @@ function ChipListImpl<T extends ChipListEntry = string>({
     field ? { ids: primary ? field.ids : undefined, state: field.own } : undefined,
   );
   useControlReport(field, inputRef, primary, parts.control);
+  const hostedInput: AutocompleteHostInput = {
+    id: parts.input.id,
+    'aria-required': parts.input['aria-required'],
+    'aria-invalid': parts.input['aria-invalid'],
+    'aria-describedby': parts.input['aria-describedby'],
+    disabled: parts.input.disabled,
+    readOnly: parts.input.readonly,
+  };
   useUnnamedWarning('ChipList', inputRef, {
     level: 'error',
     fix: NAME_FIX,
@@ -236,6 +247,17 @@ function ChipListImpl<T extends ChipListEntry = string>({
 
   const link: ChipListLink = { disabled: parts.chipDisabled, remove, toggle, keyDown: onChipKeyDown };
 
+  const suggestions = useChipListSuggestions<T>({
+    list,
+    draft,
+    input: hostedInput,
+    root: rootElement,
+    field,
+    max,
+    setDraft: updateDraft,
+    commit,
+  });
+
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     const text = event.currentTarget.value;
     const last = getChipListBackspaceTarget(event.nativeEvent, text, focus.readEntries());
@@ -245,6 +267,7 @@ function ChipListImpl<T extends ChipListEntry = string>({
       return;
     }
     if (!isChipListAddKey(event.nativeEvent) || parts.chipDisabled || text.trim() === '') return;
+    if (suggestions.takesEnter(event)) return;
     event.preventDefault();
     add(text, event.nativeEvent);
   };
@@ -325,17 +348,21 @@ function ChipListImpl<T extends ChipListEntry = string>({
                   </Chip>
                 );
               })}
-          <input
-            {...themeAttrs.input}
-            {...toReactProps(parts.input)}
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledBy}
-            ref={inputRef}
-            value={draft}
-            onChange={onInput}
-            onKeyDown={onKeyDown}
-            onPaste={onPaste}
-            onBlur={onInputBlur}
+          <ChipListTextBox
+            hosted={suggestions.hosted ? hostedInput : null}
+            field={field}
+            props={{
+              ...themeAttrs.input,
+              ...toReactProps(parts.input),
+              'aria-label': ariaLabel,
+              'aria-labelledby': ariaLabelledBy,
+              value: draft,
+              onChange: onInput,
+              onKeyDown,
+              onPaste,
+              onBlur: onInputBlur,
+            }}
+            inputRef={inputRef}
           />
           <FormHiddenInputs input={parts.formInput} multiple form={form} onInvalid={onInvalid} />
         </ChipListContext>
@@ -375,6 +402,12 @@ interface ChipListComponent {
  *
  * It takes part in native forms. With `name`, `FormData` has one entry per chip, and `form` ties them to another
  * form. With `required`, the form does not submit while the list is empty. A form reset restores the start values.
+ *
+ * To suggest values while the user types, stand the list inside an `Autocomplete.Root`, outside the `FormField`. Put an
+ * `Autocomplete.Content` with the options beside the list. The text box of the list becomes the input of the
+ * Autocomplete. The list keeps the value, the text, the field and the form, so bind them on the list, not on the Root.
+ * The Root then always behaves as `multiple`, stays open after a choice, and keeps the typed text when it closes. Enter
+ * chooses the highlighted option, else adds the text. A choice of an option that is a chip already removes it.
  *
  * Inside a `FormField`, the text box is the control of the field. The `Label` names it, and the hints and errors
  * of the field describe it. Outside a `FormField`, give it `aria-label` or `aria-labelledby`.
