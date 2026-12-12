@@ -43,7 +43,8 @@
     }
   }
 
-  .cck-breadcrumb__link,
+  // A Button or IconButton rendered as the link keeps its own look, so the link rules skip it.
+  .cck-breadcrumb__link:not(.cck-button, .cck-icon-button),
   .cck-breadcrumb__page {
     box-sizing: border-box;
     display: inline-block;
@@ -60,7 +61,7 @@
     }
   }
 
-  // A Button or IconButton rendered as the link keeps its own look.
+  // The link look: target, color, hover and focus ring.
   .cck-breadcrumb__link:not(.cck-button, .cck-icon-button) {
     min-block-size: var(--cck-breadcrumb-target-size);
     min-inline-size: var(--cck-breadcrumb-target-size);

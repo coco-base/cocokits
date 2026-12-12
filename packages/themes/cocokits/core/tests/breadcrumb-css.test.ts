@@ -105,13 +105,16 @@ describe('breadcrumb layout', () => {
     expect(item).toContain('max-inline-size: 100%');
   });
 
-  it.each(['link', 'page'])('cuts the %s to one line with an ellipsis, never wider than its row', (part) => {
-    const block = all(`.cck-breadcrumb__${part}`);
-    expect(block).toContain('white-space: nowrap');
-    expect(block).toContain('text-overflow: ellipsis');
-    expect(block).toContain('overflow: hidden');
-    expect(block).toContain('max-inline-size: 100%');
-  });
+  it.each(['link:not(.cck-button, .cck-icon-button)', 'page'])(
+    'cuts the %s to one line with an ellipsis, never wider than its row',
+    (part) => {
+      const block = all(`.cck-breadcrumb__${part}`);
+      expect(block).toContain('white-space: nowrap');
+      expect(block).toContain('text-overflow: ellipsis');
+      expect(block).toContain('overflow: hidden');
+      expect(block).toContain('max-inline-size: 100%');
+    },
+  );
 
   it('gives the link its colors, target size, hover and focus ring', () => {
     const link = all(LINK_LOOK);
@@ -131,6 +134,9 @@ describe('breadcrumb layout', () => {
   it('keeps a Button or IconButton rendered as the link out of the link look', () => {
     expect(all('.cck-breadcrumb__link')).not.toContain('color:');
     expect(rule('.cck-breadcrumb__link:hover')).toBe('');
+    // The shared layout rule and its icon rule skip a Button too (display, overflow, icon size).
+    expect(all('.cck-breadcrumb__link')).not.toContain('display');
+    expect(all('.cck-breadcrumb__link > .cck-svg-icon:not([data-size])')).toBe('');
   });
 
   it('gives the page its color and weight', () => {
@@ -143,7 +149,7 @@ describe('breadcrumb layout', () => {
     for (const [part, token] of [
       ['separator', 'separator-icon-size'],
       ['ellipsis', 'ellipsis-icon-size'],
-      ['link', 'icon-size'],
+      ['link:not(.cck-button, .cck-icon-button)', 'icon-size'],
       ['page', 'icon-size'],
     ])
       expect(rule(`.cck-breadcrumb__${part} > .cck-svg-icon:not([data-size])`)).toContain(
