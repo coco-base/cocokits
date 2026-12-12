@@ -36,4 +36,27 @@ describe('Tree hydration', () => {
     expect(container.querySelector('[id$="-item-docs"]')?.getAttribute('aria-expanded')).toBe('true');
     expect(container.querySelector('[id$="-item-docs"]')?.getAttribute('aria-selected')).toBe('true');
   });
+
+  it('hydrates a mixed folder with checkboxes, then a checkbox click selects', async () => {
+    const start = {
+      mode: 'multiple',
+      checkbox: true,
+      value: ['main'],
+      expanded: ['src', 'app'],
+      root: { 'aria-label': 'Files', bubbleSelect: true },
+    } as const;
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const container = document.body.appendChild(document.createElement('div'));
+    container.innerHTML = await renderToString(makeApp(start));
+    const serverHtml = container.innerHTML;
+    mounted = makeApp(start);
+    mounted.mount(container);
+    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+    expect(container.innerHTML).toBe(serverHtml);
+    expect(container.querySelector('[id$="-item-app"]')?.getAttribute('aria-checked')).toBe('mixed');
+    await userEvent.click(pick(container, '[id$="-item-util"] .cck-tree__item-checkbox'));
+    expect(container.querySelector('[id$="-item-app"]')?.getAttribute('aria-checked')).toBe('true');
+  });
 });

@@ -1,6 +1,6 @@
 import { defineComponent, h, reactive, type Component } from 'vue';
 import type { TreeNode, TreeNodeConfig, TreeSelectionMode } from '../index';
-import { TreeItem, TreeItemIndicator, TreeRoot } from '../index';
+import { TreeItem, TreeItemCheckbox, TreeItemIndicator, TreeRoot } from '../index';
 
 export { mountView } from '../../internal/tests/mount-helpers';
 
@@ -45,6 +45,8 @@ export interface TreeFixtureState {
   value: readonly string[];
   expanded: readonly string[];
   nodeConfig: ((node: TreeNode<FileNode>) => TreeNodeConfig) | undefined;
+  /** Adds a `TreeItemCheckbox` to each item. */
+  checkbox: boolean;
   /** Props of the root besides the model ones (`aria-label` is `Files` unless set here). */
   root: Record<string, unknown>;
 }
@@ -69,6 +71,7 @@ export function treeFixture(start: Partial<TreeFixtureState> = {}): TreeFixture 
     value: [],
     expanded: [],
     nodeConfig: undefined,
+    checkbox: false,
     root: { 'aria-label': 'Files' },
     ...start,
   });
@@ -107,7 +110,7 @@ export function treeFixture(start: Partial<TreeFixtureState> = {}): TreeFixture 
                     disabled: node.item.locked === true ? true : undefined,
                     expandable: node.item.expandable,
                   },
-                  () => [h(TreeItemIndicator), node.item.name],
+                  () => [h(TreeItemIndicator), state.checkbox ? h(TreeItemCheckbox) : undefined, node.item.name],
                 ),
               ),
           },
@@ -134,5 +137,12 @@ export function keys(): string[] {
 export function indicatorOf(key: string): HTMLElement {
   const found = item(key).querySelector<HTMLElement>('.cck-tree__item-indicator');
   if (!found) throw new Error(`No indicator in ${key}`);
+  return found;
+}
+
+/** The checkbox element of an item. */
+export function checkboxOf(key: string): HTMLElement {
+  const found = item(key).querySelector<HTMLElement>('.cck-tree__item-checkbox');
+  if (!found) throw new Error(`No checkbox in ${key}`);
   return found;
 }

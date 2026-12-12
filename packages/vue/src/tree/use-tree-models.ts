@@ -1,5 +1,5 @@
 import type { ModelRef } from 'vue';
-import type { TreeNode, TreeNodeConfig } from '@cocokits/machines/tree';
+import type { TreeNode, TreeNodeConfig, TreeState } from '@cocokits/machines/tree';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { TreeConfig } from './tree.config';
 import type { TreeRootProps } from './tree.types';
@@ -45,4 +45,19 @@ export function toConfigFunction<T>(
   nodeConfig: ((node: TreeNode<T>) => TreeNodeConfig) | undefined,
 ): TreeConfig['nodeConfig'] {
   return nodeConfig as TreeConfig['nodeConfig'];
+}
+
+/**
+ * The data of the root as the machine reads it for the cascade. The machine cannot know the item type, so the items
+ * and the two functions are typed for an unknown item.
+ *
+ * @internal
+ * @param props - The `items`, `getKey` and `getChildren` props of the root.
+ * @returns The three facts for the machine state.
+ */
+export function toCascadeData<T>(
+  props: Pick<TreeRootProps<T>, 'getChildren' | 'getKey' | 'items'>,
+): Pick<TreeState, 'getChildren' | 'getKey' | 'items'> {
+  const data = { items: props.items, getKey: props.getKey, getChildren: props.getChildren };
+  return data as Pick<TreeState, 'getChildren' | 'getKey' | 'items'>;
 }

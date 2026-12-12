@@ -61,6 +61,23 @@ export interface TreeRootProps<T> {
    */
   readonly modelValue?: readonly string[] | undefined;
   /**
+   * Whether selecting a node also selects every node below it and unselecting it unselects them. It works in the
+   * `multiple` mode only, and reads the whole data, closed and disabled nodes too. With both this and `bubbleSelect`
+   * off, a node is checked on its own.
+   *
+   * @cckSemantic tree.propagateSelect
+   * @defaultValue false
+   */
+  readonly propagateSelect?: boolean | undefined;
+  /**
+   * Whether a node is selected while all its children are, and a parent with some of them selected shows as
+   * indeterminate. It works in the `multiple` mode only, and reads the whole data.
+   *
+   * @cckSemantic tree.bubbleSelect
+   * @defaultValue false
+   */
+  readonly bubbleSelect?: boolean | undefined;
+  /**
    * The modifiers of `v-model`, as in `v-model.trim`. The framework fills it. The component declares it so the
    * modifiers do not reach the DOM.
    *
@@ -246,6 +263,44 @@ export interface TreeItemProps {
  * @cckPart itemIndicator
  */
 export interface TreeItemIndicatorProps {
+  /**
+   * The tag or component to render in place of the element of the part. The part keeps its role, state, ids and
+   * handlers. It is ignored with `asChild`.
+   *
+   * When not set, the part renders its own element.
+   *
+   * @cckShared
+   * @cckSemantic none
+   * @cckParity Replaces the rendered element with `as`.
+   */
+  readonly as?: AsTag | Component | undefined;
+  /**
+   * Whether the part merges onto its first child element or component, instead of rendering its own element. The
+   * child keeps its own props and gets the role, the classes and the `data-*` attributes of the part. When not set,
+   * the part renders its own element.
+   *
+   * @cckShared
+   * @cckSemantic none
+   * @cckParity Merges the props onto the single child.
+   * @defaultValue false
+   */
+  readonly asChild?: boolean | undefined;
+}
+
+/**
+ * The box inside an item that shows whether the node is selected, or partly selected when a node below it is, a
+ * `<span aria-hidden="true">`. It is decorative: the item carries the state. It is hidden unless the root is in the
+ * `multiple` mode.
+ *
+ * @remarks A click on it selects or unselects the node, with the cascade of the root, and never opens or closes it.
+ * Leave it empty to draw the icon the theme names for it, else a check mark while the node is selected.
+ *
+ * @example
+ * <TreeItemCheckbox />
+ *
+ * @cckPart itemCheckbox
+ */
+export interface TreeItemCheckboxProps {
   /**
    * The tag or component to render in place of the element of the part. The part keeps its role, state, ids and
    * handlers. It is ignored with `asChild`.

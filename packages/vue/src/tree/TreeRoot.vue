@@ -17,13 +17,15 @@ import { rootElementOf } from '../internal/root-element';
 import { toTreeDomProps } from './tree-dom-props';
 import { useTreeConfig } from './tree.config';
 import { TREE_KEY, type TreeItemRegistration } from './tree.context';
-import { toConfigFunction, useTreeModels } from './use-tree-models';
+import { toCascadeData, toConfigFunction, useTreeModels } from './use-tree-models';
 import type { TreeRootEmits, TreeRootProps } from './tree.types';
 
 defineOptions({ name: 'CckTreeRoot', inheritAttrs: false });
 
 const props = withDefaults(defineProps<TreeRootProps<T>>(), {
   selectionMode: 'none',
+  propagateSelect: false,
+  bubbleSelect: false,
   modelValue: undefined,
   defaultValue: undefined,
   expandedKeys: undefined,
@@ -62,12 +64,15 @@ const id = useId();
 const rootRef = useTemplateRef('root');
 const typeahead = createTypeahead();
 
+const cascade = computed(() => props.selectionMode === 'multiple' && (props.propagateSelect || props.bubbleSelect));
+
 const nodes = computed(() =>
   flattenTree<T>(props.items, {
     getKey: props.getKey,
     getChildren: props.getChildren,
     expandedKeys: models.expandedKeys.value,
     value: models.value.value,
+    cascade: cascade.value,
   }),
 );
 
@@ -92,6 +97,9 @@ const state = computed<TreeState>(() => ({
   nodes: nodes.value,
   selectionMode: props.selectionMode,
   value: models.value.value,
+  propagateSelect: props.propagateSelect,
+  bubbleSelect: props.bubbleSelect,
+  ...toCascadeData(props),
   expandedKeys: models.expandedKeys.value,
   nodeConfig: config.value.nodeConfig,
   itemFacts: itemFacts.value,
