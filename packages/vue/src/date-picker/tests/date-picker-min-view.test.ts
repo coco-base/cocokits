@@ -86,6 +86,22 @@ describe('DatePicker minView', () => {
     expect(content()).toBeNull();
   });
 
+  it('never opens finer than minView, even with defaultView day', async () => {
+    const user = userEvent.setup();
+    mountView(() => picker({ minView: 'year', defaultView: 'day' }));
+    await user.click(trigger());
+    await settle();
+    expect(document.querySelector('.cck-calendar')?.getAttribute('data-view')).toBe('year');
+  });
+
+  it('keeps the day view by default', async () => {
+    const user = userEvent.setup();
+    mountView(() => picker({}));
+    await user.click(trigger());
+    await settle();
+    expect(document.querySelector('.cck-calendar')?.getAttribute('data-view')).toBe('day');
+  });
+
   it('a value from code is shown by its month and is not changed', () => {
     const values = controlled({ minView: 'month' }, new Date(2026, 11, 20, 9, 30));
     expect(shown()).toEqual(['12', '2026']);
