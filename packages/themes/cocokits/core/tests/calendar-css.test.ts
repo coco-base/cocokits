@@ -178,6 +178,13 @@ describe('calendar look 1', () => {
     expect(unscoped).toEqual([]);
   });
 
+  it('hides the icon and the pointer of a view trigger with data-disabled in a root that is not disabled', () => {
+    const trigger =
+      '.cck-calendar:not([data-disabled]) .cck-calendar__view-trigger:not(.cck-button, .cck-icon-button)[data-disabled]';
+    expect(rule(trigger)).toContain('cursor: default');
+    expect(rule(`${trigger} .cck-calendar__view-trigger-icon`)).toContain('display: none');
+  });
+
   it('skips the header icon size inside a Button or Icon button', () => {
     expect(entryCss).toMatch(/\.cck-calendar__header \.cck-svg-icon:not\(\[data-size\]\):not\([^)]*\.cck-icon-button/);
   });

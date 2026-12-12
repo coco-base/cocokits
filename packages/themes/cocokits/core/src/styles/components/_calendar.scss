@@ -104,6 +104,15 @@
     opacity: var(--cck-calendar-disabled-opacity);
   }
 
+  // With minView year the view trigger does nothing: it keeps its tab stop and its heading, loses icon and cursor.
+  .cck-calendar:not([data-disabled]) .cck-calendar__view-trigger:not(.cck-button, .cck-icon-button)[data-disabled] {
+    cursor: default;
+
+    .cck-calendar__view-trigger-icon {
+      display: none;
+    }
+  }
+
   .cck-calendar__prev-trigger:not(.cck-button, .cck-icon-button),
   .cck-calendar__next-trigger:not(.cck-button, .cck-icon-button) {
     inline-size: var(--cck-calendar-nav-size);
