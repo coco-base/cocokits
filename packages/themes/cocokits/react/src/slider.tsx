@@ -54,23 +54,27 @@ export interface SliderRootComponent {
  */
 export const SliderRoot: SliderRootComponent = Object.assign(ThemedSliderRoot, { displayName: 'Slider.Root' });
 
-/** The cocokits {@link Slider} parts: the themed `Root` and the base `Track`, `Range`, `Thumb` and `Value`. */
+/** The cocokits {@link Slider} parts: the themed `Root` and the base `Track`, `Range`, `Marks`, `Mark`, `Thumb` and `Value`. */
 interface SliderNamespace {
   readonly Root: SliderRootComponent;
   readonly Track: typeof BaseSlider.Track;
   readonly Range: typeof BaseSlider.Range;
+  readonly Marks: typeof BaseSlider.Marks;
+  readonly Mark: typeof BaseSlider.Mark;
   readonly Thumb: typeof BaseSlider.Thumb;
   readonly Value: typeof BaseSlider.Value;
 }
 
 /**
  * The cocokits Slider as a namespace: the themed `Slider.Root` and the base `Slider.Track`, `Slider.Range`,
- * `Slider.Thumb` and `Slider.Value`, which the theme styles through the options of the root.
+ * `Slider.Marks`, `Slider.Mark`, `Slider.Thumb` and `Slider.Value`, which the theme styles through the options of the root.
  */
 export const Slider: SliderNamespace = {
   Root: SliderRoot,
   Track: BaseSlider.Track,
   Range: BaseSlider.Range,
+  Marks: BaseSlider.Marks,
+  Mark: BaseSlider.Mark,
   Thumb: BaseSlider.Thumb,
   Value: BaseSlider.Value,
 };
