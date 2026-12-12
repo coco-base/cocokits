@@ -132,8 +132,8 @@ export interface PaginatorRootProps {
    */
   readonly pageSizeOptions?: readonly number[] | undefined;
   /**
-   * How many pages show on each side of the current page in the list. When not set, the `siblingCount` of the config
-   * applies, else 2.
+   * Sizes the window of page items: it holds `2 * siblingCount + 1` pages, centred on the current page on the first
+   * draw. It moves only when the current page leaves it. When not set, the `siblingCount` of the config applies, else 2.
    *
    * @defaultValue 2
    * @cckSemantic paginator.siblingCount

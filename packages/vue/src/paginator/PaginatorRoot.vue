@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, mergeProps, provide, useAttrs } from 'vue';
+import { computed, mergeProps, provide, ref, useAttrs } from 'vue';
 import { formatNumber } from '@cocokits/cdk/i18n';
 import {
   PAGINATOR_DEFAULT_LABELS,
@@ -8,6 +8,7 @@ import {
   getPageIndexAfterPageSizeChange,
   getPageItems,
   getPageTarget,
+  getPageWindowStart,
   getPaginatorProps,
   paginatorAnatomy,
   resolvePageSize,
@@ -75,6 +76,16 @@ const pageSizeModel = useDefaultModel(
   resolvePageSize(props.defaultPageSize, config.value.pageSize, config.value.pageSizeOptions),
 );
 
+// The window of the last press, written only by presses (never during render), so the server and the first client
+// draw agree. Each draw keeps it while it draws the current page.
+const windowStart = ref<number | undefined>(undefined);
+
+/** The first page of the window to draw: the remembered one while it draws `pageIndex`. */
+function drawnStart(pageIndex: number, pageCount: number): number {
+  const { siblingCount = 2, showEdges = false } = config.value;
+  return getPageWindowStart(pageIndex, pageCount, siblingCount, showEdges, windowStart.value);
+}
+
 const view = computed((): PaginatorView => {
   const { pageSizeOptions = [], siblingCount = 2, showEdges = false, labels: configLabels } = config.value;
   const pageIndex = Math.max(pageIndexModel.value ?? 0, 0);
@@ -87,7 +98,7 @@ const view = computed((): PaginatorView => {
     pageCount,
     length: props.length,
     pageSizeOptions: getDisplayedPageSizeOptions(pageSizeOptions, pageSize),
-    items: getPageItems(pageIndex, pageCount, siblingCount, showEdges),
+    items: getPageItems(pageIndex, pageCount, siblingCount, showEdges, drawnStart(pageIndex, pageCount)),
     disabled: props.disabled,
     labels,
     format,
@@ -95,12 +106,20 @@ const view = computed((): PaginatorView => {
   };
 });
 
+/** Remembers the window that draws `pageIndex` of `pageCount`, starting from the window drawn now. */
+function remember(pageIndex: number, pageCount: number): void {
+  const { siblingCount = 2, showEdges = false } = config.value;
+  const { pageIndex: shown, pageCount: shownCount } = view.value;
+  windowStart.value = getPageWindowStart(pageIndex, pageCount, siblingCount, showEdges, drawnStart(shown, shownCount));
+}
+
 const context: PaginatorContextValue = {
   view,
   press(target) {
     const { pageIndex, pageCount, disabled } = view.value;
     const next = getPageTarget(target, pageIndex, pageCount);
     if (disabled || next === null) return;
+    remember(next, pageCount);
     pageIndexModel.value = next; // emits update:pageIndex
   },
   // The page size first, then the page when it moved, so the first shown item stays on the page.
@@ -108,6 +127,7 @@ const context: PaginatorContextValue = {
     const { pageIndex, pageSize, disabled } = view.value;
     if (disabled || next === pageSize) return;
     const nextIndex = getPageIndexAfterPageSizeChange(pageIndex, pageSize, next);
+    remember(nextIndex, getPageCount(props.length, next));
     pageSizeModel.value = next; // emits update:pageSize
     if (nextIndex !== pageIndex) pageIndexModel.value = nextIndex; // emits update:pageIndex
   },

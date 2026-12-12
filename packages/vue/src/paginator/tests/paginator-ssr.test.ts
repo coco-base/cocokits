@@ -21,6 +21,7 @@ const makeApp = (props: RootProps): App => createSSRApp({ render: () => full(pro
 const cases: readonly (readonly [string, RootProps])[] = [
   ['the default layout', { length: 237, pageSizeOptions: [10, 25, 50], defaultPageSize: 10, defaultPageIndex: 2 }],
   ['page links with edges', { length: 1000, pageSize: 10, showEdges: true, defaultPageIndex: 20 }],
+  ['page links with a window of one sibling', { length: 237, pageSize: 10, siblingCount: 1, defaultPageIndex: 5 }],
   ['an empty list', { length: 0, pageSize: 10 }],
   ['a disabled paginator', { length: 100, pageSize: 10, disabled: true }],
 ];
@@ -33,6 +34,9 @@ describe('Paginator server render', () => {
     expect(html).toContain('role="status"');
     expect(html).toContain('1–10 of 237');
     expect(html).toContain('aria-current="page"');
+    expect(html).toContain('aria-label="Page 1"');
+    expect(html).toContain('aria-label="Page 5"');
+    expect(html).not.toContain('aria-label="Page 6"');
     expect(html).toContain('aria-disabled="true"');
     expect(html).toContain('tabindex="-1"');
   });
