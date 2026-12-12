@@ -12,7 +12,7 @@ export type TableSize = TableOptions['size']['values'][number];
 /** The `gridLines` values of the cocokits theme. */
 export type TableGridLines = TableOptions['gridLines']['values'][number];
 
-/** The seven cocokits options of the themed {@link Table.Root}. */
+/** The eight cocokits options of the themed {@link Table.Root}. */
 interface TableThemeProps {
   /**
    * Minimum row height and cell padding; the text stays the same.
@@ -26,6 +26,10 @@ interface TableThemeProps {
    * Highlights the body row under the pointer.
    */
   readonly hoverEffect?: boolean | null | undefined;
+  /**
+   * Gives every second body row a tint. The rows need an `index` for it.
+   */
+  readonly striped?: boolean | null | undefined;
   /**
    * Keeps the header cells at the top of the scroll box. Needs a container with a fixed height that scrolls.
    */
@@ -44,7 +48,7 @@ interface TableThemeProps {
   readonly stickyLastColumn?: boolean | null | undefined;
 }
 
-/** Props of the themed {@link Table.Root}: the base props plus the seven cocokits options. */
+/** Props of the themed {@link Table.Root}: the base props plus the eight cocokits options. */
 export type TableRootProps = Omit<BaseTableRootProps, keyof TableThemeProps> & TableThemeProps;
 
 /** The themed {@link Table.Root} component and its `displayName`. */
@@ -57,6 +61,7 @@ function ThemedTableRoot({
   size,
   gridLines,
   hoverEffect,
+  striped,
   stickyHeader,
   stickyFooter,
   stickyFirstColumn,
@@ -66,7 +71,16 @@ function ThemedTableRoot({
   return (
     <ThemeOptionsProvider
       componentName="table"
-      options={{ size, gridLines, hoverEffect, stickyHeader, stickyFooter, stickyFirstColumn, stickyLastColumn }}
+      options={{
+        size,
+        gridLines,
+        hoverEffect,
+        striped,
+        stickyHeader,
+        stickyFooter,
+        stickyFirstColumn,
+        stickyLastColumn,
+      }}
     >
       <BaseTable.Root {...props} />
     </ThemeOptionsProvider>
@@ -75,12 +89,12 @@ function ThemedTableRoot({
 
 /**
  * The cocokits Table root. It renders the base Table root and supplies `size`, `gridLines`, `hoverEffect`,
- * `stickyHeader`, `stickyFooter`, `stickyFirstColumn` and `stickyLastColumn` to it, which renders the `data-*`
+ * `striped`, `stickyHeader`, `stickyFooter`, `stickyFirstColumn` and `stickyLastColumn` to it, which renders the `data-*`
  * attributes on the root. Each option resolves in order: the prop, then the `ThemeProvider` override, then the config
  * default; `null` removes the attribute. The theme needs a `ThemeProvider`.
  *
  * @example
- * <Table.Root aria-label="Orders" size="sm" gridLines="full" hoverEffect>
+ * <Table.Root aria-label="Orders" size="sm" gridLines="full" hoverEffect striped>
  *   <Table.Body>
  *     <Table.Row><Table.Cell>$20</Table.Cell></Table.Row>
  *   </Table.Body>
