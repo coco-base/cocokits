@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { Slider } from '../index';
 import { One, Pair } from './fixtures';
 
 describe('Slider on the server', () => {
@@ -37,5 +38,35 @@ describe('Slider on the server', () => {
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
     expect(new Set(ids).size).toBe(ids.length);
     expect(html).toContain(`for="${ids.join(' ')}"`);
+  });
+});
+
+describe('Slider marks on the server', () => {
+  it('renders the automatic and the written marks in place, with the range state', () => {
+    const html = renderToString(
+      <Slider.Root aria-label="Level" defaultValue={40} step={25}>
+        <Slider.Track>
+          <Slider.Marks />
+          <Slider.Thumb />
+        </Slider.Track>
+      </Slider.Root>,
+    );
+    expect(html).toContain('class="cck-slider__marks"');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('--slider-mark-position:50%');
+    expect((html.match(/data-in-range/g) ?? []).length).toBe(3);
+    const written = renderToString(
+      <Slider.Root aria-label="Level" defaultValue={40}>
+        <Slider.Track>
+          <Slider.Marks>
+            <Slider.Mark value={75}>High</Slider.Mark>
+          </Slider.Marks>
+          <Slider.Thumb />
+        </Slider.Track>
+      </Slider.Root>,
+    );
+    expect(written).toContain('--slider-mark-position:75%');
+    expect(written).toContain('>High</span>');
+    expect(written).not.toContain('data-in-range');
   });
 });

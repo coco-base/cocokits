@@ -8,6 +8,8 @@ describe('@cocokits/react/slider import safety', () => {
     expect(Object.keys(entry).sort()).toEqual([
       'Slider',
       'SliderConfigProvider',
+      'SliderMark',
+      'SliderMarks',
       'SliderRange',
       'SliderRoot',
       'SliderThumb',
@@ -19,6 +21,9 @@ describe('@cocokits/react/slider import safety', () => {
     expect(entry.Slider.Range).toBe(entry.SliderRange);
     expect(entry.Slider.Thumb).toBe(entry.SliderThumb);
     expect(entry.Slider.Value).toBe(entry.SliderValue);
+    expect(entry.Slider.Marks).toBe(entry.SliderMarks);
+    expect(entry.Slider.Mark).toBe(entry.SliderMark);
+    expect([entry.SliderMarks.displayName, entry.SliderMark.displayName]).toEqual(['Slider.Marks', 'Slider.Mark']);
     expect(
       [entry.SliderRoot, entry.SliderTrack, entry.SliderRange, entry.SliderThumb, entry.SliderValue].map(
         (part) => part.displayName,

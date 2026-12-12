@@ -315,6 +315,8 @@ describe('emitted modules keep their "use client"', () => {
       'skeleton/skeleton.js',
       'slider/slider-config.js',
       'slider/slider-context.js',
+      'slider/slider-mark.js',
+      'slider/slider-marks.js',
       'slider/slider-range.js',
       'slider/slider-root.js',
       'slider/slider-thumb.js',
