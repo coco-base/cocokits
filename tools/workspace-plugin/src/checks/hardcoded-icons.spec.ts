@@ -15,6 +15,7 @@ import { describe, expect, it } from 'vitest';
  * names are read from the export lists of the entry `index.ts` files, so a later `*Icon` part is allowed by its
  * export and nothing is listed by hand here.
  */
+const READ_ALL_TIMEOUT = 300_000;
 const REPO = resolve(import.meta.dirname, '..', '..', '..', '..');
 const ROOTS = [
   'packages/angular',
@@ -114,13 +115,18 @@ describe('hardcoded icons (AC 19)', () => {
     expect([...exported]).toEqual(expect.arrayContaining(['SvgIcon', 'CckSvgIcon', 'SelectIcon']));
   });
 
-  it('finds no inline svg, unexported icon component or glyph in a source outside the tests', () => {
-    const found = ROOTS.flatMap((root) => files(join(REPO, root))).flatMap((file) => {
-      const path = relative(REPO, file).split(sep).join('/');
-      return hardcodedIcons(path, readFileSync(file, 'utf8'), exported).map((hit) => `${path}: ${hit}`);
-    });
-    expect(found).toEqual([]);
-  });
+  it(
+    'finds no inline svg, unexported icon component or glyph in a source outside the tests',
+    () => {
+      const found = ROOTS.flatMap((root) => files(join(REPO, root))).flatMap((file) => {
+        const path = relative(REPO, file).split(sep).join('/');
+        return hardcodedIcons(path, readFileSync(file, 'utf8'), exported).map((hit) => `${path}: ${hit}`);
+      });
+      expect(found).toEqual([]);
+      // It reads every source of the framework packages, which takes over a minute on a loaded machine.
+    },
+    READ_ALL_TIMEOUT,
+  );
 
   describe('the check itself', () => {
     const names = new Set(['SvgIcon', 'SelectIcon', 'CckSvgIcon']);

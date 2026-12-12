@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 /** The `cycles` target: .dependency-cruiser.cjs. Fixtures: tools/workspace-plugin/test-fixtures/dependency-cycles. */
 const REPO = resolve(import.meta.dirname, '..', '..', '..', '..');
+const COLD_CRUISE_TIMEOUT = 300_000;
 const FIXTURES = 'tools/workspace-plugin/test-fixtures/dependency-cycles';
 
 async function cruiseWithRootConfig(target: string): Promise<ICruiseResult> {
@@ -97,16 +98,21 @@ describe('dependency cycles check', () => {
     expect(result.modules).toHaveLength(3);
   });
 
-  it('parses .vue files of the real Vue package, so a missing parser fails here', async () => {
-    const result = await cruiseWithRootConfig('packages/vue/src');
-    const button = result.modules.find(({ source }) => source.endsWith('button/Button.vue'));
-    expect(button, 'Button.vue is not in the result: no Vue parser is installed').toBeDefined();
-    expect(
-      button?.dependencies.some(
-        ({ module, resolved }) =>
-          module === '@cocokits/machines/button' && resolved === 'packages/machines/button/index.ts',
-      ),
-    ).toBe(true);
-    expect(violationsOf(result)).toEqual([]);
-  });
+  it(
+    'parses .vue files of the real Vue package, so a missing parser fails here',
+    async () => {
+      const result = await cruiseWithRootConfig('packages/vue/src');
+      const button = result.modules.find(({ source }) => source.endsWith('button/Button.vue'));
+      expect(button, 'Button.vue is not in the result: no Vue parser is installed').toBeDefined();
+      expect(
+        button?.dependencies.some(
+          ({ module, resolved }) =>
+            module === '@cocokits/machines/button' && resolved === 'packages/machines/button/index.ts',
+        ),
+      ).toBe(true);
+      expect(violationsOf(result)).toEqual([]);
+      // It cruises every file of the Vue package from cold, which takes over a minute on a loaded machine.
+    },
+    COLD_CRUISE_TIMEOUT,
+  );
 });
