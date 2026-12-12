@@ -37,4 +37,10 @@ describe('Paginator on the server', () => {
     expect(first).toContain('data-disabled=""');
     expect(first).not.toMatch(/\sdisabled(=|\s|>)/);
   });
+
+  it('draws the window centred on the current page on the first draw', () => {
+    const html = renderToString(<Example defaultPageIndex={3} />);
+    const pages = [...html.matchAll(/aria-label="Page (\d+)"/g)].map((match) => match[1]);
+    expect(pages).toEqual(['2', '3', '4', '5', '6']);
+  });
 });

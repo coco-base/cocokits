@@ -12,6 +12,7 @@ afterEach(() => {
 
 describe('Paginator hydration', () => {
   it.each([
+    ['the window centred on page 4', <Example key="c" defaultPageIndex={3} />],
     ['the default layout', <Example key="a" defaultPageIndex={1} />],
     [
       'page links with edges',

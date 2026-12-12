@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, type ReactElement } from 'react';
+import { useCallback, useMemo, useState, type ReactElement } from 'react';
 import { formatNumber } from '@cocokits/cdk/i18n';
 import {
   PAGINATOR_DEFAULT_LABELS,
@@ -9,6 +9,7 @@ import {
   getPageIndexAfterPageSizeChange,
   getPageItems,
   getPageTarget,
+  getPageWindowStart,
   getPaginatorProps,
   paginatorAnatomy,
   resolvePageSize,
@@ -67,13 +68,20 @@ function PaginatorRootImpl({
   const pageIndex = Math.max(rawPageIndex, 0);
   const pageCount = getPageCount(length, pageSize);
 
+  // The window of the last press, written only by presses (never during render), so the server and the first client
+  // draw agree. Each draw keeps it while it draws the current page.
+  const [windowStart, setWindowStart] = useState<number | undefined>(undefined);
+  const { siblingCount: siblings, showEdges: edges } = config;
+  const drawnStart = getPageWindowStart(pageIndex, pageCount, siblings, edges, windowStart);
+
   const press = useCallback<PaginatorContextValue['press']>(
     (target, event) => {
       const next = getPageTarget(target, pageIndex, pageCount);
       if (disabled || next === null) return;
+      setWindowStart(getPageWindowStart(next, pageCount, siblings, edges, drawnStart));
       setPageIndex(next, { reason: 'user', event });
     },
-    [disabled, pageIndex, pageCount, setPageIndex],
+    [disabled, pageIndex, pageCount, siblings, edges, drawnStart, setWindowStart, setPageIndex],
   );
 
   // The page size first, then the page when it moved, so the first shown item stays on the page.
@@ -81,15 +89,16 @@ function PaginatorRootImpl({
     (next, event) => {
       if (disabled || next === pageSize) return;
       const nextIndex = getPageIndexAfterPageSizeChange(pageIndex, pageSize, next);
+      setWindowStart(getPageWindowStart(nextIndex, getPageCount(length, next), siblings, edges, drawnStart));
       setPageSize(next, { reason: 'user', event });
       if (nextIndex !== pageIndex) setPageIndex(nextIndex, { reason: 'user', event });
     },
-    [disabled, pageIndex, pageSize, setPageIndex, setPageSize],
+    [disabled, length, pageIndex, pageSize, siblings, edges, drawnStart, setWindowStart, setPageIndex, setPageSize],
   );
 
   const theme = useThemeAttrs(paginatorAnatomy);
   const parts = getPaginatorProps({ pageIndex, pageCount, disabled, labels, format });
-  const items = getPageItems(pageIndex, pageCount, config.siblingCount, config.showEdges);
+  const items = getPageItems(pageIndex, pageCount, siblings, edges, drawnStart);
   const displayedOptions = getDisplayedPageSizeOptions(config.pageSizeOptions, pageSize);
 
   const context: PaginatorContextValue = {

@@ -318,3 +318,72 @@ describe('Paginator empty and range', () => {
     expect(button('Page 1').getAttribute('aria-current')).toBe('page');
   });
 });
+
+describe('Paginator page window', () => {
+  const items = (): string[] => screen.getAllByRole('button', { name: /^Page \d+$/ }).map((item) => item.textContent);
+
+  /** A harness controlled from the start: the test writes `pageIndex` through the state. */
+  function Controlled(props: { readonly showEdges?: boolean; readonly start?: number }): ReactElement {
+    const [pageIndex, setPageIndex] = useState(props.start ?? 3);
+    return (
+      <>
+        <Example length={240} pageIndex={pageIndex} onPageIndexChange={setPageIndex} showEdges={props.showEdges} />
+        <button
+          type="button"
+          onClick={() => {
+            setPageIndex(5);
+          }}
+        >
+          write 5
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setPageIndex(0);
+          }}
+        >
+          write 0
+        </button>
+      </>
+    );
+  }
+
+  it('centres the first draw and keeps the window while the page is drawn', async () => {
+    const user = userEvent.setup();
+    render(<Controlled />);
+    expect(items()).toEqual(['2', '3', '4', '5', '6']);
+    await user.click(button('Page 6'));
+    expect(items()).toEqual(['2', '3', '4', '5', '6']);
+    expect(button('Page 6').getAttribute('aria-current')).toBe('page');
+    await user.click(button('Next page'));
+    expect(items()).toEqual(['5', '6', '7', '8', '9']);
+  });
+
+  it('keeps the window for a page the app writes inside it and centres one outside', async () => {
+    const user = userEvent.setup();
+    render(<Controlled />);
+    await user.click(button('Page 6'));
+    await user.click(button('Next page'));
+    await user.click(button('write 5'));
+    expect(items()).toEqual(['5', '6', '7', '8', '9']);
+    await user.click(button('write 0'));
+    expect(items()).toEqual(['1', '2', '3', '4', '5']);
+  });
+
+  it('keeps the edges and the window on a press of the first control', async () => {
+    const user = userEvent.setup();
+    render(<Controlled showEdges start={9} />);
+    const before = items();
+    await user.click(button('First page'));
+    expect(items()).toEqual(['1', ...before.filter((page) => page !== '1')]);
+    expect(button('Page 1').getAttribute('aria-current')).toBe('page');
+  });
+
+  it('draws the current page after a new page size', async () => {
+    const user = userEvent.setup();
+    render(<Example length={500} defaultPageSize={10} defaultPageIndex={20} />);
+    await user.click(screen.getByRole('combobox', { name: 'Items per page' }));
+    await user.click(await screen.findByRole('option', { name: '50' }));
+    expect(button('Page 5').getAttribute('aria-current')).toBe('page');
+  });
+});
