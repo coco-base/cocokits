@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
-import { CckCalendarImports } from '../index';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import { CckCalendarImports, type CckCalendar, type CckRangeCalendar } from '../index';
 import { cell, header, must } from './helpers';
 
 const imports = [...CckCalendarImports];
@@ -59,5 +59,37 @@ describe('Calendar minView', () => {
   it('keeps the day view by default', async () => {
     const { container } = await render(`<cck-calendar startAt="2026-12-05" aria-label="Day" />`, { imports });
     expect(must(container.querySelector('cck-calendar')).getAttribute('data-view')).toBe('day');
+  });
+
+  it('reports one Date, keeps focus on the clicked month cell and keeps the view', async () => {
+    const reports: (Date | null)[] = [];
+    const { container } = await render(
+      `<cck-calendar startAt="2026-12-05" minView="month" aria-label="Month" (selectedChange)="reports.push($event)" />`,
+      { imports, componentProperties: { reports } },
+    );
+    await userEvent.click(cell('2026-12-01', container));
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toBeInstanceOf(Date);
+    expect(document.activeElement?.getAttribute('data-value')).toBe('2026-12-01');
+    expect(must(container.querySelector('cck-calendar')).getAttribute('data-view')).toBe('month');
+  });
+
+  it('reports one Date and keeps focus on the clicked year cell with minView year', async () => {
+    const reports: (Date | null)[] = [];
+    const { container } = await render(
+      `<cck-calendar startAt="2026-12-05" minView="year" aria-label="Year" (selectedChange)="reports.push($event)" />`,
+      { imports, componentProperties: { reports } },
+    );
+    await userEvent.click(cell('2024-01-01', container));
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toBeInstanceOf(Date);
+    expect(document.activeElement?.getAttribute('data-value')).toBe('2024-01-01');
+    expect(must(container.querySelector('cck-calendar')).getAttribute('data-view')).toBe('year');
+  });
+
+  it('the range calendar has no minView', () => {
+    expectTypeOf<CckCalendar>().toHaveProperty('minView');
+    expectTypeOf<keyof CckRangeCalendar>().not.toEqualTypeOf<keyof CckCalendar>();
+    expectTypeOf<'minView' extends keyof CckRangeCalendar ? true : false>().toEqualTypeOf<false>();
   });
 });

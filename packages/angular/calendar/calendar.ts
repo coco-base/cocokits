@@ -76,7 +76,7 @@ export class CckCalendar extends CckCalendarBase<Date> {
    * <cck-calendar [(selected)]="month" minView="month" aria-label="Report month" />
    * <!-- In the class: readonly month = signal<Date | null>(null); -->
    * @cckSemantic calendar.minView
-   * @cckParity Material has `startView` with `monthSelected` and `yearSelected`; CocoKits uses one value event and `minView`.
+   * @cckParity One value event reports a month or year pick; there are no separate month and year events.
    * @defaultValue 'day'
    */
   readonly minView = input<CalendarView>('day');
