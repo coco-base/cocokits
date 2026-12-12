@@ -246,6 +246,23 @@ export interface CalendarRootProps extends CalendarRootBaseProps {
    * @cckSemantic calendar.valueChange
    */
   readonly onValueChange?: ((value: Date, details: CalendarChangeDetails) => void) | undefined;
+  /**
+   * The smallest view, and the view where a pick sets the value: `'day'`, `'month'` or `'year'`. With `'month'` or
+   * `'year'` the user picks a whole month or year, and the value is the first day of it, with the time of the old
+   * value.
+   *
+   * @remarks
+   * The view that is shown is never smaller than `minView`: a `view` that is smaller is shown as `minView` and is
+   * not changed. With `'year'` the view button does nothing and has `aria-disabled="true"`. The Range calendar has
+   * no `minView`.
+   *
+   * @defaultValue 'day'
+   * @example
+   * <Calendar.Root aria-label="Report month" minView="month" onValueChange={(month) => setMonth(month)} />
+   * @cckSemantic calendar.minView
+   * @cckParity One value event reports a month or year pick; there are no separate month and year events.
+   */
+  readonly minView?: CalendarView | undefined;
 }
 
 /** Props of the {@link RangeCalendarRoot}: a start and an end day. */

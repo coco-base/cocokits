@@ -24,6 +24,8 @@ export interface CalendarModelProps extends Omit<
   RangeCalendarRootProps,
   'value' | 'defaultValue' | 'onValueChange' | 'children' | 'render'
 > {
+  /** Only the Calendar reads it; the Range calendar keeps the day view. */
+  readonly minView?: CalendarView | undefined;
   readonly value?: Date | DateRange | null | undefined;
   readonly defaultValue?: CalendarDateInput | DateRange<CalendarDateInput> | null | undefined;
   readonly onValueChange?: ((value: never, details: CalendarChangeDetails) => void) | undefined;
@@ -39,7 +41,7 @@ export interface CalendarModel {
   readonly readOnly: boolean;
   /** The props of every part. */
   readonly parts: CalendarParts;
-  /** The shown view. */
+  /** The shown view: never smaller than `minView`. */
   readonly view: CalendarView;
   /** A key that changes when the focused date, the view or the visible month changes. */
   readonly focusKey: string;
@@ -87,6 +89,7 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
     view: viewProp,
     defaultView = 'day',
     onViewChange,
+    minView: minViewProp,
     min: minProp,
     max: maxProp,
     isDateUnavailable,
@@ -103,6 +106,7 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
     readOnly = false,
     ...element
   } = props;
+  const minView = selection === 'single' ? minViewProp : undefined;
   const id = useId();
   const locale = useLocale(localeProp);
   const config = useCalendarConfig({ firstDayOfWeek, weekdayFormat, fixedWeeks, labels, dayConfig });
@@ -161,6 +165,7 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
       focusedDate,
       visibleStart,
       view,
+      minView,
       min,
       max,
       isDateUnavailable,
@@ -186,6 +191,7 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
       focusedDate,
       visibleStart,
       view,
+      minView,
       min,
       max,
       isDateUnavailable,
@@ -222,6 +228,7 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
   );
 
   const parts = useMemo(() => getCalendarProps(machineState, dispatch), [machineState, dispatch]);
-  const focusKey = `${String(focusedDate.getTime())}|${view}|${String(visibleStart?.getTime())}`;
-  return { element, disabled, readOnly, parts, view, focusKey };
+  const shownView = parts.root['data-view'];
+  const focusKey = `${String(focusedDate.getTime())}|${shownView}|${String(visibleStart?.getTime())}`;
+  return { element, disabled, readOnly, parts, view: shownView, focusKey };
 }
