@@ -45,6 +45,8 @@ export const files: readonly FileNode[] = [
       [getKey]="getKey"
       [getChildren]="getChildren"
       [selectionMode]="mode()"
+      [propagateSelect]="propagate()"
+      [bubbleSelect]="bubble()"
       [nodeConfig]="nodeConfig()"
       [(value)]="value"
       [(expandedKeys)]="expanded"
@@ -53,7 +55,7 @@ export const files: readonly FileNode[] = [
     >
       @for (node of tree.nodes(); track node.key) {
         <cck-tree-item [node]="node" [disabled]="node.item.locked || undefined" [expandable]="node.item.expandable">
-          <cck-tree-item-indicator />{{ node.item.name }}
+          <cck-tree-item-indicator /><cck-tree-item-checkbox />{{ node.item.name }}
         </cck-tree-item>
       }
     </cck-tree>
@@ -63,6 +65,8 @@ export const files: readonly FileNode[] = [
 export class Host {
   readonly items = signal<readonly FileNode[]>(files);
   readonly mode = signal<TreeSelectionMode>('none');
+  readonly propagate = signal(false);
+  readonly bubble = signal(false);
   readonly value = signal<readonly string[]>([]);
   readonly expanded = signal<readonly string[]>([]);
   readonly nodeConfig = signal<((node: TreeNode<FileNode>) => TreeNodeConfig) | undefined>(undefined);

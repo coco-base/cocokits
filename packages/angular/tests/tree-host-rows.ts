@@ -10,6 +10,7 @@ const node = {
   hasChildren: false,
   expanded: false,
   selected: false,
+  indeterminate: false,
 };
 const treeProps = { items: ['a'], getKey: (item: string) => item, getChildren: () => null, node };
 const treeMarkup = (attributes: string): string =>
@@ -23,6 +24,20 @@ export const treeRows = [
     markup: treeMarkup('selectionMode="multiple"'),
     props: treeProps,
     check: ['selectionmode', 'items', 'getkey', 'getchildren', 'nodeconfig', 'value', 'expandedkeys'],
+  },
+  {
+    host: 'cck-tree',
+    imports: CckTreeImports,
+    markup: treeMarkup('selectionMode="multiple" propagateSelect bubbleSelect'),
+    props: treeProps,
+    check: ['propagateselect', 'bubbleselect'],
+  },
+  {
+    host: 'cck-tree-item-checkbox',
+    imports: CckTreeImports,
+    markup: treeMarkup('selectionMode="multiple"').replace(' />', '><cck-tree-item-checkbox /></cck-tree-item>'),
+    props: treeProps,
+    check: [],
   },
   {
     host: 'cck-tree-item',

@@ -3,6 +3,7 @@ import {
   ElementRef,
   ViewEncapsulation,
   afterRenderEffect,
+  booleanAttribute,
   computed,
   inject,
   input,
@@ -69,6 +70,8 @@ export interface CckTreeItemRegistration {
     '[attr.getchildren]': 'null',
     '[attr.selectionmode]': 'null',
     '[attr.nodeconfig]': 'null',
+    '[attr.propagateselect]': 'null',
+    '[attr.bubbleselect]': 'null',
     '[attr.value]': 'null',
     '[attr.expandedkeys]': 'null',
     '[class]': 'props().class',
@@ -131,6 +134,27 @@ export class CckTree<T = unknown> {
   readonly nodeConfig = input<((node: TreeNode<T>) => TreeNodeConfig) | undefined>(undefined);
 
   /**
+   * Whether selecting a node also selects every node below it and unselecting it unselects them. It works in the
+   * `multiple` mode only, and reads the whole data, closed and disabled nodes too. With both this and `bubbleSelect`
+   * off, a node is checked on its own.
+   * @defaultValue false
+   * @cckSemantic tree.propagateSelect
+   */
+  readonly propagateSelect = input(false, { transform: booleanAttribute });
+
+  /**
+   * Whether a node is selected while all its children are, and a parent with some of them selected shows as
+   * indeterminate. It works in the `multiple` mode only, and reads the whole data.
+   * @defaultValue false
+   * @cckSemantic tree.bubbleSelect
+   */
+  readonly bubbleSelect = input(false, { transform: booleanAttribute });
+
+  private readonly cascades = computed(
+    () => this.selectionMode() === 'multiple' && (this.propagateSelect() || this.bubbleSelect()),
+  );
+
+  /**
    * The visible nodes in order: each root item, and after an open node its children. Read it through a template
    * reference, `#tree="cckTree"`, in a `@for` that writes one `cck-tree-item` for each node.
    * @example
@@ -148,6 +172,7 @@ export class CckTree<T = unknown> {
       getChildren: this.getChildren(),
       expandedKeys: this.expandedKeys(),
       value: this.value(),
+      cascade: this.cascades(),
     }),
   );
 
@@ -175,6 +200,11 @@ export class CckTree<T = unknown> {
     nodes: this.nodes(),
     selectionMode: this.selectionMode(),
     value: this.value(),
+    propagateSelect: this.propagateSelect(),
+    bubbleSelect: this.bubbleSelect(),
+    items: this.items(),
+    getKey: this.getKey(),
+    getChildren: this.getChildren(),
     expandedKeys: this.expandedKeys(),
     nodeConfig: this.config().nodeConfig,
     itemFacts: this.itemFacts(),
