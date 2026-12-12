@@ -14,6 +14,7 @@ import {
 } from '@cocokits/machines/autocomplete';
 import { useFormParticipation, useThemeAttrs } from '@cocokits/react-core';
 import { hasAccessibleName, visuallyHiddenStyle } from '@cocokits/utils';
+import { AutocompleteHostContext } from '../internal/autocomplete-host';
 import { isDevelopment } from '../internal/dev';
 import { useFormFieldContext } from '../internal/form-field-context';
 import { FormHiddenInputs } from '../internal/form-hidden-inputs';
@@ -24,6 +25,14 @@ import { AutocompleteContext, type AutocompleteContextValue, type AutocompleteIn
 import { applyAutocompleteTransition } from './autocomplete-dispatch';
 import type { AutocompleteRootComponent, AutocompleteRootProps } from './autocomplete.types';
 import { useAutocompleteHighlight } from './use-autocomplete-highlight';
+import {
+  hostedAnchor,
+  hostedFacts,
+  hostedModel,
+  hostedQuery,
+  hostedState,
+  useAutocompleteHost,
+} from './use-autocomplete-host';
 import { useAutocompleteModel, type AutocompleteModelValue } from './use-autocomplete-model';
 import { useAutocompletePresence } from './use-autocomplete-presence';
 import { useAutocompleteRegistry } from './use-autocomplete-registry';
@@ -51,11 +60,11 @@ function fieldContextOf(
 }
 
 /** Warns in development about an Autocomplete that has no accessible name, after the Label's `for` has committed. */
-function useNameWarning(inputRef: RefObject<HTMLElement | null>, inField: boolean): void {
+function useNameWarning(inputRef: RefObject<HTMLElement | null>, inField: boolean, hosted: RefObject<boolean>): void {
   useEffect(() => {
     if (!isDevelopment()) return undefined;
     const frame = requestAnimationFrame(() => {
-      if (inputRef.current && !hasAccessibleName(inputRef.current)) {
+      if (inputRef.current && !hosted.current && !hasAccessibleName(inputRef.current)) {
         console.warn(
           `CocoKits: an Autocomplete ${inField ? 'in a FormField ' : ''}has no accessible name. Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text, to the Autocomplete.Input.`,
         );
@@ -64,12 +73,13 @@ function useNameWarning(inputRef: RefObject<HTMLElement | null>, inField: boolea
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [inputRef, inField]);
+  }, [inputRef, inField, hosted]);
 }
 
 function AutocompleteRootImpl<T = string, M extends boolean = false>(props: AutocompleteRootProps<T, M>): ReactElement {
   const { multiple, filter, itemToStringLabel, itemToStringValue, isItemEqualToValue, children } = props;
   const { disabled, readOnly, required, invalid, touched, dirty, submitted, name, form } = props;
+  const { host, slot: hostSlot, hostedRef, highlightRef } = useAutocompleteHost(props);
   const isMultiple = multiple === true;
   const id = useId();
   const field = useFormFieldContext();
@@ -113,14 +123,21 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
       setTouched(false);
       setDirty(false);
       setBlockedMessage(null);
+      // The list restores its own value and text; the suggestions close.
+      if (hostedRef.current) {
+        model.setOpen(false);
+        return;
+      }
       userValue.current = { value: mountValue };
       setValue(mountValue, { reason: 'form-reset', event });
       setText(mountText);
     },
   });
 
-  const isDisabled = disabled === true || participation.fieldsetDisabled;
-  const interactive = ![isDisabled, readOnly, field?.own.disabled, field?.own.readOnly].some(Boolean);
+  const own = hostedFacts(host);
+  const isDisabled = disabled === true || participation.fieldsetDisabled || own.disabled;
+  const isReadOnly = readOnly === true || own.readOnly;
+  const interactive = ![isDisabled, isReadOnly, field?.own.disabled, field?.own.readOnly].some(Boolean);
   const isOpen = model.open && interactive;
   const same = (a: T, b: T): boolean => (isItemEqualToValue ? isItemEqualToValue(a, b) : Object.is(a, b));
   const registry = useAutocompleteRegistry<T>(isOpen);
@@ -146,7 +163,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
     blockedSubmit: blockedMessage !== null,
     name,
     disabled: isDisabled,
-    readOnly,
+    readOnly: isReadOnly,
     required,
     invalid,
     touched: touched ?? touchedState,
@@ -155,36 +172,44 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
     focused,
     filter: filter === null ? false : filter,
     inputValue: model.text,
-    query: isOpen ? query : '',
+    query: hostedQuery(isOpen, query, host),
+    ...hostedState<T>(host),
   });
   const highlight = useAutocompleteHighlight({ isOpen, registry: registry.registry, state: baseState });
   const state: AutocompleteState<T> = { ...baseState, highlighted: isOpen ? highlight.highlighted : undefined };
 
   // Read by `dispatch`, which the dismissal listeners created once call.
-  const latest = useRef({ state, model });
+  const latest = useRef({ state, model, host });
   useIsomorphicLayoutEffect(() => {
-    latest.current = { state, model };
+    latest.current = { state, model, host };
+    highlightRef.current = state.open && state.highlighted !== undefined;
   });
   const { begin, set: setHighlight, reveal } = highlight;
   const dispatch = useCallback(
     (event: AutocompleteEvent): void => {
-      const { state: current, model: currentModel } = latest.current;
+      const { state: current, model: currentModel, host: currentHost } = latest.current;
       const next = transitionAutocomplete(current, event);
       if (!next) return;
-      applyAutocompleteTransition<T>(next, event, current.open, currentModel, {
-        changed: (value) => {
-          userValue.current = { value };
-          setDirty(true);
-          setBlockedMessage(null);
+      applyAutocompleteTransition<T>(
+        next,
+        event,
+        current.open,
+        hostedModel(currentModel, currentHost, current.value as string[]),
+        {
+          changed: (value) => {
+            userValue.current = { value };
+            setDirty(true);
+            setBlockedMessage(null);
+          },
+          begin,
+          highlight: setHighlight,
+          reveal,
+          query: setQuery,
+          focus: () => {
+            inputRef.current?.focus();
+          },
         },
-        begin,
-        highlight: setHighlight,
-        reveal,
-        query: setQuery,
-        focus: () => {
-          inputRef.current?.focus();
-        },
-      });
+      );
     },
     [begin, setHighlight, reveal],
   );
@@ -238,7 +263,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
       setEmpties((count) => count - 1);
     };
   }, []);
-  useNameWarning(inputRef, field !== null);
+  useNameWarning(inputRef, field !== null, hostedRef);
 
   const onInvalid = (message: string): void => {
     setBlockedMessage(message);
@@ -259,7 +284,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
     open: isOpen,
     keepMounted: presence.keepMounted,
     input,
-    anchor: (primary ? field?.inputWrapper : null) ?? input,
+    anchor: hostedAnchor(host, primary ? field?.inputWrapper : null, input),
     clearRef,
     contentRef: presence.contentRef,
     setMounted: presence.setMounted,
@@ -280,7 +305,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
 
   return (
     <AutocompleteContext value={context as unknown as AutocompleteContextValue}>
-      {children}
+      <AutocompleteHostContext value={hostSlot}>{children}</AutocompleteHostContext>
       {blockedMessage !== null && (
         <span {...parts.validationMessage} style={visuallyHiddenStyle}>
           {blockedMessage}

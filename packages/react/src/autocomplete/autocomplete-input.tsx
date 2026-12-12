@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useContext,
   useRef,
   type ChangeEvent,
   type FocusEvent,
@@ -11,6 +12,7 @@ import {
 import { trackLabelActivation, type LabelActivation } from '@cocokits/cdk/form-control';
 import { getAutocompleteProps } from '@cocokits/machines/autocomplete';
 import { toReactProps } from '@cocokits/react-core';
+import { AutocompleteHostedInputContext } from '../internal/autocomplete-host';
 import { withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
@@ -45,6 +47,8 @@ const stringOf = (value: unknown): string | undefined => (typeof value === 'stri
 function AutocompleteInputImpl({ render, ref, ...rest }: AutocompleteInputProps): ReactElement {
   const context = useAutocompleteContext<unknown>('Autocomplete.Input');
   const { state, field, dispatch, setInputAria, setFocused, setTouched, isFocusOutHeld, layerActiveRef } = context;
+  // A Chip list that hosts the input keeps its id, description and native state, and the input shows two `data-*`.
+  const hosted = useContext(AutocompleteHostedInputContext);
   const label = stringOf(rest['aria-label']);
   const labelledby = stringOf(rest['aria-labelledby']);
   const describedby = stringOf(rest['aria-describedby']);
@@ -78,6 +82,14 @@ function AutocompleteInputImpl({ render, ref, ...rest }: AutocompleteInputProps)
     ours: {
       ...context.theme.input,
       ...withoutReserved(toReactProps(input), HANDLERS),
+      ...(hosted && {
+        ...hosted,
+        'data-multiple': '',
+        'data-disabled': undefined,
+        'data-readonly': undefined,
+        'data-required': undefined,
+        'data-invalid': undefined,
+      }),
       onChange: (event: ChangeEvent<HTMLInputElement>) => {
         input.onInput(event.nativeEvent);
       },
