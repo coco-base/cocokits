@@ -19,7 +19,26 @@ export { default as TableFooterRow } from './TableFooterRow.vue';
 export { default as TableFooterCell } from './TableFooterCell.vue';
 export { provideTableConfig } from './table.config';
 export type { TableConfig } from './table.config';
-export { sortRows } from '@cocokits/machines/table';
+export { useTableData } from './use-table-data';
+export type { TableData, TableDataOptions } from './use-table-data';
+export { compareValues, textMatcher } from '@cocokits/cdk/i18n';
+export type { TextMatcher } from '@cocokits/cdk/i18n';
+export { filterTableRows, pageTableRows, queryTableRows, sortRows, toTableCsv } from '@cocokits/machines/table';
+export type {
+  TableColumnFilter,
+  TableColumnOptions,
+  TableComparator,
+  TableCsvColumn,
+  TableCsvOptions,
+  TableDataPage,
+  TableDataRequest,
+  TableExpandMode,
+  TableMatcher,
+  TableQuery,
+  TableQueryOptions,
+  TableQueryResult,
+  TableSortRowsOptions,
+} from '@cocokits/machines/table';
 export type {
   TableBodyProps,
   TableCaptionProps,

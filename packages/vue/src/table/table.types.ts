@@ -2,6 +2,7 @@ import type { Component } from 'vue';
 import type { AsTag } from '@cocokits/vue-core';
 import type {
   TableChangeReason,
+  TableExpandMode,
   TableLabels,
   TableRowConfig,
   TableRowState,
@@ -9,7 +10,15 @@ import type {
   TableSortDirection,
 } from '@cocokits/machines/table';
 
-export type { TableChangeReason, TableLabels, TableRowConfig, TableRowState, TableSort, TableSortDirection };
+export type {
+  TableChangeReason,
+  TableExpandMode,
+  TableLabels,
+  TableRowConfig,
+  TableRowState,
+  TableSort,
+  TableSortDirection,
+};
 
 /**
  * The part of a table that renders one native element with its class and nothing to set. Native attributes fall
@@ -154,6 +163,14 @@ export interface TableRootProps {
    * @cckParity The value the component starts with.
    */
   readonly defaultExpandedKeys?: readonly string[] | undefined;
+  /**
+   * Whether opening a row closes the others. With `'single'` one row is open at a time.
+   *
+   * @remarks A list you set with `expandedKeys` is shown as given.
+   * @defaultValue 'multiple'
+   * @cckSemantic table.expandMode
+   */
+  readonly expandMode?: TableExpandMode | undefined;
   /**
    * A function that gives each row a tone, a disabled state and a description. It receives the `value`, `selected`
    * and `expanded` facts of the row.
@@ -340,6 +357,14 @@ export interface TableRowProps {
    * @cckSemantic table.row.disabled
    */
   readonly disabled?: boolean | undefined;
+  /**
+   * The position of the row in the rendered page, from your loop. The row gets `data-parity` (`even` or `odd`),
+   * which a striped theme paints.
+   *
+   * @remarks It is never an attribute. When not set, the row has no `data-parity`.
+   * @cckSemantic table.row.index
+   */
+  readonly index?: number | undefined;
 }
 
 /**

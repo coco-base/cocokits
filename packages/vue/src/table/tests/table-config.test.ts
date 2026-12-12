@@ -9,7 +9,7 @@ import { mountView, must, sortFacts, tableView } from './fixtures';
 afterEach(cleanup);
 
 /** What each key reads from the DOM. */
-const readers: Record<keyof TableConfig, () => Promise<string>> = {
+const readers: Record<Exclude<keyof TableConfig, 'matchers' | 'comparators'>, () => Promise<string>> = {
   sortStart: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Name' }));
     return sortFacts()[0] ?? '';
@@ -79,7 +79,7 @@ describe('Table config levels', () => {
           content: tableView({ root: set.instance === undefined ? {} : { [key]: set.instance } }),
         }),
       );
-      expect(await readers[key as keyof TableConfig]()).toBe(expected[level]);
+      expect(await readers[key as keyof typeof readers]()).toBe(expected[level]);
     });
   });
 });

@@ -7,7 +7,12 @@ import type { TableRowProps } from './table.types';
 
 defineOptions({ name: 'CckTableRow', inheritAttrs: false });
 
-const props = withDefaults(defineProps<TableRowProps>(), { value: undefined, selected: false, disabled: undefined });
+const props = withDefaults(defineProps<TableRowProps>(), {
+  value: undefined,
+  selected: false,
+  disabled: undefined,
+  index: undefined,
+});
 defineSlots<{
   /**
    * The cells of the row. When not set, the row is empty.
@@ -24,7 +29,12 @@ defineSlots<{
 const ctx = useTableContext('TableRow');
 const itemThemeAttrs = useItemThemeAttrs(tableAnatomy);
 const attrs = useAttrs();
-const row = computed<TableRowInput>(() => ({ value: props.value, selected: props.selected, disabled: props.disabled }));
+const row = computed<TableRowInput>(() => ({
+  value: props.value,
+  selected: props.selected,
+  disabled: props.disabled,
+  index: props.index,
+}));
 provide(TABLE_ROW_KEY, { row });
 // The state markers come last, so a consumer value never replaces them.
 const bound = computed(() =>

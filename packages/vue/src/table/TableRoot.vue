@@ -25,6 +25,7 @@ const props = withDefaults(defineProps<TableRootProps>(), {
   expandedKeys: undefined,
   expandedKeysModifiers: undefined,
   defaultExpandedKeys: undefined,
+  expandMode: undefined,
   rowConfig: undefined,
   labels: undefined,
 });
@@ -59,6 +60,7 @@ const state = computed<TableState>(() => ({
   id,
   sort: sortModel.value ?? null,
   expandedKeys: keysModel.value ?? [],
+  expandMode: props.expandMode,
   sortStart: config.value.sortStart,
   sortDisableClear: config.value.sortDisableClear,
   labels: config.value.labels,
