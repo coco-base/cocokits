@@ -29,6 +29,23 @@ class Host {
   readonly log: [string, number | undefined][] = [];
 }
 
+@Component({
+  imports: [...CckPaginatorImports],
+  template: `<cck-paginator
+    [length]="237"
+    [(pageIndex)]="pageIndex"
+    [(pageSize)]="pageSize"
+    [pageSizeOptions]="[5, 10, 25]"
+    [showEdges]="showEdges()"
+    showPageLinks
+  />`,
+})
+class WindowHost {
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal<number | undefined>(10);
+  readonly showEdges = signal(false);
+}
+
 const btn = (name: string): HTMLElement => screen.getByRole('button', { name });
 const range = (): string => screen.getByRole('status').textContent.trim();
 
@@ -113,6 +130,58 @@ describe('Paginator', () => {
     expect(items()).toEqual(['3', '4', '5']);
     await user.click(btn('Page 3'));
     expect(items()).toEqual(['3', '4', '5']);
+  });
+
+  describe('page window', () => {
+    const items = (container: Element): string[] =>
+      Array.from(container.querySelectorAll('.cck-paginator__item'), (item) => item.textContent.trim());
+
+    it('keeps the window for an app-written page inside it and re-centres it for one outside', async () => {
+      const user = userEvent.setup();
+      const { container, fixture } = await render(WindowHost);
+      const host = fixture.componentInstance;
+      expect(items(container)).toEqual(['1', '2', '3', '4', '5']);
+      await user.click(btn('Page 5'));
+      await user.click(btn('Next page'));
+      expect(items(container)).toEqual(['4', '5', '6', '7', '8']);
+      host.pageIndex.set(5);
+      await fixture.whenStable();
+      expect(items(container)).toEqual(['4', '5', '6', '7', '8']);
+      host.pageIndex.set(0);
+      await fixture.whenStable();
+      expect(items(container)).toEqual(['1', '2', '3', '4', '5']);
+    });
+
+    it('keeps the window after a press on a page of it with showEdges', async () => {
+      const user = userEvent.setup();
+      const { container, fixture } = await render(WindowHost);
+      const host = fixture.componentInstance;
+      host.showEdges.set(true);
+      host.pageIndex.set(9);
+      await fixture.whenStable();
+      const before = items(container);
+      expect(before).toContain('10');
+      await user.click(btn('Page 1'));
+      expect(host.pageIndex()).toBe(0);
+      expect(items(container)).toEqual(before);
+    });
+
+    it('draws the window of the new size around the page the size change led to', async () => {
+      const user = userEvent.setup();
+      const { container, fixture } = await render(WindowHost);
+      const host = fixture.componentInstance;
+      host.pageSize.set(5);
+      await fixture.whenStable();
+      await user.click(btn('Page 5'));
+      await user.click(btn('Next page'));
+      expect(items(container)).toEqual(['4', '5', '6', '7', '8']);
+      host.pageIndex.set(20);
+      await fixture.whenStable();
+      await user.click(screen.getByRole('combobox'));
+      await user.click(await screen.findByRole('option', { name: '25' }));
+      expect(host.pageIndex()).toBe(4);
+      expect(items(container)).toEqual(['3', '4', '5', '6', '7']);
+    });
   });
 
   it('keeps focus on a control that becomes disabled', async () => {
