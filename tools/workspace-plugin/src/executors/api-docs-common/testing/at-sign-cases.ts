@@ -105,45 +105,45 @@ export const SOURCE_ROWS: readonly PackageRow[] = [
     others: [],
   },
   {
-    name: 'vue/popover/popover.types.ts:238',
+    name: 'vue/popover/popover.types.ts:237',
     file: 'packages/vue/src/popover/popover.types.ts',
-    line: 238,
+    line: 237,
     comment:
       '/**\n * Emits before Escape closes the popover, with the keydown event. Call `preventDefault()` to keep the popover open.\n *\n * A Close part, a press outside, moving the focus away and the trigger still close it.\n *\n * @example\n * <PopoverContent @escape-key-down="(event) => saving && event.preventDefault()">...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example: '<PopoverContent @escape-key-down="(event) => saving && event.preventDefault()">...</PopoverContent>',
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/popover/popover.types.ts:249',
+    name: 'vue/popover/popover.types.ts:248',
     file: 'packages/vue/src/popover/popover.types.ts',
-    line: 249,
+    line: 248,
     comment:
       '/**\n * Emits before a press outside closes the popover. The `detail.originalEvent` of the event is the press. Call\n * `preventDefault()` to keep the popover open.\n *\n * @example\n * <PopoverContent @pointer-down-outside="(event) => event.preventDefault()">...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example: '<PopoverContent @pointer-down-outside="(event) => event.preventDefault()">...</PopoverContent>',
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/popover/popover.types.ts:260',
+    name: 'vue/popover/popover.types.ts:259',
     file: 'packages/vue/src/popover/popover.types.ts',
-    line: 260,
+    line: 259,
     comment:
       '/**\n * Emits before the focus moving outside closes the popover. The `detail.originalEvent` of the event is the focus\n * event. Call `preventDefault()` to keep the popover open.\n *\n * @example\n * <PopoverContent @focus-outside.prevent>...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example: '<PopoverContent @focus-outside.prevent>...</PopoverContent>',
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/popover/popover.types.ts:271',
+    name: 'vue/popover/popover.types.ts:270',
     file: 'packages/vue/src/popover/popover.types.ts',
-    line: 271,
+    line: 270,
     comment:
       '/**\n * Emits after `pointerDownOutside` or `focusOutside`, with the same event, before the popover closes. Call\n * `preventDefault()` to keep the popover open.\n *\n * @example\n * <PopoverContent @interact-outside="(event) => dirty && event.preventDefault()">...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example: '<PopoverContent @interact-outside="(event) => dirty && event.preventDefault()">...</PopoverContent>',
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/popover/popover.types.ts:282',
+    name: 'vue/popover/popover.types.ts:281',
     file: 'packages/vue/src/popover/popover.types.ts',
-    line: 282,
+    line: 281,
     comment:
       '/**\n * Emits before the focus moves into the popover on open. Call `preventDefault()` to keep the focus where it is,\n * or to move it yourself.\n *\n * @example\n * <PopoverContent @open-auto-focus="(event) => { event.preventDefault(); nameInput?.focus(); }">...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example:
@@ -151,9 +151,9 @@ export const SOURCE_ROWS: readonly PackageRow[] = [
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/popover/popover.types.ts:293',
+    name: 'vue/popover/popover.types.ts:292',
     file: 'packages/vue/src/popover/popover.types.ts',
-    line: 293,
+    line: 292,
     comment:
       '/**\n * Emits before the focus returns to the trigger on close. Call `preventDefault()` to skip the return and move the\n * focus yourself.\n *\n * @example\n * <PopoverContent @close-auto-focus="(event) => { event.preventDefault(); search?.focus(); }">...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example:
