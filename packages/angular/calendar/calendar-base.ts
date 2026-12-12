@@ -91,6 +91,11 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   /** The value: one day, or a range of two days. Each root types it. @internal */
   abstract readonly selected: ModelSignal<V | null>;
 
+  /** The smallest view of the calendar. Only the Calendar can set it; the Range calendar keeps the days. @internal */
+  protected minViewValue(): CalendarView {
+    return 'day';
+  }
+
   /** Whether the root picks one day or a range. @internal */
   protected abstract readonly selection: CalendarSelection;
 
@@ -302,6 +307,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
       focusedDate: this.focusedDate(),
       visibleStart: this.visibleStart(),
       view: this.view(),
+      minView: this.minViewValue(),
       min: this.min(),
       max: this.max(),
       isDateUnavailable: filter === undefined ? undefined : (date) => !filter(date),

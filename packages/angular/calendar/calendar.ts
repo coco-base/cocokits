@@ -1,4 +1,5 @@
-import { Component, ViewEncapsulation, forwardRef, model } from '@angular/core';
+import { Component, ViewEncapsulation, forwardRef, input, model } from '@angular/core';
+import type { CalendarView } from '@cocokits/machines/calendar';
 import { CCK_CALENDAR, CckCalendarBase } from './calendar-base';
 import { provideCckCalendarHost } from './calendar-host';
 import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
@@ -54,6 +55,7 @@ import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
   imports: CALENDAR_LAYOUT_IMPORTS,
   providers: [provideCckCalendarHost(), { provide: CCK_CALENDAR, useExisting: forwardRef(() => CckCalendar) }],
   templateUrl: './calendar.html',
+  host: { '[attr.minview]': 'null' },
 })
 export class CckCalendar extends CckCalendarBase<Date> {
   /**
@@ -67,7 +69,23 @@ export class CckCalendar extends CckCalendarBase<Date> {
    */
   readonly selected = model<Date | null>(null);
 
+  /**
+   * The smallest view, and the view where a pick sets the value: `day` (default), `month` or `year`. With `month` or `year` the user picks a whole month or year and the value is the first day of it.
+   * @remarks The view shown is never smaller than `minView`, so `view` set to a smaller view is shown as `minView` and is not changed. With `year` the view trigger does nothing. The pick keeps the time of the old value.
+   * @example
+   * <cck-calendar [(selected)]="month" minView="month" aria-label="Report month" />
+   * <!-- In the class: readonly month = signal<Date | null>(null); -->
+   * @cckSemantic calendar.minView
+   * @cckParity Material has `startView` with `monthSelected` and `yearSelected`; CocoKits uses one value event and `minView`.
+   * @defaultValue 'day'
+   */
+  readonly minView = input<CalendarView>('day');
+
   protected readonly selection = 'single';
+
+  protected override minViewValue(): CalendarView {
+    return this.minView();
+  }
 
   protected setSelected(value: Date): void {
     this.selected.set(value);

@@ -7,6 +7,7 @@ import { injectCckCalendar } from './calendar-base';
  * view from the other views.
  *
  * @remarks Its name is the heading with "choose month and year" or "choose date", so the visible text is in the name.
+ * With `minView` `year` on the calendar the button does nothing and is `aria-disabled`.
  * @example
  * <button cckCalendarViewTrigger>
  *   <cck-calendar-heading />
@@ -22,6 +23,7 @@ import { injectCckCalendar } from './calendar-base';
     '[class]': 'props().class',
     '[attr.type]': 'props().type',
     '[attr.aria-label]': 'props()["aria-label"]',
+    '[attr.aria-disabled]': 'props()["aria-disabled"]',
     '[attr.disabled]': 'props().disabled ? "" : null',
     '[attr.data-disabled]': 'props()["data-disabled"]',
     '(click)': 'props().onClick($event)',
