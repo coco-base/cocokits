@@ -78,3 +78,6 @@ export function isPartialNumber(
   const { minValue, maxValue, ...formatOptions } = options ?? {};
   return parserFor(locale, formatOptions).isValidPartialNumber(text, minValue, maxValue);
 }
+
+export { compareValues, textMatcher } from './collate';
+export type { TextMatcher } from './collate';
