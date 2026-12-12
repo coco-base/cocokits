@@ -74,10 +74,14 @@ export async function renderOnServer(root: Type<unknown> = Root, providers: Prov
   }
 }
 
-/** Bootstraps `Root` on the client over the current document; `hydrate` reuses server markup. */
-export function bootstrapOnClient(hydrate: boolean): ReturnType<typeof bootstrapApplication> {
+/** Bootstraps `root` (default `Root`) on the client over the current document; `hydrate` reuses server markup. */
+export function bootstrapOnClient(
+  hydrate: boolean,
+  root: Type<unknown> = Root,
+  providers: Provider[] = [],
+): ReturnType<typeof bootstrapApplication> {
   destroyPlatform();
-  return bootstrapApplication(Root, {
-    providers: [provideZonelessChangeDetection(), ...(hydrate ? [provideClientHydration()] : [])],
+  return bootstrapApplication(root, {
+    providers: [provideZonelessChangeDetection(), ...(hydrate ? [provideClientHydration()] : []), ...providers],
   });
 }

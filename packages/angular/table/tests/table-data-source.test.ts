@@ -4,12 +4,20 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { provideCckConfig } from '@cocokits/angular-core';
-import type { TableDataPage, TableDataRequest } from '../index';
+import { provideCckTableConfig, type TableDataPage, type TableDataRequest } from '../index';
 import { hostOptions, orders, OrdersHost, renderedIds, type Order } from './data-source-fixtures';
 
-async function setup(options: typeof hostOptions.current, providers: unknown[] = []): Promise<OrdersHost> {
+async function setup(
+  options: typeof hostOptions.current,
+  providers: unknown[] = [],
+  componentProviders: unknown[] = [],
+): Promise<OrdersHost> {
   hostOptions.current = options;
-  const view = await render(OrdersHost, { providers: providers as never[], detectChangesOnRender: false });
+  const view = await render(OrdersHost, {
+    providers: providers as never[],
+    componentProviders: componentProviders as never[],
+    detectChangesOnRender: false,
+  });
   view.fixture.autoDetectChanges();
   // A pending `load` keeps the app unstable, so a server test waits for its own calls instead.
   if (options.load === undefined) await view.fixture.whenStable();
@@ -119,9 +127,12 @@ describe('CckTableDataSource, query only and options', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const host = await setup({ defaultQuery: { pageSize: 10 } });
     expect([host.source.rows(), host.source.length(), host.source.loading()]).toEqual([[], 0, false]);
-    host.source.pageIndex.set(0);
+    host.source.pageIndex.set(2);
+    expect(host.source.query().pageIndex).toBe(2);
     host.source.filterText.set('x');
     expect(host.source.query().filterText).toBe('x');
+    expect(host.source.pageIndex()).toBe(0);
+    expect(host.source.query().pageIndex).toBe(0);
     expect(error).not.toHaveBeenCalled();
   });
 
@@ -140,7 +151,9 @@ describe('CckTableDataSource, query only and options', () => {
       level: 'the app-wide key',
       options: { columns: { status: { match: 'overdue' } } },
       providers: [provideCckConfig({ table: { matchers: { overdue: (value) => value === 'open' } } })],
+      componentProviders: [],
       expected: 5,
+      first: undefined,
     },
     {
       level: 'the data source over the app-wide key',
@@ -149,12 +162,23 @@ describe('CckTableDataSource, query only and options', () => {
         matchers: { overdue: (value: unknown) => value === 'paid' },
       },
       providers: [provideCckConfig({ table: { matchers: { overdue: (value) => value === 'open' } } })],
+      componentProviders: [],
       expected: 10,
+      first: undefined,
     },
-  ])('resolves a named rule from $level', async ({ options, providers, expected }) => {
-    const host = await setup({ data: orders, ...options }, providers);
+    {
+      level: 'a provider above the data source over the app-wide key',
+      options: { columns: { status: { match: 'overdue' } } },
+      providers: [provideCckConfig({ table: { matchers: { overdue: (value) => value === 'open' } } })],
+      componentProviders: [provideCckTableConfig({ matchers: { overdue: (value) => value === 'pending' } })],
+      expected: 5,
+      first: 'pending',
+    },
+  ])('resolves a named rule from $level', async ({ options, providers, expected, componentProviders, first }) => {
+    const host = await setup({ data: orders, ...options }, providers, componentProviders);
     host.source.setColumnFilter('status', 'x');
     expect(host.source.length()).toBe(expected);
+    if (first !== undefined) expect(host.source.rows().every((order) => order.status === first)).toBe(true);
   });
 
   it('orders a column by a comparator named in the config', async () => {
@@ -230,6 +254,9 @@ describe('CckTableDataSource, server', () => {
     });
     expect(calls[1]?.request.signal.aborted).toBe(true);
     calls[1]?.resolve(page(21, 25));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(renderedIds()).toEqual(ids(1, 10));
+    expect(host.source.loading()).toBe(true);
     calls[2]?.resolve(page(11, 20));
     await vi.waitFor(() => {
       expect(renderedIds()).toEqual(ids(11, 20));
@@ -294,6 +321,64 @@ describe('CckTableDataSource, server', () => {
     TestBed.tick();
     await vi.advanceTimersByTimeAsync(100);
     host.source.sort.set({ column: 'id', direction: 'ascending' });
+    TestBed.tick();
+    expect(calls).toHaveLength(3);
+    await vi.advanceTimersByTimeAsync(500);
+    TestBed.tick();
+    expect(calls).toHaveLength(3);
+  });
+
+  it('waits for three filterText writes and for two setColumnFilter calls, each as one load', async () => {
+    const { calls, load } = serverLoad();
+    const host = await setup({ load, defaultQuery: { pageSize: 10 }, filterDelay: 300 });
+    await vi.waitFor(() => {
+      expect(calls).toHaveLength(1);
+    });
+    calls[0]?.resolve(page(1, 10));
+    await vi.waitFor(() => {
+      expect(host.source.rows()).toHaveLength(10);
+    });
+    vi.useFakeTimers();
+    for (const text of ['a', 'ab', 'abc']) {
+      host.source.filterText.set(text);
+      TestBed.tick();
+      await vi.advanceTimersByTimeAsync(200);
+    }
+    expect(calls).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(100);
+    TestBed.tick();
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.request.query.filterText).toBe('abc');
+
+    host.source.setColumnFilter('status', 'paid');
+    TestBed.tick();
+    await vi.advanceTimersByTimeAsync(200);
+    host.source.setColumnFilter('total', 5);
+    TestBed.tick();
+    await vi.advanceTimersByTimeAsync(299);
+    expect(calls).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(1);
+    TestBed.tick();
+    expect(calls).toHaveLength(3);
+    expect(calls[2]?.request.query.columnFilters.map((filter) => filter.column)).toEqual(['status', 'total']);
+  });
+
+  it('loads at once when one change sets the sort together with a filter', async () => {
+    const { calls, load } = serverLoad();
+    const host = await setup({ load, defaultQuery: { pageSize: 10 }, filterDelay: 300 });
+    await vi.waitFor(() => {
+      expect(calls).toHaveLength(1);
+    });
+    calls[0]?.resolve(page(1, 10));
+    await vi.waitFor(() => {
+      expect(host.source.rows()).toHaveLength(10);
+    });
+    vi.useFakeTimers();
+    host.source.sort.set({ column: 'id', direction: 'descending' });
+    host.source.filterText.set('o');
+    TestBed.tick();
+    expect(calls).toHaveLength(2);
+    host.source.reset();
     TestBed.tick();
     expect(calls).toHaveLength(3);
     await vi.advanceTimersByTimeAsync(500);

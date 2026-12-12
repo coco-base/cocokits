@@ -289,7 +289,9 @@ export class CckTableDataSource<Row> {
         clearTimeout(timer);
         const onlyFilters =
           next.pageSize === previous.pageSize &&
-          isTableQueryReset(previous, { ...next, sort: previous.sort }) &&
+          next.sort?.column === previous.sort?.column &&
+          next.sort?.direction === previous.sort?.direction &&
+          isTableQueryReset(previous, next) &&
           (next.pageIndex === previous.pageIndex || next.pageIndex === 0);
         if (onlyFilters) {
           timer = setTimeout(() => {
