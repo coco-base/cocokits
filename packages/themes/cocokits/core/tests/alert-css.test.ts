@@ -73,6 +73,7 @@ describe('alert sizes', () => {
       'font-size: var(--cck-alert-font-size)',
       'border-radius: var(--cck-alert-radius)',
       'box-sizing: border-box',
+      'align-items: flex-start',
       'display: flex',
     ]) {
       expect(root).toContain(line);
