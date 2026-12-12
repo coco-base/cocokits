@@ -43,6 +43,7 @@ const INLINE_PROPERTIES = [
   '--slider-range-start',
   '--slider-range-end',
   '--slider-thumb-position',
+  '--slider-mark-position',
   // Written by the base on the Tabs indicator: measured geometry, not a token.
   '--active-tab-left',
   '--active-tab-top',

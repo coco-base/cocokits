@@ -12,6 +12,7 @@ $track: '> .cck-slider__track';
 $range: '#{$track} > .cck-slider__range';
 $thumb: '#{$track} > .cck-slider__thumb';
 $input: '#{$thumb} > .cck-slider__input';
+$mark: '#{$track} > .cck-slider__marks > .cck-slider__mark';
 $vertical: "[data-orientation='vertical']";
 $invalid: ':where([data-invalid]):where([data-touched], [data-submitted])';
 // A native `fieldset[disabled]` disables the input before the root renders `data-disabled`.
@@ -112,6 +113,8 @@ $editable: ':where(:not([data-disabled], [data-readonly], :has(#{$input}:disable
     border-radius: 50%;
     background-color: var(--_fill);
     box-shadow: var(--cck-slider-thumb-shadow);
+    // Above the marks, whatever order the author writes them in.
+    z-index: 1;
   }
 
   #{$root}#{$vertical} #{$thumb} {
@@ -119,6 +122,77 @@ $editable: ':where(:not([data-disabled], [data-readonly], :has(#{$input}:disable
     inset-block-end: var(--slider-thumb-position);
     inset-inline-start: 50%;
     translate: -50% 50%;
+  }
+
+  // Marks (look 1). The box covers the track and keeps the pointer, so a press on a mark or a label reaches the
+  // track (the machine reads the coordinate along the axis). Each mark is a zero-size box on the centre line at its
+  // position: the `::before` is the dot, the text (the label) sits centred below it, beyond the thumb's reach. The
+  // marks rule sets no `z-index`, so the thumbs paint above it.
+  .cck-slider__marks {
+    position: absolute;
+    box-sizing: border-box;
+    inset: 0;
+  }
+
+  .cck-slider__mark {
+    position: absolute;
+    box-sizing: border-box;
+    inset-block-start: 50%;
+    inset-inline-start: var(--slider-mark-position);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    inline-size: 0;
+    block-size: 0;
+    padding-block-start: calc(var(--cck-slider-thumb-size) / 2 + var(--cck-slider-mark-label-gap));
+    white-space: nowrap;
+    color: var(--cck-slider-mark-label-color);
+    font-family: var(--cck-slider-mark-label-font-family);
+    font-size: var(--cck-slider-mark-label-font-size);
+    line-height: var(--cck-slider-mark-label-line-height);
+    letter-spacing: var(--cck-slider-mark-label-letter-spacing);
+    font-weight: var(--cck-slider-mark-label-font-weight);
+  }
+
+  .cck-slider__mark[hidden] {
+    display: none;
+  }
+
+  // The dot is centred on the corner of the padding box, which is the point on the centre line of the track.
+  .cck-slider__mark::before {
+    content: '';
+    position: absolute;
+    box-sizing: border-box;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: var(--cck-slider-mark-size);
+    block-size: var(--cck-slider-mark-size);
+    translate: -50% -50%;
+    border-radius: 50%;
+    background-color: var(--cck-slider-mark-color);
+  }
+
+  .cck-slider__mark[data-in-range]::before {
+    background-color: var(--cck-slider-mark-in-range-color);
+  }
+
+  // Vertical: the bottom is the start, the label sits at the inline end of the thumb's reach, centred on its dot.
+  #{$root}#{$vertical} #{$mark} {
+    inset-block-start: auto;
+    inset-block-end: var(--slider-mark-position);
+    inset-inline-start: 50%;
+    align-items: center;
+    justify-content: flex-start;
+    padding-block-start: 0;
+    padding-inline-start: calc(var(--cck-slider-thumb-size) / 2 + var(--cck-slider-mark-label-gap));
+  }
+
+  // A labelled mark keeps room under the track for its label.
+  #{$root}:not(#{$vertical}):has(.cck-slider__mark:not(:empty)) {
+    padding-block-end: calc(
+      var(--cck-slider-thumb-size) / 2 + var(--cck-slider-mark-label-gap) + var(--cck-slider-mark-label-line-height) *
+        var(--cck-slider-mark-label-font-size)
+    );
   }
 
   .cck-slider__input {
@@ -208,6 +282,18 @@ $editable: ':where(:not([data-disabled], [data-readonly], :has(#{$input}:disable
     #{$root} #{$thumb} {
       border-color: ButtonText;
       background-color: ButtonFace;
+    }
+
+    #{$root} #{$mark} {
+      color: CanvasText;
+    }
+
+    #{$root} #{$mark}::before {
+      background-color: CanvasText;
+    }
+
+    #{$root} #{$mark}[data-in-range]::before {
+      background-color: HighlightText;
     }
 
     // System colors tell the disabled state, so the slider does not fade.

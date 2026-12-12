@@ -40,7 +40,17 @@
         { "name": "value-line-height", "type": "number", "unit": "unitless", "valuesByMode": { "Default": "{Theme / Typography#text-sm/line-height}" } },
         { "name": "value-letter-spacing", "type": "number", "unit": "em", "valuesByMode": { "Default": "{Theme / Typography#text-sm/letter-spacing}" } },
         { "name": "value-font-weight", "type": "number", "unit": "unitless", "valuesByMode": { "Default": "{Core / Typography#font-weight/regular}" } },
-        { "name": "value-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#text/2}" } }
+        { "name": "value-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#text/2}" } },
+        { "name": "mark-size", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-2}" } },
+        { "name": "mark-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#on-surface/3}" } },
+        { "name": "mark-in-range-color", "type": "color", "valuesByMode": { "Default": "{Theme / Active Color#on-color}" } },
+        { "name": "mark-label-gap", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Spacing#spacing-2}" } },
+        { "name": "mark-label-font-family", "type": "string", "valuesByMode": { "Default": "{Theme / Typography#text-xs/font-family}" } },
+        { "name": "mark-label-font-size", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Typography#text-xs/font-size}" } },
+        { "name": "mark-label-line-height", "type": "number", "unit": "unitless", "valuesByMode": { "Default": "{Theme / Typography#text-xs/line-height}" } },
+        { "name": "mark-label-letter-spacing", "type": "number", "unit": "em", "valuesByMode": { "Default": "{Theme / Typography#text-xs/letter-spacing}" } },
+        { "name": "mark-label-font-weight", "type": "number", "unit": "unitless", "valuesByMode": { "Default": "{Core / Typography#font-weight/regular}" } },
+        { "name": "mark-label-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#text/2}" } }
       ]
     }
   ]

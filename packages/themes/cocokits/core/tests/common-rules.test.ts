@@ -236,6 +236,7 @@ describe('typography', () => {
     'Chip List / Size#chip-font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Progress / Size#value-font-size': { xs: 'text-xs', sm: 'text-xs', md: 'text-sm', lg: 'text-sm' },
     'Progress / Size#circle-value-font-size': { xs: 'text-sm', sm: 'text-sm', md: 'text-md', lg: 'text-lg' },
+    'Slider / Structure#mark-label-font-size': 'text-xs',
     'Tag / Size#font-size': { sm: 'text-xs', md: 'text-xs', lg: 'text-sm' },
     'Alert / Size#font-size': { sm: 'text-xs', md: 'text-sm', lg: 'text-sm' },
     'Paginator / Size#font-size': { sm: 'text-sm', md: 'text-md' },

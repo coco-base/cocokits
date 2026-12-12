@@ -9,6 +9,7 @@ const track = '> .cck-slider__track';
 const thumb = `${track} > .cck-slider__thumb`;
 const input = `${thumb} > .cck-slider__input`;
 const vertical = `${root}[data-orientation=vertical]`;
+const mark = `${track} > .cck-slider__marks > .cck-slider__mark`;
 const disabled = `${root}:where([data-disabled], :has(${input}:disabled))`;
 
 describe('slider output', () => {
@@ -50,7 +51,12 @@ describe('slider output', () => {
     for (const name of names) {
       if (name.startsWith('--_')) expect(css, name).toContain(`${name}:`);
       else if (name.startsWith('--slider-')) {
-        expect(['--slider-range-start', '--slider-range-end', '--slider-thumb-position']).toContain(name);
+        expect([
+          '--slider-range-start',
+          '--slider-range-end',
+          '--slider-thumb-position',
+          '--slider-mark-position',
+        ]).toContain(name);
       } else {
         expect(name.startsWith('--cck-slider-'), name).toBe(true);
         expect(tokensCss, name).toContain(`${name}:`);
@@ -130,6 +136,57 @@ describe('slider output', () => {
     for (const color of ['Highlight', 'CanvasText', 'ButtonFace', 'ButtonText', 'GrayText']) {
       expect(forced).toContain(color);
     }
+  });
+
+  it('holds the mark tokens: dot, in-range dot, label gap and the text-xs label style', () => {
+    expect(structureTokenOf(root, 'slider-mark-size')).toBe(ref('size-2'));
+    expect(structureTokenOf(root, 'slider-mark-color')).toBe(ref('on-surface-3'));
+    expect(structureTokenOf(root, 'slider-mark-in-range-color')).toBeDefined();
+    expect(structureTokenOf(root, 'slider-mark-label-gap')).toBe(ref('spacing-2'));
+    expect(structureTokenOf(root, 'slider-mark-label-color')).toBe(ref('text-2'));
+    for (const name of ['font-family', 'font-size', 'line-height', 'letter-spacing', 'font-weight']) {
+      expect(structureTokenOf(root, `slider-mark-label-${name}`), name).toBeDefined();
+    }
+  });
+
+  it('draws the marks over the track and each mark at its position, dot on the centre line', () => {
+    const marks = declarationsOf(css, '.cck-slider__marks');
+    expect(marks).toContain('position: absolute');
+    expect(marks).toContain('inset: 0');
+    expect(marks).not.toContain('pointer-events: none');
+    expect(marks).not.toContain('z-index');
+    const mark = declarationsOf(css, '.cck-slider__mark');
+    expect(mark).toContain('inset-inline-start: var(--slider-mark-position)');
+    expect(mark).toContain('white-space: nowrap');
+    expect(mark).toContain('color: var(--cck-slider-mark-label-color)');
+    expect(declarationsOf(css, '.cck-slider__mark::before')).toContain('inline-size: var(--cck-slider-mark-size)');
+    expect(declarationsOf(css, '.cck-slider__mark::before')).toContain(
+      'background-color: var(--cck-slider-mark-color)',
+    );
+    expect(declarationsOf(css, '.cck-slider__mark[data-in-range]::before')).toContain(
+      'background-color: var(--cck-slider-mark-in-range-color)',
+    );
+    expect(declarationsOf(css, '.cck-slider__mark[hidden]')).toContain('display: none');
+  });
+
+  it('puts a label half a thumb and the gap below the centre line, and keeps that room in the root', () => {
+    const room = 'calc(var(--cck-slider-thumb-size) / 2 + var(--cck-slider-mark-label-gap))';
+    expect(declarationsOf(css, '.cck-slider__mark')).toContain(`padding-block-start: ${room}`);
+    expect(
+      declarationsOf(css, `${root}:not([data-orientation=vertical]):has(.cck-slider__mark:not(:empty))`),
+    ).toContain('padding-block-end:');
+    expect(declarationsOf(css, `${vertical} ${mark}`)).toContain(`padding-inline-start: ${room}`);
+    expect(declarationsOf(css, `${vertical} ${mark}`)).toContain('inset-block-end: var(--slider-mark-position)');
+  });
+
+  it('paints the thumbs above the marks whatever the source order', () => {
+    expect(declarationsOf(css, '.cck-slider__thumb')).toContain('z-index: 1');
+  });
+
+  it('gives the marks system colors in forced colors', () => {
+    expect(declarationsOf(forced, `${root} ${mark}::before`)).toContain('CanvasText');
+    expect(declarationsOf(forced, `${root} ${mark}[data-in-range]::before`)).toContain('HighlightText');
+    expect(declarationsOf(forced, `${root} ${mark}`)).toContain('color: CanvasText');
   });
 
   it('transitions only named properties and only inside no-preference', () => {
