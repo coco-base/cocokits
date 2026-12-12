@@ -13,6 +13,7 @@ import type { DatePickerContentProps, DatePickerPart } from './date-picker.types
 function DatePickerContentImpl({
   children,
   className,
+  align = 'start',
   onOpenAutoFocus,
   ref,
   ...rest
@@ -27,6 +28,7 @@ function DatePickerContentImpl({
       {...themeAttrs}
       className={[ownClass, className].filter(Boolean).join(' ')}
       aria-label={ariaLabel}
+      align={align}
       {...rest}
       ref={mergedRef}
       onOpenAutoFocus={(event) => {

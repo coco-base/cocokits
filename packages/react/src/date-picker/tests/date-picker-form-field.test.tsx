@@ -72,6 +72,33 @@ describe('DatePicker in a FormField', () => {
     expect(wrapperRect).toHaveBeenCalled();
   });
 
+  it('opens the popup at the start edge of the field box', async () => {
+    render(inField);
+    await userEvent.setup().click(trigger());
+    await frames();
+    expect(content()?.getAttribute('data-align')).toBe('start');
+  });
+
+  it('opens a standalone popup at the start edge', async () => {
+    render(<DatePicker.Root aria-label="Visit" locale="en-US" />);
+    await userEvent.setup().click(trigger());
+    await frames();
+    expect(content()?.getAttribute('data-align')).toBe('start');
+  });
+
+  it('lets an align on the popup win', async () => {
+    render(
+      <DatePicker.Root aria-label="Visit" locale="en-US">
+        <DatePicker.Field />
+        <DatePicker.Trigger />
+        <DatePicker.Content align="end" />
+      </DatePicker.Root>,
+    );
+    await userEvent.setup().click(trigger());
+    await frames();
+    expect(content()?.getAttribute('data-align')).toBe('end');
+  });
+
   it('shows invalid after the user left it, and the error of the field', () => {
     render(
       <FormField id="g" label={<Label>Visit</Label>} error="Pick a weekday.">
