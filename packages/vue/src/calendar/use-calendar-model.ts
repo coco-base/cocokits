@@ -17,6 +17,8 @@ import type { CalendarDateInput, RangeCalendarRootProps } from './calendar.types
 
 /** The props both roots read; the value types differ, so the model works on `Date | DateRange`. */
 export interface CalendarModelProps extends Omit<RangeCalendarRootProps, 'modelValue' | 'defaultValue'> {
+  /** Only the Calendar reads it; the Range calendar keeps the day view. */
+  readonly minView?: CalendarView | undefined;
   readonly modelValue?: Date | DateRange | null | undefined;
   readonly defaultValue?: CalendarDateInput | DateRange<CalendarDateInput> | null | undefined;
 }
@@ -25,7 +27,7 @@ export interface CalendarModelProps extends Omit<RangeCalendarRootProps, 'modelV
 export interface CalendarModel {
   /** The props of every part. */
   readonly parts: ComputedRef<CalendarParts>;
-  /** The shown view. */
+  /** The shown view: never smaller than `minView`. */
   readonly view: ComputedRef<CalendarView>;
   /** A key that changes when the focused date, the view or the visible month changes. */
   readonly focusKey: ComputedRef<string>;
@@ -128,6 +130,7 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
     focusedDate: focusedDate.value,
     visibleStart: visibleStart.value,
     view: view.value,
+    minView: selection === 'single' ? props.minView : undefined,
     min: min.value,
     max: max.value,
     isDateUnavailable: props.isDateUnavailable,
@@ -160,8 +163,9 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
   }
 
   const parts = computed(() => getCalendarProps(machineState.value, dispatch));
+  const shownView = computed(() => parts.value.root['data-view']);
   const focusKey = computed(
-    () => `${String(focusedDate.value.getTime())}|${view.value}|${String(visibleStart.value?.getTime())}`,
+    () => `${String(focusedDate.value.getTime())}|${shownView.value}|${String(visibleStart.value?.getTime())}`,
   );
-  return { parts, view, focusKey };
+  return { parts, view: shownView, focusKey };
 }

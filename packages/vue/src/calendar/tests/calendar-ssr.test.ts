@@ -52,3 +52,13 @@ describe('Calendar on the server', () => {
     expect(html).not.toContain('tabindex="0"');
   });
 });
+
+describe('Calendar minView on the server', () => {
+  it('renders the minView view', async () => {
+    const html = await markup(() =>
+      h(CalendarRoot, { 'aria-label': 'Month', defaultPlaceholder: '2026-12-06', minView: 'month' }),
+    );
+    expect(html).toContain('data-view="month"');
+    expect(html).not.toContain('minview');
+  });
+});
