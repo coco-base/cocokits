@@ -55,6 +55,22 @@ export const chipListMeta: ComponentMeta<'root' | 'input'> = {
       context: 'text box with `addOnPaste`, list not full',
       action: 'Splits the pasted text by the delimiter and adds each piece.',
     },
+    {
+      key: 'ArrowDown, ArrowUp',
+      context: 'text box with suggestions',
+      action: 'Opens the suggestions and moves the highlight; the Autocomplete rules apply.',
+    },
+    {
+      key: 'Enter',
+      context: 'text box with suggestions',
+      action:
+        'Chooses the highlighted option (adds it, or removes it when it is a chip already) and keeps the suggestions open; with no highlighted option it adds the typed text, as without suggestions.',
+    },
+    {
+      key: 'Escape',
+      context: 'text box with suggestions',
+      action: 'Closes the suggestions and keeps the typed text.',
+    },
   ],
   defaultElements: { root: 'div', input: 'input' },
   form:

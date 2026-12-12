@@ -228,6 +228,9 @@ describe('chipListMeta', () => {
       'Tab, Shift+Tab | chip list',
       'The delimiter | text box, list not full',
       'Paste | text box with `addOnPaste`, list not full',
+      'ArrowDown, ArrowUp | text box with suggestions',
+      'Enter | text box with suggestions',
+      'Escape | text box with suggestions',
     ]);
   });
 

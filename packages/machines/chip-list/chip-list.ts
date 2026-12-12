@@ -99,6 +99,31 @@ export function removeChipListValue<T extends ChipListEntry>(value: readonly T[]
 }
 
 /**
+ * Toggles the membership of one suggestion in a list: an entry whose text is the choice is removed, else the
+ * choice is added at the end. Pure: it never changes the list it gets. A hosted Autocomplete uses it for each
+ * option the user chooses. The removal and the add follow {@link removeChipListValue} and
+ * {@link addChipListValue}.
+ *
+ * @typeParam T - The entry type of the list.
+ * @param value - The current entries.
+ * @param choice - The value of the chosen option; an entry is the choice when its text equals it.
+ * @param max - The largest number of entries the user may add; `undefined` means no limit.
+ * @returns The new list and the reason to report, `'add'` or `'remove'`. The list is the same list (compare by
+ * reference) when nothing changed: a full list, an empty choice, or an entry that is not removable or is
+ * disabled.
+ */
+export function toggleChipListChoice<T extends ChipListEntry>(
+  value: readonly T[],
+  choice: string,
+  max?: number,
+): { readonly value: ChipListValue<T>; readonly reason: 'add' | 'remove' } {
+  const index = value.findIndex((entry) => textOf(entry) === choice);
+  return index < 0
+    ? { value: addChipListValue(value, choice, max), reason: 'add' }
+    : { value: removeChipListValue(value, index), reason: 'remove' };
+}
+
+/**
  * Toggles the `selected` of the entry at one position. Pure: it never changes the list it gets.
  *
  * @typeParam T - The entry type of the list; a subtype of {@link ChipListItem} keeps its extra fields.

@@ -11,6 +11,7 @@ export {
   isChipListFull,
   removeChipListValue,
   splitChipListText,
+  toggleChipListChoice,
   toggleChipListItem,
 } from './chip-list';
 export type {
