@@ -430,16 +430,12 @@ describe('hover of the choice controls, the Chip and the Tabs', () => {
       const part = block === 'tabs' ? 'trigger' : 'link';
       const hovers = rulesOf(sheet).filter(({ selector }) => selector.includes(':hover'));
       for (const { body } of hovers) expect(body).not.toContain('background-color');
-      expect(
-        declarationsOf(
-          sheet,
-          `.cck-${block} > .cck-${block}__list > .cck-${block}__${part}:hover:not([data-disabled], :disabled)`,
-        ),
-      ).toContain('color: var(--cck-tabs-hover-label-color)');
-      expect(value('Tabs / Structure', 'hover-label-color')).toBe('{Theme / Color#text/1}');
-      expect(declarationsOf(sheet, `.cck-${block} > .cck-${block}__list > .cck-${block}__${part}`)).toContain(
-        'cursor: pointer',
+      const item = `.cck-${block} > .cck-${block}__list > .cck-${block}__${part}:not(.cck-button, .cck-icon-button)`;
+      expect(declarationsOf(sheet, `${item}:hover:not([data-disabled], :disabled)`)).toContain(
+        'color: var(--cck-tabs-hover-label-color)',
       );
+      expect(value('Tabs / Structure', 'hover-label-color')).toBe('{Theme / Color#text/1}');
+      expect(declarationsOf(sheet, item)).toContain('cursor: pointer');
     },
   );
 });

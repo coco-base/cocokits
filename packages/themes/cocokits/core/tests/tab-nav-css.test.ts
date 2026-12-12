@@ -37,7 +37,9 @@ describe('tab-nav output', () => {
   });
 
   it('selects the active and the disabled link with the base attributes, never ARIA or an unbuilt class', () => {
-    expect(css).toContain('.cck-tab-nav > .cck-tab-nav__list > .cck-tab-nav__link[data-active] {');
+    expect(css).toContain(
+      '.cck-tab-nav > .cck-tab-nav__list > .cck-tab-nav__link:not(.cck-button, .cck-icon-button)[data-active] {',
+    );
     expect(css).toContain('.cck-tab-nav__link[data-disabled]');
     expect(css).not.toMatch(/\[aria-|\[role|data-selected|\.cck-tab-nav--|\.is-/);
   });
@@ -79,7 +81,7 @@ describe('tab-nav output', () => {
     expect(outside).not.toContain('transition');
     const hovers = css.split('\n').filter((line) => line.includes(':hover'));
     expect(hovers).toEqual([
-      '  .cck-tab-nav > .cck-tab-nav__list > .cck-tab-nav__link:hover:not([data-disabled], :disabled) {',
+      '  .cck-tab-nav > .cck-tab-nav__list > .cck-tab-nav__link:not(.cck-button, .cck-icon-button):hover:not([data-disabled], :disabled) {',
       '    .cck-tab-nav > .cck-tab-nav__list:where(:hover, :focus-within) > .cck-tab-nav__indicator {',
     ]);
     expect(css).not.toMatch(/:active/);
@@ -93,7 +95,9 @@ describe('tab-nav output', () => {
 
   it('removes the link underline and sizes the links as the Tabs triggers', () => {
     const link = declarationsOf(css, '.cck-tab-nav > .cck-tab-nav__list > .cck-tab-nav__link') ?? '';
-    expect(link).toContain('text-decoration: none');
+    expect(
+      declarationsOf(css, '.cck-tab-nav > .cck-tab-nav__list > .cck-tab-nav__link:not(.cck-button, .cck-icon-button)'),
+    ).toContain('text-decoration: none');
     // The 24px floor of these heights is checked once, for Tabs and TabNav, in tabs-css.test.ts.
     expect(link).toContain('min-block-size: calc(var(--cck-tabs-height) - 2 * var(--_inset, 0px))');
   });

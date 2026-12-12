@@ -86,11 +86,14 @@ describe('tabs output', () => {
   it('uses :hover to color the label of an enabled tab and to switch the slide on, with no pressed look', () => {
     const hovers = source.split('\n').filter((line) => line.includes(':hover'));
     expect(hovers).toHaveLength(2);
-    expect(source).toContain('#{$trigger}:hover:not([data-disabled], :disabled) {');
+    expect(source).toContain('#{$look}:hover:not([data-disabled], :disabled) {');
     expect(source).toContain(':where(:hover, :focus-within) > .cck-#{$block}__indicator {\n      transition:');
     expect(source).not.toMatch(/:active/);
     expect(
-      declarationsOf(css, '.cck-tabs > .cck-tabs__list > .cck-tabs__trigger:hover:not([data-disabled], :disabled)'),
+      declarationsOf(
+        css,
+        '.cck-tabs > .cck-tabs__list > .cck-tabs__trigger:not(.cck-button, .cck-icon-button):hover:not([data-disabled], :disabled)',
+      ),
     ).toMatch(/^\s*color: var\(--cck-tabs-hover-label-color\);\s*$/);
   });
 
@@ -260,19 +263,23 @@ describe('tabs design match', () => {
   });
 
   it('colors the label at rest, then the selected label after the hover rule, so it wins', () => {
-    expect(declarationsOf(css, triggers)).toContain('color: var(--cck-tabs-label-color)');
-    expect(declarationsOf(css, `${triggers}[data-selected]`)).toContain('color: var(--cck-tabs-selected-label-color)');
-    expect(css.indexOf(`${triggers}:hover:not([data-disabled], :disabled) {`)).toBeLessThan(
-      css.indexOf(`${triggers}[data-selected] {`),
+    expect(declarationsOf(css, `${triggers}:not(.cck-button, .cck-icon-button)`)).toContain(
+      'color: var(--cck-tabs-label-color)',
     );
+    expect(declarationsOf(css, `${triggers}:not(.cck-button, .cck-icon-button)[data-selected]`)).toContain(
+      'color: var(--cck-tabs-selected-label-color)',
+    );
+    expect(
+      css.indexOf(`${triggers}:not(.cck-button, .cck-icon-button):hover:not([data-disabled], :disabled) {`),
+    ).toBeLessThan(css.indexOf(`${triggers}:not(.cck-button, .cck-icon-button)[data-selected] {`));
   });
 
   it.each([
     ['tabs', 'trigger', 'data-selected', css],
     ['tab-nav', 'link', 'data-active', navCss],
   ])('colors the %s %s of a fill list before the hover and %s rules, so both win', (block, part, selected, sheet) => {
-    const trigger = `.cck-${block} > .cck-${block}__list > .cck-${block}__${part}`;
-    const fill = `.cck-${block}[data-variant=fill] > .cck-${block}__list > .cck-${block}__${part}`;
+    const trigger = `.cck-${block} > .cck-${block}__list > .cck-${block}__${part}:not(.cck-button, .cck-icon-button)`;
+    const fill = `.cck-${block}[data-variant=fill] > .cck-${block}__list > .cck-${block}__${part}:not(.cck-button, .cck-icon-button)`;
     expect(declarationsOf(sheet, fill)).toContain('color: var(--cck-tabs-fill-label-color)');
     expect(sheet.indexOf(`${fill} {`)).toBeLessThan(
       sheet.indexOf(`${trigger}:hover:not([data-disabled], :disabled) {`),
@@ -286,10 +293,10 @@ describe('tabs design match', () => {
   ])('gives the %s %s a hover label, the pointer cursor and a faded disabled state', (block, part, selected, sheet) => {
     const trigger = `.cck-${block} > .cck-${block}__list > .cck-${block}__${part}`;
     expect(sheet).not.toContain('hover-bg');
-    expect(declarationsOf(sheet, `${trigger}:hover:not([data-disabled], :disabled)`)).toContain(
-      'color: var(--cck-tabs-hover-label-color)',
-    );
-    expect(declarationsOf(sheet, trigger)).toContain('cursor: pointer');
+    expect(
+      declarationsOf(sheet, `${trigger}:not(.cck-button, .cck-icon-button):hover:not([data-disabled], :disabled)`),
+    ).toContain('color: var(--cck-tabs-hover-label-color)');
+    expect(declarationsOf(sheet, `${trigger}:not(.cck-button, .cck-icon-button)`)).toContain('cursor: pointer');
     const disabled = declarationsOf(sheet, `${trigger}[data-disabled],\n  ${trigger}:disabled`) ?? '';
     expect(disabled).toContain('opacity: var(--cck-tabs-disabled-opacity)');
     expect(disabled).toContain('cursor: not-allowed');
@@ -334,5 +341,27 @@ describe('tabs design match', () => {
     expect(declarationsOf(css, `${ROOT} > .cck-tabs__list > .cck-tabs__trigger`)).toContain(
       'gap: var(--cck-tabs-trigger-gap)',
     );
+  });
+});
+
+describe('tabs and tab nav items rendered as a Button or an IconButton', () => {
+  const navCss = read('dist', 'components', 'tab-nav.css');
+  const skip = ':not(.cck-button, .cck-icon-button)';
+
+  it.each([
+    ['tabs', 'trigger', 'data-selected', css],
+    ['tab-nav', 'link', 'data-active', navCss],
+  ])('keeps the look of a %s %s (color, fill, border, padding, font) off a Button', (block, part, selected, sheet) => {
+    const item = `.cck-${block} > .cck-${block}__list > .cck-${block}__${part}`;
+    const layout = declarationsOf(sheet, item) ?? '';
+    const look = declarationsOf(sheet, `${item}${skip}`) ?? '';
+    for (const property of ['display', 'gap', 'min-block-size', 'position', 'z-index']) {
+      expect(layout, property).toContain(`${property}:`);
+    }
+    for (const property of ['color', 'background-color', 'border', 'padding-inline', 'font-size', 'border-radius']) {
+      expect(layout, property).not.toContain(`${property}:`);
+      expect(look, property).toContain(`${property}:`);
+    }
+    expect(declarationsOf(sheet, `${item}${skip}[${selected}]`)).toContain('color:');
   });
 });
