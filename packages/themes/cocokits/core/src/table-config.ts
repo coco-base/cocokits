@@ -16,6 +16,7 @@ export type TableOptions = Readonly<{
   size: RootOption<typeof tableSizeModes>;
   gridLines: RootOption<typeof TABLE_GRID_LINES>;
   hoverEffect: RootOption<typeof BOOLEAN_VALUES>;
+  striped: RootOption<typeof BOOLEAN_VALUES>;
   stickyHeader: RootOption<typeof BOOLEAN_VALUES>;
   stickyFooter: RootOption<typeof BOOLEAN_VALUES>;
   stickyFirstColumn: RootOption<typeof BOOLEAN_VALUES>;
@@ -44,6 +45,10 @@ export const tableOptions: TableOptions = {
     description: 'Dividers: between rows, between rows and columns, or none.',
   },
   hoverEffect: rootFlag('hover-effect', 'Highlights the body row under the pointer.'),
+  striped: rootFlag(
+    'striped',
+    'Fills every second body row, counted by the `index` of each row; a row without an `index` is not filled.',
+  ),
   stickyHeader: rootFlag(
     'sticky-header',
     'Keeps the header cells at the top of the scroll box. Needs a container with a fixed height that scrolls.',

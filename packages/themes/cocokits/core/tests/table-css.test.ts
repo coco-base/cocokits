@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { declarationsInList, read, selectorsOf, tokensCss } from './css-test-helpers';
+import { declarationsInList, read, ref, selectorsOf, structureTokenOf, tokensCss } from './css-test-helpers';
 
 const css = read('dist', 'components', 'table.css');
 const rule = (selector: string): string => declarationsInList(css, selector) ?? '';
@@ -91,8 +91,8 @@ describe('table output', () => {
 
   it('restates [hidden] on the parts that set display', () => {
     expect(css).toContain('.cck-table__container[hidden]');
-    expect(css).toContain('.cck-table__sort-trigger[hidden]');
-    expect(css).toContain('.cck-table__expand-trigger[hidden]');
+    expect(css).toContain('.cck-table__sort-trigger:not(.cck-button, .cck-icon-button)[hidden]');
+    expect(css).toContain('.cck-table__expand-trigger:not(.cck-button, .cck-icon-button)[hidden]');
   });
 
   it('adapts to forced colors and reduced motion', () => {
@@ -100,5 +100,117 @@ describe('table output', () => {
     expect(forced).toContain('Highlight');
     expect(forced).toContain('GrayText');
     expect(css).toContain('@media (prefers-reduced-motion: no-preference)');
+  });
+});
+
+describe('table colours and look (look 1)', () => {
+  const headerCell = `${root} > .cck-table__header > .cck-table__header-row > .cck-table__header-cell`;
+  const band = (token: string): string =>
+    `color-mix(in srgb, var(--cck-table-bg), var(--cck-table-${token}) var(--cck-table-band-mix))`;
+  const token = (name: string): string | undefined => structureTokenOf('.cck-table', `table-${name}`);
+  /** The declarations of every rule whose selector list holds `selector`, joined. */
+  const all = (selector: string): string =>
+    [...css.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{([^}]*)\}/g)]
+      .filter((match) => splitList(match[1]).includes(selector))
+      .map((match) => match[2])
+      .join(' ');
+
+  it('reads the tokens from the theme colours and keeps no highlight token', () => {
+    expect(token('border-color')).toBe(ref('border-2'));
+    expect(token('header-color')).toBe(ref('text-1'));
+    expect(token('indicator-color')).toBe(ref('text-1'));
+    expect(token('selected-bg')).toBe(ref('brand-container'));
+    expect(token('selected-color')).toBe(ref('text-1'));
+    expect(token('selected-border-color')).toBe(ref('brand-edge'));
+    expect(token('sorted-header-bg')).toBe(ref('surface-2'));
+    expect(token('striped-bg')).toBe(ref('surface-2'));
+    expect(token('band-mix')).toBe(ref('opacity-50'));
+    expect(token('indicator-hint-opacity')).toBe(ref('opacity-50'));
+    expect(css).not.toContain('selected-highlight-bg');
+    expect(tokensCss).not.toContain('--cck-table-selected-highlight-bg');
+  });
+
+  it('paints the header, footer, detail and hover fills as the band of their token', () => {
+    expect(all(headerCell)).toContain(`background-color: ${band('header-bg')}`);
+    expect(all(`${root} > .cck-table__footer > .cck-table__footer-row > .cck-table__footer-cell`)).toContain(
+      `background-color: ${band('footer-bg')}`,
+    );
+    expect(all(`${root} > .cck-table__body > .cck-table__detail-row > .cck-table__detail-cell`)).toContain(
+      `background-color: ${band('detail-bg')}`,
+    );
+    expect(
+      rule(`${root}[data-hover-effect] > .cck-table__body > .cck-table__row:not([data-color], [data-disabled]):hover`),
+    ).toContain(`background-color: ${band('hover-bg')}`);
+  });
+
+  it('tints a status row with the band of its family and keeps its ink', () => {
+    for (const family of ['success', 'warning', 'danger']) {
+      const declarations = rule(`${bodyRow}[data-color='${family}']`.replace(/'/g, ''));
+      expect(declarations).toContain(`background-color: ${band(`${family}-bg`)}`);
+      expect(declarations).toContain(`color: var(--cck-table-${family}-color)`);
+    }
+  });
+
+  it('fills a selected row, its text and its dividers, and layers the hover over the fill', () => {
+    const selected = rule(`${bodyRow}[data-selected]`);
+    expect(selected).toContain('background-color: var(--cck-table-selected-bg)');
+    expect(selected).toContain('color: var(--cck-table-selected-color)');
+    const dividers =
+      /([^{}]*)\{\s*border-block-end-color: var\(--cck-table-selected-border-color\)/.exec(css)?.[1] ?? '';
+    expect(dividers).toContain(`${bodyRow}[data-selected] > *`);
+    expect(dividers).toContain(`${bodyRow}:has(+ .cck-table__row[data-selected]) > *`);
+    expect(
+      rule(`${root}[data-hover-effect] > .cck-table__body > .cck-table__row[data-selected]:not([data-disabled]):hover`),
+    ).toContain(
+      'color-mix(in srgb, var(--cck-table-selected-bg), var(--cck-table-text-color) var(--cck-table-trigger-hover-mix))',
+    );
+  });
+
+  it('fills a sorted header cell', () => {
+    expect(rule(`${headerCell}[data-sort-direction]`)).toContain('background-color: var(--cck-table-sorted-header-bg)');
+  });
+
+  it('shows the indicator of a column that is not sorted at the hint opacity, only under the pointer or focus', () => {
+    const hint = selectorsOf(css).find((s) => s.includes(':not([data-sort-direction]):is(:hover')) ?? '';
+    expect(hint).toContain(':focus-visible');
+    const declarations = rule(hint);
+    expect(declarations).toContain('opacity: var(--cck-table-indicator-hint-opacity)');
+    expect(declarations).toContain('visibility: visible');
+    expect(css).not.toContain('aria-busy');
+  });
+
+  it('draws an edge on the sticky columns, and none without dividers', () => {
+    const first =
+      selectorsOf(css).find((s) => s.startsWith('.cck-table[data-sticky-first-column]:not([data-grid-lines=none])')) ??
+      '';
+    const last =
+      selectorsOf(css).find((s) => s.startsWith('.cck-table[data-sticky-last-column]:not([data-grid-lines=none]')) ??
+      '';
+    expect(rule(first)).toContain(
+      'border-inline-end: var(--cck-table-border-width) solid var(--cck-table-border-color)',
+    );
+    expect(rule(last)).toContain(
+      'border-inline-start: var(--cck-table-border-width) solid var(--cck-table-border-color)',
+    );
+  });
+
+  it('stripes the odd rows under data-striped, with status and selected rows left out and a full hover', () => {
+    const striped = `${root}[data-striped] > .cck-table__body > .cck-table__row:not([data-color], [data-selected])[data-parity=odd]`;
+    expect(rule(striped)).toContain(`background-color: ${band('striped-bg')}`);
+    expect(css.indexOf(striped)).toBeLessThan(css.indexOf(`${bodyRow}[data-selected]`));
+    const hover = `${root}[data-hover-effect][data-striped] > .cck-table__body > .cck-table__row:not([data-color], [data-selected], [data-disabled])[data-parity=odd]:hover`;
+    expect(rule(hover)).toContain('background-color: var(--cck-table-striped-bg)');
+    expect(css.indexOf(hover)).toBeGreaterThan(css.indexOf(`${bodyRow}:not([data-color], [data-disabled]):hover`));
+  });
+
+  it('skips a Button or an Icon button rendered as a trigger, on every rule of the trigger', () => {
+    const skip = ':not(.cck-button, .cck-icon-button)';
+    for (const part of ['sort', 'expand']) {
+      const rules = selectorsOf(css)
+        .flatMap(splitList)
+        .filter((selector) => selector.split(' > ').pop()?.includes(`.cck-table__${part}-trigger`));
+      expect(rules.length, part).toBeGreaterThan(0);
+      for (const selector of rules) expect(selector, selector).toContain(skip);
+    }
   });
 });

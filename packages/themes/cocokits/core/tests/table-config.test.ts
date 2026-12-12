@@ -14,11 +14,12 @@ describe('cocokitsThemeConfig table', () => {
     },
   });
 
-  it('has the eight options and the two icons', () => {
+  it('has the nine options and the two icons', () => {
     expect(Object.keys(options)).toEqual([
       'size',
       'gridLines',
       'hoverEffect',
+      'striped',
       'stickyHeader',
       'stickyFooter',
       'stickyFirstColumn',
@@ -41,6 +42,7 @@ describe('cocokitsThemeConfig table', () => {
     expect(options.gridLines.default).toBe('rows');
     for (const flag of [
       options.hoverEffect,
+      options.striped,
       options.stickyHeader,
       options.stickyFooter,
       options.stickyFirstColumn,
@@ -61,11 +63,17 @@ describe('cocokitsThemeConfig table', () => {
     expect(resolved.cell).toEqual({});
   });
 
+  it('describes the striped option as a flag on the root that is off by default', () => {
+    expect(options.striped.attrName).toBe('striped');
+    expect(options.striped.default).toBe(false);
+  });
+
   it('renders each own value as its data attribute', () => {
     const own = resolveThemeAttrs(cocokitsThemeConfig, anatomy, {
       size: 'lg',
       gridLines: 'full',
       hoverEffect: true,
+      striped: true,
       stickyHeader: true,
       stickyFooter: true,
       stickyFirstColumn: true,
@@ -76,6 +84,7 @@ describe('cocokitsThemeConfig table', () => {
       'data-size': 'lg',
       'data-grid-lines': 'full',
       'data-hover-effect': '',
+      'data-striped': '',
       'data-sticky-header': '',
       'data-sticky-footer': '',
       'data-sticky-first-column': '',
