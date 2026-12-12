@@ -117,6 +117,39 @@ describe('toggleTableExpandedKey', () => {
   });
 });
 
+describe('toggleTableExpandedKey with a mode', () => {
+  it('leaves the opened value alone in single mode', () => {
+    expect(toggleTableExpandedKey(['a'], 'b', 'single')).toEqual(['b']);
+    expect(toggleTableExpandedKey(['b'], 'b', 'single')).toEqual([]);
+    expect(toggleTableExpandedKey(['a', 'b'], 'b', 'single')).toEqual(['a']);
+  });
+
+  it('keeps the list behaviour in multiple mode', () => {
+    expect(toggleTableExpandedKey(['a'], 'b', 'multiple')).toEqual(['a', 'b']);
+  });
+
+  it('reads expandMode from the state in transitionTable', () => {
+    const click = { type: 'EXPAND.CLICK', value: 'b', event } as const;
+    expect(transitionTable(base({ expandedKeys: ['a'], expandMode: 'single' }), click)).toEqual({
+      expandedKeys: ['b'],
+    });
+    expect(transitionTable(base({ expandedKeys: ['a'] }), click)).toEqual({ expandedKeys: ['a', 'b'] });
+  });
+});
+
+describe('row parity', () => {
+  it.each([
+    { index: 0, parity: 'even' },
+    { index: 1, parity: 'odd' },
+    { index: 2, parity: 'even' },
+    { index: undefined, parity: undefined },
+  ])('index $index gives data-parity $parity and no index prop', ({ index, parity }) => {
+    const props = getTableRowProps(base(), { index });
+    expect(props['data-parity']).toBe(parity);
+    expect(Object.keys(props)).not.toContain('index');
+  });
+});
+
 describe('transitionTable', () => {
   const click: TableEvent = { type: 'SORT.CLICK', column: 'a', event };
 

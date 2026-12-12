@@ -14,7 +14,7 @@ export const tableMeta: ComponentMeta<keyof typeof tableAnatomy.parts> = {
     sortTrigger: ['data-sort-direction'],
     sortIndicator: ['data-sort-direction'],
     body: [],
-    row: ['data-selected', 'data-expanded', 'data-disabled'],
+    row: ['data-selected', 'data-expanded', 'data-disabled', 'data-parity'],
     rowHeaderCell: [],
     cell: [],
     expandTrigger: ['data-expanded', 'data-disabled'],
@@ -35,6 +35,11 @@ export const tableMeta: ComponentMeta<keyof typeof tableAnatomy.parts> = {
     'data-selected': { setWhen: 'The row is `selected`.' },
     'data-expanded': {
       setWhen: 'The `value` of the row is in the expanded values; on the expand trigger, its row is expanded.',
+    },
+    'data-parity': {
+      values: ['even', 'odd'],
+      setWhen:
+        'The row has an `index`: `even` when it is 0, 2, 4 and so on, `odd` otherwise. A row without an `index` has none.',
     },
     'data-disabled': {
       setWhen: 'The row is disabled: its `disabled` is set, or, when it is not set, `rowConfig` returns `disabled`.',

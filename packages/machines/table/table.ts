@@ -1,9 +1,11 @@
+import { compareValues } from '@cocokits/cdk/i18n';
 import { dataAttr, toIdSegment } from '@cocokits/utils';
 import { tableAnatomy } from './table.anatomy';
 import type {
   TableClassProps,
   TableDetailRowProps,
   TableEvent,
+  TableExpandMode,
   TableExpandTriggerName,
   TableExpandTriggerProps,
   TableHeaderCellProps,
@@ -11,12 +13,13 @@ import type {
   TableResolvedRow,
   TableRowHeaderCellProps,
   TableRowInput,
+  TableRowParity,
   TableRowProps,
   TableSort,
   TableSortIndicatorProps,
   TableSortOptions,
+  TableSortRowsOptions,
   TableSortTriggerProps,
-  TableSortValueGetter,
   TableState,
   TableStaticPart,
   TableTransition,
@@ -61,10 +64,16 @@ export function nextTableSort(
  *
  * @param keys - The expanded values.
  * @param value - The row value to toggle.
- * @returns A new list; a new value goes to the end.
+ * @param mode - With `'single'`, opening a value leaves it alone in the list. @defaultValue 'multiple'
+ * @returns A new list; in `'multiple'` mode a new value goes to the end.
  */
-export function toggleTableExpandedKey(keys: readonly string[], value: string): readonly string[] {
-  return keys.includes(value) ? keys.filter((key) => key !== value) : [...keys, value];
+export function toggleTableExpandedKey(
+  keys: readonly string[],
+  value: string,
+  mode: TableExpandMode = 'multiple',
+): readonly string[] {
+  if (keys.includes(value)) return keys.filter((key) => key !== value);
+  return mode === 'single' ? [value] : [...keys, value];
 }
 
 /**
@@ -80,7 +89,7 @@ export function transitionTable(state: TableState, event: TableEvent): TableTran
       sort: nextTableSort(state.sort, event.column, { start: state.sortStart, disableClear: state.sortDisableClear }),
     };
   }
-  return { expandedKeys: toggleTableExpandedKey(state.expandedKeys ?? [], event.value) };
+  return { expandedKeys: toggleTableExpandedKey(state.expandedKeys ?? [], event.value, state.expandMode) };
 }
 
 /**
@@ -191,6 +200,11 @@ export function getTableSortIndicatorProps(state: TableState, column: string | u
   return { class: classes.sortIndicator, 'aria-hidden': 'true', 'data-sort-direction': directionOf(state, column) };
 }
 
+function parityOf(index: number | undefined): TableRowParity | undefined {
+  if (index === undefined) return undefined;
+  return index % 2 === 0 ? 'even' : 'odd';
+}
+
 /**
  * Computes the props of a row. Pure. A row has no `aria-selected` and no `aria-expanded`: the table is not a grid.
  *
@@ -205,6 +219,7 @@ export function getTableRowProps(state: TableState, row: TableRowInput): TableRo
     'data-selected': dataAttr(resolved.selected),
     'data-expanded': dataAttr(resolved.expanded),
     'data-disabled': dataAttr(resolved.disabled),
+    'data-parity': parityOf(row.index),
     'aria-description': resolved.description,
   };
 }
@@ -260,16 +275,8 @@ export function getTableDetailRowProps(state: TableState, value: string): TableD
   return { class: classes.detailRow, id: tableDetailRowId(state.id, value), hidden: expanded ? undefined : true };
 }
 
-const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-
 function isNil(value: unknown): value is null | undefined {
   return value === null || value === undefined;
-}
-
-function compareValues(a: unknown, b: unknown): number {
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
-  if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
-  return collator.compare(String(a), String(b));
 }
 
 function readProperty(row: unknown, column: string): unknown {
@@ -284,15 +291,16 @@ function readProperty(row: unknown, column: string): unknown {
  *
  * @param rows - The rows.
  * @param sort - The sort value. With no sort value the rows keep their order.
- * @param getValue - Reads the value of a row for a column. @defaultValue reads the property named by the column
+ * @param options - Reads the value of a row, compares two values, and names the locale of the default comparison.
  * @returns The sorted copy.
  */
 export function sortRows<Row>(
   rows: readonly Row[],
   sort: TableSort | null | undefined,
-  getValue: TableSortValueGetter<Row> = readProperty,
+  options: TableSortRowsOptions<Row> = {},
 ): Row[] {
   if (!sort) return [...rows];
+  const { getValue = readProperty, compare = compareValues, locale = 'en-US' } = options;
   const sign = sort.direction === 'ascending' ? 1 : -1;
   const keyed = rows.map((row, index) => ({ row, index, value: getValue(row, sort.column) }));
   keyed.sort((a, b) => {
@@ -300,7 +308,7 @@ export function sortRows<Row>(
       if (isNil(a.value) && isNil(b.value)) return a.index - b.index;
       return isNil(a.value) ? 1 : -1;
     }
-    return sign * compareValues(a.value, b.value) || a.index - b.index;
+    return sign * compare(a.value, b.value, locale) || a.index - b.index;
   });
   return keyed.map((entry) => entry.row);
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { sortRows, type TableSort } from '../index';
 
 interface Row {
@@ -79,9 +79,53 @@ describe('sortRows', () => {
       { id: 'a', nested: { n: 2 } },
       { id: 'b', nested: { n: 1 } },
     ];
-    const result = sortRows(rows, { column: 'n', direction: 'ascending' }, (row, column) => {
-      return (row.nested as Record<string, number>)[column];
-    });
+    const result = sortRows(
+      rows,
+      { column: 'n', direction: 'ascending' },
+      {
+        getValue: (row, column) => (row.nested as Record<string, number>)[column],
+      },
+    );
     expect(ids(result)).toEqual(['b', 'a']);
+  });
+
+  it.each([
+    { locale: 'de-DE', expected: ['a', 'z'] },
+    { locale: 'sv-SE', expected: ['z', 'a'] },
+    { locale: undefined, expected: ['a', 'z'] },
+  ])('orders ä and z by the locale $locale', ({ locale, expected }) => {
+    const rows: Row[] = [
+      { id: 'z', value: 'z' },
+      { id: 'a', value: 'ä' },
+    ];
+    expect(ids(sortRows(rows, ascending, { locale }))).toEqual(expected);
+  });
+
+  it('uses en-US when no locale is given', () => {
+    const rows: Row[] = [
+      { id: 'z', value: 'z' },
+      { id: 'a', value: 'ä' },
+    ];
+    expect(ids(sortRows(rows, ascending))).toEqual(ids(sortRows(rows, ascending, { locale: 'en-US' })));
+  });
+
+  it('orders by the compare option, ascending, then applies the direction', () => {
+    const rows: Row[] = [
+      { id: 'a', value: 'Paid' },
+      { id: 'b', value: 'Open' },
+      { id: 'c', value: 'Pending' },
+    ];
+    const order = ['Open', 'Pending', 'Paid'];
+    const compare = (x: unknown, y: unknown): number => order.indexOf(String(x)) - order.indexOf(String(y));
+    expect(ids(sortRows(rows, ascending, { compare }))).toEqual(['b', 'c', 'a']);
+    expect(ids(sortRows(rows, descending, { compare }))).toEqual(['a', 'c', 'b']);
+  });
+
+  it('builds no collator at import', async () => {
+    const spy = vi.spyOn(Intl, 'Collator');
+    vi.resetModules();
+    await import('../index');
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });
