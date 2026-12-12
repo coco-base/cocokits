@@ -340,8 +340,8 @@
       }
     }
 
-    .cck-calendar__prev-trigger,
-    .cck-calendar__next-trigger {
+    .cck-calendar__prev-trigger:not(.cck-button, .cck-icon-button),
+    .cck-calendar__next-trigger:not(.cck-button, .cck-icon-button) {
       border-color: ButtonText;
 
       &[data-disabled],
@@ -352,9 +352,9 @@
       }
     }
 
-    .cck-calendar__prev-trigger,
-    .cck-calendar__next-trigger,
-    .cck-calendar__view-trigger {
+    .cck-calendar__prev-trigger:not(.cck-button, .cck-icon-button),
+    .cck-calendar__next-trigger:not(.cck-button, .cck-icon-button),
+    .cck-calendar__view-trigger:not(.cck-button, .cck-icon-button) {
       &:focus-visible {
         outline-color: Highlight;
       }

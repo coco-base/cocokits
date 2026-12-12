@@ -166,6 +166,18 @@ describe('calendar look 1', () => {
     expect(rule(`${trigger}[hidden]`)).toContain('display: none');
   });
 
+  it('scopes every header trigger selector except [hidden] with :not(.cck-button, .cck-icon-button)', () => {
+    const compounds = selectorsOf(entryCss)
+      .flatMap((selector) => selector.split(/,(?![^(]*\))/))
+      .map((part) => part.trim())
+      .filter((part) => /__(prev|next|view)-trigger(?![\w-])/.test(part));
+    expect(compounds.length).toBeGreaterThan(0);
+    const unscoped = compounds.filter(
+      (part) => !part.includes(':not(.cck-button, .cck-icon-button)') && !part.endsWith('[hidden]'),
+    );
+    expect(unscoped).toEqual([]);
+  });
+
   it('skips the header icon size inside a Button or Icon button', () => {
     expect(entryCss).toMatch(/\.cck-calendar__header \.cck-svg-icon:not\(\[data-size\]\):not\([^)]*\.cck-icon-button/);
   });
