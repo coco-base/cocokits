@@ -91,7 +91,9 @@ describe('calendar look', () => {
   it('gives hover and press to the buttons and the days as a state layer', () => {
     expect(rule('.cck-calendar__cell-trigger:hover:not([data-disabled])')).toContain('color-mix');
     expect(rule('.cck-calendar__cell-trigger:active:not([data-disabled])')).toContain('color-mix');
-    expect(rule('.cck-calendar__prev-trigger:hover:not([data-disabled], :disabled)')).toContain('color-mix');
+    expect(
+      rule('.cck-calendar__prev-trigger:not(.cck-button, .cck-icon-button):hover:not([data-disabled], :disabled)'),
+    ).toContain('color-mix');
   });
 
   it.each([
@@ -141,6 +143,31 @@ describe('calendar look', () => {
 
   it('hides the abbreviation underline of the weekday', () => {
     expect(rule('.cck-calendar__head-cell > abbr')).toContain('text-decoration: none');
+  });
+});
+
+describe('calendar look 1', () => {
+  it('centres the months of the root', () => {
+    expect(rule('.cck-calendar')).toContain('justify-content: center');
+  });
+
+  it('clips a long weekday name on one line', () => {
+    const head = rule('.cck-calendar__head-cell');
+    expect(head).toContain('overflow: hidden');
+    expect(head).toContain('white-space: nowrap');
+  });
+
+  it.each(['prev', 'next', 'view'])('leaves a Button or Icon button as the %s trigger its own look', (name) => {
+    const trigger = `.cck-calendar__${name}-trigger`;
+    const scoped = `${trigger}:not(.cck-button, .cck-icon-button)`;
+    expect(rule(scoped)).toContain('font: inherit');
+    expect(rule(`${scoped}:focus-visible`)).toContain('outline:');
+    expect(rule(trigger).replace(rule(scoped), '')).not.toContain('font: inherit');
+    expect(rule(`${trigger}[hidden]`)).toContain('display: none');
+  });
+
+  it('skips the header icon size inside a Button or Icon button', () => {
+    expect(entryCss).toMatch(/\.cck-calendar__header \.cck-svg-icon:not\(\[data-size\]\):not\([^)]*\.cck-icon-button/);
   });
 });
 

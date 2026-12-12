@@ -12,6 +12,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
+    justify-content: center;
     inline-size: fit-content;
     max-inline-size: 100%;
     column-gap: var(--cck-calendar-gap);
@@ -54,9 +55,19 @@
     }
   }
 
+  // A Button or an Icon button used as a header button keeps its own look: the rules below skip it.
   .cck-calendar__prev-trigger,
   .cck-calendar__next-trigger,
   .cck-calendar__view-trigger {
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cck-calendar__prev-trigger:not(.cck-button, .cck-icon-button),
+  .cck-calendar__next-trigger:not(.cck-button, .cck-icon-button),
+  .cck-calendar__view-trigger:not(.cck-button, .cck-icon-button) {
     box-sizing: border-box;
     display: inline-flex;
     flex: none;
@@ -67,11 +78,6 @@
     color: inherit;
     font: inherit;
     cursor: pointer;
-
-    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
-    &[hidden] {
-      display: none;
-    }
 
     &:hover:not([data-disabled], :disabled) {
       background-color: state.tint(var(--cck-calendar-day-color), var(--cck-calendar-hover-mix));
@@ -93,12 +99,13 @@
     }
   }
 
-  .cck-calendar:not([data-disabled]) :is(.cck-calendar__prev-trigger, .cck-calendar__next-trigger)[data-disabled] {
+  .cck-calendar:not([data-disabled])
+    :is(.cck-calendar__prev-trigger, .cck-calendar__next-trigger):not(.cck-button, .cck-icon-button)[data-disabled] {
     opacity: var(--cck-calendar-disabled-opacity);
   }
 
-  .cck-calendar__prev-trigger,
-  .cck-calendar__next-trigger {
+  .cck-calendar__prev-trigger:not(.cck-button, .cck-icon-button),
+  .cck-calendar__next-trigger:not(.cck-button, .cck-icon-button) {
     inline-size: var(--cck-calendar-nav-size);
     block-size: var(--cck-calendar-nav-size);
     padding: 0;
@@ -107,7 +114,7 @@
     font-size: var(--cck-calendar-nav-icon-size);
   }
 
-  .cck-calendar__view-trigger {
+  .cck-calendar__view-trigger:not(.cck-button, .cck-icon-button) {
     gap: var(--cck-calendar-view-gap);
     block-size: var(--cck-calendar-view-height);
     padding-block: 0;
@@ -142,7 +149,7 @@
   }
 
   // An icon in a header button takes the icon size unless it has its own `size`.
-  .cck-calendar__header .cck-svg-icon:not([data-size]) {
+  .cck-calendar__header .cck-svg-icon:not([data-size]):not(.cck-button .cck-svg-icon, .cck-icon-button .cck-svg-icon) {
     font-size: var(--cck-calendar-nav-icon-size);
   }
 
@@ -161,6 +168,8 @@
     padding: 0;
     color: var(--cck-calendar-weekday-color);
     font-weight: var(--cck-calendar-weekday-font-weight);
+    overflow: hidden;
+    white-space: nowrap;
     text-align: center;
 
     // The abbreviation carries the long name; it is not drawn as one.
