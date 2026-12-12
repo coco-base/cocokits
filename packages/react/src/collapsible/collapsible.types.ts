@@ -132,7 +132,7 @@ export interface CollapsibleIndicatorProps extends Omit<ComponentPropsWithRef<'s
    * Your own icon. When not set, the part draws the icon the theme names, else `chevron-down`.
    *
    * @example
-   * <Collapsible.Indicator><PlusIcon /></Collapsible.Indicator>
+   * <Collapsible.Indicator><SvgIcon iconName="plus" /></Collapsible.Indicator>
    * @cckSemantic collapsible.default
    */
   readonly children?: ReactNode | undefined;
