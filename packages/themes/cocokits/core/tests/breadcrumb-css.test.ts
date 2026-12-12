@@ -15,6 +15,8 @@ const stylesCss = read('dist', 'styles.css');
 const rule = (selector: string): string => declarationsInList(entryCss, selector) ?? '';
 const all = (selector: string): string => declarationsOfAll(entryCss, selector);
 
+const LINK_LOOK = '.cck-breadcrumb__link:not(.cck-button, .cck-icon-button)';
+
 const TOKENS = {
   gap: 'spacing-3',
   'font-family': 'text-sm-font-family',
@@ -63,12 +65,12 @@ describe('breadcrumb output', () => {
 
   it('names only breadcrumb classes, their own states and a direct SvgIcon child', () => {
     const selectors = selectorsOf(entryCss)
-      .flatMap((list) => list.split(/,\s*/))
+      .flatMap((list) => list.split(/,\s*(?![^(]*\))/))
       .filter((s) => s.includes('.cck-breadcrumb'));
     expect(selectors.length).toBeGreaterThan(0);
     for (const selector of selectors)
       expect(selector).toMatch(
-        /^\.cck-breadcrumb__(list|item|link|page|separator|ellipsis)(:hover|:focus-visible|\[hidden\]|( > \.cck-svg-icon:not\(\[data-size\]\)))?$|^\.cck-breadcrumb$|^\.cck-breadcrumb__item > \.cck-breadcrumb__ellipsis$/,
+        /^\.cck-breadcrumb__(list|item|link|page|separator|ellipsis)(:not\(\.cck-button, \.cck-icon-button\))?(:hover|:focus-visible|\[hidden\]|( > \.cck-svg-icon:not\(\[data-size\]\)))?$|^\.cck-breadcrumb$|^\.cck-breadcrumb__item > \.cck-breadcrumb__ellipsis$/,
       );
   });
 
@@ -112,18 +114,23 @@ describe('breadcrumb layout', () => {
   });
 
   it('gives the link its colors, target size, hover and focus ring', () => {
-    const link = all('.cck-breadcrumb__link');
+    const link = all(LINK_LOOK);
     expect(link).toContain('color: var(--cck-breadcrumb-link-color)');
     expect(link).toContain('text-decoration: none');
     expect(link).toContain('min-block-size: var(--cck-breadcrumb-target-size)');
     expect(link).toContain('min-inline-size: var(--cck-breadcrumb-target-size)');
-    expect(rule('.cck-breadcrumb__link:hover')).toContain('color: var(--cck-breadcrumb-link-hover-color)');
-    const focus = rule('.cck-breadcrumb__link:focus-visible');
+    expect(rule(`${LINK_LOOK}:hover`)).toContain('color: var(--cck-breadcrumb-link-hover-color)');
+    const focus = rule(`${LINK_LOOK}:focus-visible`);
     expect(focus).toContain('outline: var(--cck-breadcrumb-focus-width) solid var(--cck-breadcrumb-focus-color)');
     expect(focus).toContain('outline-offset: var(--cck-breadcrumb-focus-offset)');
     expect(entryCss).toMatch(
-      /forced-colors: active\)[^}]*\{[^}]*\.cck-breadcrumb__link:focus-visible \{[^}]*outline-color: Highlight/,
+      /forced-colors: active\)[^}]*\{[^}]*\.cck-breadcrumb__link:not\(\.cck-button, \.cck-icon-button\):focus-visible \{[^}]*outline-color: Highlight/,
     );
+  });
+
+  it('keeps a Button or IconButton rendered as the link out of the link look', () => {
+    expect(all('.cck-breadcrumb__link')).not.toContain('color:');
+    expect(rule('.cck-breadcrumb__link:hover')).toBe('');
   });
 
   it('gives the page its color and weight', () => {

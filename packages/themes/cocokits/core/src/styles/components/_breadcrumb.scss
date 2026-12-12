@@ -60,7 +60,8 @@
     }
   }
 
-  .cck-breadcrumb__link {
+  // A Button or IconButton rendered as the link keeps its own look.
+  .cck-breadcrumb__link:not(.cck-button, .cck-icon-button) {
     min-block-size: var(--cck-breadcrumb-target-size);
     min-inline-size: var(--cck-breadcrumb-target-size);
     // The text is centred in the target; a line box this tall keeps it on one line.
@@ -119,7 +120,7 @@
   }
 
   @media (forced-colors: active) {
-    .cck-breadcrumb__link:focus-visible {
+    .cck-breadcrumb__link:not(.cck-button, .cck-icon-button):focus-visible {
       outline-color: Highlight;
     }
   }
