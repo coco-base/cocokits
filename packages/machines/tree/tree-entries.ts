@@ -40,6 +40,7 @@ export function resolveTreeEntry<T>(
     expandable,
     expanded: expandable && (state.expandedKeys ?? []).includes(node.key),
     selected: (state.selectionMode ?? 'none') !== 'none' && (state.value ?? []).includes(node.key),
+    indeterminate: node.indeterminate,
   };
 }
 

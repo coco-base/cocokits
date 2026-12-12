@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  getTreeItemCheckboxProps,
   getTreeItemIndicatorProps,
   getTreeItemProps,
   getTreeNodeConfig,
@@ -16,6 +17,10 @@ import { nodeOf, stateOf, type Item } from './fixtures';
 
 const send = vi.fn();
 
+/** `src` open with `app` open too; the tree cascades. */
+const cascading = (value: string[], over: Partial<TreeState<Item>> = {}): TreeState<Item> =>
+  stateOf({ expandedKeys: ['src', 'app'], value, selectionMode: 'multiple', bubbleSelect: true, ...over });
+
 function itemProps(state: TreeState<Item>, key: string, own?: TreeItemOwn): TreeItemProps {
   const node = nodeOf(state, key);
   return getTreeItemProps(state, node, own, send);
@@ -28,24 +33,35 @@ const dataNames = (props: object): string[] =>
     .sort();
 
 describe('anatomy and meta', () => {
-  it('has the three classes', () => {
+  it('has the four classes', () => {
     expect(treeAnatomy.classes).toMatchObject({
       root: 'cck-tree',
       item: 'cck-tree__item',
       itemIndicator: 'cck-tree__item-indicator',
+      itemCheckbox: 'cck-tree__item-checkbox',
     });
-    expect(Object.keys(treeAnatomy.classes)).toHaveLength(3);
+    expect(Object.keys(treeAnatomy.classes)).toHaveLength(4);
   });
 
   it('declares every emitted data attribute, the roles and the default elements', () => {
-    const state = stateOf({ expandedKeys: ['src'], value: ['src'] });
-    expect(dataNames(itemProps(state, 'src', { disabled: true }))).toEqual([...treeMeta.dataAttrs.item].sort());
+    const state = cascading(['main']);
+    const own = stateOf({ expandedKeys: ['src'], value: ['src'] });
+    const all = new Set([
+      ...dataNames(itemProps(own, 'src', { disabled: true })),
+      ...dataNames(itemProps(state, 'app')),
+      ...dataNames(itemProps(own, 'src')),
+    ]);
+    expect([...all].sort()).toEqual([...treeMeta.dataAttrs.item].sort());
+    const boxes = ['app', 'main'].flatMap((key) =>
+      dataNames(getTreeItemCheckboxProps(state, nodeOf(state, key), undefined, send)),
+    );
+    expect([...new Set(boxes)].sort()).toEqual([...treeMeta.dataAttrs.itemCheckbox].sort());
     expect(dataNames(getTreeItemIndicatorProps(state, nodeOf(state, 'src'), undefined, send))).toEqual([
       ...treeMeta.dataAttrs.itemIndicator,
     ]);
     expect(dataNames(getTreeProps(state))).toEqual([]);
-    expect(treeMeta.roles).toEqual({ root: 'tree', item: 'treeitem', itemIndicator: null });
-    expect(treeMeta.defaultElements).toEqual({ root: 'div', item: 'div', itemIndicator: 'span' });
+    expect(treeMeta.roles).toEqual({ root: 'tree', item: 'treeitem', itemIndicator: null, itemCheckbox: null });
+    expect(treeMeta.defaultElements).toEqual({ root: 'div', item: 'div', itemIndicator: 'span', itemCheckbox: 'span' });
   });
 });
 
@@ -180,5 +196,54 @@ describe('indicator props', () => {
     expect(props('app').hidden).toBeUndefined();
     expect(props('app')['data-expanded']).toBeUndefined();
     expect(props('src')['data-expanded']).toBe('');
+  });
+});
+
+describe('checkbox tree', () => {
+  it('reports aria-checked mixed, true and false, never aria-selected, also on a disabled node', () => {
+    const state = cascading(['main']);
+    for (const key of ['src', 'app']) expect(itemProps(state, key)['aria-checked']).toBe('mixed');
+    expect(itemProps(state, 'main')['aria-checked']).toBe('true');
+    expect(itemProps(state, 'util', { disabled: true })).toMatchObject({
+      'aria-checked': 'false',
+      'aria-disabled': 'true',
+    });
+    expect(itemProps(state, 'main', { disabled: true })['aria-checked']).toBe('true');
+    expect(itemProps(state, 'main')['aria-selected']).toBeUndefined();
+    expect(itemProps(state, 'app')['data-indeterminate']).toBe('');
+    expect(itemProps(state, 'main')['data-indeterminate']).toBeUndefined();
+  });
+
+  it('keeps aria-selected and no aria-checked when checking strictly', () => {
+    const state = stateOf({ selectionMode: 'multiple', value: ['src'] });
+    expect(itemProps(state, 'src')).toMatchObject({ 'aria-selected': 'true' });
+    expect(itemProps(state, 'src')['aria-checked']).toBeUndefined();
+    expect(itemProps(state, 'src', { disabled: true })['aria-selected']).toBeUndefined();
+    expect(itemProps(state, 'src', { disabled: true })['aria-checked']).toBeUndefined();
+  });
+
+  it('does not cascade in single, whatever the props say', () => {
+    const state = cascading(['main'], { selectionMode: 'single', propagateSelect: true });
+    expect(itemProps(state, 'main')['aria-checked']).toBeUndefined();
+  });
+
+  it('has checkbox props: hidden outside multiple, the data attributes, a click that sends the target', () => {
+    const state = cascading(['main']);
+    const props = getTreeItemCheckboxProps(state, nodeOf(state, 'main'), undefined, send);
+    expect(props).toMatchObject({ class: 'cck-tree__item-checkbox', 'aria-hidden': 'true', 'data-selected': '' });
+    expect(props.hidden).toBeUndefined();
+    const single = stateOf({ selectionMode: 'single' });
+    expect(getTreeItemCheckboxProps(single, nodeOf(single, 'src'), undefined, send).hidden).toBe(true);
+    send.mockClear();
+    const click = new Event('click', { cancelable: true });
+    props.onClick(click);
+    itemProps(state, 'main').onClick(click);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith({ type: 'ITEM.CLICK', key: 'main', target: 'checkbox' });
+    const vetoed = new Event('click', { cancelable: true });
+    vetoed.preventDefault();
+    send.mockClear();
+    props.onClick(vetoed);
+    expect(send).not.toHaveBeenCalled();
   });
 });

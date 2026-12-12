@@ -1,10 +1,12 @@
 import { dataAttr, toIdSegment } from '@cocokits/utils';
+import { cascadeValue, treeCascades } from './tree-cascade';
 import { createTreeItemKeyDown } from './tree-keyboard';
 import { getTreeNodeConfig, resolveTreeEntries, resolveTreeEntry, resolveTreeTabStop } from './tree-entries';
 import { treeAnatomy } from './tree.anatomy';
 import type {
   TreeEntry,
   TreeEvent,
+  TreeItemCheckboxProps,
   TreeItemIndicatorProps,
   TreeItemOwn,
   TreeItemProps,
@@ -25,8 +27,8 @@ export function treeItemId(id: string, key: string): string {
   return `${id}-item-${toIdSegment(key)}`;
 }
 
-/** The clicks that reached an indicator first; the item's own handler skips them. */
-const indicatorClicks = new WeakSet<Event>();
+/** The clicks that reached an indicator or a checkbox first; the item's own handler skips them. */
+const partClicks = new WeakSet<Event>();
 
 const toggled = (keys: readonly string[], key: string): readonly string[] =>
   keys.includes(key) ? keys.filter((own) => own !== key) : [...keys, key];
@@ -35,7 +37,7 @@ function selected(state: TreeState, key: string): readonly string[] | undefined 
   const value = state.value ?? [];
   const mode = state.selectionMode ?? 'none';
   if (mode === 'none') return undefined;
-  if (mode === 'multiple') return toggled(value, key);
+  if (mode === 'multiple') return cascadeValue(state, key, toggled(value, key));
   return value.length === 1 && value[0] === key ? undefined : [key];
 }
 
@@ -72,8 +74,9 @@ const handlers: Readonly<Record<NodeEvent['type'], Handler>> = {
     entry.expanded ? { expandedKeys: open(state).filter((own) => own !== entry.node.key) } : {},
   'ITEM.EXPAND_SIBLINGS': (state, entry) => expandSiblings(state, resolveTreeEntries(state), entry),
   'ITEM.CLICK': (state, entry, event) => {
-    const value = event.type === 'ITEM.CLICK' && event.target === 'item' ? selected(state, entry.node.key) : undefined;
-    const expandedKeys = expandedAfter(state, entry);
+    const target = event.type === 'ITEM.CLICK' ? event.target : 'item';
+    const value = target === 'indicator' ? undefined : selected(state, entry.node.key);
+    const expandedKeys = target === 'checkbox' ? undefined : expandedAfter(state, entry);
     return { ...(value ? { value } : {}), ...(expandedKeys ? { expandedKeys } : {}) };
   },
 };
@@ -84,6 +87,7 @@ const handlers: Readonly<Record<NodeEvent['type'], Handler>> = {
  *
  * - A click on an item selects by the mode, then toggles its key in the expanded keys while it is expandable.
  * - A click on an indicator only toggles, and only while the node is expandable.
+ * - A click on a checkbox only selects, with the cascade of `propagateSelect` and `bubbleSelect` in `multiple`.
  * - Space selects like a click but never toggles; ArrowRight and ArrowLeft open and close; `*` opens the enabled
  *   expandable siblings. Enter asks the adapter to click the element.
  *
@@ -132,6 +136,7 @@ export function getTreeItemProps<T>(
   const config = getTreeNodeConfig(state, node);
   const entry = resolveTreeEntry(state, node, own, config);
   const mode = state.selectionMode ?? 'none';
+  const cascades = treeCascades(state);
   return {
     class: treeAnatomy.classes.item,
     id: treeItemId(state.id, node.key),
@@ -141,16 +146,18 @@ export function getTreeItemProps<T>(
     'aria-setsize': node.setSize,
     'aria-posinset': node.posInSet,
     'aria-expanded': entry.expandable ? (entry.expanded ? 'true' : 'false') : undefined,
-    'aria-selected': mode !== 'none' && !entry.disabled ? (entry.selected ? 'true' : 'false') : undefined,
+    'aria-selected': mode !== 'none' && !entry.disabled && !cascades ? (entry.selected ? 'true' : 'false') : undefined,
+    'aria-checked': cascades ? (entry.indeterminate ? 'mixed' : entry.selected ? 'true' : 'false') : undefined,
     'aria-disabled': entry.disabled ? 'true' : undefined,
     'aria-description': config.description,
     'data-expandable': dataAttr(entry.expandable),
     'data-expanded': dataAttr(entry.expanded),
     'data-selected': dataAttr(entry.selected),
     'data-disabled': dataAttr(entry.disabled),
+    'data-indeterminate': dataAttr(entry.indeterminate),
     style: { '--tree-level': String(node.level) },
     onClick: (event) => {
-      if (event.defaultPrevented || indicatorClicks.has(event)) return;
+      if (event.defaultPrevented || partClicks.has(event)) return;
       send({ type: 'ITEM.CLICK', key: node.key, target: 'item' });
     },
     onFocus: () => {
@@ -189,8 +196,38 @@ export function getTreeItemIndicatorProps<T>(
     hidden: entry.expandable ? undefined : true,
     'data-expanded': dataAttr(entry.expanded),
     onClick: (event) => {
-      indicatorClicks.add(event);
+      partClicks.add(event);
       if (!event.defaultPrevented) send({ type: 'ITEM.CLICK', key: node.key, target: 'indicator' });
+    },
+  };
+}
+
+/**
+ * Computes the props of the checkbox inside one item. Pure. Its click sends `ITEM.CLICK` for the checkbox and the
+ * item's own click handler skips it, so the click selects with the cascade and never opens or closes the node.
+ *
+ * @param state - The tree state.
+ * @param node - The node of the item the checkbox is in.
+ * @param own - What the item says of itself, as for {@link getTreeItemProps}.
+ * @param send - Receives the event of the click.
+ * @returns The checkbox props.
+ */
+export function getTreeItemCheckboxProps<T>(
+  state: TreeState<T>,
+  node: TreeNode<T>,
+  own: TreeItemOwn | undefined,
+  send: (event: TreeEvent) => void,
+): TreeItemCheckboxProps {
+  const entry = resolveTreeEntry(state, node, own);
+  return {
+    class: treeAnatomy.classes.itemCheckbox,
+    'aria-hidden': 'true',
+    hidden: state.selectionMode === 'multiple' ? undefined : true,
+    'data-selected': dataAttr(entry.selected),
+    'data-indeterminate': dataAttr(entry.indeterminate),
+    onClick: (event) => {
+      partClicks.add(event);
+      if (!event.defaultPrevented) send({ type: 'ITEM.CLICK', key: node.key, target: 'checkbox' });
     },
   };
 }

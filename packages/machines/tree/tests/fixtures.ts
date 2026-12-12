@@ -21,14 +21,29 @@ export const items: Item[] = [
 export const getKey = (item: Item): string => item.id;
 export const getChildren = (item: Item): Item[] | null | undefined => item.children;
 
-export function nodesOf(expandedKeys: readonly string[] = [], value: readonly string[] = []): TreeNode<Item>[] {
-  return flattenTree(items, { getKey, getChildren, expandedKeys, value });
+export function nodesOf(
+  expandedKeys: readonly string[] = [],
+  value: readonly string[] = [],
+  cascade = false,
+): TreeNode<Item>[] {
+  return flattenTree(items, { getKey, getChildren, expandedKeys, value, cascade });
 }
 
 export function stateOf(over: Partial<TreeState<Item>> = {}): TreeState<Item> {
   const expandedKeys = over.expandedKeys ?? [];
   const value = over.value ?? [];
-  return { id: 't1', nodes: nodesOf(expandedKeys, value), expandedKeys, value, selectionMode: 'single', ...over };
+  const cascade = over.selectionMode === 'multiple' && (over.propagateSelect === true || over.bubbleSelect === true);
+  return {
+    id: 't1',
+    nodes: nodesOf(expandedKeys, value, cascade),
+    expandedKeys,
+    value,
+    selectionMode: 'single',
+    items,
+    getKey,
+    getChildren,
+    ...over,
+  };
 }
 
 export const keys = (nodes: readonly TreeNode[]): string[] => nodes.map((node) => node.key);

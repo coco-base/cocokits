@@ -41,6 +41,8 @@ export interface TreeNode<T = unknown> {
   readonly expanded: boolean;
   /** Whether the key is in the value. */
   readonly selected: boolean;
+  /** Whether some, but not all, descendants in the data are in the value; only while the tree cascades. */
+  readonly indeterminate: boolean;
 }
 
 /** What the `nodeConfig` function of the config returns for one node. */
@@ -59,6 +61,8 @@ export interface FlattenTreeOptions<T> {
   readonly expandedKeys: readonly string[];
   /** The keys of the selected nodes. */
   readonly value: readonly string[];
+  /** Whether the tree cascades (`multiple` with `propagateSelect` or `bubbleSelect`); it turns `indeterminate` on. */
+  readonly cascade?: boolean | undefined;
 }
 
 /** What an item says of itself; it reaches the root when the item is created or mounted. */
@@ -83,6 +87,16 @@ export interface TreeState<T = unknown> {
   readonly value?: readonly string[] | undefined;
   /** The open keys. @defaultValue [] */
   readonly expandedKeys?: readonly string[] | undefined;
+  /** Selecting a node in `multiple` also selects its descendants. @defaultValue false */
+  readonly propagateSelect?: boolean | undefined;
+  /** Selecting a node in `multiple` also selects a parent whose children are all selected. @defaultValue false */
+  readonly bubbleSelect?: boolean | undefined;
+  /** The root items; the cascade reads the whole data from them, open or closed. */
+  readonly items?: readonly T[] | undefined;
+  /** The unique key of an item; with `items` and `getChildren` it lets the cascade read the data. */
+  readonly getKey?: ((item: T) => string) | undefined;
+  /** The children of an item; with `items` and `getKey` it lets the cascade read the data. */
+  readonly getChildren?: ((item: T) => readonly T[] | null | undefined) | undefined;
   /** The config function of the node, from the config levels. */
   readonly nodeConfig?: ((node: TreeNode<T>) => TreeNodeConfig) | undefined;
   /** What the mounted items say of themselves, by key. */
@@ -107,15 +121,17 @@ export interface TreeEntry<T = unknown> {
   readonly expanded: boolean;
   /** Whether the node is selected: its key is in the value and the mode is not `none`. */
   readonly selected: boolean;
+  /** Whether the node is indeterminate: its node says so. */
+  readonly indeterminate: boolean;
 }
 
 /** The events the adapters send. */
 export type TreeEvent =
   | {
-      /** A click on an item, or on its indicator. */
+      /** A click on an item, on its indicator or on its checkbox. */
       readonly type: 'ITEM.CLICK';
       readonly key: string;
-      readonly target: 'item' | 'indicator';
+      readonly target: 'item' | 'indicator' | 'checkbox';
     }
   | {
       /** Enter on an item. The adapter clicks the element, so the author's click handler runs. */
@@ -258,8 +274,10 @@ export interface TreeItemProps extends TreePartProps {
   readonly 'aria-posinset': number;
   /** Present only while the node can open. */
   readonly 'aria-expanded'?: 'true' | 'false' | undefined;
-  /** Present only while the mode is not `none` and the node is enabled. */
+  /** Present only while the mode is not `none`, the node is enabled and the tree does not cascade. */
   readonly 'aria-selected'?: 'true' | 'false' | undefined;
+  /** Present only while the tree cascades, on every node, disabled ones included; never with `aria-selected`. */
+  readonly 'aria-checked'?: 'mixed' | 'true' | 'false' | undefined;
   /** `'true'` while disabled. */
   readonly 'aria-disabled'?: 'true' | undefined;
   /** The description of `nodeConfig`, when it gives one. */
@@ -272,6 +290,8 @@ export interface TreeItemProps extends TreePartProps {
   readonly 'data-selected'?: '' | undefined;
   /** Present while the node is disabled. */
   readonly 'data-disabled'?: '' | undefined;
+  /** Present while the node is indeterminate. */
+  readonly 'data-indeterminate'?: '' | undefined;
   /** Writes `--tree-level`. */
   readonly style: TreeItemStyle;
   /** Sends `ITEM.CLICK` unless a consumer handler vetoed the click. */
@@ -291,5 +311,19 @@ export interface TreeItemIndicatorProps extends TreePartProps {
   /** Present while the node is open. */
   readonly 'data-expanded'?: '' | undefined;
   /** Sends `ITEM.CLICK` for the indicator unless vetoed; the item's click handler is not reached. */
+  readonly onClick: (event: Event) => void;
+}
+
+/** Props of one item checkbox. */
+export interface TreeItemCheckboxProps extends TreePartProps {
+  /** Always `'true'`. */
+  readonly 'aria-hidden': 'true';
+  /** Native `hidden`, present while the mode is not `multiple`. */
+  readonly hidden?: true | undefined;
+  /** Present while the node is selected. */
+  readonly 'data-selected'?: '' | undefined;
+  /** Present while the node is indeterminate. */
+  readonly 'data-indeterminate'?: '' | undefined;
+  /** Sends `ITEM.CLICK` for the checkbox unless vetoed; the item's click handler is not reached. */
   readonly onClick: (event: Event) => void;
 }

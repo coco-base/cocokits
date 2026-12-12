@@ -1,3 +1,4 @@
+import { indeterminateKeys } from './tree-cascade';
 import type { FlattenTreeOptions, TreeNode } from './tree.types';
 
 declare const process: { readonly env: { readonly NODE_ENV?: string } };
@@ -15,7 +16,8 @@ function isDevelopment(): boolean {
  * Works out the visible nodes of a tree: each root item, and after a node whose key is open its children, deeply.
  * Pure: no input is changed. A key that occurs twice logs one `CocoKits:` error in development; the later node is
  * left out with its whole subtree, and its children are not read. Keys in `expandedKeys` or `value` that no node
- * has are ignored.
+ * has are ignored. With `cascade`, one more walk of the whole data, closed subtrees too, marks each node with some
+ * but not all of its descendants in the value as `indeterminate`.
  *
  * @param items - The root items.
  * @param options - How to read a key and the children, and the open and selected keys.
@@ -27,6 +29,7 @@ function isDevelopment(): boolean {
 export function flattenTree<T>(items: readonly T[], options: FlattenTreeOptions<T>): TreeNode<T>[] {
   const open = new Set(options.expandedKeys);
   const selected = new Set(options.value);
+  const mixed = options.cascade ? indeterminateKeys(items, options, options.value) : new Set<string>();
   const seen = new Set<string>();
   const duplicates = new Set<string>();
   const nodes: TreeNode<T>[] = [];
@@ -52,6 +55,7 @@ export function flattenTree<T>(items: readonly T[], options: FlattenTreeOptions<
         hasChildren: children.length > 0,
         expanded,
         selected: selected.has(key),
+        indeterminate: mixed.has(key),
       });
       if (expanded) visit(children, level + 1, key);
     });

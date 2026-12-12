@@ -35,6 +35,7 @@ describe('flattenTree', () => {
         hasChildren: true,
         expanded: true,
         selected: false,
+        indeterminate: false,
       },
       {
         key: 'app',
@@ -45,6 +46,7 @@ describe('flattenTree', () => {
         hasChildren: true,
         expanded: true,
         selected: false,
+        indeterminate: false,
       },
       {
         key: 'main',
@@ -55,6 +57,7 @@ describe('flattenTree', () => {
         hasChildren: false,
         expanded: false,
         selected: true,
+        indeterminate: false,
       },
       {
         key: 'util',
@@ -65,6 +68,7 @@ describe('flattenTree', () => {
         hasChildren: false,
         expanded: false,
         selected: false,
+        indeterminate: false,
       },
       {
         key: 'index',
@@ -75,6 +79,7 @@ describe('flattenTree', () => {
         hasChildren: false,
         expanded: false,
         selected: false,
+        indeterminate: false,
       },
       {
         key: 'docs',
@@ -85,6 +90,7 @@ describe('flattenTree', () => {
         hasChildren: false,
         expanded: false,
         selected: false,
+        indeterminate: false,
       },
       {
         key: 'readme',
@@ -95,6 +101,7 @@ describe('flattenTree', () => {
         hasChildren: false,
         expanded: false,
         selected: false,
+        indeterminate: false,
       },
     ]);
     expect(nodes[0]?.item).toBe(items[0]);
@@ -142,5 +149,38 @@ describe('flattenTree', () => {
       nodesOf(['src']);
       expect(error).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('flattenTree indeterminate', () => {
+  const read = (expandedKeys: string[], value: string[], cascade: boolean | undefined): string[] =>
+    flattenTree(items, { getKey, getChildren, expandedKeys, value, cascade })
+      .filter((node) => node.indeterminate)
+      .map((node) => node.key);
+
+  it('is false on every node without cascade', () => {
+    expect(read(['src', 'app'], ['main'], undefined)).toEqual([]);
+    expect(read(['src', 'app'], ['main'], false)).toEqual([]);
+  });
+
+  it('marks a node with some, not all, descendants in the value, also under a closed parent', () => {
+    expect(read(['src', 'app'], ['main'], true)).toEqual(['src', 'app']);
+    expect(read([], ['main'], true)).toEqual(['src']);
+  });
+
+  it('is false with none or all descendants selected, for a leaf and for a node without children', () => {
+    expect(read(['src'], [], true)).toEqual([]);
+    expect(read(['src'], ['app', 'main', 'util', 'index'], true)).toEqual([]);
+    expect(read(['src'], ['src', 'docs', 'readme'], true)).toEqual([]);
+  });
+
+  it('does not count the later subtree of a duplicate key', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const twice: Item[] = [
+      { id: 'a', children: [{ id: 'x' }] },
+      { id: 'b', children: [{ id: 'a', children: [{ id: 'y' }] }] },
+    ];
+    const nodes = flattenTree(twice, { getKey, getChildren, expandedKeys: ['b'], value: ['y'], cascade: true });
+    expect(nodes.filter((node) => node.indeterminate)).toEqual([]);
   });
 });

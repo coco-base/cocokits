@@ -1,12 +1,13 @@
 import type { ComponentMeta } from '@cocokits/shared';
 
 /** Tree meta: data for tests and docs, never read at runtime. */
-export const treeMeta: ComponentMeta<'root' | 'item' | 'itemIndicator'> = {
+export const treeMeta: ComponentMeta<'root' | 'item' | 'itemIndicator' | 'itemCheckbox'> = {
   apg: 'https://www.w3.org/WAI/ARIA/apg/patterns/treeview/',
   dataAttrs: {
     root: [],
-    item: ['data-expandable', 'data-expanded', 'data-selected', 'data-disabled'],
+    item: ['data-expandable', 'data-expanded', 'data-selected', 'data-disabled', 'data-indeterminate'],
     itemIndicator: ['data-expanded'],
+    itemCheckbox: ['data-selected', 'data-indeterminate'],
   },
   dataAttrDetails: {
     'data-expandable': { setWhen: 'The node can open: it has children, or its `expandable` is set.' },
@@ -15,9 +16,13 @@ export const treeMeta: ComponentMeta<'root' | 'item' | 'itemIndicator'> = {
         'The node is expandable and its key is in the expanded keys. The indicator has it while its item has it.',
     },
     'data-selected': { setWhen: 'The key of the node is in the value and `selectionMode` is not `none`.' },
+    'data-indeterminate': {
+      setWhen:
+        'The tree cascades (`multiple` with `propagateSelect` or `bubbleSelect`) and some, but not all, descendants of the node are in the value. The checkbox has it while its item has it.',
+    },
     'data-disabled': { setWhen: 'The node is disabled. Every key skips it and a click does nothing.' },
   },
-  roles: { root: 'tree', item: 'treeitem', itemIndicator: null },
+  roles: { root: 'tree', item: 'treeitem', itemIndicator: null, itemCheckbox: null },
   keyboard: [
     { key: 'Tab / Shift+Tab', context: 'Page', action: 'Moves into the tree on its tab stop and out of it.' },
     {
@@ -45,7 +50,7 @@ export const treeMeta: ComponentMeta<'root' | 'item' | 'itemIndicator'> = {
       key: 'Space',
       context: 'Node',
       action:
-        'Selects the node in `single`, adds or removes it in `multiple`, nothing in `none`; never opens or closes. While a typeahead search runs it extends the search.',
+        'Selects the node in `single`, adds or removes it in `multiple` (with the descendants and parents when `propagateSelect` or `bubbleSelect` is on), nothing in `none`; never opens or closes. While a typeahead search runs it extends the search.',
     },
     {
       key: '*',
@@ -58,6 +63,6 @@ export const treeMeta: ComponentMeta<'root' | 'item' | 'itemIndicator'> = {
       action: 'Focuses the next enabled node whose text starts with the typed text; a repeated character cycles.',
     },
   ],
-  defaultElements: { root: 'div', item: 'div', itemIndicator: 'span' },
+  defaultElements: { root: 'div', item: 'div', itemIndicator: 'span', itemCheckbox: 'span' },
   form: 'None: the Tree is not a form control.',
 };
