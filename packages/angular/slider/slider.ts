@@ -241,7 +241,7 @@ export class CckSlider extends CckFormControlBase {
 
   /**
    * The step of the Page Up and Page Down keys, and of an arrow key with Shift.
-   * @defaultValue 10 × step
+   * @defaultValue 10 times the step
    */
   readonly largeStep = input<number | undefined>(undefined);
 

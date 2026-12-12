@@ -102,7 +102,7 @@ export interface SliderProps extends Omit<FormFieldControlProps, 'filled'> {
   readonly max?: number | undefined;
   /** The distance between two allowed values. @defaultValue 1 */
   readonly step?: number | undefined;
-  /** The step of the Page keys and of Shift with an arrow key. @defaultValue 10 × step */
+  /** The step of the Page keys and of Shift with an arrow key. @defaultValue 10 times the step */
   readonly largeStep?: number | undefined;
   /** How many steps two thumbs keep between them; range only. @defaultValue 0 */
   readonly minStepsBetweenThumbs?: number | undefined;
@@ -141,7 +141,7 @@ export interface SliderScale {
   readonly step: number;
   /** The step of the Page keys and of Shift with an arrow key. */
   readonly largeStep: number;
-  /** The distance two thumbs keep: `minStepsBetweenThumbs × step`. */
+  /** The distance two thumbs keep: `minStepsBetweenThumbs` times the step. */
   readonly gap: number;
   /** The decimals of `step` and `min`: every value is rounded to them. */
   readonly decimals: number;

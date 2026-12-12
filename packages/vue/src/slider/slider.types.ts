@@ -116,7 +116,7 @@ export interface SliderRootProps extends SliderPartProps {
   /**
    * The step of the Page Up and Page Down keys, and of Shift with an arrow key.
    *
-   * @defaultValue 10 × step
+   * @defaultValue 10 times the step
    */
   readonly largeStep?: number | undefined;
   /**
