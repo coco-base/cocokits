@@ -10,7 +10,7 @@ const TREE_ITEM_COLORS = ['default', 'danger'] as const;
 export type TreeOptions = Readonly<{
   size: RootOption<typeof treeSizeModes>;
   color: Option<typeof TREE_ITEM_COLORS, readonly ['item']>;
-  icons: { readonly itemIndicator: ThemeIconName };
+  icons: { readonly itemIndicator: ThemeIconName; readonly itemCheckbox: ThemeIconName };
 }>;
 
 /** The options of the Tree. */
@@ -23,5 +23,5 @@ export const treeOptions: TreeOptions = {
     partNames: ['item'],
     description: 'Color of a node: the text color, or the danger color. The `tone` of `nodeConfig` sets it per node.',
   },
-  icons: { itemIndicator: 'chevron-down' },
+  icons: { itemIndicator: 'chevron-down', itemCheckbox: 'check' },
 };

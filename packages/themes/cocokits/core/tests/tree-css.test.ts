@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { declarationsOf, read, selectorsOf, sizeTokenOf, structureTokenOf, tokensCss } from './css-test-helpers';
+import {
+  declarationsInList,
+  declarationsOf,
+  read,
+  selectorsOf,
+  sizeTokenOf,
+  structureTokenOf,
+  tokensCss,
+} from './css-test-helpers';
 
 const css = read('dist', 'components', 'tree.css');
 const item = '.cck-tree > .cck-tree__item';
 const indicator = `${item} > .cck-tree__item-indicator`;
+const checkbox = `${item} > .cck-tree__item-checkbox`;
 /** The built sheet also holds the SvgIcon rules; the rules below are about the tree. */
 const ownSelectors = (): string[] => selectorsOf(css).filter((selector) => !selector.startsWith('.cck-svg-icon'));
 const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
@@ -90,6 +99,31 @@ describe('tree output', () => {
     expect(declarationsOf(forced, `${item}[data-color=danger]`)).toContain('CanvasText');
     expect(forced).toContain('GrayText');
     expect(forced).toContain('opacity: 1');
+  });
+
+  it('draws the checkbox as a 24px part with a box, a tick for selected and a dash for indeterminate', () => {
+    const own = declarationsOf(css, checkbox) ?? '';
+    expect(own).toContain('display: inline-flex');
+    expect(own).toContain('min-inline-size: var(--cck-tree-item-checkbox-min-size)');
+    expect(own).toContain('min-block-size: var(--cck-tree-item-checkbox-min-size)');
+    expect(own).toContain('color: transparent');
+    expect(declarationsOf(css, `${checkbox}[hidden]`)).toContain('display: none');
+    expect(declarationsOf(css, `${checkbox}::before`)).toContain('inline-size: var(--cck-tree-item-checkbox-size)');
+    expect(declarationsOf(css, `${checkbox}[data-selected]`)).toContain('item-checkbox-mark-color');
+    expect(declarationsInList(css, `${checkbox}[data-selected]::before`)).toContain('item-checkbox-checked-bg');
+    expect(declarationsInList(css, `${checkbox}[data-indeterminate]::before`)).toContain('item-checkbox-checked-bg');
+    expect(declarationsOf(css, `${checkbox}[data-indeterminate]::after`)).toContain('content');
+    expect(sizeTokenOf('.cck-tree', 'sm', 'tree-item-checkbox-size')).toBe('var(--cck-size-14)');
+    expect(sizeTokenOf('.cck-tree', 'lg', 'tree-item-checkbox-size')).toBe('var(--cck-size-20)');
+    expect(structureTokenOf('.cck-tree', 'tree-item-checkbox-min-size')).toBe('var(--cck-size-24)');
+    expect(structureTokenOf('.cck-tree', 'tree-item-checkbox-checked-bg')).toBe('var(--cck-color)');
+  });
+
+  it('keeps the filled checkbox box visible in forced colors', () => {
+    expect(declarationsInList(forced, `${checkbox}[data-selected]::before`)).toContain('Highlight');
+    expect(declarationsInList(forced, `${checkbox}[data-indeterminate]::before`)).toContain('Highlight');
+    expect(declarationsOf(forced, `${checkbox}[data-selected]`)).toContain('HighlightText');
+    expect(declarationsOf(forced, `${checkbox}[data-indeterminate]::after`)).toContain('HighlightText');
   });
 
   it('has the size tokens per mode, a row of 24px or more, and the structure tokens', () => {

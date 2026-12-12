@@ -29,7 +29,7 @@ describe('cocokitsThemeConfig tree', () => {
   it('takes the size modes from the generated token modes and names the indicator icon', () => {
     expect(options.size.values).toBe(treeSizeModes);
     expect(options.size.default).toBe(treeSizeDefaultMode);
-    expect(options.icons).toEqual({ itemIndicator: 'chevron-down' });
+    expect(options.icons).toEqual({ itemIndicator: 'chevron-down', itemCheckbox: 'check' });
   });
 
   it('resolves the default, an own value and null, each on its own part only', () => {

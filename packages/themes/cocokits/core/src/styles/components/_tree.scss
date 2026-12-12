@@ -10,6 +10,7 @@
 // the indicator turns over `prefers-reduced-motion: no-preference` only.
 $item: '.cck-tree > .cck-tree__item';
 $indicator: '#{$item} > .cck-tree__item-indicator';
+$checkbox: '#{$item} > .cck-tree__item-checkbox';
 $indent: var(--cck-tree-indent, calc(var(--cck-tree-item-indicator-min-size) + var(--cck-tree-item-gap)));
 $level: calc((var(--tree-level, 1) - 1) * #{$indent});
 
@@ -126,6 +127,73 @@ $level: calc((var(--tree-level, 1) - 1) * #{$indent});
     }
   }
 
+  // The checkbox of a node (`multiple` only; the base hides it otherwise): a part of at least 24px each way, the pointer
+  // target, with the box drawn at the Checkbox look in `::before` (behind the content, in the stacking context of the
+  // part), the theme's tick as its icon child and the dash in `::after`. The tick takes the part's color, so it is
+  // transparent until the node is selected. A selected node fills the box with the active color; an indeterminate one
+  // shows the dash and no tick.
+  #{$checkbox} {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    isolation: isolate;
+    min-inline-size: var(--cck-tree-item-checkbox-min-size);
+    min-block-size: var(--cck-tree-item-checkbox-min-size);
+    font-size: var(--cck-tree-item-checkbox-icon-size);
+    color: transparent;
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
+
+    &::before {
+      content: '';
+      box-sizing: border-box;
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 50%;
+      z-index: -1;
+      translate: -50% -50%;
+      inline-size: var(--cck-tree-item-checkbox-size);
+      block-size: var(--cck-tree-item-checkbox-size);
+      border: var(--cck-tree-item-checkbox-border-width) solid var(--cck-tree-item-checkbox-border-color);
+      border-radius: min(var(--cck-tree-item-checkbox-radius), calc(var(--cck-tree-item-checkbox-size) * 0.3));
+      background-color: var(--cck-tree-item-checkbox-bg);
+    }
+
+    &[data-selected] {
+      color: var(--cck-tree-item-checkbox-mark-color);
+    }
+
+    &[data-selected]::before,
+    &[data-indeterminate]::before {
+      border-color: var(--cck-tree-item-checkbox-checked-bg);
+      background-color: var(--cck-tree-item-checkbox-checked-bg);
+    }
+
+    // The dash: a bar across the middle of the box, in place of the tick.
+    &[data-indeterminate] {
+      color: transparent;
+    }
+
+    &[data-indeterminate]::after {
+      content: '';
+      box-sizing: border-box;
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 50%;
+      translate: -50% -50%;
+      inline-size: calc(var(--cck-tree-item-checkbox-size) * 0.6);
+      block-size: max(2px, var(--cck-tree-item-checkbox-border-width));
+      border-radius: 1px;
+      background-color: var(--cck-tree-item-checkbox-mark-color);
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     #{$indicator} {
       transition: rotate var(--cck-tree-item-indicator-duration) ease-out;
@@ -158,6 +226,22 @@ $level: calc((var(--tree-level, 1) - 1) * #{$indent});
 
     #{$indicator} {
       color: CanvasText;
+    }
+
+    #{$checkbox} {
+      &[data-selected]::before,
+      &[data-indeterminate]::before {
+        border-color: Highlight;
+        background-color: Highlight;
+      }
+
+      &[data-selected] {
+        color: HighlightText;
+      }
+
+      &[data-indeterminate]::after {
+        background-color: HighlightText;
+      }
     }
   }
 }
