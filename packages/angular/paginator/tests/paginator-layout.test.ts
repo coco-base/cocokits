@@ -63,7 +63,7 @@ describe('Paginator layout inputs', () => {
     expect([...(nav?.children ?? [])].map((child) => child.className)).toEqual(expected(combination).controls);
   });
 
-  it('has no public method of the Material paginator and no output other than the two models', async () => {
+  it('has no page-navigation method and no output other than the two models', async () => {
     const { fixture } = await render(Host);
     const paginator = fixture.debugElement.query((el) => el.name === 'cck-paginator').componentInstance as Record<
       string,
