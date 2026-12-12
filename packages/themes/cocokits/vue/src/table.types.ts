@@ -12,13 +12,13 @@ export type TableRowColor = TableOptions['color']['values'][number];
 
 /**
  * Props of the cocokits TableRoot. It renders the base TableRoot and supplies `size`, `gridLines`, `hoverEffect`,
- * `stickyHeader`, `stickyFooter`, `stickyFirstColumn` and `stickyLastColumn` to it, which renders the `data-*`
+ * `striped`, `stickyHeader`, `stickyFooter`, `stickyFirstColumn` and `stickyLastColumn` to it, which renders the `data-*`
  * attributes on the root. Each option resolves as own option, then `ThemeProvider` override, then config default;
  * `null` removes the attribute. Bind the sort with `v-model:sort` and the expanded rows with
  * `v-model:expandedKeys`; native attributes fall through to the base.
  *
  * @example
- * <TableRoot aria-label="Orders" size="sm" grid-lines="full" hover-effect>
+ * <TableRoot aria-label="Orders" size="sm" grid-lines="full" hover-effect striped>
  *   <TableBody><TableRow><TableCell>$20</TableCell></TableRow></TableBody>
  * </TableRoot>
  * @cckPart root
@@ -36,6 +36,10 @@ export interface TableRootProps extends BaseTableRootProps {
    * Highlights the body row under the pointer.
    */
   readonly hoverEffect?: boolean | null | undefined;
+  /**
+   * Gives every second body row a tint. The rows need an `index` for it.
+   */
+  readonly striped?: boolean | null | undefined;
   /**
    * Keeps the header cells at the top of the scroll box. Needs a container with a fixed height that scrolls.
    */

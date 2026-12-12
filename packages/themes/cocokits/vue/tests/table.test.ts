@@ -27,6 +27,7 @@ const ATTRIBUTES = [
   'data-size',
   'data-grid-lines',
   'data-hover-effect',
+  'data-striped',
   'data-sticky-header',
   'data-sticky-footer',
   'data-sticky-first-column',
@@ -34,6 +35,7 @@ const ATTRIBUTES = [
 ] as const;
 const FLAGS = [
   ['hoverEffect', 'data-hover-effect'],
+  ['striped', 'data-striped'],
   ['stickyHeader', 'data-sticky-header'],
   ['stickyFooter', 'data-sticky-footer'],
   ['stickyFirstColumn', 'data-sticky-first-column'],
