@@ -8,7 +8,7 @@ import { CckLabelImports } from '@cocokits/angular/label';
 import { autocompleteAnatomy } from '@cocokits/machines/autocomplete';
 import { chipListAnatomy } from '@cocokits/machines/chip-list';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { stubOverlayApis } from './overlay-stubs';
+import { stubOverlayApis } from '../../tests/overlay-stubs';
 import { CckChipListImports, type ChipListChangeDetails } from '../index';
 import { must } from './fixtures';
 

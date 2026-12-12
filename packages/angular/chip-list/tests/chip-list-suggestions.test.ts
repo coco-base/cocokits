@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
 import type { ChipListEntry } from '@cocokits/machines/chip-list';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { stubOverlayApis } from './overlay-stubs';
+import { stubOverlayApis } from '../../tests/overlay-stubs';
 import { CckChipListImports, type ChipListChangeDetails } from '../index';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -12,7 +12,7 @@ type User = ReturnType<typeof userEvent.setup>;
 @Component({
   imports: [...CckChipListImports, ...CckAutocompleteImports],
   template: `
-    <div #root (keydowncapture)="(0)">
+    <div data-testid="root">
       <cck-chip-list
         aria-label="Fruits"
         [(value)]="value"
@@ -253,9 +253,8 @@ const rows: readonly Row[] = [
     start: [],
     text: 'ap',
     highlight: 'Apple',
-    act: async () => {
-      pressPreventedEnter();
-      await Promise.resolve();
+    act: async (user) => {
+      await pressPreventedEnter(user);
     },
     check: (host) => {
       expect(host.seen).toHaveLength(0);
@@ -267,9 +266,8 @@ const rows: readonly Row[] = [
     name: '16 a prevented Enter is left alone with no option shown',
     start: [],
     text: 'kiwi',
-    act: async () => {
-      pressPreventedEnter();
-      await Promise.resolve();
+    act: async (user) => {
+      await pressPreventedEnter(user);
     },
     check: (host) => {
       expect(host.seen).toHaveLength(0);
@@ -278,11 +276,15 @@ const rows: readonly Row[] = [
   },
 ];
 
-/** An Enter whose default was prevented before the list and the Autocomplete saw it, as a listener above them does. */
-function pressPreventedEnter(): void {
-  const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
-  event.preventDefault();
-  box().dispatchEvent(event);
+/** An Enter a capture listener on the list root prevents before the text box and its Autocomplete see it. */
+async function pressPreventedEnter(user: User): Promise<void> {
+  const root = screen.getByTestId('root');
+  const prevent = (event: KeyboardEvent): void => {
+    if (event.key === 'Enter') event.preventDefault();
+  };
+  root.addEventListener('keydown', prevent, { capture: true });
+  await user.keyboard('{Enter}');
+  root.removeEventListener('keydown', prevent, { capture: true });
 }
 
 describe('Chip list with suggestions', () => {

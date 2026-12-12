@@ -16,6 +16,12 @@ const EXCEPTIONS = [
     reason: 'The test registers a consumer click listener on the host element, as a consumer would.',
   },
   {
+    files: ['packages/angular/chip-list/tests/chip-list-suggestions.test.ts'],
+    rules: ['no-restricted-properties'],
+    reason:
+      'Criterion 19 rows 15 and 16 need a capture keydown listener on the list root that prevents Enter before the text box sees it; a template listener cannot capture.',
+  },
+  {
     files: ['packages/themes/cocokits/angular/tests/button-theme.test.ts'],
     rules: ['no-restricted-syntax'],
     reason: 'Asserts the public class name; a theme layer cannot import the machine anatomy (layer rules).',
