@@ -6,6 +6,7 @@ import {
   displayDay,
   firstDayOf,
   monthStart,
+  shownView,
   nativeDay,
   pageStartYear,
 } from './calendar-dates';
@@ -158,7 +159,7 @@ function yearTarget(day: CalendarDate, move: Move): CalendarDate {
  * @returns The new focused date at local midnight.
  */
 export function moveFocusedDate(state: CalendarState, key: string, shiftKey: boolean): Date {
-  const view = state.view ?? 'day';
+  const view = shownView(state);
   const day = displayDay(state.focusedDate, state.locale);
   const base = MOVES[key];
   if (base === undefined) return state.focusedDate;

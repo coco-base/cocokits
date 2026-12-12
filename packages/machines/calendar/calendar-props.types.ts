@@ -46,11 +46,13 @@ export interface CalendarPagerProps extends CalendarPartProps {
 export interface CalendarViewTriggerProps extends CalendarPartProps {
   /** Always `'button'`. */
   readonly type: 'button';
-  /** The label function of the period: "December 2026, choose month and year". */
+  /** The label function of the period: "December 2026, choose month and year"; the heading text when `minView` is `year`. */
   readonly 'aria-label': string;
+  /** `'true'` when `minView` is `year`: the button keeps focus and does nothing. */
+  readonly 'aria-disabled'?: 'true' | undefined;
   /** Native `disabled`, while the calendar is disabled. */
   readonly disabled?: true | undefined;
-  /** Present while the calendar is disabled. */
+  /** Present while the calendar is disabled, or while `minView` is `year`. */
   readonly 'data-disabled'?: '' | undefined;
   /** Sends `VIEW.CLICK`. */
   readonly onClick: (event: Event) => void;

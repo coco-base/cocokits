@@ -7,7 +7,9 @@ import {
   displayDay,
   monthStart,
   nativeDay,
+  shownView,
   startOfDay,
+  yearStart,
 } from './calendar-dates';
 import { moveFocusedDate } from './calendar-keymap';
 import { buildLayout, monthCount, resolveVisibleStart } from './calendar-layout';
@@ -17,6 +19,7 @@ import type {
   CalendarState,
   CalendarTransition,
   CalendarValue,
+  CalendarView,
 } from './calendar.types';
 
 /**
@@ -48,7 +51,7 @@ function focusMove(state: CalendarState, focusedDate: Date): CalendarTransition 
   if (dayKey(focusedDate) === dayKey(state.focusedDate)) return {};
   const next = { ...state, focusedDate };
   const visible = resolveVisibleStart(next);
-  const preview = state.anchor != null && (state.view ?? 'day') === 'day';
+  const preview = state.anchor != null && shownView(state) === 'day';
   return {
     focusedDate,
     ...(compareDays(visible, resolveVisibleStart(state)) === 0 ? {} : { visibleStart: visible }),
@@ -77,7 +80,7 @@ function pick(state: CalendarState, cell: CalendarCellState): CalendarTransition
 }
 
 function openPeriod(state: CalendarState, cell: CalendarCellState): CalendarTransition {
-  const view = state.view ?? 'day';
+  const view = shownView(state);
   const day = displayDay(state.focusedDate, state.locale);
   const target = displayDay(cell.date, state.locale);
   const next = view === 'year' ? day.set({ year: target.year }) : day.set({ year: target.year, month: target.month });
@@ -89,10 +92,26 @@ function openPeriod(state: CalendarState, cell: CalendarCellState): CalendarTran
   };
 }
 
+function pickPeriod(state: CalendarState, cell: CalendarCellState): CalendarTransition {
+  const day = displayDay(state.focusedDate, state.locale);
+  const target = displayDay(cell.date, state.locale);
+  const focused = day.set(cell.view === 'year' ? { year: target.year } : { year: target.year, month: target.month });
+  const moved = focusMove(state, clampDate(nativeDay(focused), state.min, state.max));
+  if (state.readonly === true) return moved;
+  const current = state.value instanceof Date ? state.value : null;
+  if (current !== null) {
+    const held = displayDay(current, state.locale);
+    if (held.year === target.year && (cell.view === 'year' || held.month === target.month)) return moved;
+  }
+  const first = cell.view === 'year' ? yearStart(target) : monthStart(target);
+  const date = clampDate(nativeDay(first), state.min, state.max);
+  return { ...moved, value: withDatePart(current, toCalendarDate(date)) };
+}
+
 function page(state: CalendarState, direction: 1 | -1): CalendarTransition {
   const layout = buildLayout(state);
   if (state.disabled === true || (direction < 0 ? layout.prevDisabled : layout.nextDisabled)) return {};
-  const view = state.view ?? 'day';
+  const view = shownView(state);
   const day = displayDay(state.focusedDate, state.locale);
   if (view === 'month')
     return { focusedDate: clampDate(nativeDay(day.add({ years: direction })), state.min, state.max) };
@@ -112,18 +131,28 @@ function page(state: CalendarState, direction: 1 | -1): CalendarTransition {
 function click(state: CalendarState, date: Date): CalendarTransition {
   const cell = findCell(state, date);
   if (cell === undefined || cell.disabled) return {};
-  return (state.view ?? 'day') === 'day' ? pick(state, cell) : openPeriod(state, cell);
+  const view = shownView(state);
+  if (view === 'day') return pick(state, cell);
+  return view === (state.minView ?? 'day') ? pickPeriod(state, cell) : openPeriod(state, cell);
 }
 
 function preview(state: CalendarState, date: Date): CalendarTransition {
   const current = state.preview ?? state.anchor;
-  const active = state.anchor != null && (state.view ?? 'day') === 'day';
+  const active = state.anchor != null && shownView(state) === 'day';
   return active && current != null && dayKey(date) !== dayKey(current) ? { preview: startOfDay(date) } : {};
 }
 
+function nextView(view: CalendarView, minView: CalendarView): CalendarView {
+  if (view === 'day' || (view === 'month' && minView === 'month')) return 'year';
+  return minView === 'month' ? 'month' : 'day';
+}
+
 function toggleView(state: CalendarState): CalendarTransition {
+  const view = shownView(state);
+  const minView = state.minView ?? 'day';
+  if (minView === 'year') return {};
   return {
-    view: (state.view ?? 'day') === 'day' ? 'year' : 'day',
+    view: nextView(view, minView),
     visibleStart: nativeDay(monthStart(displayDay(state.focusedDate, state.locale))),
   };
 }
@@ -135,7 +164,9 @@ function toggleView(state: CalendarState): CalendarTransition {
  *   next view; on an unavailable day it only moves the focused date.
  * - A key moves the focused date by the rules of the keymap; paging moves the visible months.
  * - Previous and next page by month, year or 24 years; they do nothing at `min` and `max`.
- * - The view trigger opens the year view from the day view, and returns to the day view from the others.
+ * - A click on a month or year in the `minView` view sets the value to the first day of it (time kept, clamped).
+ * - The view trigger opens the year view from the day view, and returns to the day view from the others (to the
+ *   month view when `minView` is `month`); it does nothing when `minView` is `year`.
  * - Escape drops the anchor of a range.
  *
  * @param state - The calendar state.

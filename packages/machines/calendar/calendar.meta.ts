@@ -41,7 +41,7 @@ export const calendarMeta: ComponentMeta<CalendarPartName> = {
     },
     'data-disabled': {
       setWhen:
-        'On the root while the calendar is disabled. On a previous or next button: the page is outside `min` / `max`, or the calendar is disabled. On a cell: outside `min` / `max`, an outside day, blocked while a range is picked, or the calendar is disabled.',
+        'On the root while the calendar is disabled. On the view trigger: the calendar is disabled, or `minView` is `year`. On a previous or next button: the page is outside `min` / `max`, or the calendar is disabled. On a cell: outside `min` / `max`, an outside day, blocked while a range is picked, or the calendar is disabled.',
     },
     'data-readonly': { setWhen: 'The calendar is read-only: the user can move around but not select.' },
     'data-weekend': { setWhen: 'The weekday or the day is a weekend day of the locale.' },
@@ -130,6 +130,11 @@ export const calendarMeta: ComponentMeta<CalendarPartName> = {
       key: 'Enter / Space',
       context: 'a year; a month',
       action: 'Opens the month view of the year; the day view of the month. Native: the button click.',
+    },
+    {
+      key: 'Enter / Space',
+      context: 'a month or a year in the `minView` view',
+      action: 'Selects it: the value is its first day; the view stays. Native: the button click.',
     },
     {
       key: 'Tab / Shift+Tab',

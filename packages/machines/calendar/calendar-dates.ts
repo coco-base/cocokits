@@ -6,12 +6,21 @@ import {
   type CalendarDate,
   type DayOfWeek,
 } from '@cocokits/cdk/date';
-import type { CalendarState } from './calendar.types';
+import type { CalendarState, CalendarView } from './calendar.types';
 
 /** Years in one page of the year view. */
 export const YEARS_PER_PAGE = 24;
 /** Cells per row of the month and year views. */
 export const CELLS_PER_ROW = 4;
+
+const VIEW_ORDER: readonly CalendarView[] = ['day', 'month', 'year'];
+
+/** The view that is shown: the larger of `view` and `minView` (order day, month, year). */
+export function shownView(state: Pick<CalendarState, 'view' | 'minView'>): CalendarView {
+  const view = state.view ?? 'day';
+  const min = state.minView ?? 'day';
+  return VIEW_ORDER.indexOf(view) < VIEW_ORDER.indexOf(min) ? min : view;
+}
 
 /** A number that orders days: `YYYYMMDD` of the local day. */
 export function dayKey(date: Date): number {

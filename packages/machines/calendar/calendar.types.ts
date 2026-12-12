@@ -109,6 +109,11 @@ export interface CalendarState extends CalendarConfig {
   readonly visibleStart?: Date | undefined;
   /** @defaultValue 'day' */
   readonly view?: CalendarView | undefined;
+  /**
+   * The smallest view: the view where a pick sets the value. `month` and `year` pick the first day of the period.
+   * The shown view is never smaller. Single selection only. @defaultValue 'day'
+   */
+  readonly minView?: CalendarView | undefined;
   /** The first day that can be picked. */
   readonly min?: Date | null | undefined;
   /** The last day that can be picked. */

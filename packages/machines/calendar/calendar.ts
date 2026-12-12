@@ -67,6 +67,14 @@ export function getCalendarProps(state: CalendarState, send: (event: CalendarEve
       send({ type: direction === 'previous' ? 'PREV.CLICK' : 'NEXT.CLICK', event });
     },
   });
+  const minView = state.minView ?? 'day';
+  const inert = minView === 'year';
+  const viewTriggerLabel = (): string => {
+    if (inert) return layout.heading;
+    return view === 'day' || (view === 'month' && minView === 'month')
+      ? labels.chooseMonthAndYear(layout.heading)
+      : labels.chooseDate(layout.heading);
+  };
   const isTabStop = (cell: CalendarCellState): boolean => {
     if (disabled) return false;
     if (cell.view === 'day') return !cell.outsideMonth && dayKey(cell.date) === dayKey(state.focusedDate);
@@ -94,9 +102,10 @@ export function getCalendarProps(state: CalendarState, send: (event: CalendarEve
     viewTrigger: {
       class: classes.viewTrigger,
       type: 'button',
-      'aria-label': view === 'day' ? labels.chooseMonthAndYear(layout.heading) : labels.chooseDate(layout.heading),
+      'aria-label': viewTriggerLabel(),
+      'aria-disabled': inert && !disabled ? 'true' : undefined,
       disabled: disabled ? true : undefined,
-      'data-disabled': dataAttr(disabled),
+      'data-disabled': dataAttr(disabled || inert),
       onClick: (event) => {
         if (event.defaultPrevented) return;
         send({ type: 'VIEW.CLICK', event });

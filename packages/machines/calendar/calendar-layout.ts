@@ -8,6 +8,7 @@ import {
   monthStart,
   nativeDay,
   pageStartYear,
+  shownView,
   weeksOf,
   yearStart,
 } from './calendar-dates';
@@ -244,7 +245,7 @@ function yearView(context: Context, labels: CalendarLabels): Shown {
 
 /** Computes what is drawn: the heading, the weekday columns, the grids and whether paging is possible. */
 export function buildLayout(state: CalendarState): CalendarLayout {
-  const view: CalendarView = state.view ?? 'day';
+  const view: CalendarView = shownView(state);
   const labels = resolveLabels(state);
   const context: Context = {
     state,
