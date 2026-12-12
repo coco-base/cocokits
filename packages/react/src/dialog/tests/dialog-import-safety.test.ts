@@ -50,5 +50,5 @@ describe('@cocokits/react/dialog import safety', () => {
       'Dialog.Body',
       'Dialog.Footer',
     ]);
-  });
+  }, 60_000); // first import compiles the whole entry cold, which is slow while other workers run
 });
