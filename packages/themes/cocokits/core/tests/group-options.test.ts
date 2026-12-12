@@ -132,6 +132,26 @@ const PLACEMENT: Readonly<Record<string, readonly string[] | undefined>> = {
     'background-color',
     'color',
   ],
+  // A Chip list that hosts the Autocomplete input draws its text box with that input too: the list sets every
+  // property of the input's box rules back to the plain text box, with its own placeholder token.
+  'chip-list autocomplete': [
+    'min-block-size',
+    'padding',
+    'border',
+    'border-color',
+    'border-style',
+    'border-radius',
+    'background-color',
+    'box-shadow',
+    'outline',
+    'color',
+    'font-family',
+    'font-size',
+    'line-height',
+    'letter-spacing',
+    'opacity',
+    'transition',
+  ],
   'chip-list chip': [
     'block-size',
     'gap',

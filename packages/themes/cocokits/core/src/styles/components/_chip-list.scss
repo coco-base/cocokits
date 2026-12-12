@@ -156,6 +156,39 @@
     }
   }
 
+  // A hosted list (a Chip list in an Autocomplete) draws its text box with the Autocomplete input as well, so the
+  // input class sits beside the list's own. The Autocomplete input draws a box; here the text box is the plain one,
+  // so every property a rule of `.cck-autocomplete__input` sets goes back to the plain text box's value. The
+  // selectors are more specific than each of those rules (the rest `(0,2,0)` beats the `:where()` states, the focus
+  // `(0,3,0)` beats `:focus-visible`, the placeholder `(0,2,1)` beats `::placeholder`), so the order of the sheets
+  // does not matter. The box and its focus ring are the list's.
+  .cck-chip-list > .cck-autocomplete__input {
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    opacity: 1;
+    transition: none;
+
+    &::placeholder {
+      color: var(--cck-chip-list-placeholder-color);
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-color: currentcolor;
+      box-shadow: none;
+    }
+  }
+
   @media (forced-colors: active) {
     .cck-chip-list {
       border-color: CanvasText;
@@ -181,6 +214,21 @@
 
     .cck-form-field__input-wrapper > .cck-chip-list:has(> .cck-chip-list__input:focus-visible) {
       outline: none;
+    }
+
+    // The same reset against the forced-colors rules of the Autocomplete input.
+    .cck-chip-list > .cck-autocomplete__input {
+      border-color: currentcolor;
+      border-style: none;
+      color: inherit;
+
+      &:where([data-disabled], :disabled)::placeholder {
+        color: var(--cck-chip-list-placeholder-color);
+      }
+
+      &:focus-visible {
+        outline: none;
+      }
     }
   }
 }
