@@ -7,6 +7,7 @@ export {
   getPageIndexAfterPageSizeChange,
   getPageItems,
   getPageTarget,
+  getPageWindowStart,
   getPaginatorProps,
   getRangeDetails,
   resolvePageSize,

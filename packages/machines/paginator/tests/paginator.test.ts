@@ -6,6 +6,7 @@ import {
   getPageIndexAfterPageSizeChange,
   getPageItems,
   getPageTarget,
+  getPageWindowStart,
   getPaginatorProps,
   getRangeDetails,
   paginatorAnatomy,
@@ -102,6 +103,101 @@ describe('getPageItems', () => {
       expect(pageIndexes(getPageItems(pageIndex, 20, siblingCount, showEdges))).toEqual(expected);
     },
   );
+});
+
+describe('still page window', () => {
+  /** The adapter's memory: a press remembers the window it leads to, decided from the window on screen. */
+  interface Harness {
+    pageCount: number;
+    siblingCount: number;
+    showEdges: boolean;
+    pageIndex: number;
+    windowStart: number | undefined;
+  }
+  const view = (h: Harness) => {
+    const start = getPageWindowStart(h.pageIndex, h.pageCount, h.siblingCount, h.showEdges, h.windowStart);
+    return getPageItems(h.pageIndex, h.pageCount, h.siblingCount, h.showEdges, start);
+  };
+  const press = (h: Harness, pageIndex: number): Harness => {
+    const onScreen = getPageWindowStart(h.pageIndex, h.pageCount, h.siblingCount, h.showEdges, h.windowStart);
+    return {
+      ...h,
+      pageIndex,
+      windowStart: getPageWindowStart(pageIndex, h.pageCount, h.siblingCount, h.showEdges, onScreen),
+    };
+  };
+  const write = (h: Harness, pageIndex: number): Harness => ({ ...h, pageIndex });
+  const start = (pageIndex: number, pageCount: number, siblingCount: number, showEdges: boolean): Harness => ({
+    pageCount,
+    siblingCount,
+    showEdges,
+    pageIndex,
+    windowStart: undefined,
+  });
+
+  const cases = [false, true].flatMap((showEdges) =>
+    [0, 1, 2, 3].flatMap((siblingCount) =>
+      Array.from({ length: 31 }, (_, pageCount) => ({ showEdges, siblingCount, pageCount })),
+    ),
+  );
+
+  it('gives the centred output without a window start', () => {
+    for (const { showEdges, siblingCount, pageCount } of cases) {
+      for (let pageIndex = 0; pageIndex < Math.max(pageCount, 1); pageIndex++) {
+        const centred = getPageWindowStart(pageIndex, pageCount, siblingCount, showEdges);
+        expect(getPageItems(pageIndex, pageCount, siblingCount, showEdges, centred)).toEqual(
+          getPageItems(pageIndex, pageCount, siblingCount, showEdges),
+        );
+      }
+    }
+  });
+
+  it('keeps every item when a drawn page is pressed', () => {
+    for (const { showEdges, siblingCount, pageCount } of cases) {
+      for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+        const before = start(pageIndex, pageCount, siblingCount, showEdges);
+        const items = view(before);
+        for (const item of items) {
+          if (item.type === 'page') expect(view(press(before, item.pageIndex))).toEqual(items);
+        }
+      }
+    }
+  });
+
+  it('keeps the item count and draws the new page after previous, next, first and last', () => {
+    for (const { showEdges, siblingCount, pageCount } of cases) {
+      for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+        const before = start(pageIndex, pageCount, siblingCount, showEdges);
+        for (const next of [pageIndex - 1, pageIndex + 1, 0, pageCount - 1]) {
+          if (next < 0 || next >= pageCount) continue;
+          const after = view(press(before, next));
+          expect(after).toHaveLength(view(before).length);
+          expect(pageIndexes(after)).toContain(next);
+        }
+      }
+    }
+  });
+
+  it('moves only when the page leaves the window (24 pages, 2 siblings, no edges)', () => {
+    let h = start(3, 24, 2, false);
+    expect(pageIndexes(view(h))).toEqual([1, 2, 3, 4, 5]);
+    h = press(h, 4);
+    expect(pageIndexes(view(h))).toEqual([1, 2, 3, 4, 5]);
+    h = press(h, 5);
+    expect(pageIndexes(view(h))).toEqual([1, 2, 3, 4, 5]);
+    h = press(h, 6);
+    expect(pageIndexes(view(h))).toEqual([4, 5, 6, 7, 8]);
+    h = write(h, 5);
+    expect(pageIndexes(view(h))).toEqual([4, 5, 6, 7, 8]);
+    h = write(h, 0);
+    expect(pageIndexes(view(h))).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it('moves a kept start back inside a smaller range', () => {
+    expect(getPageWindowStart(4, 6, 2, false, 10)).toBe(1);
+    expect(getPageWindowStart(0, 3, 2, false, 5)).toBe(0);
+    expect(getPageWindowStart(0, 0, 2, false, 5)).toBe(0);
+  });
 });
 
 describe('page size', () => {

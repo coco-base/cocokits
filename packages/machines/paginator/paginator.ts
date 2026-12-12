@@ -52,17 +52,37 @@ const range = (from: number, to: number): number[] =>
 const pages = (indexes: readonly number[]): PaginatorPageItem[] =>
   indexes.map((pageIndex) => ({ type: 'page', pageIndex }));
 
+/** The allowed range `[lowest, highest]` of the window start for the page count and the window size. */
+function windowBounds(pageCount: number, sibling: number, showEdges: boolean): [number, number] {
+  const windowSize = 2 * sibling + 1;
+  if (!showEdges) return [0, Math.max(pageCount - windowSize, 0)];
+  // The window sits between index 2 and `last - 2`, so one slot each side holds an ellipsis or a page.
+  if (pageCount <= windowSize + 4) return [0, 0];
+  return [2, pageCount - 3 - 2 * sibling];
+}
+
+const clamp = (value: number, [lowest, highest]: readonly [number, number]): number =>
+  Math.min(Math.max(value, lowest), highest);
+
+const toSibling = (siblingCount: number): number => Math.max(Math.floor(siblingCount), 0);
+
+const centredStart = (pageIndex: number, pageCount: number, sibling: number, showEdges: boolean): number => {
+  const current = Math.min(Math.max(pageIndex, 0), Math.max(pageCount - 1, 0));
+  return clamp(current - sibling, windowBounds(pageCount, sibling, showEdges));
+};
+
 /**
- * Lists the page items to draw. Without edges: a window of `2 * siblingCount + 1` pages around the current
- * page, shifted to stay inside the range. With edges: the first and last page always, the window between,
- * and an ellipsis where pages are skipped; the count stays `2 * siblingCount + 5` while there are that many
- * pages. A page index outside the range is treated as the nearest page. The edge rule is the one of the MUI
- * `usePagination`, with one boundary page and a skipped single page shown as a page.
+ * Lists the page items to draw. Without edges: a window of `2 * siblingCount + 1` pages. With edges: the first
+ * and last page always, the window between, and an ellipsis where pages are skipped; the count stays
+ * `2 * siblingCount + 5` while there are that many pages. The window starts at `windowStart` (kept inside the
+ * range) or, when that is left out, is centred on the current page and shifted to stay inside the range. A page
+ * index outside the range is treated as the nearest page. A skipped single page is shown as a page.
  *
  * @param pageIndex - The current page, 0-based.
  * @param pageCount - The count of pages.
- * @param siblingCount - Pages on each side of the current one.
+ * @param siblingCount - Sizes the window: it holds `2 * siblingCount + 1` pages.
  * @param showEdges - Always show the first and the last page.
+ * @param windowStart - The first page of the window, 0-based; centred on the current page when left out.
  * @returns The items in order; `[]` for 0 pages.
  */
 export function getPageItems(
@@ -70,28 +90,55 @@ export function getPageItems(
   pageCount: number,
   siblingCount: number,
   showEdges: boolean,
+  windowStart?: number,
 ): PaginatorPageItem[] {
   if (pageCount <= 0) return [];
-  const sibling = Math.max(Math.floor(siblingCount), 0);
-  const current = Math.min(Math.max(pageIndex, 0), pageCount - 1);
+  const sibling = toSibling(siblingCount);
   const last = pageCount - 1;
   const windowSize = 2 * sibling + 1;
-  if (!showEdges) {
-    const start = Math.min(Math.max(current - sibling, 0), Math.max(pageCount - windowSize, 0));
-    return pages(range(start, Math.min(start + windowSize - 1, last)));
-  }
-  if (pageCount <= windowSize + 4) return pages(range(0, last));
-  // The window sits between index 2 and `last - 2`, so one slot each side holds an ellipsis or a page.
-  const windowStart = Math.max(Math.min(current - sibling, last - 2 - 2 * sibling), 2);
-  const windowEnd = windowStart + 2 * sibling;
+  if (showEdges && pageCount <= windowSize + 4) return pages(range(0, last));
+  const start =
+    windowStart === undefined
+      ? centredStart(pageIndex, pageCount, sibling, showEdges)
+      : clamp(windowStart, windowBounds(pageCount, sibling, showEdges));
+  const end = start + windowSize - 1;
+  if (!showEdges) return pages(range(start, Math.min(end, last)));
   const ellipsis: PaginatorPageItem = { type: 'ellipsis' };
   return [
     ...pages([0]),
-    ...(windowStart > 2 ? [ellipsis] : pages([1])),
-    ...pages(range(windowStart, windowEnd)),
-    ...(windowEnd < last - 2 ? [ellipsis] : pages([last - 1])),
+    ...(start > 2 ? [ellipsis] : pages([1])),
+    ...pages(range(start, end)),
+    ...(end < last - 2 ? [ellipsis] : pages([last - 1])),
     ...pages([last]),
   ];
+}
+
+/**
+ * The first page of the window to draw: the remembered window while it draws the current page, else the window
+ * centred on the current page. The adapter calls it for every draw and, on a press, remembers the result for
+ * the new page.
+ *
+ * @param pageIndex - The current page, 0-based.
+ * @param pageCount - The count of pages.
+ * @param siblingCount - Sizes the window: it holds `2 * siblingCount + 1` pages.
+ * @param showEdges - Always show the first and the last page.
+ * @param windowStart - The remembered first page of the window; none on the first draw.
+ * @returns The start to give `getPageItems`; 0 for 0 pages.
+ */
+export function getPageWindowStart(
+  pageIndex: number,
+  pageCount: number,
+  siblingCount: number,
+  showEdges: boolean,
+  windowStart?: number,
+): number {
+  if (pageCount <= 0) return 0;
+  const sibling = toSibling(siblingCount);
+  const centred = centredStart(pageIndex, pageCount, sibling, showEdges);
+  if (windowStart === undefined) return centred;
+  const kept = clamp(windowStart, windowBounds(pageCount, sibling, showEdges));
+  const drawn = getPageItems(pageIndex, pageCount, sibling, showEdges, kept);
+  return drawn.some((item) => item.type === 'page' && item.pageIndex === pageIndex) ? kept : centred;
 }
 
 /**
