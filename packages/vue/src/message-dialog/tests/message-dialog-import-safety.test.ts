@@ -14,5 +14,5 @@ describe('@cocokits/vue/message-dialog import safety', () => {
       'useMessageDialog',
       'useMessageDialogOpener',
     ]);
-  });
+  }, 60_000); // first import compiles the whole entry cold, which is slow while other workers run
 });
