@@ -7,8 +7,8 @@ import { FieldError } from '../../field-error';
 import { FormField } from '../../form-field';
 import { Hint } from '../../hint';
 import { Label } from '../../label';
-import { content, mountView, must, root, segment, settle, stubTopLayer, trigger } from './fixtures';
-import { DatePickerRoot } from '../index';
+import { content, mountView, must, picker, root, segment, settle, stubTopLayer, trigger } from './fixtures';
+import { DatePickerContent, DatePickerField, DatePickerRoot, DatePickerTrigger } from '../index';
 
 beforeEach(stubTopLayer);
 afterEach(() => {
@@ -80,6 +80,35 @@ describe('DatePicker in a FormField', () => {
     expect(content()).not.toBeNull();
     // The anchor is the box: the position of the popup reads the wrapper.
     expect(wrapperRect).toHaveBeenCalled();
+  });
+
+  it('opens the popup at the start edge of the field box', async () => {
+    const user = userEvent.setup();
+    mountView(inField);
+    await settle();
+    await user.click(trigger());
+    await settle();
+    expect(content()?.getAttribute('data-align')).toBe('start');
+  });
+
+  it('opens a standalone popup at the start edge', async () => {
+    const user = userEvent.setup();
+    mountView(() => picker());
+    await settle();
+    await user.click(trigger());
+    await settle();
+    expect(content()?.getAttribute('data-align')).toBe('start');
+  });
+
+  it('lets an align on the popup win', async () => {
+    const user = userEvent.setup();
+    mountView(() =>
+      picker({}, () => [h(DatePickerField), h(DatePickerTrigger), h(DatePickerContent, { align: 'end' })]),
+    );
+    await settle();
+    await user.click(trigger());
+    await settle();
+    expect(content()?.getAttribute('data-align')).toBe('end');
   });
 
   it('shows invalid after the user left it, and the error of the field', async () => {
