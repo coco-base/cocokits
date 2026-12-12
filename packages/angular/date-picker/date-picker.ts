@@ -60,11 +60,11 @@ export class CckDatePicker extends CckDatePickerBase<Date> implements FormValueC
 
   /**
    * The finest view of the calendar. The segments are the units of that view and coarser: `'month'` shows year and month, `'year'` shows the year only. When not set, the picker picks days.
-   * @remarks It goes to the calendar, where a pick in this view sets the value and closes the popup. A typed month or year gives the same `Date` as a pick of it: its first day, the time of the old value kept, moved to `min` when it starts before it. `dateFilter` and `dayConfig` judge days only, so they are not read with `'month'` or `'year'`. A value from code is shown by its month or year and is not changed.
+   * @remarks It goes to the calendar, where a pick in this view sets the value and closes the popup. A typed month or year gives the same `Date` as a pick of it. That is its first day with the time of the old value. When that day is before `min`, it becomes `min`. `dateFilter` and `dayConfig` judge days only, so they are not read with `'month'` or `'year'`. A value from code is shown by its month or year and is not changed.
    * @example
    * <cck-date-picker minView="month" aria-label="Card expiry" />
    * @cckSemantic date-picker.minView
-   * @cckParity Material has `startView` with `monthSelected` and `yearSelected`; CocoKits uses one value event and `minView`.
+   * @cckParity One value event reports a month or year pick; there are no separate month and year events.
    * @defaultValue 'day'
    */
   readonly minView = input<CckCalendarView>('day');
