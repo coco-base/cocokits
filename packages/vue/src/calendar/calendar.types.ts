@@ -329,7 +329,7 @@ export interface CalendarRootProps extends CalendarRootBaseProps {
   readonly defaultValue?: CalendarDateInput | null | undefined;
   /**
    * The smallest view, and the view where a pick sets the value: `'day'`, `'month'` or `'year'`. With `'month'` or
-   * `'year'` the user picks a whole month or year, and the value is the first day of it, with the time of the old
+   * `'year'` the user picks a whole month or year. The value is the first day of it, with the time of the old
    * value.
    *
    * @remarks
