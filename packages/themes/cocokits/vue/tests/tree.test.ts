@@ -2,9 +2,12 @@
 import { cleanup, fireEvent, render } from '@testing-library/vue';
 import { h, type Component, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { TreeItemIndicator as BaseTreeItemIndicator } from '@cocokits/vue/tree';
+import {
+  TreeItemCheckbox as BaseTreeItemCheckbox,
+  TreeItemIndicator as BaseTreeItemIndicator,
+} from '@cocokits/vue/tree';
 import { cocokitsThemeConfig } from '@cocokits/theme-cocokits';
-import { TreeItem, TreeItemIndicator, TreeRoot, type TreeNode } from '../src/index';
+import { TreeItem, TreeItemCheckbox, TreeItemIndicator, TreeRoot, type TreeNode } from '../src/index';
 import { themed } from './helpers';
 
 interface Entry {
@@ -23,7 +26,11 @@ const example = (props: Record<string, unknown> = {}, itemProps: Record<string, 
     {
       default: ({ nodes }: { nodes: readonly TreeNode<Entry>[] }) =>
         nodes.map((node) =>
-          h(TreeItem as Component, { key: node.key, node, ...itemProps }, () => [h(TreeItemIndicator), node.item.id]),
+          h(TreeItem as Component, { key: node.key, node, ...itemProps }, () => [
+            h(TreeItemIndicator),
+            h(TreeItemCheckbox),
+            node.item.id,
+          ]),
         ),
     },
   );
@@ -48,6 +55,23 @@ afterEach(() => {
 describe('theme tree', () => {
   it('shares the base indicator', () => {
     expect(TreeItemIndicator).toBe(BaseTreeItemIndicator);
+    expect(TreeItemCheckbox).toBe(BaseTreeItemCheckbox);
+  });
+
+  it('binds propagateSelect and bubbleSelect to the base root', async () => {
+    const { container } = render(
+      themed(() => example({ selectionMode: 'multiple', propagateSelect: true, bubbleSelect: true })),
+    );
+    const checkbox = item(container, 'src').querySelector('.cck-tree__item-checkbox');
+    if (!checkbox) throw new Error('no checkbox');
+    await fireEvent.click(checkbox);
+    expect(item(container, 'src').getAttribute('aria-checked')).toBe('true');
+    expect(item(container, 'app').getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('leaves the cascade off by default', () => {
+    const { container } = render(themed(() => example({ selectionMode: 'multiple', defaultValue: ['app'] })));
+    expect(item(container, 'src').getAttribute('aria-checked')).toBeNull();
   });
 
   it('renders the config defaults', () => {

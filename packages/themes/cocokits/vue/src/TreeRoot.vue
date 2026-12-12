@@ -16,6 +16,8 @@ const props = withDefaults(defineProps<TreeRootProps<T>>(), {
   nodeConfig: undefined,
   as: undefined,
   asChild: undefined,
+  propagateSelect: undefined,
+  bubbleSelect: undefined,
   size: undefined,
 });
 const emit = defineEmits<TreeRootEmits>();
@@ -54,6 +56,8 @@ provideThemeOptions('tree', () => ({ size: props.size }));
     :get-key="getKey"
     :get-children="getChildren"
     :selection-mode="selectionMode"
+    :propagate-select="propagateSelect"
+    :bubble-select="bubbleSelect"
     :default-value="defaultValue"
     :default-expanded-keys="defaultExpandedKeys"
     :node-config="nodeConfig"

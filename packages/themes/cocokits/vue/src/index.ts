@@ -352,9 +352,10 @@ export { default as Tag } from './Tag.vue';
 export type { TagProps, TagVariant, TagColor, TagSize, TagDot } from './tag.types';
 export { default as TreeRoot } from './TreeRoot.vue';
 export { default as TreeItem } from './TreeItem.vue';
-export { TreeItemIndicator } from '@cocokits/vue/tree';
+export { TreeItemCheckbox, TreeItemIndicator } from '@cocokits/vue/tree';
 export type {
   TreeChangeReason,
+  TreeItemCheckboxProps,
   TreeItemIndicatorProps,
   TreeNode,
   TreeNodeConfig,

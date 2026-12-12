@@ -68,6 +68,7 @@ describe('theme tree', () => {
     expect(Tree.Root.displayName).toBe('Tree.Root');
     expect(Tree.Item.displayName).toBe('Tree.Item');
     expect(Tree.ItemIndicator).toBe(BaseTree.ItemIndicator);
+    expect(Tree.ItemCheckbox).toBe(BaseTree.ItemCheckbox);
     expect(Object.keys(Tree).sort()).toEqual(Object.keys(BaseTree).sort());
   });
 
