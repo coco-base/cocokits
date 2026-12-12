@@ -16,12 +16,14 @@ const keyRows = [
 ] as const;
 
 /** Slider meta: data for tests and docs, never read at runtime. */
-export const sliderMeta: ComponentMeta<'root' | 'track' | 'range' | 'thumb' | 'input' | 'value'> = {
+export const sliderMeta: ComponentMeta<'root' | 'track' | 'range' | 'marks' | 'mark' | 'thumb' | 'input' | 'value'> = {
   apg: 'https://www.w3.org/WAI/ARIA/apg/patterns/slider/',
   dataAttrs: {
     root: [...rootFacts, 'data-orientation', 'data-dragging'],
     track: ['data-orientation', 'data-disabled'],
     range: ['data-orientation', 'data-disabled'],
+    marks: ['data-orientation', 'data-disabled'],
+    mark: ['data-orientation', 'data-disabled', 'data-in-range'],
     thumb: ['data-orientation', 'data-disabled', 'data-dragging', 'data-thumb'],
     input: [],
     value: ['data-orientation', 'data-disabled'],
@@ -38,6 +40,9 @@ export const sliderMeta: ComponentMeta<'root' | 'track' | 'range' | 'thumb' | 'i
       values: ['start', 'end'],
       setWhen: 'The Slider is a range: `start` on the first thumb, `end` on the second.',
     },
+    'data-in-range': {
+      setWhen: 'The value of the mark lies in the filled range (from the start, or between the thumbs).',
+    },
     'data-disabled': { setWhen: 'The slider is disabled.' },
     'data-readonly': { setWhen: 'The slider is read-only.' },
     'data-required': { setWhen: 'The slider is required. It only marks the field: a range input always has a value.' },
@@ -48,7 +53,7 @@ export const sliderMeta: ComponentMeta<'root' | 'track' | 'range' | 'thumb' | 'i
     'data-submitted': { setWhen: 'A submit of the form that holds the slider was attempted.' },
     'data-focused': { setWhen: 'A thumb input of the slider has focus.' },
   },
-  roles: { root: null, track: null, range: null, thumb: null, input: 'slider', value: null },
+  roles: { root: null, track: null, range: null, marks: null, mark: null, thumb: null, input: 'slider', value: null },
   keyboard: [
     {
       key: 'Tab / Shift+Tab',
@@ -58,7 +63,16 @@ export const sliderMeta: ComponentMeta<'root' | 'track' | 'range' | 'thumb' | 'i
     },
     ...keyRows.map(({ row, action }) => ({ key: row, context: 'thumb', action })),
   ],
-  defaultElements: { root: 'div', track: 'span', range: 'span', thumb: 'span', input: 'input', value: 'output' },
+  defaultElements: {
+    root: 'div',
+    track: 'span',
+    range: 'span',
+    marks: 'span',
+    mark: 'span',
+    thumb: 'span',
+    input: 'input',
+    value: 'output',
+  },
   form:
     'Native: each thumb is an `input type="range"` and the form control, so FormData (the root `name` on both inputs ' +
     'of a range), reset, the `form` attribute and fieldsets work as plain HTML. No hidden input.',

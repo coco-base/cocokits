@@ -7,6 +7,8 @@ export const sliderAnatomy: Anatomy<
     readonly root: AnatomyPart;
     readonly track: AnatomyPart;
     readonly range: AnatomyPart;
+    readonly marks: AnatomyPart;
+    readonly mark: AnatomyPart;
     readonly thumb: AnatomyPart;
     readonly input: AnatomyPart;
     readonly value: AnatomyPart;
@@ -25,6 +27,14 @@ export const sliderAnatomy: Anatomy<
     range: {
       name: 'Range',
       description: 'The filled part of the track: from its start to the thumb, or between two thumbs.',
+    },
+    marks: {
+      name: 'Marks',
+      description: 'Optional container of the marks, inside the track. Hidden from assistive technology.',
+    },
+    mark: {
+      name: 'Mark',
+      description: 'One mark at a value of the scale, with an optional label. It does not limit the value.',
     },
     thumb: { name: 'Thumb', description: 'The visible handle. It holds its native input.' },
     input: {

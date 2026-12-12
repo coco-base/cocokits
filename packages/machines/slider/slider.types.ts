@@ -338,6 +338,22 @@ export interface SliderThumbProps extends SliderFactProps {
   readonly style: { readonly '--slider-thumb-position': string };
 }
 
+/** Props of the marks part: the container of the marks, hidden from assistive technology. */
+export interface SliderMarksProps extends SliderFactProps {
+  /** Always `'true'`: the slider already speaks its value. */
+  readonly 'aria-hidden': 'true';
+}
+
+/** Props of one mark. */
+export interface SliderMarkProps extends SliderFactProps {
+  /** Present (empty) while the value of the mark lies in the filled range. */
+  readonly 'data-in-range'?: '' | undefined;
+  /** Native `hidden` while the value is outside the scale or not a finite number. */
+  readonly hidden?: true | undefined;
+  /** The geometry variable, in percent of the track. */
+  readonly style: { readonly '--slider-mark-position': string };
+}
+
 /** Props of the native range input of one thumb. Absent keys are `undefined`. */
 export interface SliderInputProps extends SliderPartProps {
   /** The author's id, the id of the field control, or one derived from the Slider id. */
@@ -400,6 +416,10 @@ export interface SliderParts {
   thumb(index: SliderThumbIndex): SliderThumbProps;
   /** The props of the native input of a place. */
   input(index: SliderThumbIndex): SliderInputProps;
+  /** The marks part props. */
+  readonly marks: SliderMarksProps;
+  /** The props of the mark of a value (a grid point of the automatic marks, or the value of a written mark). */
+  mark(value: number): SliderMarkProps;
   /** The value part props. */
   readonly value: SliderValueProps;
   /** The text of the value part: the formatted number, or `labels.range` for a range. */

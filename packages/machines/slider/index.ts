@@ -1,6 +1,7 @@
 export { sliderAnatomy } from './slider.anatomy';
 export { sliderMeta } from './slider.meta';
 export { DEFAULT_SLIDER_LABELS, getSliderProps, transitionSlider } from './slider';
+export { getSliderMarkIssues, getSliderMarkValues } from './slider-marks';
 export { getSliderPointer, getSliderPointerValue, pickSliderThumb } from './slider-drag';
 export { getSliderKeyBinding, getSliderKeyTarget, sliderKeymap } from './slider-keys';
 export {
@@ -26,6 +27,8 @@ export type {
   SliderKeyInput,
   SliderLabels,
   SliderLimits,
+  SliderMarkProps,
+  SliderMarksProps,
   SliderOrientation,
   SliderPartProps,
   SliderParts,

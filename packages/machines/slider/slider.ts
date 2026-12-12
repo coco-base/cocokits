@@ -17,6 +17,7 @@ import {
   getSliderThumbIssues,
   nonEmpty,
 } from './slider-parts';
+import { getSliderMarkProps, sliderPercent } from './slider-marks';
 import { resolveSlider } from './slider-state';
 import { getSliderLimits, isSameSliderValue, normalizeSliderValue } from './slider-value';
 import { sliderAnatomy } from './slider.anatomy';
@@ -77,9 +78,6 @@ export function transitionSlider(state: SliderProps, event: SliderEvent): Slider
   }
 }
 
-const percent = (value: number, min: number, max: number): string =>
-  `${String(Number((((value - min) / (max - min)) * 100).toFixed(4)))}%`;
-
 /**
  * Computes the props of every Slider part and the state it reports to its field. Pure: no DOM, same result on the
  * server and the client; the three geometry variables are functions of the value, `min` and `max`. The handlers
@@ -109,7 +107,7 @@ export function getSliderProps(
     'data-orientation': state.orientation ?? 'horizontal',
     'data-disabled': root['data-disabled'],
   } as const;
-  const at = (index: SliderThumbIndex): string => percent(values[index] ?? scale.min, scale.min, scale.max);
+  const at = (index: SliderThumbIndex): string => sliderPercent(values[index] ?? scale.min, scale.min, scale.max);
   const labelledBy = groupLabelledBy(state, field);
   const ariaLabel = nonEmpty(state.ariaLabel);
 
@@ -161,6 +159,8 @@ export function getSliderProps(
       style: { '--slider-thumb-position': at(index) },
     }),
     input,
+    marks: { class: classes.marks, ...facts, 'aria-hidden': 'true' },
+    mark: (value) => getSliderMarkProps(value, scale, values, { class: classes.mark, ...facts }),
     value: { class: classes.value, ...facts, for: inputIds.join(' '), 'aria-live': 'off' },
     valueText: range ? labels.range(startText, endText) : startText,
     shown: resolved.shown,
