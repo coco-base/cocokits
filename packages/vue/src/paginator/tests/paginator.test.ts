@@ -143,7 +143,7 @@ describe('Paginator structure and ARIA', () => {
   it('throws outside a Root', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    expect(() => mountView(() => h(PaginatorNext))).toThrow('<PaginatorControlButton> must be used inside');
+    expect(() => mountView(() => h(PaginatorNext))).toThrow('<PaginatorNext> must be used inside');
   });
 });
 
