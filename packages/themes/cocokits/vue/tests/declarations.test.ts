@@ -49,8 +49,8 @@ describe('the declaration emit of the layer', () => {
 
   it('types the update:modelValue and valueCommit events of SliderRoot with the value type', () => {
     const declaration = readFileSync(join(out, 'SliderRoot.vue.d.ts'), 'utf8');
-    expect(declaration).toMatch(/"update:modelValue": \(value: .*SliderValue\) => any/);
-    expect(declaration).toMatch(/valueCommit: \(value: .*SliderValue\) => any/);
+    expect(declaration).toMatch(/"update:modelValue": \(value: .*SliderValueType\) => any/);
+    expect(declaration).toMatch(/valueCommit: \(value: .*SliderValueType\) => any/);
   });
 
   it('types the five options of the ProgressRoot', () => {
