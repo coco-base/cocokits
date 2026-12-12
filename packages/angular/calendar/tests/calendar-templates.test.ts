@@ -26,7 +26,7 @@ describe('Calendar cell def', () => {
       expect(button.getAttribute('aria-label')).not.toBeNull();
     }
     expect(buttons.filter((button) => button.getAttribute('tabindex') === '0')).toHaveLength(1);
-    expect((cell('2026-12-07').firstChild?.textContent ?? '').trim()).toBe('7');
+    expect(cell('2026-12-07').textContent.trim()).toBe('7.');
     expect(cell('2026-12-07').querySelector('.dot')).not.toBeNull();
     expect(cell('2026-12-07').hasAttribute('data-selected')).toBe(true);
     expect(container.querySelector('.cck-calendar__cell-trigger:not(.mine)')).toBeNull();
@@ -59,6 +59,25 @@ describe('Calendar cell def', () => {
     );
     expect(container.querySelectorAll('table')).toHaveLength(2);
     expect(container.querySelectorAll('button.mine')).toHaveLength(container.querySelectorAll('td button').length);
+  });
+
+  it('an empty cckCalendarCellTrigger in a cell def shows the day number', async () => {
+    const { container } = await render(
+      `<cck-calendar startAt="2026-12-05"><button cckCalendarCellTrigger *cckCalendarCellDef="let cell"></button></cck-calendar>`,
+      { imports },
+    );
+    const buttons = [...container.querySelectorAll('td.cck-calendar__cell > button')];
+    expect(buttons).toHaveLength(35);
+    for (const button of buttons) expect(button.textContent.trim()).toMatch(/^\d{1,2}$/);
+    expect(cell('2026-12-07').textContent.trim()).toBe('7');
+  });
+
+  it('keeps the content written inside a cckCalendarCellTrigger', async () => {
+    await render(
+      `<cck-calendar startAt="2026-12-05"><button cckCalendarCellTrigger *cckCalendarCellDef="let cell">D{{ cell.text }}</button></cck-calendar>`,
+      { imports },
+    );
+    expect(cell('2026-12-07').textContent.trim()).toBe('D7');
   });
 
   it('fails with a clear message for a cell trigger outside a cell', async () => {

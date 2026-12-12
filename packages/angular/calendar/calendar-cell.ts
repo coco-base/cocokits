@@ -28,7 +28,7 @@ import { CCK_CALENDAR_CELL, CckCalendarCellTrigger, type CckCalendarCellHost } f
         [ngTemplateOutletInjector]="injector"
       />
     } @else {
-      <button cckCalendarCellTrigger>{{ cell().text }}</button>
+      <button cckCalendarCellTrigger></button>
     }
     @if (description(); as text) {
       <span [class]="text.class" [attr.id]="text.id" hidden>{{ text.text }}</span>

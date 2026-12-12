@@ -55,6 +55,19 @@ describe('DatePicker templates', () => {
     expect(content()).toBeNull();
   });
 
+  it('shows the day numbers in the calendar of the picker, also for an empty cell trigger', async () => {
+    const user = userEvent.setup();
+    await render(
+      `<cck-date-picker aria-label="Visit" locale="en-US" [value]="v">
+         <button type="button" cckCalendarCellTrigger *cckCalendarCellDef="let cell"></button>
+       </cck-date-picker>`,
+      { imports, componentProperties: { v: new Date(2026, 11, 5) } },
+    );
+    await user.click(trigger());
+    await frames();
+    expect(dayButton('2026-12-10').textContent.trim()).toBe('10');
+  });
+
   it('closes with picker.close() from a button in the content area', async () => {
     const user = userEvent.setup();
     await render(
