@@ -12,6 +12,7 @@ describe('@cocokits/machines/date-picker', () => {
         'getContentProps',
         'getDatePickerFacts',
         'getEdgeFocus',
+        'getPeriodStart',
         'getFieldContext',
         'getFieldProps',
         'getInvalidReasons',

@@ -14,6 +14,7 @@ import {
   getDatePickerFacts,
   getEdgeFocus,
   getFieldContext,
+  getPeriodStart,
   joinRangeDraft,
   type DatePickerContext,
   type DatePickerFacts,
@@ -81,8 +82,8 @@ export class PickerHarness {
 
   private report(position: DatePickerPosition, date: Date | null): void {
     if (!this.base.range || this.draft === null) {
-      this.value = date;
-      this.reports.push(date);
+      this.value = date === null ? null : getPeriodStart(this.base, date);
+      this.reports.push(this.value);
       return;
     }
     const join = joinRangeDraft(this.draft, position, date, this.value);

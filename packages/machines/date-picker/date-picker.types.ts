@@ -6,7 +6,7 @@ import type {
   FormFieldRootProps,
   FormHiddenInputProps,
 } from '../form-field';
-import type { CalendarDay, CalendarDayConfig } from '../calendar';
+import type { CalendarDay, CalendarDayConfig, CalendarView } from '../calendar';
 import type { DateFieldLabels } from '../date-field';
 import type { PopoverAlign, PopoverSide } from '../popover';
 
@@ -74,6 +74,12 @@ export interface DatePickerContext extends Omit<FormFieldControlProps, 'filled'>
   readonly min?: Date | string | null | undefined;
   /** The last day that is valid: a `Date` or an ISO text. */
   readonly max?: Date | string | null | undefined;
+  /**
+   * The finest view. `'month'` shows only year and month, `'year'` only the year; the value is then the first day of
+   * the typed or picked period, clamped to `min` and `max`. The blocking function and `dayConfig` are not read.
+   * @defaultValue 'day'
+   */
+  readonly minView?: CalendarView | undefined;
   /** Returns `true` for a day that cannot be chosen. */
   readonly isDateUnavailable?: ((date: Date) => boolean) | undefined;
   /** The `unavailable` flag of a day counts as `isDateUnavailable`. */

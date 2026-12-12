@@ -15,6 +15,7 @@ import {
 import { getPopoverProps, popoverIds } from '../popover';
 import { datePickerAnatomy } from './date-picker.anatomy';
 import { createRangeDraft } from './date-picker-range';
+import { UNITS_BY_VIEW } from './date-picker-period';
 import { getInvalidReasons } from './date-picker-validity';
 import type {
   DatePickerContentProps,
@@ -78,8 +79,8 @@ function controlOf(context: DatePickerContext, invalid: boolean, filled: boolean
 }
 
 /**
- * The context of one field: the segment engine's context with the picker's anatomy and the units year, month and
- * day. A Date picker has one field, `start`. The engine instance is controlled by its side of the draft.
+ * The context of one field: the segment engine's context with the picker's anatomy and the units of `minView`
+ * (year, month and day; year and month; the year). A Date picker has one field, `start`. The engine instance is controlled by its side of the draft.
  *
  * @param context - The picker.
  * @param position - The field.
@@ -119,7 +120,11 @@ export function getFieldContext(context: DatePickerContext, position: DatePicker
     hidden: context.hidden,
     field: context.field,
   });
-  return { ...base, anatomy: { classes: { root: classes.field, segment: classes.segment } } };
+  return {
+    ...base,
+    anatomy: { classes: { root: classes.field, segment: classes.segment } },
+    units: UNITS_BY_VIEW[context.minView ?? 'day'],
+  };
 }
 
 /** The hidden input text of a date. */

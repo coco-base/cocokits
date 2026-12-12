@@ -12,6 +12,7 @@ export {
   getTriggerIconProps,
   getTriggerProps,
 } from './date-picker';
+export { getPeriodStart } from './date-picker-period';
 export { createRangeDraft, getEdgeFocus, joinRangeDraft } from './date-picker-range';
 export type { EdgeFocus } from './date-picker-range';
 export { getInvalidReasons } from './date-picker-validity';

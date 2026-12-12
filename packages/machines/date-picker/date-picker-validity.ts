@@ -24,8 +24,9 @@ function dayInfo(context: DatePickerContext, day: CalendarDate): CalendarDay {
   };
 }
 
-/** Whether the function or the day config blocks the day. */
+/** Whether the function or the day config blocks the day; they judge days only, so a month or year view skips them. */
 function isBlocked(context: DatePickerContext, day: CalendarDate): boolean {
+  if ((context.minView ?? 'day') !== 'day') return false;
   return (
     context.isDateUnavailable?.(nativeDay(day)) === true ||
     context.dayConfig?.(dayInfo(context, day))?.unavailable === true
