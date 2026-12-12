@@ -2,6 +2,7 @@
 import { createSSRApp, h, type VNode } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { describe, expect, it } from 'vitest';
+import { SliderMark, SliderMarks, SliderRoot, SliderThumb, SliderTrack } from '../index';
 import { one, pair } from './fixtures';
 
 const render = (view: () => VNode): Promise<string> => renderToString(createSSRApp({ render: view }));
@@ -45,5 +46,24 @@ describe('Slider on the server', () => {
   it('renders a wrapped slider as one root element', async () => {
     const html = await render(() => h('div', [one()]));
     expect(html).toContain('<div class="cck-slider"');
+  });
+});
+
+describe('Slider marks on the server', () => {
+  const view = (marks?: () => VNode[]) => (): VNode =>
+    h(SliderRoot, { ariaLabel: 'Level', defaultValue: 40, ...(marks ? {} : { step: 25 }) }, () =>
+      h(SliderTrack, null, () => [h(SliderMarks, null, marks), h(SliderThumb)]),
+    );
+
+  it('renders the automatic and the written marks in place, with the range state', async () => {
+    const html = await render(view());
+    expect(html).toContain('class="cck-slider__marks"');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('--slider-mark-position:50%');
+    expect((html.match(/data-in-range/g) ?? []).length).toBe(3);
+    const written = await render(view(() => [h(SliderMark, { value: 75 }, () => 'High')]));
+    expect(written).toContain('--slider-mark-position:75%');
+    expect(written).toContain('High<!--]--></span>');
+    expect(written).not.toContain('data-in-range');
   });
 });

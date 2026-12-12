@@ -328,6 +328,52 @@ export type SliderTrackProps = SliderPartProps;
 export type SliderRangeProps = SliderPartProps;
 
 /**
+ * The box of the marks, written inside the track. It renders a decorative `<span>`, hidden from assistive
+ * technology, that holds one mark at a place of the scale. With no content it draws a mark at every step; write
+ * `SliderMark` parts in it to mark chosen values, with or without a label.
+ *
+ * A mark under the filled range has `data-in-range`. The places are percents of the track, so the server render
+ * has them already.
+ *
+ * @example
+ * <SliderTrack>
+ *   <SliderRange />
+ *   <SliderMarks />
+ *   <SliderThumb />
+ * </SliderTrack>
+ *
+ * @cckPart marks
+ */
+export type SliderMarksProps = SliderPartProps;
+
+/**
+ * One mark at a value of the scale, written inside `SliderMarks`. It renders a decorative `<span>` whose content is
+ * its label; with no content it is a dot.
+ *
+ * It sets `--slider-mark-position` in percent of the track and has `data-in-range` while its value lies in the
+ * filled range. A mark does not limit the value.
+ *
+ * @example
+ * <SliderMarks>
+ *   <SliderMark :value="0">Low</SliderMark>
+ *   <SliderMark :value="100">High</SliderMark>
+ * </SliderMarks>
+ *
+ * @cckPart mark
+ */
+export interface SliderMarkProps extends SliderPartProps {
+  /**
+   * The value the mark stands at. It need not be a step of the slider. A value outside `min` to `max` hides the
+   * mark and logs a warning in development.
+   *
+   * @cckSemantic slider.mark.value
+   * @example
+   * <SliderMark :value="50">50</SliderMark>
+   */
+  readonly value: number;
+}
+
+/**
  * The text of the value. It renders an `<output>` that lists the ids of the inputs in `for` and does not announce
  * changes, because the slider already speaks its value. A range shows the text of the `range` label, such as
  * `20 – 80`.
