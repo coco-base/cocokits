@@ -73,6 +73,7 @@ const PARTS = [
   { tag: 'cck-tree', cls: 'cck-tree', element: 'div' },
   { tag: 'cck-tree-item', cls: 'cck-tree__item', element: 'div', parent: 'cck-tree' },
   { tag: 'cck-tree-item-indicator', cls: 'cck-tree__item-indicator', element: 'span', parent: 'cck-tree__item' },
+  { tag: 'cck-tree-item-checkbox', cls: 'cck-tree__item-checkbox', element: 'span', parent: 'cck-tree__item' },
   { tag: 'cck-tooltip-title', cls: 'cck-tooltip__title', element: 'div' },
   { tag: 'cck-tooltip-description', cls: 'cck-tooltip__description', element: 'div' },
   { tag: 'cck-progress', cls: 'cck-progress', element: 'span' },

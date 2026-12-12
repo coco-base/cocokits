@@ -361,6 +361,13 @@ const rows: readonly {
     check: ['size'],
   },
   {
+    host: 'cck-tree',
+    imports: [...CckTreeImports, CckTreeTheme],
+    markup: treeMarkup('', 'selectionMode="multiple" propagateSelect bubbleSelect'),
+    props: treeProps,
+    check: ['propagateselect', 'bubbleselect'],
+  },
+  {
     host: 'cck-tree-item',
     imports: [...CckTreeImports, CckTreeItemTheme],
     markup: treeMarkup('<cck-tree-item [node]="node" color="danger" />'),
