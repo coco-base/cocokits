@@ -5,6 +5,7 @@ import {
   getFieldProps,
   type DatePickerPosition,
 } from '@cocokits/machines/date-picker';
+import { toCalendarDate, toLocaleCalendar } from '@cocokits/cdk/date';
 import { useThemeAttrs } from '@cocokits/vue-core';
 import { toVueListeners } from '../internal/listeners';
 import { omit } from '../internal/record';
@@ -45,6 +46,14 @@ export function useDatePickerField(position: DatePickerPosition): DatePickerFiel
         ...omit(getFieldContext(ctx.machine.value, position), 'value', 'generatedId', 'field', 'focused'),
         ariaDescribedBy: ctx.describedBy.value,
       }) as SegmentedFieldBase,
+    // With a month or year field the picker reports the first day of the period, so the same period is the same value.
+    isSameValue: (shown, next) => {
+      if (shown === null || next === null) return shown === next;
+      const { units } = getFieldContext(ctx.machine.value, position);
+      if (units.includes('day')) return shown.getTime() === next.getTime();
+      const [a, b] = [shown, next].map((date) => toLocaleCalendar(toCalendarDate(date), ctx.machine.value.locale));
+      return a.year === b.year && (!units.includes('month') || a.month === b.month);
+    },
     ...ctx.fieldHooks(position),
   });
   provideSegmentedField(handle);

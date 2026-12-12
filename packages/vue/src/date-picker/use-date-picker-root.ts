@@ -15,6 +15,7 @@ import {
   datePickerAnatomy,
   getDatePickerFacts,
   getEdgeFocus,
+  getPeriodStart,
   getRootProps,
   joinRangeDraft,
   type DatePickerContext as DatePickerMachineContext,
@@ -124,6 +125,7 @@ export function useDatePickerRoot(range: boolean, props: DatePickerRootInput): D
     fieldLabels: fieldConfig.value.labels,
     min: props.min,
     max: props.max,
+    minView: range ? undefined : props.minView,
     isDateUnavailable: props.isDateUnavailable,
     dayConfig: calendarConfig.value.dayConfig,
     allowNonContiguousRanges: props.allowNonContiguousRanges,
@@ -180,7 +182,7 @@ export function useDatePickerRoot(range: boolean, props: DatePickerRootInput): D
 
   const onSide = (position: DatePickerPosition, date: Date | null): void => {
     if (!range) {
-      commit(date, 'user');
+      commit(date === null ? null : getPeriodStart(machine.value, date), 'user');
       return;
     }
     const join = joinRangeDraft(draft.value, position, date, value.value);
@@ -275,6 +277,7 @@ export function useDatePickerRoot(range: boolean, props: DatePickerRootInput): D
         dayConfig: props.dayConfig,
         defaultPlaceholder: start ?? props.defaultPlaceholder,
         defaultView: props.defaultView,
+        minView: range ? undefined : props.minView,
         numberOfMonths: props.numberOfMonths,
         pagedNavigation: props.pagedNavigation,
         locale: locale.value,

@@ -60,6 +60,7 @@ const range = computed(() => calendar.value.value as DateRange | null);
     :number-of-months="calendar.numberOfMonths"
     :paged-navigation="calendar.pagedNavigation"
     :locale="calendar.locale"
+    :min-view="calendar.minView"
     initial-focus
     @update:model-value="ctx.onPick"
   >

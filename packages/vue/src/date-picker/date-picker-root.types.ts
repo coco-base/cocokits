@@ -303,6 +303,23 @@ export interface DatePickerRootProps extends DatePickerBaseRootProps {
    */
   readonly defaultValue?: Date | string | null | undefined;
   /**
+   * The finest view of the calendar. The segments are the units of that view and coarser: `'month'` shows year and
+   * month, `'year'` shows the year only. When not set, the picker picks days.
+   *
+   * @remarks
+   * It goes to the calendar, where a pick in this view sets the value and closes the popup. A typed month or year
+   * gives the same `Date` as a pick of it. That is its first day with the time of the old value. When that day is
+   * before `min`, it becomes `min`. `isDateUnavailable` and `dayConfig` judge days only, so they are not read with
+   * `'month'` or `'year'`. A value from code is shown by its month or year and is not changed.
+   *
+   * @example
+   * <DatePickerRoot aria-label="Card expiry" min-view="month" />
+   * @cckSemantic date-picker.minView
+   * @cckParity One value event reports a month or year pick; there are no separate month and year events.
+   * @defaultValue 'day'
+   */
+  readonly minView?: CalendarView | undefined;
+  /**
    * The name under which the form submits the value. `FormData` has the date as `YYYY-MM-DD`, or an empty text. When
    * not set, the form does not send the value.
    *

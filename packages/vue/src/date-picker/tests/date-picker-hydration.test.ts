@@ -25,6 +25,14 @@ const cases: readonly [string, () => VNode][] = [
     'with a value and a name',
     () => h(DatePickerRoot, { 'aria-label': 'Visit', locale: 'en-US', name: 'v', defaultValue: '2026-12-05' }),
   ],
+  [
+    'minView month',
+    () => h(DatePickerRoot, { 'aria-label': 'Expiry', locale: 'en-US', minView: 'month', defaultValue: '2026-12-05' }),
+  ],
+  [
+    'minView year',
+    () => h(DatePickerRoot, { 'aria-label': 'Grad', locale: 'en-US', minView: 'year', defaultValue: '2026-12-05' }),
+  ],
   ['de-DE', () => h(DatePickerRoot, { 'aria-label': 'Visit', locale: 'de-DE', defaultValue: '2026-12-05' })],
   [
     'range',

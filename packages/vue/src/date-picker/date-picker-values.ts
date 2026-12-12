@@ -1,10 +1,12 @@
 import { coerceDate } from '@cocokits/cdk/date';
 import type { DatePickerValue } from '@cocokits/machines/date-picker';
 import type { SegmentedFieldFacts } from '@cocokits/machines/date-field';
+import type { CalendarView } from '../calendar';
 import type { DatePickerBaseRootProps } from './date-picker-root.types';
 
 /** What both roots read: the shared props and the value props of their kind. */
 export interface DatePickerRootInput extends DatePickerBaseRootProps {
+  readonly minView?: CalendarView | undefined;
   readonly modelValue?: unknown;
   readonly defaultValue?: unknown;
   readonly name?: string | undefined;

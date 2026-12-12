@@ -146,7 +146,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   let shownLayout = layout.value;
   // A value written from outside, a value the parent kept, or a new layout: the segments show the value again.
   watch([layout, () => state.value.value?.getTime(), () => modelDate.value?.getTime()], () => {
-    if (shownLayout === layout.value && sameTime(state.value.value, modelDate.value)) return;
+    if (shownLayout === layout.value && (args.isSameValue ?? sameTime)(state.value.value, modelDate.value)) return;
     shownLayout = layout.value;
     state.value = segmentedFieldReducer<R>(
       state.value,

@@ -265,6 +265,11 @@ export interface SegmentedFieldArgs<R extends string = never> {
   readonly form: () => string | undefined;
   /** Called after each change of the model the hook makes: a user edit, a form reset and a `setValue` call. */
   readonly onChange?: ((value: Date | null, reason: 'user' | 'form-reset' | R) => void) | undefined;
+  /**
+   * Whether a value shows what the segments already show, so the segments keep their typing buffer. When not set, the
+   * same time is the same value. A block that reports a changed value, such as the first day of a month, widens it.
+   */
+  readonly isSameValue?: ((shown: Date | null, value: Date | null) => boolean) | undefined;
   /** Called for each `edge` effect of the engine: focus stayed because no segment lies further on. */
   readonly onEdge?: ((edge: SegmentedFieldEdge) => void) | undefined;
   /**

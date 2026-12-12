@@ -25,6 +25,7 @@ const props = withDefaults(defineProps<DatePickerRootProps>(), {
   dayConfig: undefined,
   defaultPlaceholder: undefined,
   defaultView: undefined,
+  minView: undefined,
   numberOfMonths: undefined,
   pagedNavigation: undefined,
   locale: undefined,
