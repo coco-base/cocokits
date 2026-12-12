@@ -45,6 +45,7 @@ function TableRootImpl({
   expandedKeys: keysProp,
   defaultExpandedKeys,
   onExpandedChange,
+  expandMode,
   rowConfig: rowConfigProp,
   labels: labelsProp,
   ref,
@@ -73,8 +74,8 @@ function TableRootImpl({
   });
 
   const state = useMemo<TableState>(
-    () => ({ id, sort, expandedKeys, sortStart, sortDisableClear, labels, rowConfig }),
-    [id, sort, expandedKeys, sortStart, sortDisableClear, labels, rowConfig],
+    () => ({ id, sort, expandedKeys, expandMode, sortStart, sortDisableClear, labels, rowConfig }),
+    [id, sort, expandedKeys, expandMode, sortStart, sortDisableClear, labels, rowConfig],
   );
   const context = useMemo<TableContextValue>(() => {
     const send = (event: TableEvent): void => {
@@ -104,6 +105,8 @@ function TableRootImpl({
  *
  * Name the table with a `Table.Caption`, an `aria-label` or an `aria-labelledby`. In development, a table without a
  * name logs a warning.
+ *
+ * The table never sorts your rows. Give `useTableData` the data and bind its `sort`, or sort with `sortRows`.
  *
  * Control the sort with `sort` and `onSortChange`, and the expanded rows with `expandedKeys` and `onExpandedChange`.
  * Or set `defaultSort` and `defaultExpandedKeys` and let the table keep them.

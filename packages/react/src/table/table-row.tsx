@@ -8,12 +8,12 @@ import { TableRowContext, useTableContext } from './table-context';
 import type { TablePart, TableRowProps } from './table.types';
 
 /** The attributes that state the row; a consumer value can never replace them. */
-const RESERVED = ['data-selected', 'data-expanded', 'data-disabled', 'aria-description'];
+const RESERVED = ['data-selected', 'data-expanded', 'data-disabled', 'data-parity', 'aria-description'];
 
-function TableRowImpl({ value, selected, disabled, children, ...rest }: TableRowProps): ReactElement {
+function TableRowImpl({ value, selected, disabled, index, children, ...rest }: TableRowProps): ReactElement {
   const { state } = useTableContext('Table.Row');
   const itemThemeAttrs = useItemThemeAttrs(tableAnatomy);
-  const input = useMemo(() => ({ value, selected, disabled }), [value, selected, disabled]);
+  const input = useMemo(() => ({ value, selected, disabled, index }), [value, selected, disabled, index]);
   const { tone } = resolveTableRow(state, input);
   const ours = { ...itemThemeAttrs('row', { color: tone }), ...toReactProps(getTableRowProps(state, input)) };
   const props = mergeProps(ours, { ...withoutReserved(rest, RESERVED), children });
@@ -28,7 +28,7 @@ function TableRowImpl({ value, selected, disabled, children, ...rest }: TableRow
 /**
  * A row of the body. It renders a `<tr>`. Its `data-selected`, `data-expanded` and `data-disabled` show its facts.
  *
- * `aria-description` shows the description of `rowConfig`. Native `tr` props pass through, and `ref` reaches the
+ * `index` sets `data-parity`. `aria-description` shows the description of `rowConfig`. Native `tr` props pass through, and `ref` reaches the
  * element.
  *
  * The `value` is the key of the row in the expanded values, and it is given to `rowConfig`. The row has no

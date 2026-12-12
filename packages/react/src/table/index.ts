@@ -19,8 +19,27 @@ export { TableFooter } from './table-static-parts';
 export { TableFooterRow } from './table-static-parts';
 export { TableFooterCell } from './table-static-parts';
 export { TableConfigProvider } from './table-config';
-export { sortRows } from '@cocokits/machines/table';
+export { useTableData } from './use-table-data';
+export type { TableData, TableDataOptions } from './use-table-data';
+export { compareValues, textMatcher } from '@cocokits/cdk/i18n';
+export type { TextMatcher } from '@cocokits/cdk/i18n';
+export { filterTableRows, pageTableRows, queryTableRows, sortRows, toTableCsv } from '@cocokits/machines/table';
 export type { TableConfig } from './table-config.types';
+export type {
+  TableColumnFilter,
+  TableColumnOptions,
+  TableComparator,
+  TableCsvColumn,
+  TableCsvOptions,
+  TableDataPage,
+  TableDataRequest,
+  TableExpandMode,
+  TableMatcher,
+  TableQuery,
+  TableQueryOptions,
+  TableQueryResult,
+  TableSortRowsOptions,
+} from '@cocokits/machines/table';
 export type {
   TableChangeDetails,
   TableChangeReason,

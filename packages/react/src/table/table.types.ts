@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, Re
 import type { ChangeDetails } from '@cocokits/shared';
 import type {
   TableChangeReason,
+  TableExpandMode,
   TableLabels,
   TableRowConfig,
   TableRowState,
@@ -10,7 +11,15 @@ import type {
 } from '@cocokits/machines/table';
 import type { RenderProp } from '../internal/render-element';
 
-export type { TableChangeReason, TableLabels, TableRowConfig, TableRowState, TableSort, TableSortDirection };
+export type {
+  TableChangeReason,
+  TableExpandMode,
+  TableLabels,
+  TableRowConfig,
+  TableRowState,
+  TableSort,
+  TableSortDirection,
+};
 
 /** What `onSortChange` and `onExpandedChange` receive besides the value: the `reason` and the `event`. */
 export type TableChangeDetails = ChangeDetails<TableChangeReason>;
@@ -141,6 +150,14 @@ export interface TableRootProps extends Omit<ComponentPropsWithRef<'table'>, 'co
    */
   readonly onExpandedChange?: ((expandedKeys: readonly string[], details: TableChangeDetails) => void) | undefined;
   /**
+   * Whether opening a row closes the others. With `'single'` one row is open at a time.
+   *
+   * @remarks A list you set with `expandedKeys` is shown as given.
+   * @defaultValue 'multiple'
+   * @cckSemantic table.expandMode
+   */
+  readonly expandMode?: TableExpandMode | undefined;
+  /**
    * A function that gives each row a tone, a disabled state and a description. It receives the `value`, `selected`
    * and `expanded` facts of the row.
    *
@@ -265,6 +282,14 @@ export interface TableRowProps extends Omit<ComponentPropsWithRef<'tr'>, 'color'
    * @cckSemantic table.row.disabled
    */
   readonly disabled?: boolean | undefined;
+  /**
+   * The position of the row in the rendered page, from your loop. The row gets `data-parity` (`even` or `odd`),
+   * which a striped theme paints.
+   *
+   * @remarks It is never an attribute. When not set, the row has no `data-parity`.
+   * @cckSemantic table.row.index
+   */
+  readonly index?: number | undefined;
 }
 
 /** Props of the {@link TableExpandTrigger}. Native button props pass through. */
