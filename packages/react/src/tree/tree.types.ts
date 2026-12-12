@@ -121,6 +121,23 @@ export interface TreeRootProps<T = unknown> extends Omit<
    */
   readonly onValueChange?: ((value: readonly string[], details: TreeChangeDetails) => void) | undefined;
   /**
+   * Whether selecting a node also selects every node below it and unselecting it unselects them. It works in the
+   * `multiple` mode only, and reads the whole data, closed and disabled nodes too. With both this and `bubbleSelect`
+   * off, a node is checked on its own.
+   *
+   * @defaultValue false
+   * @cckSemantic tree.propagateSelect
+   */
+  readonly propagateSelect?: boolean | undefined;
+  /**
+   * Whether a node is selected while all its children are, and a parent with some of them selected shows as
+   * indeterminate. It works in the `multiple` mode only, and reads the whole data.
+   *
+   * @defaultValue false
+   * @cckSemantic tree.bubbleSelect
+   */
+  readonly bubbleSelect?: boolean | undefined;
+  /**
    * The keys of the open nodes. Setting it makes the open state controlled. If you do not update it after
    * `onExpandedChange`, the nodes stay as they are.
    *
@@ -237,6 +254,18 @@ export interface TreeItemIndicatorProps extends Omit<ComponentPropsWithRef<'span
    *
    * @example
    * <Tree.ItemIndicator />
+   * @cckSemantic tree.default
+   */
+  readonly children?: ReactNode | undefined;
+}
+
+/** Props of the {@link TreeItemCheckbox}. Native `span` props pass through. */
+export interface TreeItemCheckboxProps extends Omit<ComponentPropsWithRef<'span'>, 'color'> {
+  /**
+   * The mark of a selected node. When not set, the icon of the theme, else a check mark.
+   *
+   * @example
+   * <Tree.ItemCheckbox />
    * @cckSemantic tree.default
    */
   readonly children?: ReactNode | undefined;

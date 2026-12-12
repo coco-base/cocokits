@@ -39,4 +39,33 @@ describe('Tree on the server', () => {
     expect(renderToString(<Example selectionMode="multiple" />)).toContain('aria-multiselectable="true"');
     expect(renderToString(<Example selectionMode="single" />)).not.toContain('aria-multiselectable');
   });
+
+  it('renders a mixed folder of a cascading tree: aria-checked mixed, data-indeterminate and the checkboxes', () => {
+    const html = renderToString(
+      <Example
+        selectionMode="multiple"
+        propagateSelect
+        bubbleSelect
+        checkbox
+        defaultExpandedKeys={['src', 'app']}
+        defaultValue={['main']}
+      />,
+    );
+    const items = itemsOf(html);
+    const app = items.find((tag) => tag.includes('data-testid="app"'));
+    const src = items.find((tag) => tag.includes('data-testid="src"'));
+    const main = items.find((tag) => tag.includes('data-testid="main"'));
+    expect(app).toContain('aria-checked="mixed"');
+    expect(app).toContain('data-indeterminate=""');
+    expect(src).toContain('aria-checked="mixed"');
+    expect(main).toContain('aria-checked="true"');
+    expect(items.some((tag) => tag.includes('aria-selected'))).toBe(false);
+    expect(html).toMatch(/<span[^>]*aria-hidden="true"[^>]*data-selected=""[^>]*>/);
+    expect(html.match(/<span[^>]*item-checkbox[^>]*>/g)?.some((tag) => tag.includes(' hidden'))).toBe(false);
+  });
+
+  it('hides the checkbox outside the multiple mode', () => {
+    const html = renderToString(<Example selectionMode="single" checkbox />);
+    expect(html.match(/<span[^>]*item-checkbox[^>]*>/g)?.every((tag) => tag.includes(' hidden=""'))).toBe(true);
+  });
 });

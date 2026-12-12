@@ -52,6 +52,8 @@ function TreeRootImpl<T>({
   getChildren,
   children,
   selectionMode = 'none',
+  propagateSelect = false,
+  bubbleSelect = false,
   value: valueProp,
   defaultValue,
   onValueChange,
@@ -87,9 +89,10 @@ function TreeRootImpl<T>({
   const rootRef = useRef<HTMLElement | null>(null);
   const typeahead = useMemo(() => createTypeahead(), []);
 
+  const cascade = selectionMode === 'multiple' && (propagateSelect || bubbleSelect);
   const nodes = useMemo(
-    () => flattenTree(items, { getKey, getChildren, expandedKeys, value }),
-    [items, getKey, getChildren, expandedKeys, value],
+    () => flattenTree(items, { getKey, getChildren, expandedKeys, value, cascade }),
+    [items, getKey, getChildren, expandedKeys, value, cascade],
   );
 
   const readText = useCallback((key: string): string => elements.get(key)?.textContent ?? '', [elements]);
@@ -99,6 +102,11 @@ function TreeRootImpl<T>({
       nodes,
       selectionMode,
       value,
+      propagateSelect,
+      bubbleSelect,
+      items,
+      getKey: getKey as MachineState['getKey'],
+      getChildren: getChildren as MachineState['getChildren'],
       expandedKeys,
       nodeConfig,
       itemFacts: facts,
@@ -106,7 +114,23 @@ function TreeRootImpl<T>({
       readText,
       typeahead,
     }),
-    [id, nodes, selectionMode, value, expandedKeys, nodeConfig, facts, activeKey, readText, typeahead],
+    [
+      id,
+      nodes,
+      selectionMode,
+      value,
+      propagateSelect,
+      bubbleSelect,
+      items,
+      getKey,
+      getChildren,
+      expandedKeys,
+      nodeConfig,
+      facts,
+      activeKey,
+      readText,
+      typeahead,
+    ],
   );
 
   // Read by `dispatch` and by the focus rule, which handlers and effects call.

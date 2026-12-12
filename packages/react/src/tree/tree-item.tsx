@@ -33,10 +33,12 @@ const RESERVED = [
   'aria-posinset',
   'aria-expanded',
   'aria-selected',
+  'aria-checked',
   'aria-disabled',
   'data-expandable',
   'data-expanded',
   'data-selected',
+  'data-indeterminate',
   'data-disabled',
 ];
 

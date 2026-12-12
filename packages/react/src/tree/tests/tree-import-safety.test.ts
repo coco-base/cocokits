@@ -9,16 +9,16 @@ describe('@cocokits/react/tree import safety', () => {
       'Tree',
       'TreeConfigProvider',
       'TreeItem',
+      'TreeItemCheckbox',
       'TreeItemIndicator',
       'TreeRoot',
     ]);
     expect(entry.Tree.Root).toBe(entry.TreeRoot);
     expect(entry.Tree.Item).toBe(entry.TreeItem);
     expect(entry.Tree.ItemIndicator).toBe(entry.TreeItemIndicator);
-    expect([entry.TreeRoot, entry.TreeItem, entry.TreeItemIndicator].map((part) => part.displayName)).toEqual([
-      'Tree.Root',
-      'Tree.Item',
-      'Tree.ItemIndicator',
-    ]);
+    expect(entry.Tree.ItemCheckbox).toBe(entry.TreeItemCheckbox);
+    expect(
+      [entry.TreeRoot, entry.TreeItem, entry.TreeItemIndicator, entry.TreeItemCheckbox].map((part) => part.displayName),
+    ).toEqual(['Tree.Root', 'Tree.Item', 'Tree.ItemIndicator', 'Tree.ItemCheckbox']);
   });
 });

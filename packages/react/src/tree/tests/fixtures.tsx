@@ -40,11 +40,13 @@ export const getChildren = (file: FileItem): readonly FileItem[] | undefined => 
 /** The props a test sets besides the data. */
 export type ExampleProps = Partial<TreeRootProps<FileItem>> & {
   readonly strict?: boolean;
+  /** Adds a `Tree.ItemCheckbox` to each item. */
+  readonly checkbox?: boolean;
   readonly onItemClick?: MouseEventHandler<HTMLElement>;
 };
 
 /** The fixture tree between two buttons; each item shows its name and an indicator. */
-export function Example({ strict = true, onItemClick, ...root }: ExampleProps): ReactElement {
+export function Example({ strict = true, checkbox = false, onItemClick, ...root }: ExampleProps): ReactElement {
   const tree = (
     <>
       <button>before</button>
@@ -60,6 +62,7 @@ export function Example({ strict = true, onItemClick, ...root }: ExampleProps): 
               onClick={onItemClick}
             >
               <Tree.ItemIndicator data-testid={`indicator-${node.key}`} />
+              {checkbox ? <Tree.ItemCheckbox data-testid={`checkbox-${node.key}`} /> : null}
               {node.item.name}
             </Tree.Item>
           ))
@@ -76,6 +79,9 @@ export const item = (key: string): HTMLElement => screen.getByTestId(key);
 
 /** The indicator of a key. */
 export const indicator = (key: string): HTMLElement => screen.getByTestId(`indicator-${key}`);
+
+/** The checkbox of a key. */
+export const checkbox = (key: string): HTMLElement => screen.getByTestId(`checkbox-${key}`);
 
 /** The keys of the items, in order. */
 export const keys = (): string[] => screen.queryAllByRole('treeitem').map((element) => element.dataset.testid ?? '');
