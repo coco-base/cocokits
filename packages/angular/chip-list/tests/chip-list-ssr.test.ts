@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { renderOnServer } from './chip-list-ssr-fixtures';
+import { must } from './fixtures';
 
 /** The attributes of every opening tag whose name matches, as a name to value map. */
 function tags(html: string, tag: string): Record<string, string | undefined>[] {
@@ -58,5 +59,16 @@ describe('Chip list on the server', () => {
     ];
     expect(references.length).toBeGreaterThanOrEqual(5);
     for (const reference of references) expect(ids.has(reference), reference).toBe(true);
+  });
+
+  it('renders a hosted Autocomplete closed: combobox, expanded false, no controls (23)', async () => {
+    const inputs = tags(await renderOnServer(), 'input');
+    const hosted = must(inputs.find((input) => input['aria-label'] === 'Suggested'));
+    expect(hosted.role).toBe('combobox');
+    expect(hosted['aria-expanded']).toBe('false');
+    expect(hosted['aria-controls']).toBeUndefined();
+    expect(hosted.class).toContain('cck-chip-list__input');
+    expect(hosted.class).toContain('cck-autocomplete__input');
+    expect(hosted['data-state']).toBe('closed');
   });
 });

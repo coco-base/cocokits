@@ -10,12 +10,13 @@ import { provideServerRendering, renderApplication } from '@angular/platform-ser
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckHintImports } from '@cocokits/angular/hint';
 import { CckLabelImports } from '@cocokits/angular/label';
+import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
 import { CckChipListImports } from '../index';
 
 /** The app both the server and the client render: chips of the initial value, a field, a name, the facts. */
 @Component({
   selector: 'app-root',
-  imports: [CckChipListImports, CckFormFieldImports, CckLabelImports, CckHintImports],
+  imports: [CckChipListImports, CckFormFieldImports, CckLabelImports, CckHintImports, CckAutocompleteImports],
   template: `
     <form>
       <cck-form-field id="dishes-field">
@@ -25,6 +26,10 @@ import { CckChipListImports } from '../index';
       </cck-form-field>
       <cck-chip-list id="mine" aria-label="Tags" name="tag" [value]="[]" required invalid touched />
       <cck-chip-list aria-label="Locked" disabled [value]="['Locked']" />
+      <cck-chip-list aria-label="Suggested" [cckAutocomplete]="fruits" [value]="[]" />
+      <cck-autocomplete #fruits="cckAutocomplete">
+        <cck-autocomplete-option value="Apple">Apple</cck-autocomplete-option>
+      </cck-autocomplete>
     </form>
   `,
 })

@@ -1,8 +1,18 @@
+import {
+  afterEveryRender,
+  afterNextRender,
+  effect,
+  untracked,
+  type ElementRef,
+  type Injector,
+  type Signal,
+} from '@angular/core';
 import { chipAnatomy } from '@cocokits/machines/chip';
 import {
   addChipListValue,
   splitChipListText,
   type ChipListEntry,
+  type ChipListFocusTarget,
   type ChipListValue,
 } from '@cocokits/machines/chip-list';
 import { hasAccessibleName } from '@cocokits/utils';
@@ -63,14 +73,14 @@ export function pastedPieces(text: string, delimiter: string | RegExp | undefine
  */
 export function focusInputWhenRemoveGoes(
   host: HTMLElement,
-  input: HTMLElement,
+  input: () => HTMLElement,
   state: { readonly length: number; readonly disabled?: boolean | undefined; readonly readOnly?: boolean | undefined },
 ): void {
   const active = host.ownerDocument.activeElement;
   const position = active?.matches(removeSelector)
     ? Array.from(host.querySelectorAll(removeSelector)).indexOf(active)
     : -1;
-  if (position >= 0 && !state.disabled && (state.readOnly || position >= state.length)) input.focus();
+  if (position >= 0 && !state.disabled && (state.readOnly || position >= state.length)) input().focus();
 }
 
 /** Warns when written chips and values differ; the caller runs it in development, after a render has settled. Returns whether it warned. */
@@ -84,7 +94,7 @@ export function warnChipCount(values: number, chips: number): boolean {
 
 /** Warns in development when the text box has no accessible name. */
 export function warnWithoutName(input: HTMLElement, inField: boolean): void {
-  if (hasAccessibleName(input)) return;
+  if ((typeof ngDevMode !== 'undefined' && !ngDevMode) || hasAccessibleName(input)) return;
   const fix = inField
     ? 'Add a <label cckLabel> with text to the FormField, or an aria-label or an aria-labelledby that points to an element with text.'
     : 'Add an aria-label or an aria-labelledby that points to an element with text.';
@@ -98,4 +108,63 @@ export function addPieces<T extends ChipListEntry>(
   max: number | undefined,
 ): ChipListValue<T> {
   return pieces.reduce<ChipListValue<T>>((list, piece) => addChipListValue(list, piece, max), value);
+}
+
+/** Focuses a chip, or the text box, once the list has rendered the removal. */
+export function focusAfterRender(
+  injector: Injector,
+  host: HTMLElement,
+  input: Signal<ElementRef<HTMLElement>>,
+  target: ChipListFocusTarget,
+): void {
+  afterNextRender(
+    () => {
+      const element = target === 'input' ? input().nativeElement : chipStopOf(host, target);
+      element?.focus();
+    },
+    { injector },
+  );
+}
+
+/**
+ * Warns once, in development, when written chips and values do not match after a settled render. Call it in an
+ * injection context.
+ *
+ * @param values - The values of the list.
+ * @param written - The chips written inside the list.
+ */
+export function warnWrittenCount(values: Signal<readonly unknown[]>, written: Signal<readonly unknown[]>): void {
+  if (typeof ngDevMode !== 'undefined' && !ngDevMode) return;
+  let warned = false;
+  afterEveryRender({
+    read: () => {
+      if (!warned) warned = warnChipCount(untracked(values).length, untracked(written).length);
+    },
+  });
+}
+
+/**
+ * Runs {@link focusInputWhenRemoveGoes} before the view updates, whenever the number of values or the state of the
+ * list changes. Call it in an injection context.
+ *
+ * @param host - The list element.
+ * @param input - The text box.
+ * @param values - The values of the list.
+ * @param parts - The props of the list: its control facts say disabled and read-only.
+ */
+export function keepFocusWhenRemoveGoes(
+  host: HTMLElement,
+  input: Signal<ElementRef<HTMLElement>>,
+  values: Signal<readonly unknown[]>,
+  parts: Signal<{
+    readonly control: { readonly disabled?: boolean | undefined; readonly readOnly?: boolean | undefined };
+  }>,
+): void {
+  effect(() => {
+    const length = values().length;
+    const { disabled, readOnly } = parts().control;
+    untracked(() => {
+      focusInputWhenRemoveGoes(host, () => input().nativeElement, { length, disabled, readOnly });
+    });
+  });
 }

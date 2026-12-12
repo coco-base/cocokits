@@ -2,12 +2,10 @@ import {
   Component,
   ElementRef,
   ViewEncapsulation,
-  afterEveryRender,
   afterNextRender,
   booleanAttribute,
   contentChildren,
   computed,
-  effect,
   inject,
   Injector,
   input,
@@ -15,7 +13,6 @@ import {
   model,
   output,
   signal,
-  untracked,
   viewChild,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
@@ -26,6 +23,7 @@ import {
   injectFormParticipation,
   themeAttrs,
 } from '@cocokits/angular-core';
+import { CCK_AUTOCOMPLETE_HOST, CckAutocompleteTrigger, type CckAutocomplete } from '@cocokits/angular/autocomplete';
 import { CCK_CHIP_LIST_ITEM, CckChip, type CckChipListLink } from '@cocokits/angular/chip';
 import {
   CckFormControlBase,
@@ -47,7 +45,6 @@ import {
   toggleChipListItem,
   type ChipListChangeReason,
   type ChipListEntry,
-  type ChipListFocusTarget,
   type ChipListValue,
 } from '@cocokits/machines/chip-list';
 import type { ValueChangeDetails } from '@cocokits/shared';
@@ -58,13 +55,15 @@ import {
   chipElements,
   chipIndexOf,
   chipStopOf,
-  focusInputWhenRemoveGoes,
+  focusAfterRender,
+  keepFocusWhenRemoveGoes,
   isTypedDelimiter,
   pastedPieces,
-  warnChipCount,
   warnWithoutName,
+  warnWrittenCount,
   writtenChipFacts,
 } from './chip-list-dom';
+import { createChipListSuggestions } from './chip-list-suggestions';
 
 export type { ChipListChangeReason, ChipListEntry, ChipListItem, ChipListValue } from '@cocokits/machines/chip-list';
 
@@ -100,8 +99,9 @@ export type ChipListChangeDetails<T extends ChipListEntry = string> = ValueChang
   selector: 'cck-chip-list',
   exportAs: 'cckChipList',
   encapsulation: ViewEncapsulation.None,
-  imports: [CckAttrs, CckChip],
+  imports: [CckAttrs, CckChip, CckAutocompleteTrigger],
   providers: [{ provide: CCK_CHIP_LIST_ITEM, useFactory: () => inject(CckChipList)._link }],
+  viewProviders: [{ provide: CCK_AUTOCOMPLETE_HOST, useFactory: () => inject(CckChipList)._suggestions.host }],
   host: {
     '[attr.name]': 'null',
     '[attr.form]': 'null',
@@ -118,6 +118,7 @@ export type ChipListChangeDetails<T extends ChipListEntry = string> = ValueChang
     '[attr.addonpaste]': 'null',
     '[attr.delimiter]': 'null',
     '[attr.max]': 'null',
+    '[attr.cckautocomplete]': 'null',
     '[attr.data-filled]': 'parts().root["data-filled"]',
     '(focusin)': 'focused.set(true)',
     '(focusout)': 'onFocusOut($event)',
@@ -215,6 +216,16 @@ export class CckChipList<T extends ChipListEntry = string>
   readonly max = input<number | undefined, unknown>(this.config().max, { transform: maxOf });
 
   /**
+   * The Autocomplete that suggests values while the user types: the template reference of a `cck-autocomplete`. The text box of the list becomes its input. When not set, the list suggests nothing.
+   * @remarks A choice adds the option as a chip, or removes it when it is a chip already, and the list stays open. Option values are texts. Enter chooses the highlighted option, else adds the text.
+   * @example
+   * <cck-chip-list [(value)]="fruits" [cckAutocomplete]="auto" aria-label="Fruits" />
+   * <cck-autocomplete #auto="cckAutocomplete">...</cck-autocomplete>
+   * @cckSemantic chip-list.autocomplete
+   */
+  readonly cckAutocomplete = input<CckAutocomplete | undefined>(undefined);
+
+  /**
    * The text that shows in the text box while it is empty. When not set, the text box shows no text then.
    * @cckSemantic chip-list.placeholder
    * @defaultValue ''
@@ -262,7 +273,6 @@ export class CckChipList<T extends ChipListEntry = string>
   /** The chips written inside the list, in the order of the document. */
   protected readonly written = contentChildren(CckChip, { descendants: false });
   private mountValue: ChipListValue<T> = [];
-  private warnedCount = false;
   private chipAction: { readonly kind: 'remove' | 'toggle'; readonly index: number } | null = null;
 
   /** Whether a submit was blocked because the list is required and empty. The next value change clears it. */
@@ -295,6 +305,17 @@ export class CckChipList<T extends ChipListEntry = string>
 
   protected readonly hiddenEntries = computed(() => hiddenInputEntries(this.parts().formInput, true));
 
+  /** The glue to the hosted Autocomplete. @internal */
+  readonly _suggestions = createChipListSuggestions<T>({
+    items: this.items,
+    draft: this.draft,
+    input: computed(() => this.parts().input),
+    anchor: computed(() => this.fieldAnchor() ?? this.element),
+    max: this.max,
+    setDraft: this.setDraft.bind(this),
+    commit: this.commit.bind(this),
+  });
+
   /** The chips as rendered: the written chips' own facts, else the entries. The keys read these. */
   private readonly rendered = computed((): readonly ChipListEntry[] =>
     this.written().length === 0 ? this.items() : writtenChipFacts(this.written(), this.parts().chipDisabled),
@@ -316,24 +337,11 @@ export class CckChipList<T extends ChipListEntry = string>
     checkNameWhenAttached(
       () => this.inputRef().nativeElement,
       () => {
-        if (typeof ngDevMode === 'undefined' || ngDevMode)
-          warnWithoutName(this.inputRef().nativeElement, this.field !== null);
+        warnWithoutName(this.inputRef().nativeElement, this.field !== null);
       },
     );
-    afterEveryRender({
-      read: () => {
-        this.warnWrittenCount();
-      },
-    });
-    // Runs before the view updates, while the focused remove button is still in the document: the focus goes to the
-    // text box when the button goes away (its position is no longer in the value) or the list turns read-only.
-    effect(() => {
-      const length = this.items().length;
-      const { disabled, readOnly } = this.parts().control;
-      untracked(() => {
-        focusInputWhenRemoveGoes(this.element, this.inputRef().nativeElement, { length, disabled, readOnly });
-      });
-    });
+    warnWrittenCount(this.items, this.written);
+    keepFocusWhenRemoveGoes(this.element, this.inputRef, this.items, this.parts);
   }
 
   /**
@@ -400,6 +408,7 @@ export class CckChipList<T extends ChipListEntry = string>
       return;
     }
     if (this.parts().chipDisabled || !isChipListAddKey(event) || this.draft().trim() === '') return;
+    if (this._suggestions.takesEnter(event)) return;
     event.preventDefault();
     this.add(event);
   }
@@ -450,7 +459,7 @@ export class CckChipList<T extends ChipListEntry = string>
     event.preventDefault();
     const target = getChipListFocusAfterRemove(rendered, index, key);
     this.commit(next, 'remove', event);
-    this.focusAfterRender(target);
+    focusAfterRender(this.injector, this.element, this.inputRef, target);
   }
 
   protected onInvalid(event: Event): void {
@@ -475,26 +484,9 @@ export class CckChipList<T extends ChipListEntry = string>
     this.inputRef().nativeElement.value = text;
   }
 
-  /** Focuses a chip, or the text box, once the list has rendered the removal. */
-  private focusAfterRender(target: ChipListFocusTarget): void {
-    afterNextRender(
-      () => {
-        const element = target === 'input' ? this.inputRef().nativeElement : chipStopOf(this.element, target);
-        element?.focus();
-      },
-      { injector: this.injector },
-    );
-  }
-
   private commit(value: ChipListValue<T>, reason: ChipListChangeReason, event: Event | null): void {
     this.value.set(value);
     this.dirtyState.set(true);
     this.valueChangeDetails.emit({ value, reason, event });
-  }
-
-  /** Warns once, in development, when written chips and values do not match after a settled render. */
-  private warnWrittenCount(): void {
-    if (this.warnedCount || (typeof ngDevMode !== 'undefined' && !ngDevMode)) return;
-    this.warnedCount = warnChipCount(untracked(this.items).length, untracked(this.written).length);
   }
 }

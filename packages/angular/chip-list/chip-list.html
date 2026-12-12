@@ -1,7 +1,24 @@
 <ng-content />
 @if (written().length === 0) { @for (entry of items(); track $index) { @let chip = parts().chip(entry);
 <cck-chip [removable]="chip.removable" [disabled]="chip.disabled" [selected]="chip.selected">{{ chip.value }}</cck-chip>
-} }
+} } @if (cckAutocomplete(); as panel) { @let field = fieldContext();
+<input
+  #input
+  [cckAutocomplete]="panel"
+  [class]="parts().input.class"
+  [cckAttrs]="theme().input"
+  [attr.placeholder]="parts().input.placeholder"
+  [form]="form()"
+  [disabled]="!!parts().input.disabled"
+  [readonly]="!!parts().input.readonly"
+  [aria-label]="ariaLabel()"
+  [aria-labelledby]="ariaLabelledBy() ?? (field?.hasLabel && !ariaLabel() ? field?.ids?.label : undefined)"
+  (input)="onInput($event)"
+  (keydown)="onKeyDown($event)"
+  (paste)="onPaste($event)"
+  (blur)="onInputBlur($event)"
+/>
+} @else {
 <input
   #input
   [class]="parts().input.class"
@@ -24,7 +41,7 @@
   (paste)="onPaste($event)"
   (blur)="onInputBlur($event)"
 />
-@for (entry of hiddenEntries(); track $index) {
+} @for (entry of hiddenEntries(); track $index) {
 <input
   type="text"
   tabindex="-1"
