@@ -13,6 +13,7 @@ import {
   tableMessages,
   transitionTable,
   type TableEvent,
+  type TableExpandMode,
   type TableLabels,
   type TableRowConfig,
   type TableRowState,
@@ -39,7 +40,7 @@ export const optionalBoolean = (value: boolean | string | undefined): boolean | 
 /**
  * A native table that holds the sort of one column and the rows that are expanded. You write the rows and cells with the other parts.
  *
- * The table never sorts, filters or pages your data. A click on a sort trigger changes `sort`, and you sort your rows. The helper `sortRows` can do it.
+ * The table never sorts, filters or pages your data. A click on a sort trigger changes `sort`, and you sort your rows. The helper `sortRows` can do it, or give `CckTableDataSource` the data and bind its `sort`.
  *
  * Use `[(sort)]` and `[(expandedKeys)]` to read and write the state. Name the table with a `caption`, `aria-label` or `aria-labelledby`. In development a table without a name logs a warning.
  *
@@ -79,6 +80,7 @@ export const optionalBoolean = (value: boolean | string | undefined): boolean | 
     '[attr.sortstart]': 'null',
     '[attr.sortdisableclear]': 'null',
     '[attr.expandedkeys]': 'null',
+    '[attr.expandmode]': 'null',
     '[attr.rowconfig]': 'null',
     '[attr.labels]': 'null',
   },
@@ -117,6 +119,14 @@ export class CckTable {
   readonly expandedKeys = model<readonly string[]>([]);
 
   /**
+   * Whether opening a row closes the others. With `'single'` one row is open at a time.
+   * @remarks A list you set with `expandedKeys` is shown as given.
+   * @defaultValue 'multiple'
+   * @cckSemantic table.expandMode
+   */
+  readonly expandMode = input<TableExpandMode>('multiple');
+
+  /**
    * A function that gives each row a tone, a disabled state and a description. It receives the `value`, `selected` and `expanded` facts of the row. When not set, the config decides, else no row gets a tone, a disabled state or a description.
    * @remarks The tone is the value of the `color` option of your theme. The description becomes `aria-description` of the row. A `disabled` on the row wins over it.
    * @cckSemantic table.rowConfig
@@ -150,6 +160,7 @@ export class CckTable {
       id: this._id,
       sort: this.sort(),
       expandedKeys: this.expandedKeys(),
+      expandMode: this.expandMode(),
       sortStart: config.sortStart,
       sortDisableClear: config.sortDisableClear,
       labels: config.labels,

@@ -426,8 +426,9 @@ const rows: readonly HostRow[] = [
   {
     host: 'tr[cckTableRow]',
     imports: CckTableImports,
-    markup: '<table cckTable aria-label="x"><tbody><tr cckTableRow value="a" selected disabled></tr></tbody></table>',
-    check: ['value', 'selected', 'disabled'],
+    markup:
+      '<table cckTable aria-label="x"><tbody><tr cckTableRow value="a" selected disabled [index]="0"></tr></tbody></table>',
+    check: ['value', 'selected', 'disabled', 'index'],
   },
   {
     host: 'th[cckTableHeaderCell]',
@@ -444,8 +445,8 @@ const rows: readonly HostRow[] = [
   {
     host: 'table[cckTable]',
     imports: CckTableImports,
-    markup: '<table cckTable aria-label="x" sortStart="descending" sortDisableClear></table>',
-    check: ['sortstart', 'sortdisableclear'],
+    markup: '<table cckTable aria-label="x" sortStart="descending" sortDisableClear expandMode="single"></table>',
+    check: ['sortstart', 'sortdisableclear', 'expandmode'],
   },
   {
     host: 'cck-collapsible',

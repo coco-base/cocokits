@@ -37,14 +37,31 @@ export {
   CckTableRowHeaderCell,
 } from './table-part';
 export { CckTableDetailRow, CckTableExpandTrigger, CckTableRow } from './table-row';
-export { sortRows } from '@cocokits/machines/table';
+export { CckTableDataSource } from './table-data-source';
+export type { CckTableDataSourceOptions } from './table-data-source';
+export { compareValues, textMatcher } from '@cocokits/cdk/i18n';
+export type { TextMatcher } from '@cocokits/cdk/i18n';
+export { filterTableRows, pageTableRows, queryTableRows, sortRows, toTableCsv } from '@cocokits/machines/table';
 export type {
   TableChangeReason,
+  TableColumnFilter,
+  TableColumnOptions,
+  TableComparator,
+  TableCsvColumn,
+  TableCsvOptions,
+  TableDataPage,
+  TableDataRequest,
+  TableExpandMode,
   TableLabels,
+  TableMatcher,
+  TableQuery,
+  TableQueryOptions,
+  TableQueryResult,
   TableRowConfig,
   TableRowState,
   TableSort,
   TableSortDirection,
+  TableSortRowsOptions,
 } from '@cocokits/machines/table';
 
 /**

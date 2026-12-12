@@ -1,6 +1,13 @@
 import { InjectionToken, type Provider, type Signal } from '@angular/core';
 import { provideComponentConfig } from '@cocokits/angular-core';
-import type { TableLabels, TableRowConfig, TableRowState, TableSortDirection } from '@cocokits/machines/table';
+import type {
+  TableComparator,
+  TableLabels,
+  TableMatcher,
+  TableRowConfig,
+  TableRowState,
+  TableSortDirection,
+} from '@cocokits/machines/table';
 
 /**
  * The options of every table below the provider. Give it with `provideCckTableConfig()`, `CCK_TABLE_CONFIG` or the
@@ -28,6 +35,16 @@ export interface CckTableConfig {
    * @remarks The tone is the value of the `color` option of your theme, and the description becomes `aria-description` of the row.
    */
   readonly rowConfig?: ((row: TableRowState) => TableRowConfig) | undefined;
+  /**
+   * Named filter rules every data source of the app can use by name. A rule of the data source with the same name wins over it.
+   * @remarks Read by `CckTableDataSource` only, where the data source is created.
+   */
+  readonly matchers?: Readonly<Record<string, TableMatcher<unknown>>> | undefined;
+  /**
+   * Named comparators every column can use by name in its `compare` option.
+   * @remarks Read by `CckTableDataSource` only, where the data source is created.
+   */
+  readonly comparators?: Readonly<Record<string, TableComparator>> | undefined;
 }
 
 declare module '@cocokits/angular-core' {

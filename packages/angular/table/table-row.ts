@@ -44,10 +44,12 @@ import { injectCckTable, optionalBoolean } from './table';
     '[attr.data-selected]': 'props()["data-selected"] ?? null',
     '[attr.data-expanded]': 'props()["data-expanded"] ?? null',
     '[attr.data-disabled]': 'props()["data-disabled"] ?? null',
+    '[attr.data-parity]': 'props()["data-parity"] ?? null',
     '[attr.aria-description]': 'props()["aria-description"] ?? null',
     '[attr.value]': 'null',
     '[attr.selected]': 'null',
     '[attr.disabled]': 'null',
+    '[attr.index]': 'null',
   },
 })
 export class CckTableRow {
@@ -74,6 +76,13 @@ export class CckTableRow {
     transform: optionalBoolean,
   });
 
+  /**
+   * The position of the row in the rendered page, from your loop. The row gets `data-parity` (`even` or `odd`), which a striped theme paints.
+   * @remarks It is never an attribute. When not set, the row has no `data-parity`.
+   * @cckSemantic table.row.index
+   */
+  readonly index = input<number | undefined>(undefined);
+
   /** The table the row sits in. @internal */
   readonly _table = injectCckTable('tr[cckTableRow]');
 
@@ -82,6 +91,7 @@ export class CckTableRow {
     value: this.value(),
     selected: this.selected(),
     disabled: this.disabled(),
+    index: this.index(),
   }));
 
   /** The props of the row. */

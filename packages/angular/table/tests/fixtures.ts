@@ -1,4 +1,4 @@
-import { Component, destroyPlatform, provideZonelessChangeDetection } from '@angular/core';
+import { Component, destroyPlatform, provideZonelessChangeDetection, type Provider, type Type } from '@angular/core';
 import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { CckTableImports } from '../index';
@@ -40,8 +40,8 @@ export class Root {
 
 const document = '<html><head></head><body><app-root></app-root></body></html>';
 
-/** Renders `Root` on the server and returns the full HTML; the DOM globals the server platform overwrites are restored. */
-export async function renderOnServer(): Promise<string> {
+/** Renders `root` (default `Root`) on the server and returns the full HTML; the DOM globals the server platform overwrites are restored. */
+export async function renderOnServer(root: Type<unknown> = Root, providers: Provider[] = []): Promise<string> {
   destroyPlatform();
   const flags = globalThis as { ngDevMode?: unknown };
   const devMode = flags.ngDevMode;
@@ -51,8 +51,15 @@ export async function renderOnServer(): Promise<string> {
     return await renderApplication(
       (context) =>
         bootstrapApplication(
-          Root,
-          { providers: [provideZonelessChangeDetection(), provideClientHydration(), provideServerRendering()] },
+          root,
+          {
+            providers: [
+              provideZonelessChangeDetection(),
+              provideClientHydration(),
+              provideServerRendering(),
+              ...providers,
+            ],
+          },
           context,
         ),
       { document },
