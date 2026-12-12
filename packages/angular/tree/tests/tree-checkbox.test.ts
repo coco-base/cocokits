@@ -55,4 +55,42 @@ describe('Tree checkbox', () => {
     expect(item('app').getAttribute('aria-checked')).toBe('true');
     expect(item('app').hasAttribute('data-indeterminate')).toBe(false);
   });
+
+  it('checks a closed folder and its disabled file with one value event and no aria-selected', async () => {
+    const { fixture, host, user } = await setup(true, true);
+    host.nodeConfig.set((node) => ({ disabled: node.key === 'util' }));
+    host.expanded.set([]);
+    await fixture.whenStable();
+    host.log.length = 0;
+    await user.click(checkbox('src'));
+    expect(item('src').getAttribute('aria-checked')).toBe('true');
+    expect(item('src').getAttribute('aria-expanded')).toBe('false');
+    expect(host.log.filter((entry) => entry.startsWith('value'))).toHaveLength(1);
+    expect(host.value()).toEqual(expect.arrayContaining(['src', 'app', 'main', 'util', 'index']));
+    host.expanded.set(['src', 'app']);
+    await fixture.whenStable();
+    expect(item('util').getAttribute('aria-checked')).toBe('true');
+    expect(item('util').getAttribute('aria-disabled')).toBe('true');
+    expect(item('util').hasAttribute('aria-selected')).toBe(false);
+    expect(document.querySelectorAll('[aria-selected]')).toHaveLength(0);
+  });
+
+  it('selects a whole folder with Space', async () => {
+    const { fixture, host, user } = await setup(true, true);
+    item('app').focus();
+    await user.keyboard(' ');
+    await fixture.whenStable();
+    expect(item('app').getAttribute('aria-checked')).toBe('true');
+    expect(item('main').getAttribute('aria-checked')).toBe('true');
+    expect(item('util').getAttribute('aria-checked')).toBe('true');
+    expect(host.value()).toEqual(expect.arrayContaining(['app', 'main', 'util']));
+    expect(document.querySelectorAll('[aria-selected]')).toHaveLength(0);
+  });
+
+  it('draws the default icon only in a checked node', async () => {
+    const { user } = await setup(false, false);
+    await user.click(checkbox('main'));
+    expect(checkbox('main').querySelector('cck-svg-icon')).not.toBeNull();
+    expect(checkbox('util').querySelector('cck-svg-icon')).toBeNull();
+  });
 });

@@ -30,7 +30,11 @@ import { injectCckTreeItem } from './tree-item';
     '[attr.data-indeterminate]': 'props()["data-indeterminate"]',
     '(click)': 'props().onClick($event)',
   },
-  template: `<ng-content><cck-svg-icon [iconName]="iconName()" /></ng-content>`,
+  template: `<ng-content>
+    @if (props()['data-selected'] !== undefined) {
+      <cck-svg-icon [iconName]="iconName()" />
+    }
+  </ng-content>`,
 })
 export class CckTreeItemCheckbox {
   private readonly root = injectCckTree('cck-tree-item-checkbox');
@@ -39,6 +43,6 @@ export class CckTreeItemCheckbox {
   protected readonly props = computed(() =>
     getTreeItemCheckboxProps(this.root._state(), this.item.node(), this.item._own(), this.root._send),
   );
-  /** The theme's icon when registered, else the default; drawn when you give no content. */
+  /** The theme's icon when registered, else the default; drawn when you give no content and the node is selected. */
   protected readonly iconName = injectPartIconName(treeAnatomy.block, 'itemCheckbox');
 }

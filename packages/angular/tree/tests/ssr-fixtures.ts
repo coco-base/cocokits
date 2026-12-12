@@ -1,4 +1,4 @@
-import { Component, destroyPlatform, provideZonelessChangeDetection } from '@angular/core';
+import { Component, destroyPlatform, provideZonelessChangeDetection, type Type } from '@angular/core';
 import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { CckTreeImports } from '../index';
@@ -27,7 +27,37 @@ import { files, type FileNode } from './fixtures';
     </cck-tree>
   `,
 })
-class Root {
+export class Root {
+  protected readonly items = files;
+  protected readonly getKey = (file: FileNode): string => file.id;
+  protected readonly getChildren = (file: FileNode): readonly FileNode[] | undefined => file.children;
+}
+
+/** The same tree in the `multiple` mode with the bubble on: `index` is selected, so its open parent is partly selected. */
+@Component({
+  selector: 'app-root',
+  imports: [CckTreeImports],
+  template: `
+    <cck-tree
+      #tree="cckTree"
+      aria-label="Files"
+      selectionMode="multiple"
+      [bubbleSelect]="true"
+      [items]="items"
+      [getKey]="getKey"
+      [getChildren]="getChildren"
+      [value]="['index']"
+      [expandedKeys]="['src']"
+    >
+      @for (node of tree.nodes(); track node.key) {
+        <cck-tree-item [node]="node">
+          <cck-tree-item-indicator /><cck-tree-item-checkbox />{{ node.item.name }}
+        </cck-tree-item>
+      }
+    </cck-tree>
+  `,
+})
+export class CascadeRoot {
   protected readonly items = files;
   protected readonly getKey = (file: FileNode): string => file.id;
   protected readonly getChildren = (file: FileNode): readonly FileNode[] | undefined => file.children;
@@ -36,7 +66,7 @@ class Root {
 const document = '<html><head></head><body><app-root></app-root></body></html>';
 
 /** Renders `Root` on the server and returns the full HTML (see the Accordion fixtures for the reasons). */
-export async function renderOnServer(): Promise<string> {
+export async function renderOnServer(root: Type<unknown> = Root): Promise<string> {
   destroyPlatform();
   const flags = globalThis as { ngDevMode?: unknown };
   const devMode = flags.ngDevMode;
@@ -46,7 +76,7 @@ export async function renderOnServer(): Promise<string> {
     return await renderApplication(
       (context) =>
         bootstrapApplication(
-          Root,
+          root,
           { providers: [provideZonelessChangeDetection(), provideClientHydration(), provideServerRendering()] },
           context,
         ),
@@ -63,9 +93,12 @@ export async function renderOnServer(): Promise<string> {
 }
 
 /** Bootstraps `Root` on the client over the current document; `hydrate` reuses server markup. */
-export function bootstrapOnClient(hydrate: boolean): ReturnType<typeof bootstrapApplication> {
+export function bootstrapOnClient(
+  hydrate: boolean,
+  root: Type<unknown> = Root,
+): ReturnType<typeof bootstrapApplication> {
   destroyPlatform();
-  return bootstrapApplication(Root, {
+  return bootstrapApplication(root, {
     providers: [provideZonelessChangeDetection(), ...(hydrate ? [provideClientHydration()] : [])],
   });
 }

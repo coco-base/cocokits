@@ -1,7 +1,7 @@
 import type { ApplicationRef } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { must } from './queries';
-import { bootstrapOnClient, renderOnServer } from './ssr-fixtures';
+import { CascadeRoot, bootstrapOnClient, renderOnServer } from './ssr-fixtures';
 
 /** Markup without the hydration and event-replay bookkeeping Angular adds. */
 function normalized(root: Element): string {
@@ -50,5 +50,13 @@ describe('Tree on the server and in hydration', () => {
     await app.whenStable();
     expect(problems).toEqual([]);
     expect(normalized(must(document.querySelector('app-root')))).toBe(first);
+  });
+
+  it('renders an indeterminate open folder with aria-checked mixed and data-indeterminate', async () => {
+    const html = await renderOnServer(CascadeRoot);
+    document.body.innerHTML = /<body[^>]*>([\s\S]*)<\/body>/.exec(html)?.[1] ?? '';
+    const folder = document.querySelector('[id$="-item-src"]');
+    expect(folder?.getAttribute('aria-checked')).toBe('mixed');
+    expect(folder?.hasAttribute('data-indeterminate')).toBe(true);
   });
 });
