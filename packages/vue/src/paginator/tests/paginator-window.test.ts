@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, screen } from '@testing-library/vue';
+import { nextTick, ref } from 'vue';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { example, mountView, stubOverlayBrowser } from './fixtures';
@@ -52,5 +53,36 @@ describe('Paginator page window', () => {
     const before = drawn();
     await user.click(button(`Page ${before[3] ?? ''}`));
     expect(drawn()).toEqual(before);
+  });
+
+  it('keeps the window for a page the app writes inside it and centres one outside', async () => {
+    const user = userEvent.setup();
+    const pageIndex = ref(0);
+    mountView(() =>
+      example({ pageIndex: pageIndex.value, 'onUpdate:pageIndex': (next: number) => (pageIndex.value = next) }),
+    );
+    expect(drawn()).toEqual(['1', '2', '3', '4', '5']);
+    await user.click(button('Page 5'));
+    await user.click(button('Next page'));
+    expect(drawn()).toEqual(['4', '5', '6', '7', '8']);
+    pageIndex.value = 5;
+    await nextTick();
+    expect(drawn()).toEqual(['4', '5', '6', '7', '8']);
+    pageIndex.value = 0;
+    await nextTick();
+    expect(drawn()).toEqual(['1', '2', '3', '4', '5']);
+    pageIndex.value = 20;
+    await nextTick();
+    expect(drawn()).toEqual(['19', '20', '21', '22', '23']);
+  });
+
+  it('keeps the edges and the window on a press of the first control', async () => {
+    const user = userEvent.setup();
+    mountView(() => example({ defaultPageIndex: 9, showEdges: true }));
+    const before = drawn();
+    expect(before).toContain('10');
+    await user.click(button('First page'));
+    expect(drawn()).toEqual(['1', ...before.filter((page) => page !== '1')]);
+    expect(button('Page 1').getAttribute('aria-current')).toBe('page');
   });
 });
