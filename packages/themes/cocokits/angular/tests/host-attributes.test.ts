@@ -311,11 +311,12 @@ const rows: readonly {
     host: 'table[cckTable]',
     imports: [...CckTableImports, CckTableTheme],
     markup:
-      '<table cckTable aria-label="x" size="sm" gridLines="full" hoverEffect stickyHeader stickyFooter stickyFirstColumn stickyLastColumn></table>',
+      '<table cckTable aria-label="x" size="sm" gridLines="full" hoverEffect striped stickyHeader stickyFooter stickyFirstColumn stickyLastColumn></table>',
     check: [
       'size',
       'gridlines',
       'hovereffect',
+      'striped',
       'stickyheader',
       'stickyfooter',
       'stickyfirstcolumn',

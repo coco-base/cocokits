@@ -23,6 +23,7 @@ import { providers } from './helpers';
         [size]="size()"
         [gridLines]="gridLines()"
         [hoverEffect]="hoverEffect()"
+        [striped]="striped()"
         [stickyHeader]="stickyHeader()"
         [stickyFooter]="stickyFooter()"
         [stickyFirstColumn]="stickyFirstColumn()"
@@ -45,6 +46,7 @@ class Host {
   readonly size = signal<CckTableSize | null | undefined>(undefined);
   readonly gridLines = signal<CckTableGridLines | null | undefined>(undefined);
   readonly hoverEffect = signal<boolean | null | undefined>(undefined);
+  readonly striped = signal<boolean | null | undefined>(undefined);
   readonly stickyHeader = signal<boolean | null | undefined>(undefined);
   readonly stickyFooter = signal<boolean | null | undefined>(undefined);
   readonly stickyFirstColumn = signal<boolean | null | undefined>(undefined);
@@ -74,6 +76,7 @@ const ATTRIBUTES = [
   'data-size',
   'data-grid-lines',
   'data-hover-effect',
+  'data-striped',
   'data-sticky-header',
   'data-sticky-footer',
   'data-sticky-first-column',
@@ -81,6 +84,7 @@ const ATTRIBUTES = [
 ] as const;
 const FLAGS = [
   ['hoverEffect', 'data-hover-effect'],
+  ['striped', 'data-striped'],
   ['stickyHeader', 'data-sticky-header'],
   ['stickyFooter', 'data-sticky-footer'],
   ['stickyFirstColumn', 'data-sticky-first-column'],

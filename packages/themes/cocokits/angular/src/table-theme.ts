@@ -22,7 +22,7 @@ const toFlag = (value: boolean | string | null | undefined): boolean | null | un
  * default; `null` removes the attribute. The theme needs `provideCckTheme`; without it no theme attribute renders.
  *
  * @example
- * <table cckTable size="sm" gridLines="full" hoverEffect stickyHeader aria-label="Orders"></table>
+ * <table cckTable size="sm" gridLines="full" hoverEffect striped stickyHeader aria-label="Orders"></table>
  * @cckPart root
  */
 @Directive({
@@ -31,6 +31,7 @@ const toFlag = (value: boolean | string | null | undefined): boolean | null | un
     '[attr.size]': 'null',
     '[attr.gridlines]': 'null',
     '[attr.hovereffect]': 'null',
+    '[attr.striped]': 'null',
     '[attr.stickyheader]': 'null',
     '[attr.stickyfooter]': 'null',
     '[attr.stickyfirstcolumn]': 'null',
@@ -44,6 +45,7 @@ const toFlag = (value: boolean | string | null | undefined): boolean | null | un
         size: theme.size,
         gridLines: theme.gridLines,
         hoverEffect: theme.hoverEffect,
+        striped: theme.striped,
         stickyHeader: theme.stickyHeader,
         stickyFooter: theme.stickyFooter,
         stickyFirstColumn: theme.stickyFirstColumn,
@@ -65,6 +67,12 @@ export class CckTableTheme {
    * Highlights the body row under the pointer.
    */
   readonly hoverEffect = input<boolean | null | undefined, boolean | string | null | undefined>(undefined, {
+    transform: toFlag,
+  });
+  /**
+   * Gives every second body row a tint. The rows need an `index` for it.
+   */
+  readonly striped = input<boolean | null | undefined, boolean | string | null | undefined>(undefined, {
     transform: toFlag,
   });
   /**
