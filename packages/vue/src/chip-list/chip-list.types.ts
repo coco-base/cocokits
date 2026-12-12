@@ -26,6 +26,12 @@ export type { ChipListEntry, ChipListItem, ChipListValue };
  * restores `defaultValue`. `required` blocks a submit while the list is empty, and the text box carries
  * `aria-required`. The text box itself never has a name.
  *
+ * To suggest values while the user types, stand the list inside an `AutocompleteRoot`, outside the `FormField`. Put an
+ * `AutocompleteContent` with the options beside the list. The text box of the list becomes the input of the
+ * Autocomplete. The list keeps the value, the text, the field and the form, so bind them on the list, not on the Root.
+ * The Root then always behaves as `multiple`, stays open after a choice, and keeps the typed text when it closes. Enter
+ * chooses the highlighted option, else adds the text. A choice of an option that is a chip already removes it.
+ *
  * The list draws one chip per value itself. To write the chips yourself, put one `Chip` per value in the default
  * slot, in the order of `v-model`, and bind `v-model`. The list finds the value of a chip by its position. Each chip
  * says for itself whether it is `removable` or `disabled`. `delimiter` makes a typed separator add a chip. `addOnPaste`

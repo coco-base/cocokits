@@ -1,7 +1,6 @@
 <script setup lang="ts" generic="T extends ChipListEntry = string">
 import {
   computed,
-  h,
   mergeProps,
   nextTick,
   onMounted,
@@ -31,7 +30,7 @@ import {
   type ChipListEntry,
 } from '@cocokits/machines/chip-list';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
-import { isDevelopment, Primitive, useFormParticipation, useThemeAttrs } from '@cocokits/vue-core';
+import { Primitive, useFormParticipation, useThemeAttrs } from '@cocokits/vue-core';
 import { CHIP_LIST_LINK_KEY, type ChipListLink } from '../internal/chip-in-list';
 import { useFormFieldContext } from '../internal/form-field-context';
 import { formHiddenEntries, formHiddenInputs } from '../internal/form-hidden-inputs';
@@ -40,7 +39,7 @@ import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import { useFieldControl } from '../internal/use-field-control';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
-import { drawChips } from './chip-list-drawn';
+import { createChipCountWarning, drawChips } from './chip-list-drawn';
 import { addChipListPieces, getPastedPieces, isTypedDelimiter } from './chip-list-add';
 import {
   focusChipAt,
@@ -49,8 +48,8 @@ import {
   getListChips,
   getRenderedEntries,
   hasRemoveButton,
-  warnChipCount,
 } from './chip-list-dom';
+import { useChipListSuggestions } from './chip-list-suggestions';
 import { useChipListConfig } from './chip-list.config';
 import type { ChipListEmits, ChipListProps } from './chip-list.types';
 import { useChipListModel } from './use-chip-list-model';
@@ -232,6 +231,19 @@ function syncParticipation(): void {
   });
 }
 
+// An AutocompleteRoot around the list turns the text box into its input and asks the list for value, text and facts.
+const suggestions = useChipListSuggestions({
+  list: () => current.value,
+  draft,
+  facts: () => parts.value.input,
+  root: listElement,
+  field,
+  max: () => config.value.max,
+  write,
+  sync: syncParticipation,
+  element: input,
+});
+
 /** Adds the draft text as a chip (a duplicate or an empty text adds nothing) and clears the draft. A full list keeps it. */
 function commit(): void {
   if (isChipListFull(current.value, config.value.max)) return;
@@ -249,6 +261,7 @@ function onKeydown(event: KeyboardEvent): void {
     return;
   }
   if (!isChipListAddKey(event) || parts.value.chipDisabled || draft.value.trim() === '') return;
+  if (suggestions.takesEnter(event)) return;
   event.preventDefault();
   commit();
 }
@@ -380,13 +393,12 @@ function tree(content?: VNode[]): VNode[] {
   written = !isEmptyContent(content);
   return [
     ...(written ? (content ?? []) : drawChips(current.value, parts.value.chip)),
-    h('input', {
+    suggestions.textBox({
       ...themeAttrs.value.input,
       ...omit(inputParts, 'class'),
       'aria-label': props.ariaLabel,
       'aria-labelledby': props.ariaLabelledby,
       class: inputParts.class,
-      ref: input,
       value: draft.value,
       onInput,
       onKeydown,
@@ -405,16 +417,13 @@ function tree(content?: VNode[]): VNode[] {
 }
 
 // Development only, after the render has settled: written chips must match the values in number.
-let warned = false;
-function warnOnMismatch(): void {
-  if (!written || warned || !isDevelopment()) return;
-  const chipCount = getListChips(listElement()).length;
-  if (chipCount === current.value.length) return;
-  warned = true;
-  warnChipCount(current.value.length, chipCount);
-}
-onMounted(warnOnMismatch);
-onUpdated(warnOnMismatch);
+const warnOnMismatch = createChipCountWarning(listElement, () => current.value.length);
+onMounted(() => {
+  warnOnMismatch(written);
+});
+onUpdated(() => {
+  warnOnMismatch(written);
+});
 
 defineExpose({
   /**

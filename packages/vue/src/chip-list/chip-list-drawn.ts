@@ -1,6 +1,8 @@
 import { h, type VNode } from 'vue';
 import type { ChipListEntry, getChipListProps } from '@cocokits/machines/chip-list';
+import { isDevelopment } from '@cocokits/vue-core';
 import { Chip } from '../chip';
+import { getListChips, warnChipCount } from './chip-list-dom';
 
 /** The list is bound with a listener, so a press on a drawn chip only asks the list. */
 const keepControlled = (): void => undefined;
@@ -32,4 +34,27 @@ export function drawChips(
       () => chip.value,
     );
   });
+}
+
+/**
+ * Development only: the check that written chips match the values in number, once. Call the result after a render has
+ * settled.
+ *
+ * @internal
+ * @param listElement - The root element of the list, once mounted.
+ * @param valueCount - The number of values.
+ * @returns A function that warns when the list held written chips and their number differs from the values.
+ */
+export function createChipCountWarning(
+  listElement: () => HTMLElement | null,
+  valueCount: () => number,
+): (written: boolean) => void {
+  let warned = false;
+  return (written) => {
+    if (!written || warned || !isDevelopment()) return;
+    const chipCount = getListChips(listElement()).length;
+    if (chipCount === valueCount()) return;
+    warned = true;
+    warnChipCount(valueCount(), chipCount);
+  };
 }
