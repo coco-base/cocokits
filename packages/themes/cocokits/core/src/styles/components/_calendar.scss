@@ -15,6 +15,8 @@
     justify-content: center;
     inline-size: fit-content;
     max-inline-size: 100%;
+    // The cap never squeezes the root below one month: a narrow parent clips the root, not the grid out of it.
+    min-inline-size: min-content;
     column-gap: var(--cck-calendar-gap);
     padding: var(--cck-calendar-padding);
     border: var(--cck-calendar-border-width) solid var(--cck-calendar-border-color);

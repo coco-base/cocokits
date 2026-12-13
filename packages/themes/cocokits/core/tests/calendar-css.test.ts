@@ -52,6 +52,10 @@ describe('calendar output', () => {
     }
   });
 
+  it('keeps the root at least as wide as one month, so the grid never leaves the box', () => {
+    expect(rule('.cck-calendar')).toContain('min-inline-size: min-content');
+  });
+
   it('uses no motion', () => {
     expect(entryCss).not.toMatch(/transition|animation/);
   });
