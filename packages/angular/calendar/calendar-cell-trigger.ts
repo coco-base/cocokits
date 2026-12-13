@@ -32,6 +32,7 @@ function injectCell(): Signal<CalendarCellState> {
  * @example
  * <button cckCalendarCellTrigger *cckCalendarCellDef="let cell">{{ cell.text }}</button>
  * @cckPart cellTrigger
+ * @cckSlot default - Your own content for the cell, such as the day and a mark. When not set, the button shows the day text.
  */
 @Component({
   selector: 'button[cckCalendarCellTrigger]',
