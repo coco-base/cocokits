@@ -4,7 +4,7 @@ import { cocokitsThemeConfig } from '../src/index';
 
 describe('cocokitsThemeConfig overlay and group options', () => {
   it.each([
-    ['dialog', ['xs', 'sm', 'md', 'lg', 'xl']],
+    ['dialog', ['xs', 'sm', 'md', 'lg', 'xl', 'full']],
     ['tooltip', ['sm', 'md', 'lg']],
   ] as const)('gives the %s a size on the content part only, default md', (name, values) => {
     const { size } = cocokitsThemeConfig.components[name];

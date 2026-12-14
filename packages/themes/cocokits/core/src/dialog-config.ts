@@ -4,9 +4,15 @@ import { dialogContentSizeDefaultMode, dialogContentSizeModes } from './generate
 /** Where the window sits: the middle of the viewport, or docked to one edge as a side panel. */
 const DIALOG_PLACEMENTS = ['center', 'start', 'end', 'top', 'bottom'] as const;
 
+/**
+ * The sizes of the Dialog: every token mode, plus `full`, the whole viewport. No token mode can
+ * hold `full`, so it takes the default mode's padding and gap.
+ */
+const DIALOG_SIZES: readonly [...typeof dialogContentSizeModes, 'full'] = [...dialogContentSizeModes, 'full'];
+
 /** The options of the Dialog: each is set on the themed root and drawn on the part named by `partNames`. */
 export type DialogOptions = Readonly<{
-  size: ContentOption<typeof dialogContentSizeModes>;
+  size: ContentOption<typeof DIALOG_SIZES>;
   placement: ContentOption<typeof DIALOG_PLACEMENTS>;
   headerDivider: Option<typeof BOOLEAN_VALUES, readonly ['header']>;
   footerDivider: Option<typeof BOOLEAN_VALUES, readonly ['footer']>;
@@ -16,10 +22,11 @@ export type DialogOptions = Readonly<{
 export const dialogOptions: DialogOptions = {
   size: {
     attrName: 'size',
-    values: dialogContentSizeModes,
+    values: DIALOG_SIZES,
     default: dialogContentSizeDefaultMode,
     partNames: ['content'],
-    description: 'Width, padding and gap of the window, set on the root and drawn on the content.',
+    description:
+      'Width, padding and gap of the window; `full` covers the whole viewport. Set on the root, drawn on the content.',
   },
   placement: {
     attrName: 'placement',
