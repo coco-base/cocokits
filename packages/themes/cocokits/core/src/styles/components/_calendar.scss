@@ -46,7 +46,8 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--cck-calendar-view-gap);
-    block-size: var(--cck-calendar-header-height);
+    // A heading too long for the line wraps and grows the header; it never pushes a button out of the root.
+    min-block-size: var(--cck-calendar-header-height);
     margin-block-end: var(--cck-calendar-header-margin-bottom);
     // The header is as wide as the months, not the other way round.
     contain: inline-size;
@@ -127,7 +128,8 @@
 
   .cck-calendar__view-trigger:not(.cck-button, .cck-icon-button) {
     gap: var(--cck-calendar-view-gap);
-    block-size: var(--cck-calendar-view-height);
+    min-inline-size: 0;
+    min-block-size: var(--cck-calendar-view-height);
     padding-block: 0;
     padding-inline: var(--cck-calendar-view-padding-inline);
     border: 0;
@@ -139,6 +141,8 @@
   .cck-calendar__heading {
     box-sizing: border-box;
     display: inline;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
 
     &[hidden] {
       display: none;

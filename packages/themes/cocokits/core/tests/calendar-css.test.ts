@@ -84,6 +84,16 @@ describe('calendar look', () => {
     expect(rule('.cck-calendar')).toContain('column-gap: var(--cck-calendar-gap)');
   });
 
+  it('lets a long heading wrap inside the header, so the next button stays in the root', () => {
+    expect(rule('.cck-calendar__header')).toContain('min-block-size: var(--cck-calendar-header-height)');
+    expect(rule('.cck-calendar__header')).not.toMatch(/(^|;|\s)block-size:/);
+    const trigger = rule('.cck-calendar__view-trigger:not(.cck-button, .cck-icon-button)');
+    expect(trigger).toContain('min-inline-size: 0');
+    expect(trigger).toContain('min-block-size: var(--cck-calendar-view-height)');
+    expect(rule('.cck-calendar__heading')).toContain('min-inline-size: 0');
+    expect(rule('.cck-calendar__heading')).toContain('overflow-wrap: anywhere');
+  });
+
   it('sizes the day from the control size and the weekday from the day', () => {
     expect(token('day-size')).toBe(ref('control-lg'));
     expect(token('weekday-size')).toBe(ref('control-lg'));
