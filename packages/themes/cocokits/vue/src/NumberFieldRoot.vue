@@ -36,6 +36,7 @@ const props = withDefaults(defineProps<NumberFieldRootProps>(), {
   as: undefined,
   asChild: undefined,
   size: undefined,
+  stepperLayout: undefined,
 });
 const emit = defineEmits<NumberFieldRootEmits>();
 
@@ -101,7 +102,7 @@ defineExpose({
 
 const field = inject(formFieldThemeKey, null);
 const size = () => resolveInheritedValue(props.size, field?.().size);
-provideThemeOptions('number-field', () => ({ size: size() }));
+provideThemeOptions('number-field', () => ({ size: size(), stepperLayout: props.stepperLayout }));
 </script>
 
 <template>

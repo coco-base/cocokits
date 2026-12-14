@@ -13,6 +13,10 @@ const quantity = ref<number | null>(1);
     <NumberFieldIncrement />
   </NumberFieldRoot>
   <NumberFieldRoot :model-value="null" :size="null"><NumberFieldInput aria-label="Quantity" /></NumberFieldRoot>
+  <NumberFieldRoot stepper-layout="stacked"><NumberFieldInput aria-label="Quantity" /></NumberFieldRoot>
+  <NumberFieldRoot :stepper-layout="null"><NumberFieldInput aria-label="Quantity" /></NumberFieldRoot>
+  <!-- @vue-expect-error the stepper layout is one of the theme values -->
+  <NumberFieldRoot stepper-layout="inline"><NumberFieldInput aria-label="Quantity" /></NumberFieldRoot>
   <!-- @vue-expect-error the size is one of the theme values -->
   <NumberFieldRoot size="huge"><NumberFieldInput aria-label="Quantity" /></NumberFieldRoot>
 </template>
