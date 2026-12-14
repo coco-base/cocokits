@@ -51,7 +51,7 @@ export type { CckChipListSize } from './chip-list-theme';
 export { CckCalendarCellTriggerTheme } from './calendar-theme';
 export type { CckCalendarDayTone } from './calendar-theme';
 export { CckNumberFieldTheme } from './number-field-theme';
-export type { CckNumberFieldSize } from './number-field-theme';
+export type { CckNumberFieldSize, CckNumberFieldStepperLayout } from './number-field-theme';
 export { CckMenuItemTheme, CckMenuTheme } from './menu-theme';
 export type { CckMenuItemColor, CckMenuSize } from './menu-theme';
 export { CckRadioGroupTheme } from './radio-group-theme';

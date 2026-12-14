@@ -207,8 +207,9 @@ const rows: readonly {
   {
     host: 'cck-number-field',
     imports: [...CckNumberFieldImports, CckNumberFieldTheme],
-    markup: '<cck-number-field size="lg"><input cckNumberFieldInput aria-label="x" /></cck-number-field>',
-    check: ['size'],
+    markup:
+      '<cck-number-field size="lg" stepperLayout="stacked"><input cckNumberFieldInput aria-label="x" /></cck-number-field>',
+    check: ['size', 'stepperlayout'],
   },
   {
     host: 'cck-collapsible',
