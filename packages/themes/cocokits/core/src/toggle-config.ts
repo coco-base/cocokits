@@ -10,6 +10,9 @@ import {
 /** No token collection holds the variants, so they are written by hand. */
 const TOGGLE_VARIANTS = ['outline', 'basic'] as const;
 
+/** The look of the group itself: the Toggles in one box, or outline buttons that touch with no box. */
+const TOGGLE_GROUP_VARIANTS = ['segmented', 'joined'] as const;
+
 /** A Toggle is neutral until the author picks a family; the type makes a value that is not a mode an error. */
 const TOGGLE_DEFAULT_COLOR: ThemeActiveColorMode = 'neutral';
 
@@ -20,8 +23,12 @@ export type ToggleOptions = Readonly<{
   size: RootOption<typeof toggleSizeModes>;
 }>;
 
-/** The options exist to be inherited by the Toggles of a group; the box and the layout are CSS on its own attributes. */
+/**
+ * `color` and `size` are inherited by the Toggles of a group; `variant` is the group's own look (never passed down:
+ * the Toggle `variant` has other values). The box and the layout are CSS on its own attributes.
+ */
 export type ToggleGroupOptions = Readonly<{
+  variant: RootOption<typeof TOGGLE_GROUP_VARIANTS>;
   color: OptionalOption<typeof themeActiveColorModes>;
   size: OptionalOption<typeof toggleSizeModes>;
 }>;
@@ -47,6 +54,13 @@ export const toggleOptions: ToggleOptions = {
 
 /** The options of the Toggle group. */
 export const toggleGroupOptions: ToggleGroupOptions = {
+  variant: {
+    attrName: 'variant',
+    values: TOGGLE_GROUP_VARIANTS,
+    default: 'segmented',
+    partNames: ['root'],
+    description: 'Look of the group: the Toggles in one box, or outline buttons that touch with no box.',
+  },
   color: inheritable('cck-color', themeActiveColorModes, 'Color family of its Toggles that set none of their own.'),
   size: inheritable('size', toggleSizeModes, 'Size of its box and of its Toggles that set none of their own.'),
 };

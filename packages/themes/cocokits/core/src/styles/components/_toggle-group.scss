@@ -81,6 +81,82 @@
     justify-content: flex-start;
   }
 
+  // `joined`: a bar of outline buttons that touch, with no box around them. After the rules above, so it wins by
+  // order in a column too. The Toggles are as high as a lone Toggle (`--_inset` is 0), read the outline Toggle's
+  // tokens in every state, and share one border line where they meet; only the outer corners are round.
+  .cck-toggle-group[data-variant='joined'] {
+    --_inset: 0px;
+    --_box-radius: var(--cck-toggle-radius);
+
+    gap: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: var(--cck-toggle-shadow);
+
+    &[data-disabled] {
+      box-shadow: none;
+    }
+  }
+
+  .cck-toggle-group[data-variant='joined'] > .cck-toggle {
+    --_fill: var(--cck-toggle-outline-bg);
+    --_ink: var(--cck-toggle-label-color);
+
+    border: var(--cck-toggle-border-width) solid var(--cck-toggle-border-color);
+    border-radius: 0;
+    box-shadow: none;
+
+    // After the rule above, which would reset the pressed fill of the segmented rules.
+    &[data-pressed] {
+      --_fill: var(--cck-toggle-pressed-bg);
+      --_ink: var(--cck-toggle-label-color);
+    }
+
+    // Over the hover ink of the segmented rules, on hover and on pressed and hovered.
+    &:hover:not([data-disabled], :disabled) {
+      --_ink: var(--cck-toggle-label-color);
+    }
+
+    // The focused Toggle shows its whole ring over its neighbors.
+    &:focus-visible {
+      z-index: 1;
+    }
+  }
+
+  // Every Toggle after the first pulls back one border width, so two neighbors share one line.
+  .cck-toggle-group[data-variant='joined']:not([data-orientation='vertical']) > .cck-toggle ~ .cck-toggle {
+    margin-inline-start: calc(-1 * var(--cck-toggle-border-width));
+  }
+
+  .cck-toggle-group[data-variant='joined'][data-orientation='vertical'] > .cck-toggle ~ .cck-toggle {
+    margin-block-start: calc(-1 * var(--cck-toggle-border-width));
+  }
+
+  // The outer corners. The hidden form inputs follow the Toggles, so the last Toggle is the one with no Toggle after.
+  .cck-toggle-group[data-variant='joined']:not([data-orientation='vertical']) {
+    > .cck-toggle:not(.cck-toggle ~ .cck-toggle) {
+      border-start-start-radius: var(--cck-toggle-radius);
+      border-end-start-radius: var(--cck-toggle-radius);
+    }
+
+    > .cck-toggle:not(:has(~ .cck-toggle)) {
+      border-start-end-radius: var(--cck-toggle-radius);
+      border-end-end-radius: var(--cck-toggle-radius);
+    }
+  }
+
+  .cck-toggle-group[data-variant='joined'][data-orientation='vertical'] {
+    > .cck-toggle:not(.cck-toggle ~ .cck-toggle) {
+      border-start-start-radius: var(--cck-toggle-radius);
+      border-start-end-radius: var(--cck-toggle-radius);
+    }
+
+    > .cck-toggle:not(:has(~ .cck-toggle)) {
+      border-end-start-radius: var(--cck-toggle-radius);
+      border-end-end-radius: var(--cck-toggle-radius);
+    }
+  }
+
   @media (forced-colors: active) {
     .cck-toggle-group {
       border-color: ButtonText;
@@ -91,6 +167,14 @@
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
+    }
+
+    .cck-toggle-group[data-variant='joined'] > .cck-toggle {
+      border-color: ButtonText;
+
+      &:is([data-disabled], :disabled) {
+        border-color: GrayText;
+      }
     }
   }
 }

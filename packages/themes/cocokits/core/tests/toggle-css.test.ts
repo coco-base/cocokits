@@ -240,3 +240,86 @@ describe('toggle group box', () => {
     expect(forced).toContain('color: HighlightText');
   });
 });
+
+describe('toggle group joined', () => {
+  const J = '.cck-toggle-group[data-variant=joined]';
+  const row = `${J}:not([data-orientation=vertical])`;
+  const column = `${J}[data-orientation=vertical]`;
+  const first = '.cck-toggle:not(.cck-toggle ~ .cck-toggle)';
+  const last = '.cck-toggle:not(:has(~ .cck-toggle))';
+
+  it('is a bar with no box: no padding, gap or border, the outline shadow, no inset, the Toggle radius', () => {
+    const rule = declarationsOf(group, J) ?? '';
+    expect(rule).toContain('--_inset: 0px');
+    expect(rule).toContain(`--_box-radius: ${ref('toggle-radius')}`);
+    expect(rule).toContain('gap: 0');
+    expect(rule).toContain('padding: 0');
+    expect(rule).toContain('border: 0');
+    expect(rule).toContain(`box-shadow: ${ref('toggle-shadow')}`);
+    expect(declarationsOf(group, `${J}[data-disabled]`)).toContain('box-shadow: none');
+  });
+
+  it('comes after the vertical rule, so it wins in a column too', () => {
+    expect(group.indexOf(`${J} {`)).toBeGreaterThan(group.indexOf('.cck-toggle-group[data-orientation=vertical] {'));
+  });
+
+  it('gives each Toggle the outline look: border, fill, ink, square corners and no shadow', () => {
+    const rule = declarationsOf(group, `${J} > .cck-toggle`) ?? '';
+    expect(rule).toContain(`--_fill: ${ref('toggle-outline-bg')}`);
+    expect(rule).toContain(`--_ink: ${ref('toggle-label-color')}`);
+    expect(rule).toContain(`border: ${ref('toggle-border-width')} solid ${ref('toggle-border-color')}`);
+    expect(rule).toContain('border-radius: 0');
+    expect(rule).toContain('box-shadow: none');
+  });
+
+  it('keeps the pressed fill and the resting ink on pressed, hover and pressed and hovered', () => {
+    const pressed = declarationsOf(group, `${J} > .cck-toggle[data-pressed]`) ?? '';
+    expect(pressed).toContain(`--_fill: ${ref('toggle-pressed-bg')}`);
+    expect(pressed).toContain(`--_ink: ${ref('toggle-label-color')}`);
+    expect(declarationsOf(group, `${J} > .cck-toggle:hover:not([data-disabled], :disabled)`)).toContain(
+      `--_ink: ${ref('toggle-label-color')}`,
+    );
+  });
+
+  it('makes the neighbors share one border line, along the axis of the group', () => {
+    expect(declarationsOf(group, `${row} > .cck-toggle ~ .cck-toggle`)).toContain(
+      `margin-inline-start: calc(-1 * ${ref('toggle-border-width')})`,
+    );
+    expect(declarationsOf(group, `${column} > .cck-toggle ~ .cck-toggle`)).toContain(
+      `margin-block-start: calc(-1 * ${ref('toggle-border-width')})`,
+    );
+  });
+
+  it('raises the focused Toggle over its neighbors', () => {
+    expect(declarationsOf(group, `${J} > .cck-toggle:focus-visible`)).toContain('z-index: 1');
+  });
+
+  it('rounds only the outer corners, with logical longhands, by Toggle not by child position', () => {
+    const radius = ref('toggle-radius');
+    const rowFirst = declarationsOf(group, `${row} > ${first}`) ?? '';
+    expect(rowFirst).toContain(`border-start-start-radius: ${radius}`);
+    expect(rowFirst).toContain(`border-end-start-radius: ${radius}`);
+    const rowLast = declarationsOf(group, `${row} > ${last}`) ?? '';
+    expect(rowLast).toContain(`border-start-end-radius: ${radius}`);
+    expect(rowLast).toContain(`border-end-end-radius: ${radius}`);
+    const columnFirst = declarationsOf(group, `${column} > ${first}`) ?? '';
+    expect(columnFirst).toContain(`border-start-start-radius: ${radius}`);
+    expect(columnFirst).toContain(`border-start-end-radius: ${radius}`);
+    const columnLast = declarationsOf(group, `${column} > ${last}`) ?? '';
+    expect(columnLast).toContain(`border-end-start-radius: ${radius}`);
+    expect(columnLast).toContain(`border-end-end-radius: ${radius}`);
+    expect(group).not.toContain(':last-child');
+  });
+
+  it('has its own forced-colors border, GrayText when disabled', () => {
+    const forced = group.slice(group.indexOf('@media (forced-colors: active)'));
+    expect(declarationsOf(forced, `${J} > .cck-toggle`)).toContain('border-color: ButtonText');
+    expect(declarationsOf(forced, `${J} > .cck-toggle:is([data-disabled], :disabled)`)).toContain(
+      'border-color: GrayText',
+    );
+  });
+
+  it('shares its width the same way as the segmented look: no flex rule of its own', () => {
+    expect(declarationsOf(group, `${J} > .cck-toggle`)).not.toContain('flex');
+  });
+});
