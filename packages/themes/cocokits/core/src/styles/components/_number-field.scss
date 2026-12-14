@@ -166,6 +166,36 @@
     }
   }
 
+  // The stacked layout: Increment over Decrement in a column at the end of the field, the input across both rows. The
+  // field keeps its height, so each stepper is half of the inside of the box; its target is under 24 px, which the
+  // input (a full-size target that sets the same value) makes up for. Grid placement, so the DOM order is unchanged.
+  .cck-number-field:where([data-stepper-layout='stacked']) {
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    > .cck-number-field__input {
+      grid-row: 1 / -1;
+      grid-column: 1;
+    }
+
+    > .cck-number-field__increment {
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    > .cck-number-field__decrement {
+      grid-row: 2;
+      grid-column: 2;
+    }
+
+    > .cck-number-field__increment,
+    > .cck-number-field__decrement {
+      block-size: calc(var(--_stepper) / 2);
+      padding-inline: calc((var(--_stepper) - var(--cck-number-field-stepper-stacked-icon-size)) / 2);
+      font-size: var(--cck-number-field-stepper-stacked-icon-size);
+    }
+  }
+
   @media (forced-colors: active) {
     .cck-number-field {
       border-color: CanvasText;

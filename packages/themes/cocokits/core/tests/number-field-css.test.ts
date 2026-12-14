@@ -47,7 +47,7 @@ describe('number field output', () => {
     expect(size.values).toEqual(['sm', 'md', 'lg']);
     expect(size.default).toBe('md');
     expect(size.partNames).toEqual(['root']);
-    expect(Object.keys(cocokitsThemeConfig.components['number-field'])).toEqual(['size']);
+    expect(Object.keys(cocokitsThemeConfig.components['number-field'])).toEqual(['size', 'stepperLayout']);
     expect(optionParents['number-field']).toEqual({ size: ['form-field'] });
   });
 });
@@ -218,7 +218,7 @@ describe('number field steppers', () => {
     }
   });
 
-  it('are above 24 CSS px at the smallest size, in the most compact density', () => {
+  it('are above 24 CSS px at the smallest size, in the most compact density, in the split layout', () => {
     const smallest = Math.min(
       ...[...tokensCss.matchAll(/--cck-control-sm: (var\(--cck-size-\d+\));/g)].map((match) => sizePx(match[1])),
     );
@@ -288,5 +288,59 @@ describe('number field inside a Form field', () => {
     const fieldCss = read('dist', 'components', 'form-field.css');
     expect(fieldCss).toContain(`> .cck-number-field > ${INPUT}:focus-visible`);
     expect(fieldCss).toContain(`> .cck-number-field > ${INPUT}:disabled`);
+  });
+});
+
+describe('number field stacked steppers', () => {
+  // The build drops the quotes of the attribute value.
+  const STACKED = `${ROOT}:where([data-stepper-layout=stacked])`;
+  const INC = '.cck-number-field__increment';
+  const DEC = '.cck-number-field__decrement';
+
+  it('sets the stacked icon size token to 12, 12 and 14 px', () => {
+    const file = tokenFile('number-field');
+    expect(valueOf(file, 'Number Field / Size', 'stepper-stacked-icon-size')).toEqual({
+      sm: '{Core / Size#size-12}',
+      md: '{Core / Size#size-12}',
+      lg: '{Core / Size#size-14}',
+    });
+  });
+
+  it('turns the root into a grid of the input and one column of steppers', () => {
+    const rule = declarationsOf(css, STACKED) ?? '';
+    expect(rule).toContain('display: inline-grid');
+    expect(rule).toContain('grid-template-columns: minmax(0, 1fr) auto');
+  });
+
+  it('places the input across both rows, Increment over Decrement at the end', () => {
+    const input = declarationsOf(css, `${STACKED} > ${INPUT}`) ?? '';
+    expect(input).toContain('grid-row: 1/-1');
+    expect(input).toContain('grid-column: 1');
+    const inc = declarationsOf(css, `${STACKED} > ${INC}`) ?? '';
+    expect(inc).toContain('grid-row: 1');
+    expect(inc).toContain('grid-column: 2');
+    const dec = declarationsOf(css, `${STACKED} > ${DEC}`) ?? '';
+    expect(dec).toContain('grid-row: 2');
+    expect(dec).toContain('grid-column: 2');
+  });
+
+  it('makes each stepper half the box high, with the stacked icon size', () => {
+    // Both steppers end the one selector list of the sizing rule, after their own placement rule.
+    const list = `${STACKED} > ${INC},\n  ${STACKED} > ${DEC}`;
+    const rule = css.slice(css.indexOf(list)).split('}')[0];
+    expect(css).toContain(list);
+    expect(rule).toContain('block-size: calc(var(--_stepper) / 2)');
+    expect(rule).toContain('font-size: var(--cck-number-field-stepper-stacked-icon-size)');
+    expect(rule).toContain(
+      'padding-inline: calc((var(--_stepper) - var(--cck-number-field-stepper-stacked-icon-size)) / 2)',
+    );
+  });
+
+  it('adds no divider and leaves the split rules alone', () => {
+    const block = scss.slice(scss.indexOf("[data-stepper-layout='stacked']"), scss.indexOf('@media (forced-colors'));
+    expect(block).not.toMatch(/border|outline|box-shadow/);
+    for (const stepper of STEPPERS) {
+      expect(declarationsInList(css, stepper)).toContain('block-size: var(--_stepper)');
+    }
   });
 });
