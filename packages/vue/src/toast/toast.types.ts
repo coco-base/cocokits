@@ -128,6 +128,7 @@ export interface ToastViewportProps extends ToastPartBaseProps {
  * <ToastProvider>
  *   <ToastViewport>
  *     <ToastRoot v-for="toast in toasts" :key="toast.id" :toast="toast">
+ *       <ToastIcon />
  *       <ToastTitle />
  *       <ToastDescription />
  *       <ToastAction />
@@ -149,6 +150,17 @@ export interface ToastRootProps extends ToastPartBaseProps {
    */
   readonly toast: ToastObject;
 }
+
+/**
+ * The icon before the text. Without content it shows the registered icon named by the `icon` of the toast, and it
+ * renders nothing when the toast has none. Screen readers skip it, so the meaning must be in the text.
+ *
+ * @example
+ * <ToastIcon />
+ *
+ * @cckPart icon
+ */
+export type ToastIconProps = ToastPartBaseProps;
 
 /**
  * The short name of the message. Without content it shows the title of the toast, and it renders nothing when the

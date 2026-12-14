@@ -38,6 +38,17 @@ describe('Toast timer and close order', () => {
     expect(calls).toEqual(['close', 'remove']);
   });
 
+  it('stays open while the window has no focus and closes after it is focused again', async () => {
+    handle.manager.add({ id: 'w', description: 'Hi', duration: 1000 });
+    await flush(20);
+    window.dispatchEvent(new Event('blur'));
+    await flush(1000);
+    expect(roots()).toHaveLength(1);
+    window.dispatchEvent(new Event('focus'));
+    await flush(1100);
+    expect(roots()).toHaveLength(0);
+  });
+
   it('keeps a toast with duration 0 and one that sets its own duration for that long', async () => {
     handle.manager.add({ id: 'keep', description: 'Stays', duration: 0 });
     handle.manager.add({ id: 'short', description: 'Short', duration: 1000 });

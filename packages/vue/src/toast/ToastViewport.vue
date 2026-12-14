@@ -13,6 +13,7 @@ import { rootElementOf } from '../internal/root-element';
 import ToastAction from './ToastAction.vue';
 import ToastClose from './ToastClose.vue';
 import ToastDescription from './ToastDescription.vue';
+import ToastIcon from './ToastIcon.vue';
 import ToastRoot from './ToastRoot.vue';
 import ToastTitle from './ToastTitle.vue';
 import { TOAST_VIEWPORT_KEY, useToastContext } from './toast.context';
@@ -30,11 +31,12 @@ const props = withDefaults(defineProps<ToastViewportProps>(), {
 defineSlots<{
   /**
    * The toasts: a `ToastRoot` for each toast of `useToastManager().toasts`. When not set, the viewport draws every
-   * toast with a title, a description, an action and a close button.
+   * toast with an icon, a title, a description, an action and a close button.
    *
    * @example
    * <ToastViewport>
    *   <ToastRoot v-for="toast in toasts" :key="toast.id" :toast="toast">
+   *     <ToastIcon />
    *     <ToastTitle />
    *     <ToastDescription />
    *     <ToastClose />
@@ -85,6 +87,7 @@ watch(
       <slot v-if="asChild || hasContent()" />
       <template v-else>
         <ToastRoot v-for="toast in ctx.toasts.value" :key="toast.id" :toast="toast">
+          <ToastIcon />
           <ToastTitle />
           <ToastDescription />
           <ToastAction />

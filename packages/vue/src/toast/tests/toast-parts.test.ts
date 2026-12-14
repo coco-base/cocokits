@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
-import { ToastClose, ToastDescription, ToastRoot, ToastTitle, useToastManager } from '../index';
+import { ToastClose, ToastDescription, ToastIcon, ToastRoot, ToastTitle, useToastManager } from '../index';
 import { flush, resetToastBrowser, roots, stack, stubToastBrowser, viewportElement, type Handle } from './fixtures';
 
 const handle = {} as Handle;
@@ -78,6 +78,44 @@ describe('Toast default layout', () => {
     const [typed, plain] = roots();
     expect(typed.getAttribute('data-type')).toBe('success');
     expect(plain.hasAttribute('data-type')).toBe(false);
+  });
+});
+
+describe('Toast icon', () => {
+  it('draws the icon first, hidden from screen readers, only for a toast with an icon', async () => {
+    stack(handle);
+    await flush(20);
+    await open({ id: 'p', description: 'Plain' });
+    const withIcon = await open({ id: 'i', description: 'Done', icon: 'check' });
+    const [iconed, plain] = roots();
+    expect(iconed).toBe(withIcon);
+    expect(plain.querySelector('.cck-toast__icon')).toBeNull();
+    const icon = iconed.firstElementChild as HTMLElement;
+    expect(icon.className).toBe('cck-toast__icon');
+    expect(icon.tagName).toBe('SPAN');
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.hasAttribute('role')).toBe(false);
+    expect(icon.querySelector('svg, [data-icon], use')).not.toBeNull();
+  });
+
+  it('shows the content the author gives instead of the icon of the toast', async () => {
+    const own = {} as Handle;
+    stack(own, {
+      content: () => [
+        h(
+          defineComponent({
+            setup: () => () =>
+              h(ToastRoot, { toast: { id: 'o', open: true, limited: false, icon: 'check' } }, () => [
+                h(ToastIcon, null, () => 'ico'),
+              ]),
+          }),
+        ),
+      ],
+    });
+    await flush(20);
+    own.manager.add({ id: 'o', description: 'x', icon: 'check' });
+    await flush(20);
+    expect(roots()[0].querySelector('.cck-toast__icon')?.textContent).toBe('ico');
   });
 });
 
