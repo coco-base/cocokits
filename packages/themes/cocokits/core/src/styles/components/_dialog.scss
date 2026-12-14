@@ -1,12 +1,16 @@
 @use '../state';
 
+// The widest viewport that counts as a phone. A media query cannot read a custom property, so it is a named value.
+$phone-max-width: 599.98px;
+
 // Dialog rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
 // The content is a native modal `dialog` in the top layer: the user agent centres it (`margin: auto`, `inset: 0`) and
 // the theme only sizes it, so it sets no `position`, `inset` or `transform`. The page behind is the `::backdrop`, which
 // inherits the tokens of the content. The content takes `display: flex` only while `[open]`, so a closed dialog stays
 // hidden by the user agent. Motion keys off `data-state` and runs only with `prefers-reduced-motion: no-preference`;
 // the end state is right without it. A plain Close part (not a Button or an IconButton) is a small quiet icon button;
-// the trigger is the author's (usually a Button).
+// the trigger is the author's (usually a Button). `data-size='full'` covers the viewport, and in a viewport of a phone
+// width every placement but `top` and `bottom` takes the full width, flush with both sides.
 @mixin rules {
   .cck-dialog__content {
     box-sizing: border-box;
@@ -100,6 +104,29 @@
   .cck-dialog__content[open][data-placement='bottom'] {
     margin-block: auto 0;
     border-block-start-width: var(--cck-dialog-border-width);
+  }
+
+  // `size` `full`: the window is the viewport, flush on all four edges, so it wins over every placement above (same
+  // specificity, later in the file).
+  .cck-dialog__content[open][data-size='full'] {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: 100%;
+    max-block-size: 100%;
+    margin: 0;
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  // On a phone a centred dialog and a `start` or `end` panel take the full width. The block axis stays as it is.
+  @media (max-width: #{$phone-max-width}) {
+    .cck-dialog__content[open]:not([data-placement='top'], [data-placement='bottom']) {
+      inline-size: 100%;
+      max-inline-size: 100%;
+      margin-inline: 0;
+      border-inline-width: 0;
+      border-radius: 0;
+    }
   }
 
   // The three sections fill the content's width. The header is a row with the title and the Close part at its end

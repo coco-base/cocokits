@@ -188,6 +188,65 @@ describe('dialog output', () => {
     });
   });
 
+  describe('full and the phone width', () => {
+    const FULL = '.cck-dialog__content[open][data-size=full]';
+    const PHONE = '.cck-dialog__content[open]:not([data-placement=top], [data-placement=bottom])';
+    const MEDIA = '@media (max-width: 599.98px)';
+    const phoneBlock = css.slice(css.indexOf(MEDIA));
+
+    it('covers the viewport with no margin, border or radius, and sets no position, inset or transform', () => {
+      const rule = declarationsOf(css, FULL) ?? '';
+      for (const line of [
+        'inline-size: 100%',
+        'max-inline-size: 100%',
+        'block-size: 100%',
+        'max-block-size: 100%',
+        'margin: 0',
+        'border-width: 0',
+        'border-radius: 0',
+      ]) {
+        expect(rule, line).toContain(line);
+      }
+      expect(rule).not.toMatch(/(^|[\s;])(position|inset|transform)\s*:/);
+    });
+
+    it('comes after the non-modal rule and the four docked rules', () => {
+      const full = css.indexOf(FULL);
+      expect(css.indexOf('.cck-dialog__content[open]:not(:modal)')).toBeGreaterThan(-1);
+      for (const anchor of [
+        '.cck-dialog__content[open]:not(:modal)',
+        ...['start', 'end', 'top', 'bottom'].map((p) => `.cck-dialog__content[open][data-placement=${p}]`),
+      ]) {
+        expect(full, anchor).toBeGreaterThan(css.indexOf(anchor));
+      }
+    });
+
+    it('has exactly one width media query, after the full rule, holding only the phone rule', () => {
+      expect(css.match(/@media[^{]*(?:min|max)-width/g)).toHaveLength(1);
+      expect(css.indexOf(MEDIA)).toBeGreaterThan(css.indexOf(FULL));
+      const rule = declarationsOf(phoneBlock, PHONE) ?? '';
+      for (const line of [
+        'inline-size: 100%',
+        'max-inline-size: 100%',
+        'margin-inline: 0',
+        'border-inline-width: 0',
+        'border-radius: 0',
+      ]) {
+        expect(rule, line).toContain(line);
+      }
+      expect(rule).not.toMatch(/(^|[\s;])(position|inset|transform|block-size|margin-block)\s*:/);
+      const selectors = selectorsOf(phoneBlock.slice(0, phoneBlock.indexOf('}\n  }') + 1));
+      expect(selectors).toEqual([PHONE]);
+    });
+
+    it('outranks the message dialog rule of the whole theme (0,3,0 against 0,2,0)', () => {
+      const all = read('dist', 'styles.css');
+      expect(all).toContain('.cck-dialog__content:has(> .cck-message-dialog)');
+      // [open] and :not(two attributes) count one class level each beside .cck-dialog__content: 3 against 2.
+      expect(PHONE.match(/\.|\[|:not\(/g)?.length).toBeGreaterThan(2);
+    });
+  });
+
   describe('dividers', () => {
     const HEADER = '.cck-dialog__header[data-header-divider]';
     const FOOTER = '.cck-dialog__footer[data-footer-divider]';
