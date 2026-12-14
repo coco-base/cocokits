@@ -145,6 +145,13 @@ describe('the Dialog theme options of the React theme (value table, rows 1 to 5 
     }
   });
 
+  it('accepts size full: data-size full on the content only', () => {
+    render(<App own={{ size: 'full' }} />);
+    expect(read().size).toBe('full');
+    expect(document.querySelector('.cck-dialog__header')?.hasAttribute('data-size')).toBe(false);
+    expect(document.querySelector('.cck-dialog__footer')?.hasAttribute('data-size')).toBe(false);
+  });
+
   it('row 11: renders no theme attribute without a theme provider', () => {
     render(<App own={{ placement: 'end', headerDivider: true }} override={null} />);
     expect(read()).toEqual({ size: null, placement: null, headerDivider: null, footerDivider: null });
