@@ -41,9 +41,10 @@ describe('theme Toggle', () => {
 });
 
 describe('theme ToggleGroup', () => {
-  it('sets no attribute until it is given an option', () => {
+  it('renders only the default variant until it is given an option', () => {
     render(themed(<ToggleGroup aria-label="Style" />));
     const group = screen.getByRole('radiogroup');
+    expect(group.getAttribute('data-variant')).toBe('segmented');
     expect(group.hasAttribute('data-size')).toBe(false);
     expect(group.hasAttribute('data-cck-color')).toBe(false);
   });
@@ -60,5 +61,37 @@ describe('theme ToggleGroup', () => {
     expect(screen.getByRole('radiogroup').getAttribute('data-cck-color')).toBe('info');
     expect(screen.getByRole('radio').getAttribute('data-size')).toBe('lg');
     expect(screen.getByRole('radio').getAttribute('data-cck-color')).toBe('info');
+  });
+});
+
+describe('theme ToggleGroup variant', () => {
+  it('renders joined and does not hand it to its Toggles', () => {
+    render(
+      themed(
+        <ToggleGroup aria-label="Style" variant="joined">
+          <Toggle value="bold">Bold</Toggle>
+        </ToggleGroup>,
+      ),
+    );
+    expect(screen.getByRole('radiogroup').getAttribute('data-variant')).toBe('joined');
+    expect(screen.getByRole('radio').getAttribute('data-variant')).toBe('outline');
+  });
+
+  it('keeps the own variant of a Toggle', () => {
+    render(
+      themed(
+        <ToggleGroup aria-label="Style" variant="joined">
+          <Toggle value="bold" variant="basic">
+            Bold
+          </Toggle>
+        </ToggleGroup>,
+      ),
+    );
+    expect(screen.getByRole('radio').getAttribute('data-variant')).toBe('basic');
+  });
+
+  it('removes the attribute for null', () => {
+    render(themed(<ToggleGroup aria-label="Style" variant={null} />));
+    expect(screen.getByRole('radiogroup').hasAttribute('data-variant')).toBe(false);
   });
 });

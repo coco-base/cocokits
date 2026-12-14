@@ -76,7 +76,7 @@ export type { RadioGroupColor, RadioGroupLabelPosition, RadioGroupProps, RadioGr
 export { Toggle } from './toggle';
 export type { ToggleColor, ToggleProps, ToggleSize, ToggleVariant } from './toggle';
 export { ToggleGroup } from './toggle-group';
-export type { ToggleGroupColor, ToggleGroupProps, ToggleGroupSize } from './toggle-group';
+export type { ToggleGroupColor, ToggleGroupProps, ToggleGroupSize, ToggleGroupVariant } from './toggle-group';
 export { Dialog } from './dialog';
 export type { DialogPlacement, DialogRootProps, DialogSize } from './dialog-root';
 export { Tooltip } from './tooltip';
