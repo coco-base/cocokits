@@ -40,6 +40,7 @@ export function useDatePickerField(position: DatePickerPosition): DatePickerFiel
     componentName: ctx.range ? 'DateRangePicker' : 'DatePicker',
     model: ctx.sideModel(position),
     form: () => undefined,
+    groupIds: () => ctx.machine.value.field?.ids,
     // The engine tracks the value, the id of the field, its focus and the form field itself.
     context: () =>
       ({

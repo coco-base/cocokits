@@ -134,7 +134,11 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       value: modelDate.value,
       generatedId,
       field: field
-        ? { ids: primary.value ? field.ids.value : undefined, state: field.own.value, hasLabel: field.hasLabel.value }
+        ? {
+            ids: primary.value ? field.ids.value : args.groupIds?.(),
+            state: field.own.value,
+            hasLabel: field.hasLabel.value,
+          }
         : undefined,
     };
   });

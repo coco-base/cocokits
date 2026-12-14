@@ -7,6 +7,7 @@ import type {
   SegmentedFieldParts,
   SegmentedFieldState,
 } from '@cocokits/machines/date-field';
+import type { FormFieldIds } from '@cocokits/machines/form-field';
 import type { AsTag } from '@cocokits/vue-core';
 
 export type { FieldSegment, SegmentType };
@@ -261,6 +262,11 @@ export interface SegmentedFieldArgs<R extends string = never> {
   readonly context: () => SegmentedFieldBase;
   /** The model of the value (`useDefaultModel` in the block): a `Date`, an ISO text or `null`. */
   readonly model: Ref<Date | string | null | undefined>;
+  /**
+   * The ids of the form field, for a field that is a part of a picker: it claims nothing, but the ids of the picker
+   * name its segments.
+   */
+  readonly groupIds?: (() => FormFieldIds | undefined) | undefined;
   /** The id of the form that owns the hidden input. */
   readonly form: () => string | undefined;
   /** Called after each change of the model the hook makes: a user edit, a form reset and a `setValue` call. */
