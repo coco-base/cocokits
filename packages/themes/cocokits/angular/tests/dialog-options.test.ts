@@ -209,6 +209,14 @@ describe('the Dialog theme options in a template dialog (value table, rows 1 to 
     expect(await read()).toMatchObject({ placement: 'end', footerDivider: '' });
   });
 
+  it('size full: dialogSize="full" gives data-size="full" on the content only', async () => {
+    await open({ size: 'full' }, {});
+    const content = await screen.findByRole('dialog');
+    expect(content.getAttribute('data-size')).toBe('full');
+    expect(content.querySelectorAll('[data-size]:not(.cck-dialog__content)').length, 'no other part').toBe(0);
+    expect(screen.getByRole('button', { name: 'Open' }).hasAttribute('data-size')).toBe(false);
+  });
+
   it('row 11: renders no theme attribute without a theme provider', async () => {
     await open({ placement: 'end', headerDivider: true }, null);
     expect(await read()).toEqual({ size: null, placement: null, headerDivider: null, footerDivider: null });
@@ -318,6 +326,13 @@ describe('provideCckDialogThemeOptions for a dialog the service opens (value tab
   it('row 10: null removes the attribute', async () => {
     await openService(RootOpener, { placement: 'start', size: 'lg' }, { placement: null, size: null });
     expect(await read()).toMatchObject({ size: null, placement: null });
+  });
+
+  it('size full: provideCckDialogThemeOptions({ size: "full" }) gives data-size="full" on the content only', async () => {
+    await openService(RootOpener, {}, { size: 'full' });
+    const content = await screen.findByRole('dialog');
+    expect(content.getAttribute('data-size')).toBe('full');
+    expect(content.querySelectorAll('[data-size]:not(.cck-dialog__content)').length, 'no other part').toBe(0);
   });
 
   it('treats a key with undefined as the key left out', async () => {
