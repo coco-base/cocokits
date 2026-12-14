@@ -3,14 +3,16 @@ import type { CocokitsThemeConfig } from '@cocokits/theme-cocokits';
 
 type ToggleGroupOptions = CocokitsThemeConfig['components']['toggle-group'];
 
+/** The `variant` values of the cocokits theme. */
+export type ToggleGroupVariant = ToggleGroupOptions['variant']['values'][number];
 /** The `size` values of the cocokits theme. */
 export type ToggleGroupSize = ToggleGroupOptions['size']['values'][number];
 /** The `color` values of the cocokits theme. */
 export type ToggleGroupColor = ToggleGroupOptions['color']['values'][number];
 
 /**
- * Props of the cocokits ToggleGroup. It renders the base ToggleGroup and supplies `size` and `color` to it, which
- * render the `data-*` attributes on the root. The options exist to be inherited: a `Toggle` that sets none of its own
+ * Props of the cocokits ToggleGroup. It renders the base ToggleGroup and supplies `variant`, `size` and `color` to it, which
+ * render the `data-*` attributes on the root. `size` and `color` exist to be inherited: a `Toggle` that sets none of its own
  * takes the one of its group. Each option resolves as own option, then `ThemeProvider` override, then config default
  * (none); `null` removes the attribute. Bind the value with `v-model`; native attributes and listeners fall through
  * to the base.
@@ -29,6 +31,11 @@ export interface ToggleGroupProps<T extends string = string, M extends boolean =
   T,
   M
 > {
+  /**
+   * Look of the group, rendered as `data-variant`: `segmented` (default) puts the Toggles in one box, `joined` makes
+   * outline buttons that touch with no box. A Toggle does not inherit it.
+   */
+  readonly variant?: ToggleGroupVariant | null | undefined;
   /**
    * Size of the group box and of the Toggles that set none of their own.
    */

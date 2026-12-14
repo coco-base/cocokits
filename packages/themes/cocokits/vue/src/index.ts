@@ -197,7 +197,7 @@ export type {
 export { default as Toggle } from './Toggle.vue';
 export type { ToggleProps, ToggleVariant, ToggleColor, ToggleSize } from './toggle.types';
 export { default as ToggleGroup } from './ToggleGroup.vue';
-export type { ToggleGroupProps, ToggleGroupColor, ToggleGroupSize } from './toggle-group.types';
+export type { ToggleGroupProps, ToggleGroupColor, ToggleGroupSize, ToggleGroupVariant } from './toggle-group.types';
 export { default as DialogRoot } from './DialogRoot.vue';
 export { default as DialogContent } from './DialogContent.vue';
 export {

@@ -42,9 +42,10 @@ describe('theme Toggle', () => {
 });
 
 describe('theme ToggleGroup', () => {
-  it('sets no attribute until it is given an option', () => {
+  it('renders data-variant segmented and no size or color until it is given an option', () => {
     render(themed(() => h(ToggleGroup, { 'aria-label': 'Style' })));
     const group = screen.getByRole('radiogroup');
+    expect(group.getAttribute('data-variant')).toBe('segmented');
     expect(group.hasAttribute('data-size')).toBe(false);
     expect(group.hasAttribute('data-cck-color')).toBe(false);
   });
@@ -62,5 +63,25 @@ describe('theme ToggleGroup', () => {
     const toggle = screen.getByRole('radio');
     expect(toggle.getAttribute('data-size')).toBe('lg');
     expect(toggle.getAttribute('data-cck-color')).toBe('info');
+  });
+
+  it.each(['segmented', 'joined'] as const)('moves data-variant to %s', (value) => {
+    render(themed(() => h(ToggleGroup, { 'aria-label': 'Style', variant: value })));
+    expect(screen.getByRole('radiogroup').getAttribute('data-variant')).toBe(value);
+  });
+
+  it('removes data-variant for null', () => {
+    render(themed(() => h(ToggleGroup, { 'aria-label': 'Style', variant: null })));
+    expect(screen.getByRole('radiogroup').hasAttribute('data-variant')).toBe(false);
+  });
+
+  it('does not hand its variant down to its Toggles', () => {
+    render(
+      themed(() =>
+        h(ToggleGroup, { 'aria-label': 'Style', variant: 'joined' }, () => h(Toggle, { value: 'bold' }, () => 'Bold')),
+      ),
+    );
+    expect(screen.getByRole('radiogroup').getAttribute('data-variant')).toBe('joined');
+    expect(screen.getByRole('radio').getAttribute('data-variant')).toBe('outline');
   });
 });

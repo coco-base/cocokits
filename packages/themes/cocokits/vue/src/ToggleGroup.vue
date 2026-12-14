@@ -24,6 +24,7 @@ const props = withDefaults(defineProps<ToggleGroupProps<T, M>>(), {
   submitted: undefined,
   as: undefined,
   asChild: undefined,
+  variant: undefined,
   size: undefined,
   color: undefined,
 });
@@ -56,10 +57,10 @@ defineExpose({
   },
 });
 
-const values = () => ({ size: props.size, color: props.color });
-provideThemeOptions('toggle-group', values);
-// The Toggles inside that set no option of their own take these.
-provide(toggleGroupThemeKey, values);
+const inherited = () => ({ size: props.size, color: props.color });
+provideThemeOptions('toggle-group', () => ({ variant: props.variant, ...inherited() }));
+// The Toggles inside that set no option of their own take these; the group `variant` is its own look.
+provide(toggleGroupThemeKey, inherited);
 </script>
 
 <template>
