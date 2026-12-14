@@ -35,6 +35,14 @@ describe('DatePicker in a FormField', () => {
     expect(segment('month').getAttribute('aria-describedby')).toContain(hint.id);
   });
 
+  it('names each segment by its unit and then by the Label', () => {
+    render(inField);
+    expect(screen.getAllByRole('spinbutton').map((element) => element.getAttribute('aria-labelledby'))).toEqual(
+      ['month', 'day', 'year'].map((unit) => expect.stringMatching(new RegExp(`^\\S*${unit}\\S* f-label$`))),
+    );
+    expect(screen.getByRole('spinbutton', { name: 'month Visit' })).toBeTruthy();
+  });
+
   it('focuses the first segment on a press on the box outside a segment', async () => {
     const user = userEvent.setup();
     render(inField);

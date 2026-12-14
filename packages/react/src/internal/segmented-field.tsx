@@ -28,7 +28,7 @@ import {
   type SegmentedFieldKey,
   type SegmentedFieldState,
 } from '@cocokits/machines/date-field';
-import { formFieldStateAttrs } from '@cocokits/machines/form-field';
+import { formFieldStateAttrs, type FormFieldIds } from '@cocokits/machines/form-field';
 import { useFormParticipation } from '@cocokits/react-core';
 import type { ChangeDetails } from '@cocokits/shared';
 import { useFormFieldContext } from './form-field-context';
@@ -88,6 +88,11 @@ export interface SegmentedFieldArgs<R extends string = never> extends Omit<
   SegmentedFieldContext,
   'value' | 'generatedId' | 'field' | 'focused'
 > {
+  /**
+   * The ids of the form field, for a field that is a part of a picker: it claims nothing, but the ids of the picker
+   * name its segments.
+   */
+  readonly groupIds?: FormFieldIds | undefined;
   /** The name of the block, for development messages, such as `DateField`. */
   readonly componentName: string;
   /** The controlled value (a `Date`, an ISO text or `null`); `undefined` leaves the field uncontrolled. */
@@ -189,6 +194,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     onKeyDown,
     onFocus,
     onBlur,
+    groupIds,
     ...engine
   } = args;
   const hooks = { onEdge, onKeyDown, onFocus, onBlur };
@@ -237,7 +243,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     focused,
     value,
     generatedId,
-    field: field ? { ids: primary ? field.ids : undefined, state: field.own, hasLabel: field.hasLabel } : undefined,
+    field: field ? { ids: primary ? field.ids : groupIds, state: field.own, hasLabel: field.hasLabel } : undefined,
   };
   // What a change of the layout depends on: the locale, the units and the hour cycle.
   const layout = `${context.locale}|${context.units.join()}|${String(context.hourCycle)}`;

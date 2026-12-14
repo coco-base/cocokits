@@ -90,6 +90,7 @@ export function useDatePickerFields(
     componentName,
     ...getFieldContext(machine, position),
     ariaDescribedBy: describedBy,
+    groupIds: machine.field?.ids,
     isSameValue,
     value: side(position),
     onValueChange: onValueChange(position),
