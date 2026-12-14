@@ -18,6 +18,8 @@ export interface CckToastOptions<D = unknown> {
   readonly id?: string | undefined;
   /** The short name of the message. Without it the description names the toast. */
   readonly title?: string | undefined;
+  /** The registered name of an icon shown before the text. It is hidden from screen readers. */
+  readonly icon?: string | undefined;
   /** The kind of message; the theme draws one look per value. */
   readonly type?: ToastType | undefined;
   /** How long the toast stays, in milliseconds. `0` keeps it until it is closed. @defaultValue the Toast config */
@@ -40,6 +42,8 @@ export interface CckToastUpdateOptions<D = unknown> {
   readonly action?: string | undefined;
   /** The short name of the message. */
   readonly title?: string | undefined;
+  /** The registered name of the icon. */
+  readonly icon?: string | undefined;
   /** The kind of message. */
   readonly type?: ToastType | undefined;
   /** How long the toast stays, in milliseconds; it restarts the timer. */

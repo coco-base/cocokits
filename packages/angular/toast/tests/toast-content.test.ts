@@ -74,3 +74,38 @@ describe('toast parts outside a toast', () => {
     await expect(render(Lonely)).rejects.toThrow(/CocoKits: <cck-toast-title> must be placed inside a toast/);
   });
 });
+
+describe('cck-toast-icon in own content', () => {
+  @Component({
+    selector: 'icon-plain',
+    imports: [CckToastImports],
+    template: `<cck-toast-icon /><cck-toast-description>Text</cck-toast-description>`,
+  })
+  class IconPlain {
+    readonly kind = 'plain';
+  }
+
+  @Component({
+    selector: 'icon-own',
+    imports: [CckToastImports],
+    template: `<cck-toast-icon><b id="own-icon">!</b></cck-toast-icon
+      ><cck-toast-description>Text</cck-toast-description>`,
+  })
+  class IconOwn {
+    readonly kind = 'own';
+  }
+
+  it('shows the icon of the toast without content, and the own content with it', async () => {
+    const { service } = await setup();
+    service.openFromComponent(IconPlain, { id: 'a', duration: 0, icon: 'check' });
+    service.openFromComponent(IconOwn, { id: 'b', duration: 0, icon: 'check' });
+    service.openFromComponent(IconPlain, { id: 'c', duration: 0 });
+    await settle();
+    const [c, b, a] = toasts();
+    expect(a.querySelector('.cck-toast__icon')?.getAttribute('aria-hidden')).toBe('true');
+    expect(a.querySelector('.cck-toast__icon svg')).not.toBeNull();
+    expect(b.querySelector('.cck-toast__icon #own-icon')?.textContent).toBe('!');
+    expect(b.querySelector('.cck-toast__icon svg')).toBeNull();
+    expect(c.querySelector('.cck-toast__icon')?.children).toHaveLength(0);
+  });
+});

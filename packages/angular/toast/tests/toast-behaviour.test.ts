@@ -241,3 +241,20 @@ describe('theme placement', () => {
     expect(viewport()?.hasAttribute('data-placement')).toBe(false);
   });
 });
+
+describe('window focus', () => {
+  it('keeps a toast open while the window has no focus and closes it after focus', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const { service } = await setup();
+    service.open('Saved', undefined, { duration: 1000 });
+    await settle();
+    window.dispatchEvent(new Event('blur'));
+    await vi.advanceTimersByTimeAsync(3000);
+    await settle();
+    expect(toasts()).toHaveLength(1);
+    window.dispatchEvent(new Event('focus'));
+    await vi.advanceTimersByTimeAsync(1500);
+    await settle();
+    expect(toasts()).toHaveLength(0);
+  });
+});

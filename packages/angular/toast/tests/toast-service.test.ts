@@ -150,6 +150,41 @@ describe('CckToast.open', () => {
   });
 });
 
+describe('toast icon', () => {
+  it('draws the icon part first in the root only with an icon', async () => {
+    const { service } = await setup();
+    service.open('Saved', undefined, { title: 'Done', icon: 'check' });
+    await settle();
+    const [toast] = toasts();
+    const icon = toast.firstElementChild;
+    expect(icon?.matches('.cck-toast__icon')).toBe(true);
+    expect(icon?.getAttribute('aria-hidden')).toBe('true');
+    expect(icon?.querySelector('cck-svg-icon, .cck-svg-icon')).not.toBeNull();
+
+    service.open('Plain');
+    await settle();
+    expect(toasts()[0].querySelector('.cck-toast__icon')).toBeNull();
+  });
+
+  it('adds, changes and keeps the icon on ref.update and on open with an open id', async () => {
+    const { service } = await setup();
+    const ref = service.open('One', undefined, { id: 'ic', duration: 0 });
+    await settle();
+    expect(toasts()[0].querySelector('.cck-toast__icon')).toBeNull();
+    ref.update({ icon: 'check' });
+    await settle();
+    expect(toasts()[0].querySelector('.cck-toast__icon')).not.toBeNull();
+    ref.update({ message: 'Two' });
+    await settle();
+    expect(toasts()[0].querySelector('.cck-toast__icon')).not.toBeNull();
+    const before = toasts()[0].querySelector('.cck-toast__icon')?.innerHTML;
+    service.open('Three', undefined, { id: 'ic', duration: 0, icon: 'info' });
+    await settle();
+    expect(toasts()[0].querySelector('.cck-toast__description')?.textContent).toBe('Three');
+    expect(toasts()[0].querySelector('.cck-toast__icon')?.innerHTML).not.toBe(before);
+  });
+});
+
 describe('CckToastRef.afterOpened', () => {
   it('emits once after the toast has rendered, also for a subscriber that comes late', async () => {
     const { service } = await setup();

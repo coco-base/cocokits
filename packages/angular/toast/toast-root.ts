@@ -5,6 +5,7 @@ import { CckToastAction } from './toast-action';
 import { CckToastClose } from './toast-close';
 import { CCK_TOAST_CONTEXT, CCK_TOAST_ENTRY, CCK_TOAST_STACK, type CckToastContext } from './toast-context';
 import { CckToastDescription } from './toast-description';
+import { CckToastIcon } from './toast-icon';
 import { CckToastTitle } from './toast-title';
 
 /**
@@ -16,7 +17,7 @@ import { CckToastTitle } from './toast-title';
   selector: 'cck-toast',
   exportAs: 'cckToast',
   encapsulation: ViewEncapsulation.None,
-  imports: [CckToastTitle, CckToastDescription, CckToastAction, CckToastClose],
+  imports: [CckToastIcon, CckToastTitle, CckToastDescription, CckToastAction, CckToastClose],
   providers: [{ provide: CCK_TOAST_CONTEXT, useExisting: forwardRef(() => CckToastRoot) }],
   host: {
     '[class]': 'props().class',
@@ -34,6 +35,9 @@ import { CckToastTitle } from './toast-title';
   },
   template: `
     @if (!custom) {
+      @if (toast().icon) {
+        <cck-toast-icon />
+      }
       @if (toast().title !== undefined) {
         <cck-toast-title>{{ toast().title }}</cck-toast-title>
       }

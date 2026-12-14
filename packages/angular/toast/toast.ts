@@ -78,7 +78,8 @@ interface Runtime {
  * time. The toasts of a service share one viewport and stack, newest first. At most `limit` are shown.
  *
  * `open` shows a message with an optional action, and `openFromComponent` and `openFromTemplate` show your own
- * content, built from the parts `cck-toast-title`, `cck-toast-description`, `cckToastAction` and `cckToastClose`.
+ * content, built from the parts `cck-toast-icon`, `cck-toast-title`, `cck-toast-description`, `cckToastAction` and
+ * `cckToastClose`.
  * Each call returns a `CckToastRef`. A toast never takes focus; the user reaches the viewport with the hotkey (F8).
  *
  * @remarks The toasts and two hidden live regions sit in the top layer: in the open modal dialog that holds focus, else
@@ -256,13 +257,14 @@ export class CckToast {
     }
     const existing = this.refs.get(id);
     if (existing && this.find(id)?.open) {
-      const { actionAltText, data, duration, priority, title, type } = options;
+      const { actionAltText, data, duration, icon, priority, title, type } = options;
       this.applyUpdate(existing, {
         message: text.description,
         action: text.action,
         actionAltText,
         data,
         duration,
+        icon,
         priority,
         title,
         type,
@@ -283,6 +285,7 @@ export class CckToast {
       id,
       title: options.title,
       description: text.description,
+      icon: options.icon,
       type: options.type,
       duration: options.duration,
       priority: options.priority,
@@ -310,6 +313,7 @@ export class CckToast {
     const fields: ToastUpdateOptions = {
       title: options.title,
       description: options.message,
+      icon: options.icon,
       type: options.type,
       duration: options.duration,
       priority: options.priority,
