@@ -61,6 +61,37 @@ describe('toast output', () => {
     expect(css).toMatch(/\.cck-toast\[hidden\]\s*\{\s*display: none/);
   });
 
+  it('aliases the icon size to Core / Size 16', () => {
+    expect(structureTokenOf('.cck-toast', 'toast-icon-size')).toBe('var(--cck-size-16)');
+  });
+
+  it('draws the icon one text line high, centred, in the toast color, and restates [hidden]', () => {
+    const rule = declarationsOf(css, '.cck-toast__icon') ?? '';
+    expect(rule).toContain('box-sizing: border-box');
+    expect(rule).toContain('display: flex');
+    expect(rule).toContain('align-items: center');
+    expect(rule).toContain('block-size: calc(var(--cck-toast-font-size) * var(--cck-toast-line-height))');
+    expect(rule).toContain('color: inherit');
+    expect(css).toMatch(/\.cck-toast__icon\[hidden\]\s*\{\s*display: none/);
+    expect(declarationsOf(css, '.cck-toast__icon > .cck-svg-icon:not([data-size])')).toContain(
+      'font-size: var(--cck-toast-icon-size)',
+    );
+  });
+
+  it('gives a toast with an icon a leading column, with and without an action', () => {
+    const withIcon = '.cck-toast:has(> .cck-toast__icon)';
+    expect(declarationsOf(css, withIcon)).toContain('grid-template-columns: auto minmax(0, 1fr) auto auto');
+    expect(declarationsOf(css, `${withIcon}:not(:has(> .cck-toast__action))`)).toContain(
+      'grid-template-columns: auto minmax(0, 1fr) auto',
+    );
+    expect(declarationsOf(css, '.cck-toast__icon')).toMatch(/grid-column: 1;\s*grid-row: 1/);
+    expect(declarationsOf(css, `${withIcon} > :is(.cck-toast__title, .cck-toast__description)`)).toContain(
+      'grid-column: 2',
+    );
+    expect(declarationsOf(css, `${withIcon} > .cck-toast__action:not(.cck-button)`)).toContain('grid-column: 3');
+    expect(declarationsOf(css, '.cck-toast')).toContain('grid-template-columns: minmax(0, 1fr) auto auto');
+  });
+
   it('places the viewport on the edges its data-placement names', () => {
     const viewport = declarationsOf(css, '.cck-toast__viewport') ?? '';
     expect(viewport).toContain('position: fixed');

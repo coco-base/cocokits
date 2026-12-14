@@ -4,7 +4,9 @@
 // The viewport sits in the toast layer (the top layer), so its rules set no `z-index`. It is fixed to the edges its
 // `data-placement` names (default `bottom-end`; the theme option) and stacks the toasts in a column: top placements
 // list the newest first, bottom placements show the newest nearest the screen edge. Each toast is a grid: title and
-// description in the first column, the action beside them, the close at the top end. Motion keys off `data-state`
+// description in the first column, the action beside them, the close at the top end. A toast with an icon has a
+// leading auto column: the icon in its first row, the text and the action one column on, the close in its place.
+// Motion keys off `data-state`
 // and runs only with `prefers-reduced-motion: no-preference`; the end state is right without it.
 // The action and the close are plain parts (not a Button or an IconButton): an author who renders a Button in the
 // part gets the Button look, so these rules skip a part that holds a `.cck-button` or `.cck-icon-button` class.
@@ -95,6 +97,23 @@
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
+    // An icon adds a leading column; the text and the action move one column on, the close keeps the last one.
+    &:has(> .cck-toast__icon) {
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+
+      &:not(:has(> .cck-toast__action)) {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+
+      > :is(.cck-toast__title, .cck-toast__description) {
+        grid-column: 2;
+      }
+
+      > .cck-toast__action:not(.cck-button) {
+        grid-column: 3;
+      }
+    }
+
     &:focus-visible {
       outline: var(--cck-toast-focus-width) solid var(--cck-toast-focus-color);
       outline-offset: var(--cck-toast-focus-offset);
@@ -122,6 +141,26 @@
       border-color: var(--cck-toast-error-border-color);
       background-color: var(--cck-toast-error-bg);
       color: var(--cck-toast-error-text-color);
+    }
+  }
+
+  // One text line high, so the icon lines up with the first line of text.
+  .cck-toast__icon {
+    box-sizing: border-box;
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    block-size: calc(var(--cck-toast-font-size) * var(--cck-toast-line-height));
+    color: inherit;
+
+    &[hidden] {
+      display: none;
+    }
+
+    // A direct SvgIcon child without its own `size` takes the icon size; an icon of another kind keeps its own.
+    > .cck-svg-icon:not([data-size]) {
+      font-size: var(--cck-toast-icon-size);
     }
   }
 
