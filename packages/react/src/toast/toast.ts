@@ -1,6 +1,7 @@
 import { ToastAction } from './toast-action';
 import { ToastClose } from './toast-close';
 import { ToastDescription } from './toast-description';
+import { ToastIcon } from './toast-icon';
 import { createToastManager, useToastManager } from './toast-manager';
 import { ToastProvider } from './toast-provider';
 import { ToastRoot } from './toast-root';
@@ -9,6 +10,7 @@ import { ToastViewport } from './toast-viewport';
 import type {
   ToastActionProps,
   ToastCloseProps,
+  ToastIconProps,
   ToastManager,
   ToastPart,
   ToastProviderProps,
@@ -23,6 +25,7 @@ interface ToastNamespace {
   readonly Provider: ToastPart<ToastProviderProps>;
   readonly Viewport: ToastPart<ToastViewportProps>;
   readonly Root: ToastPart<ToastRootProps>;
+  readonly Icon: ToastPart<ToastIconProps>;
   readonly Title: ToastPart<ToastTextProps>;
   readonly Description: ToastPart<ToastTextProps>;
   readonly Action: ToastPart<ToastActionProps>;
@@ -32,7 +35,7 @@ interface ToastNamespace {
 }
 
 /**
- * The Toast parts as a namespace: `Toast.Provider`, `Toast.Viewport`, `Toast.Root`, `Toast.Title`,
+ * The Toast parts as a namespace: `Toast.Provider`, `Toast.Viewport`, `Toast.Root`, `Toast.Icon`, `Toast.Title`,
  * `Toast.Description`, `Toast.Action` and `Toast.Close`, with `Toast.useToastManager()` and
  * `Toast.createToastManager()`. A short message that appears over the page, is read to screen reader users and goes
  * away after a time.
@@ -41,6 +44,7 @@ export const Toast: ToastNamespace = {
   Provider: ToastProvider,
   Viewport: ToastViewport,
   Root: ToastRoot,
+  Icon: ToastIcon,
   Title: ToastTitle,
   Description: ToastDescription,
   Action: ToastAction,

@@ -78,8 +78,8 @@ function ToastRootImpl({ toast, render, children, ref, ...rest }: ToastRootProps
 }
 
 /**
- * One toast: a non-modal `<div role="dialog">` that never takes focus when it appears. Without content it draws a
- * title, a description, an action and a close button.
+ * One toast: a non-modal `<div role="dialog">` that never takes focus when it appears. Without content it draws an
+ * icon, a title, a description, an action and a close button.
  *
  * @remarks
  * It is named by its Title, or by its Description when it has no Title. Over the limit it is hidden and inert.

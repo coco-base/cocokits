@@ -156,4 +156,22 @@ describe('Toast pause', () => {
     await advance(200);
     expect(toastElements()).toHaveLength(0);
   });
+
+  it('stops the timer while the window has no focus and resumes it on focus', async () => {
+    render(<Example options={{ description: 'Away', duration: 1000 }} />);
+    await add();
+    await advance(400);
+    act(() => {
+      window.dispatchEvent(new Event('blur'));
+    });
+    await advance(5000);
+    expect(toastElements()).toHaveLength(1);
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
+    await advance(500);
+    expect(toastElements()).toHaveLength(1);
+    await advance(200);
+    expect(toastElements()).toHaveLength(0);
+  });
 });

@@ -220,6 +220,30 @@ export interface ToastRootProps extends Omit<ComponentPropsWithRef<'div'>, 'colo
   readonly render?: RenderProp<ToastRenderProps, ToastState> | undefined;
 }
 
+/** Props of the {@link ToastIcon}. */
+export interface ToastIconProps extends Omit<ComponentPropsWithRef<'span'>, 'color'> {
+  /**
+   * The content of the icon. When not set, it shows the registered icon named by the `icon` of the toast, and the
+   * part renders nothing when the toast has none.
+   *
+   * @example
+   * <Toast.Icon><MyIcon /></Toast.Icon>
+   * @cckSemantic toast.default
+   */
+  readonly children?: ReactNode | undefined;
+  /**
+   * Replaces the element that the part renders. Pass an element, or a function of the merged props and the state
+   * of the part. The function must pass all props on, `ref` included, to one element.
+   *
+   * When not set, the part renders a `<span>`.
+   *
+   * @cckSemantic none
+   * @cckParity Replaces the rendered element with the `render` prop.
+   * @cckShared
+   */
+  readonly render?: RenderProp<ToastRenderProps, ToastState> | undefined;
+}
+
 /** Props of the {@link ToastTitle} and the {@link ToastDescription}. */
 export interface ToastTextProps extends Omit<ComponentPropsWithRef<'div'>, 'color'> {
   /**

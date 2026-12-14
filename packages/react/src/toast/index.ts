@@ -2,6 +2,7 @@ export { Toast } from './toast';
 export { ToastProvider } from './toast-provider';
 export { ToastViewport } from './toast-viewport';
 export { ToastRoot } from './toast-root';
+export { ToastIcon } from './toast-icon';
 export { ToastTitle } from './toast-title';
 export { ToastDescription } from './toast-description';
 export { ToastAction } from './toast-action';
@@ -14,6 +15,7 @@ export type {
   ToastActionProps,
   ToastAddOptions,
   ToastCloseProps,
+  ToastIconProps,
   ToastLabels,
   ToastManager,
   ToastObject,

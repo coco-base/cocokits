@@ -106,6 +106,80 @@ describe('Toast parts', () => {
     expect(document.querySelector('.cck-toast__action')?.textContent).toBe('Own action');
   });
 
+  it('draws the icon first in the default layout only with an icon, and keeps it through updates', async () => {
+    function Go(): ReactElement {
+      const manager = Toast.useToastManager();
+      return (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              manager.add({ id: 'a', title: 'Saved' });
+              manager.add({ id: 'b', title: 'Sent', icon: 'check' });
+            }}
+          >
+            Go
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              manager.update('a', { icon: 'info' });
+              manager.update('b', { description: 'later' });
+            }}
+          >
+            Change
+          </button>
+        </>
+      );
+    }
+    render(
+      <Toast.Provider>
+        <Go />
+        <Toast.Viewport />
+      </Toast.Provider>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Go' }));
+    await advance(10);
+    const [sent, saved] = toastElements();
+    const icon = sent.querySelector('.cck-toast__icon');
+    expect(icon?.tagName).toBe('SPAN');
+    expect(icon?.getAttribute('aria-hidden')).toBe('true');
+    expect(sent.firstElementChild).toBe(icon);
+    expect(icon?.querySelector('svg')).not.toBeNull();
+    expect(saved.querySelector('.cck-toast__icon')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Change' }));
+    await advance(10);
+    const [sentNow, savedNow] = toastElements();
+    expect(savedNow.firstElementChild?.classList.contains('cck-toast__icon')).toBe(true);
+    expect(sentNow.firstElementChild?.classList.contains('cck-toast__icon')).toBe(true);
+  });
+
+  it('shows the toast icon or the own content in an own Icon, and renders nothing with neither', async () => {
+    render(
+      <Toast.Provider>
+        <Toast.Viewport>
+          <Toast.Root toast={{ id: 'a', open: true, limited: false, icon: 'check', title: 'One' }}>
+            <Toast.Icon />
+            <Toast.Title />
+          </Toast.Root>
+          <Toast.Root toast={{ id: 'b', open: true, limited: false, icon: 'check', title: 'Two' }}>
+            <Toast.Icon>own</Toast.Icon>
+          </Toast.Root>
+          <Toast.Root toast={{ id: 'c', open: true, limited: false, title: 'Three' }}>
+            <Toast.Icon />
+            <Toast.Title />
+          </Toast.Root>
+        </Toast.Viewport>
+      </Toast.Provider>,
+    );
+    await advance(10);
+    const [a, b, c] = toastElements();
+    expect(a.querySelector('.cck-toast__icon svg')).not.toBeNull();
+    expect(b.querySelector('.cck-toast__icon')?.textContent).toBe('own');
+    expect(b.querySelector('.cck-toast__icon svg')).toBeNull();
+    expect(c.querySelector('.cck-toast__icon')).toBeNull();
+  });
+
   it('reaches the elements with ref and render, and merges className', async () => {
     const ref = vi.fn();
     render(

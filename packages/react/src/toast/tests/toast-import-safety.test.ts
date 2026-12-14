@@ -11,6 +11,7 @@ describe('@cocokits/react/toast import safety', () => {
       'ToastClose',
       'ToastConfigProvider',
       'ToastDescription',
+      'ToastIcon',
       'ToastProvider',
       'ToastRoot',
       'ToastTitle',
@@ -21,6 +22,7 @@ describe('@cocokits/react/toast import safety', () => {
     expect(entry.Toast.Provider).toBe(entry.ToastProvider);
     expect(entry.Toast.Viewport).toBe(entry.ToastViewport);
     expect(entry.Toast.Root).toBe(entry.ToastRoot);
+    expect(entry.Toast.Icon).toBe(entry.ToastIcon);
     expect(entry.Toast.Title).toBe(entry.ToastTitle);
     expect(entry.Toast.Description).toBe(entry.ToastDescription);
     expect(entry.Toast.Action).toBe(entry.ToastAction);
@@ -32,6 +34,7 @@ describe('@cocokits/react/toast import safety', () => {
         entry.ToastProvider,
         entry.ToastViewport,
         entry.ToastRoot,
+        entry.ToastIcon,
         entry.ToastTitle,
         entry.ToastDescription,
         entry.ToastAction,
@@ -41,6 +44,7 @@ describe('@cocokits/react/toast import safety', () => {
       'Toast.Provider',
       'Toast.Viewport',
       'Toast.Root',
+      'Toast.Icon',
       'Toast.Title',
       'Toast.Description',
       'Toast.Action',

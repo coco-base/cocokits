@@ -14,6 +14,7 @@ import { ToastRoot } from './toast-root';
 import { ToastAction } from './toast-action';
 import { ToastClose } from './toast-close';
 import { ToastDescription } from './toast-description';
+import { ToastIcon } from './toast-icon';
 import { ToastTitle } from './toast-title';
 import { useToastPartRef } from './use-toast-part-ref';
 import type { ToastPart, ToastRenderProps, ToastViewportProps, ToastViewportState } from './toast.types';
@@ -57,6 +58,7 @@ function ToastViewportImpl({
       ? children
       : toasts.map((toast) => (
           <ToastRoot key={toast.id} toast={toast}>
+            <ToastIcon />
             <ToastTitle />
             <ToastDescription />
             <ToastAction />
@@ -76,8 +78,8 @@ function ToastViewportImpl({
 
 /**
  * The `region` landmark that holds the toasts. It renders a `<div role="region">` in the toast layer, in the top
- * layer, not next to the Provider. Without content it draws every toast with a title, a description, an action and
- * a close button.
+ * layer, not next to the Provider. Without content it draws every toast with an icon, a title, a description, an action
+ * and a close button.
  *
  * @remarks
  * With content you write the `Toast.Root` of each toast. Pressing the hotkey (F8 by default) while a toast is open

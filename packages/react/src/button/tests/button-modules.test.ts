@@ -372,6 +372,7 @@ describe('emitted modules keep their "use client"', () => {
       'toast/toast-config.js',
       'toast/toast-context.js',
       'toast/toast-description.js',
+      'toast/toast-icon.js',
       'toast/toast-manager.js',
       'toast/toast-provider.js',
       'toast/toast-root.js',
