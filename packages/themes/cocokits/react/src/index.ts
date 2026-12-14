@@ -57,7 +57,7 @@ export type {
 export { Chip } from './chip';
 export type { ChipProps, ChipSize } from './chip';
 export { NumberField } from './number-field';
-export type { NumberFieldRootProps, NumberFieldSize } from './number-field-root';
+export type { NumberFieldRootProps, NumberFieldSize, NumberFieldStepperLayout } from './number-field-root';
 export { ChipList } from './chip-list';
 export type { ChipListProps, ChipListSize } from './chip-list';
 export { Menu } from './menu';
