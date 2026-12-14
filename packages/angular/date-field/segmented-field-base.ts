@@ -16,6 +16,7 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import { IdGenerator, checkNameWhenAttached, injectFormParticipation, injectLocale } from '@cocokits/angular-core';
 import { coerceDate } from '@cocokits/cdk/date';
+import { whenFocusLeaves } from '@cocokits/cdk/focus';
 import { handleHiddenInputInvalid, hiddenInputEntries, CckFormControlBase } from '@cocokits/angular/form-control';
 import {
   createSegmentedFieldState,
@@ -359,9 +360,15 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   }
 
   protected onFocusOut(event: FocusEvent): void {
-    if (this.isInside(event.relatedTarget)) return;
-    this.dispatch({ type: 'FIELD.BLUR', today: new Date() }, event);
-    this.onBlur();
+    // A `focus()` call gives no related target: the check waits to see where focus ends.
+    whenFocusLeaves(
+      event,
+      (node) => this.isInside(node),
+      () => {
+        this.dispatch({ type: 'FIELD.BLUR', today: new Date() }, event);
+        this.onBlur();
+      },
+    );
   }
 
   /** @internal */

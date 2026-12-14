@@ -13,6 +13,7 @@ import {
   type Ref,
 } from 'react';
 import { coerceDate } from '@cocokits/cdk/date';
+import { whenFocusLeaves } from '@cocokits/cdk/focus';
 import {
   createSegmentedFieldState,
   getFieldSegments,
@@ -312,11 +313,13 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     getLatest().hooks.onFocus?.(event);
   };
   const focusOut = (event: FocusEvent<HTMLElement>): void => {
-    if (isInside(event.relatedTarget)) return;
-    dispatch({ type: 'FIELD.BLUR', today: new Date() }, event.nativeEvent);
-    setFocused(false);
-    setTouchedState(true);
-    getLatest().hooks.onBlur?.(event);
+    // A `focus()` call gives no related target: the check waits to see where focus ends.
+    whenFocusLeaves(event.nativeEvent, isInside, () => {
+      dispatch({ type: 'FIELD.BLUR', today: new Date() }, event.nativeEvent);
+      setFocused(false);
+      setTouchedState(true);
+      getLatest().hooks.onBlur?.(event);
+    });
   };
   const focusApi = useRef({ focusIn, focusOut });
   useIsomorphicLayoutEffect(() => {
@@ -330,7 +333,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       focusApi.current.focusIn(event as unknown as FocusEvent<HTMLElement>);
     };
     const onOut = (event: Event): void => {
-      focusApi.current.focusOut(event as unknown as FocusEvent<HTMLElement>);
+      focusApi.current.focusOut(Object.assign(event, { nativeEvent: event }) as unknown as FocusEvent<HTMLElement>);
     };
     element.addEventListener('focusin', onIn);
     element.addEventListener('focusout', onOut);

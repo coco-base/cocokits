@@ -17,6 +17,7 @@ import {
   type PropType,
 } from 'vue';
 import { coerceDate } from '@cocokits/cdk/date';
+import { whenFocusLeaves } from '@cocokits/cdk/focus';
 import {
   createSegmentedFieldState,
   getFieldSegments,
@@ -210,11 +211,13 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     args.onFocus?.(event);
   };
   const focusOut = (event: FocusEvent): void => {
-    if (isInside(event.relatedTarget)) return;
-    dispatch({ type: 'FIELD.BLUR', today: new Date() });
-    focused.value = false;
-    touchedState.value = true;
-    args.onBlur?.(event);
+    // A `focus()` call gives no related target: the check waits to see where focus ends.
+    whenFocusLeaves(event, isInside, () => {
+      dispatch({ type: 'FIELD.BLUR', today: new Date() });
+      focused.value = false;
+      touchedState.value = true;
+      args.onBlur?.(event);
+    });
   };
 
   const unregister = new Set<() => void>();
