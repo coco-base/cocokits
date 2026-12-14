@@ -16,7 +16,8 @@ export type DialogPlacement = DialogOptions['placement']['values'][number];
 /** Props of the themed {@link Dialog.Root}: the base props plus the cocokits theme options. */
 export interface DialogRootProps extends BaseDialogRootProps {
   /**
-   * Width, padding and gap of the window, drawn on the content. `full` covers the whole viewport. The `Dialog.Content` of this dialog reads it.
+   * Width, padding and gap of the window, drawn on the content. The `Dialog.Content` of this dialog reads it.
+   * @remarks `full` covers the whole viewport.
    */
   readonly size?: DialogSize | null | undefined;
   /**
