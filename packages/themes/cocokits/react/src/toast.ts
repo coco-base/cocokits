@@ -6,6 +6,7 @@ interface ToastNamespace {
   readonly Provider: typeof BaseToast.Provider;
   readonly Viewport: typeof ToastViewport;
   readonly Root: typeof BaseToast.Root;
+  readonly Icon: typeof BaseToast.Icon;
   readonly Title: typeof BaseToast.Title;
   readonly Description: typeof BaseToast.Description;
   readonly Action: typeof BaseToast.Action;
@@ -16,13 +17,14 @@ interface ToastNamespace {
 
 /**
  * The cocokits Toast as a namespace: the themed `Toast.Viewport` (it takes `placement`) and the base `Toast.Provider`,
- * `Toast.Root`, `Toast.Title`, `Toast.Description`, `Toast.Action`, `Toast.Close`, `Toast.useToastManager()` and
+ * `Toast.Root`, `Toast.Icon`, `Toast.Title`, `Toast.Description`, `Toast.Action`, `Toast.Close`, `Toast.useToastManager()` and
  * `Toast.createToastManager()`, which the theme styles.
  */
 export const Toast: ToastNamespace = {
   Provider: BaseToast.Provider,
   Viewport: ToastViewport,
   Root: BaseToast.Root,
+  Icon: BaseToast.Icon,
   Title: BaseToast.Title,
   Description: BaseToast.Description,
   Action: BaseToast.Action,

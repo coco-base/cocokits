@@ -89,3 +89,26 @@ describe('the Toast placement of the React theme (D3)', () => {
     expect(read()).toBeNull();
   });
 });
+
+describe('the Toast icon part of the React theme (D17)', () => {
+  it('is the base part and renders the icon in a themed viewport', async () => {
+    expect(Toast.Icon).toBeDefined();
+    render(
+      <ThemeProvider themeConfig={cocokitsThemeConfig}>
+        <Toast.Provider>
+          <Toast.Viewport placement="top-end">
+            <Toast.Root toast={{ id: 'a', open: true, limited: false, icon: 'check', title: 'One' }}>
+              <Toast.Icon>own</Toast.Icon>
+              <Toast.Title />
+            </Toast.Root>
+          </Toast.Viewport>
+        </Toast.Provider>
+      </ThemeProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(read()).toBe('top-end');
+    const icon = document.querySelector('.cck-toast__viewport .cck-toast__icon');
+    expect(icon?.textContent).toBe('own');
+    expect(icon?.getAttribute('aria-hidden')).toBe('true');
+  });
+});

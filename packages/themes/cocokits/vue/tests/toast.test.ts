@@ -4,7 +4,7 @@ import { defineComponent, h, type Component } from 'vue';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ThemeProvider } from '@cocokits/vue-core';
 import { cocokitsThemeConfig } from '@cocokits/theme-cocokits';
-import { ToastProvider, ToastViewport } from '../src/index';
+import { ToastIcon, ToastProvider, ToastRoot, ToastViewport } from '../src/index';
 
 type Value = string | null | undefined;
 const { placement } = cocokitsThemeConfig.components.toast;
@@ -62,5 +62,39 @@ describe('the Toast placement of the Vue theme (D3)', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(document.querySelector('.cck-toast__viewport')).not.toBeNull();
     expect(read() ?? null).toBe(expected);
+  });
+});
+
+describe('the Toast icon part of the Vue theme (D17)', () => {
+  it('is exported and renders the icon in a themed viewport', async () => {
+    expect(ToastIcon).toBeDefined();
+    const toast = { id: 'a', open: true, limited: false, icon: 'check', title: 'One' } as never;
+    render(
+      defineComponent({
+        setup: () => () =>
+          h(
+            ThemeProvider,
+            { themeConfig: cocokitsThemeConfig },
+            {
+              default: () =>
+                h(ToastProvider, null, {
+                  default: () =>
+                    h(
+                      ToastViewport,
+                      { placement: 'top-end' },
+                      {
+                        default: () =>
+                          h(ToastRoot, { toast }, { default: () => h(ToastIcon, null, { default: () => 'own' }) }),
+                      },
+                    ),
+                }),
+            },
+          ),
+      }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    const icon = document.querySelector('.cck-toast__viewport .cck-toast__icon');
+    expect(icon?.textContent).toBe('own');
+    expect(icon?.getAttribute('aria-hidden')).toBe('true');
   });
 });
