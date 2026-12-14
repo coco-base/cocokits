@@ -3,6 +3,7 @@ import { createPresence, type Presence } from '@cocokits/cdk/presence';
 import { containsDeep } from '@cocokits/utils';
 import { toastAnatomy } from './toast.anatomy';
 import type { ToastLayer } from './toast-layer';
+import { watchPageActivity } from './toast-page-activity';
 import type { ToastEvent, ToastManager, ToastManagerLink, ToastObject, ToastUpdateOptions } from './toast.types';
 
 const DEFAULT_DURATION = 5000;
@@ -62,7 +63,7 @@ export interface ToastStore extends ToastManager {
    */
   send(id: string, event: ToastEvent): void;
   /**
-   * Wires the viewport: the pointer and focus inside it stop every timer, the hotkey moves focus to it, and focus
+   * Wires the viewport: the pointer and focus inside it, a hidden page and a window without focus stop every timer, the hotkey moves focus to it, and focus
    * that leaves the toasts is returned. Call it in the browser, once the viewport is rendered.
    *
    * @param viewport - The viewport element.
@@ -93,16 +94,17 @@ function matchesHotkey(event: KeyboardEvent, hotkey: readonly string[]): boolean
   );
 }
 
-/** The text of a toast that a screen reader says: its own text without the action and close parts. */
+/** The text of a toast that a screen reader says: its own text without the action, close and icon parts. */
 function collectText(node: Node, out: string[]): void {
-  const { action, close } = toastAnatomy.classes;
+  const { action, close, icon } = toastAnatomy.classes;
   for (const child of node.childNodes) {
     if (child.nodeType === 3) {
       const text = (child.textContent ?? '').trim();
       if (text) out.push(text);
     } else if (child.nodeType === 1) {
       const element = child as Element;
-      if (!element.classList.contains(action) && !element.classList.contains(close)) collectText(element, out);
+      const skipped = [action, close, icon].some((name) => element.classList.contains(name));
+      if (!skipped) collectText(element, out);
     }
   }
 }
@@ -118,7 +120,7 @@ function merge(toast: ToastObject, options: ToastUpdateOptions): ToastObject {
  *
  * @remarks
  * The timer of a toast runs only while it is open, not limited, has a `duration` above 0, the pointer is not over
- * the viewport and focus is not inside it. A stopped timer keeps its remaining time. On the server `add` keeps
+ * the viewport, focus is not inside it, the page is visible and the window has focus (once the viewport is connected). A stopped timer keeps its remaining time. On the server `add` keeps
  * nothing. The hotkey holds when every entry is a `KeyboardEvent.code` or the name of a modifier property that is set.
  *
  * @param options - The defaults and the hooks into the DOM.
@@ -140,6 +142,7 @@ export function createToastStore(options: ToastStoreOptions = {}): ToastStore {
   let snapshot: readonly ToastObject[] = [];
   let pointerInside = false;
   let focusInside = false;
+  let pageActive = true;
   let viewportElement: HTMLElement | null = null;
   let remembered: Element | null = null;
   let disconnectViewport: (() => void) | null = null;
@@ -159,7 +162,7 @@ export function createToastStore(options: ToastStoreOptions = {}): ToastStore {
     entry.remaining = durationOf(entry);
   };
   const shouldRun = (entry: Entry): boolean =>
-    entry.toast.open && !entry.toast.limited && durationOf(entry) > 0 && !pointerInside && !focusInside;
+    entry.toast.open && !entry.toast.limited && durationOf(entry) > 0 && !pointerInside && !focusInside && pageActive;
   const syncTimers = (): void => {
     for (const entry of entries) {
       if (shouldRun(entry) && entry.timer === null) {
@@ -358,6 +361,10 @@ export function createToastStore(options: ToastStoreOptions = {}): ToastStore {
         remembered = active;
         viewport.focus();
       };
+      const stopWatch = watchPageActivity(doc, (active) => {
+        pageActive = active;
+        syncTimers();
+      });
       viewport.addEventListener('pointerenter', enter);
       viewport.addEventListener('pointerleave', leave);
       viewport.addEventListener('focusin', onFocusIn);
@@ -369,6 +376,8 @@ export function createToastStore(options: ToastStoreOptions = {}): ToastStore {
         viewport.removeEventListener('focusin', onFocusIn);
         viewport.removeEventListener('focusout', onFocusOut);
         doc.removeEventListener('keydown', onKeyDown);
+        stopWatch();
+        pageActive = true;
         if (viewportElement === viewport) viewportElement = null;
         pointerInside = false;
         focusInside = false;

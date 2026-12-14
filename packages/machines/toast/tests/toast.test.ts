@@ -30,6 +30,20 @@ describe('classes and ids', () => {
   });
 });
 
+describe('icon', () => {
+  it('renders the class of the icon part, hidden from screen readers, and declares it in the meta', () => {
+    expect(toastAnatomy.classes.icon).toBe('cck-toast__icon');
+    expect(getToastProps(state({}, { icon: 'info' }), vi.fn()).icon).toEqual({
+      class: 'cck-toast__icon',
+      'aria-hidden': 'true',
+    });
+    expect(toastMeta.dataAttrs.icon).toEqual([]);
+    expect(toastMeta.roles.icon).toBeNull();
+    expect(toastMeta.defaultElements?.icon).toBe('span');
+    expect(Object.keys(toastAnatomy.parts).slice(0, 3)).toEqual(['viewport', 'root', 'icon']);
+  });
+});
+
 describe('roles and ARIA', () => {
   it('makes the viewport a focusable region named from the labels and the hotkey', () => {
     expect(getToastProps(state(), vi.fn()).viewport).toMatchObject({

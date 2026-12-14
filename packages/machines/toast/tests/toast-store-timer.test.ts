@@ -94,4 +94,95 @@ describe('timer', () => {
     vi.advanceTimersByTime(5000);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  describe('page activity', () => {
+    const setVisibility = (state: 'visible' | 'hidden'): void => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    const finish = (s: Setup): void => {
+      setVisibility('visible');
+      window.dispatchEvent(new Event('focus'));
+      s.store.destroy();
+    };
+
+    it('stays open while hidden before add, then closes 1000 ms after the page is visible', () => {
+      const s = setup({ duration: 1000 });
+      setVisibility('hidden');
+      s.store.connectViewport(s.viewport);
+      s.store.add({ id: 'a' });
+      vi.advanceTimersByTime(60_000);
+      expect(openIds(s.store)).toEqual(['a']);
+      setVisibility('visible');
+      vi.advanceTimersByTime(999);
+      expect(openIds(s.store)).toEqual(['a']);
+      vi.advanceTimersByTime(1);
+      expect(openIds(s.store)).toEqual([]);
+      finish(s);
+    });
+
+    it.each([
+      [
+        'the page turns hidden',
+        () => {
+          setVisibility('hidden');
+        },
+        () => {
+          setVisibility('visible');
+        },
+      ],
+      [
+        'the window blurs',
+        () => window.dispatchEvent(new Event('blur')),
+        () => window.dispatchEvent(new Event('focus')),
+      ],
+    ])('keeps the remaining time when %s at 400 ms', (_name, stop, resume) => {
+      const s = setup({ duration: 1000 });
+      s.store.connectViewport(s.viewport);
+      s.store.add({ id: 'a' });
+      vi.advanceTimersByTime(400);
+      stop();
+      vi.advanceTimersByTime(60_000);
+      expect(openIds(s.store)).toEqual(['a']);
+      resume();
+      vi.advanceTimersByTime(599);
+      expect(openIds(s.store)).toEqual(['a']);
+      vi.advanceTimersByTime(1);
+      expect(openIds(s.store)).toEqual([]);
+      finish(s);
+    });
+
+    it('is not stopped by the blur of an element inside the viewport', () => {
+      const s = setup({ duration: 1000 });
+      const button = document.createElement('button');
+      s.viewport.append(button);
+      s.store.connectViewport(s.viewport);
+      s.store.add({ id: 'a' });
+      button.dispatchEvent(new Event('blur'));
+      vi.advanceTimersByTime(1000);
+      expect(openIds(s.store)).toEqual([]);
+    });
+
+    it('stays stopped when focus is inside the viewport and the window blurs', () => {
+      const s = setup({ duration: 1000 });
+      s.store.connectViewport(s.viewport);
+      s.store.add({ id: 'a' });
+      s.viewport.dispatchEvent(new FocusEvent('focusin'));
+      window.dispatchEvent(new Event('blur'));
+      vi.advanceTimersByTime(60_000);
+      expect(openIds(s.store)).toEqual(['a']);
+      finish(s);
+    });
+
+    it('stops nothing after disconnect', () => {
+      const s = setup({ duration: 1000 });
+      const disconnect = s.store.connectViewport(s.viewport);
+      s.store.add({ id: 'a' });
+      disconnect();
+      window.dispatchEvent(new Event('blur'));
+      vi.advanceTimersByTime(1000);
+      expect(openIds(s.store)).toEqual([]);
+      finish(s);
+    });
+  });
 });

@@ -4,10 +4,11 @@ import type { ComponentMeta } from '@cocokits/shared';
  * Toast meta: data for tests and docs, never read at runtime. APG has no toast pattern, so no link is given; the
  * guidance is WCAG 2.2.1 (pause) and 4.1.3 (status messages).
  */
-export const toastMeta: ComponentMeta<'viewport' | 'root' | 'title' | 'description' | 'action' | 'close'> = {
+export const toastMeta: ComponentMeta<'viewport' | 'root' | 'icon' | 'title' | 'description' | 'action' | 'close'> = {
   dataAttrs: {
     viewport: [],
     root: ['data-state', 'data-type', 'data-limited'],
+    icon: [],
     title: [],
     description: [],
     action: [],
@@ -28,7 +29,15 @@ export const toastMeta: ComponentMeta<'viewport' | 'root' | 'title' | 'descripti
         'Present while the toast is over the limit of shown toasts. The toast is then also `hidden` and `inert`.',
     },
   },
-  roles: { viewport: 'region', root: 'dialog', title: null, description: null, action: 'button', close: 'button' },
+  roles: {
+    viewport: 'region',
+    root: 'dialog',
+    icon: null,
+    title: null,
+    description: null,
+    action: 'button',
+    close: 'button',
+  },
   keyboard: [
     {
       key: 'F8 (the `hotkey`)',
@@ -53,6 +62,7 @@ export const toastMeta: ComponentMeta<'viewport' | 'root' | 'title' | 'descripti
   defaultElements: {
     viewport: 'div',
     root: 'div',
+    icon: 'span',
     title: 'div',
     description: 'div',
     action: 'button',

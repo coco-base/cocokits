@@ -13,6 +13,7 @@ export type {
   ToastAddOptions,
   ToastCloseProps,
   ToastEvent,
+  ToastIconProps,
   ToastLabels,
   ToastManager,
   ToastManagerLink,

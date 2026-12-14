@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
 import { createToastManager } from '../index';
-import { ids, openIds, setup, useStoreHooks, type Setup } from './fixtures';
+import { ids, need, openIds, setup, useStoreHooks, type Setup } from './fixtures';
 
 useStoreHooks();
 
@@ -206,6 +206,15 @@ describe('announcement', () => {
     expect(layer.check).toHaveBeenCalled();
     expect(layer.raise).toHaveBeenCalled();
     expect(layer.announce.mock.calls).toEqual([['Saved File moved Press U to undo', 'high']]);
+  });
+
+  it('leaves out the text inside the icon part', () => {
+    const { store, layer, roots } = setup({ duration: 0 });
+    store.add({ id: 'a', title: 'Saved', icon: 'info' });
+    const root = need(roots.get('a'));
+    root.insertAdjacentHTML('afterbegin', '<span class="cck-toast__icon"><i>glyph</i></span>');
+    store.update('a', { title: 'Saved twice' });
+    expect(layer.announce.mock.calls.map((call: unknown[]) => call[0])).toEqual(['Saved', 'Saved twice']);
   });
 
   it('announces an update only when its text changed', () => {

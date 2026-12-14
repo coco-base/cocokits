@@ -28,7 +28,7 @@ function formatHotkey(hotkey: readonly string[]): string {
  *
  * @param state - The toast and the facts the parts need.
  * @param send - Receives the events of the handlers; pass them to the store's `send(id, event)`.
- * @returns The props of the viewport, the root, the title, the description, the action and the close button.
+ * @returns The props of the viewport, the root, the icon, the title, the description, the action and the close button.
  */
 export function getToastProps(state: ToastState, send: (event: ToastEvent) => void): ToastParts {
   const { classes } = toastAnatomy;
@@ -65,6 +65,7 @@ export function getToastProps(state: ToastState, send: (event: ToastEvent) => vo
         send({ type: 'ROOT.ESCAPE', event });
       },
     },
+    icon: { class: classes.icon, 'aria-hidden': 'true' },
     title: { class: classes.title, id: titleId },
     description: { class: classes.description, id: descriptionId },
     action: {

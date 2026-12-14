@@ -37,6 +37,8 @@ export interface ToastAddOptions<TData = unknown> {
   readonly title?: string | undefined;
   /** The text of the message. */
   readonly description?: string | undefined;
+  /** The registered name of an icon shown before the text. */
+  readonly icon?: string | undefined;
   /** The kind of message. */
   readonly type?: ToastType | undefined;
   /** How long the toast stays, in milliseconds. `0` keeps it until it is closed. @defaultValue the `duration` of the store */
@@ -171,6 +173,12 @@ export interface ToastRootProps extends ToastPartProps {
   readonly onKeyDown: (event: KeyboardEvent) => void;
 }
 
+/** Props of the icon. */
+export interface ToastIconProps extends ToastPartProps {
+  /** Always `'true'`: the icon is decoration, so the meaning must be in the text. */
+  readonly 'aria-hidden': 'true';
+}
+
 /** Props of the title or the description. */
 export interface ToastTextProps extends ToastPartProps {
   /** `<toast id>-title` or `<toast id>-description`. */
@@ -201,6 +209,8 @@ export interface ToastParts {
   readonly viewport: ToastViewportProps;
   /** The root props. */
   readonly root: ToastRootProps;
+  /** The icon props. */
+  readonly icon: ToastIconProps;
   /** The title props. */
   readonly title: ToastTextProps;
   /** The description props. */
