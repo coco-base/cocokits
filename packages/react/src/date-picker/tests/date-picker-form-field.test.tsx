@@ -37,9 +37,12 @@ describe('DatePicker in a FormField', () => {
 
   it('names each segment by its unit and then by the Label', () => {
     render(inField);
-    expect(screen.getAllByRole('spinbutton').map((element) => element.getAttribute('aria-labelledby'))).toEqual(
-      ['month', 'day', 'year'].map((unit) => expect.stringMatching(new RegExp(`^\\S*${unit}\\S* f-label$`))),
-    );
+    const labelledBy = screen.getAllByRole('spinbutton').map((element) => element.getAttribute('aria-labelledby'));
+    expect(labelledBy).toEqual([
+      'f-control-start-month f-label',
+      'f-control-start-day f-label',
+      'f-control-start-year f-label',
+    ]);
     expect(screen.getByRole('spinbutton', { name: 'month Visit' })).toBeTruthy();
   });
 
