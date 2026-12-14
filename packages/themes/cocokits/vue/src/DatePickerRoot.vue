@@ -28,6 +28,7 @@ const props = withDefaults(defineProps<DatePickerRootProps>(), {
   dayConfig: undefined,
   defaultPlaceholder: undefined,
   defaultView: undefined,
+  minView: undefined,
   numberOfMonths: undefined,
   pagedNavigation: undefined,
   locale: undefined,
@@ -95,6 +96,7 @@ provideThemeOptions('date-picker', () => ({ size: resolveInheritedValue(props.si
     :day-config="dayConfig"
     :default-placeholder="defaultPlaceholder"
     :default-view="defaultView"
+    :min-view="minView"
     :number-of-months="numberOfMonths"
     :paged-navigation="pagedNavigation"
     :locale="locale"

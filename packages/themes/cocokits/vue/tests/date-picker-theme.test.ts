@@ -159,3 +159,20 @@ describe('theme DatePickerRoot value, slot and trigger icon', () => {
     expect(root().getAttribute('data-size')).toBe('sm');
   });
 });
+
+describe('minView of the themed Date picker', () => {
+  it('reaches the base picker: a month picker shows no day segment', () => {
+    render(
+      themed(() =>
+        h(DatePickerRoot as Component, {
+          'data-testid': 'root',
+          ariaLabel: 'Card expiry',
+          locale: 'en-US',
+          minView: 'month',
+          defaultValue: new Date(2026, 11, 5),
+        }),
+      ),
+    );
+    expect(screen.getAllByRole('spinbutton').map((element) => element.textContent)).toEqual(['12', '2026']);
+  });
+});
