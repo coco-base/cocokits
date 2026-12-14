@@ -59,7 +59,7 @@ export type { CckRadioGroupColor, CckRadioGroupLabelPosition, CckRadioGroupSize 
 export { CckToggleTheme } from './toggle-theme';
 export type { CckToggleColor, CckToggleSize, CckToggleVariant } from './toggle-theme';
 export { CckToggleGroupTheme } from './toggle-group-theme';
-export type { CckToggleGroupColor, CckToggleGroupSize } from './toggle-group-theme';
+export type { CckToggleGroupColor, CckToggleGroupSize, CckToggleGroupVariant } from './toggle-group-theme';
 export { CckInputTheme } from './input-theme';
 export type { CckInputSize } from './input-theme';
 export { CckDialogTheme, provideCckDialogThemeOptions } from './dialog-theme';

@@ -249,8 +249,8 @@ const rows: readonly {
   {
     host: 'cck-toggle-group',
     imports: [...CckToggleGroupImports, CckToggleGroupTheme],
-    markup: '<cck-toggle-group aria-label="x" size="lg" color="info"></cck-toggle-group>',
-    check: ['size', 'color'],
+    markup: '<cck-toggle-group aria-label="x" variant="joined" size="lg" color="info"></cck-toggle-group>',
+    check: ['variant', 'size', 'color'],
   },
   {
     host: 'input',
