@@ -111,6 +111,12 @@ describe('the Dialog theme options of the Vue theme (value table, rows 1 to 5 an
     expect(read()).toEqual({ size: 'md', placement: 'center', headerDivider: null, footerDivider: null });
   });
 
+  it('size full: gives data-size full on the content only', async () => {
+    await mount({ size: 'full' });
+    expect(read().size).toBe('full');
+    expect(document.querySelectorAll('[data-size]')).toHaveLength(1);
+  });
+
   it.each(NAMES)('%s: row 2, the own value over the override', async (name) => {
     const { own, override } = OPTIONS[name];
     await mount({ [name]: own }, { [name]: override });

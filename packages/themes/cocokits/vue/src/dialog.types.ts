@@ -29,7 +29,7 @@ export type DialogPlacement = DialogOptions['placement']['values'][number];
  */
 export interface DialogRootProps extends BaseDialogRootProps {
   /**
-   * Width, padding and gap of the window, drawn on the content. The `DialogContent` of this dialog reads it.
+   * Width, padding and gap of the window, drawn on the content. The `DialogContent` of this dialog reads it. `full` covers the whole viewport.
    */
   readonly size?: DialogSize | null | undefined;
   /**
