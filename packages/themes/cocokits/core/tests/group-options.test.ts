@@ -121,6 +121,7 @@ const PLACEMENT: Readonly<Record<string, readonly string[] | undefined>> = {
     '--_fill',
     '--_ink',
     '--_item-size',
+    'flex-grow',
     'min-block-size',
     'inline-size',
     'border',

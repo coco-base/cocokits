@@ -225,6 +225,14 @@ describe('toggle group box', () => {
     expect(sizePx(structureTokenOf('.cck-toggle-group', 'toggle-group-item-min-size'))).toBe(24);
   });
 
+  it('shares the width of a stretched row group among its Toggles, and leaves a column and a content-sized group as is', () => {
+    expect(declarationsOf(group, ITEM)).toContain('flex-grow: 1');
+    expect(declarationsOf(group, '.cck-toggle-group[data-orientation=vertical] > .cck-toggle')).toContain(
+      'flex-grow: 0',
+    );
+    expect(declarationsOf(group, ITEM)).not.toMatch(/flex-basis|flex: /);
+  });
+
   it('has forced-colors rules: border and the highlight of a pressed Toggle', () => {
     const forced = group.slice(group.indexOf('@media (forced-colors: active)'));
     expect(forced).toContain('border-color: ButtonText');

@@ -48,6 +48,8 @@
 
     --_item-size: max(var(--cck-toggle-group-item-min-size), calc(var(--cck-toggle-height) - 2 * var(--_inset)));
 
+    // A group the author stretches shares its width among its Toggles; a content-sized group has no free width.
+    flex-grow: 1;
     min-block-size: var(--_item-size);
     border: 0;
     border-radius: max(var(--cck-toggle-group-item-radius), calc(var(--_box-radius) - var(--_inset)));
@@ -75,6 +77,7 @@
   }
 
   .cck-toggle-group[data-orientation='vertical'] > .cck-toggle {
+    flex-grow: 0;
     justify-content: flex-start;
   }
 
