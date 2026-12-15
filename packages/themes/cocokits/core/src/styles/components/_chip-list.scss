@@ -163,7 +163,7 @@
   // `(0,3,0)` beats `:focus-visible`, the placeholder `(0,2,1)` beats `::placeholder`), so the order of the sheets
   // does not matter. The box and its focus ring are the list's.
   .cck-chip-list > .cck-autocomplete__input {
-    min-block-size: 0;
+    min-block-size: auto;
     padding: 0;
     border: 0;
     border-radius: 0;

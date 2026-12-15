@@ -160,7 +160,7 @@ describe('hosted Chip list text box output', () => {
     [HOSTED, 'border-radius', '0'],
     [HOSTED, 'background-color', 'transparent'],
     [HOSTED, 'box-shadow', 'none'],
-    [HOSTED, 'min-block-size', '0'],
+    [HOSTED, 'min-block-size', 'auto'],
     [HOSTED, 'opacity', '1'],
     [HOSTED, 'color', 'inherit'],
     [HOSTED, 'font-family', 'inherit'],
