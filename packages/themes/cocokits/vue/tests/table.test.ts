@@ -8,6 +8,9 @@ import {
   TableBody,
   TableCell,
   TableContainer,
+  TableDetailCell,
+  TableDetailRow,
+  TableExpandTrigger,
   TableHeader,
   TableHeaderCell,
   TableHeaderRow,
@@ -93,6 +96,40 @@ describe('theme table', () => {
     const all = Object.fromEntries(FLAGS.map(([option]) => [option, true]));
     const { container } = render(themed(() => example(all)));
     for (const name of ATTRIBUTES) expect(container.querySelectorAll(`[${name}]`)).toHaveLength(1);
+  });
+
+  it('passes expandMode single to the base: opening a row closes the other', async () => {
+    const row = (value: string): VNode[] => [
+      h(TableRow as Component, { value }, () => h(TableCell, null, () => h(TableExpandTrigger))),
+      h(TableDetailRow, { value }, () => h(TableDetailCell, { colspan: 1 }, () => `Detail ${value}`)),
+    ];
+    render(
+      themed(() =>
+        h(TableRoot as Component, { 'aria-label': 'Orders', expandMode: 'single' }, () =>
+          h(TableBody, null, () => [...row('a'), ...row('b')]),
+        ),
+      ),
+    );
+    const triggers = screen.getAllByRole('button');
+    await fireEvent.click(triggers[0]);
+    await fireEvent.click(triggers[1]);
+    await nextTick();
+    expect(triggers.map((trigger) => trigger.getAttribute('aria-expanded'))).toEqual(['false', 'true']);
+  });
+
+  it('passes the row index to the base: data-parity follows it', () => {
+    const { container } = render(
+      themed(() =>
+        h(TableRoot as Component, { 'aria-label': 'Orders', striped: true }, () =>
+          h(TableBody, null, () => [
+            h(TableRow as Component, { value: 'a', index: 0 }, () => h(TableCell, null, () => 'One')),
+            h(TableRow as Component, { value: 'b', index: 1 }, () => h(TableCell, null, () => 'Two')),
+          ]),
+        ),
+      ),
+    );
+    expect(rows(container).map((row) => row.getAttribute('data-parity'))).toEqual(['even', 'odd']);
+    expect(rows(container).some((row) => row.hasAttribute('index'))).toBe(false);
   });
 
   it('removes an attribute with null', () => {

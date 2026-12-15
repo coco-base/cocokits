@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<TableRootProps>(), {
   expandedKeys: undefined,
   expandedKeysModifiers: undefined,
   defaultExpandedKeys: undefined,
+  expandMode: undefined,
   rowConfig: undefined,
   labels: undefined,
   size: undefined,
@@ -63,6 +64,7 @@ provideThemeOptions('table', () => ({
     :sort-start="sortStart"
     :sort-disable-clear="sortDisableClear"
     :default-expanded-keys="defaultExpandedKeys"
+    :expand-mode="expandMode"
     :row-config="rowConfig"
     :labels="labels"
   >

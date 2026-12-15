@@ -8,6 +8,7 @@ defineOptions({ name: 'TableRow' });
 // `undefined` lets the base decide each default.
 const props = withDefaults(defineProps<TableRowProps>(), {
   value: undefined,
+  index: undefined,
   selected: undefined,
   disabled: undefined,
   color: undefined,
@@ -22,7 +23,7 @@ provideThemeOptions('table', () => ({ color: props.color }));
 </script>
 
 <template>
-  <BaseTableRow :value="value" :selected="selected" :disabled="disabled">
+  <BaseTableRow :value="value" :index="index" :selected="selected" :disabled="disabled">
     <slot />
   </BaseTableRow>
 </template>
