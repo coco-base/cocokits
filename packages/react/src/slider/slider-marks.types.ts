@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import type { RenderProp } from '../internal/render-element';
 import type { SliderRenderProps, SliderState } from './slider.types';
 
@@ -7,6 +7,17 @@ import type { SliderRenderProps, SliderState } from './slider.types';
  * it draws one mark at every step; write `Slider.Mark` parts in it to mark chosen values instead.
  */
 export interface SliderMarksProps extends Omit<ComponentPropsWithRef<'span'>, 'color'> {
+  /**
+   * The `Slider.Mark` parts to draw. When not set, the part draws one mark at every step.
+   *
+   * @example
+   * <Slider.Marks>
+   *   <Slider.Mark value={0}>Low</Slider.Mark>
+   *   <Slider.Mark value={100}>High</Slider.Mark>
+   * </Slider.Marks>
+   * @cckSemantic slider.default
+   */
+  readonly children?: ReactNode | undefined;
   /**
    * Replaces the element that the part renders. Pass an element, or a function of the merged props and the state
    * of the part. The function must pass all props on, `ref` included, to one element.
@@ -33,6 +44,14 @@ export interface SliderMarkProps extends Omit<ComponentPropsWithRef<'span'>, 'co
    * <Slider.Mark value={50}>50</Slider.Mark>
    */
   readonly value: number;
+  /**
+   * The label of the mark. When not set, the mark is a dot.
+   *
+   * @example
+   * <Slider.Mark value={50}>Half</Slider.Mark>
+   * @cckSemantic slider.default
+   */
+  readonly children?: ReactNode | undefined;
   /**
    * Replaces the element that the part renders. Pass an element, or a function of the merged props and the state
    * of the part. The function must pass all props on, `ref` included, to one element.
