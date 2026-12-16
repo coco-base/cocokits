@@ -69,7 +69,9 @@ const optionalNumber = (value: unknown): number | undefined =>
  *
  * @example
  * <cck-file-upload aria-label="Attachments" [(value)]="files" (rejected)="onRejected($event)">
- *   <button type="button" cckFileUploadTrigger>Choose a file</button>
+ *   <cck-file-upload-dropzone>
+ *     Drop files here or <button type="button" cckFileUploadTrigger>browse</button>
+ *   </cck-file-upload-dropzone>
  * </cck-file-upload>
  * @cckPart root
  * @cckSlot default - The triggers and dropzones. When not set, the group has only the file input.

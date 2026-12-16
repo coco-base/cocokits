@@ -104,8 +104,8 @@ export interface SliderMarkRegistration {
  * <cck-slider [(value)]="volume" aria-label="Volume"><input cckSliderThumb /></cck-slider>
  * @example
  * <cck-slider [(value)]="price" aria-label="Price">
- *   <input cckSliderStartThumb />
- *   <input cckSliderEndThumb />
+ *   <input cckSliderStartThumb /><input cckSliderEndThumb />
+ *   <cck-slider-mark [value]="0" /><cck-slider-mark [value]="100" />
  *   <output cckSliderValue></output>
  * </cck-slider>
  * @cckPart root

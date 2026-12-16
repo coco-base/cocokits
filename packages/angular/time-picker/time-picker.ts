@@ -92,7 +92,7 @@ export interface CckTimePickerSelected {
  *
  * @example
  * <cck-time-picker [(value)]="start" aria-label="Start time" />
- * <!-- In the class: readonly start = signal<Date | null>(null); -->
+ * <!-- In the class: readonly start = a signal that holds a Date or null, start at null. -->
  * @cckPart root
  * @cckPart field
  * @cckPart trigger

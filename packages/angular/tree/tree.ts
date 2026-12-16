@@ -54,7 +54,7 @@ export interface CckTreeItemRegistration {
  * @example
  * <cck-tree #tree="cckTree" aria-label="Files" [items]="files" [getKey]="key" [getChildren]="children" [(expandedKeys)]="open">
  *   @for (node of tree.nodes(); track node.key) {
- *     <cck-tree-item [node]="node"><cck-tree-item-indicator />{{ node.item.name }}</cck-tree-item>
+ *     <cck-tree-item [node]="node"><cck-tree-item-indicator /><cck-tree-item-checkbox />{{ node.item.name }}</cck-tree-item>
  *   }
  * </cck-tree>
  * @cckPart root
