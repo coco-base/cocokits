@@ -31,7 +31,7 @@ export interface AutocompletePartProps {
 /**
  * The text input. It renders an `<input>` with the role `combobox`. It sets `aria-expanded`, `aria-autocomplete="list"`, `aria-haspopup="listbox"` and, while the list is mounted, `aria-controls`.
  *
- * Name it with the label of a `FormField`, or with `aria-label` or `aria-labelledby`. The list gets the same name. Native input attributes and listeners fall through to it, but it never has a `name`: the hidden inputs of the root carry the value.
+ * Name it with the label of a `FormField` (put the `FormField` around the input or around the root), or with `aria-label` or `aria-labelledby`. The list gets the same name. Native input attributes and listeners fall through to it, but it never has a `name`: the hidden inputs of the root carry the value.
  *
  * Bind the text with `v-model`.
  *

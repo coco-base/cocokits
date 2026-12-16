@@ -13,6 +13,8 @@ export type AutocompleteValueOf<T = string, M extends boolean = false> = M exten
 /**
  * Props of the {@link AutocompleteRoot}. The root renders no element: it holds the state and gives it to its parts.
  *
+ * Put the `FormField` around the `AutocompleteInput` or around the root: its Label names the input either way.
+ *
  * @example
  * <AutocompleteRoot v-model="fruit">
  *   <AutocompleteInput aria-label="Fruit" />

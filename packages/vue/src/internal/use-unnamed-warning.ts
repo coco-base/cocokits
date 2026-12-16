@@ -17,12 +17,12 @@ const CAPTION_FIX =
  * Development only: one frame after mount, reports when nothing names the element of a Checkbox, a Switch, a Radio
  * or an IconButton. The frame lets a `<label for>` outside and the group commit first. Call it in `setup`.
  *
- * @param componentName - The name of the component, for the text.
+ * @param componentName - The name of the component, for the text; a function is read when the warning is made.
  * @param elementRef - The template ref of the element that needs a name (any object with a `value` works).
  * @param options - The console method and the fix sentence; a warning with the caption text by default.
  */
 export function useUnnamedWarning(
-  componentName: string,
+  componentName: string | (() => string),
   elementRef: Readonly<Pick<Ref<Element | null>, 'value'>>,
   { level = 'warn', fix = CAPTION_FIX }: UnnamedWarningOptions = {},
 ): void {
@@ -31,9 +31,8 @@ export function useUnnamedWarning(
     const frame = requestAnimationFrame(() => {
       const element = elementRef.value;
       if (!element || hasAccessibleName(element)) return;
-      console[level](
-        `CocoKits: ${/^[AEIOU]/.test(componentName) ? 'an' : 'a'} ${componentName} has no accessible name. ${fix}`,
-      );
+      const name = typeof componentName === 'function' ? componentName() : componentName;
+      console[level](`CocoKits: ${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name} has no accessible name. ${fix}`);
     });
     onBeforeUnmount(() => {
       cancelAnimationFrame(frame);

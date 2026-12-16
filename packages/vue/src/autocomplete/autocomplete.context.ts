@@ -9,6 +9,7 @@ import {
 import type { AutocompleteEvent, AutocompleteParts, AutocompleteState } from '@cocokits/machines/autocomplete';
 import type { FormFieldControlContext } from '@cocokits/machines/form-field';
 import type { AutocompleteHostInput } from '../internal/autocomplete-host';
+import type { FormFieldContextValue } from '../internal/form-field-context';
 
 /** What an option tells the Root about itself. */
 export interface AutocompleteItemRegistration<T> {
@@ -79,6 +80,11 @@ export interface AutocompleteContextValue<T = unknown> {
   readonly send: (event: AutocompleteEvent) => void;
   /** Tells the Root which `aria-*` the input was given. */
   readonly setInputAria: (aria: AutocompleteInputAria) => void;
+  /**
+   * Gives the Root the FormField the input stands in, which then is the Autocomplete's field; `undefined` for an
+   * input outside a field, in a zone of one, hosted by a Chip list, or gone.
+   */
+  readonly reportInputField: (field: FormFieldContextValue | undefined) => void;
   /** Gives the Root the text binding of the input. */
   readonly bindInput: (binding: AutocompleteInputBinding) => void;
   /** Records whether the input has focus. */

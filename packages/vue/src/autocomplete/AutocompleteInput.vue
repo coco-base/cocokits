@@ -2,7 +2,9 @@
 import {
   computed,
   getCurrentInstance,
+  inject,
   mergeProps,
+  onBeforeUnmount,
   onBeforeUpdate,
   useAttrs,
   watch,
@@ -12,7 +14,9 @@ import { trackLabelActivation, type LabelActivation } from '@cocokits/cdk/form-c
 import { autocompleteAnatomy } from '@cocokits/machines/autocomplete';
 import { isPropWritten, Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { toVueListeners } from '../internal/listeners';
+import { useFormFieldContext } from '../internal/form-field-context';
 import { omit } from '../internal/record';
+import { FIELD_ZONE_KEY } from '../internal/use-field-control';
 import { useAutocompleteContext } from './autocomplete.context';
 import type { AutocompleteInputEmits, AutocompleteInputProps } from './autocomplete-parts.types';
 
@@ -38,6 +42,16 @@ ctx.bindInput({
   emitText: (text) => {
     emit('update:modelValue', text);
   },
+});
+
+// The FormField the input stands in is the Autocomplete's field, around the input or around the Root. A hosted input
+// (a Chip list holds the field) and an input in a zone of a field report none. The Root reads it before it renders
+// the input, so the server markup and the first client render agree.
+const near = useFormFieldContext();
+const inZone = inject(FIELD_ZONE_KEY, false);
+ctx.reportInputField(ctx.hostedInput.value || inZone ? undefined : near);
+onBeforeUnmount(() => {
+  ctx.reportInputField(undefined);
 });
 
 // The list takes the name of the input, and the field's description joins the author's: the Root needs them.

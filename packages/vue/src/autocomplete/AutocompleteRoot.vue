@@ -30,7 +30,7 @@ import {
   type AutocompleteHost,
   type AutocompleteHostSlot,
 } from '../internal/autocomplete-host';
-import { useFormFieldContext } from '../internal/form-field-context';
+import { useFormFieldContext, type FormFieldContextValue } from '../internal/form-field-context';
 import { formHiddenEntries, formHiddenInputs } from '../internal/form-hidden-inputs';
 import { liveElementRef } from '../internal/live-element';
 import { useFieldControl } from '../internal/use-field-control';
@@ -105,7 +105,11 @@ defineSlots<{
 }>();
 
 const id = useId();
-const field = useFormFieldContext();
+// The Autocomplete's field is the FormField nearest to its input: the one the input reports, else the one around the
+// Root.
+const enclosing = useFormFieldContext();
+const reported = shallowRef<FormFieldContextValue | undefined>(undefined);
+const field = computed(() => reported.value ?? enclosing);
 const config = useAutocompleteConfig(() => ({
   requireSelection: props.requireSelection,
   autoHighlight: props.autoHighlight,
@@ -197,7 +201,10 @@ const isDisabled = computed(
 );
 const isReadOnly = computed(() => props.readonly === true || host.value?.input.readonly === true);
 const interactive = computed(
-  () => ![isDisabled.value, isReadOnly.value, field?.own.value.disabled, field?.own.value.readOnly].some(Boolean),
+  () =>
+    ![isDisabled.value, isReadOnly.value, field.value?.own.value.disabled, field.value?.own.value.readOnly].some(
+      Boolean,
+    ),
 );
 const isOpen = computed(() => openModel.value === true && interactive.value);
 const { registry, items, registerItem } = useAutocompleteRegistry<T>(isOpen);
@@ -246,7 +253,7 @@ const state = computed<AutocompleteState<T>>(() => ({
   highlighted: isOpen.value ? highlighted.value : undefined,
 }));
 const fieldFacts = computed(() =>
-  field ? { ids: primary.value ? field.ids.value : undefined, state: field.own.value } : undefined,
+  field.value ? { ids: primary.value ? field.value.ids.value : undefined, state: field.value.own.value } : undefined,
 );
 
 /** The option an event chooses: the clicked one, else the highlighted one. */
@@ -345,7 +352,7 @@ const nameTarget = {
     return host.value ? null : inputElement.value;
   },
 };
-useUnnamedWarning(field ? 'Autocomplete in a FormField' : 'Autocomplete', nameTarget, {
+useUnnamedWarning(() => (field.value ? 'Autocomplete in a FormField' : 'Autocomplete'), nameTarget, {
   fix: 'Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text, to the AutocompleteInput.',
 });
 onBeforeUnmount(() => {
@@ -378,7 +385,7 @@ provideAutocomplete({
   inputElement,
   followInput: input.follow,
   anchorElement: computed(
-    () => host.value?.anchor ?? (primary.value ? field?.inputWrapper.value : null) ?? inputElement.value,
+    () => host.value?.anchor ?? (primary.value ? field.value?.inputWrapper.value : null) ?? inputElement.value,
   ),
   hostedInput: computed(() => host.value?.input ?? null),
   clearElement,
@@ -390,6 +397,9 @@ provideAutocomplete({
     if (was.label !== aria.label || was.labelledby !== aria.labelledby || was.describedby !== aria.describedby) {
       inputAria.value = aria;
     }
+  },
+  reportInputField: (next: FormFieldContextValue | undefined) => {
+    reported.value = next;
   },
   bindInput: (next: AutocompleteInputBinding) => {
     binding.value = next;
