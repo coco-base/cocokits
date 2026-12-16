@@ -119,7 +119,8 @@
         { "name": "size-72", "type": "number", "unit": "px", "valuesByMode": { "Default": 72 } },
         { "name": "size-80", "type": "number", "unit": "px", "valuesByMode": { "Default": 80 } },
         { "name": "size-96", "type": "number", "unit": "px", "valuesByMode": { "Default": 96 } },
-        { "name": "size-128", "type": "number", "unit": "px", "valuesByMode": { "Default": 128 } }
+        { "name": "size-128", "type": "number", "unit": "px", "valuesByMode": { "Default": 128 } },
+        { "name": "size-240", "type": "number", "unit": "px", "valuesByMode": { "Default": 240 } }
       ]
     },
     {

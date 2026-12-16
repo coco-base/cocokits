@@ -150,7 +150,7 @@ describe('form field width', () => {
   it.each([
     ['xs', 'size-80'],
     ['sm', '160px'],
-    ['md', '240px'],
+    ['md', 'size-240'],
     ['lg', '320px'],
     ['xl', '480px'],
   ])('mode %s holds the inline size', (mode, value) => {
