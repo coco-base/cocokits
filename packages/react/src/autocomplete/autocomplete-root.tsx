@@ -24,6 +24,7 @@ import { useAutocompleteConfig } from './autocomplete-config';
 import { AutocompleteContext, type AutocompleteContextValue, type AutocompleteInputAria } from './autocomplete-context';
 import { applyAutocompleteTransition } from './autocomplete-dispatch';
 import type { AutocompleteRootComponent, AutocompleteRootProps } from './autocomplete.types';
+import { useAutocompleteField } from './use-autocomplete-field';
 import { useAutocompleteHighlight } from './use-autocomplete-highlight';
 import {
   hostedAnchor,
@@ -82,7 +83,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
   const { host, slot: hostSlot, hostedRef, highlightRef } = useAutocompleteHost(props);
   const isMultiple = multiple === true;
   const id = useId();
-  const field = useFormFieldContext();
+  const { field, reportInputField } = useAutocompleteField();
   const theme = useThemeAttrs(autocompleteAnatomy);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const clearRef = useRef<HTMLElement | null>(null);
@@ -291,6 +292,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
     dispatch,
     setInputRef,
     setInputAria,
+    reportInputField,
     setFocused,
     setTouched: setTouchedTrue,
     holdFocusOut,
@@ -320,7 +322,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
  * Holds the value, the text of the input and the open state of a text input that suggests options. It renders no element:
  * its parts, the hidden form inputs and the message of a blocked submit are rendered where it stands.
  *
- * The Label of its FormField names the input. Without one, add `aria-label` or `aria-labelledby` to the `Autocomplete.Input`.
+ * The Label of its FormField names the input. Put the FormField around the `Autocomplete.Input` or around the Root: its Label names the input either way. Without one, add `aria-label` or `aria-labelledby` to the `Autocomplete.Input`.
  *
  * Write the parts inside it: an `Autocomplete.Input`, an optional `Autocomplete.Clear` and an `Autocomplete.Content` with `Autocomplete.Item` elements. The options mount with the list, so the list renders nothing while closed, on the server and in the first client render. The text of a value comes from `itemToStringLabel`, else `String(value)`, never from an option.
  *

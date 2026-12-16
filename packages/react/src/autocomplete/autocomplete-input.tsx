@@ -13,6 +13,8 @@ import { trackLabelActivation, type LabelActivation } from '@cocokits/cdk/form-c
 import { getAutocompleteProps } from '@cocokits/machines/autocomplete';
 import { toReactProps } from '@cocokits/react-core';
 import { AutocompleteHostedInputContext } from '../internal/autocomplete-host';
+import { useFormFieldContext } from '../internal/form-field-context';
+import { FieldZoneContext } from '../internal/use-field-control';
 import { withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
@@ -49,6 +51,17 @@ function AutocompleteInputImpl({ render, ref, ...rest }: AutocompleteInputProps)
   const { state, field, dispatch, setInputAria, setFocused, setTouched, isFocusOutHeld, layerActiveRef } = context;
   // A Chip list that hosts the input keeps its id, description and native state, and the input shows two `data-*`.
   const hosted = useContext(AutocompleteHostedInputContext);
+  // The FormField nearest around the input is the Autocomplete's field, unless a Chip list hosts the input or it stands in a zone.
+  const near = useFormFieldContext();
+  const inZone = useContext(FieldZoneContext);
+  const own = hosted || inZone ? null : near;
+  const { reportInputField } = context;
+  useIsomorphicLayoutEffect(() => {
+    reportInputField(own);
+    return () => {
+      reportInputField(null);
+    };
+  }, [reportInputField, own]);
   const label = stringOf(rest['aria-label']);
   const labelledby = stringOf(rest['aria-labelledby']);
   const describedby = stringOf(rest['aria-describedby']);
@@ -62,7 +75,8 @@ function AutocompleteInputImpl({ render, ref, ...rest }: AutocompleteInputProps)
   const { input } = getAutocompleteProps(
     { ...state, ariaLabel: label, labelledBy: labelledby, ariaDescribedBy: describedby },
     dispatch,
-    field,
+    // Before the Root has the field (the first render, the server's too) the input uses its own ids, so its id is the Label's `for`.
+    field ?? (own ? { ids: own.ids, state: own.own } : undefined),
   );
 
   // A click that a label of the field forwards to the input must not open the list.
@@ -126,7 +140,7 @@ function AutocompleteInputImpl({ render, ref, ...rest }: AutocompleteInputProps)
  * @remarks
  * It sets `aria-expanded`, `aria-autocomplete="list"`, `aria-haspopup="listbox"`, `autocomplete="off"` and, while the list is mounted, `aria-controls`. While an option is highlighted, `aria-activedescendant` names it.
  *
- * Name it with the label of a `FormField`, or with `aria-label` or `aria-labelledby`. The list gets the same name. `aria-describedby` joins the ids of the field. Native input props pass through, and `ref` reaches the element. It never has a `name`: the hidden inputs of the root carry the value.
+ * Name it with the label of a `FormField` (around the Input or around the Root), or with `aria-label` or `aria-labelledby`. The list gets the same name. `aria-describedby` joins the ids of the field. Native input props pass through, and `ref` reaches the element. It never has a `name`: the hidden inputs of the root carry the value.
  *
  * A press, typing, `ArrowDown` and `ArrowUp` open the list. Focus does not.
  *

@@ -10,6 +10,7 @@ import type {
 import type { FormFieldControlContext } from '@cocokits/machines/form-field';
 import type { SelectItem } from '@cocokits/machines/select';
 import type { ThemeAttrsByPart } from '@cocokits/shared';
+import type { FormFieldContextValue } from '../internal/form-field-context';
 import type { AutocompleteItemRegistration } from './autocomplete-registry.types';
 
 /** The `aria-*` attributes the input was given; the list takes its name from them. */
@@ -51,6 +52,8 @@ export interface AutocompleteContextValue<T = unknown> {
   readonly setInputRef: (node: HTMLElement | null) => () => void;
   /** Tells the Root which `aria-*` the input was given. */
   readonly setInputAria: (aria: AutocompleteInputAria) => void;
+  /** Tells the Root which FormField stands nearest around the input (`null` when none, or on unmount). Internal. */
+  readonly reportInputField: (field: FormFieldContextValue | null) => void;
   /** Records whether the input has focus. */
   readonly setFocused: (focused: boolean) => void;
   /** Records that the user has left the input. */
