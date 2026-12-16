@@ -60,7 +60,7 @@
       opacity: var(--cck-number-field-disabled-opacity);
       cursor: not-allowed;
     }
-
+    // The box shows the focus of the input inside it, also after a mouse press on a stepper: the press moves the focus to the input, which is ':focus-visible' as a text input, and never to the stepper.
     // The box shows the focus of the input inside it; a press on a stepper never focuses a stepper.
     &:has(> .cck-number-field__input:focus-visible) {
       border-color: var(--_focus);
