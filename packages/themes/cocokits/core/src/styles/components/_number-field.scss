@@ -172,6 +172,8 @@
   .cck-number-field:where([data-stepper-layout='stacked']) {
     display: inline-grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    // Two explicit rows, each half of the inside of the box, so the input spans both and the root keeps the height.
+    grid-template-rows: repeat(2, calc(var(--_stepper) / 2));
 
     > .cck-number-field__input {
       grid-row: 1 / -1;

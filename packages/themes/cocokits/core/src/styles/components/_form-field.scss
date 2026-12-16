@@ -99,6 +99,11 @@
       display: none;
     }
 
+    // A zone whose only child is hidden (an Autocomplete Clear while the field is empty) is no box.
+    &:has(> :only-child[hidden]) {
+      display: none;
+    }
+
     // A direct SvgIcon child without its own `size` takes the icon size; an icon of another kind keeps its own.
     > .cck-svg-icon:not([data-size]) {
       font-size: var(--cck-form-field-affix-icon-size);

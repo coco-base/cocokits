@@ -310,6 +310,8 @@ describe('number field stacked steppers', () => {
     const rule = declarationsOf(css, STACKED) ?? '';
     expect(rule).toContain('display: inline-grid');
     expect(rule).toContain('grid-template-columns: minmax(0, 1fr) auto');
+    // Explicit rows: without them the input spans only the first row and the root is taller than the Input.
+    expect(rule).toContain('grid-template-rows: repeat(2, calc(var(--_stepper) / 2))');
   });
 
   it('places the input across both rows, Increment over Decrement at the end', () => {

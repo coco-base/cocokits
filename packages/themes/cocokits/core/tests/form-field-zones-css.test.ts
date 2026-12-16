@@ -57,6 +57,11 @@ describe('the zones', () => {
     }
   });
 
+  it('shows no box for a Prefix or Suffix whose only child is hidden (an empty Autocomplete Clear)', () => {
+    const selectors = INSIDE.map((selector) => `${selector}:has(> :only-child[hidden])`);
+    expect(declarationsOf(stylesCss, list(selectors))).toContain('display: none');
+  });
+
   it('fades the affix text of a disabled field with the box it sits in, with no color of its own', () => {
     expect(declarationsInList(stylesCss, `${DISABLED} > .cck-form-field__wrapper > ${BOX}`)).toContain(
       'opacity: var(--cck-form-field-disabled-opacity)',
