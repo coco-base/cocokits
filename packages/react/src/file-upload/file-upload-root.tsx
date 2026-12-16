@@ -296,7 +296,9 @@ function FileUploadRootImpl({
  *
  * @example
  * <FileUpload.Root aria-label="Attachments" multiple maxFiles={3} onReject={(items) => console.log(items)}>
- *   <FileUpload.Trigger render={<Button>Choose files</Button>} />
+ *   <FileUpload.Dropzone>
+ *     Drop files here or <FileUpload.Trigger render={<Button>browse</Button>} />
+ *   </FileUpload.Dropzone>
  * </FileUpload.Root>
  * @cckPart root
  * @param props - The FileUpload.Root props.

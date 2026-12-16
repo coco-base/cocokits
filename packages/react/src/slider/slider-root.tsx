@@ -311,6 +311,10 @@ function SliderRootImpl({
  * <Slider.Root defaultValue={40} aria-label="Volume">
  *   <Slider.Track>
  *     <Slider.Range />
+ *     <Slider.Marks>
+ *       <Slider.Mark value={0}>Low</Slider.Mark>
+ *       <Slider.Mark value={100}>High</Slider.Mark>
+ *     </Slider.Marks>
  *     <Slider.Thumb />
  *   </Slider.Track>
  *   <Slider.Value />

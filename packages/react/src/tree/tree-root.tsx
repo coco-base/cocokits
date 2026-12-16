@@ -228,6 +228,7 @@ function TreeRootImpl<T>({
  *   {(nodes) => nodes.map((node) => (
  *     <Tree.Item key={node.key} node={node}>
  *       <Tree.ItemIndicator />
+ *       <Tree.ItemCheckbox />
  *       {node.item.name}
  *     </Tree.Item>
  *   ))}

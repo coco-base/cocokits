@@ -90,6 +90,7 @@ function ToastRootImpl({ toast, render, children, ref, ...rest }: ToastRootProps
  *   <Toast.Viewport>
  *     {toasts.map((toast) => (
  *       <Toast.Root key={toast.id} toast={toast}>
+ *         <Toast.Icon />
  *         <Toast.Title />
  *         <Toast.Description />
  *         <Toast.Action />
