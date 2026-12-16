@@ -42,7 +42,7 @@ defineSlots<{
    *
    * @example
    * <TreeRoot v-slot="{ nodes }" aria-label="Files" :items="files" :get-key="getKey" :get-children="getChildren">
-   *   <TreeItem v-for="node in nodes" :key="node.key" :node="node">{{ node.item.name }}</TreeItem>
+   *   <TreeItem v-for="node in nodes" :key="node.key" :node="node"><TreeItemCheckbox />{{ node.item.name }}</TreeItem>
    * </TreeRoot>
    */
   default?(props: {

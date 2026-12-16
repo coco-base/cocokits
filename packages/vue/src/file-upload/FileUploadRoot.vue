@@ -70,7 +70,10 @@ defineSlots<{
    *
    * @example
    * <FileUploadRoot v-model="files" aria-label="Photos">
-   *   <FileUploadTrigger>Choose a photo</FileUploadTrigger>
+   *   <FileUploadDropzone>
+   *     Drop photos here
+   *     <FileUploadTrigger>Choose a photo</FileUploadTrigger>
+   *   </FileUploadDropzone>
    * </FileUploadRoot>
    */
   default?(): unknown;
