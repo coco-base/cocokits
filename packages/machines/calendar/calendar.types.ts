@@ -146,7 +146,10 @@ export interface CalendarCellState {
   readonly view: CalendarView;
   /** The visible text: the day number, the month or the year, in the digits of the locale. */
   readonly text: string;
-  /** The full name: "Saturday, December 5, 2026", "December 2026", "2026". */
+  /**
+   * The accessible name: "Saturday, December 5, 2026", "Dec 2026", "2026". A month or year name holds the visible
+   * text, so the name starts with what the user sees.
+   */
   readonly label: string;
   /** The day is the value or inside the range; a month or year that holds it. */
   readonly selected: boolean;

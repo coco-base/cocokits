@@ -1,4 +1,4 @@
-import { formatDate, isWeekend, type CalendarDate } from '@cocokits/cdk/date';
+import { formatDate, formatDateToParts, isWeekend, type CalendarDate } from '@cocokits/cdk/date';
 import {
   CELLS_PER_ROW,
   YEARS_PER_PAGE,
@@ -143,6 +143,13 @@ function monthLabel(day: CalendarDate, locale: string): string {
   return formatDate(day, locale, { month: 'long', year: 'numeric' });
 }
 
+/** The name of a month cell: the long month and year with the month replaced by the visible text ("Jan 2026"). */
+function monthCellName(day: CalendarDate, locale: string, shown: string): string {
+  return formatDateToParts(day, locale, { month: 'long', year: 'numeric' })
+    .map((part) => (part.type === 'month' ? shown : part.value))
+    .join('');
+}
+
 function yearText(day: CalendarDate, locale: string): string {
   return formatDate(day, locale, { year: 'numeric' });
 }
@@ -201,14 +208,8 @@ function monthView(context: Context): Shown {
   const cells = Array.from({ length: total }, (_, index) => {
     const first = year.add({ months: index });
     const last = first.add({ months: 1 }).subtract({ days: 1 });
-    return periodCell(
-      context,
-      'month',
-      first,
-      last,
-      formatDate(first, state.locale, { month: 'short' }),
-      monthLabel(first, state.locale),
-    );
+    const text = formatDate(first, state.locale, { month: 'short' });
+    return periodCell(context, 'month', first, last, text, monthCellName(first, state.locale, text));
   });
   const end = year.add({ years: 1 }).subtract({ days: 1 });
   return {

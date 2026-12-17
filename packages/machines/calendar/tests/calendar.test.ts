@@ -253,10 +253,38 @@ describe('the month and year views', () => {
     expect(p.cellTrigger(december)).toMatchObject({
       'data-value': '2026-12-01',
       'data-selected': '',
-      'aria-label': 'December 2026',
+      'aria-label': 'Dec 2026',
     });
     expect(december.text).toBe('Dec');
     expect(p.grid(grid)['aria-labelledby']).toBe(p.heading.id);
+  });
+
+  it('starts the name of every 2026 en-US month cell with its visible text', () => {
+    const cellsOfYear = def(buildLayout(state({ view: 'month' })).grids[0]).weeks.flat();
+    expect(cellsOfYear).toHaveLength(12);
+    for (const cell of cellsOfYear) expect(cell.label.startsWith(cell.text)).toBe(true);
+    expect(cellsOfYear.map((cell) => cell.label)).toEqual([
+      'Jan 2026',
+      'Feb 2026',
+      'Mar 2026',
+      'Apr 2026',
+      'May 2026',
+      'Jun 2026',
+      'Jul 2026',
+      'Aug 2026',
+      'Sep 2026',
+      'Oct 2026',
+      'Nov 2026',
+      'Dec 2026',
+    ]);
+  });
+
+  it('names a fa-IR month cell so that the name holds the visible text and the year in local digits', () => {
+    const cell = def(def(buildLayout(state({ view: 'month', locale: 'fa-IR' })).grids[0]).weeks[0]?.[0]);
+    // fa-IR writes the year before the month, so the name holds the text but does not start with it.
+    expect(cell.label).toContain(cell.text);
+    expect(cell.label).toMatch(/[۰-۹]{4}/);
+    expect(cell.label.length).toBeGreaterThan(cell.text.length);
   });
 
   it('draws a page of 24 years that starts at a multiple of 24', () => {
