@@ -24,7 +24,10 @@ export type { FileUploadChangeReason, FileUploadRejectReason, FileUploadRejectio
  *
  * @example
  * <FileUploadRoot v-model="files" name="photos" aria-label="Photos" accept="image/*" multiple>
- *   <FileUploadTrigger as-child><Button>Choose photos</Button></FileUploadTrigger>
+ *   <FileUploadDropzone>
+ *     Drop photos here
+ *     <FileUploadTrigger as-child><Button>Choose photos</Button></FileUploadTrigger>
+ *   </FileUploadDropzone>
  * </FileUploadRoot>
  *
  * @cckPart root

@@ -18,7 +18,7 @@ export type { TreeChangeReason, TreeNode, TreeNodeConfig, TreeSelectionMode };
  * @example
  * <TreeRoot v-slot="{ nodes }" aria-label="Files" :items="files" :get-key="(file) => file.id" :get-children="(file) => file.children">
  *   <TreeItem v-for="node in nodes" :key="node.key" :node="node">
- *     <TreeItemIndicator />{{ node.item.name }}
+ *     <TreeItemIndicator /><TreeItemCheckbox />{{ node.item.name }}
  *   </TreeItem>
  * </TreeRoot>
  *

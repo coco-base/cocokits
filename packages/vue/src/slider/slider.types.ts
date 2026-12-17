@@ -59,6 +59,10 @@ export interface SliderPartProps {
  *     <SliderRange />
  *     <SliderThumb />
  *   </SliderTrack>
+ *   <SliderMarks>
+ *     <SliderMark :value="0">0</SliderMark>
+ *     <SliderMark :value="100">100</SliderMark>
+ *   </SliderMarks>
  *   <SliderValue />
  * </SliderRoot>
  *
