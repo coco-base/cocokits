@@ -290,6 +290,11 @@ describe('toggle group joined', () => {
     );
   });
 
+  it('shares the whole width of a stretched row bar equally among its Toggles (086-C1), and not that of a column', () => {
+    expect(declarationsOf(group, `${row} > .cck-toggle`)).toContain('flex: 1 1 0');
+    expect(declarationsOf(group, `${column} > .cck-toggle`) ?? '').not.toContain('flex: 1 1 0');
+  });
+
   it('raises the focused Toggle over its neighbors', () => {
     expect(declarationsOf(group, `${J} > .cck-toggle:focus-visible`)).toContain('z-index: 1');
   });

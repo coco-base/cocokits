@@ -123,6 +123,12 @@
     }
   }
 
+  // A stretched bar shares its whole width equally: the Toggles start from no width, so their labels do not make
+  // them unequal. A column keeps the vertical rule above.
+  .cck-toggle-group[data-variant='joined']:not([data-orientation='vertical']) > .cck-toggle {
+    flex: 1 1 0;
+  }
+
   // Every Toggle after the first pulls back one border width, so two neighbors share one line.
   .cck-toggle-group[data-variant='joined']:not([data-orientation='vertical']) > .cck-toggle ~ .cck-toggle {
     margin-inline-start: calc(-1 * var(--cck-toggle-border-width));
