@@ -64,6 +64,11 @@ describe('Calendar accessibility', () => {
     expect(live.textContent).toBe(heading());
   });
 
+  it('names a month button by its shown month and the year', async () => {
+    await render(`<cck-calendar startAt="2026-12-05" view="month" aria-label="Date" />`, { imports });
+    expect(screen.getByRole('button', { name: 'Dec 2026' }).textContent.trim()).toBe('Dec');
+  });
+
   it('names the view trigger by the period and keeps the visible text in the name', async () => {
     await render(`<cck-calendar startAt="2026-12-05" aria-label="Date" />`, { imports });
     expect(header('view-trigger').getAttribute('aria-label')).toBe('December 2026, choose month and year');
