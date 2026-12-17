@@ -148,6 +148,7 @@ export interface ToggleGroupProps<T extends string = string, M extends boolean =
    * group is not required, the group makes no input.
    *
    * @cckSemantic toggle-group.name
+   * @cckDefaultDiffers The prop is unset when not given.
    */
   readonly name?: string | undefined;
   /**

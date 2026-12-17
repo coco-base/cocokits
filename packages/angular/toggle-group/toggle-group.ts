@@ -228,6 +228,7 @@ export class CckToggleGroup<
    * The `name` that `FormData` sends with each pressed value. Without a name, no hidden input is made. Signal Forms writes its field name into this input.
    * @remarks The host does not get the attribute.
    * @cckSemantic toggle-group.name
+   * @cckDefaultDiffers Signal Forms types this input as a string, so it is the empty string when not set.
    * @defaultValue ''
    */
   readonly name = input('');
