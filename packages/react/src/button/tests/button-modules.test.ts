@@ -81,6 +81,7 @@ describe('emitted modules keep their "use client"', () => {
       'autocomplete/autocomplete-option-leading.js',
       'autocomplete/autocomplete-root.js',
       'autocomplete/autocomplete-separator.js',
+      'autocomplete/use-autocomplete-field.js',
       'autocomplete/use-autocomplete-highlight.js',
       'autocomplete/use-autocomplete-host.js',
       'autocomplete/use-autocomplete-model.js',
