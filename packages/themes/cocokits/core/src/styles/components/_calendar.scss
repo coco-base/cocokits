@@ -18,6 +18,8 @@
     // The cap never squeezes the root below one month: a narrow parent clips the root, not the grid out of it.
     min-inline-size: min-content;
     column-gap: var(--cck-calendar-gap);
+    // Between the header and the months, and between wrapped months.
+    row-gap: var(--cck-calendar-header-margin-bottom);
     padding: var(--cck-calendar-padding);
     border: var(--cck-calendar-border-width) solid var(--cck-calendar-border-color);
     border-radius: var(--cck-calendar-radius);
@@ -48,7 +50,6 @@
     gap: var(--cck-calendar-view-gap);
     // A heading too long for the line wraps and grows the header; it never pushes a button out of the root.
     min-block-size: var(--cck-calendar-header-height);
-    margin-block-end: var(--cck-calendar-header-margin-bottom);
     // The header is as wide as the months, not the other way round.
     contain: inline-size;
 
@@ -127,6 +128,8 @@
   }
 
   .cck-calendar__view-trigger:not(.cck-button, .cck-icon-button) {
+    // The view button shrinks so a wrapped heading keeps the next button inside the root.
+    flex: 0 1 auto;
     gap: var(--cck-calendar-view-gap);
     min-inline-size: 0;
     min-block-size: var(--cck-calendar-view-height);

@@ -89,9 +89,16 @@ describe('calendar look', () => {
     expect(rule('.cck-calendar__header')).not.toMatch(/(^|;|\s)block-size:/);
     const trigger = rule('.cck-calendar__view-trigger:not(.cck-button, .cck-icon-button)');
     expect(trigger).toContain('min-inline-size: 0');
+    expect(trigger).toContain('flex: 0 1 auto');
+    expect(rule('.cck-calendar__prev-trigger:not(.cck-button, .cck-icon-button)')).toContain('flex: none');
     expect(trigger).toContain('min-block-size: var(--cck-calendar-view-height)');
     expect(rule('.cck-calendar__heading')).toContain('min-inline-size: 0');
     expect(rule('.cck-calendar__heading')).toContain('overflow-wrap: anywhere');
+  });
+
+  it('spaces the header and wrapped months with one row gap, so a wrapped month never touches the first', () => {
+    expect(rule('.cck-calendar')).toContain('row-gap: var(--cck-calendar-header-margin-bottom)');
+    expect(rule('.cck-calendar__header')).not.toContain('margin-block-end');
   });
 
   it('sizes the day from the control size and the weekday from the day', () => {
