@@ -14,6 +14,7 @@ describe('Calendar accessibility (axe)', () => {
   it.each<[string, () => VNode]>([
     ['one month with a value', () => example({ defaultValue: new Date(2026, 11, 9) })],
     ['two months', () => example({ numberOfMonths: 2 })],
+    ['the month view', () => example({ defaultView: 'month' })],
     ['the year view', () => example({ defaultView: 'year' })],
     ['a range of two months', () => rangeExample({ numberOfMonths: 2 })],
     ['a disabled calendar', () => example({ disabled: true, modelValue: new Date(2026, 11, 9) })],
@@ -31,6 +32,11 @@ describe('Calendar accessibility (axe)', () => {
     expect(screen.getByRole('button', { name: 'December 2026, choose month and year' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Previous month' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sunday, December 6, 2026' })).toBeTruthy();
+  });
+
+  it('names a month button by the month it shows and the year', () => {
+    mountView(() => example({ defaultView: 'month' }));
+    expect(screen.getByRole('button', { name: 'Dec 2026' })).toBeTruthy();
   });
 
   it('keeps the live text outside every button and changes it with the heading', async () => {
