@@ -9,10 +9,12 @@ import { Example, RangeExample, next, query } from './fixtures';
 afterEach(cleanup);
 
 describe('Calendar accessibility (axe)', () => {
-  it('has no violations for one month, two months, the year view and a value', async () => {
+  it('has no violations for one month, two months, the month and year views and a value', async () => {
     const { container, rerender } = render(<Example defaultValue={new Date(2026, 11, 9)} />);
     expect((await axe(container)).violations).toEqual([]);
     rerender(<Example numberOfMonths={2} />);
+    expect((await axe(container)).violations).toEqual([]);
+    rerender(<Example defaultView="month" />);
     expect((await axe(container)).violations).toEqual([]);
     rerender(<Example defaultView="year" />);
     expect((await axe(container)).violations).toEqual([]);
@@ -34,6 +36,11 @@ describe('Calendar accessibility (axe)', () => {
     expect(screen.getByRole('button', { name: 'December 2026, choose month and year' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Previous month' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sunday, December 6, 2026' })).toBeTruthy();
+  });
+
+  it('names a month button by its shown month and the year', () => {
+    render(<Example defaultView="month" />);
+    expect(screen.getByRole('button', { name: 'Dec 2026' })).toBeTruthy();
   });
 
   it('keeps the live text outside every button and changes it with the heading', async () => {
