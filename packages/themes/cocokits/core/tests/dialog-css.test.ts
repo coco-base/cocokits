@@ -105,11 +105,12 @@ describe('dialog output', () => {
       'display: flex',
       'flex-direction: column',
       'align-self: stretch',
+      'align-items: stretch',
+      'gap: 0',
       'flex: 1 1 auto',
       'min-block-size: 0',
     ])
       expect(rule, line).toContain(line);
-    expect(rule).not.toContain('gap:');
     expect(css).toMatch(
       /\.cck-dialog__content > :has\(> \.cck-dialog__body, > \.cck-dialog__footer\)\[hidden\]\s*\{\s*display: none/,
     );

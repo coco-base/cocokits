@@ -166,10 +166,13 @@ $phone-max-width: 599.98px;
   }
 
   // A wrapper of the author (a form around the body and the footer) stretches as the sections do and is a column that
-  // can shrink, so the body in it scrolls too. It has no gap: the footer in it keeps its own space (below).
+  // can shrink, so the body in it scrolls too. Its sections stretch and it has no gap whatever the author's form rule
+  // sets: the footer in it keeps its own space (below).
   .cck-dialog__content > :has(> .cck-dialog__body, > .cck-dialog__footer) {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
+    gap: 0;
     align-self: stretch;
     flex: 1 1 auto;
     min-block-size: 0;
