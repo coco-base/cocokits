@@ -29,13 +29,20 @@ export function menuSubIds(id: string, triggerId?: string): { readonly trigger: 
 
 /**
  * Where the sub-content goes: its top-start corner at the bottom-end corner of the sub-trigger, then the menu gap
- * (`--side-offset`). With no room below it flips to the start side of the sub-trigger, then above it.
+ * (`--side-offset`). With no room at the end it flips to the start side of the sub-trigger, then above it, before
+ * any shift: the content never slides over the menu it opens from.
  *
  * @param anchorWidth - The width of the sub-trigger in px.
  * @returns The side, the alignment, the offset along the edge and the fallback sides.
  */
 export function getMenuSubPlacement(anchorWidth: number): MenuSubPlacement {
-  return { side: 'bottom', align: 'start', alignOffset: anchorWidth, fallbackSides: ['start', 'top'] };
+  return {
+    side: 'bottom',
+    align: 'start',
+    alignOffset: anchorWidth,
+    fallbackSides: ['start', 'top'],
+    prioritizePosition: true,
+  };
 }
 
 /** Whether the element is in the content or in a submenu opened from it, found through its sub-trigger. */

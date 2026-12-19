@@ -70,6 +70,8 @@ export interface MenuSubPlacement {
   readonly alignOffset: number;
   /** The sides the content flips to, in order, when there is no room below: before the sub-trigger, then above it. */
   readonly fallbackSides: readonly ['start', 'top'];
+  /** Always `true`: the content flips to a fallback side before it shifts, so it never slides over the sub-trigger's menu. */
+  readonly prioritizePosition: true;
 }
 
 /** Props of the sub-trigger, an item of the parent menu that opens a submenu. Absent keys are `undefined`. */

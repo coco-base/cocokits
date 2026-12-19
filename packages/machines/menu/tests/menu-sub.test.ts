@@ -308,7 +308,12 @@ describe('submenu placement (menu-07)', () => {
       align: 'start',
       alignOffset: 180,
       fallbackSides: ['start', 'top'],
+      prioritizePosition: true,
     });
+  });
+
+  it('flips before it shifts, so a submenu with no room at the end never slides onto its parent', () => {
+    expect(getMenuSubPlacement(220).prioritizePosition).toBe(true);
   });
 
   it('moves the content by the width of the sub-trigger, whatever it is', () => {

@@ -182,6 +182,7 @@ watch(
           placement.value = next;
         },
         ...positioning.options(),
+        prioritizePosition: placing.prioritizePosition,
         // The author's `alignOffset` adds to the move that puts the content at the end of the sub-trigger.
         alignOffset: placing.alignOffset + (props.alignOffset ?? 0),
       }),
