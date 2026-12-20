@@ -44,6 +44,12 @@ const NAME_FIX =
 /** The attributes the machine owns on the root; an author's value can never replace them. */
 const ROOT_RESERVED: readonly string[] = [...formFieldStateAttrs, 'role'];
 
+/** What the root tells its author: focus entering and leaving the whole picker. */
+export interface DatePickerRootEvents {
+  readonly focus: (event: FocusEvent) => void;
+  readonly blur: (event: FocusEvent) => void;
+}
+
 /** What the template of a root binds. */
 export interface DatePickerRoot {
   /** The attributes of the root element: theme, the author's attrs, the machine props and the handlers. */
@@ -65,9 +71,14 @@ export interface DatePickerRoot {
  * @internal
  * @param range - `true` for the Date range picker.
  * @param props - The props of the root.
+ * @param events - Tells the author that focus entered or left the whole picker.
  * @returns What the template needs.
  */
-export function useDatePickerRoot(range: boolean, props: DatePickerRootInput): DatePickerRoot {
+export function useDatePickerRoot(
+  range: boolean,
+  props: DatePickerRootInput,
+  events: DatePickerRootEvents,
+): DatePickerRoot {
   const attrs = useAttrs();
   const field = useFormFieldContext();
   const themeAttrs = useThemeAttrs(datePickerAnatomy);
@@ -203,6 +214,13 @@ export function useDatePickerRoot(range: boolean, props: DatePickerRootInput): D
   };
   const isInside = (node: EventTarget | null): boolean =>
     (node instanceof Node && live.element.value?.contains(node) === true) || inContent(node);
+  // Focus coming back from a closed popup has no related target, so a visit is told by this flag, not by the target.
+  let visiting = false;
+  const onFocusin = (event: FocusEvent): void => {
+    if (visiting || isInside(event.relatedTarget)) return;
+    visiting = true;
+    events.focus(event);
+  };
   // Focus moving between the segments, the trigger and the popup is not leaving the picker.
   const onFocusout = (event: FocusEvent): void => {
     if (isInside(event.relatedTarget)) return;
@@ -210,6 +228,8 @@ export function useDatePickerRoot(range: boolean, props: DatePickerRootInput): D
     if (event.relatedTarget === null && inContent(event.target)) return;
     tracked.touched.value = true;
     if (range && value.value !== null) draft.value = createRangeDraft(value.value);
+    visiting = false;
+    events.blur(event);
   };
   const onClick = (event: MouseEvent): void => {
     // A press on the box outside a segment, the trigger and the popup focuses the first segment.
@@ -297,7 +317,7 @@ export function useDatePickerRoot(range: boolean, props: DatePickerRootInput): D
       omit(attrs, 'class', ...ROOT_RESERVED),
       themeAttrs.value.root,
       omit(getRootProps(machine.value, facts.value), 'class'),
-      { onFocusout, onClick },
+      { onFocusin, onFocusout, onClick },
       { class: [datePickerAnatomy.classes.root, attrs.class] },
     ),
   );

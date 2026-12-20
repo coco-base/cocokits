@@ -43,7 +43,7 @@ const props = withDefaults(defineProps<DatePickerRootProps>(), {
   submitted: undefined,
   as: 'div',
 });
-defineEmits<DatePickerRootEmits>();
+const emit = defineEmits<DatePickerRootEmits>();
 defineSlots<{
   /**
    * The parts of the picker: the field, the trigger and the content. When not set, the root draws the default layout:
@@ -61,7 +61,14 @@ defineSlots<{
   default?(): unknown;
 }>();
 
-const root = useDatePickerRoot(false, props);
+const root = useDatePickerRoot(false, props, {
+  focus: (event) => {
+    emit('focus', event);
+  },
+  blur: (event) => {
+    emit('blur', event);
+  },
+});
 </script>
 
 <template>

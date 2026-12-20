@@ -44,7 +44,7 @@ const props = withDefaults(defineProps<DateRangePickerRootProps>(), {
   allowNonContiguousRanges: false,
   as: 'div',
 });
-defineEmits<DateRangePickerRootEmits>();
+const emit = defineEmits<DateRangePickerRootEmits>();
 defineSlots<{
   /**
    * The parts of the picker: the two fields, the separator, the trigger and the content.
@@ -67,7 +67,14 @@ defineSlots<{
   default?(): unknown;
 }>();
 
-const root = useDatePickerRoot(true, props);
+const root = useDatePickerRoot(true, props, {
+  focus: (event) => {
+    emit('focus', event);
+  },
+  blur: (event) => {
+    emit('blur', event);
+  },
+});
 </script>
 
 <template>

@@ -428,6 +428,26 @@ export interface DatePickerRootEmits {
    * @cckParity The `update:open` event is the only change event; it carries no reason.
    */
   'update:open': [open: boolean];
+  /**
+   * Emits when focus enters the picker from outside. It does not fire while focus moves between the segments, the
+   * trigger and the popup.
+   *
+   * @example
+   * <DatePickerRoot v-model="day" aria-label="Birthday" @focus="onFocus" />
+   * @cckSemantic none
+   * @cckParity A native event of the element, reported only when focus enters the whole picker.
+   */
+  focus: [event: FocusEvent];
+  /**
+   * Emits when focus leaves the picker. It does not fire while focus moves between the segments, the trigger and the
+   * popup, so a form library can mark the picker touched from it.
+   *
+   * @example
+   * <DatePickerRoot v-model="day" aria-label="Birthday" @blur="touched = true" />
+   * @cckSemantic none
+   * @cckParity A native event of the element, reported only when focus leaves the whole picker.
+   */
+  blur: [event: FocusEvent];
 }
 
 /** The change events of the Date range picker. */

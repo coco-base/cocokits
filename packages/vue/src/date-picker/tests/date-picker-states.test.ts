@@ -83,6 +83,26 @@ describe('DatePicker touched and focused', () => {
     expect(root().hasAttribute('data-touched')).toBe(true);
   });
 
+  it('emits focus and blur only when focus enters or leaves the whole picker', async () => {
+    const user = userEvent.setup();
+    const onFocus = vi.fn();
+    const onBlur = vi.fn();
+    mountView(() => [picker({ defaultValue: '2026-12-05', onFocus, onBlur }), h('button', null, 'after')]);
+    await user.click(segment('day'));
+    await user.tab();
+    await user.tab();
+    expect(document.activeElement).toBe(trigger());
+    await user.keyboard('{Enter}');
+    await settle();
+    await user.keyboard('{Escape}');
+    await settle();
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.tab();
+    await settle();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
   it('tracks data-focused while a segment has focus', async () => {
     const user = userEvent.setup();
     mountView(() => picker({ defaultValue: '2026-12-05' }));
