@@ -99,6 +99,13 @@ export function describeSegmentedFieldCss(block: 'date-field' | 'date-picker' | 
       expect(own('segment-radius')).toBe(ref('radius-xs'));
     });
 
+    it('keeps a segment at least 24px each way, the pointer target size', () => {
+      const rule = declarationsOf(css, segment) ?? '';
+      expect(rule).toContain(`min-block-size: var(--cck-${block}-segment-min-size)`);
+      expect(rule).toContain(`min-inline-size: var(--cck-${block}-segment-min-size)`);
+      expect(own('segment-min-size')).toBe(ref('size-24'));
+    });
+
     it('colors a segment without a value and the separators of an empty field with the placeholder token', () => {
       expect(declarationsOf(css, `${segment}:where([data-placeholder])`)).toContain(
         `color: var(--cck-${block}-placeholder-color)`,
