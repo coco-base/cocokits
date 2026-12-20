@@ -133,6 +133,28 @@ describe('Dialog closePredicate', () => {
   });
 });
 
+describe('Dialog refused backdrop press', () => {
+  beforeEach(stubOverlayApis);
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('gives focus back to the element that had it when the browser focuses the dialog itself', async () => {
+    const user = userEvent.setup();
+    await render(Host);
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await screen.findByRole('dialog');
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    cancel.focus();
+    press(dialog());
+    dialog().setAttribute('tabindex', '-1');
+    dialog().focus();
+    await frame();
+    await frame();
+    expect(document.activeElement).toBe(cancel);
+  });
+});
+
 describe('Dialog opened and closed', () => {
   beforeEach(stubOverlayApis);
   afterEach(() => {

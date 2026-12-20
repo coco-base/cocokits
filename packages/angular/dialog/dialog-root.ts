@@ -414,8 +414,8 @@ export class CckDialogRoot extends CckDialogOptions {
   }
 
   /**
-   * Refuses an intent. After a refused press on the backdrop focus stays inside the dialog: if the browser moved
-   * it out, it goes back to the element that had it.
+   * Refuses an intent. After a refused press on the backdrop focus stays on the element that had it: if the browser
+   * moved it to the dialog itself or out of the dialog, it goes back.
    */
   private refuse(intent: DismissIntent): void {
     intent.preventDefault();
@@ -424,7 +424,8 @@ export class CckDialogRoot extends CckDialogOptions {
     const active = deepActiveOrBody(this.doc);
     if (!containsDeep(dialog, active)) return;
     scheduleFocus(this.doc, () => {
-      if (this.open() && dialog.isConnected && !containsDeep(dialog, deepActiveOrBody(this.doc))) active.focus();
+      if (this.open() && dialog.isConnected && active.isConnected && deepActiveOrBody(this.doc) !== active)
+        active.focus();
     });
   }
 
