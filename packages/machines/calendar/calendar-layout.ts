@@ -143,11 +143,28 @@ function monthLabel(day: CalendarDate, locale: string): string {
   return formatDate(day, locale, { month: 'long', year: 'numeric' });
 }
 
-/** The name of a month cell: the long month and year with the month replaced by the visible text ("Jan 2026"). */
+const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
+
+/** Whether `text` holds `word` as a whole word: the character after it is not a letter, mark or digit. */
+function holdsWord(text: string, word: string): boolean {
+  const haystack = text.toLowerCase();
+  const needle = word.toLowerCase();
+  for (let at = haystack.indexOf(needle); at >= 0; at = haystack.indexOf(needle, at + 1)) {
+    const next = text.codePointAt(at + needle.length);
+    if (next === undefined || !WORD_CHARACTER.test(String.fromCodePoint(next))) return true;
+  }
+  return false;
+}
+
+/**
+ * The name of a month cell: it holds the visible text. The long month and year when they already hold the short
+ * month as a word ("2026年12月"), else with the `month` part replaced by the short month ("Dec 2026").
+ */
 function monthCellName(day: CalendarDate, locale: string, shown: string): string {
-  return formatDateToParts(day, locale, { month: 'long', year: 'numeric' })
-    .map((part) => (part.type === 'month' ? shown : part.value))
-    .join('');
+  const parts = formatDateToParts(day, locale, { month: 'long', year: 'numeric' });
+  const long = parts.map((part) => part.value).join('');
+  if (holdsWord(long, shown)) return long;
+  return parts.map((part) => (part.type === 'month' ? shown : part.value)).join('');
 }
 
 function yearText(day: CalendarDate, locale: string): string {
