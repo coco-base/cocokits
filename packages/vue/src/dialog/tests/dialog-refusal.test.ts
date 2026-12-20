@@ -152,6 +152,27 @@ describe('Dialog content: pointerDownOutside and interactOutside', () => {
     expect(document.activeElement).toBe(inside);
   });
 
+  it('gives focus back to the element that had it when a refused press on the backdrop focuses the dialog itself', async () => {
+    mountView(
+      dialogView({
+        contentProps: {
+          onPointerDownOutside: (event: PointerDownOutsideEvent) => {
+            event.preventDefault();
+          },
+        },
+      }),
+    );
+    await open();
+    const inside = document.activeElement as HTMLElement;
+    expect(dialog()?.contains(inside)).toBe(true);
+    pressBackdrop();
+    // A browser may focus the dialog on a press that lands on the backdrop.
+    dialog()?.setAttribute('tabindex', '-1');
+    dialog()?.focus();
+    await settle();
+    expect(document.activeElement).toBe(inside);
+  });
+
   it('refuses with the .prevent modifier', async () => {
     mountView(dialogView({ contentProps: { onPointerDownOutside: withModifiers(() => undefined, ['prevent']) } }));
     await open();

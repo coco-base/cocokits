@@ -146,14 +146,14 @@ const handlers = {
   },
 };
 
-/** A refused press on the backdrop leaves focus in the dialog; if the browser moved it out, it goes back. */
+/** A refused press on the backdrop leaves focus on the element that had it; if the browser moved it, it goes back. */
 function keepFocusInside(dialog: HTMLDialogElement): void {
   const doc = dialog.ownerDocument;
   const had = deepActiveElement(doc);
   if (!had || !containsDeep(dialog, had)) return;
   scheduleFocus(doc, () => {
     const now = deepActiveElement(doc);
-    if (ctx.open.value && had.isConnected && (!now || !containsDeep(dialog, now))) (had as HTMLElement).focus();
+    if (ctx.open.value && had.isConnected && now !== had) (had as HTMLElement).focus();
   });
 }
 
