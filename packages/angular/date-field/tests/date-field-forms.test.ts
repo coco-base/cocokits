@@ -72,6 +72,32 @@ describe('Date field in a real form', () => {
     });
   });
 
+  it('blocks a submit of a bound required field that the user emptied after a native reset', async () => {
+    const { container } = await render(
+      `<form (submit)="$event.preventDefault()"><cck-date-field aria-label="Day" locale="en-US" name="day" required [(value)]="value" /><button type="submit">Send</button><button type="reset">Undo</button></form>`,
+      { imports, componentProperties: { value: signal<Date | null>(new Date(2026, 6, 14)) } },
+    );
+    segment('month').focus();
+    await userEvent.keyboard('{ArrowUp}');
+    await userEvent.click(screen.getByText('Undo'));
+    await waitFor(() => {
+      expect(segment('month').textContent).toBe('7');
+    });
+    segment('month').focus();
+    await userEvent.keyboard('{Backspace}{Backspace}');
+    segment('day').focus();
+    await userEvent.keyboard('{Backspace}{Backspace}');
+    segment('year').focus();
+    await userEvent.keyboard('{Backspace}{Backspace}{Backspace}{Backspace}');
+    await waitFor(() => {
+      expect(hidden(container)[0]?.value).toBe('');
+    });
+    await userEvent.click(screen.getByText('Send'));
+    await waitFor(() => {
+      expect(segment('month').getAttribute('aria-invalid')).toBe('true');
+    });
+  });
+
   it('restores the mount value on a native reset and emits with form-reset', async () => {
     const onChange = vi.fn<(details: DateFieldChangeDetails) => void>();
     const { container } = await render(

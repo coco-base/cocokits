@@ -68,7 +68,7 @@ export class CckFieldSegment {
     '[attr.form]': 'props().form ?? null',
     '[attr.required]': 'props().required ? "" : null',
     '[attr.disabled]': 'props().disabled ? "" : null',
-    '[attr.value]': 'text()',
+    '[value]': 'text()',
     '(invalid)': 'field._onHiddenInvalid($event)',
   },
 })
