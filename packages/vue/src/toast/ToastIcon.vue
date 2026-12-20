@@ -16,7 +16,7 @@ defineSlots<{
    * when the toast has none. The icon is hidden from screen readers, so the meaning must be in the text.
    *
    * @example
-   * <ToastIcon><MyIcon /></ToastIcon>
+   * <ToastIcon><SvgIcon icon-name="bell" /></ToastIcon>
    *
    * @cckSemantic toast.default
    */
