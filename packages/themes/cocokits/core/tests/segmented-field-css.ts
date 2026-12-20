@@ -116,6 +116,14 @@ export function describeSegmentedFieldCss(block: 'date-field' | 'date-picker' | 
       expect(own('placeholder-color')).toBe(ref('text-3'));
     });
 
+    it('uses a stronger placeholder color on the read-only fill, so the contrast stays at 4.5:1', () => {
+      const rule = css.slice(css.indexOf(`${root}:where([data-readonly]) > ${segment}:where([data-placeholder]),`));
+      expect(rule.slice(0, rule.indexOf('}'))).toContain(
+        `:where(:not([data-filled])) > ${segment}:where([data-type=literal]) {\n    color: var(--cck-${block}-readonly-placeholder-color)`,
+      );
+      expect(own('readonly-placeholder-color')).toBe(ref('text-2'));
+    });
+
     it('has a forced-colors block: Highlight on the focused segment, CanvasText and GrayText on the box', () => {
       expect(declarationsOf(forced, `${segment}:focus`)).toContain('background-color: Highlight');
       expect(declarationsOf(forced, `${segment}:focus`)).toContain('color: HighlightText');

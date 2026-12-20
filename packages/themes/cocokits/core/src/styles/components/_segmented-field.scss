@@ -124,6 +124,12 @@
     color: var(#{$token}-placeholder-color);
   }
 
+  // The placeholder is stronger on the read-only fill, which is darker than the box: the contrast stays at 4.5:1.
+  #{$root}:where([data-readonly]) > #{$segment}:where([data-placeholder]),
+  #{$root}:where([data-readonly]):where(:not([data-filled])) > #{$segment}:where([data-type='literal']) {
+    color: var(#{$token}-readonly-placeholder-color);
+  }
+
   @media (forced-colors: active) {
     #{$root} {
       border-color: CanvasText;
