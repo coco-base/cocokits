@@ -171,6 +171,12 @@ describe('dialog output', () => {
       for (const [placement] of DOCKED) expect(css.indexOf(at(placement))).toBeGreaterThan(nonModal);
     });
 
+    it('gives a non-modal dialog a transparent backdrop', () => {
+      expect(css).toMatch(
+        /\.cck-dialog__content\[open\]:not\(:modal\)::backdrop\s*\{[^}]*background-color:\s*transparent/,
+      );
+    });
+
     it('slides each docked placement from its own edge with an animation, only without a reduced-motion preference', () => {
       const motion = reducedMotionBlocks(css).join('\n');
       for (const [placement] of DOCKED) {

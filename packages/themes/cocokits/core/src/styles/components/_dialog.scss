@@ -59,6 +59,10 @@ $phone-max-width: 599.98px;
     inset: 0;
     margin: auto;
     block-size: fit-content;
+
+    &::backdrop {
+      background-color: transparent;
+    }
   }
 
   // A docked panel (a side panel). Margins dock it: the content keeps the user agent's `inset: 0` and auto margins,
