@@ -227,7 +227,7 @@ export interface ToastIconProps extends Omit<ComponentPropsWithRef<'span'>, 'col
    * part renders nothing when the toast has none.
    *
    * @example
-   * <Toast.Icon><MyIcon /></Toast.Icon>
+   * <Toast.Icon><SvgIcon iconName="check" /></Toast.Icon>
    * @cckSemantic toast.default
    */
   readonly children?: ReactNode | undefined;
