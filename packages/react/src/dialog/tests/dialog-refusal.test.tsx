@@ -104,6 +104,25 @@ describe('Dialog Content handlers', () => {
     expect(content()?.contains(document.activeElement)).toBe(true);
   });
 
+  it('gives focus back to the element that had it when a refused backdrop press focuses the dialog itself', async () => {
+    render(
+      <Refusable
+        onPointerDownOutside={(event) => {
+          event.preventDefault();
+        }}
+      />,
+    );
+    await userEvent.click(button('Delete'));
+    const inside = button('inside');
+    inside.focus();
+    backdropPress();
+    // A browser may focus the dialog on a press that lands on the backdrop.
+    content()?.setAttribute('tabindex', '-1');
+    content()?.focus();
+    await nextFrame();
+    expect(document.activeElement).toBe(inside);
+  });
+
   it('calls no key handler for a close request without a key, and details.cancel() refuses it', async () => {
     const onEscapeKeyDown = vi.fn();
     const onOpenChange = vi.fn((open: boolean, details: { cancel(): void }) => {

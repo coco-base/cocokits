@@ -137,6 +137,7 @@ function DialogContentLayer({
       getInsideElements: () => [contentRef.current, ...(modal ? [] : [triggerRef.current])],
       getNativeDialog: () => contentRef.current,
       onDismiss: (intent) => {
+        if (modal && intent.reason === 'outside-press') keepFocus(dialog, isOpen);
         runDismissHandlers(intent, handlers.current);
         if (intent.defaultPrevented) return;
         const { event } = intent;
@@ -233,6 +234,17 @@ function DialogContentImpl(props: DialogContentProps): ReactElement {
       <DialogContentLayer {...props} />
     </Portal>
   );
+}
+
+/** A press on the backdrop leaves focus on the element that had it; if the browser moved it, it goes back. */
+function keepFocus(dialog: HTMLDialogElement, isOpen: () => boolean): void {
+  const doc = dialog.ownerDocument;
+  const had = deepActiveElement(doc);
+  if (!had) return;
+  scheduleFocus(doc, () => {
+    if (isOpen() && dialog.isConnected && had.isConnected && deepActiveElement(doc) !== had)
+      (had as HTMLElement).focus();
+  });
 }
 
 /**
