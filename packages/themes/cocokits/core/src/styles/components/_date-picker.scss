@@ -12,6 +12,12 @@
 @mixin rules {
   @include segmented-field.rules('date-picker', $focus-when-open: true);
 
+  // A range of two dates needs more than a phone column: the second date and the trigger go to a new line instead of
+  // overflowing the box. The segments keep their 24px targets.
+  .cck-date-picker {
+    flex-wrap: wrap;
+  }
+
   .cck-date-picker__field {
     box-sizing: border-box;
     display: inline-flex;

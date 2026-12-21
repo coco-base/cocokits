@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { declarationsOf, read, ref, selectorsOf, structureTokenOf } from './css-test-helpers';
+import { declarationsOf, declarationsOfAll, read, ref, selectorsOf, structureTokenOf } from './css-test-helpers';
 import { describeSegmentedFieldCss } from './segmented-field-css';
 
 // The box, the segments and the states are the shared rules of a segmented field.
@@ -11,6 +11,10 @@ describe('date-picker theme: the parts of the picker', () => {
   const forced = css.split('@media (forced-colors: active)').at(-1) ?? '';
   const trigger = '.cck-date-picker__trigger';
   const token = (name: string): string | undefined => structureTokenOf('.cck-date-picker', `date-picker-${name}`);
+
+  it('wraps the second date and the trigger to a new line when the box is narrow', () => {
+    expect(declarationsOfAll(css, '.cck-date-picker')).toContain('flex-wrap: wrap');
+  });
 
   it('keeps the trigger at least 24 px, a quiet button at the end of the box', () => {
     const rule = declarationsOf(css, trigger) ?? '';
