@@ -439,8 +439,8 @@ export interface DatePickerRootEmits {
    */
   focus: [event: FocusEvent];
   /**
-   * Emits when focus leaves the picker. It does not fire while focus moves between the segments, the trigger and the
-   * popup, so a form library can mark the picker touched from it.
+   * Emits when focus leaves the picker. It does not fire while focus moves inside the picker, so a form library can
+   * mark the picker touched from it.
    *
    * @example
    * <DatePickerRoot v-model="day" aria-label="Birthday" @blur="touched = true" />
