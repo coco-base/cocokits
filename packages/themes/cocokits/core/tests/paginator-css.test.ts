@@ -126,28 +126,29 @@ describe('paginator output', () => {
     expect(sizeTokenOf(ROOT, 'md', 'paginator-icon-size')).toBe(ref('size-20'));
   });
 
-  it('keeps one wrapping row with no container query, and no label or control wraps', () => {
+  it('keeps a wrapping root with no container query: labels never break, controls and list wrap, controls keep the end edge', () => {
     expect(css).not.toContain('container-type');
     expect(css).not.toContain('@container');
     const root = declarationsOf(css, ROOT) ?? '';
     expect(root).toContain('flex-wrap: wrap');
-    expect(root).toContain('justify-content: flex-end');
+    expect(root).toContain('justify-content: flex-start');
     expect(css).toMatch(/\.cck-paginator__page-size-label,\s*\.cck-paginator__range-label \{[^}]*white-space: nowrap/);
     const range = declarationsOf(css, `${ROOT}__range-label`) ?? '';
     expect(range).toContain('margin-inline-end: auto');
     expect(range).not.toMatch(/margin-inline(-start)?: auto/);
-    expect(css).toMatch(/\.cck-paginator__controls,\s*\.cck-paginator__list \{[^}]*flex-wrap: nowrap/);
+    expect(css).toMatch(/\.cck-paginator__controls,\s*\.cck-paginator__list \{[^}]*flex-wrap: wrap/);
+    expect(declarationsOf(css, `${ROOT}__controls`) ?? '').toContain('margin-inline-start: auto');
   });
 
   it('sizes the page-size Select from the paginator token: 80px at sm, 96px at md', () => {
     expect(css).toMatch(
-      /\.cck-paginator__page-size \.cck-select \{\s*inline-size: var\(--cck-paginator-select-inline-size\);\s*min-inline-size: var\(--cck-paginator-select-inline-size\)/,
+      /\.cck-paginator__page-size > \.cck-select \{\s*inline-size: var\(--cck-paginator-select-inline-size\);\s*min-inline-size: var\(--cck-paginator-select-inline-size\)/,
     );
     expect(sizeTokenOf(ROOT, 'sm', 'paginator-select-inline-size')).toBe(ref('size-80'));
     expect(sizeTokenOf(ROOT, 'md', 'paginator-select-inline-size')).toBe(ref('size-96'));
   });
 
-  it('gives the items no colour transition, and keeps it on the four controls', () => {
+  it('gives the items no color transition, and keeps it on the four controls', () => {
     expect(declarationsOf(css, `${ROOT}__item`) ?? '').toContain('transition: none');
     expect(css).toMatch(
       /@media \(prefers-reduced-motion: no-preference\) \{[^}]*transition-property: background-color/,
@@ -155,12 +156,13 @@ describe('paginator output', () => {
   });
 
   it('has the forced-colors rules: Highlight current item, GrayText disabled, Highlight focus', () => {
-    expect(forced).toMatch(/\[data-current\] \{\s*background-color: Highlight;[^}]*color: HighlightText/);
+    expect(forced).toMatch(/\[data-current\] \{\s*forced-color-adjust: none;[^}]*color: HighlightText/);
+    expect(forced).toMatch(/\[data-current\]:not\(\[data-disabled\], :disabled\) \{\s*background-color: Highlight/);
     expect(forced).toMatch(/\[data-disabled\],[^{]*:disabled \{\s*border-color: GrayText;\s*color: GrayText/);
     expect(forced).toMatch(/:focus-visible \{\s*outline-color: Highlight/);
   });
 
-  it('turns the colour transition on only when motion is allowed', () => {
+  it('turns the color transition on only when motion is allowed', () => {
     expect(css).toMatch(
       /@media \(prefers-reduced-motion: no-preference\) \{[^}]*transition-property: background-color/,
     );

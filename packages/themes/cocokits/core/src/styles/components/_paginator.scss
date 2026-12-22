@@ -10,7 +10,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: var(--cck-paginator-gap);
     font-family: var(--cck-paginator-font-family);
     font-size: var(--cck-paginator-font-size);
@@ -37,15 +37,20 @@
     align-items: center;
 
     // The shipped Select sets its own width; the page size is a short number, so the paginator narrows it.
-    .cck-select {
+    > .cck-select {
       inline-size: var(--cck-paginator-select-inline-size);
       min-inline-size: var(--cck-paginator-select-inline-size);
     }
   }
 
-  // The range label follows the page size at the start edge; the controls sit at the end edge.
+  // The page size and the range label keep the start edge; the controls keep the end edge, also when they wrap onto
+  // a line of their own and when they are the only part.
   .cck-paginator__range-label {
     margin-inline-end: auto;
+  }
+
+  .cck-paginator__controls {
+    margin-inline-start: auto;
   }
 
   .cck-paginator__controls,
@@ -53,7 +58,7 @@
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: var(--cck-paginator-gap);
   }
 
@@ -156,10 +161,15 @@
     .cck-paginator__item {
       border-color: ButtonText;
 
+      // The author colors of the current item are lost in forced colors, so it sets the system highlight itself.
       &[data-current] {
-        background-color: Highlight;
+        forced-color-adjust: none;
         border-color: Highlight;
         color: HighlightText;
+      }
+
+      &[data-current]:not([data-disabled], :disabled) {
+        background-color: Highlight;
       }
 
       &[data-disabled],
