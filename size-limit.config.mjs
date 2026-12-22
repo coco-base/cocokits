@@ -274,6 +274,7 @@ const entries = [
   { name: '@cocokits/angular/time-picker', path: 'dist/packages/angular/fesm2022/cocokits-angular-time-picker.mjs', limit: '4500 B' },
   { name: '@cocokits/react/time-picker', path: 'packages/react/dist/time-picker/index.js', limit: '7500 B' },
   { name: '@cocokits/vue/time-picker', path: 'packages/vue/dist/time-picker/index.js', limit: '8200 B' },
+  { name: '@cocokits/cdk/virtual-scroll', path: 'packages/cdk/dist/virtual-scroll/index.js', limit: '2090 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));

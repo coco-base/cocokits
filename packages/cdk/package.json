@@ -65,6 +65,10 @@
     "./scroll-lock": {
       "types": "./dist/scroll-lock/index.d.ts",
       "default": "./dist/scroll-lock/index.js"
+    },
+    "./virtual-scroll": {
+      "types": "./dist/virtual-scroll/index.d.ts",
+      "default": "./dist/virtual-scroll/index.js"
     }
   },
   "dependencies": {
