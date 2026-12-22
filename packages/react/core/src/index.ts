@@ -32,3 +32,5 @@ export type {
   GlobalConfig,
 } from './config';
 export { useItemThemeAttrs } from './use-item-theme-attrs';
+export { useVirtualScroll } from './use-virtual-scroll';
+export type { UseVirtualScrollOptions, VirtualScrollBinding } from './use-virtual-scroll';

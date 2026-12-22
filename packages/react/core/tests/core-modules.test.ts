@@ -62,6 +62,7 @@ describe('emitted react-core modules keep their "use client"', () => {
     expect(startsWithDirective(emitted.get('use-item-theme-attrs.js') ?? '')).toBe(true);
     expect(startsWithDirective(emitted.get('use-async-data.js') ?? '')).toBe(true);
     expect(startsWithDirective(emitted.get('use-loading-announcer.js') ?? '')).toBe(true);
+    expect(startsWithDirective(emitted.get('use-virtual-scroll.js') ?? '')).toBe(true);
   });
 
   it('has it in no barrel and no pure module', () => {
@@ -78,6 +79,7 @@ describe('emitted react-core modules keep their "use client"', () => {
       'use-loading-announcer.js',
       'use-theme-attrs.js',
       'use-theme-config.js',
+      'use-virtual-scroll.js',
     ]);
     expect(emitted.has('index.js')).toBe(true);
     expect(emitted.has('to-react-props.js')).toBe(true);
