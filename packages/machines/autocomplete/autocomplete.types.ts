@@ -333,7 +333,7 @@ export interface AutocompleteParts<T = string> {
 export interface AutocompleteKeyBinding {
   /** `KeyboardEvent.key` values. */
   readonly keys: readonly string[];
-  /** Whether the list is closed, open, or either. */
+  /** Whether the list is closed or open. */
   readonly when: 'closed' | 'open';
   /** `'yes'`: Alt must be held; `'no'`: it must not. */
   readonly alt: 'yes' | 'no';
