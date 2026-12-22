@@ -30,3 +30,5 @@ export type { AsyncDataBinding, UseAsyncDataOptions } from './use-async-data';
 export { useLoadingAnnouncer } from './use-loading-announcer';
 export type { UseLoadingAnnouncerOptions } from './use-loading-announcer';
 export type { FocusOutsideEvent, PointerDownOutsideEvent } from './dismiss-events';
+export { useVirtualScroll } from './use-virtual-scroll';
+export type { UseVirtualScrollOptions, VirtualScrollBinding } from './use-virtual-scroll';
