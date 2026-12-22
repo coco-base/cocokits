@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CACHE_LIMIT } from '../../cache-key';
 import { compareValues, textMatcher } from '../index';
 
 describe('compareValues', () => {
@@ -44,6 +45,19 @@ describe('collator cache', () => {
     compareValues('a', 'b', 'fr-CA');
     compareValues('b', 'a', 'fr-CA');
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops the least recently used locale when full and keeps one used just before', () => {
+    const locale = (n: number) => `en-u-ca-x${String(n).padStart(3, '0')}`;
+    const spy = vi.spyOn(Intl, 'Collator');
+    for (let n = 0; n < CACHE_LIMIT; n += 1) compareValues('a', 'b', locale(n));
+    compareValues('a', 'b', locale(0));
+    compareValues('a', 'b', locale(CACHE_LIMIT));
+    const before = spy.mock.calls.length;
+    compareValues('a', 'b', locale(0));
+    expect(spy.mock.calls.length - before).toBe(0);
+    compareValues('a', 'b', locale(1));
+    expect(spy.mock.calls.length - before).toBe(1);
   });
 
   it('builds no collator at import', async () => {

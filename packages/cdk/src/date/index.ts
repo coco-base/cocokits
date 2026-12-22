@@ -13,7 +13,7 @@ import {
   toCalendar,
 } from '@internationalized/date';
 import type { CalendarIdentifier, DayOfWeek as PeerDayOfWeek } from '@internationalized/date';
-import { cacheKey } from '../cache-key';
+import { cached } from '../cache-key';
 
 export { coerceDate } from './coerce-date';
 /** A day with no time or time zone, in any calendar. It is the date type of the peer `@internationalized/date`. */
@@ -209,13 +209,7 @@ export function isOutOfBounds(date: CalendarDate, min?: CalendarDate | null, max
 const formatters = new Map<string, DateFormatter>();
 
 function formatterFor(locale: string, options: DateFormatOptions): DateFormatter {
-  const key = cacheKey(locale, options);
-  let formatter = formatters.get(key);
-  if (formatter === undefined) {
-    formatter = new DateFormatter(locale, options);
-    formatters.set(key, formatter);
-  }
-  return formatter;
+  return cached(formatters, locale, options, () => new DateFormatter(locale, options));
 }
 
 function toNativeDate(value: Date | CalendarDate | Time): Date {

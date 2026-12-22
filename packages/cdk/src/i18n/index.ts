@@ -1,22 +1,12 @@
 import { NumberFormatter, NumberParser } from '@internationalized/number';
 import type { NumberFormatOptions as PeerOptions } from '@internationalized/number';
-import { cacheKey } from '../cache-key';
+import { cached } from '../cache-key';
 
 /** Options of the number functions: the options of `Intl.NumberFormat`. */
 export type NumberFormatOptions = Intl.NumberFormatOptions;
 
 const formatters = new Map<string, NumberFormatter>();
 const parsers = new Map<string, NumberParser>();
-
-function cached<T>(cache: Map<string, T>, locale: string, options: object | undefined, create: () => T): T {
-  const key = cacheKey(locale, options);
-  let value = cache.get(key);
-  if (value === undefined) {
-    value = create();
-    cache.set(key, value);
-  }
-  return value;
-}
 
 /**
  * Formats a number for a locale. The formatter is cached by locale and options, so repeated calls cost one

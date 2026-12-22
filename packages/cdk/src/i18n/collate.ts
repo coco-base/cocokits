@@ -1,4 +1,4 @@
-import { cacheKey } from '../cache-key';
+import { cached } from '../cache-key';
 
 /** The text matchers of one locale: case and accents are ignored. */
 export interface TextMatcher {
@@ -15,13 +15,7 @@ export interface TextMatcher {
 const collators = new Map<string, Intl.Collator>();
 
 function collatorFor(locale: string, options: Intl.CollatorOptions): Intl.Collator {
-  const key = cacheKey(locale, options);
-  let collator = collators.get(key);
-  if (collator === undefined) {
-    collator = new Intl.Collator(locale, options);
-    collators.set(key, collator);
-  }
-  return collator;
+  return cached(collators, locale, options, () => new Intl.Collator(locale, options));
 }
 
 /**

@@ -1,4 +1,6 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { DateFormatter } from '@internationalized/date';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CACHE_LIMIT } from '../../cache-key';
 import {
   coerceDate,
   createCalendarDate,
@@ -15,6 +17,16 @@ import {
   withDatePart,
   withTimePart,
 } from '../index';
+
+vi.mock('@internationalized/date', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@internationalized/date')>();
+  return {
+    ...actual,
+    DateFormatter: vi.fn(function (...args: ConstructorParameters<typeof actual.DateFormatter>) {
+      return new actual.DateFormatter(...args);
+    }),
+  };
+});
 
 const originalTz = process.env['TZ'];
 afterAll(() => {
@@ -100,6 +112,17 @@ describe('coerceDate', () => {
     expect(coerceDate('2024-06-20T10:00:00+02:00')?.toISOString()).toBe('2024-06-20T08:00:00.000Z');
   });
 
+  it('a date-time on a leap day is that local time', () => {
+    process.env['TZ'] = 'America/New_York';
+    expect(parts(coerceDate('2024-02-29T10:00') ?? new Date(NaN))).toEqual([2024, 2, 29, 10, 0, 0, 0]);
+  });
+
+  it('a date-only string of year 50 is local midnight of year 50', () => {
+    const date = coerceDate('0050-01-01');
+    expect([date?.getFullYear(), date?.getMonth(), date?.getDate()]).toEqual([50, 0, 1]);
+    expect([date?.getHours(), date?.getMinutes(), date?.getSeconds()]).toEqual([0, 0, 0]);
+  });
+
   it('a valid Date is returned as a copy', () => {
     const date = new Date(2024, 0, 1);
     const result = coerceDate(date);
@@ -112,6 +135,9 @@ describe('coerceDate', () => {
     { name: 'text', value: 'tomorrow' },
     { name: 'US format', value: '06/20/2024' },
     { name: 'day that does not exist', value: '2024-02-30' },
+    { name: 'date-time on 30 February', value: '2024-02-30T00:00:00Z' },
+    { name: 'date-time on 31 April', value: '2024-04-31T10:00' },
+    { name: 'date-time on 29 February of a common year', value: '2023-02-29T00:00Z' },
     { name: 'number', value: 1718870400000 },
     { name: 'null', value: null },
     { name: 'undefined', value: undefined },
@@ -210,6 +236,30 @@ describe('isWeekend and isOutOfBounds', () => {
   ] as const)('$name', ({ date, min, max, expected }) => {
     const make = (v: readonly number[] | undefined) => (v ? day(v) : null);
     expect(isOutOfBounds(day(date), make(min), make(max))).toBe(expected);
+  });
+});
+
+describe('formatter cache', () => {
+  const constructions = () => vi.mocked(DateFormatter).mock.calls.length;
+  const date = new Date(2026, 0, 5);
+
+  it('constructs one formatter for the same locale and options', () => {
+    const before = constructions();
+    formatDate(date, 'en-GB', { month: 'long' });
+    formatDate(date, 'en-GB', { month: 'long' });
+    expect(constructions() - before).toBe(1);
+  });
+
+  it('drops the least recently used key when full and keeps one used just before', () => {
+    const locale = (n: number) => `en-u-ca-x${String(n).padStart(3, '0')}`;
+    for (let n = 0; n < CACHE_LIMIT; n += 1) formatDate(date, locale(n), { year: 'numeric' });
+    formatDate(date, locale(0), { year: 'numeric' });
+    formatDate(date, locale(CACHE_LIMIT), { year: 'numeric' });
+    const before = constructions();
+    formatDate(date, locale(0), { year: 'numeric' });
+    expect(constructions() - before).toBe(0);
+    formatDate(date, locale(1), { year: 'numeric' });
+    expect(constructions() - before).toBe(1);
   });
 });
 
