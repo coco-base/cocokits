@@ -8,7 +8,7 @@
 // it restates its `[hidden]`. State rules keep the specificity of the base rule (`:where()`), so the wrapper reset
 // below always wins and source order decides between the states. The facts come from the root (`data-focused`: focus
 // is in a segment). Focus is the border in the focus color and a halo around the box; `--_focus` is that color,
-// which an invalid field replaces. A segment shows no outline: the fill of the focused segment is its focus look.
+// which an invalid field replaces. The focused segment keeps its fill and shows the focus ring inside it.
 @mixin rules($prefix, $focus-when-open: false) {
   $root: '.cck-#{$prefix}';
   $segment: '.cck-#{$prefix}__segment';
@@ -114,9 +114,12 @@
       color: var(#{$token}-placeholder-color);
     }
 
-    &:focus {
+    // The ring is drawn inside the segment, so the box and its neighbours do not clip it.
+    &:focus-visible {
       background-color: var(#{$token}-segment-focus-bg);
       color: var(#{$token}-segment-focus-text-color);
+      outline: var(#{$token}-focus-ring-width) solid var(#{$token}-focus-color);
+      outline-offset: calc(-1 * var(#{$token}-focus-ring-width));
     }
   }
 
@@ -156,9 +159,10 @@
       outline: none;
     }
 
-    #{$segment}:focus {
+    #{$segment}:focus-visible {
       background-color: Highlight;
       color: HighlightText;
+      outline-color: Highlight;
     }
 
     #{$segment}:where([data-placeholder]) {

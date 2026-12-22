@@ -82,8 +82,13 @@ export function describeSegmentedFieldCss(block: 'date-field' | 'date-picker' | 
       }
     });
 
-    it('shows the focused segment as a fill from the focused-segment tokens, with no outline', () => {
-      const rule = declarationsOf(css, `${segment}:focus`) ?? '';
+    it('shows the focused segment on :focus-visible: the fill and a focus ring drawn inside it', () => {
+      expect(css).not.toContain(`${segment}:focus {`);
+      const rule = declarationsOf(css, `${segment}:focus-visible`) ?? '';
+      expect(rule).toContain(`outline: var(--cck-${block}-focus-ring-width) solid var(--cck-${block}-focus-color)`);
+      expect(rule).toContain(`outline-offset: calc(-1 * var(--cck-${block}-focus-ring-width))`);
+      // The ring color is the shared focus color, measured on the box background in contrast.test.ts.
+      expect(own('focus-color')).toBe(ref('focus-2'));
       expect(rule).toContain(`background-color: var(--cck-${block}-segment-focus-bg)`);
       expect(rule).toContain(`color: var(--cck-${block}-segment-focus-text-color)`);
       expect(declarationsOf(css, segment)).toContain('outline: none');
@@ -125,8 +130,9 @@ export function describeSegmentedFieldCss(block: 'date-field' | 'date-picker' | 
     });
 
     it('has a forced-colors block: Highlight on the focused segment, CanvasText and GrayText on the box', () => {
-      expect(declarationsOf(forced, `${segment}:focus`)).toContain('background-color: Highlight');
-      expect(declarationsOf(forced, `${segment}:focus`)).toContain('color: HighlightText');
+      expect(declarationsOf(forced, `${segment}:focus-visible`)).toContain('background-color: Highlight');
+      expect(declarationsOf(forced, `${segment}:focus-visible`)).toContain('color: HighlightText');
+      expect(declarationsOf(forced, `${segment}:focus-visible`)).toContain('outline-color: Highlight');
       expect(declarationsOf(forced, root)).toContain('border-color: CanvasText');
       expect(declarationsOf(forced, `${root}:where([data-disabled])`)).toContain('border-color: GrayText');
     });
