@@ -84,20 +84,29 @@ export function ConfigProvider({ children, ...config }: ConfigProviderProps): Re
   return <GlobalConfigContext value={merged}>{children}</GlobalConfigContext>;
 }
 
-/** Merges the config of one app-wide provider over the one above, per key: a component key merges, a scalar wins. */
+/**
+ * Merges the config of one app-wide provider over the one above, per key: a component key merges, a scalar wins. It
+ * reads and writes own keys only, so a key such as `__proto__` or `constructor` never reaches a prototype.
+ */
 function mergeConfigs(config: GlobalConfig, outer: GlobalConfig): GlobalConfig {
   const result: Record<string, unknown> = {};
   const near = config as Readonly<Record<string, unknown>>;
   const far = outer as Readonly<Record<string, unknown>>;
   for (const key of new Set([...Object.keys(near), ...Object.keys(far)])) {
+    const nearValue = ownValue(near, key);
+    const farValue = ownValue(far, key);
     const value =
-      isPlainObject(near[key]) || isPlainObject(far[key])
-        ? mergeOver(objectOf(near[key]), objectOf(far[key]))
-        : (near[key] ?? far[key]);
-    if (value !== undefined) result[key] = value;
+      isPlainObject(nearValue) || isPlainObject(farValue)
+        ? mergeOver(objectOf(nearValue), objectOf(farValue))
+        : (nearValue ?? farValue);
+    if (value !== undefined)
+      Object.defineProperty(result, key, { value, enumerable: true, writable: true, configurable: true });
   }
   return result;
 }
+
+const ownValue = (record: Readonly<Record<string, unknown>>, key: string): unknown =>
+  Object.hasOwn(record, key) ? record[key] : undefined;
 
 const objectOf = (value: unknown): Partial<Record<string, unknown>> => (isPlainObject(value) ? value : {});
 

@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from '@testing-library/react';
-import { memo, StrictMode, useEffect, type ReactElement, type ReactNode } from 'react';
+import { memo, StrictMode, useContext, useEffect, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
+import { GlobalConfigContext } from '../src/config';
 import { ConfigProvider, createComponentConfig, useLocale } from '../src/index';
 
 /** A fixture component's config: two plain keys, two labels and an item function. */
@@ -314,5 +315,50 @@ describe('types', () => {
       accept(<FixtureProvider c="x" />);
     };
     expect(typeof compileOnly).toBe('function');
+  });
+});
+
+describe('keys that name a prototype', () => {
+  const hostile = (key: string): Record<string, unknown> =>
+    JSON.parse(`{"${key}":{"fixture":{"a":"polluted"}}}`) as Record<string, unknown>;
+
+  function Capture({ onRead }: { readonly onRead: (value: object) => void }): ReactElement {
+    onRead(useContext(GlobalConfigContext));
+    return <FixtureReader />;
+  }
+
+  function FixtureReader(): ReactElement {
+    const config = useConfig();
+    return <i data-read={config.a} />;
+  }
+
+  describe.each(['__proto__', 'constructor', 'prototype'])('key %s', (key) => {
+    const cases: readonly { readonly name: string; readonly nest: (inner: ReactElement) => ReactElement }[] = [
+      { name: 'alone', nest: (inner) => <ConfigProvider {...hostile(key)}>{inner}</ConfigProvider> },
+      {
+        name: 'under another provider',
+        nest: (inner) => (
+          <ConfigProvider fixture={{ b: 'outer' }}>
+            <ConfigProvider {...hostile(key)}>{inner}</ConfigProvider>
+          </ConfigProvider>
+        ),
+      },
+      {
+        name: 'over another provider',
+        nest: (inner) => (
+          <ConfigProvider {...hostile(key)}>
+            <ConfigProvider fixture={{ b: 'near' }}>{inner}</ConfigProvider>
+          </ConfigProvider>
+        ),
+      },
+    ];
+    it.each(cases)('keeps the built-in value and Object.prototype, $name', ({ nest }) => {
+      const seen: object[] = [];
+      const { container } = render(nest(<Capture onRead={(value) => seen.push(value)} />));
+      const value = seen[0];
+      expect(container.querySelector('i')?.getAttribute('data-read')).toBe('default');
+      expect(Object.getPrototypeOf(value)).toBe(Object.prototype);
+      expect((value as { fixture?: unknown }).fixture).not.toEqual({ a: 'polluted' });
+    });
   });
 });
