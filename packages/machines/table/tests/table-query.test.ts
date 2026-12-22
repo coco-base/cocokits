@@ -1,10 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  changeTableQuery,
   clampTablePageIndex,
+  defaultTableQuery,
   filterTableRows,
+  isEmptyTableFilterValue,
+  isSameTableQuery,
+  isTableFilterChange,
   isTableQueryReset,
   pageTableRows,
   queryTableRows,
+  setTableColumnFilter,
   tableMatchers,
   type TableMatcher,
   type TableQuery,
@@ -292,5 +298,91 @@ describe('isTableQueryReset and clampTablePageIndex', () => {
     { index: -1, length: 30, size: 10, expected: 0 },
   ])('clampTablePageIndex($index, $length, $size) is $expected', ({ index, length, size, expected }) => {
     expect(clampTablePageIndex(index, length, size)).toBe(expected);
+  });
+});
+
+describe('the query helpers', () => {
+  const sorted = query({ sort: { column: 'a', direction: 'ascending' }, pageIndex: 2, pageSize: 10 });
+
+  it('defaultTableQuery is the query nobody changed', () => {
+    expect(defaultTableQuery).toEqual({
+      sort: null,
+      filterText: '',
+      columnFilters: [],
+      pageIndex: 0,
+      pageSize: undefined,
+    });
+  });
+
+  it.each([
+    { value: '', empty: true },
+    { value: null, empty: true },
+    { value: undefined, empty: true },
+    { value: [], empty: true },
+    { value: 0, empty: false },
+    { value: false, empty: false },
+    { value: ' ', empty: false },
+    { value: ['a'], empty: false },
+  ])('isEmptyTableFilterValue($value) is $empty', ({ value, empty }) => {
+    expect(isEmptyTableFilterValue(value)).toBe(empty);
+  });
+
+  it.each([
+    { name: 'the same query', other: { ...sorted }, same: true },
+    { name: 'equal filters', other: { ...sorted, columnFilters: [] }, same: true },
+    { name: 'another page', other: { ...sorted, pageIndex: 3 }, same: false },
+    { name: 'another size', other: { ...sorted, pageSize: 5 }, same: false },
+    { name: 'another sort', other: { ...sorted, sort: null }, same: false },
+    { name: 'another search', other: { ...sorted, filterText: 'x' }, same: false },
+  ])('isSameTableQuery: $name gives $same', ({ other, same }) => {
+    expect(isSameTableQuery(sorted, other)).toBe(same);
+  });
+
+  it.each([
+    { name: 'a search resets the page', patch: { filterText: 'x' }, page: 0 },
+    { name: 'a sort resets the page', patch: { sort: null }, page: 0 },
+    { name: 'a search with a page keeps the page', patch: { filterText: 'x', pageIndex: 4 }, page: 4 },
+    { name: 'a page change keeps the page', patch: { pageIndex: 3 }, page: 3 },
+    { name: 'a size change keeps the page', patch: { pageSize: 5 }, page: 2 },
+  ])('changeTableQuery: $name', ({ patch, page }) => {
+    expect(changeTableQuery(sorted, patch).pageIndex).toBe(page);
+  });
+
+  it('changeTableQuery returns the old object when nothing changed', () => {
+    expect(changeTableQuery(sorted, { filterText: '', pageIndex: 2 })).toBe(sorted);
+    expect(changeTableQuery(sorted, {})).toBe(sorted);
+  });
+
+  it.each([
+    { name: 'the search', next: { ...sorted, filterText: 'x' }, only: true },
+    { name: 'the filters', next: { ...sorted, columnFilters: [{ column: 'a', value: 1 }] }, only: true },
+    { name: 'the filters and the first page', next: { ...sorted, filterText: 'x', pageIndex: 0 }, only: true },
+    { name: 'the filters and another page', next: { ...sorted, filterText: 'x', pageIndex: 5 }, only: false },
+    { name: 'the sort', next: { ...sorted, sort: null }, only: false },
+    { name: 'the size', next: { ...sorted, filterText: 'x', pageSize: 5 }, only: false },
+    { name: 'the page only', next: { ...sorted, pageIndex: 0 }, only: false },
+  ])('isTableFilterChange: $name gives $only', ({ next, only }) => {
+    expect(isTableFilterChange(sorted, next)).toBe(only);
+  });
+
+  const status = { column: 'status', value: 'paid' };
+  const total = { column: 'total', value: 5 };
+  it.each([
+    { name: 'adds a filter', filters: [status], args: ['total', 5], expected: [status, total] },
+    {
+      name: 'replaces the filter of the column',
+      filters: [status, total],
+      args: ['status', 'open'],
+      expected: [total, { column: 'status', value: 'open' }],
+    },
+    { name: 'keeps the rule name', filters: [], args: ['total', 5, 'gt'], expected: [{ ...total, match: 'gt' }] },
+    { name: 'removes on an empty value', filters: [status, total], args: ['status', ''], expected: [total] },
+    { name: 'removes on an empty array', filters: [status], args: ['status', []], expected: [] },
+    { name: 'keeps zero', filters: [], args: ['total', 0], expected: [{ column: 'total', value: 0 }] },
+  ])('setTableColumnFilter $name', ({ filters, args, expected }) => {
+    const [column, value, match] = args as [string, unknown, string | undefined];
+    const before = [...filters];
+    expect(setTableColumnFilter(filters, column, value, match)).toEqual(expected);
+    expect(filters).toEqual(before);
   });
 });

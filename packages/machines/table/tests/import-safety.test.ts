@@ -6,8 +6,10 @@ describe('@cocokits/machines/table import safety', () => {
     expect(typeof window).toBe('undefined');
     const entry = await import('../index');
     expect(Object.keys(entry).sort()).toEqual([
+      'changeTableQuery',
       'clampTablePageIndex',
       'defaultTableLabels',
+      'defaultTableQuery',
       'filterTableRows',
       'getTableDetailRowProps',
       'getTableExpandTriggerProps',
@@ -17,11 +19,15 @@ describe('@cocokits/machines/table import safety', () => {
       'getTableRowProps',
       'getTableSortIndicatorProps',
       'getTableSortTriggerProps',
+      'isEmptyTableFilterValue',
+      'isSameTableQuery',
+      'isTableFilterChange',
       'isTableQueryReset',
       'nextTableSort',
       'pageTableRows',
       'queryTableRows',
       'resolveTableRow',
+      'setTableColumnFilter',
       'sortRows',
       'tableAnatomy',
       'tableDetailRowId',

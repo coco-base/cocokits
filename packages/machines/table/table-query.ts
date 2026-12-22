@@ -94,7 +94,13 @@ function readColumn<Row>(row: Row, column: string, options: TableColumnOptions<R
   return options?.getValue ? options.getValue(row) : readProperty(row, column);
 }
 
-function isEmptyFilterValue(value: unknown): boolean {
+/**
+ * Tells whether a filter value filters nothing.
+ *
+ * @param value - The value of a column filter.
+ * @returns `true` for `''`, `null`, `undefined` and an empty array.
+ */
+export function isEmptyTableFilterValue(value: unknown): boolean {
   return value === '' || value === null || value === undefined || (Array.isArray(value) && value.length === 0);
 }
 
@@ -150,7 +156,7 @@ export function filterTableRows<Row>(
   query: Pick<TableQuery, 'filterText' | 'columnFilters'>,
   options: TableQueryOptions<Row>,
 ): Row[] {
-  const filters = query.columnFilters.filter((filter) => !isEmptyFilterValue(filter.value));
+  const filters = query.columnFilters.filter((filter) => !isEmptyTableFilterValue(filter.value));
   const text = query.filterText.trim();
   return rows.filter(
     (row) =>
@@ -260,4 +266,76 @@ export function isTableQueryReset(previous: TableQuery, next: TableQuery): boole
 export function clampTablePageIndex(pageIndex: number, length: number, pageSize: number | undefined): number {
   if (pageSize === undefined) return 0;
   return Math.max(0, Math.min(pageIndex, getPageCount(length, pageSize) - 1));
+}
+
+/** The query of a table nobody has changed: no sort, no search, no column filter, the first page, every row. */
+export const defaultTableQuery: TableQuery = Object.freeze({
+  sort: null,
+  filterText: '',
+  columnFilters: Object.freeze([]),
+  pageIndex: 0,
+  pageSize: undefined,
+});
+
+/**
+ * Tells whether two queries are the same for the user: the same sort, search, column filters, page and size.
+ *
+ * @param a - One query.
+ * @param b - The other query.
+ * @returns `true` when nothing the user can see differs.
+ */
+export function isSameTableQuery(a: TableQuery, b: TableQuery): boolean {
+  return !isTableQueryReset(a, b) && a.pageIndex === b.pageIndex && a.pageSize === b.pageSize;
+}
+
+/**
+ * Changes some fields of a query. A change of `sort`, `filterText` or `columnFilters` sends `pageIndex` back to 0,
+ * unless the same patch sets `pageIndex`. Pure: the input is never changed.
+ *
+ * @param previous - The query before the change.
+ * @param patch - The fields to change.
+ * @returns `previous` itself when the result is the same query, otherwise a new query.
+ */
+export function changeTableQuery(previous: TableQuery, patch: Partial<TableQuery>): TableQuery {
+  const next: TableQuery = { ...previous, ...patch };
+  const resets = !('pageIndex' in patch) && isTableQueryReset(previous, next);
+  const result = resets ? { ...next, pageIndex: 0 } : next;
+  return isSameTableQuery(previous, result) ? previous : result;
+}
+
+/**
+ * Tells whether only the search text or the column filters changed, so a server data source waits for more typing.
+ *
+ * @param previous - The query before the change.
+ * @param next - The query after the change.
+ * @returns `true` when the filters changed, the sort and the page size did not, and the page is the same or the first.
+ */
+export function isTableFilterChange(previous: TableQuery, next: TableQuery): boolean {
+  return (
+    next.pageSize === previous.pageSize &&
+    next.sort?.column === previous.sort?.column &&
+    next.sort?.direction === previous.sort?.direction &&
+    isTableQueryReset(previous, next) &&
+    (next.pageIndex === previous.pageIndex || next.pageIndex === 0)
+  );
+}
+
+/**
+ * Sets or removes the filter of one column. Pure: the input is never changed.
+ *
+ * @param filters - The column filters now.
+ * @param column - The column.
+ * @param value - The new value; an empty value (see {@link isEmptyTableFilterValue}) removes the filter.
+ * @param match - The rule name; left out, the column keeps its default rule.
+ * @returns The filters of the other columns, then the new filter of this one.
+ */
+export function setTableColumnFilter(
+  filters: readonly TableColumnFilter[],
+  column: string,
+  value: unknown,
+  match?: string,
+): TableColumnFilter[] {
+  const others = filters.filter((filter) => filter.column !== column);
+  if (isEmptyTableFilterValue(value)) return others;
+  return [...others, match === undefined ? { column, value } : { column, value, match }];
 }

@@ -2,11 +2,17 @@ export { tableAnatomy } from './table.anatomy';
 export { tableMeta } from './table.meta';
 export { toTableCsv } from './table-csv';
 export {
+  changeTableQuery,
   clampTablePageIndex,
+  defaultTableQuery,
   filterTableRows,
+  isEmptyTableFilterValue,
+  isSameTableQuery,
+  isTableFilterChange,
   isTableQueryReset,
   pageTableRows,
   queryTableRows,
+  setTableColumnFilter,
   tableMatchers,
 } from './table-query';
 export {
