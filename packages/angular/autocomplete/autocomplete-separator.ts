@@ -13,7 +13,7 @@ import { injectCckAutocomplete } from './autocomplete';
  */
 @Directive({
   selector: 'cck-autocomplete-separator',
-  exportAs: 'cckSelectSeparator',
+  exportAs: 'cckAutocompleteSeparator',
   host: {
     '[class]': 'root.parts().separator.class',
     '[attr.aria-hidden]': 'root.parts().separator["aria-hidden"]',
