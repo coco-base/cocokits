@@ -4,7 +4,7 @@
 // this mixin. Reads only its own --cck-calendar-* tokens. The root is a wrapping row: the header takes the whole
 // first line (its own width counts for nothing, so the root is as wide as its months) and each month is one table.
 // A table is seven day columns wide in every view, so the month and the year view lay their cells out four to a
-// row on the same width. Hover and press are a state layer (the day color mixed into nothing), so no color token
+// row on the same width; in a container narrower than a month the table shrinks to it and the day columns narrow. Hover and press are a state layer (the day color mixed into nothing), so no color token
 // per state exists. The disabled root dims as a whole; its parts do not dim a second time. No motion.
 @mixin rules {
   .cck-calendar {
@@ -15,8 +15,6 @@
     justify-content: center;
     inline-size: fit-content;
     max-inline-size: 100%;
-    // The cap never squeezes the root below one month: a narrow parent clips the root, not the grid out of it.
-    min-inline-size: min-content;
     column-gap: var(--cck-calendar-gap);
     // Between the header and the months, and between wrapped months.
     row-gap: var(--cck-calendar-header-margin-bottom);
@@ -103,13 +101,15 @@
     }
   }
 
-  .cck-calendar:not([data-disabled])
-    :is(.cck-calendar__prev-trigger, .cck-calendar__next-trigger):not(.cck-button, .cck-icon-button)[data-disabled] {
+  // A page outside the bounds has data-disabled and no native disabled; a disabled calendar disables its buttons
+  // natively and fades as a whole.
+  .cck-calendar__prev-trigger:not(.cck-button, .cck-icon-button)[data-disabled]:not(:disabled),
+  .cck-calendar__next-trigger:not(.cck-button, .cck-icon-button)[data-disabled]:not(:disabled) {
     opacity: var(--cck-calendar-disabled-opacity);
   }
 
   // With minView year the view trigger does nothing: it keeps its tab stop and its heading, loses icon and cursor.
-  .cck-calendar:not([data-disabled]) .cck-calendar__view-trigger:not(.cck-button, .cck-icon-button)[data-disabled] {
+  .cck-calendar__view-trigger:not(.cck-button, .cck-icon-button)[data-disabled]:not(:disabled) {
     cursor: default;
 
     .cck-calendar__view-trigger-icon {
@@ -166,16 +166,12 @@
     }
   }
 
-  // An icon in a header button takes the icon size unless it has its own `size`.
-  .cck-calendar__header .cck-svg-icon:not([data-size]):not(.cck-button .cck-svg-icon, .cck-icon-button .cck-svg-icon) {
-    font-size: var(--cck-calendar-nav-icon-size);
-  }
-
   .cck-calendar__grid {
     box-sizing: border-box;
     flex: none;
     table-layout: fixed;
-    inline-size: calc(7 * var(--cck-calendar-day-size));
+    // Seven day columns, or the root when that is narrower: the day columns narrow with it.
+    inline-size: min(calc(7 * var(--cck-calendar-day-size)), 100%);
     border-collapse: collapse;
     border-spacing: 0;
   }
@@ -189,11 +185,6 @@
     overflow: hidden;
     white-space: nowrap;
     text-align: center;
-
-    // The abbreviation carries the long name; it is not drawn as one.
-    > abbr {
-      text-decoration: none;
-    }
 
     &[data-weekend] {
       color: var(--cck-calendar-weekend-color);
@@ -285,8 +276,9 @@
     }
 
     // A day inside the shown range (a Range calendar, day view): the container fill, no rounding.
-    .cck-calendar__grid[data-view='day'][aria-multiselectable='true']
-      &[data-selected]:not([data-range-start], [data-range-end]) {
+    // The context and the :not() weigh nothing, so the forced-colors rules below are not outweighed.
+    :where(.cck-calendar__grid[data-view='day'][aria-multiselectable='true'])
+      &[data-selected]:where(:not([data-range-start], [data-range-end])) {
       border-radius: 0;
       background-color: var(--cck-calendar-range-bg);
       color: var(--cck-calendar-range-color);
@@ -333,9 +325,9 @@
 
   @media (forced-colors: active) {
     .cck-calendar__cell-trigger {
-      &[data-selected],
-      &[data-range-start],
-      &[data-range-end] {
+      &:is([data-selected], [data-range-start], [data-range-end]),
+      &:is([data-selected], [data-range-start], [data-range-end]):hover:not([data-disabled]),
+      &:is([data-selected], [data-range-start], [data-range-end]):active:not([data-disabled]) {
         background-color: Highlight;
         color: HighlightText;
         forced-color-adjust: none;

@@ -29,7 +29,7 @@ describe('calendar output', () => {
 
   it('names only calendar classes, no tag and no other component', () => {
     for (const selector of selectorsOf(entryCss)) {
-      expect(selector).toMatch(/^\.cck-calendar/);
+      expect(selector).toMatch(/^(?::where\()?\.cck-calendar/);
       expect(selector).not.toMatch(/^(cck-|button|table|td|th)/);
     }
   });
@@ -52,8 +52,10 @@ describe('calendar output', () => {
     }
   });
 
-  it('keeps the root at least as wide as one month, so the grid never leaves the box', () => {
-    expect(rule('.cck-calendar')).toContain('min-inline-size: min-content');
+  it('lets a month shrink to its container, so nothing scrolls sideways in a narrow preview', () => {
+    expect(rule('.cck-calendar')).not.toContain('min-inline-size');
+    expect(rule('.cck-calendar')).toContain('max-inline-size: 100%');
+    expect(rule('.cck-calendar__grid')).toContain('inline-size: min(7 * var(--cck-calendar-day-size), 100%)');
   });
 
   it('uses no motion', () => {
@@ -78,7 +80,7 @@ describe('calendar look', () => {
   });
 
   it('gives each month one table of seven day columns, and the header the whole first line', () => {
-    expect(rule('.cck-calendar__grid')).toContain('inline-size: calc(7 * var(--cck-calendar-day-size))');
+    expect(rule('.cck-calendar__grid')).toContain('min(7 * var(--cck-calendar-day-size), 100%)');
     expect(rule('.cck-calendar__header')).toContain('flex: 0 0 100%');
     expect(rule('.cck-calendar__header')).toContain('contain: inline-size');
     expect(rule('.cck-calendar')).toContain('column-gap: var(--cck-calendar-gap)');
@@ -140,7 +142,7 @@ describe('calendar look', () => {
   it('fills a day inside a range with the container colors and no rounding', () => {
     const inside = declarationsOf(
       entryCss,
-      '.cck-calendar__grid[data-view=day][aria-multiselectable=true] .cck-calendar__cell-trigger[data-selected]:not([data-range-start], [data-range-end])',
+      ':where(.cck-calendar__grid[data-view=day][aria-multiselectable=true]) .cck-calendar__cell-trigger[data-selected]:where(:not([data-range-start], [data-range-end]))',
     );
     expect(inside).toContain('background-color: var(--cck-calendar-range-bg)');
     expect(inside).toContain('border-radius: 0');
@@ -160,10 +162,6 @@ describe('calendar look', () => {
     expect(rule('.cck-calendar__cell-trigger:focus-visible')).toContain(
       'outline: var(--cck-calendar-focus-width) solid var(--cck-calendar-focus-color)',
     );
-  });
-
-  it('hides the abbreviation underline of the weekday', () => {
-    expect(rule('.cck-calendar__head-cell > abbr')).toContain('text-decoration: none');
   });
 });
 
@@ -199,19 +197,73 @@ describe('calendar look 1', () => {
     expect(unscoped).toEqual([]);
   });
 
-  it('hides the icon and the pointer of a view trigger with data-disabled in a root that is not disabled', () => {
-    const trigger =
-      '.cck-calendar:not([data-disabled]) .cck-calendar__view-trigger:not(.cck-button, .cck-icon-button)[data-disabled]';
+  it('hides the icon and the pointer of a view trigger that does nothing, but not of a disabled calendar', () => {
+    const trigger = '.cck-calendar__view-trigger:not(.cck-button, .cck-icon-button)[data-disabled]:not(:disabled)';
     expect(rule(trigger)).toContain('cursor: default');
     expect(rule(`${trigger} .cck-calendar__view-trigger-icon`)).toContain('display: none');
+    expect(entryCss).not.toContain('.cck-calendar:not([data-disabled]) .cck-calendar__view-trigger');
   });
 
-  it('skips the header icon size inside a Button or Icon button', () => {
-    expect(entryCss).toMatch(/\.cck-calendar__header \.cck-svg-icon:not\(\[data-size\]\):not\([^)]*\.cck-icon-button/);
+  it('fades a previous or next button out of the bounds, but not one of a disabled calendar', () => {
+    for (const name of ['prev', 'next']) {
+      const faded = `.cck-calendar__${name}-trigger:not(.cck-button, .cck-icon-button)[data-disabled]:not(:disabled)`;
+      expect(rule(faded)).toContain('opacity: var(--cck-calendar-disabled-opacity)');
+    }
+  });
+
+  it('sizes the default header icons from the token and reaches no icon of its own', () => {
+    for (const name of ['prev', 'next']) {
+      expect(rule(`.cck-calendar__${name}-trigger:not(.cck-button, .cck-icon-button)`)).toContain(
+        'font-size: var(--cck-calendar-nav-icon-size)',
+      );
+    }
+    expect(rule('.cck-calendar__view-trigger-icon')).toContain('font-size: var(--cck-calendar-nav-icon-size)');
+    expect(entryCss).not.toContain('cck-svg-icon');
   });
 });
 
+/** Specificity as [ids, classes + attributes + pseudo-classes, elements]; `:where()` counts 0, `:is()`/`:not()` their widest item. */
+function specificity(selector: string): number {
+  const widest = (list: string): number => Math.max(...list.split(/,(?![^(]*\))/).map(specificity));
+  let rest = selector.replace(/:where\((?:[^()]|\([^()]*\))*\)/g, '');
+  let total = 0;
+  rest = rest.replace(/:(?:is|not)\(((?:[^()]|\([^()]*\))*)\)/g, (_, list: string) => {
+    total += widest(list);
+    return '';
+  });
+  return total + (rest.match(/\.[\w-]+|\[[^\]]*\]|(?<!:):[\w-]+/g) ?? []).length;
+}
+
+/** The selectors (one per list item) of the rules of `css` that pass `test`. */
+const cellRule = (css: string, test: (selector: string) => boolean): string[] =>
+  [...css.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{[^}]*\}/g)]
+    .flatMap((m) => m[1].split(/,(?![^(]*\))/).map((item) => item.trim()))
+    .filter(test);
+
 describe('calendar forced colors', () => {
+  const rest = entryCss.slice(0, entryCss.indexOf('@media (forced-colors: active)'));
+  const inside = (selector: string): boolean =>
+    selector.includes('[aria-multiselectable=true]') && selector.includes('[data-selected]');
+  const forcedSelected = (hover: boolean) => (selector: string) =>
+    selector.includes('[data-range-start]') && selector.includes(':is(') && selector.includes(':hover') === hover;
+
+  it.each([false, true])('does not weigh less than the inside-range rule (hover %s)', (hover) => {
+    const insideRules = cellRule(rest, inside).filter((selector) => selector.includes(':hover') === hover);
+    const forcedRules = cellRule(forced, forcedSelected(hover));
+    expect(insideRules.length).toBeGreaterThan(0);
+    expect(forcedRules.length).toBeGreaterThan(0);
+    for (const forcedRule of forcedRules) {
+      for (const insideRule of insideRules) {
+        expect(specificity(forcedRule)).toBeGreaterThanOrEqual(specificity(insideRule));
+      }
+    }
+  });
+
+  it('puts the context of the inside-range rule in :where(), so it adds no weight', () => {
+    expect(entryCss).toContain(':where(.cck-calendar__grid[data-view=day][aria-multiselectable=true])');
+    expect(forced).not.toContain('aria-');
+  });
+
   it('uses Highlight for selected and range, CanvasText for today, GrayText for disabled and unavailable', () => {
     expect(forced).toContain('background-color: Highlight');
     expect(forced).toContain('color: HighlightText');
