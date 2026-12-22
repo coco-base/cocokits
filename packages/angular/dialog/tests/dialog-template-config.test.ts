@@ -175,3 +175,53 @@ describe('the instance wins and unset keys fall through', () => {
     expect(view.fixture.componentInstance.calls).toEqual([[{ reason: 'close', event: expect.any(Event) as Event }]]);
   });
 });
+
+/** The two levels that carry a config for every Dialog below them: one row of each key reads its effect on the part. */
+describe.each([
+  ['provideCckDialogConfig()', (config: CckDialogConfig): Provider => provideCckDialogConfig(config)],
+  ['the app-wide dialog key', (config: CckDialogConfig): Provider => provideCckConfig({ dialog: config })],
+] as const)('every Dialog config key at %s', (_level, at) => {
+  it('modal: false shows the dialog without a backdrop', async () => {
+    const { dialog } = await open(Trigger, [at({ modal: false })]);
+    expect(dialog.hasAttribute('data-modal')).toBe(false);
+  });
+
+  it('role: alertdialog sets the role of the dialog', async () => {
+    const { dialog } = await open(Trigger, [at({ role: 'alertdialog' })]);
+    expect(dialog.getAttribute('role')).toBe('alertdialog');
+  });
+
+  it('closePredicate refuses the Close button', async () => {
+    const closePredicate = vi.fn<NonNullable<CckDialogConfig['closePredicate']>>(() => false);
+    const { user, view } = await open(Trigger, [at({ closePredicate })]);
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await view.fixture.whenStable();
+    expect(screen.queryByRole('dialog')).not.toBeNull();
+    expect(closePredicate).toHaveBeenCalledTimes(1);
+  });
+
+  it('closeOnNavigation: false keeps the dialog open on a history change', async () => {
+    const { view } = await open(Trigger, [at({ closeOnNavigation: false })]);
+    popBack();
+    await view.fixture.whenStable();
+    expect(screen.queryByRole('dialog')).not.toBeNull();
+  });
+
+  it('restoreFocus: false leaves the focus where it is', async () => {
+    const { user } = await open(Trigger, [at({ restoreFocus: false })]);
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await closed();
+    expect(document.activeElement).not.toBe(screen.queryByRole('button', { name: 'Edit' }));
+  });
+
+  it.each([
+    ['height', 'height', 320, '320px'],
+    ['minWidth', 'minWidth', 200, '200px'],
+    ['minHeight', 'minHeight', 150, '150px'],
+    ['maxWidth', 'maxWidth', '90vw', '90vw'],
+    ['maxHeight', 'maxHeight', '80vh', '80vh'],
+  ] as const)('%s sets the inline size', async (_key, key, value, css) => {
+    const { dialog } = await open(Trigger, [at({ [key]: value })]);
+    expect(dialog.style[key]).toBe(css);
+  });
+});
