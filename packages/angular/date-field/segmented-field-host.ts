@@ -1,7 +1,10 @@
 import { InjectionToken, type Signal } from '@angular/core';
 import type { FieldSegment, SegmentProps } from '@cocokits/machines/date-field';
 
-/** What the hidden form input of a segmented field needs from its field. */
+/**
+ * What the hidden form input of a segmented field needs from its field.
+ * @internal
+ */
 export interface SegmentedFieldHiddenProps {
   /** The `name` the form sends; the input is rendered only while it is not empty. */
   readonly name: string | undefined;

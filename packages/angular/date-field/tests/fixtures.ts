@@ -10,5 +10,3 @@ export const segment = (unit: string): HTMLElement =>
 
 /** The text of every segment of a root, in order. */
 export const texts = (root: Element): string[] => Array.from(root.children).map((child) => child.textContent);
-
-export const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));

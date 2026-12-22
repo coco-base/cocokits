@@ -107,7 +107,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
 
   /**
    * The value: a `Date`, or `null` for an empty field. Use `[(value)]` to read and change it.
-   * @remarks Changing the value from code never emits `valueChangeDetails`. A half-filled field holds `null`.
+   * @remarks Changing the value from code never emits `valueChangeDetails`. A half-filled field keeps the last value, or holds `null` when it had none. Clearing every segment gives `null`.
    * @defaultValue null
    * @cckSemantic *.value
    */
@@ -329,6 +329,9 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   /**
    * Counts an element as part of the field: focus moving between it and the field reports no blur, and
    * focus entering it from outside is focus in the field.
+   *
+   * It listens with `Renderer2.listen` because `host` listeners reach only the host and the document, not an element
+   * outside the host (the focus boundary case of the host-bindings Exceptions table).
    *
    * @returns A function that stops counting it.
    */
