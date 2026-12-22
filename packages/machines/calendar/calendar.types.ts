@@ -87,8 +87,8 @@ export interface CalendarConfig {
   /** The texts of the calendar, merged key by key. When not set, the English texts apply. */
   readonly labels?: { readonly [Key in keyof CalendarLabels]?: CalendarLabels[Key] | undefined } | undefined;
   /**
-   * Tone, unavailable and description of a day. Runs once per drawn day on each render and must be pure. When not
-   * set, no day has a config.
+   * Tone, unavailable and description of a day. It can run more than once for one day in one render (the drawn cell,
+   * the unavailable check, the range limits), so it must be pure and fast. When not set, no day has a config.
    */
   readonly dayConfig?: ((day: CalendarDay) => CalendarDayConfig | undefined) | undefined;
 }
@@ -148,7 +148,7 @@ export interface CalendarCellState {
   readonly text: string;
   /**
    * The accessible name: "Saturday, December 5, 2026", "Dec 2026", "2026". A month or year name holds the visible
-   * text as a whole word, so it starts with what the user sees where the locale allows.
+   * text, whatever the position of the text in the name.
    */
   readonly label: string;
   /** The day is the value or inside the range; a month or year that holds it. */
