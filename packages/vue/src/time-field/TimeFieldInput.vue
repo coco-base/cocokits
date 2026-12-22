@@ -7,7 +7,7 @@ import type { TimeFieldInputProps } from './time-field.types';
 
 defineOptions({ name: 'CckTimeFieldInput', inheritAttrs: false });
 
-const props = withDefaults(defineProps<TimeFieldInputProps>(), { segmentId: undefined, as: 'span' });
+const props = withDefaults(defineProps<TimeFieldInputProps>(), { segmentId: undefined });
 
 defineSlots<{
   /**
@@ -33,14 +33,7 @@ const segment = computed(() =>
 </script>
 
 <template>
-  <SegmentElement
-    v-if="segment"
-    v-bind="attrs"
-    :handle="handle"
-    :segment="segment"
-    :theme-attrs="themeAttrs.segment"
-    :as="as"
-  >
+  <SegmentElement v-if="segment" v-bind="attrs" :handle="handle" :segment="segment" :theme-attrs="themeAttrs.segment">
     <slot>{{ segment.text }}</slot>
   </SegmentElement>
 </template>

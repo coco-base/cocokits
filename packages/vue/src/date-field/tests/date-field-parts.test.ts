@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe('DateField parts', () => {
-  it('renders the default slot with the inputs, and `as` on the root and a segment', () => {
+  it('renders the default slot with the inputs, and `as` on the root', () => {
     mountView(() =>
       h(
         DateFieldRoot,
@@ -35,6 +35,12 @@ describe('DateField parts', () => {
     expect(root.querySelectorAll('.mine.cck-date-field__segment')).toHaveLength(5);
     expect(root.querySelector('[data-extra="year"]')?.textContent).toBe('2026');
     expect([...root.children].map((child) => child.id)).toContain(`${root.id}-literal-2`);
+  });
+
+  it('always renders a span for an input: it takes no `as`', () => {
+    mountView(() => h(DateFieldRoot, { 'aria-label': 'Day', locale: 'en-US', defaultValue: '2026-12-05' }));
+    const tags = [...group().children].map((child) => child.tagName);
+    expect(tags.filter((tag) => tag !== 'INPUT')).toEqual(Array<string>(5).fill('SPAN'));
   });
 
   it('renders nothing for an input of a unit the field does not show', () => {

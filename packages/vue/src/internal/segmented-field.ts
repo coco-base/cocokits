@@ -373,7 +373,7 @@ export function useSegmentedFieldContext(partName: string): SegmentedFieldHandle
 }
 
 /**
- * One segment of a segmented field: an element (a `<span>` by default) with the id, class, role, ARIA and `data-*` of
+ * One segment of a segmented field: a `<span>` with the id, class, role, ARIA and `data-*` of
  * the engine, and the keys, the `beforeinput` and the focus of the field. Its default slot is the text of the
  * segment. Internal: exported for the blocks that are separate entry points; not for direct use outside CocoKits.
  *
@@ -386,7 +386,6 @@ export const SegmentElement: Component = defineComponent({
     handle: { type: Object as PropType<SegmentedFieldHandle>, required: true },
     segment: { type: Object as PropType<FieldSegment>, required: true },
     themeAttrs: { type: Object as PropType<Record<string, unknown>>, default: undefined },
-    as: { type: [String, Object, Function] as PropType<string | Component>, default: 'span' },
   },
   setup(props, { attrs, slots }) {
     return () => {
@@ -395,8 +394,7 @@ export const SegmentElement: Component = defineComponent({
         props.themeAttrs ?? {},
         props.handle.getSegmentProps(props.segment),
       );
-      // `h` has no overload for the `string | Component` union; both forms take the same arguments.
-      return h(props.as as string, bound, slots.default ? slots.default() : props.segment.text);
+      return h('span', bound, slots.default ? slots.default() : props.segment.text);
     };
   },
 });

@@ -1,11 +1,7 @@
 <script setup lang="ts">
-import { useAttrs } from 'vue';
 import { DATE_FIELD_DEFAULT_LABELS, DATE_FIELD_UNITS, dateFieldAnatomy } from '@cocokits/machines/date-field';
-import { Primitive, useLocale, useThemeAttrs } from '@cocokits/vue-core';
 import { useDateFieldConfig } from '../internal/date-field-config';
-import { Nodes } from '../internal/own-content';
-import { provideSegmentedField, useSegmentedField } from '../internal/segmented-field';
-import { useDefaultModel } from '../internal/use-default-model';
+import { SegmentedFieldRootView, useSegmentedFieldRoot } from '../internal/segmented-field-root';
 import DateFieldInput from './DateFieldInput.vue';
 import type { DateFieldRootEmits, DateFieldRootProps, DateFieldSegmentItem } from './date-field.types';
 
@@ -61,47 +57,13 @@ defineSlots<{
   }): unknown;
 }>();
 
-const attrs = useAttrs();
-const themeAttrs = useThemeAttrs(dateFieldAnatomy);
 const config = useDateFieldConfig(() => (props.labels === undefined ? undefined : { labels: props.labels }));
-const locale = useLocale(() => props.locale);
-const model = useDefaultModel(props, 'modelValue', props.defaultValue);
-
-const handle = useSegmentedField({
+const { handle, bound } = useSegmentedFieldRoot(props, emit, {
   componentName: 'DateField',
-  model,
-  form: () => props.form,
-  context: () => ({
-    anatomy: dateFieldAnatomy,
-    units: DATE_FIELD_UNITS,
-    locale: locale.value,
-    labels: { ...DATE_FIELD_DEFAULT_LABELS, ...config.value.labels },
-    min: props.min,
-    max: props.max,
-    name: props.name,
-    id: props.id,
-    ariaLabel: props.ariaLabel,
-    ariaLabelledBy: props.ariaLabelledby,
-    ariaDescribedBy: props.ariaDescribedby,
-    disabled: props.disabled,
-    readOnly: props.readonly,
-    required: props.required,
-    invalid: props.invalid,
-    pending: props.pending,
-    touched: props.touched,
-    dirty: props.dirty,
-    submitted: props.submitted,
-    hidden: props.hidden,
-  }),
-  onFocus: (event) => {
-    emit('focus', event);
-  },
-  onBlur: (event) => {
-    emit('blur', event);
-  },
+  anatomy: dateFieldAnatomy,
+  units: () => DATE_FIELD_UNITS,
+  labels: () => ({ ...DATE_FIELD_DEFAULT_LABELS, ...config.value.labels }),
 });
-provideSegmentedField(handle);
-const { segments, slotItems, setRoot } = handle;
 
 defineExpose({
   /**
@@ -146,10 +108,9 @@ defineExpose({
 </script>
 
 <template>
-  <Primitive :ref="setRoot" v-bind="handle.rootBound(attrs, themeAttrs.root)" :as="as">
-    <slot :segments="slotItems">
-      <DateFieldInput v-for="segment in segments" :key="segment.id" :part="segment.type" :segment-id="segment.id" />
-    </slot>
-    <Nodes :nodes="handle.hiddenInputs()" />
-  </Primitive>
+  <SegmentedFieldRootView :handle="handle" :bound="bound()" :as="as" :input="DateFieldInput">
+    <template v-if="$slots.default" #default="{ segments }">
+      <slot :segments="segments" />
+    </template>
+  </SegmentedFieldRootView>
 </template>

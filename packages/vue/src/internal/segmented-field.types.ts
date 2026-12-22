@@ -111,8 +111,9 @@ export interface SegmentedFieldBaseProps {
    * The value, bound with `v-model`: a `Date`, an ISO text, or `null` for an empty field. When not set, the field
    * keeps its own value, which starts as `defaultValue`.
    *
-   * If you listen for changes and do not accept one, the old value stays. A field that has some segments filled has
-   * no value yet, so it holds `null`.
+   * If you listen for changes and do not accept one, the old value stays. A half-filled field keeps the last value,
+   * or holds `null` when it had none. Clearing every segment gives `null`. With `required`, a native submit is
+   * blocked while the value is `null`.
    *
    * @cckSemantic *.value
    * @cckParity Bound with `v-model`.
@@ -241,14 +242,6 @@ export interface SegmentedFieldInputBaseProps {
    * @cckParity Only this framework has this member.
    */
   readonly segmentId?: string | undefined;
-  /**
-   * The tag or component to render. It is a `<span>` by default.
-   *
-   * @cckSemantic none
-   * @cckParity Replaces the rendered element with `as`.
-   * @defaultValue 'span'
-   */
-  readonly as?: AsTag | Component | undefined;
 }
 
 /** The facts the caller gives the hook: the engine context without what the hook itself tracks. */

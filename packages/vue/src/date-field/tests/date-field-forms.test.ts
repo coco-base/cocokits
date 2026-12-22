@@ -1,15 +1,27 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
-import { cleanup, screen, waitFor } from '@testing-library/vue';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/vue';
 import { h, nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountView, pick } from '../../internal/tests/mount-helpers';
-import { day, group, hiddenInputs, must, nextTask, segment, shown } from './fixtures';
+import { day, group, hiddenInputs, must, segment, shown } from './fixtures';
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
+
+/**
+ * Presses the reset button and runs the task where the cdk reports a form reset, on a fake clock that starts only
+ * here: the typing before it runs on the real one.
+ */
+const pressReset = async (): Promise<void> => {
+  vi.useFakeTimers();
+  await fireEvent.click(screen.getByText('Reset'));
+  await vi.runOnlyPendingTimersAsync();
+  await nextTick();
+};
 
 const submitHandler = (): ReturnType<typeof vi.fn<(event: SubmitEvent) => void>> =>
   vi.fn((event: SubmitEvent) => {
@@ -108,9 +120,7 @@ describe('DateField reset and fieldset', () => {
     await user.keyboard('{ArrowUp}');
     expect(shown()[1]).toBe('6');
     onUpdate.mockClear();
-    await user.click(screen.getByText('Reset'));
-    await nextTask();
-    await nextTick();
+    await pressReset();
     expect(shown()).toEqual(['12', '5', '2026']);
     expect(onUpdate).toHaveBeenCalledTimes(1);
     expect((onUpdate.mock.calls[0]?.[0] as Date).getDate()).toBe(5);
@@ -123,9 +133,7 @@ describe('DateField reset and fieldset', () => {
     mountView(() => h('form', null, [day(), h('button', { type: 'reset' }, 'Reset')]));
     await user.click(segment('month'));
     await user.keyboard('12052026');
-    await user.click(screen.getByText('Reset'));
-    await nextTask();
-    await nextTick();
+    await pressReset();
     expect(shown()).toEqual(['mm', 'dd', 'yyyy']);
   });
 
@@ -146,15 +154,13 @@ describe('DateField reset and fieldset', () => {
     await user.click(segment('day'));
     await user.keyboard('{ArrowUp}');
     onUpdate.mockClear();
-    await user.click(screen.getByText('Reset'));
-    await nextTask();
+    await pressReset();
     expect(shown()[1]).toBe('6');
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
   it('is disabled by a disabled fieldset', async () => {
     mountView(() => h('fieldset', { disabled: true }, [day({ name: 'day', defaultValue: '2026-12-05' })]));
-    await nextTask();
     await nextTick();
     expect(group().hasAttribute('data-disabled')).toBe(true);
     expect(hiddenInputs()[0]?.disabled).toBe(true);

@@ -211,6 +211,12 @@ describe('TimeField parts', () => {
     expect(document.querySelectorAll('.mine.cck-time-field__segment')).toHaveLength(3);
   });
 
+  it('always renders a span for an input: it takes no `as`', () => {
+    mountView(() => clock({ locale: 'en-US' }));
+    const tags = [...group().children].map((child) => child.tagName);
+    expect(tags.filter((tag) => tag !== 'INPUT')).toEqual(['SPAN', 'SPAN', 'SPAN', 'SPAN', 'SPAN']);
+  });
+
   it('throws a named error for an input outside a root', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     expect(() => mountView(() => h(TimeFieldInput, { part: 'hour' }))).toThrow(

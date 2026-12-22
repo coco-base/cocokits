@@ -1,11 +1,7 @@
 <script setup lang="ts">
-import { useAttrs } from 'vue';
 import { TIME_FIELD_DEFAULT_LABELS, getTimeFieldUnits, timeFieldAnatomy } from '@cocokits/machines/time-field';
-import { Primitive, useLocale, useThemeAttrs } from '@cocokits/vue-core';
+import { SegmentedFieldRootView, useSegmentedFieldRoot } from '../internal/segmented-field-root';
 import { useTimeFieldConfig } from '../internal/time-field-config';
-import { Nodes } from '../internal/own-content';
-import { provideSegmentedField, useSegmentedField } from '../internal/segmented-field';
-import { useDefaultModel } from '../internal/use-default-model';
 import TimeFieldInput from './TimeFieldInput.vue';
 import type { TimeFieldRootEmits, TimeFieldRootProps, TimeFieldSegmentItem } from './time-field.types';
 
@@ -63,52 +59,18 @@ defineSlots<{
   }): unknown;
 }>();
 
-const attrs = useAttrs();
-const themeAttrs = useThemeAttrs(timeFieldAnatomy);
 const config = useTimeFieldConfig(() => ({
   ...(props.labels === undefined ? {} : { labels: props.labels }),
   ...(props.granularity === undefined ? {} : { granularity: props.granularity }),
   ...(props.hourCycle === undefined ? {} : { hourCycle: props.hourCycle }),
 }));
-const locale = useLocale(() => props.locale);
-const model = useDefaultModel(props, 'modelValue', props.defaultValue);
-
-const handle = useSegmentedField({
+const { handle, bound } = useSegmentedFieldRoot(props, emit, {
   componentName: 'TimeField',
-  model,
-  form: () => props.form,
-  context: () => ({
-    anatomy: timeFieldAnatomy,
-    units: getTimeFieldUnits(locale.value, config.value.granularity, config.value.hourCycle),
-    locale: locale.value,
-    hourCycle: config.value.hourCycle,
-    labels: { ...TIME_FIELD_DEFAULT_LABELS, ...config.value.labels },
-    min: props.min,
-    max: props.max,
-    name: props.name,
-    id: props.id,
-    ariaLabel: props.ariaLabel,
-    ariaLabelledBy: props.ariaLabelledby,
-    ariaDescribedBy: props.ariaDescribedby,
-    disabled: props.disabled,
-    readOnly: props.readonly,
-    required: props.required,
-    invalid: props.invalid,
-    pending: props.pending,
-    touched: props.touched,
-    dirty: props.dirty,
-    submitted: props.submitted,
-    hidden: props.hidden,
-  }),
-  onFocus: (event) => {
-    emit('focus', event);
-  },
-  onBlur: (event) => {
-    emit('blur', event);
-  },
+  anatomy: timeFieldAnatomy,
+  units: (locale) => getTimeFieldUnits(locale, config.value.granularity, config.value.hourCycle),
+  hourCycle: () => config.value.hourCycle,
+  labels: () => ({ ...TIME_FIELD_DEFAULT_LABELS, ...config.value.labels }),
 });
-provideSegmentedField(handle);
-const { segments, slotItems, setRoot } = handle;
 
 defineExpose({
   /**
@@ -153,10 +115,9 @@ defineExpose({
 </script>
 
 <template>
-  <Primitive :ref="setRoot" v-bind="handle.rootBound(attrs, themeAttrs.root)" :as="as">
-    <slot :segments="slotItems">
-      <TimeFieldInput v-for="segment in segments" :key="segment.id" :part="segment.type" :segment-id="segment.id" />
-    </slot>
-    <Nodes :nodes="handle.hiddenInputs()" />
-  </Primitive>
+  <SegmentedFieldRootView :handle="handle" :bound="bound()" :as="as" :input="TimeFieldInput">
+    <template v-if="$slots.default" #default="{ segments }">
+      <slot :segments="segments" />
+    </template>
+  </SegmentedFieldRootView>
 </template>

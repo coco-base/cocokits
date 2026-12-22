@@ -21,12 +21,13 @@ export type TimeFieldSegmentItem = SegmentedFieldSlotItem;
  * Each editable segment is a `spinbutton`. Type digits, or step with the arrow keys. Page Up and Page Down take a
  * larger step, Home and End go to the lowest and the highest number. Left and Right move between the segments.
  *
- * The value is a `Date`, or `null` while a segment is empty. The field changes only the time part of its value, so a
+ * The value is a `Date`, or `null` for an empty field. A half-filled field keeps the last value, or holds `null`
+ * when it had none, and clearing every segment gives `null`. The field changes only the time part of its value, so a
  * `Date` keeps its day, and a `null` value starts today. Bind it with `v-model`, or set `defaultValue` and let the
  * field keep it. A `min` or `max` never stops the user: a time outside them is kept, and the field is invalid.
  *
  * It takes part in native forms. With `name`, `FormData` has the time as `HH:mm` or `HH:mm:ss`, or an empty text.
- * With `required`, the form does not submit while a segment is empty. A form reset restores the start value.
+ * With `required`, a native submit is blocked while the value is `null`. A form reset restores the start value.
  *
  * Inside a FormField, the Label names the field and a press on the box focuses the first segment. Outside one, give
  * it `aria-label` or `aria-labelledby`.
