@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { paginatorMeta } from '@cocokits/machines/paginator';
 import { CckPaginatorImports } from '../index';
 import { stubOverlayApis } from './overlay-stubs';
 
@@ -32,15 +33,17 @@ class Host {
 @Component({
   imports: [...CckPaginatorImports],
   template: `<cck-paginator
-    [length]="237"
+    [length]="length()"
     [(pageIndex)]="pageIndex"
     [(pageSize)]="pageSize"
     [pageSizeOptions]="[5, 10, 25]"
     [showEdges]="showEdges()"
+    showFirstLastButtons
     showPageLinks
   />`,
 })
 class WindowHost {
+  readonly length = signal(237);
   readonly pageIndex = signal(0);
   readonly pageSize = signal<number | undefined>(10);
   readonly showEdges = signal(false);
@@ -76,6 +79,22 @@ describe('Paginator', () => {
     expect(current.hasAttribute('data-current')).toBe(true);
     expect(btn('Page 2').hasAttribute('aria-current')).toBe(false);
     expect(root?.querySelectorAll('.cck-paginator__item')).toHaveLength(3);
+  });
+
+  it('draws every part as the element the meta names, and the root as the tag', async () => {
+    const { container, fixture } = await render(WindowHost);
+    fixture.componentInstance.showEdges.set(true);
+    fixture.componentInstance.pageIndex.set(9);
+    await fixture.whenStable();
+    const part = (name: string): Element[] =>
+      Array.from(container.querySelectorAll(`.cck-paginator__${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`));
+    const elements = paginatorMeta.defaultElements ?? {};
+    expect(container.querySelector('cck-paginator')?.localName).toBe('cck-paginator');
+    for (const name of Object.keys(elements).filter((key) => key !== 'root')) {
+      const found = part(name);
+      expect(found.length, name).toBeGreaterThan(0);
+      for (const element of found) expect(element.localName, name).toBe(elements[name as keyof typeof elements]);
+    }
   });
 
   it('disables the controls that cannot move with aria-disabled, tabindex -1 and no disabled attribute', async () => {
@@ -164,6 +183,21 @@ describe('Paginator', () => {
       await user.click(btn('Page 1'));
       expect(host.pageIndex()).toBe(0);
       expect(items(container)).toEqual(before);
+      expect(btn('Page 1').getAttribute('aria-current')).toBe('page');
+    });
+
+    it('keeps the edges and the window on a press of the first control with showEdges', async () => {
+      const user = userEvent.setup();
+      const { container, fixture } = await render(WindowHost);
+      const host = fixture.componentInstance;
+      host.length.set(200);
+      host.showEdges.set(true);
+      host.pageIndex.set(9);
+      await fixture.whenStable();
+      await user.click(btn('First page'));
+      expect(host.pageIndex()).toBe(0);
+      expect(items(container)).toEqual(['1', '8', '9', '10', '11', '12', '20']);
+      expect(btn('Page 1').getAttribute('aria-current')).toBe('page');
     });
 
     it('draws the window of the new size around the page the size change led to', async () => {

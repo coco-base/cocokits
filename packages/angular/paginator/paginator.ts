@@ -92,9 +92,12 @@ const optionalNumber = (value: unknown): number | undefined => (value == null ? 
   },
   template: `
     @if (!_config().hidePageSize) {
-      <span [class]="_parts().pageSizeLabel.class" aria-hidden="true" [cckAttrs]="_theme().pageSizeLabel">{{
-        _labels().pageSize
-      }}</span>
+      <span
+        [class]="_parts().pageSizeLabel.class"
+        [attr.aria-hidden]="_parts().pageSizeLabel['aria-hidden']"
+        [cckAttrs]="_theme().pageSizeLabel"
+        >{{ _labels().pageSize }}</span
+      >
       <div [class]="_parts().pageSize.class" [cckAttrs]="_theme().pageSize">
         @if (_sizeOptions().length > 1) {
           <cck-select
@@ -115,9 +118,9 @@ const optionalNumber = (value: unknown): number | undefined => (value == null ? 
     @if (!_config().hideRangeLabel) {
       <div
         [class]="_parts().rangeLabel.class"
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
+        [attr.role]="_parts().rangeLabel.role"
+        [attr.aria-live]="_parts().rangeLabel['aria-live']"
+        [attr.aria-atomic]="_parts().rangeLabel['aria-atomic']"
         [cckAttrs]="_theme().rangeLabel"
       >
         {{ _rangeText() }}
@@ -131,7 +134,7 @@ const optionalNumber = (value: unknown): number | undefined => (value == null ? 
       @if (_config().showFirstLastButtons) {
         <button
           [class]="_parts().control('first').class"
-          type="button"
+          [attr.type]="_parts().control('first').type"
           [attr.aria-label]="_parts().control('first')['aria-label']"
           [attr.aria-disabled]="_parts().control('first')['aria-disabled']"
           [attr.tabindex]="_parts().control('first').tabIndex"
@@ -144,7 +147,7 @@ const optionalNumber = (value: unknown): number | undefined => (value == null ? 
       }
       <button
         [class]="_parts().control('previous').class"
-        type="button"
+        [attr.type]="_parts().control('previous').type"
         [attr.aria-label]="_parts().control('previous')['aria-label']"
         [attr.aria-disabled]="_parts().control('previous')['aria-disabled']"
         [attr.tabindex]="_parts().control('previous').tabIndex"
@@ -160,7 +163,7 @@ const optionalNumber = (value: unknown): number | undefined => (value == null ? 
             @if (entry.type === 'page') {
               <button
                 [class]="entry.props.class"
-                type="button"
+                [attr.type]="entry.props.type"
                 [attr.aria-label]="entry.props['aria-label']"
                 [attr.aria-current]="entry.props['aria-current']"
                 [attr.aria-disabled]="entry.props['aria-disabled']"
@@ -173,14 +176,19 @@ const optionalNumber = (value: unknown): number | undefined => (value == null ? 
                 {{ _format()(entry.pageIndex + 1) }}
               </button>
             } @else {
-              <span [class]="_parts().ellipsis.class" aria-hidden="true" [cckAttrs]="_theme().ellipsis">…</span>
+              <span
+                [class]="_parts().ellipsis.class"
+                [attr.aria-hidden]="_parts().ellipsis['aria-hidden']"
+                [cckAttrs]="_theme().ellipsis"
+                >…</span
+              >
             }
           }
         </div>
       }
       <button
         [class]="_parts().control('next').class"
-        type="button"
+        [attr.type]="_parts().control('next').type"
         [attr.aria-label]="_parts().control('next')['aria-label']"
         [attr.aria-disabled]="_parts().control('next')['aria-disabled']"
         [attr.tabindex]="_parts().control('next').tabIndex"
@@ -193,7 +201,7 @@ const optionalNumber = (value: unknown): number | undefined => (value == null ? 
       @if (_config().showFirstLastButtons) {
         <button
           [class]="_parts().control('last').class"
-          type="button"
+          [attr.type]="_parts().control('last').type"
           [attr.aria-label]="_parts().control('last')['aria-label']"
           [attr.aria-disabled]="_parts().control('last')['aria-disabled']"
           [attr.tabindex]="_parts().control('last').tabIndex"

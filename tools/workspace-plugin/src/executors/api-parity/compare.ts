@@ -76,7 +76,8 @@ const AUTOCOMPLETE_ON_THE_OTHER_PART: readonly (readonly [string, ReadonlySet<st
  * `open` and its change event are React and Vue only, and so is the item `textValue`. The Slider thumb place is the
  * selector of the Angular input (`slider.thumb.index` is React and Vue only), the Angular `reset()` is the method of the
  * form control base, the React thumb `id` is the native attribute of its input, and the Angular Slider draws the track
- * and the range itself, so the default slot of its parts is the one of the root. The Angular Calendar takes author markup
+ * and the range itself, so the default slot of its parts is the one of the root. The Angular Paginator draws its parts
+ * and takes no content, so the default slot of every part is React and Vue only. The Angular Calendar takes author markup
  * only through the `ng-template` slots of its root (`calendar.header` and `calendar.cell`, as `select.trigger`), so React
  * and Vue lack those two ids and the Angular parts have no `calendar.default`; its focus on mount is the method
  * `focusActiveCell()`, so it has no `calendar.focusOnMount` (the id stays for the playground control).
@@ -109,6 +110,7 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'autocomplete.openChange',
     'autocomplete.option.textValue',
     'time-picker.default',
+    'paginator.default',
     'time-picker.triggerIcon',
     'slider.thumb.index',
     'slider.reset',
