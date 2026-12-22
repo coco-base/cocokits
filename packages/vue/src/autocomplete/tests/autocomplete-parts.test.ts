@@ -22,6 +22,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
@@ -40,7 +41,7 @@ describe('Autocomplete rendered contract', () => {
   });
 
   it('puts the list and the options in the overlay container with the anatomy classes', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { container } = mountView(autocompleteView({ defaultValue: 'Cherry' }));
     await user.click(input());
     const list = await screen.findByRole('listbox');
@@ -55,7 +56,7 @@ describe('Autocomplete rendered contract', () => {
   });
 
   it('puts only the data attributes of the meta on the parts', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(
       autocompleteView(
         { multiple: true, defaultValue: ['Cherry'], required: true, invalid: true, touched: true },
@@ -85,7 +86,7 @@ describe('Autocomplete rendered contract', () => {
   });
 
   it('lets the author add attributes, classes and listeners, but not replace the machine ones', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const onClick = vi.fn();
     mountView(
       autocompleteView(
@@ -103,7 +104,7 @@ describe('Autocomplete rendered contract', () => {
   });
 
   it('does not open when an author listener prevents the press', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(
       autocompleteView(
         {},

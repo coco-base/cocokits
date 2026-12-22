@@ -9,6 +9,7 @@ import { active, autocompleteRoot, input, mountView, stubOverlayBrowser } from '
 beforeEach(stubOverlayBrowser);
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
@@ -35,7 +36,7 @@ describe('Autocomplete config: requireSelection', () => {
   const expected = { default: 'Cherry', 'app-wide': 'Cherryxy', 'per-component': 'Cherry', instance: 'Cherryxy' };
 
   it.each(LEVELS)('reads the value of the %s level', async (level) => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(tree('requireSelection', values, level));
     await user.click(input());
     await user.keyboard('xy');
@@ -49,7 +50,7 @@ describe('Autocomplete config: autoHighlight', () => {
   const expected = { default: '', 'app-wide': 'Apple', 'per-component': '', instance: 'Apple' };
 
   it.each(LEVELS)('reads the value of the %s level', async (level) => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(tree('autoHighlight', values, level));
     await user.click(input());
     await screen.findByRole('listbox');
@@ -74,14 +75,14 @@ describe('Autocomplete config: optionConfig', () => {
   const expected = { default: false, 'app-wide': true, 'per-component': false, instance: true };
 
   it.each(LEVELS)('reads the function of the %s level', async (level) => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(tree('optionConfig', values, level));
     await user.click(input());
     expect((await screen.findByRole('option', { name: 'Apple' })).hasAttribute('aria-disabled')).toBe(expected[level]);
   });
 
   it('gives optionConfig the value and the label of the option, and lets an own disabled win', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const optionConfig = vi.fn(({ value }: { value: string }) => ({ disabled: value === 'Cherry' }));
     mountView(() => [autocompleteRoot({ optionConfig })]);
     await user.click(input());

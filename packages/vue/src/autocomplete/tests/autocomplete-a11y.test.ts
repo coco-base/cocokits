@@ -26,6 +26,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
@@ -33,7 +34,7 @@ afterEach(() => {
 
 describe('Autocomplete ARIA', () => {
   it('is a combobox with list autocomplete, closed, then open, then with a highlighted option', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView());
     const box = input();
     expect(box.getAttribute('aria-autocomplete')).toBe('list');
@@ -65,7 +66,7 @@ describe('Autocomplete ARIA', () => {
   });
 
   it('marks the selected option and a multiple list', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView({ multiple: true, defaultValue: ['Cherry'] }));
     await user.click(input());
     const list = await screen.findByRole('listbox');
@@ -75,7 +76,7 @@ describe('Autocomplete ARIA', () => {
   });
 
   it('describes an option by its description part and names a group by its label', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(
       autocompleteView(
         {},
@@ -111,7 +112,7 @@ describe('Autocomplete ARIA', () => {
   });
 
   it('names the list by its own aria-label, else by the input', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const named = mountView(autocompleteView({}, { content: { 'aria-label': 'Fruit suggestions' } }));
     await user.click(input());
     expect(await screen.findByRole('listbox', { name: 'Fruit suggestions' })).toBeTruthy();
@@ -139,7 +140,7 @@ describe('Autocomplete ARIA', () => {
   });
 
   it('has no axe violations closed and open, inside a FormField', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(() =>
       h('main', [
         h(
@@ -179,7 +180,7 @@ describe('Autocomplete in a FormField', () => {
       ]);
 
   it('is named by the Label, described by the hint, and its list is named by the Label too', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(field());
     const box = screen.getByRole('combobox', { name: 'Fruit', description: 'Start typing' });
     expect(document.querySelector('label')?.getAttribute('for')).toBe(box.id);
@@ -201,7 +202,7 @@ describe('Autocomplete in a FormField', () => {
 
   it('warns in development about an option that holds a focusable element, and about a missing name', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(
       autocompleteView(
         {},

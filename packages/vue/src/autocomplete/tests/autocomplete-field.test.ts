@@ -19,6 +19,7 @@ afterEach(() => {
   mounted?.unmount();
   mounted = undefined;
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
@@ -52,7 +53,7 @@ function shaped(shape: Shape, rootProps: Record<string, unknown> = {}, showInput
 
 describe.each<Shape>(['around the Root', 'around the Input'])('Autocomplete with a FormField %s', (shape) => {
   it('is named by the Label, described by the hint, required and focused by a Label click', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     mountView(shaped(shape));
     const box = screen.getByRole('combobox', { name: 'Fruit', description: /Start typing/ });
@@ -65,7 +66,7 @@ describe.each<Shape>(['around the Root', 'around the Input'])('Autocomplete with
   });
 
   it('shows the error of the field after a blocked submit with no value', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const form = shaped(shape, { name: 'fruit', required: true });
     mountView(() =>
       h(

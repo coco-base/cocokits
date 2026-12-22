@@ -20,6 +20,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
@@ -46,7 +47,7 @@ const formOf = (container: Element): HTMLFormElement => must(container.querySele
 
 describe('Autocomplete native participation', () => {
   it('never gives the visible input a name, and submits the value under the name of a hidden input', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const handler = submitHandler();
     const { container } = mountView(inForm(handler, { name: 'fruit' }));
     expect(input().hasAttribute('name')).toBe(false);
@@ -70,7 +71,7 @@ describe('Autocomplete native participation', () => {
   });
 
   it('submits the typed text as the value with requireSelection off', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const handler = submitHandler();
     const { container } = mountView(inForm(handler, { name: 'fruit', requireSelection: false }));
     await user.click(input());
@@ -123,7 +124,7 @@ describe('Autocomplete native participation', () => {
   });
 
   it('blocks the submit while required and empty, focuses the input, and passes once chosen', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const handler = submitHandler();
     const { container } = mountView(inForm(handler, { name: 'fruit', required: true }));
     const form = formOf(container);
@@ -166,7 +167,7 @@ describe('Autocomplete native participation', () => {
   });
 
   it('restores the value and the text at mount on reset', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     const { container } = mountView(() =>
       h(

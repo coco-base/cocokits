@@ -1,5 +1,5 @@
 import { screen, waitFor } from '@testing-library/vue';
-import { defineComponent, h, type Component, type VNode } from 'vue';
+import { defineComponent, h, nextTick, type Component, type VNode } from 'vue';
 import { expect, vi } from 'vitest';
 import {
   AutocompleteCancel,
@@ -22,11 +22,24 @@ export function must<T>(value: T | null | undefined): T {
 
 /**
  * The browser features jsdom lacks and the overlay needs: the top layer, a modal `dialog`, `scrollIntoView` and
- * the resize observer. Call it in `beforeEach`; `vi.unstubAllGlobals()` and `vi.restoreAllMocks()` in `afterEach`.
+ * the resize observer. It also starts fake timers that follow the clock, so no test waits real time. Call it in
+ * `beforeEach`; `vi.useRealTimers()`, `vi.unstubAllGlobals()` and `vi.restoreAllMocks()` in `afterEach`.
  *
  * @returns The `scrollIntoView` spy.
  */
 export function stubOverlayBrowser(): ReturnType<typeof vi.fn> {
+  // `Date` stays real: Vue drops an event that is older than its listener by the `Date` clock.
+  vi.useFakeTimers({
+    shouldAdvanceTime: true,
+    toFake: [
+      'setTimeout',
+      'clearTimeout',
+      'setInterval',
+      'clearInterval',
+      'requestAnimationFrame',
+      'cancelAnimationFrame',
+    ],
+  });
   const matches = Reflect.get(Element.prototype, 'matches') as (this: Element, selector: string) => boolean;
   vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) {
     if (selector === ':modal') return this.localName === 'dialog' && this.hasAttribute('data-modal');
@@ -61,7 +74,8 @@ export function stubOverlayBrowser(): ReturnType<typeof vi.fn> {
 /** Lets the portal host, the post-render effects and the animation frame settle. */
 export async function settle(): Promise<void> {
   for (let round = 0; round < 3; round += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(20);
   }
 }
 

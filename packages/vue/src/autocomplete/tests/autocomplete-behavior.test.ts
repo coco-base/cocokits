@@ -23,6 +23,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
@@ -30,7 +31,7 @@ afterEach(() => {
 
 describe('Autocomplete opening', () => {
   it('opens by a press, typing and ArrowDown, ArrowUp and Alt+ArrowDown, but not by focus', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView());
     await user.tab();
     expect(input()).toBe(document.activeElement);
@@ -54,7 +55,7 @@ describe('Autocomplete opening', () => {
   });
 
   it('opens by a press on the input and stays open by a second press', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView());
     await user.click(input());
     expect(await screen.findByRole('listbox')).toBeTruthy();
@@ -64,7 +65,7 @@ describe('Autocomplete opening', () => {
   });
 
   it('never opens while disabled or read-only', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView({ disabled: true }));
     await user.click(input());
     expect(screen.queryByRole('listbox')).toBeNull();
@@ -88,7 +89,7 @@ describe('Autocomplete opening', () => {
   });
 
   it('reports the open state the user changes', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     mountView(autocompleteView(recorder.props));
     await user.click(input());
@@ -100,7 +101,7 @@ describe('Autocomplete opening', () => {
 
 describe('Autocomplete filter', () => {
   it('shows the options whose text contains the trimmed, case-insensitive text, and hides the rest', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView());
     await user.click(input());
     await user.keyboard(' ap ');
@@ -114,7 +115,7 @@ describe('Autocomplete filter', () => {
   });
 
   it('shows every option again after a press opens a list that was typed in before', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView({ defaultValue: 'Cherry' }));
     expect(input().value).toBe('Cherry');
     await user.click(input());
@@ -122,7 +123,7 @@ describe('Autocomplete filter', () => {
   });
 
   it('shows every rendered option when the filter is off', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView({ ignoreFilter: true }));
     await user.click(input());
     await user.keyboard('zz');
@@ -130,7 +131,7 @@ describe('Autocomplete filter', () => {
   });
 
   it('hides the list when nothing is visible and there is no empty part, and shows the empty text with one', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView({}, { empty: false }));
     await user.click(input());
     await user.keyboard('zz');
@@ -149,7 +150,7 @@ describe('Autocomplete filter', () => {
 
 describe('Autocomplete keyboard and choice', () => {
   it('moves the highlight over enabled visible options without wrapping, and Enter chooses', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     mountView(autocompleteView(recorder.props));
     await user.click(input());
@@ -169,7 +170,7 @@ describe('Autocomplete keyboard and choice', () => {
   });
 
   it('leaves Enter to the browser while nothing is highlighted, so a form submits', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const onSubmit = vi.fn((event: Event) => {
       event.preventDefault();
     });
@@ -180,7 +181,7 @@ describe('Autocomplete keyboard and choice', () => {
   });
 
   it('opens on the selected option with ArrowDown and on the last enabled one with ArrowUp', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView({ defaultValue: 'Cherry' }));
     await user.tab();
     await user.keyboard('{ArrowDown}');
@@ -195,7 +196,7 @@ describe('Autocomplete keyboard and choice', () => {
   });
 
   it('chooses an option by a press, keeps the focus in the input, closes and sets the text to its label', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     mountView(autocompleteView({}, { input: { ...recorder.input } }));
     await user.click(input());
@@ -207,7 +208,7 @@ describe('Autocomplete keyboard and choice', () => {
   });
 
   it('never chooses a disabled option', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     mountView(autocompleteView(recorder.props));
     await user.click(input());
@@ -217,7 +218,7 @@ describe('Autocomplete keyboard and choice', () => {
   });
 
   it('highlights on a pointer move', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView());
     await user.click(input());
     await user.hover(optionNamed('Cherry'));
@@ -226,7 +227,7 @@ describe('Autocomplete keyboard and choice', () => {
   });
 
   it('highlights the first enabled visible option after the list opens and after each text change with auto highlight', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView({ autoHighlight: true }));
     await user.click(input());
     expect(active()).toBe('Apple');
@@ -238,7 +239,7 @@ describe('Autocomplete keyboard and choice', () => {
   });
 
   it('closes by Alt+ArrowUp and by Tab without choosing, and Escape on a closed input is left alone', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     const onKeydown = vi.fn();
     mountView(() => h('div', { onKeydown }, autocompleteView(recorder.props)()));
@@ -255,8 +256,47 @@ describe('Autocomplete keyboard and choice', () => {
     expect(recorder.values).toEqual([]);
   });
 
+  it('closes by Shift+Tab without choosing, and focus moves back', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const recorder = record();
+    mountView(autocompleteView(recorder.props));
+    await user.click(input());
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    expect(await screen.findByRole('listbox')).toBeTruthy();
+    await user.tab({ shift: true });
+    await gone();
+    expect(document.activeElement).not.toBe(input());
+    expect(recorder.values).toEqual([]);
+    expect(input().value).toBe('');
+  });
+
+  it.each(['{Home}', '{End}', '{ArrowLeft}', '{ArrowRight}', '{PageUp}', '{PageDown}', '{Backspace}', '{Delete}'])(
+    'leaves %s to the input, open and closed',
+    async (key) => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const seen: KeyboardEvent[] = [];
+      const onKeydown = (event: KeyboardEvent): void => {
+        seen.push(event);
+      };
+      mountView(() => h('div', { onKeydown }, autocompleteView()()));
+      await user.click(input());
+      await user.keyboard('{Escape}');
+      await gone();
+      await user.keyboard(key);
+      expect(screen.queryByRole('listbox')).toBeNull();
+      await user.keyboard('{ArrowDown}{ArrowDown}');
+      const highlighted = active();
+      expect(highlighted).not.toBe('');
+      seen.length = 0;
+      await user.keyboard(key);
+      expect(seen.map((event) => event.defaultPrevented)).toEqual([false]);
+      expect(active()).toBe(highlighted);
+      expect(screen.queryByRole('listbox')).not.toBeNull();
+    },
+  );
+
   it('ignores the keys of a composing input', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView());
     await user.click(input());
     const keydown = new KeyboardEvent('keydown', {
@@ -271,7 +311,7 @@ describe('Autocomplete keyboard and choice', () => {
   });
 
   it('tells the option that the user chose it, and does not let the author stop the choice', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const onSelect = vi.fn((event: Event) => {
       event.preventDefault();
     });
@@ -294,7 +334,7 @@ describe('Autocomplete closing without a choice', () => {
   ];
 
   it.each(closes)('single with requireSelection puts the label of the value back on %s', async (_name, close) => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     mountView(autocompleteView({ defaultValue: 'Cherry', ...recorder.props }));
     await user.click(input());
@@ -307,7 +347,7 @@ describe('Autocomplete closing without a choice', () => {
   });
 
   it.each(closes)('single without requireSelection keeps the text and the value on %s', async (_name, close) => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     mountView(autocompleteView({ defaultValue: 'Cherry', requireSelection: false, ...recorder.props }));
     await user.click(input());
@@ -319,7 +359,7 @@ describe('Autocomplete closing without a choice', () => {
   });
 
   it.each(closes)('multiple empties the text and keeps the value on %s', async (_name, close) => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     mountView(autocompleteView({ multiple: true, defaultValue: ['Cherry'], ...recorder.props }));
     await user.click(input());
@@ -331,7 +371,7 @@ describe('Autocomplete closing without a choice', () => {
   });
 
   it('sets the value to null when the user empties the text of a single value', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     mountView(autocompleteView({ defaultValue: 'Cherry', ...recorder.props }));
     await user.click(input());
@@ -340,7 +380,7 @@ describe('Autocomplete closing without a choice', () => {
   });
 
   it('keeps the array of a multiple value when the user empties the text', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     mountView(autocompleteView({ multiple: true, defaultValue: ['Cherry'], ...recorder.props }));
     await user.click(input());
@@ -352,7 +392,7 @@ describe('Autocomplete closing without a choice', () => {
 
 describe('Autocomplete multiple', () => {
   it('toggles an option, empties the text and the query, and stays open and highlighted', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     mountView(autocompleteView({ multiple: true, ...recorder.props }));
     await user.click(input());
@@ -372,7 +412,7 @@ describe('Autocomplete multiple', () => {
 
 describe('Autocomplete clear part', () => {
   it('empties the value and the text, moves the focus to the input and leaves the list as it is', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     mountView(autocompleteView({ defaultValue: 'Cherry', ...recorder.props }, { clear: true }));
     const clear = screen.getByRole('button', { name: 'Clear' });
@@ -386,7 +426,7 @@ describe('Autocomplete clear part', () => {
   });
 
   it('is hidden with nothing to clear, and shows again while there is text', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(autocompleteView({}, { clear: true }));
     const clear = must(document.querySelector<HTMLButtonElement>('.cck-autocomplete__clear'));
     expect(clear.hasAttribute('hidden')).toBe(true);
@@ -399,7 +439,7 @@ describe('Autocomplete clear part', () => {
   });
 
   it('clears a multiple value to an empty list', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     mountView(
       autocompleteView({ multiple: true, defaultValue: ['Apple', 'Cherry'], ...recorder.props }, { clear: true }),

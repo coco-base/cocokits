@@ -10,6 +10,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
@@ -48,7 +49,7 @@ describe('Autocomplete value and text from outside', () => {
   });
 
   it('reports the value and the text that the user changes, and a v-model keeps both', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const value = ref<string | null>(null);
     const text = ref('');
     mountView(() => [
@@ -75,7 +76,7 @@ describe('Autocomplete value and text from outside', () => {
   });
 
   it('controls the text through v-model: a text the parent does not accept stays out', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mountView(() => [autocompleteRoot({}, { input: { modelValue: 'fixed' } })]);
     await user.click(input());
     await user.keyboard('x');
