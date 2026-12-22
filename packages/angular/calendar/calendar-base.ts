@@ -1,4 +1,4 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   Directive,
   ElementRef,
@@ -19,6 +19,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { IdGenerator, injectLocale, themeAttrs } from '@cocokits/angular-core';
+import { deepActiveElement } from '@cocokits/cdk/focus';
 import { coerceDate, type DateRange, type DayOfWeek } from '@cocokits/cdk/date';
 import {
   calendarAnatomy,
@@ -34,6 +35,7 @@ import {
   type CalendarView,
   type CalendarWeekdayFormat,
 } from '@cocokits/machines/calendar';
+import { containsDeep } from '@cocokits/utils';
 import { injectCalendarConfig, type CckCalendarConfig } from './calendar-config';
 import { CCK_CALENDAR_HOST } from './calendar-host';
 
@@ -124,6 +126,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
    * <cck-calendar [(view)]="view" />
    * <!-- In the class: readonly view = signal<CckCalendarView>('year'); -->
    * @cckSemantic calendar.view
+   * @cckDefaultDiffers The model has its own start, `day`; there is no separate default input.
    * @defaultValue 'day'
    */
   readonly view = model<CalendarView>('day');
@@ -255,7 +258,6 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   });
 
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly document = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly id = inject(IdGenerator).getId(calendarAnatomy.classes.root);
   private readonly appLocale = injectLocale();
@@ -283,17 +285,17 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   /** The header template the author wrote: the calendar's own, else the one of the host above. @internal */
   readonly _headerTemplate = computed(() => this.ownHost.headerTemplate() ?? this.outerHost?.headerTemplate() ?? null);
 
-  private readonly focusedDate = computed(
-    () =>
-      this.activeDate() ??
-      getInitialFocusedDate({
-        value: this.selected(),
-        startAt: this.startAt(),
-        today: this.clock,
-        min: this.min(),
-        max: this.max(),
-      }),
-  );
+  /** The parent's `activeDate`, else the value or `startAt`; both are clamped to `min` and `max`, and nothing is written back. */
+  private readonly focusedDate = computed(() => {
+    const active = this.activeDate();
+    return getInitialFocusedDate({
+      value: active === undefined ? this.selected() : undefined,
+      startAt: active ?? this.startAt(),
+      today: this.clock,
+      min: this.min(),
+      max: this.max(),
+    });
+  });
 
   private readonly state = computed<CalendarState>(() => {
     const filter = this.dateFilter();
@@ -369,9 +371,11 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   protected abstract setSelected(value: Date | DateRange): void;
 
   private cellHasFocus(): boolean {
-    const active = this.document.activeElement;
+    const active = deepActiveElement(this.element.ownerDocument);
     return (
-      active !== null && this.element.contains(active) && active.classList.contains(calendarAnatomy.classes.cellTrigger)
+      active !== null &&
+      containsDeep(this.element, active) &&
+      active.classList.contains(calendarAnatomy.classes.cellTrigger)
     );
   }
 

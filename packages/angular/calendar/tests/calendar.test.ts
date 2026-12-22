@@ -124,4 +124,14 @@ describe('Range calendar', () => {
     expect(cell('2026-12-06').closest('td')?.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('group')).toBeDefined();
   });
+
+  it.each(['cck-calendar', 'cck-range-calendar'])(
+    'renders the announcement last in %s, after the header and the grids, also with a header template',
+    async (tag) => {
+      await render(`<${tag} startAt="2026-12-05" [numberOfMonths]="2" aria-label="Date" />`, { imports });
+      const root = document.querySelector(tag);
+      expect(root?.lastElementChild?.className).toBe('cck-calendar__announcement');
+      expect([...(root?.children ?? [])].map((child) => child.localName)).toEqual(['div', 'table', 'table', 'span']);
+    },
+  );
 });

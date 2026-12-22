@@ -1,5 +1,5 @@
 import { Component, ElementRef, ViewEncapsulation, InjectionToken, computed, inject, type Signal } from '@angular/core';
-import { bindAttrs, itemThemeAttrs } from '@cocokits/angular-core';
+import { afterReplay, bindAttrs, itemThemeAttrs, listenLast } from '@cocokits/angular-core';
 import { calendarAnatomy, type CalendarCellState } from '@cocokits/machines/calendar';
 import { injectCckCalendar } from './calendar-base';
 
@@ -56,7 +56,7 @@ function injectCell(): Signal<CalendarCellState> {
     '[attr.data-outside-month]': 'props()["data-outside-month"]',
     '[attr.data-unavailable]': 'props()["data-unavailable"]',
     '[attr.data-disabled]': 'props()["data-disabled"]',
-    '(click)': 'props().onClick($event)',
+    '(click)': 'replayed($event)',
     '(keydown)': 'props().onKeyDown($event)',
     '(pointerenter)': 'props().onPointerEnter()',
     '(focus)': 'props().onFocus()',
@@ -71,8 +71,18 @@ export class CckCalendarCellTrigger {
   protected readonly props = computed(() => this.calendar.parts().cellTrigger(this.cell()));
 
   constructor() {
-    bindAttrs(inject<ElementRef<Element>>(ElementRef).nativeElement, () =>
-      this.itemAttrs('cellTrigger', { dayTone: this.cell().tone }),
-    );
+    const element = inject<ElementRef<Element>>(ElementRef).nativeElement;
+    bindAttrs(element, () => this.itemAttrs('cellTrigger', { dayTone: this.cell().tone }));
+    // After the consumer's own click listeners, so their `preventDefault()` vetoes the pick.
+    listenLast(element, 'click', this.activate);
+  }
+
+  private readonly activate = (event: Event): void => {
+    this.props().onClick(event);
+  };
+
+  /** A click made before hydration reaches only a `host` listener; `listenLast` does not see it. */
+  protected replayed(event: Event): void {
+    afterReplay(event, this.activate);
   }
 }

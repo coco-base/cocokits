@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -100,5 +101,53 @@ describe('Range calendar through the DOM', () => {
     expect(cell('2026-12-12').hasAttribute('data-disabled')).toBe(true);
     await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}');
     expect(document.activeElement).toBe(cell('2026-12-14'));
+  });
+
+  it.each([
+    {
+      name: 'a date before min',
+      active: new Date(2026, 11, 5),
+      min: '2026-12-10',
+      max: '2026-12-30',
+      stop: '2026-12-10',
+    },
+    {
+      name: 'a date after max',
+      active: new Date(2026, 11, 25),
+      min: '2026-12-01',
+      max: '2026-12-12',
+      stop: '2026-12-12',
+    },
+  ])(
+    'clamps an activeDate of the parent to min and max: $name, cck-range-calendar',
+    async ({ active, min, max, stop }) => {
+      const reports: Date[] = [];
+      await render(
+        `<cck-range-calendar [activeDate]="active" [min]="min" [max]="max" (activeDateChange)="reports.push($event)" aria-label="Date" />`,
+        {
+          imports,
+          componentProperties: { active, min, max, reports },
+        },
+      );
+      expect(cell(stop).getAttribute('tabindex')).toBe('0');
+      expect(document.querySelectorAll('.cck-calendar__cell-trigger[tabindex="0"]')).toHaveLength(1);
+      expect(reports).toHaveLength(0);
+    },
+  );
+
+  it('clamps the activeDate of the parent again when max is tightened later, cck-range-calendar', async () => {
+    const max = signal<string>('2026-12-30');
+    const active = signal<Date | undefined>(new Date(2026, 11, 20));
+    const reports: Date[] = [];
+    const { fixture } = await render(
+      `<cck-range-calendar [activeDate]="active()" [min]="'2026-12-01'" [max]="max()" (activeDateChange)="reports.push($event)" aria-label="Date" />`,
+      { imports, componentProperties: { active, max, reports } },
+    );
+    expect(cell('2026-12-20').getAttribute('tabindex')).toBe('0');
+    max.set('2026-12-12');
+    await fixture.whenStable();
+    expect(cell('2026-12-12').getAttribute('tabindex')).toBe('0');
+    expect(active()).toEqual(new Date(2026, 11, 20));
+    expect(reports).toHaveLength(0);
   });
 });

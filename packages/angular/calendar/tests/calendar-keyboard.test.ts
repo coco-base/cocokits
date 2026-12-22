@@ -189,4 +189,71 @@ describe('Calendar focus after a change', () => {
     (fixture.debugElement.query(By.directive(CckCalendar)).componentInstance as CckCalendar).focusActiveCell();
     expect(focused()).toBe('2026-12-05');
   });
+
+  it('keeps the focus on the new cell after a Page key that pages the month, inside a shadow root', async () => {
+    const user = userEvent.setup();
+    const { fixture } = await render(`<cck-calendar startAt="2026-12-05" aria-label="Date" />`, { imports });
+    const host = document.createElement('div');
+    document.body.append(host);
+    const shadow = host.attachShadow({ mode: 'open' });
+    shadow.append(must(document.querySelector('cck-calendar')));
+    const inside = (iso: string): HTMLElement =>
+      must(
+        shadow.querySelector<HTMLElement>(`.cck-calendar__cell-trigger[data-value="${iso}"]:not([data-outside-month])`),
+      );
+    inside('2026-12-05').focus();
+    expect(shadow.activeElement).toBe(inside('2026-12-05'));
+    await user.keyboard('{PageDown}');
+    await fixture.whenStable();
+    expect(shadow.activeElement).toBe(inside('2027-01-05'));
+    host.remove();
+  });
+
+  const periodRows: readonly { view: 'month' | 'year'; key: string; from: string; to: string; heading: string }[] = [
+    { view: 'month', key: '{Shift>}{PageUp}{/Shift}', from: '2026-06-01', to: '2016-06-01', heading: '2016' },
+    { view: 'month', key: '{Shift>}{PageDown}{/Shift}', from: '2026-06-01', to: '2036-06-01', heading: '2036' },
+    { view: 'month', key: '{Home}', from: '2026-06-01', to: '2026-01-01', heading: '2026' },
+    { view: 'month', key: '{End}', from: '2026-06-01', to: '2026-12-01', heading: '2026' },
+    { view: 'month', key: '{PageUp}', from: '2026-06-01', to: '2025-06-01', heading: '2025' },
+    { view: 'month', key: '{PageDown}', from: '2026-06-01', to: '2027-06-01', heading: '2027' },
+    { view: 'year', key: '{Shift>}{PageUp}{/Shift}', from: '2026-01-01', to: '1786-01-01', heading: '1776 – 1799' },
+    { view: 'year', key: '{Shift>}{PageDown}{/Shift}', from: '2026-01-01', to: '2266-01-01', heading: '2256 – 2279' },
+  ];
+
+  it.each(periodRows)(
+    '$key in the $view view from $from focuses $to',
+    async ({ view, key, from, to, heading: title }) => {
+      const user = userEvent.setup();
+      await render(`<cck-calendar startAt="2026-06-05" view="${view}" aria-label="Date" />`, { imports });
+      cell(from).focus();
+      await user.keyboard(key);
+      expect(focused()).toBe(to);
+      expect(cell(to).getAttribute('tabindex')).toBe('0');
+      expect(document.querySelectorAll('.cck-calendar__cell-trigger[tabindex="0"]')).toHaveLength(1);
+      expect(heading()).toBe(title);
+    },
+  );
+
+  it('Tab and Shift+Tab visit the previous button, the view trigger, the next button, then the one cell stop', async () => {
+    const user = userEvent.setup();
+    await render(`<button class="before">before</button><cck-calendar startAt="2026-12-05" aria-label="Date" />`, {
+      imports,
+    });
+    must(document.querySelector<HTMLElement>('.before')).focus();
+    const order: string[] = [];
+    for (let step = 0; step < 4; step += 1) {
+      await user.tab();
+      order.push(focused());
+    }
+    expect(order).toEqual([
+      'cck-calendar__prev-trigger',
+      'cck-calendar__view-trigger',
+      'cck-calendar__next-trigger',
+      '2026-12-05',
+    ]);
+    await user.tab({ shift: true });
+    expect(focused()).toBe('cck-calendar__next-trigger');
+    await user.tab({ shift: true });
+    expect(focused()).toBe('cck-calendar__view-trigger');
+  });
 });

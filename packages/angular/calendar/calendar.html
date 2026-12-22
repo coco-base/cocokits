@@ -10,13 +10,6 @@
   <button cckCalendarNextTrigger></button>
   }
 </div>
-<span
-  [class]="parts().announcement.class"
-  [attr.aria-live]="parts().announcement['aria-live']"
-  [attr.aria-atomic]="parts().announcement['aria-atomic']"
-  [attr.style]="parts().announcement.style"
-  >{{ parts().announcement.text }}</span
->
 @for (grid of parts().layout.grids; track grid.id) { @let gridProps = parts().grid(grid);
 <table
   [class]="gridProps.class"
@@ -32,10 +25,11 @@
 >
   @if (parts().layout.view === 'day') {
   <thead [class]="parts().gridHead.class" [cckAttrs]="_theme().gridHead">
-    <tr [class]="parts().gridRow.class">
+    <tr [class]="parts().gridRow.class" [cckAttrs]="_theme().gridRow">
       @for (weekday of parts().layout.weekdays; track $index) { @let head = parts().headCell(weekday);
       <th
         [class]="head.class"
+        [cckAttrs]="_theme().headCell"
         [attr.scope]="head.scope"
         [attr.abbr]="head.abbr"
         [attr.data-weekend]="head['data-weekend']"
@@ -47,7 +41,7 @@
   }
   <tbody [class]="parts().gridBody.class" [cckAttrs]="_theme().gridBody">
     @for (week of grid.weeks; track $index) {
-    <tr [class]="parts().gridRow.class">
+    <tr [class]="parts().gridRow.class" [cckAttrs]="_theme().gridRow">
       @for (cell of week; track cell.date.getTime()) {
       <td [cckCalendarCell]="cell"></td>
       }
@@ -56,3 +50,11 @@
   </tbody>
 </table>
 }
+<span
+  [class]="parts().announcement.class"
+  [cckAttrs]="_theme().announcement"
+  [attr.aria-live]="parts().announcement['aria-live']"
+  [attr.aria-atomic]="parts().announcement['aria-atomic']"
+  [attr.style]="parts().announcement.style"
+  >{{ parts().announcement.text }}</span
+>

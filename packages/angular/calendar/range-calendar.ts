@@ -46,6 +46,7 @@ export class CckRangeCalendar extends CckCalendarBase<DateRange> {
    * <cck-range-calendar [(selected)]="trip" aria-label="Trip dates" />
    * <!-- In the class: readonly trip = signal<DateRange | null>(null); -->
    * @cckSemantic calendar.value
+   * @cckDefaultDiffers The model has its own start, `null`; there is no separate default input.
    * @defaultValue null
    */
   readonly selected = model<DateRange | null>(null);

@@ -1,5 +1,5 @@
 import { Component, Directive, ElementRef, ViewEncapsulation, computed, inject } from '@angular/core';
-import { bindAttrs, injectPartIconName } from '@cocokits/angular-core';
+import { afterReplay, bindAttrs, injectPartIconName, listenLast } from '@cocokits/angular-core';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
 import { calendarAnatomy } from '@cocokits/machines/calendar';
 import { injectCckCalendar } from './calendar-base';
@@ -17,7 +17,7 @@ import { injectCckCalendar } from './calendar-base';
     '[attr.aria-disabled]': 'props()["aria-disabled"]',
     '[attr.disabled]': 'props().disabled ? "" : null',
     '[attr.data-disabled]': 'props()["data-disabled"]',
-    '(click)': 'props().onClick($event)',
+    '(click)': 'replayed($event)',
   },
 })
 export abstract class CckCalendarPager {
@@ -30,7 +30,19 @@ export abstract class CckCalendarPager {
   protected readonly props = computed(() => this.calendar.parts()[this.part]);
 
   constructor() {
-    bindAttrs(inject<ElementRef<Element>>(ElementRef).nativeElement, () => this.calendar._theme()[this.part]);
+    const element = inject<ElementRef<Element>>(ElementRef).nativeElement;
+    bindAttrs(element, () => this.calendar._theme()[this.part]);
+    // After the consumer's own click listeners, so their `preventDefault()` vetoes the paging.
+    listenLast(element, 'click', this.activate);
+  }
+
+  private readonly activate = (event: Event): void => {
+    this.props().onClick(event);
+  };
+
+  /** A click made before hydration reaches only a `host` listener; `listenLast` does not see it. */
+  protected replayed(event: Event): void {
+    afterReplay(event, this.activate);
   }
 }
 

@@ -6,9 +6,11 @@ import { injectCckCalendar } from './calendar-base';
  * The visible text of what the calendar shows, such as "December 2026". Its id names the grid. Place it in the view
  * trigger.
  *
+ * @remarks An empty tag shows the heading text; content you write inside it wins.
  * @example
  * <cck-calendar-heading />
  * @cckPart heading
+ * @cckSlot default - Your own content in place of the heading text. When not set, the heading shows the text of what the calendar shows, such as "December 2026".
  */
 @Component({
   selector: 'cck-calendar-heading',
@@ -18,7 +20,7 @@ import { injectCckCalendar } from './calendar-base';
     '[class]': 'props().class',
     '[attr.id]': 'props().id',
   },
-  template: '{{ calendar.parts().layout.heading }}',
+  template: '<ng-content>{{ calendar.parts().layout.heading }}</ng-content>',
 })
 export class CckCalendarHeading {
   /** @internal */

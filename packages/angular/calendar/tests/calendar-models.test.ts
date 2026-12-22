@@ -106,4 +106,49 @@ describe('Calendar models', () => {
     expect(reports[0]?.start).toEqual(new Date(2026, 11, 10, 9, 15));
     expect(reports[0]?.end).toEqual(new Date(2026, 11, 12, 17, 45));
   });
+
+  it.each([
+    {
+      name: 'a date before min',
+      active: new Date(2026, 11, 5),
+      min: '2026-12-10',
+      max: '2026-12-30',
+      stop: '2026-12-10',
+    },
+    {
+      name: 'a date after max',
+      active: new Date(2026, 11, 25),
+      min: '2026-12-01',
+      max: '2026-12-12',
+      stop: '2026-12-12',
+    },
+  ])('clamps an activeDate of the parent to min and max: $name, cck-calendar', async ({ active, min, max, stop }) => {
+    const reports: Date[] = [];
+    await render(
+      `<cck-calendar [activeDate]="active" [min]="min" [max]="max" (activeDateChange)="reports.push($event)" aria-label="Date" />`,
+      {
+        imports,
+        componentProperties: { active, min, max, reports },
+      },
+    );
+    expect(cell(stop).getAttribute('tabindex')).toBe('0');
+    expect(document.querySelectorAll('.cck-calendar__cell-trigger[tabindex="0"]')).toHaveLength(1);
+    expect(reports).toHaveLength(0);
+  });
+
+  it('clamps the activeDate of the parent again when max is tightened later, cck-calendar', async () => {
+    const max = signal<string>('2026-12-30');
+    const active = signal<Date | undefined>(new Date(2026, 11, 20));
+    const reports: Date[] = [];
+    const { fixture } = await render(
+      `<cck-calendar [activeDate]="active()" [min]="'2026-12-01'" [max]="max()" (activeDateChange)="reports.push($event)" aria-label="Date" />`,
+      { imports, componentProperties: { active, max, reports } },
+    );
+    expect(cell('2026-12-20').getAttribute('tabindex')).toBe('0');
+    max.set('2026-12-12');
+    await fixture.whenStable();
+    expect(cell('2026-12-12').getAttribute('tabindex')).toBe('0');
+    expect(active()).toEqual(new Date(2026, 11, 20));
+    expect(reports).toHaveLength(0);
+  });
 });

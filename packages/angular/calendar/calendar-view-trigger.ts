@@ -1,5 +1,5 @@
 import { Directive, ElementRef, computed, inject } from '@angular/core';
-import { bindAttrs } from '@cocokits/angular-core';
+import { afterReplay, bindAttrs, listenLast } from '@cocokits/angular-core';
 import { injectCckCalendar } from './calendar-base';
 
 /**
@@ -26,7 +26,7 @@ import { injectCckCalendar } from './calendar-base';
     '[attr.aria-disabled]': 'props()["aria-disabled"]',
     '[attr.disabled]': 'props().disabled ? "" : null',
     '[attr.data-disabled]': 'props()["data-disabled"]',
-    '(click)': 'props().onClick($event)',
+    '(click)': 'replayed($event)',
   },
 })
 export class CckCalendarViewTrigger {
@@ -36,6 +36,18 @@ export class CckCalendarViewTrigger {
   protected readonly props = computed(() => this.calendar.parts().viewTrigger);
 
   constructor() {
-    bindAttrs(inject<ElementRef<Element>>(ElementRef).nativeElement, () => this.calendar._theme().viewTrigger);
+    const element = inject<ElementRef<Element>>(ElementRef).nativeElement;
+    bindAttrs(element, () => this.calendar._theme().viewTrigger);
+    // After the consumer's own click listeners, so their `preventDefault()` vetoes the change of view.
+    listenLast(element, 'click', this.activate);
+  }
+
+  private readonly activate = (event: Event): void => {
+    this.props().onClick(event);
+  };
+
+  /** A click made before hydration reaches only a `host` listener; `listenLast` does not see it. */
+  protected replayed(event: Event): void {
+    afterReplay(event, this.activate);
   }
 }

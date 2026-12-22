@@ -131,4 +131,23 @@ describe('Calendar header template', () => {
     expect(container.querySelectorAll('.cck-calendar__next-trigger')).toHaveLength(1);
     expect(container.querySelectorAll('.cck-calendar__view-trigger')).toHaveLength(1);
   });
+
+  it('shows own content in the heading in place of its text, and the heading text when the tag is empty', async () => {
+    await render(
+      `<cck-calendar startAt="2026-12-05" aria-label="Date">
+        <ng-template cckCalendarHeader>
+          <button cckCalendarViewTrigger><cck-calendar-heading><b class="mine">Pick a date</b></cck-calendar-heading></button>
+        </ng-template>
+      </cck-calendar>`,
+      { imports },
+    );
+    expect(document.querySelector('.cck-calendar__heading .mine')?.textContent).toBe('Pick a date');
+    expect(heading()).toBe('Pick a date');
+  });
+
+  it('shows the heading text in an empty cck-calendar-heading tag', async () => {
+    await render(`<cck-calendar startAt="2026-12-05" aria-label="Date" />`, { imports });
+    expect(heading()).toBe('December 2026');
+    expect(document.querySelector('.cck-calendar__heading')?.children).toHaveLength(0);
+  });
 });

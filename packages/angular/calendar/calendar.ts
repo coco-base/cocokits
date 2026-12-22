@@ -65,6 +65,7 @@ export class CckCalendar extends CckCalendarBase<Date> {
    * <cck-calendar [(selected)]="date" aria-label="Appointment date" />
    * <!-- In the class: readonly date = signal<Date | null>(new Date(2026, 11, 5)); -->
    * @cckSemantic calendar.value
+   * @cckDefaultDiffers The model has its own start, `null`; there is no separate default input.
    * @defaultValue null
    */
   readonly selected = model<Date | null>(null);

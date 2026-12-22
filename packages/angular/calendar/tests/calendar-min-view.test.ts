@@ -92,4 +92,24 @@ describe('Calendar minView', () => {
     expectTypeOf<keyof CckRangeCalendar>().not.toEqualTypeOf<keyof CckCalendar>();
     expectTypeOf<'minView' extends keyof CckRangeCalendar ? true : false>().toEqualTypeOf<false>();
   });
+
+  it.each([
+    { minView: 'month', from: '2026-12-01', key: '{Enter}', picked: '2026-12-01' },
+    { minView: 'month', from: '2026-12-01', key: ' ', picked: '2026-12-01' },
+    { minView: 'year', from: '2026-01-01', key: '{Enter}', picked: '2026-01-01' },
+    { minView: 'year', from: '2026-01-01', key: ' ', picked: '2026-01-01' },
+  ])('$key on the focused $minView sets the value and keeps the view', async ({ minView, from, key, picked }) => {
+    const user = userEvent.setup();
+    const selected = signal<Date | null>(null);
+    const { container } = await render(
+      `<cck-calendar [(selected)]="selected" startAt="2026-12-05" minView="${minView}" aria-label="Pick" />`,
+      { imports, componentProperties: { selected } },
+    );
+    cell(from, container).focus();
+    await user.keyboard(key);
+    const [year, month, date] = picked.split('-').map(Number);
+    expect(selected()).toEqual(new Date(year, month - 1, date));
+    expect(must(container.querySelector('cck-calendar')).getAttribute('data-view')).toBe(minView);
+    expect(document.activeElement?.getAttribute('data-value')).toBe(from);
+  });
 });
