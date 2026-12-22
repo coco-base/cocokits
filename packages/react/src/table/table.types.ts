@@ -78,6 +78,7 @@ export interface TableRootProps extends Omit<ComponentPropsWithRef<'table'>, 'co
    *
    * @cckSemantic table.sort
    * @cckParity The controlled value.
+   * @cckDefaultDiffers When not set, the table keeps its own value, which starts as `defaultSort`.
    */
   readonly sort?: TableSort | null | undefined;
   /**
@@ -125,6 +126,7 @@ export interface TableRootProps extends Omit<ComponentPropsWithRef<'table'>, 'co
    *
    * @cckSemantic table.expandedKeys
    * @cckParity The controlled value.
+   * @cckDefaultDiffers When not set, the table keeps its own value, which starts as `defaultExpandedKeys`.
    */
   readonly expandedKeys?: readonly string[] | undefined;
   /**
@@ -189,7 +191,7 @@ export interface TableContainerProps extends Omit<ComponentPropsWithRef<'div'>, 
    * <Table.Container>
    *   <Table.Root aria-label="Orders">...</Table.Root>
    * </Table.Container>
-   * @cckSemantic table.container.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
   /**
@@ -212,7 +214,7 @@ export interface TableHeaderCellProps extends Omit<ComponentPropsWithRef<'th'>, 
    *
    * @example
    * <Table.HeaderCell column="total"><Table.SortTrigger>Total</Table.SortTrigger></Table.HeaderCell>
-   * @cckSemantic table.headerCell.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
   /**
@@ -232,7 +234,7 @@ export interface TableSortTriggerProps extends Omit<ComponentPropsWithRef<'butto
    *
    * @example
    * <Table.SortTrigger>Total</Table.SortTrigger>
-   * @cckSemantic table.sortTrigger.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
   /**
@@ -258,7 +260,7 @@ export interface TableRowProps extends Omit<ComponentPropsWithRef<'tr'>, 'color'
    * <Table.Row value="order-1042">
    *   <Table.Cell>$20</Table.Cell>
    * </Table.Row>
-   * @cckSemantic table.row.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
   /**
@@ -299,7 +301,7 @@ export interface TableExpandTriggerProps extends Omit<ComponentPropsWithRef<'but
    *
    * @example
    * <Table.ExpandTrigger>Details</Table.ExpandTrigger>
-   * @cckSemantic table.expandTrigger.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
   /**
@@ -325,7 +327,7 @@ export interface TableDetailRowProps extends Omit<ComponentPropsWithRef<'tr'>, '
    * <Table.DetailRow value="order-1042">
    *   <Table.DetailCell colSpan={3}>Shipped on Monday.</Table.DetailCell>
    * </Table.DetailRow>
-   * @cckSemantic table.detailRow.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
   /**

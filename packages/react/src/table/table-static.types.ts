@@ -7,7 +7,7 @@ export interface TableCaptionProps extends Omit<ComponentPropsWithRef<'caption'>
    *
    * @example
    * <Table.Caption>Orders</Table.Caption>
-   * @cckSemantic table.caption.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -21,7 +21,7 @@ export interface TableHeaderProps extends Omit<ComponentPropsWithRef<'thead'>, '
    * <Table.Header>
    *   <Table.HeaderRow>...</Table.HeaderRow>
    * </Table.Header>
-   * @cckSemantic table.header.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -35,7 +35,7 @@ export interface TableHeaderRowProps extends Omit<ComponentPropsWithRef<'tr'>, '
    * <Table.HeaderRow>
    *   <Table.HeaderCell>Name</Table.HeaderCell>
    * </Table.HeaderRow>
-   * @cckSemantic table.headerRow.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -49,7 +49,7 @@ export interface TableBodyProps extends Omit<ComponentPropsWithRef<'tbody'>, 'co
    * <Table.Body>
    *   <Table.Row>...</Table.Row>
    * </Table.Body>
-   * @cckSemantic table.body.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -61,7 +61,7 @@ export interface TableRowHeaderCellProps extends Omit<ComponentPropsWithRef<'th'
    *
    * @example
    * <Table.RowHeaderCell>Order 1042</Table.RowHeaderCell>
-   * @cckSemantic table.rowHeaderCell.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -73,7 +73,7 @@ export interface TableCellProps extends Omit<ComponentPropsWithRef<'td'>, 'color
    *
    * @example
    * <Table.Cell>$20</Table.Cell>
-   * @cckSemantic table.cell.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -85,7 +85,7 @@ export interface TableDetailCellProps extends Omit<ComponentPropsWithRef<'td'>, 
    *
    * @example
    * <Table.DetailCell colSpan={3}>Shipped on Monday.</Table.DetailCell>
-   * @cckSemantic table.detailCell.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -99,7 +99,7 @@ export interface TableEmptyRowProps extends Omit<ComponentPropsWithRef<'tr'>, 'c
    * <Table.EmptyRow>
    *   <Table.EmptyCell colSpan={3}>No orders</Table.EmptyCell>
    * </Table.EmptyRow>
-   * @cckSemantic table.emptyRow.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -111,7 +111,7 @@ export interface TableEmptyCellProps extends Omit<ComponentPropsWithRef<'td'>, '
    *
    * @example
    * <Table.EmptyCell colSpan={3}>No orders</Table.EmptyCell>
-   * @cckSemantic table.emptyCell.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -125,7 +125,7 @@ export interface TableFooterProps extends Omit<ComponentPropsWithRef<'tfoot'>, '
    * <Table.Footer>
    *   <Table.FooterRow>...</Table.FooterRow>
    * </Table.Footer>
-   * @cckSemantic table.footer.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -139,7 +139,7 @@ export interface TableFooterRowProps extends Omit<ComponentPropsWithRef<'tr'>, '
    * <Table.FooterRow>
    *   <Table.FooterCell colSpan={3}>Sum</Table.FooterCell>
    * </Table.FooterRow>
-   * @cckSemantic table.footerRow.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -151,7 +151,7 @@ export interface TableFooterCellProps extends Omit<ComponentPropsWithRef<'td'>, 
    *
    * @example
    * <Table.FooterCell colSpan={3}>Sum</Table.FooterCell>
-   * @cckSemantic table.footerCell.default
+   * @cckSemantic table.default
    */
   readonly children?: ReactNode | undefined;
 }
