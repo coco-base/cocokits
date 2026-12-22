@@ -1,8 +1,19 @@
-import { Component, InjectionToken, LOCALE_ID, input, signal, type Provider, type Signal } from '@angular/core';
+import {
+  Component,
+  InjectionToken,
+  LOCALE_ID,
+  inject,
+  input,
+  isSignal,
+  signal,
+  type Provider,
+  type Signal,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { render, screen } from '@testing-library/angular';
 import { describe, expect, it } from 'vitest';
 import {
+  CCK_CONFIG,
   injectComponentConfig,
   injectLocale,
   provideCckConfig,
@@ -263,5 +274,71 @@ describe('types', () => {
     // @ts-expect-error a key no component declared
     const wrongKey: CckGlobalConfig = { tabz: {} };
     expect([wrongValue, wrongKey]).toHaveLength(2);
+  });
+});
+
+const probeNear = signal<CckGlobalConfig>({});
+
+@Component({ selector: 'fixture-probe', template: '' })
+class Probe {
+  readonly app = inject(CCK_CONFIG);
+}
+
+@Component({
+  selector: 'fixture-probe-host',
+  imports: [Probe],
+  providers: [provideCckConfig(probeNear)],
+  template: `<fixture-probe />`,
+})
+class ProbeHost {
+  readonly marker = true;
+}
+
+describe('an app-wide config level with a prototype key', () => {
+  const polluted = (key = '__proto__'): CckGlobalConfig =>
+    JSON.parse(`{"${key}":{"fixture":{"a":"polluted"}}}`) as CckGlobalConfig;
+
+  /** The merged app-wide config the nearest `provideCckConfig` gives: `near` over the `outer` level, if any. */
+  async function merged(near: CckGlobalConfig, outer?: CckGlobalConfig): Promise<CckGlobalConfig> {
+    probeNear.set(near);
+    const { fixture } = await render(ProbeHost, { providers: outer ? [provideCckConfig(outer)] : [] });
+    const app = fixture.debugElement.children[0]?.componentInstance as Probe;
+    return isSignal(app.app) ? app.app() : app.app;
+  }
+
+  const rows: readonly {
+    readonly name: string;
+    readonly near: () => CckGlobalConfig;
+    readonly outer?: () => CckGlobalConfig;
+  }[] = [
+    { name: 'alone', near: polluted },
+    { name: 'under a second level', near: polluted, outer: () => ({ fixture: { b: 'outer' } }) },
+    { name: 'over a second level', near: () => ({ fixture: { b: 'near' } }), outer: polluted },
+  ];
+
+  it.each(rows)('a `__proto__` key $name sets no prototype and no inherited key', async ({ near, outer }) => {
+    const config = await merged(near(), outer?.());
+    expect(Object.getPrototypeOf(config)).toBe(Object.prototype);
+    expect(config.fixture?.a).toBeUndefined();
+    expect(Object.keys(config).every((key) => key === 'fixture')).toBe(true);
+  });
+
+  it.each(['constructor', 'prototype'])('a `%s` key throws nothing and leaves the prototype', async (key) => {
+    const config = await merged(polluted(key));
+    expect(Object.getPrototypeOf(config)).toBe(Object.prototype);
+    expect(Object.hasOwn(config, key)).toBe(false);
+    expect(config.constructor).toBe(Object);
+  });
+
+  it('a level whose prototype carries a component key gives that key no value', async () => {
+    const level = Object.create({ fixture: { a: 'inherited' } }) as CckGlobalConfig;
+    expect((await merged(level)).fixture).toBeUndefined();
+  });
+
+  it('a Leaf under a `__proto__` level reads the built-in default', async () => {
+    nearest.set({});
+    appNearest.set(polluted());
+    await render(Mid);
+    expect(read()).toBe('default/default/default/default/-');
   });
 });

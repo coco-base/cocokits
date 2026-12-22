@@ -33,13 +33,25 @@ function read<T>(value: T | Signal<T> | null | undefined): T | undefined {
   return isSignal(value) ? value() : value;
 }
 
+/** Keys that name no component and could reach a prototype; a level's value under them is never read. */
+const UNSAFE_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
+
+/** The own value of a level; an inherited property never counts. */
+function ownValue(level: Readonly<Record<string, object | undefined>>, key: string): object | undefined {
+  return Object.hasOwn(level, key) ? level[key] : undefined;
+}
+
 /** Merges two app-wide configs key by key: the nearest wins; a component key merges as a component config. */
 function mergeGlobal(nearest: CckGlobalConfig | undefined, outer: CckGlobalConfig | undefined): CckGlobalConfig {
   const near = (nearest ?? {}) as Readonly<Record<string, object | undefined>>;
   const far = (outer ?? {}) as Readonly<Record<string, object | undefined>>;
   const result: Record<string, unknown> = {};
   for (const key of new Set([...Object.keys(far), ...Object.keys(near)])) {
-    const value = key === 'locale' ? (near[key] ?? far[key]) : mergeComponentConfig<object>({}, near[key], far[key]);
+    if (UNSAFE_KEYS.has(key)) continue;
+    const value =
+      key === 'locale'
+        ? (ownValue(near, key) ?? ownValue(far, key))
+        : mergeComponentConfig<object>({}, ownValue(near, key), ownValue(far, key));
     if (value !== undefined) result[key] = value;
   }
   return result;
