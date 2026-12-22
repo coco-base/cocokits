@@ -85,7 +85,7 @@
 
   // The indicator reserves its box in every option, so the text lines up whether or not it is selected. A single
   // list puts the check after the text (the indicator moves to the end); a multiple list puts a box before it. The
-  // check is the theme's icon (its `components.select.icons`), shown while the option is selected; the box of a multiple list
+  // check is the theme's icon (`components.<block>.icons`), shown while the option is selected; the box of a multiple list
   // stays CSS and the icon takes the mark color inside it.
   .cck-#{$block}__option-indicator {
     flex: none;
