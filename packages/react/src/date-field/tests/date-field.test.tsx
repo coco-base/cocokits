@@ -441,6 +441,19 @@ describe('DateField parts', () => {
     expect(root.querySelector('[data-extra="year"]')?.textContent).toBe('2026');
   });
 
+  it('always renders a span for a segment: a render prop is a type error', () => {
+    render(
+      <DateField.Root aria-label="Day" locale="en-US" defaultValue="2026-12-05">
+        {(segment) => (
+          // @ts-expect-error The segment element is fixed, so `render` is not a prop of `DateField.Segment`.
+          <DateField.Segment segment={segment} render={<b />} />
+        )}
+      </DateField.Root>,
+    );
+    expect(screen.getByRole('spinbutton', { name: /^day/i }).tagName).toBe('SPAN');
+    expect(document.querySelector('.cck-date-field b')).toBeNull();
+  });
+
   it('throws a named error for a Segment outside a Root', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() =>

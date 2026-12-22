@@ -27,9 +27,6 @@ export const ymd = (date: Date | null): string | null =>
     ? null
     : `${String(date.getFullYear())}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-/** Resolves after the next task, where the cdk reports a reset. */
-export const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
-
 /** The hidden form inputs of the document. */
 export const hiddenInputs = (): HTMLInputElement[] => [
   ...document.querySelectorAll<HTMLInputElement>('input[aria-hidden="true"]'),

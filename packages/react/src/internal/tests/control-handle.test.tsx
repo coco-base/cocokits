@@ -110,22 +110,40 @@ describe('focus() and reset() through the ref', () => {
     [
       'DateField',
       'month',
-      (ref: RefObject<DateFieldElement | null>) => (
-        <DateField.Root ref={ref} aria-label="Day" locale="en-US" defaultValue="2026-06-15" />
+      (ref: RefObject<DateFieldElement | null>, onValueChange: () => void) => (
+        <DateField.Root
+          ref={ref}
+          aria-label="Day"
+          locale="en-US"
+          defaultValue="2026-06-15"
+          onValueChange={onValueChange}
+        />
       ),
     ],
     [
       'TimeField',
       'hour',
-      (ref: RefObject<TimeFieldElement | null>) => (
-        <TimeField.Root ref={ref} aria-label="Start" locale="en-US" defaultValue="2026-06-15T09:30" />
+      (ref: RefObject<TimeFieldElement | null>, onValueChange: () => void) => (
+        <TimeField.Root
+          ref={ref}
+          aria-label="Start"
+          locale="en-US"
+          defaultValue="2026-06-15T09:30"
+          onValueChange={onValueChange}
+        />
       ),
     ],
     [
       'TimePicker',
       'hour',
-      (ref: RefObject<TimePickerElement | null>) => (
-        <TimePicker.Root ref={ref} aria-label="Start" locale="en-US" defaultValue="2026-06-15T09:30" />
+      (ref: RefObject<TimePickerElement | null>, onValueChange: () => void) => (
+        <TimePicker.Root
+          ref={ref}
+          aria-label="Start"
+          locale="en-US"
+          defaultValue="2026-06-15T09:30"
+          onValueChange={onValueChange}
+        />
       ),
     ],
   ] as const)(
@@ -133,17 +151,21 @@ describe('focus() and reset() through the ref', () => {
     async (_name, first, renderField) => {
       const user = userEvent.setup();
       const ref = createRef<{ focus: () => void; reset: () => void }>();
-      render(renderField(ref as never));
+      const onValueChange = vi.fn();
+      render(renderField(ref as never, onValueChange));
       act(() => {
         ref.current?.focus();
       });
       expect(document.activeElement).toBe(document.querySelector(`[data-type="${first}"]`));
       await user.keyboard('{ArrowUp}');
       const text = document.activeElement?.textContent;
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      onValueChange.mockClear();
       act(() => {
         ref.current?.reset();
       });
       expect(document.querySelector(`[data-type="${first}"]`)?.textContent).toBe(text);
+      expect(onValueChange).not.toHaveBeenCalled();
     },
   );
 

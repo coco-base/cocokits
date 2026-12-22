@@ -1,14 +1,25 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode, type SyntheticEvent } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Day, group, hiddenInputs, must, nextTask, segment, shown } from './fixtures';
+import { Day, group, hiddenInputs, must, segment, shown } from './fixtures';
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
+
+/**
+ * Presses the reset button and runs the task where the cdk reports a form reset, on a fake clock that starts only
+ * here: the typing before it runs on the real one.
+ */
+const pressReset = async (): Promise<void> => {
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByText('Reset'));
+  await act(() => vi.runOnlyPendingTimersAsync());
+};
 
 const submitHandler = (): ReturnType<typeof vi.fn<(event: SyntheticEvent<HTMLFormElement>) => void>> =>
   vi.fn((event: SyntheticEvent<HTMLFormElement>) => {
@@ -113,8 +124,7 @@ describe('DateField reset and fieldset', () => {
     await user.keyboard('{ArrowUp}');
     expect(shown()[1]).toBe('6');
     onValueChange.mockClear();
-    await user.click(screen.getByText('Reset'));
-    await act(nextTask);
+    await pressReset();
     expect(shown()).toEqual(['12', '5', '2026']);
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange.mock.calls[0]?.[1]).toMatchObject({ reason: 'form-reset' });
@@ -132,8 +142,7 @@ describe('DateField reset and fieldset', () => {
     );
     await user.click(segment('month'));
     await user.keyboard('12052026');
-    await user.click(screen.getByText('Reset'));
-    await act(nextTask);
+    await pressReset();
     expect(shown()).toEqual(['mm', 'dd', 'yyyy']);
   });
 
@@ -153,8 +162,7 @@ describe('DateField reset and fieldset', () => {
     await user.click(segment('day'));
     await user.keyboard('{ArrowUp}');
     onValueChange.mockClear();
-    await user.click(screen.getByText('Reset'));
-    await act(nextTask);
+    await pressReset();
     expect(shown()[1]).toBe('6');
     expect(onValueChange).not.toHaveBeenCalled();
   });
