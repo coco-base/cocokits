@@ -69,7 +69,7 @@ export interface CalendarHeaderProps extends Omit<ComponentPropsWithRef<'div'>, 
    *   <Calendar.ViewTrigger />
    *   <Calendar.NextTrigger />
    * </Calendar.Header>
-   * @cckSemantic calendar.header.default
+   * @cckSemantic calendar.default
    */
   readonly children?: ReactNode | undefined;
   /**
@@ -92,7 +92,7 @@ export interface CalendarPagerProps extends Omit<ComponentPropsWithRef<'button'>
    *
    * @example
    * <Calendar.PrevTrigger>Back</Calendar.PrevTrigger>
-   * @cckSemantic calendar.pager.default
+   * @cckSemantic calendar.default
    */
   readonly children?: ReactNode | undefined;
   /**
@@ -121,7 +121,7 @@ export interface CalendarViewTriggerProps extends Omit<ComponentPropsWithRef<'bu
    * <Calendar.ViewTrigger>
    *   <Calendar.Heading />
    * </Calendar.ViewTrigger>
-   * @cckSemantic calendar.viewTrigger.default
+   * @cckSemantic calendar.default
    */
   readonly children?: ReactNode | undefined;
   /**
@@ -143,7 +143,7 @@ export interface CalendarHeadingProps extends Omit<ComponentPropsWithRef<'span'>
    *
    * @example
    * <Calendar.Heading />
-   * @cckSemantic calendar.heading.default
+   * @cckSemantic calendar.default
    */
   readonly children?: ReactNode | undefined;
   /**
@@ -165,7 +165,7 @@ export interface CalendarViewTriggerIconProps extends Omit<ComponentPropsWithRef
    *
    * @example
    * <Calendar.ViewTriggerIcon>v</Calendar.ViewTriggerIcon>
-   * @cckSemantic calendar.viewTriggerIcon.default
+   * @cckSemantic calendar.default
    */
   readonly children?: ReactNode | undefined;
   /**
@@ -190,7 +190,7 @@ export interface CalendarGridProps extends Omit<ComponentPropsWithRef<'table'>, 
    *   <Calendar.GridHead />
    *   <Calendar.GridBody />
    * </Calendar.Grid>
-   * @cckSemantic calendar.grid.default
+   * @cckSemantic calendar.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -204,7 +204,7 @@ export interface CalendarGridHeadProps extends Omit<ComponentPropsWithRef<'thead
    * @example
    * <Calendar.GridHead>{(weekday) => <Calendar.HeadCell>{weekday.label}</Calendar.HeadCell>}</Calendar.GridHead>
    * @param weekday - The weekday: its text by `weekdayFormat`, its long name and whether it is a weekend day.
-   * @cckSemantic calendar.gridHead.default
+   * @cckSemantic calendar.default
    */
   readonly children?: ReactNode | ((weekday: CalendarWeekdayState) => ReactNode) | undefined;
 }
@@ -224,7 +224,7 @@ export interface CalendarGridBodyProps extends Omit<ComponentPropsWithRef<'tbody
    *   )}
    * </Calendar.GridBody>
    * @param cell - The state of the day, month or year: its date, text, name and the facts shown as `data-*`.
-   * @cckSemantic calendar.gridBody.default
+   * @cckSemantic calendar.default
    */
   readonly children?: ReactNode | ((cell: CalendarCellState) => ReactNode) | undefined;
 }
@@ -236,7 +236,7 @@ export interface CalendarHeadCellProps extends Omit<ComponentPropsWithRef<'th'>,
    *
    * @example
    * <Calendar.HeadCell>M</Calendar.HeadCell>
-   * @cckSemantic calendar.headCell.default
+   * @cckSemantic calendar.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -251,7 +251,7 @@ export interface CalendarCellProps extends Omit<ComponentPropsWithRef<'td'>, 'co
    * <Calendar.Cell>
    *   <Calendar.CellTrigger />
    * </Calendar.Cell>
-   * @cckSemantic calendar.cell.default
+   * @cckSemantic calendar.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -265,7 +265,7 @@ export interface CalendarCellTriggerProps extends Omit<ComponentPropsWithRef<'bu
    * @example
    * <Calendar.CellTrigger>{(cell) => <span>{cell.text}</span>}</Calendar.CellTrigger>
    * @param cell - The state of the day, month or year: its date, text, name and the facts shown as `data-*`.
-   * @cckSemantic calendar.cellTrigger.default
+   * @cckSemantic calendar.default
    */
   readonly children?: ReactNode | ((cell: CalendarCellState) => ReactNode) | undefined;
   /**

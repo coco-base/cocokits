@@ -62,6 +62,7 @@ export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>
    * When not set, the calendar keeps its own view, which starts as `defaultView`.
    *
    * @cckSemantic calendar.view
+   * @cckDefaultDiffers The prop is unset when not given; the start view is `defaultView`.
    */
   readonly view?: CalendarView | undefined;
   /**
@@ -225,6 +226,7 @@ export interface CalendarRootProps extends CalendarRootBaseProps {
    * If you do not update it after `onValueChange`, the old day stays selected.
    *
    * @cckSemantic calendar.value
+   * @cckDefaultDiffers The prop is unset when not given; the start value is `defaultValue`.
    */
   readonly value?: Date | null | undefined;
   /**
@@ -276,6 +278,7 @@ export interface RangeCalendarRootProps extends CalendarRootBaseProps {
    * If you do not update it after `onValueChange`, the old range stays selected.
    *
    * @cckSemantic calendar.value
+   * @cckDefaultDiffers The prop is unset when not given; the start value is `defaultValue`.
    */
   readonly value?: DateRange | null | undefined;
   /**
