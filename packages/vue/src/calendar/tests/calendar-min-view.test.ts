@@ -55,6 +55,34 @@ describe('Calendar minView', () => {
     expect(rootView()).toBe('year');
   });
 
+  it.each([
+    ['Enter', '{Enter}'],
+    ['Space', ' '],
+  ])('%s on a month sets the value and keeps the view', async (_name, key) => {
+    const onUpdate = vi.fn();
+    mountView(() => example({ minView: 'month', 'onUpdate:modelValue': onUpdate }));
+    day('2026-12-01').focus();
+    await userEvent.keyboard(`{ArrowLeft}${key}`);
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(onUpdate.mock.calls[0]?.[0]).toEqual(new Date(2026, 10, 1));
+    expect(rootView()).toBe('month');
+    expect(query('[data-selected]').getAttribute('data-value')).toBe('2026-11-01');
+  });
+
+  it.each([
+    ['Enter', '{Enter}'],
+    ['Space', ' '],
+  ])('%s on a year sets the value and keeps the view', async (_name, key) => {
+    const onUpdate = vi.fn();
+    mountView(() => example({ minView: 'year', 'onUpdate:modelValue': onUpdate }));
+    day('2026-01-01').focus();
+    await userEvent.keyboard(`{ArrowRight}${key}`);
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(onUpdate.mock.calls[0]?.[0]).toEqual(new Date(2027, 0, 1));
+    expect(rootView()).toBe('year');
+    expect(query('[data-selected]').getAttribute('data-value')).toBe('2027-01-01');
+  });
+
   it('a view smaller than minView is shown as minView and not emitted', () => {
     const onView = vi.fn();
     mountView(() => example({ view: 'day', minView: 'month', 'onUpdate:view': onView }));

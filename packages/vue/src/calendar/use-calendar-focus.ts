@@ -1,15 +1,18 @@
 import { onMounted, watch, type ComputedRef } from 'vue';
+import { deepActiveElement } from '@cocokits/cdk/focus';
 import { calendarAnatomy } from '@cocokits/machines/calendar';
+import { containsDeep } from '@cocokits/utils';
 
 const cellTriggerClass = calendarAnatomy.classes.cellTrigger;
 
+/** Checks by `nodeType`, not `instanceof`: an element of another document or window is not an `Element` here. */
 const isCellTrigger = (target: EventTarget | null): boolean =>
-  target instanceof Element && target.matches(`.${cellTriggerClass}`);
+  target !== null && (target as Node).nodeType === 1 && (target as Element).matches(`.${cellTriggerClass}`);
 
 /** Moves the DOM focus onto the cell that holds the focus stop. */
 export function focusTabStop(root: Element | null): void {
   const stop = root?.querySelector<HTMLElement>(`.${cellTriggerClass}[tabindex="0"]`);
-  if (stop && document.activeElement !== stop) stop.focus();
+  if (stop && deepActiveElement(stop.ownerDocument) !== stop) stop.focus();
 }
 
 /** What {@link useCalendarFocus} gives the root element. */
@@ -42,9 +45,12 @@ export function useCalendarFocus(
     focusKey,
     () => {
       const root = getRoot();
-      const active = document.activeElement;
-      // A removed cell leaves no blur event, so the flag may be stale: the focus must be on the page or in the calendar.
-      if (cellHadFocus && (active === document.body || root?.contains(active) === true)) focusTabStop(root);
+      if (!root) return;
+      const active = deepActiveElement(root.ownerDocument);
+      // A removed cell leaves no blur event, so the flag may be stale: the focus must be in the calendar or have
+      // fallen back to the page (the body, or the shadow host that holds the calendar).
+      const onPage = active === root.ownerDocument.body || (active !== null && containsDeep(active, root));
+      if (cellHadFocus && (onPage || containsDeep(root, active))) focusTabStop(root);
     },
     { flush: 'post' },
   );
@@ -56,9 +62,7 @@ export function useCalendarFocus(
       cellHadFocus = isCellTrigger(event.target);
     },
     onFocusout: (event) => {
-      const next = event.relatedTarget;
-      const root = event.currentTarget;
-      if (!(next instanceof Node) || !(root instanceof Node) || !root.contains(next)) cellHadFocus = false;
+      if (!containsDeep(event.currentTarget as Node, event.relatedTarget as Node | null)) cellHadFocus = false;
     },
   };
 }

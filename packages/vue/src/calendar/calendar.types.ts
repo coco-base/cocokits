@@ -119,6 +119,7 @@ export interface CalendarRootBaseProps extends CalendarElementProps {
    * <!-- In the script: const view = ref<CalendarView>('year'); -->
    * @cckSemantic calendar.view
    * @cckParity Bound with `v-model:view`.
+   * @cckDefaultDiffers The prop is unset when not given; the start view is `defaultView`.
    */
   readonly view?: CalendarView | undefined;
   /**
@@ -306,6 +307,7 @@ export interface CalendarRootProps extends CalendarRootBaseProps {
    * <!-- In the script: const date = ref<Date | null>(null); -->
    * @cckSemantic calendar.value
    * @cckParity Bound with `v-model`.
+   * @cckDefaultDiffers The prop is unset when not given; the start value is `defaultValue`.
    */
   readonly modelValue?: Date | null | undefined;
   /**
@@ -373,6 +375,7 @@ export interface RangeCalendarRootProps extends CalendarRootBaseProps {
    * <!-- In the script: const range = ref<DateRange | null>(null); -->
    * @cckSemantic calendar.value
    * @cckParity Bound with `v-model`.
+   * @cckDefaultDiffers The prop is unset when not given; the start value is `defaultValue`.
    */
   readonly modelValue?: DateRange | null | undefined;
   /**
