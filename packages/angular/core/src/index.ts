@@ -30,3 +30,5 @@ export { injectZoneBoundary } from './zone-boundary';
 export type { ZoneBoundary } from './zone-boundary';
 export { CCK_CONFIG, injectComponentConfig, injectLocale, provideCckConfig, provideComponentConfig } from './config';
 export type { CckGlobalConfig } from './config';
+export { injectVirtualScroll } from './virtual-scroll';
+export type { InjectVirtualScrollOptions, VirtualScrollBinding } from './virtual-scroll';
