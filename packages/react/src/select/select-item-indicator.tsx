@@ -9,7 +9,7 @@ import { SelectItemContext, useSelectContext } from './select-context';
 import { SvgIcon } from '../svg-icon';
 import type { SelectPart, SelectRenderProps } from './select.types';
 import type { SelectItemIndicatorProps } from './select-parts.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = ['aria-hidden'];
@@ -18,7 +18,7 @@ function SelectItemIndicatorImpl({ render, ref, children, ...rest }: SelectItemI
   const context = useSelectContext<unknown>('Select.ItemIndicator');
   const selected = useContext(SelectItemContext)?.selected === true;
   const iconName = usePartIcon(selectAnatomy, 'optionIndicator', children, selected);
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: {
       ...context.theme.optionIndicator,
       ...toReactProps(context.parts.optionIndicator),

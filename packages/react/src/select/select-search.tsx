@@ -8,7 +8,7 @@ import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-eff
 import { useSelectContext } from './select-context';
 import type { SelectSearchProps } from './select-extra-parts.types';
 import type { SelectPart, SelectRenderProps } from './select.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = [
@@ -34,7 +34,7 @@ function SelectSearchImpl({ ref, ...rest }: SelectSearchProps): ReactElement {
   }, [open, filter]);
 
   const machine = withoutReserved(toReactProps(search), ['onInput', 'onKeyDown']);
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: {
       ...context.theme.search,
       ...machine,

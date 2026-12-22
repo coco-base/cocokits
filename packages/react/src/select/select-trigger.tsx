@@ -9,7 +9,7 @@ import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useSelectContext } from './select-context';
 import type { SelectPart, SelectRenderProps, SelectTriggerProps } from './select.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns, with the author's `aria-*` merged in; a consumer value can never replace them. */
 const RESERVED = [
@@ -56,7 +56,7 @@ function SelectTriggerImpl({ nativeButton = true, render, ref, ...rest }: Select
     ...(nativeButton ? [] : ['type', 'disabled']),
   ]);
   const internalRef = useElementKind('Select.Trigger', nativeButton, context.setTriggerRef);
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: {
       ...context.theme.trigger,
       ...machineProps,

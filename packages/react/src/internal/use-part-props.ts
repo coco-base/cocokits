@@ -1,16 +1,19 @@
 'use client';
 
-import { isValidElement, type Ref } from 'react';
-import { mergeProps, withoutReserved } from '../internal/merge-props';
-import { useMergedRef } from '../internal/use-merged-ref';
-import type { SelectRender, SelectRenderProps } from './select.types';
+import { isValidElement, type ReactElement, type Ref } from 'react';
+import { mergeProps, withoutReserved } from './merge-props';
+import { useMergedRef } from './use-merged-ref';
 
 interface ElementProps {
   readonly ref?: Ref<HTMLElement>;
 }
 
-/** What {@link useSelectPartProps} merges. */
-export interface SelectPartPropsInput {
+/**
+ * What {@link usePartProps} merges.
+ *
+ * @typeParam P - The render props of the component the part belongs to.
+ */
+export interface PartPropsInput<P extends object> {
   /** The part's own props: theme attributes, machine props. */
   readonly ours: Readonly<Record<string, unknown>>;
   /** The consumer's props, without `ref` and `render`. */
@@ -20,21 +23,22 @@ export interface SelectPartPropsInput {
   /** The consumer's `ref`. */
   readonly ref: Ref<HTMLElement> | undefined;
   /** The consumer's `render`. */
-  readonly render: SelectRender | undefined;
-  /** An internal ref to merge in, such as the Root's registration of the trigger. */
+  readonly render: ReactElement | ((props: P) => ReactElement) | undefined;
+  /** An internal ref to merge in, such as the Root's registration of the input. */
   readonly internalRef?: Ref<HTMLElement> | undefined;
 }
 
 /**
- * The props of a Select part: the part's own props under the consumer's, with the consumer's `ref`, the `ref` of an
- * element given through `render` and the internal one merged.
+ * The props of a part: the part's own props under the consumer's, with the consumer's `ref`, the `ref` of an element
+ * given through `render` and the internal one merged.
  *
+ * @typeParam P - The render props of the component the part belongs to.
  * @param input - The part's props, the consumer's and the refs.
  * @returns The merged props, ready for the render helper.
  */
-export function useSelectPartProps(input: SelectPartPropsInput): SelectRenderProps {
+export function usePartProps<P extends object>(input: PartPropsInput<P>): P {
   const { ours, rest, reserved, ref, render, internalRef } = input;
   const elementRef = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
   const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, internalRef);
-  return mergeProps({ ...ours, ref: mergedRef }, withoutReserved(rest, reserved)) as unknown as SelectRenderProps;
+  return mergeProps({ ...ours, ref: mergedRef }, withoutReserved(rest, reserved)) as unknown as P;
 }

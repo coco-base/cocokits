@@ -6,7 +6,7 @@ import { renderElement } from '../internal/render-element';
 import { SelectGroupContext, useSelectContext } from './select-context';
 import type { SelectPart, SelectRenderProps } from './select.types';
 import type { SelectGroupProps } from './select-parts.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = ['role', 'aria-labelledby', 'aria-disabled', 'data-disabled'];
@@ -17,7 +17,7 @@ function SelectGroupImpl({ disabled = false, render, ref, ...rest }: SelectGroup
   const group = useMemo(() => ({ key, disabled }), [key, disabled]);
   // With a search, the group hides while the query matches none of its options.
   const itemKeys = context.groupItemKeys(key);
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: { ...context.theme.optionGroup, ...toReactProps(context.parts.optionGroup({ ...group, itemKeys })) },
     rest,
     reserved: RESERVED,

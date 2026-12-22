@@ -9,7 +9,7 @@ import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-eff
 import { SelectClosedContext, SelectGroupContext, SelectItemContext, useSelectContext } from './select-context';
 import type { SelectRenderProps } from './select.types';
 import type { SelectItemComponent, SelectItemProps } from './select-parts.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = ['role', 'aria-selected', 'aria-disabled', 'data-selected', 'data-highlighted', 'data-disabled'];
@@ -116,7 +116,7 @@ function SelectItemImpl<T = string>({
     }),
     [key, value, id, registerDescription, selected],
   );
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: { ...context.theme.option, ...toReactProps(optionProps) },
     rest,
     reserved: RESERVED,

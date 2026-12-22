@@ -6,14 +6,14 @@ import { renderElement } from '../internal/render-element';
 import { SelectItemContext, useSelectContext } from './select-context';
 import type { SelectPart, SelectRenderProps } from './select.types';
 import type { SelectItemTextProps } from './select-parts.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 function SelectItemTextImpl({ render, ref, ...rest }: SelectItemTextProps): ReactElement {
   const context = useSelectContext<unknown>('Select.ItemText');
   const item = useContext(SelectItemContext);
   if (item === null) throw new Error('CocoKits: <Select.ItemText> must be placed within <Select.Item>.');
   // The item reads the text of this element when a key is pressed; the element is not a label the Root renders.
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: { ...context.theme.optionContent, ...toReactProps(context.parts.optionContent) },
     rest,
     reserved: [],

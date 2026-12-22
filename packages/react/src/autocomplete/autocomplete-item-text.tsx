@@ -6,14 +6,14 @@ import { renderElement } from '../internal/render-element';
 import { AutocompleteItemContext, useAutocompleteContext } from './autocomplete-context';
 import type { AutocompleteItemTextProps } from './autocomplete-parts.types';
 import type { AutocompletePart, AutocompleteRenderProps } from './autocomplete.types';
-import { useAutocompletePartProps } from './use-autocomplete-part';
+import { usePartProps } from '../internal/use-part-props';
 
 function AutocompleteItemTextImpl({ render, ref, ...rest }: AutocompleteItemTextProps): ReactElement {
   const context = useAutocompleteContext<unknown>('Autocomplete.ItemText');
   const item = useContext(AutocompleteItemContext);
   if (item === null) throw new Error('CocoKits: <Autocomplete.ItemText> must be placed within <Autocomplete.Item>.');
   // The option reads the text of this element for the filter; the element is not a label the Root renders.
-  const props = useAutocompletePartProps({
+  const props = usePartProps<AutocompleteRenderProps>({
     ours: { ...context.theme.optionContent, ...toReactProps(context.parts.optionContent) },
     rest,
     reserved: [],

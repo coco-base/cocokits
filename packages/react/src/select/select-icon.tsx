@@ -9,7 +9,7 @@ import { SvgIcon } from '../svg-icon';
 import { useSelectContext } from './select-context';
 import type { SelectPart, SelectRenderProps } from './select.types';
 import type { SelectIconProps } from './select-parts.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = ['aria-hidden'];
@@ -17,7 +17,7 @@ const RESERVED = ['aria-hidden'];
 function SelectIconImpl({ render, ref, children, ...rest }: SelectIconProps): ReactElement {
   const context = useSelectContext<unknown>('Select.Icon');
   const iconName = usePartIcon(selectAnatomy, 'dropdownIcon', children);
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: {
       ...context.theme.dropdownIcon,
       ...toReactProps(context.parts.dropdownIcon),

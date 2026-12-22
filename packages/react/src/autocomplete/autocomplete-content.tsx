@@ -12,7 +12,7 @@ import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-eff
 import { useAutocompleteContext, type AutocompleteContextValue } from './autocomplete-context';
 import type { AutocompleteContentProps } from './autocomplete-parts.types';
 import type { AutocompletePart, AutocompleteRenderProps } from './autocomplete.types';
-import { useAutocompletePartProps } from './use-autocomplete-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = [
@@ -117,7 +117,7 @@ function AutocompleteContentLayer({
     field,
   );
   const machine = toReactProps({ ...content, 'data-side': resolved.side, 'data-align': resolved.align });
-  const props = useAutocompletePartProps({
+  const props = usePartProps<AutocompleteRenderProps>({
     ours: {
       ...context.theme.content,
       ...withoutReserved(machine, ['onMouseDown']),

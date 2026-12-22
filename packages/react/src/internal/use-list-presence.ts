@@ -2,10 +2,10 @@
 
 import { useRef, useState, type RefObject } from 'react';
 import { createPresence, type Presence } from '@cocokits/cdk/presence';
-import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 
-/** What {@link useAutocompletePresence} returns. */
-export interface AutocompletePresence {
+/** What {@link useListPresence} returns. */
+export interface ListPresence {
   /** The list element, for the exit animation. */
   readonly contentRef: RefObject<HTMLDivElement | null>;
   /** Whether the list is in the document. */
@@ -17,13 +17,13 @@ export interface AutocompletePresence {
 }
 
 /**
- * Keeps the list in the document after the Autocomplete closes until the exit animation has finished, and learns
- * from the list whether it is in the document (the input's `aria-controls` follows that fact).
+ * Keeps a list in the document after its component closes until the exit animation has finished, and learns from
+ * the list whether it is in the document (the control's `aria-controls` follows that fact).
  *
- * @param isOpen - Whether the Autocomplete is open.
+ * @param isOpen - Whether the component is open.
  * @returns The list ref, the mounted fact and its setter, and whether to keep the list rendered.
  */
-export function useAutocompletePresence(isOpen: boolean): AutocompletePresence {
+export function useListPresence(isOpen: boolean): ListPresence {
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [mounted, setMounted] = useState(false);
   const [exited, setExited] = useState(true);

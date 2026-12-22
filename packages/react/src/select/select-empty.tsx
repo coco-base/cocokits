@@ -6,7 +6,7 @@ import { renderElement } from '../internal/render-element';
 import { useSelectContext } from './select-context';
 import type { SelectEmptyProps } from './select-extra-parts.types';
 import type { SelectPart, SelectRenderProps } from './select.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = ['role'];
@@ -15,7 +15,7 @@ function SelectEmptyImpl({ render, ref, ...rest }: SelectEmptyProps): ReactEleme
   const context = useSelectContext<unknown>('Select.Empty');
   // Present on the list while the search is on and no option matches the query.
   const shown = context.parts.content['data-empty'] !== undefined;
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: { ...context.theme.empty, ...toReactProps(context.parts.empty) },
     rest,
     reserved: RESERVED,

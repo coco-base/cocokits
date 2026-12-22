@@ -6,11 +6,11 @@ import { renderElement } from '../internal/render-element';
 import { useSelectContext } from './select-context';
 import type { SelectHeaderProps } from './select-extra-parts.types';
 import type { SelectPart, SelectRenderProps } from './select.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 function SelectHeaderImpl({ render, ref, ...rest }: SelectHeaderProps): ReactElement {
   const context = useSelectContext<unknown>('Select.Header');
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: { ...context.theme.header, ...toReactProps(context.parts.header) },
     rest,
     reserved: [],

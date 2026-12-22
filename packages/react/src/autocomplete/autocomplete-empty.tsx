@@ -7,7 +7,7 @@ import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-eff
 import { useAutocompleteContext } from './autocomplete-context';
 import type { AutocompleteEmptyProps } from './autocomplete-parts.types';
 import type { AutocompletePart, AutocompleteRenderProps } from './autocomplete.types';
-import { useAutocompletePartProps } from './use-autocomplete-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = ['role'];
@@ -18,7 +18,7 @@ function AutocompleteEmptyImpl({ render, ref, ...rest }: AutocompleteEmptyProps)
   // The list stays visible while no option matches, because it holds this part.
   useIsomorphicLayoutEffect(() => registerEmpty(), [registerEmpty]);
   const shown = context.parts.content['data-empty'] !== undefined;
-  const props = useAutocompletePartProps({
+  const props = usePartProps<AutocompleteRenderProps>({
     ours: { ...context.theme.empty, ...toReactProps(context.parts.empty) },
     rest,
     reserved: RESERVED,

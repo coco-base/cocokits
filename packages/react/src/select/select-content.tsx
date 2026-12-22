@@ -14,7 +14,7 @@ import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-eff
 import { SelectClosedContext, useSelectContext, type SelectContextValue } from './select-context';
 import type { SelectPart, SelectRenderProps } from './select.types';
 import type { SelectContentProps } from './select-parts.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = [
@@ -161,7 +161,7 @@ function SelectContentLayer({
   // search input and your actions take the focus.
   const { onMouseDown } = machine;
   const { header, footer } = selectAnatomy.classes;
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: {
       ...context.theme.content,
       ...machine,

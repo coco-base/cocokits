@@ -21,7 +21,7 @@ import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-eff
 import { useAutocompleteContext } from './autocomplete-context';
 import type { AutocompleteInputProps } from './autocomplete-parts.types';
 import type { AutocompletePart, AutocompleteRenderProps } from './autocomplete.types';
-import { useAutocompletePartProps } from './use-autocomplete-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns, with the author's `aria-*` merged in; a consumer value can never replace them. */
 const RESERVED = [
@@ -92,7 +92,7 @@ function AutocompleteInputImpl({ render, ref, ...rest }: AutocompleteInputProps)
     };
   }, [element]);
 
-  const props = useAutocompletePartProps({
+  const props = usePartProps<AutocompleteRenderProps>({
     ours: {
       ...context.theme.input,
       ...withoutReserved(toReactProps(input), HANDLERS),

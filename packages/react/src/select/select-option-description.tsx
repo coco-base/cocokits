@@ -7,7 +7,7 @@ import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-eff
 import { SelectItemContext, useSelectContext } from './select-context';
 import type { SelectOptionDescriptionProps } from './select-extra-parts.types';
 import type { SelectPart, SelectRenderProps } from './select.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; the option's `aria-describedby` points at `id`. */
 const RESERVED = ['id'];
@@ -19,7 +19,7 @@ function SelectOptionDescriptionImpl({ render, ref, ...rest }: SelectOptionDescr
   const { registerDescription } = item;
   // The option is described by this part while it is mounted.
   useIsomorphicLayoutEffect(() => registerDescription(), [registerDescription]);
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: { ...context.theme.optionDescription, ...toReactProps(context.parts.optionDescription(item.item)) },
     rest,
     reserved: RESERVED,

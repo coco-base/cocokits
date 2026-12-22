@@ -10,7 +10,7 @@ import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-eff
 import { AutocompleteGroupContext, AutocompleteItemContext, useAutocompleteContext } from './autocomplete-context';
 import type { AutocompleteItemComponent, AutocompleteItemProps } from './autocomplete-parts.types';
 import type { AutocompleteRenderProps } from './autocomplete.types';
-import { useAutocompletePartProps } from './use-autocomplete-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = ['role', 'aria-selected', 'aria-disabled', 'data-selected', 'data-highlighted', 'data-disabled'];
@@ -105,7 +105,7 @@ function AutocompleteItemImpl<T = string>({
     [key, value, id, registerDescription, selected],
   );
   const machine = toReactProps(optionProps);
-  const props = useAutocompletePartProps({
+  const props = usePartProps<AutocompleteRenderProps>({
     ours: {
       ...context.theme.option,
       ...withoutReserved(machine, HANDLERS),

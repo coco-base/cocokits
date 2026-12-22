@@ -35,7 +35,7 @@ import {
   useAutocompleteHost,
 } from './use-autocomplete-host';
 import { useAutocompleteModel, type AutocompleteModelValue } from './use-autocomplete-model';
-import { useAutocompletePresence } from './use-autocomplete-presence';
+import { useListPresence } from '../internal/use-list-presence';
 import { useAutocompleteRegistry } from './use-autocomplete-registry';
 
 const NO_ARIA: AutocompleteInputAria = { label: undefined, labelledby: undefined, describedby: undefined };
@@ -142,7 +142,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
   const isOpen = model.open && interactive;
   const same = (a: T, b: T): boolean => (isItemEqualToValue ? isItemEqualToValue(a, b) : Object.is(a, b));
   const registry = useAutocompleteRegistry<T>(isOpen);
-  const presence = useAutocompletePresence(isOpen);
+  const presence = useListPresence(isOpen);
 
   const baseState = createAutocompleteState<T>({
     id,

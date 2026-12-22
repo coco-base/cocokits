@@ -54,7 +54,7 @@ import { SelectNativeError } from './select-native-error';
 import type { SelectRenderProps, SelectRootComponent, SelectRootProps } from './select.types';
 import { useSelectHighlight } from './use-select-highlight';
 import { useSelectModel } from './use-select-model';
-import { useSelectPresence } from './use-select-presence';
+import { useListPresence } from '../internal/use-list-presence';
 import { useSelectRegistry } from './use-select-registry';
 import { useSelectTrigger } from './use-select-trigger';
 
@@ -203,7 +203,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
   const same = (a: T | null, b: T | null): boolean =>
     isItemEqualToValue && a !== null && b !== null ? isItemEqualToValue(a, b) : Object.is(a, b);
   const registry = useSelectRegistry<T | null>(isOpen, same);
-  const presence = useSelectPresence(isOpen);
+  const presence = useListPresence(isOpen);
 
   const entries = normalizeItems(items);
   // The text of the option that holds the value, from the open list or the closed one, which is off the document.

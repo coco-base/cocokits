@@ -6,11 +6,11 @@ import { renderElement } from '../internal/render-element';
 import { useSelectContext } from './select-context';
 import type { SelectFooterProps } from './select-extra-parts.types';
 import type { SelectPart, SelectRenderProps } from './select.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 function SelectFooterImpl({ render, ref, ...rest }: SelectFooterProps): ReactElement {
   const context = useSelectContext<unknown>('Select.Footer');
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: { ...context.theme.footer, ...toReactProps(context.parts.footer) },
     rest,
     reserved: [],

@@ -9,7 +9,7 @@ import { SvgIcon } from '../svg-icon';
 import { AutocompleteItemContext, useAutocompleteContext } from './autocomplete-context';
 import type { AutocompleteItemIndicatorProps } from './autocomplete-parts.types';
 import type { AutocompletePart, AutocompleteRenderProps } from './autocomplete.types';
-import { useAutocompletePartProps } from './use-autocomplete-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = ['aria-hidden'];
@@ -23,7 +23,7 @@ function AutocompleteItemIndicatorImpl({
   const context = useAutocompleteContext<unknown>('Autocomplete.ItemIndicator');
   const selected = useContext(AutocompleteItemContext)?.selected === true;
   const iconName = usePartIcon(autocompleteAnatomy, 'optionIndicator', children, selected);
-  const props = useAutocompletePartProps({
+  const props = usePartProps<AutocompleteRenderProps>({
     ours: {
       ...context.theme.optionIndicator,
       ...toReactProps(context.parts.optionIndicator),

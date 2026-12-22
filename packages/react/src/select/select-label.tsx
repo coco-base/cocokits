@@ -6,7 +6,7 @@ import { renderElement } from '../internal/render-element';
 import { useSelectContext, useSelectGroup } from './select-context';
 import type { SelectPart, SelectRenderProps } from './select.types';
 import type { SelectLabelProps } from './select-parts.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = ['id'];
@@ -14,7 +14,7 @@ const RESERVED = ['id'];
 function SelectLabelImpl({ render, ref, ...rest }: SelectLabelProps): ReactElement {
   const context = useSelectContext<unknown>('Select.Label');
   const group = useSelectGroup('Select.Label');
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: { ...context.theme.optionGroupLabel, ...toReactProps(context.parts.optionGroupLabel(group)) },
     rest,
     reserved: RESERVED,

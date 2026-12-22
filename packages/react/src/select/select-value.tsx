@@ -5,7 +5,7 @@ import { toReactProps } from '@cocokits/react-core';
 import { renderElement } from '../internal/render-element';
 import { useSelectContext } from './select-context';
 import type { SelectRenderProps, SelectValueComponent, SelectValueProps } from './select.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 function SelectValueImpl<V = unknown>({
   placeholder = '',
@@ -17,7 +17,7 @@ function SelectValueImpl<V = unknown>({
   const context = useSelectContext<unknown>('Select.Value');
   const { empty, theme, parts } = context;
   const part = empty ? 'placeholder' : 'value';
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: { ...theme[part], ...toReactProps(parts[part]) },
     rest,
     reserved: [],

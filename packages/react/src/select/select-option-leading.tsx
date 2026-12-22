@@ -6,14 +6,14 @@ import { renderElement } from '../internal/render-element';
 import { useSelectContext } from './select-context';
 import type { SelectOptionLeadingProps } from './select-extra-parts.types';
 import type { SelectPart, SelectRenderProps } from './select.types';
-import { useSelectPartProps } from './use-select-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = ['aria-hidden'];
 
 function SelectOptionLeadingImpl({ render, ref, ...rest }: SelectOptionLeadingProps): ReactElement {
   const context = useSelectContext<unknown>('Select.OptionLeading');
-  const props = useSelectPartProps({
+  const props = usePartProps<SelectRenderProps>({
     ours: { ...context.theme.optionLeading, ...toReactProps(context.parts.optionLeading) },
     rest,
     reserved: RESERVED,

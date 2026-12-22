@@ -10,7 +10,7 @@ import { SvgIcon } from '../svg-icon';
 import { useAutocompleteContext } from './autocomplete-context';
 import type { AutocompleteClearProps } from './autocomplete-parts.types';
 import type { AutocompletePart, AutocompleteRenderProps } from './autocomplete.types';
-import { useAutocompletePartProps } from './use-autocomplete-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = ['type', 'tabIndex', 'aria-label', 'hidden', 'disabled', 'data-disabled'];
@@ -19,7 +19,7 @@ function AutocompleteClearImpl({ render, ref, children, ...rest }: AutocompleteC
   const context = useAutocompleteContext<unknown>('Autocomplete.Clear');
   const { clear } = context.parts;
   const iconName = usePartIcon(autocompleteAnatomy, 'clear', children);
-  const props = useAutocompletePartProps({
+  const props = usePartProps<AutocompleteRenderProps>({
     ours: {
       ...context.theme.clear,
       ...withoutReserved(toReactProps(clear), ['onClick']),

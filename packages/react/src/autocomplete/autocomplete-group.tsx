@@ -6,7 +6,7 @@ import { renderElement } from '../internal/render-element';
 import { AutocompleteGroupContext, useAutocompleteContext } from './autocomplete-context';
 import type { AutocompleteGroupProps } from './autocomplete-parts.types';
 import type { AutocompletePart, AutocompleteRenderProps } from './autocomplete.types';
-import { useAutocompletePartProps } from './use-autocomplete-part';
+import { usePartProps } from '../internal/use-part-props';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = ['role', 'aria-labelledby', 'aria-disabled', 'data-disabled'];
@@ -17,7 +17,7 @@ function AutocompleteGroupImpl({ disabled = false, render, ref, ...rest }: Autoc
   const group = useMemo(() => ({ key, disabled }), [key, disabled]);
   // The group hides while the text matches none of its options.
   const itemKeys = context.groupItemKeys(key);
-  const props = useAutocompletePartProps({
+  const props = usePartProps<AutocompleteRenderProps>({
     ours: { ...context.theme.optionGroup, ...toReactProps(context.parts.optionGroup({ ...group, itemKeys })) },
     rest,
     reserved: RESERVED,
