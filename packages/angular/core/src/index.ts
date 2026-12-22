@@ -42,3 +42,5 @@ export type { AsyncDataBinding, InjectAsyncDataOptions } from './async-data';
 export { injectLoadingAnnouncer } from './loading-announcer';
 export type { InjectLoadingAnnouncerOptions } from './loading-announcer';
 export { CckLoadingView } from './loading-view';
+export { injectVirtualScroll } from './virtual-scroll';
+export type { InjectVirtualScrollOptions, VirtualScrollBinding } from './virtual-scroll';
