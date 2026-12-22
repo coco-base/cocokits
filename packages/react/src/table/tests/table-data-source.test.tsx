@@ -125,6 +125,17 @@ describe('useTableData, local rows', () => {
     expect(host.source().pageIndex).toBe(0);
   });
 
+  it('keeps the page index inside the pages, at the start and after a write', () => {
+    const host = mount({ data: orders, defaultQuery: { pageSize: 10, pageIndex: 5 } });
+    expect(host.source().pageIndex).toBe(2);
+    expect(host.source().query.pageIndex).toBe(2);
+    act(() => {
+      host.source().setPageIndex(9);
+    });
+    expect(host.source().pageIndex).toBe(2);
+    expect(host.source().query.pageIndex).toBe(2);
+  });
+
   it('writes pageIndex and pageSize with their setters', () => {
     const host = mount({ data: orders, defaultQuery: { pageSize: 10 } });
     act(() => {

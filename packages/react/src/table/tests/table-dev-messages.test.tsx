@@ -75,7 +75,14 @@ describe('Table development messages', () => {
       0,
     ],
     ['an aria-label', <Table.Root key="2" aria-label="Orders" />, 0],
-    ['an aria-labelledby', <Table.Root key="3" aria-labelledby="x" />, 0],
+    [
+      'an aria-labelledby',
+      <div key="3">
+        <span id="orders-name">Orders</span>
+        <Table.Root aria-labelledby="orders-name" />
+      </div>,
+      0,
+    ],
     ['no name', <Table.Root key="4" />, 1],
   ])('warns once about the name of a table with %s: %i', (_name, ui, count) => {
     const { error, warn } = spies();

@@ -3,10 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getPageCount } from '@cocokits/machines/paginator';
 import {
+  changeTableQuery,
   clampTablePageIndex,
-  isTableQueryReset,
+  defaultTableQuery,
+  isSameTableQuery,
+  isTableFilterChange,
   pageTableRows,
   queryTableRows,
+  setTableColumnFilter,
   type TableColumnFilter,
   type TableColumnOptions,
   type TableDataPage,
@@ -102,33 +106,6 @@ export interface TableData<Row> {
 const DEFAULT_FILTER_DELAY = 300;
 const NO_ROWS: readonly never[] = [];
 const EMPTY_PAGE: TableDataPage<never> = { rows: NO_ROWS, length: 0 };
-const START_QUERY: TableQuery = { sort: null, filterText: '', columnFilters: [], pageIndex: 0, pageSize: undefined };
-
-const isEmptyValue = (value: unknown): boolean =>
-  value === '' || value === null || value === undefined || (Array.isArray(value) && value.length === 0);
-
-/** A query is the same when nothing the user can see changed; the data source keeps one object until then. */
-const sameQuery = (a: TableQuery, b: TableQuery): boolean =>
-  !isTableQueryReset(a, b) && a.pageIndex === b.pageIndex && a.pageSize === b.pageSize;
-
-/**
- * Changes some fields of a query. A change of `sort`, `filterText` or `columnFilters` sends `pageIndex` back to 0,
- * unless the same change sets `pageIndex`. An equal result is the old object.
- */
-function changeQuery(previous: TableQuery, patch: Partial<TableQuery>): TableQuery {
-  const next: TableQuery = { ...previous, ...patch };
-  const resets = !('pageIndex' in patch) && isTableQueryReset(previous, next);
-  const result = resets ? { ...next, pageIndex: 0 } : next;
-  return sameQuery(previous, result) ? previous : result;
-}
-
-/** Whether only `filterText` or `columnFilters` changed, so a server waits for more typing. */
-const onlyFilters = (previous: TableQuery, next: TableQuery): boolean =>
-  next.pageSize === previous.pageSize &&
-  next.sort?.column === previous.sort?.column &&
-  next.sort?.direction === previous.sort?.direction &&
-  isTableQueryReset(previous, next) &&
-  (next.pageIndex === previous.pageIndex || next.pageIndex === 0);
 
 interface ServedPage<Row> {
   readonly page: TableDataPage<Row>;
@@ -161,7 +138,7 @@ function useServedPage<Row>(
     if (!enabled) return undefined;
     const previous = seen.current;
     seen.current = query;
-    if (previous === undefined || !onlyFilters(previous, query)) {
+    if (previous === undefined || !isTableFilterChange(previous, query)) {
       setReleased(query);
       return undefined;
     }
@@ -224,7 +201,7 @@ function useServedPage<Row>(
 export function useTableData<Row>(options: TableDataOptions<Row> = {}): TableData<Row> {
   const { data, load, columns, matchers, filterPredicate, filterDelay = DEFAULT_FILTER_DELAY } = options;
   const isLocal = data !== undefined;
-  const [defaults] = useState<TableQuery>(() => ({ ...START_QUERY, ...options.defaultQuery }));
+  const [defaults] = useState<TableQuery>(() => ({ ...defaultTableQuery, ...options.defaultQuery }));
   const [state, setState] = useState<TableQuery>(defaults);
   const locale = useLocale();
   const { matchers: configMatchers, comparators } = useTableConfig();
@@ -251,7 +228,7 @@ export function useTableData<Row>(options: TableDataOptions<Row> = {}): TableDat
   const length = filtered?.length ?? 0;
   // Rows that shrink below the page move the page to the last one, in the same render.
   const pageIndex = filtered === undefined ? state.pageIndex : clampTablePageIndex(state.pageIndex, length, pageSize);
-  if (pageIndex !== state.pageIndex) setState((current) => changeQuery(current, { pageIndex }));
+  if (pageIndex !== state.pageIndex) setState((current) => changeTableQuery(current, { pageIndex }));
   const query = pageIndex === state.pageIndex ? state : { ...state, pageIndex };
 
   const served = useServedPage<Row>(load, !isLocal && load !== undefined, query, filterDelay);
@@ -260,30 +237,27 @@ export function useTableData<Row>(options: TableDataOptions<Row> = {}): TableDat
   const total = filtered === undefined ? served.page.length : length;
 
   const setSort = useCallback((next: TableSort | null) => {
-    setState((current) => changeQuery(current, { sort: next }));
+    setState((current) => changeTableQuery(current, { sort: next }));
   }, []);
   const setFilterText = useCallback((next: string) => {
-    setState((current) => changeQuery(current, { filterText: next }));
+    setState((current) => changeTableQuery(current, { filterText: next }));
   }, []);
   const setColumnFilters = useCallback((next: readonly TableColumnFilter[]) => {
-    setState((current) => changeQuery(current, { columnFilters: next }));
+    setState((current) => changeTableQuery(current, { columnFilters: next }));
   }, []);
   const setPageIndex = useCallback((next: number) => {
-    setState((current) => changeQuery(current, { pageIndex: next }));
+    setState((current) => changeTableQuery(current, { pageIndex: next }));
   }, []);
   const setPageSize = useCallback((next: number | undefined) => {
-    setState((current) => changeQuery(current, { pageSize: next }));
+    setState((current) => changeTableQuery(current, { pageSize: next }));
   }, []);
   const setColumnFilter = useCallback((column: string, value: unknown, match?: string) => {
-    setState((current) => {
-      const others = current.columnFilters.filter((filter) => filter.column !== column);
-      if (isEmptyValue(value)) return changeQuery(current, { columnFilters: others });
-      const filter: TableColumnFilter = match === undefined ? { column, value } : { column, value, match };
-      return changeQuery(current, { columnFilters: [...others, filter] });
-    });
+    setState((current) =>
+      changeTableQuery(current, { columnFilters: setTableColumnFilter(current.columnFilters, column, value, match) }),
+    );
   }, []);
   const reset = useCallback(() => {
-    setState((current) => (sameQuery(current, defaults) ? current : defaults));
+    setState((current) => (isSameTableQuery(current, defaults) ? current : defaults));
   }, [defaults]);
 
   return {

@@ -10,6 +10,7 @@ import {
   type TableState,
 } from '@cocokits/machines/table';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
+import { hasAccessibleName } from '@cocokits/utils';
 import { isDevelopment } from '../internal/dev';
 import { mergeProps } from '../internal/merge-props';
 import { useControllableState } from '../internal/use-controllable-state';
@@ -26,11 +27,7 @@ function useNameCheck(element: RefObject<HTMLTableElement | null>): void {
   useEffect(() => {
     const table = element.current;
     if (!isDevelopment() || warned.current || table === null) return;
-    const named =
-      Array.from(table.children).some((child) => child.localName === 'caption') ||
-      table.hasAttribute('aria-label') ||
-      table.hasAttribute('aria-labelledby');
-    if (named) return;
+    if (hasAccessibleName(table)) return;
     warned.current = true;
     console.warn(tableMessages.tableWithoutName);
   }, [element]);
