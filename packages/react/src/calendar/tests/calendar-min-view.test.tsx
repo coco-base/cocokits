@@ -53,6 +53,34 @@ describe('Calendar minView', () => {
     expect(rootView()).toBe('year');
   });
 
+  it.each([
+    ['Enter', '{Enter}'],
+    ['Space', ' '],
+  ])('%s on a month sets the value and keeps the view', async (_name, key) => {
+    const onValueChange = vi.fn();
+    render(<Example minView="month" onValueChange={onValueChange} />);
+    day('2026-12-01').focus();
+    await userEvent.keyboard(`{ArrowLeft}${key}`);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange.mock.calls[0]?.[0]).toEqual(new Date(2026, 10, 1));
+    expect(rootView()).toBe('month');
+    expect(query('[data-selected]').getAttribute('data-value')).toBe('2026-11-01');
+  });
+
+  it.each([
+    ['Enter', '{Enter}'],
+    ['Space', ' '],
+  ])('%s on a year sets the value and keeps the view', async (_name, key) => {
+    const onValueChange = vi.fn();
+    render(<Example minView="year" onValueChange={onValueChange} />);
+    day('2026-01-01').focus();
+    await userEvent.keyboard(`{ArrowRight}${key}`);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange.mock.calls[0]?.[0]).toEqual(new Date(2027, 0, 1));
+    expect(rootView()).toBe('year');
+    expect(query('[data-selected]').getAttribute('data-value')).toBe('2027-01-01');
+  });
+
   it('a controlled view smaller than minView is shown as minView and not reported', () => {
     const onViewChange = vi.fn();
     render(<Example view="day" minView="month" onViewChange={onViewChange} />);

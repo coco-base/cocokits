@@ -103,6 +103,72 @@ describe('Calendar keyboard in the year and month views', () => {
   });
 });
 
+describe('Calendar keyboard in the month view', () => {
+  /** The month view of 2027: the year view, one year on, Enter. The focus is on 2027-12-01. */
+  async function openMonths(): Promise<void> {
+    await userEvent.click(screen.getByRole('button', { name: /choose month and year/ }));
+    tabStop()?.focus();
+    await userEvent.keyboard('{ArrowRight}{Enter}');
+    expect(heading()).toBe('2027');
+  }
+
+  /** Each row: keys pressed in the month view of 2027, the heading and the focused month after them. */
+  const MONTH_KEYS: readonly (readonly [string, string, string, string])[] = [
+    ['Home (first month of the year)', '{Home}', '2027', '2027-01-01'],
+    ['End (last month of the year)', '{End}', '2027', '2027-12-01'],
+    ['PageUp (previous year)', '{PageUp}', '2026', '2026-12-01'],
+    ['PageDown (next year)', '{PageDown}', '2028', '2028-12-01'],
+    ['Shift+PageUp (ten years back)', '{Shift>}{PageUp}{/Shift}', '2017', '2017-12-01'],
+    ['Shift+PageDown (ten years on)', '{Shift>}{PageDown}{/Shift}', '2037', '2037-12-01'],
+  ];
+
+  it.each(MONTH_KEYS)('%s moves the focus to the new month', async (_name, keys, expectedHeading, expected) => {
+    render(<Example />);
+    await openMonths();
+    await userEvent.keyboard(keys);
+    expect(heading()).toBe(expectedHeading);
+    expect(document.activeElement?.getAttribute('data-value')).toBe(expected);
+    expect(tabStop()).toBe(document.activeElement);
+  });
+});
+
+describe('Calendar keyboard in the year view, by ten pages', () => {
+  /** Each row: keys pressed in the year view of 2016 to 2039, the heading and the focused year after them. */
+  const YEAR_KEYS: readonly (readonly [string, string, string, string])[] = [
+    ['Shift+PageDown (ten pages on)', '{Shift>}{PageDown}{/Shift}', '2256 – 2279', '2266-01-01'],
+    ['Shift+PageUp (ten pages back)', '{Shift>}{PageUp}{/Shift}', '1776 – 1799', '1786-01-01'],
+  ];
+
+  it.each(YEAR_KEYS)('%s moves the focus to the new year', async (_name, keys, expectedHeading, expected) => {
+    render(<Example />);
+    await userEvent.click(screen.getByRole('button', { name: /choose month and year/ }));
+    tabStop()?.focus();
+    await userEvent.keyboard(keys);
+    expect(heading()).toBe(expectedHeading);
+    expect(document.activeElement?.getAttribute('data-value')).toBe(expected);
+    expect(tabStop()).toBe(document.activeElement);
+  });
+});
+
+describe('Calendar keyboard, Tab order', () => {
+  it('goes through the previous button, the view trigger, the next button and the one cell stop', async () => {
+    render(<Example />);
+    prev().focus();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /choose month and year/ }));
+    await userEvent.tab();
+    expect(document.activeElement).toBe(next());
+    await userEvent.tab();
+    expect(document.activeElement).toBe(tabStop());
+    expect(document.querySelectorAll('.cck-calendar__cell-trigger[tabindex="0"]')).toHaveLength(1);
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(next());
+    await userEvent.tab({ shift: true });
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(prev());
+  });
+});
+
 describe('Calendar focus after a change', () => {
   it('keeps the focus on the page buttons and the view button', async () => {
     render(<Example />);

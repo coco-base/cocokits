@@ -63,13 +63,11 @@ function coerceValue(
   return selection === 'single' ? coerceDate(raw) : null;
 }
 
-/** Gives back the previous date while the new one is the same instant, so a new `Date` object does not re-render. */
-function useStableDate<T extends Date | null>(next: T): T {
-  const [stable, setStable] = useState(next);
-  if (stable?.getTime() === next?.getTime()) return stable;
-  setStable(next);
-  return next;
-}
+/** The time number of a date, or `null`: the key a stable `Date` object hangs on. */
+const timeOf = (date: Date | null): number | null => (date === null ? null : date.getTime());
+
+/** A `Date` object that changes only when the time number changes, so a new object of the same instant is no change. */
+const dateAt = (time: number | null): Date | null => (time === null ? null : new Date(time));
 
 type ValueHandler = (value: Date | DateRange, details: CalendarChangeDetails) => void;
 
@@ -110,8 +108,10 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
   const id = useId();
   const locale = useLocale(localeProp);
   const config = useCalendarConfig({ firstDayOfWeek, weekdayFormat, fixedWeeks, labels, dayConfig });
-  const min = useStableDate(coerceDate(minProp));
-  const max = useStableDate(coerceDate(maxProp));
+  const minTime = timeOf(coerceDate(minProp));
+  const maxTime = timeOf(coerceDate(maxProp));
+  const min = useMemo(() => dateAt(minTime), [minTime]);
+  const max = useMemo(() => dateAt(maxTime), [maxTime]);
 
   // Read once: the clock is read here, but the machine gets `today` only after mount, so the server marks no day.
   const [created] = useState(() => new Date());
@@ -154,7 +154,8 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
   const [anchor, setAnchor] = useState<Date | null>(null);
   const [preview, setPreview] = useState<Date | null>(null);
 
-  const focusedDate = useStableDate(getInitialFocusedDate({ startAt: rawFocus, today: created, min, max }));
+  const focusedTime = getInitialFocusedDate({ startAt: rawFocus, today: created, min, max }).getTime();
+  const focusedDate = useMemo(() => new Date(focusedTime), [focusedTime]);
 
   const machineState = useMemo<MachineState>(
     () => ({

@@ -1,18 +1,21 @@
 'use client';
 
 import { useRef, type FocusEvent, type RefObject } from 'react';
+import { deepActiveElement } from '@cocokits/cdk/focus';
 import { calendarAnatomy } from '@cocokits/machines/calendar';
+import { containsDeep } from '@cocokits/utils';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 
 const cellTriggerClass = calendarAnatomy.classes.cellTrigger;
 
+/** Checks by `nodeType`, not `instanceof`: an element of another document or window is not an `Element` here. */
 const isCellTrigger = (target: EventTarget): boolean =>
-  target instanceof Element && target.matches(`.${cellTriggerClass}`);
+  (target as Node).nodeType === 1 && (target as Element).matches(`.${cellTriggerClass}`);
 
 /** Moves the DOM focus onto the cell that holds the focus stop. */
 export function focusTabStop(root: HTMLElement | null): void {
   const stop = root?.querySelector<HTMLElement>(`.${cellTriggerClass}[tabindex="0"]`);
-  if (stop && document.activeElement !== stop) stop.focus();
+  if (stop && deepActiveElement(stop.ownerDocument) !== stop) stop.focus();
 }
 
 /** What {@link useCalendarFocus} gives the root element. */
@@ -40,10 +43,14 @@ export function useCalendarFocus(focusKey: string, autoFocus: boolean): Calendar
   useIsomorphicLayoutEffect(() => {
     if (lastKey.current === focusKey) return;
     lastKey.current = focusKey;
-    const active = document.activeElement;
-    // A removed cell leaves no blur event, so the flag may be stale: the focus must be on the page or in the calendar.
-    if (cellHadFocus.current && (active === document.body || rootRef.current?.contains(active) === true)) {
-      focusTabStop(rootRef.current);
+    const root = rootRef.current;
+    if (!root) return;
+    const active = deepActiveElement(root.ownerDocument);
+    // A removed cell leaves no blur event, so the flag may be stale: the focus must be in the calendar or have
+    // fallen back to the page (the body, or the shadow host that holds the calendar).
+    const onPage = active === root.ownerDocument.body || (active !== null && containsDeep(active, root));
+    if (cellHadFocus.current && (onPage || containsDeep(root, active))) {
+      focusTabStop(root);
     }
   });
 
@@ -57,8 +64,7 @@ export function useCalendarFocus(focusKey: string, autoFocus: boolean): Calendar
       cellHadFocus.current = isCellTrigger(event.target);
     },
     onBlur: (event) => {
-      const next = event.relatedTarget;
-      if (!(next instanceof Node) || !event.currentTarget.contains(next)) cellHadFocus.current = false;
+      if (!containsDeep(event.currentTarget, event.relatedTarget)) cellHadFocus.current = false;
     },
   };
 }
