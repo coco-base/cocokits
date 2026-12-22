@@ -1,8 +1,7 @@
 'use client';
 
 import {
-  cloneElement,
-  isValidElement,
+  createElement,
   useCallback,
   useId,
   useRef,
@@ -35,13 +34,11 @@ import type { ChangeDetails } from '@cocokits/shared';
 import { useFormFieldContext } from './form-field-context';
 import { FormHiddenInputs } from './form-hidden-inputs';
 import { mergeProps, withoutReserved } from './merge-props';
-import { renderElement, type RenderProp } from './render-element';
 import { useControlHandle } from './use-control-handle';
 import { useControllableState } from './use-controllable-state';
 import { useControlClaim, useControlReport } from './use-field-control';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 import { useMergedRef } from './use-merged-ref';
-import type { SegmentedFieldRenderProps } from './segmented-field.types';
 import { useUnnamedWarning } from './use-unnamed-warning';
 
 const NAME_FIX =
@@ -363,17 +360,21 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   });
   const attachRoot = useMergedRef<HTMLElement>(rootElement, handleRef, undefined);
 
+  // The callback stays stable and reads the latest handlers, so the `beforeinput` listeners never go stale.
+  const inputApi = useRef({ dispatch, dispatchKey });
+  useIsomorphicLayoutEffect(() => {
+    inputApi.current = { dispatch, dispatchKey };
+  });
   const onBeforeInput = useCallback((event: InputEvent, segment: FieldSegment): void => {
     if (event.isComposing) return;
     event.preventDefault();
     const { inputType, data } = event;
-    if (inputType === 'deleteContentBackward') dispatchKey(event, segment, 'Backspace');
-    else if (inputType === 'deleteContentForward') dispatchKey(event, segment, 'Delete');
+    const api = inputApi.current;
+    if (inputType === 'deleteContentBackward') api.dispatchKey(event, segment, 'Backspace');
+    else if (inputType === 'deleteContentForward') api.dispatchKey(event, segment, 'Delete');
     else if (inputType === 'insertText' && data) {
-      dispatch({ type: 'SEGMENT.TYPE', unit: segment.type as EditableUnit, text: data, today: new Date() }, event);
+      api.dispatch({ type: 'SEGMENT.TYPE', unit: segment.type as EditableUnit, text: data, today: new Date() }, event);
     }
-    // The handlers below read the latest values, so this callback never goes stale.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onSegmentKeyDown = (event: KeyboardEvent<HTMLElement>, segment: FieldSegment): void => {
@@ -444,8 +445,6 @@ export interface SegmentElementProps<R extends string = never> {
   readonly segment: FieldSegment;
   /** The theme `data-*` attributes of the segment part. */
   readonly themeAttrs?: Readonly<Record<string, string | undefined>> | undefined;
-  /** The author's `render` prop. */
-  readonly render?: RenderProp<SegmentedFieldRenderProps, undefined> | undefined;
   /** The author's ref. */
   readonly ref?: Ref<HTMLElement> | undefined;
   /** The author's other props, which pass through. */
@@ -464,13 +463,11 @@ export function SegmentElement<R extends string = never>({
   handle,
   segment,
   themeAttrs,
-  render,
   ref,
   ...rest
 }: SegmentElementProps<R>): ReactElement {
   const node = useRef<HTMLElement | null>(null);
-  const elementRef = isValidElement<{ ref?: Ref<HTMLElement> }>(render) ? render.props.ref : undefined;
-  const merged = useMergedRef<HTMLElement>(ref, elementRef, node);
+  const merged = useMergedRef<HTMLElement>(ref, undefined, node);
   const { onBeforeInput } = handle;
   const { type, isEditable } = segment;
   // React has no native `beforeinput` prop: its `onBeforeInput` is built from other events and cannot cancel the edit.
@@ -491,9 +488,5 @@ export function SegmentElement<R extends string = never>({
     { ...themeAttrs, ...handle.getSegmentProps(segment), ref: merged, children: segment.text },
     withoutReserved(rest, SEGMENT_RESERVED),
   );
-  // The text of the segment wins over the children of an element given through `render`.
-  const element = isValidElement<{ children?: undefined }>(render)
-    ? cloneElement(render, { children: undefined })
-    : render;
-  return renderElement(element as RenderProp<Record<string, unknown>, undefined> | undefined, 'span', props, undefined);
+  return createElement('span', props);
 }

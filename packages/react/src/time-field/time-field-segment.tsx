@@ -20,12 +20,12 @@ interface TimeFieldSegmentComponent {
 }
 
 /**
- * One segment of the time: a number to type or step, or the fixed text between two numbers.
- * An editable segment has `role="spinbutton"` and a name from its unit and the field. A fixed text is hidden from
- * a screen reader.
+ * One segment of the time: a number to type or step, or the fixed text between two numbers. It renders a `<span>`.
  *
- * Give it one entry of the function in `children` of the root. Without that function the root renders every
- * segment itself.
+ * @remarks
+ * An editable segment has `role="spinbutton"` and a name from its unit and the field. A fixed text is hidden from
+ * a screen reader. Give it one entry of the function in `children` of the root. Without that function the root
+ * renders every segment itself.
  *
  * @cckPart segment
  * @param props - The segment and the span props.

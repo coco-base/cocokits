@@ -195,6 +195,7 @@ describe('emitted modules keep their "use client"', () => {
       'internal/form-hidden-inputs.js',
       'internal/overlay-arrow.js',
       'internal/radio-group-context.js',
+      'internal/segmented-field-root.js',
       'internal/segmented-field.js',
       'internal/shared-trigger.js',
       'internal/time-field-config.js',

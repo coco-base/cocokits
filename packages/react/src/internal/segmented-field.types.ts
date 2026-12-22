@@ -84,15 +84,17 @@ export interface SegmentedFieldBaseProps extends Omit<ComponentPropsWithRef<'div
    * <DateField.Root aria-label="Birthday">
    *   {(segment) => <DateField.Segment segment={segment} />}
    * </DateField.Root>
-   * @cckSemantic *.segments
+   * @cckSemantic none
+   * @cckParity When not set, the root renders a default segment for each unit.
    */
   readonly children?: ((segment: FieldSegment) => ReactNode) | undefined;
   /**
    * The value: a `Date`, an ISO text, or `null` for an empty field. Setting it makes the field controlled.
    *
    * @remarks
-   * If you do not update it after `onValueChange`, the old value stays. A field that has some segments filled has no
-   * value yet, so it holds `null`.
+   * If you do not update it after `onValueChange`, the old value stays. A half-filled field keeps the last value, or
+   * holds `null` when it had none. Clearing every segment gives `null`. With `required`, a native submit is blocked
+   * while the value is `null`.
    *
    * @cckSemantic *.value
    * @defaultValue null
@@ -258,7 +260,10 @@ export interface SegmentedFieldBaseProps extends Omit<ComponentPropsWithRef<'div
   readonly render?: RenderProp<SegmentedFieldRenderProps, undefined> | undefined;
 }
 
-/** Props that the `Segment` parts of both fields share. Native `span` props pass through. */
+/**
+ * Props that the `Segment` parts of both fields share. A segment is always a `<span>`: native `span` props pass
+ * through and `ref` reaches it.
+ */
 export interface SegmentedFieldSegmentBaseProps extends Omit<
   ComponentPropsWithRef<'span'>,
   'color' | 'children' | 'id' | 'role'
@@ -270,15 +275,4 @@ export interface SegmentedFieldSegmentBaseProps extends Omit<
    * @cckParity The segment this part shows, given by the function in `children` of the root.
    */
   readonly segment: FieldSegment;
-  /**
-   * Replaces the segment element. Pass an element, or a function of the segment props that returns an element.
-   *
-   * When not set, the segment is a `<span>`.
-   *
-   * @remarks
-   * The function form does not work from a Server Component.
-   * @cckSemantic none
-   * @cckParity Replaces the rendered element with the `render` prop.
-   */
-  readonly render?: RenderProp<SegmentedFieldRenderProps, undefined> | undefined;
 }
