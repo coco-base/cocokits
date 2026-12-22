@@ -12,7 +12,7 @@ defineSlots<{
    * @example
    * <TableEmptyCell colspan="3">No orders</TableEmptyCell>
    *
-   * @cckSemantic table.emptyCell.default
+   * @cckSemantic table.default
    * @cckParity The content of the part.
    */
   default?(): unknown;

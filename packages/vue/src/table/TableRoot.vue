@@ -8,6 +8,7 @@ import {
   type TableEvent,
   type TableState,
 } from '@cocokits/machines/table';
+import { hasAccessibleName } from '@cocokits/utils';
 import { isDevelopment, useThemeAttrs } from '@cocokits/vue-core';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useTableConfig } from './table.config';
@@ -80,11 +81,7 @@ const element = useTemplateRef<HTMLTableElement>('root');
 onMounted(() => {
   const table = element.value;
   if (!isDevelopment() || table === null) return;
-  const named =
-    Array.from(table.children).some((child) => child.localName === 'caption') ||
-    table.hasAttribute('aria-label') ||
-    table.hasAttribute('aria-labelledby');
-  if (!named) console.warn(tableMessages.tableWithoutName);
+  if (!hasAccessibleName(table)) console.warn(tableMessages.tableWithoutName);
 });
 
 const bound = computed(() => mergeProps(themeAttrs.value.root, attrs, { ...getTablePartProps('root') }));

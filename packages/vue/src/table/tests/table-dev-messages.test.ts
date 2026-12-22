@@ -70,7 +70,7 @@ describe('Table development messages', () => {
   it.each([
     ['a caption', captionedView(), 0],
     ['an aria-label', () => h(TableRoot, { 'aria-label': 'Orders' }), 0],
-    ['an aria-labelledby', () => h(TableRoot, { 'aria-labelledby': 'x' }), 0],
+    ['an aria-labelledby', () => [h('span', { id: 'n' }, 'Name'), h(TableRoot, { 'aria-labelledby': 'n' })], 0],
     ['no name', () => h(TableRoot), 1],
   ])('warns about the name of a table with %s: %i', (_name, view, count) => {
     const { error, warn } = spies();

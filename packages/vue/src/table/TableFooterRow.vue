@@ -12,7 +12,7 @@ defineSlots<{
    * @example
    * <TableFooterRow><TableFooterCell>Sum</TableFooterCell></TableFooterRow>
    *
-   * @cckSemantic table.footerRow.default
+   * @cckSemantic table.default
    * @cckParity The content of the part.
    */
   default?(): unknown;

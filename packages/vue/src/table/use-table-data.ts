@@ -12,10 +12,14 @@ import {
 } from 'vue';
 import { getPageCount } from '@cocokits/machines/paginator';
 import {
+  changeTableQuery,
   clampTablePageIndex,
-  isTableQueryReset,
+  defaultTableQuery,
+  isSameTableQuery,
+  isTableFilterChange,
   pageTableRows,
   queryTableRows,
+  setTableColumnFilter,
   type TableColumnFilter,
   type TableColumnOptions,
   type TableDataPage,
@@ -102,33 +106,6 @@ export interface TableData<Row> {
 const DEFAULT_FILTER_DELAY = 300;
 const NO_ROWS: readonly never[] = [];
 const EMPTY_PAGE: TableDataPage<never> = { rows: NO_ROWS, length: 0 };
-const START_QUERY: TableQuery = { sort: null, filterText: '', columnFilters: [], pageIndex: 0, pageSize: undefined };
-
-const isEmptyValue = (value: unknown): boolean =>
-  value === '' || value === null || value === undefined || (Array.isArray(value) && value.length === 0);
-
-/** A query is the same when nothing the user can see changed; the data source keeps one object until then. */
-const sameQuery = (a: TableQuery, b: TableQuery): boolean =>
-  !isTableQueryReset(a, b) && a.pageIndex === b.pageIndex && a.pageSize === b.pageSize;
-
-/**
- * Changes some fields of a query. A change of `sort`, `filterText` or `columnFilters` sends `pageIndex` back to 0,
- * unless the same change sets `pageIndex`. An equal result is the old object.
- */
-function changeQuery(previous: TableQuery, patch: Partial<TableQuery>): TableQuery {
-  const next: TableQuery = { ...previous, ...patch };
-  const resets = !('pageIndex' in patch) && isTableQueryReset(previous, next);
-  const result = resets ? { ...next, pageIndex: 0 } : next;
-  return sameQuery(previous, result) ? previous : result;
-}
-
-/** Whether only `filterText` or `columnFilters` changed, so a server waits for more typing. */
-const onlyFilters = (previous: TableQuery, next: TableQuery): boolean =>
-  next.pageSize === previous.pageSize &&
-  next.sort?.column === previous.sort?.column &&
-  next.sort?.direction === previous.sort?.direction &&
-  isTableQueryReset(previous, next) &&
-  (next.pageIndex === previous.pageIndex || next.pageIndex === 0);
 
 interface ServedPage<Row> {
   readonly page: Readonly<Ref<TableDataPage<Row>>>;
@@ -188,7 +165,7 @@ function useServedPage<Row>(
     watch(query, (next, previous) => {
       clearTimeout(timer);
       if (!enabled.value) return;
-      if (!onlyFilters(previous, next)) {
+      if (!isTableFilterChange(previous, next)) {
         release(next);
         return;
       }
@@ -234,7 +211,7 @@ export function useTableData<Row>(options: TableDataOptions<Row> = {}): TableDat
   const { load, columns, matchers, filterPredicate, filterDelay = DEFAULT_FILTER_DELAY } = options;
   const isLocal = options.data !== undefined;
   const data = computed(() => (options.data === undefined ? undefined : toValue(options.data)));
-  const defaults: TableQuery = { ...START_QUERY, ...options.defaultQuery };
+  const defaults: TableQuery = { ...defaultTableQuery, ...options.defaultQuery };
   const state = shallowRef<TableQuery>(defaults);
   const locale = useLocale();
   const config = useTableConfig();
@@ -277,14 +254,14 @@ export function useTableData<Row>(options: TableDataOptions<Row> = {}): TableDat
   watch(
     pageIndex,
     (clamped) => {
-      if (clamped !== state.value.pageIndex) state.value = changeQuery(state.value, { pageIndex: clamped });
+      if (clamped !== state.value.pageIndex) state.value = changeTableQuery(state.value, { pageIndex: clamped });
     },
     { flush: 'sync' },
   );
   const query = computed<TableQuery>((previous) => {
     const next =
       pageIndex.value === state.value.pageIndex ? state.value : { ...state.value, pageIndex: pageIndex.value };
-    return previous !== undefined && sameQuery(previous, next) ? previous : next;
+    return previous !== undefined && isSameTableQuery(previous, next) ? previous : next;
   });
 
   const served = useServedPage<Row>(
@@ -305,7 +282,7 @@ export function useTableData<Row>(options: TableDataOptions<Row> = {}): TableDat
     return computed({
       get: () => (key === 'pageIndex' ? pageIndex.value : state.value[key]) as TableQuery[Key],
       set: (next) => {
-        state.value = changeQuery(state.value, { [key]: next });
+        state.value = changeTableQuery(state.value, { [key]: next });
       },
     });
   }
@@ -324,17 +301,13 @@ export function useTableData<Row>(options: TableDataOptions<Row> = {}): TableDat
     loading: served.loading,
     error: served.error,
     setColumnFilter: (column, value, match) => {
-      const others = state.value.columnFilters.filter((filter) => filter.column !== column);
-      if (isEmptyValue(value)) {
-        state.value = changeQuery(state.value, { columnFilters: others });
-        return;
-      }
-      const filter: TableColumnFilter = match === undefined ? { column, value } : { column, value, match };
-      state.value = changeQuery(state.value, { columnFilters: [...others, filter] });
+      state.value = changeTableQuery(state.value, {
+        columnFilters: setTableColumnFilter(state.value.columnFilters, column, value, match),
+      });
     },
     reload: served.reload,
     reset: () => {
-      if (!sameQuery(state.value, defaults)) state.value = defaults;
+      if (!isSameTableQuery(state.value, defaults)) state.value = defaults;
     },
   };
 }

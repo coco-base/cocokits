@@ -12,7 +12,7 @@ defineSlots<{
    * @example
    * <TableCaption>Orders</TableCaption>
    *
-   * @cckSemantic table.caption.default
+   * @cckSemantic table.default
    * @cckParity The content of the part.
    */
   default?(): unknown;

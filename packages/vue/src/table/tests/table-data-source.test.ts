@@ -1,11 +1,22 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
-import { cleanup, screen } from '@testing-library/vue';
-import { h, shallowRef, type VNode } from 'vue';
+import { cleanup, render, screen } from '@testing-library/vue';
+import { defineComponent, h, isRef, shallowRef, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { provideConfig } from '@cocokits/vue-core';
 import { providing } from '../../internal/tests/config-levels';
-import { provideTableConfig, type TableConfig, type TableData, type TableDataOptions } from '../index';
+import {
+  provideTableConfig,
+  TableHeader,
+  TableHeaderCell,
+  TableHeaderRow,
+  TableRoot,
+  TableSortTrigger,
+  useTableData,
+  type TableConfig,
+  type TableData,
+  type TableDataOptions,
+} from '../index';
 import { flush, ids, mountView, orders, OrdersHost, renderedIds, type Order } from './data-source-fixtures';
 
 afterEach(() => {
@@ -109,6 +120,13 @@ describe('useTableData, local rows', () => {
     write(source);
     expect(read(source)).toEqual(expected);
     expect(source.pageIndex.value).toBe(0);
+  });
+
+  it('keeps the page index inside the pages, at the start and after a write', () => {
+    const { source } = mount({ data: orders, defaultQuery: { pageSize: 10, pageIndex: 5 } });
+    expect([source.pageIndex.value, source.query.value.pageIndex]).toEqual([2, 2]);
+    source.pageIndex.value = 9;
+    expect([source.pageIndex.value, source.query.value.pageIndex]).toEqual([2, 2]);
   });
 
   it('writes pageIndex and pageSize through their refs', () => {
@@ -270,5 +288,65 @@ describe('useTableData, a named rule by level', () => {
     source.setColumnFilter('status', 'x');
     expect(source.length.value).toBe(expected);
     expect(source.rows.value.every((order) => order.status === status)).toBe(true);
+  });
+});
+
+describe('useTableData, as refs in a template', () => {
+  it('returns a ref for every field, and v-model:sort bound to the destructured sort writes it', async () => {
+    let fields: TableData<Order> | undefined;
+    const Host = defineComponent({
+      components: { TableRoot, TableHeader, TableHeaderRow, TableHeaderCell, TableSortTrigger },
+      setup() {
+        const source = useTableData<Order>({ data: orders });
+        fields = source;
+        return { sort: source.sort };
+      },
+      template: `<TableRoot aria-label="Orders" v-model:sort="sort"><TableHeader><TableHeaderRow>
+        <TableHeaderCell column="id"><TableSortTrigger>Id</TableSortTrigger></TableHeaderCell>
+        </TableHeaderRow></TableHeader></TableRoot><output>{{ sort ? sort.column + ' ' + sort.direction : 'none' }}</output>`,
+    });
+    const { container } = render(Host);
+    const writable: (keyof TableData<Order>)[] = ['sort', 'filterText', 'columnFilters', 'pageIndex', 'pageSize'];
+    const readOnly: (keyof TableData<Order>)[] = [
+      'query',
+      'rows',
+      'filteredRows',
+      'length',
+      'pageCount',
+      'loading',
+      'error',
+    ];
+    expect([...writable, ...readOnly].every((name) => isRef(fields?.[name]))).toBe(true);
+    expect(container.querySelector('output')?.textContent).toBe('none');
+    await userEvent.click(screen.getByRole('button', { name: 'Id' }));
+    expect(fields?.sort.value).toEqual({ column: 'id', direction: 'ascending' });
+    expect(container.querySelector('output')?.textContent).toBe('id ascending');
+  });
+
+  it('ignores a provider placed inside the component, around the Table only', () => {
+    let found: TableData<Order> | undefined;
+    const Host = defineComponent({
+      setup() {
+        found = useTableData<Order>({ data: orders, columns: { status: { match: 'overdue' } } });
+        return () =>
+          providing(
+            () => {
+              provideTableConfig({ matchers: { overdue: pending } });
+            },
+            () => h(TableRoot),
+          );
+      },
+    });
+    mountView(() =>
+      providing(
+        () => {
+          provideConfig({ table: { matchers: { overdue: open } } });
+        },
+        () => h(Host),
+      ),
+    );
+    found?.setColumnFilter('status', 'x');
+    expect(found?.length.value).toBe(5);
+    expect(found?.rows.value.every((order) => order.status === 'open')).toBe(true);
   });
 });

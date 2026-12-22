@@ -12,7 +12,7 @@ defineSlots<{
    * @example
    * <TableCell>$20</TableCell>
    *
-   * @cckSemantic table.cell.default
+   * @cckSemantic table.default
    * @cckParity The content of the part.
    */
   default?(): unknown;

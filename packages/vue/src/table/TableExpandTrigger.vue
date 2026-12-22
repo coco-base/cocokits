@@ -19,7 +19,7 @@ defineSlots<{
    * @example
    * <TableExpandTrigger>More</TableExpandTrigger>
    *
-   * @cckSemantic table.expandTrigger.default
+   * @cckSemantic table.default
    * @cckParity The content of the part.
    */
   default?(): unknown;

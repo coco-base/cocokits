@@ -14,7 +14,7 @@ defineSlots<{
    * @example
    * <TableContainer><TableRoot aria-label="Orders">...</TableRoot></TableContainer>
    *
-   * @cckSemantic table.container.default
+   * @cckSemantic table.default
    * @cckParity The content of the part.
    */
   default?(): unknown;

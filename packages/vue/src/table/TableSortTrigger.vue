@@ -24,7 +24,7 @@ defineSlots<{
    * @example
    * <TableSortTrigger>Total</TableSortTrigger>
    *
-   * @cckSemantic table.sortTrigger.default
+   * @cckSemantic table.default
    * @cckParity The content of the part.
    */
   default?(): unknown;

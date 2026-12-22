@@ -12,7 +12,7 @@ defineSlots<{
    * @example
    * <TableHeader><TableHeaderRow>...</TableHeaderRow></TableHeader>
    *
-   * @cckSemantic table.header.default
+   * @cckSemantic table.default
    * @cckParity The content of the part.
    */
   default?(): unknown;

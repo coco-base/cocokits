@@ -31,7 +31,7 @@ type NoProps = object;
  *
  * @internal
  */
-interface ElementChoice {
+export interface ElementChoice {
   /**
    * The tag or component to render. The part keeps its state. It is ignored with `asChild`.
    *
@@ -98,6 +98,7 @@ export interface TableRootProps {
    *
    * @cckSemantic table.sort
    * @cckParity Bound with `v-model:sort`.
+   * @cckDefaultDiffers When not set, the table keeps its own value, which starts as `defaultSort`.
    */
   readonly sort?: TableSort | null | undefined;
   /**
@@ -143,6 +144,7 @@ export interface TableRootProps {
    *
    * @cckSemantic table.expandedKeys
    * @cckParity Bound with `v-model:expandedKeys`.
+   * @cckDefaultDiffers When not set, the table keeps its own value, which starts as `defaultExpandedKeys`.
    */
   readonly expandedKeys?: readonly string[] | undefined;
   /**

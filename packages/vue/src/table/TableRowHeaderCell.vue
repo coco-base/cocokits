@@ -12,7 +12,7 @@ defineSlots<{
    * @example
    * <TableRowHeaderCell>Order 1042</TableRowHeaderCell>
    *
-   * @cckSemantic table.rowHeaderCell.default
+   * @cckSemantic table.default
    * @cckParity The content of the part.
    */
   default?(): unknown;

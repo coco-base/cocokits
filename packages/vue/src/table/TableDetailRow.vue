@@ -15,7 +15,7 @@ defineSlots<{
    * @example
    * <TableDetailRow value="a"><TableDetailCell colspan="3">Items</TableDetailCell></TableDetailRow>
    *
-   * @cckSemantic table.detailRow.default
+   * @cckSemantic table.default
    * @cckParity The content of the part.
    */
   default?(): unknown;
