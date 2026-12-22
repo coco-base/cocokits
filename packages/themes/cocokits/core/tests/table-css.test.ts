@@ -44,6 +44,7 @@ describe('table output', () => {
       if (selector.includes('.cck-svg-icon') && !selector.includes('.cck-table')) continue;
       expect(selector.trim(), selector).toMatch(/^(\.cck-table|:where|\.cck-svg)/);
       expect(selector).not.toContain('nth-child(');
+      expect(selector).not.toMatch(/:nth-/);
     }
     expect(css).not.toMatch(/\.cck-table--|\.is-/);
   });
@@ -103,7 +104,7 @@ describe('table output', () => {
   });
 });
 
-describe('table colours and look (look 1)', () => {
+describe('table colors and look', () => {
   const headerCell = `${root} > .cck-table__header > .cck-table__header-row > .cck-table__header-cell`;
   const band = (token: string): string =>
     `color-mix(in srgb, var(--cck-table-bg), var(--cck-table-${token}) var(--cck-table-band-mix))`;
@@ -115,7 +116,7 @@ describe('table colours and look (look 1)', () => {
       .map((match) => match[2])
       .join(' ');
 
-  it('reads the tokens from the theme colours and keeps no highlight token', () => {
+  it('reads the tokens from the theme colors and keeps no highlight token', () => {
     expect(token('border-color')).toBe(ref('border-2'));
     expect(token('header-color')).toBe(ref('text-1'));
     expect(token('indicator-color')).toBe(ref('text-1'));

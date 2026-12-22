@@ -134,7 +134,7 @@ $expand-trigger: '#{$expand-trigger-part}#{$render-as}';
 
   // No divider under the last row of the last body: the box has its own border, and a footer draws its own divider
   // above. A last row whose detail row is collapsed counts as the last row.
-  #{scope('', ('> .cck-table__body:last-of-type > :last-child > *', '> .cck-table__body:last-of-type > :nth-last-child(2):has(+ .cck-table__detail-row[hidden]) > *'))} {
+  #{scope('', ('> .cck-table__body:last-of-type > :last-child > *', '> .cck-table__body:last-of-type > .cck-table__row:has(+ .cck-table__detail-row[hidden]:last-child) > *'))} {
     border-block-end: 0;
   }
 
