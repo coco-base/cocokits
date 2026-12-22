@@ -225,7 +225,7 @@ export interface PaginatorRootEmits {
 }
 
 /** The two props of a part that renders an element: the tag, and the merge onto a child. */
-interface PaginatorPartBase {
+export interface PaginatorPartBase {
   /**
    * The tag or component to render in place of the element of the part. The part keeps its class and its
    * attributes. It is ignored with `asChild`.

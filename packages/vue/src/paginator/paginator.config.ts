@@ -1,3 +1,4 @@
+import type { ComputedRef, MaybeRefOrGetter } from 'vue';
 import { createComponentConfig } from '@cocokits/vue-core';
 import type { PaginatorRootProps } from './paginator.types';
 
@@ -17,8 +18,14 @@ declare module '@cocokits/vue-core' {
   }
 }
 
+/** The keys the built-in config always sets. */
+type DefaultedKey = 'pageSizeOptions' | 'siblingCount' | 'showEdges';
+
+/** The resolved config of one Paginator: the keys of {@link DefaultedKey} are always set. */
+type ResolvedPaginatorConfig = PaginatorConfig & { readonly [K in DefaultedKey]-?: NonNullable<PaginatorConfig[K]> };
+
 /** The built-in config; `pageSize` has no default here (it falls back to the first option, else 50). */
-const DEFAULTS: PaginatorConfig = { pageSizeOptions: [], siblingCount: 2, showEdges: false };
+const DEFAULTS: ResolvedPaginatorConfig = { pageSizeOptions: [], siblingCount: 2, showEdges: false };
 
 const paginator = createComponentConfig('paginator', DEFAULTS);
 
@@ -37,4 +44,6 @@ export const providePaginatorConfig = paginator.provideConfig;
  *
  * @internal
  */
-export const usePaginatorConfig = paginator.useConfig;
+export const usePaginatorConfig = paginator.useConfig as (
+  instanceValues?: MaybeRefOrGetter<Partial<PaginatorConfig> | undefined>,
+) => ComputedRef<ResolvedPaginatorConfig>;

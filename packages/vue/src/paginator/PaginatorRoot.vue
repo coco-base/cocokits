@@ -82,12 +82,12 @@ const windowStart = ref<number | undefined>(undefined);
 
 /** The first page of the window to draw: the remembered one while it draws `pageIndex`. */
 function drawnStart(pageIndex: number, pageCount: number): number {
-  const { siblingCount = 2, showEdges = false } = config.value;
+  const { siblingCount, showEdges } = config.value;
   return getPageWindowStart(pageIndex, pageCount, siblingCount, showEdges, windowStart.value);
 }
 
 const view = computed((): PaginatorView => {
-  const { pageSizeOptions = [], siblingCount = 2, showEdges = false, labels: configLabels } = config.value;
+  const { pageSizeOptions, siblingCount, showEdges, labels: configLabels } = config.value;
   const pageIndex = Math.max(pageIndexModel.value ?? 0, 0);
   const pageSize = pageSizeModel.value ?? 0;
   const pageCount = getPageCount(props.length, pageSize);
@@ -108,7 +108,7 @@ const view = computed((): PaginatorView => {
 
 /** Remembers the window that draws `pageIndex` of `pageCount`, starting from the window drawn now. */
 function remember(pageIndex: number, pageCount: number): void {
-  const { siblingCount = 2, showEdges = false } = config.value;
+  const { siblingCount, showEdges } = config.value;
   const { pageIndex: shown, pageCount: shownCount } = view.value;
   windowStart.value = getPageWindowStart(pageIndex, pageCount, siblingCount, showEdges, drawnStart(shown, shownCount));
 }

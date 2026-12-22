@@ -32,7 +32,8 @@ const bound = computed(() =>
     attrs,
     paginatorButtonAttrs(ctx.view.value.parts.item(props.pageIndex), props.as, props.asChild),
     {
-      onClick: () => {
+      onClick: (event: MouseEvent) => {
+        if (event.defaultPrevented) return;
         ctx.press(props.pageIndex);
       },
     },

@@ -15,6 +15,9 @@ defineSlots<{
    *
    * @example
    * <PaginatorPageSizeLabel as-child><b /></PaginatorPageSizeLabel>
+   *
+   * @cckSemantic none
+   * @cckParity The `asChild` host element; the part takes no children.
    */
   default?(): unknown;
 }>();

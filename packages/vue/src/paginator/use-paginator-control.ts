@@ -42,7 +42,8 @@ export function usePaginatorControl(
       attrs,
       paginatorButtonAttrs(ctx.view.value.parts.control(control), props.as, props.asChild),
       {
-        onClick: () => {
+        onClick: (event: MouseEvent) => {
+          if (event.defaultPrevented) return;
           ctx.press(control);
         },
       },

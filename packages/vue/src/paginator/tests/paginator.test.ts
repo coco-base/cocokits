@@ -180,6 +180,24 @@ describe('Paginator navigation', () => {
     expect(onUpdate).toHaveBeenLastCalledWith(2);
   });
 
+  const prevent = (event: MouseEvent): void => {
+    event.preventDefault();
+  };
+  it.each([
+    ['Next', () => h(PaginatorNext, { onClick: prevent }), 'Next page'],
+    ['Item', () => h(PaginatorItem, { pageIndex: 4, onClick: prevent }), 'Page 5'],
+  ])('sends no press when a consumer click on %s calls preventDefault', async (_part, part, name) => {
+    const user = userEvent.setup();
+    const onUpdate = vi.fn();
+    mountView(() =>
+      h(PaginatorRoot, { length: 237, defaultPageSize: 10, 'onUpdate:pageIndex': onUpdate }, () =>
+        h(PaginatorControls, null, () => part()),
+      ),
+    );
+    await user.click(button(name));
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
   it('does nothing on the current item or a control that cannot move', async () => {
     const user = userEvent.setup();
     const onUpdate = vi.fn();

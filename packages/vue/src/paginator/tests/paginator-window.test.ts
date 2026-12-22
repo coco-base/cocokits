@@ -32,8 +32,10 @@ describe('Paginator page window', () => {
     mountView(() => example({ defaultPageIndex: 10 }));
     await user.click(button('Page 13'));
     expect(drawn()).toEqual(['9', '10', '11', '12', '13']);
+    expect(button('Page 13').getAttribute('aria-current')).toBe('page');
     await user.click(button('Page 9'));
     expect(drawn()).toEqual(['9', '10', '11', '12', '13']);
+    expect(button('Page 9').getAttribute('aria-current')).toBe('page');
     await user.click(button('Previous page'));
     expect(drawn()).toEqual(['6', '7', '8', '9', '10']);
   });
