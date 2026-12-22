@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { paginatorMeta } from '@cocokits/machines/paginator';
 import { Paginator } from '../index';
 import { Example, Full, stubTopLayer } from './fixtures';
 
@@ -51,6 +52,26 @@ describe('Paginator structure and ARIA', () => {
       'cck-paginator__next',
       'cck-paginator__last',
     ]);
+  });
+
+  it('renders every part as the default element the machine names', () => {
+    const { container } = render(
+      <Full length={237} pageSizeOptions={[10, 25, 50]} defaultPageSize={10} showEdges defaultPageIndex={5} />,
+    );
+    const local = (selector: string): string | undefined => container.querySelector(selector)?.localName;
+    const expected = paginatorMeta.defaultElements;
+    expect(container.firstElementChild?.localName).toBe(expected.root);
+    expect(local('.cck-paginator__page-size-label')).toBe(expected.pageSizeLabel);
+    expect(local('.cck-paginator__page-size')).toBe(expected.pageSize);
+    expect(local('.cck-paginator__range-label')).toBe(expected.rangeLabel);
+    expect(local('.cck-paginator__controls')).toBe(expected.controls);
+    expect(local('.cck-paginator__first')).toBe(expected.first);
+    expect(local('.cck-paginator__previous')).toBe(expected.previous);
+    expect(local('.cck-paginator__next')).toBe(expected.next);
+    expect(local('.cck-paginator__last')).toBe(expected.last);
+    expect(local('.cck-paginator__list')).toBe(expected.list);
+    expect(local('.cck-paginator__item')).toBe(expected.item);
+    expect(local('.cck-paginator__ellipsis')).toBe(expected.ellipsis);
   });
 
   it('marks only the current item with aria-current and data-current', () => {
@@ -126,6 +147,26 @@ describe('Paginator structure and ARIA', () => {
 });
 
 describe('Paginator navigation', () => {
+  it('does not change the page when a consumer onClick prevents default on Next or an Item', () => {
+    const onPageIndexChange = vi.fn();
+    const veto = (event: { preventDefault: () => void }): void => {
+      event.preventDefault();
+    };
+    render(
+      <Paginator.Root length={100} pageSize={10} defaultPageIndex={2} onPageIndexChange={onPageIndexChange}>
+        <Paginator.RangeLabel />
+        <Paginator.Controls>
+          <Paginator.Next onClick={veto} />
+          <Paginator.Item pageIndex={5} onClick={veto} />
+        </Paginator.Controls>
+      </Paginator.Root>,
+    );
+    fireEvent.click(button('Next page'));
+    fireEvent.click(button('Page 6'));
+    expect(onPageIndexChange).not.toHaveBeenCalled();
+    expect(status()).toBe('21–30 of 100');
+  });
+
   it('goes to a page on each press and emits once with reason user', async () => {
     const user = userEvent.setup();
     const onPageIndexChange = vi.fn();

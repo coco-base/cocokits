@@ -18,7 +18,8 @@ function PaginatorItemImpl({ pageIndex: index, render, ref, children, ...rest }:
     ours: {
       ...theme.item,
       ...toReactProps(machine),
-      onClick: (event: { nativeEvent: Event }) => {
+      onClick: (event: { nativeEvent: Event; defaultPrevented: boolean }) => {
+        if (event.defaultPrevented) return;
         press(index, event.nativeEvent);
       },
       children: hasContent(children) ? children : format(index + 1),

@@ -30,7 +30,8 @@ export function PaginatorControlButton({
     ours: {
       ...theme[control],
       ...toReactProps(machine),
-      onClick: (event: { nativeEvent: Event }) => {
+      onClick: (event: { nativeEvent: Event; defaultPrevented: boolean }) => {
+        if (event.defaultPrevented) return;
         press(control, event.nativeEvent);
       },
       children: iconName === undefined ? children : <SvgIcon iconName={iconName} />,
