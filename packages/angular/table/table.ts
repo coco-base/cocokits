@@ -21,6 +21,7 @@ import {
   type TableSortDirection,
   type TableState,
 } from '@cocokits/machines/table';
+import { hasAccessibleName } from '@cocokits/utils';
 import { CCK_TABLE_CONFIG, type CckTableConfig } from './table-config';
 
 /** The built-in defaults of the config, the lowest level. */
@@ -90,6 +91,7 @@ export class CckTable {
    * The sort of the table: the sorted column and its direction. Use `[(sort)]` to read and change it.
    * @remarks A click on a sort trigger changes it and emits `sortChange`. A change from the parent emits nothing. `null` means that no column is sorted.
    * @defaultValue null
+   * @cckDefaultDiffers The model holds the start value itself.
    * @cckSemantic table.sort
    */
   readonly sort = model<TableSort | null>(null);
@@ -114,6 +116,7 @@ export class CckTable {
    * The `value` of every expanded row. Use `[(expandedKeys)]` to read and change it.
    * @remarks A click on an expand trigger changes it and emits `expandedKeysChange`. A change from the parent emits nothing.
    * @defaultValue []
+   * @cckDefaultDiffers The model holds the start value itself.
    * @cckSemantic table.expandedKeys
    */
   readonly expandedKeys = model<readonly string[]>([]);
@@ -176,11 +179,7 @@ export class CckTable {
     checkNameWhenAttached(
       () => element,
       (table) => {
-        const named =
-          Array.from(table.children).some((child) => child.localName === 'caption') ||
-          table.hasAttribute('aria-label') ||
-          table.hasAttribute('aria-labelledby');
-        if (!named) console.warn(tableMessages.tableWithoutName);
+        if (!hasAccessibleName(table)) console.warn(tableMessages.tableWithoutName);
       },
     );
   }

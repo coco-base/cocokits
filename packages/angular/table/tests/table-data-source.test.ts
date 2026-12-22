@@ -89,6 +89,16 @@ describe('CckTableDataSource, local rows', () => {
     expect(host.source.pageCount()).toBe(1);
   });
 
+  it('keeps the page index inside the pages, for the start value and every write', async () => {
+    const host = await setup({ data: orders, defaultQuery: { pageSize: 10, pageIndex: 5 } });
+    expect(host.source.pageIndex()).toBe(2);
+    expect(renderedIds()).toEqual(ids(21, 25));
+    host.source.pageIndex.set(9);
+    expect(host.source.pageIndex()).toBe(2);
+    host.source.pageIndex.update((index) => index - 1);
+    expect(host.source.pageIndex()).toBe(1);
+  });
+
   it('returns to defaultQuery with reset()', async () => {
     const host = await setup({ data: orders, defaultQuery: { pageSize: 10, pageIndex: 1 } });
     host.source.sort.set({ column: 'id', direction: 'descending' });
@@ -254,7 +264,8 @@ describe('CckTableDataSource, server', () => {
     });
     expect(calls[1]?.request.signal.aborted).toBe(true);
     calls[1]?.resolve(page(21, 25));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    vi.useFakeTimers();
+    await vi.advanceTimersByTimeAsync(0);
     expect(renderedIds()).toEqual(ids(1, 10));
     expect(host.source.loading()).toBe(true);
     calls[2]?.resolve(page(11, 20));

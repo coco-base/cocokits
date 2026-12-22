@@ -16,9 +16,13 @@ import { injectComponentConfig, injectLocale } from '@cocokits/angular-core';
 import { getPageCount } from '@cocokits/machines/paginator';
 import {
   clampTablePageIndex,
+  defaultTableQuery,
+  isSameTableQuery,
+  isTableFilterChange,
   isTableQueryReset,
   pageTableRows,
   queryTableRows,
+  setTableColumnFilter,
   type TableColumnFilter,
   type TableColumnOptions,
   type TableDataPage,
@@ -62,13 +66,6 @@ export interface CckTableDataSourceOptions<Row> {
 const DEFAULT_FILTER_DELAY = 300;
 const NO_CONFIG: CckTableConfig = {};
 const EMPTY_PAGE: TableDataPage<never> = { rows: [], length: 0 };
-
-const isEmptyValue = (value: unknown): boolean =>
-  value === '' || value === null || value === undefined || (Array.isArray(value) && value.length === 0);
-
-/** A query is the same when nothing the user can see changed; the data source keeps one object until then. */
-const sameQuery = (a: TableQuery, b: TableQuery): boolean =>
-  !isTableQueryReset(a, b) && a.pageIndex === b.pageIndex && a.pageSize === b.pageSize;
 
 /**
  * The query, the rows and the loading state of one Table and its Paginator. Create it in a field initializer of your
@@ -119,14 +116,7 @@ export class CckTableDataSource<Row> {
    * Call it in an injection context: it reads the locale and the `table` config where it is created.
    */
   constructor(options: CckTableDataSourceOptions<Row> = {}) {
-    const defaults: TableQuery = {
-      sort: null,
-      filterText: '',
-      columnFilters: [],
-      pageIndex: 0,
-      pageSize: undefined,
-      ...options.defaultQuery,
-    };
+    const defaults: TableQuery = { ...defaultTableQuery, ...options.defaultQuery };
     this.defaultQuery = defaults;
     const { data, load } = options;
     if (data !== undefined && load !== undefined && (typeof ngDevMode === 'undefined' || ngDevMode)) {
@@ -170,17 +160,28 @@ export class CckTableDataSource<Row> {
     this.pageCount = computed(() => getPageCount(this.length(), this.pageSize() ?? this.length()));
 
     // `set` of a linked signal brings it up to date first, so writing `sort` and then `pageIndex` keeps the page.
-    this.pageIndex = linkedSignal<{ key: TableQuery; last: number }, number>({
+    const page = linkedSignal<{ key: TableQuery; last: number }, number>({
       source: () => ({
         key: resetKey(),
         last: isLocal ? clampTablePageIndex(Number.MAX_SAFE_INTEGER, this.length(), this.pageSize()) : Infinity,
       }),
       computation: (source, previous) => {
-        if (previous === undefined) return defaults.pageIndex;
+        if (previous === undefined) return Math.min(defaults.pageIndex, source.last);
         if (isTableQueryReset(previous.source.key, source.key)) return 0;
         return Math.min(previous.value, source.last);
       },
     });
+    // A local page index stays inside the pages, also for a value written by the app.
+    const setPage = (value: number): void => {
+      page.set(isLocal ? clampTablePageIndex(value, untracked(this.length), untracked(this.pageSize)) : value);
+    };
+    this.pageIndex = Object.assign(page.asReadonly(), {
+      set: setPage,
+      update: (updateFn: (value: number) => number) => {
+        setPage(updateFn(untracked(page)));
+      },
+      asReadonly: () => page.asReadonly(),
+    }) as WritableSignal<number>;
 
     this.rows = isLocal
       ? computed(() => pageTableRows(filtered().filteredRows, this.pageIndex(), this.pageSize()))
@@ -193,7 +194,7 @@ export class CckTableDataSource<Row> {
         pageIndex: this.pageIndex(),
         pageSize: this.pageSize(),
       }),
-      { equal: sameQuery },
+      { equal: isSameTableQuery },
     );
     this.loading = served.loading;
     this.error = served.error;
@@ -210,11 +211,7 @@ export class CckTableDataSource<Row> {
    * orders.setColumnFilter('status', 'paid');
    */
   setColumnFilter(column: string, value: unknown, match?: string): void {
-    this.columnFilters.update((filters) => {
-      const others = filters.filter((filter) => filter.column !== column);
-      if (isEmptyValue(value)) return others;
-      return [...others, match === undefined ? { column, value } : { column, value, match }];
-    });
+    this.columnFilters.update((filters) => setTableColumnFilter(filters, column, value, match));
   }
 
   /**
@@ -287,12 +284,7 @@ export class CckTableDataSource<Row> {
         seen = next;
         if (previous === undefined || !mounted()) return;
         clearTimeout(timer);
-        const onlyFilters =
-          next.pageSize === previous.pageSize &&
-          next.sort?.column === previous.sort?.column &&
-          next.sort?.direction === previous.sort?.direction &&
-          isTableQueryReset(previous, next) &&
-          (next.pageIndex === previous.pageIndex || next.pageIndex === 0);
+        const onlyFilters = isTableFilterChange(previous, next);
         if (onlyFilters) {
           timer = setTimeout(() => {
             released.set(untracked(query));
