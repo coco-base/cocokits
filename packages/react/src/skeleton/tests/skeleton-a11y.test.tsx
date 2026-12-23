@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, isInaccessible, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -38,6 +38,7 @@ describe('Skeleton accessibility', () => {
     render(<Skeleton data-testid="s" />);
     const element = screen.getByTestId('s');
     expect(element.getAttribute('aria-hidden')).toBe('true');
+    expect(isInaccessible(element)).toBe(true);
     expect(element.getAttribute('role')).toBeNull();
     expect(element.getAttribute('tabindex')).toBeNull();
   });
