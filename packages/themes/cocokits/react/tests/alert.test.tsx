@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Alert as BaseAlert } from '@cocokits/react/alert';
+import { ThemeProvider } from '@cocokits/react-core';
 import { cocokitsThemeConfig } from '@cocokits/theme-cocokits';
 import { renderToString } from 'react-dom/server';
 import { Alert } from '../src/index';
@@ -40,6 +41,16 @@ describe('theme Alert', () => {
     render(themed(<Alert.Root data-testid="alert" variant={null} />));
     expect(alert().hasAttribute('data-variant')).toBe(false);
     expect(alert().getAttribute('data-size')).toBe('md');
+  });
+
+  it('lets a provider override win over the default and the own prop over the override', () => {
+    render(
+      <ThemeProvider themeConfig={cocokitsThemeConfig} overrides={{ alert: { variant: 'outline', size: 'lg' } }}>
+        <Alert.Root data-testid="alert" size="sm" />
+      </ThemeProvider>,
+    );
+    expect(alert().getAttribute('data-variant')).toBe('outline');
+    expect(alert().getAttribute('data-size')).toBe('sm');
   });
 
   it('keeps the base role prop', () => {
