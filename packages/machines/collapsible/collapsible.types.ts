@@ -86,24 +86,20 @@ export interface CollapsibleRootProps extends CollapsiblePartProps {
 
 /** Props of the trigger. */
 export interface CollapsibleTriggerProps extends CollapsibleRootProps {
-  /** `'button'` on a native trigger, so it never submits a form; absent otherwise. */
+  /** `'button'` on a native trigger, so it never submits a form; absent on any other. */
   readonly type?: 'button' | undefined;
-  /** `'button'` on a trigger that is not a native button. */
-  readonly role?: 'button' | undefined;
-  /** `0` on a trigger that is not a native button. */
-  readonly tabindex?: 0 | undefined;
-  /** `'true'` while the content is open. */
+  /** `-1` on a disabled trigger that is not a native button; absent otherwise. */
+  readonly tabindex?: -1 | undefined;
+  /** `'true'` while the content is open, else `'false'`. */
   readonly 'aria-expanded': 'true' | 'false';
-  /** The id of the content; the element is always in the DOM. */
+  /** Always present: the id of the content, whose element is always in the DOM. */
   readonly 'aria-controls': string;
-  /** `'true'` on a disabled trigger that is not a native button. */
+  /** `'true'` on a disabled trigger that is not a native button; absent otherwise. */
   readonly 'aria-disabled'?: 'true' | undefined;
-  /** Native `disabled`, present only on a disabled native trigger. */
+  /** Native `disabled`, present on a disabled native trigger; absent otherwise. */
   readonly disabled?: true | undefined;
-  /** Sends `TRIGGER.CLICK`; the transition ignores a click the author's handler prevented. */
+  /** Always present. Sends `TRIGGER.CLICK`; the transition ignores a click the author's handler prevented. */
   readonly onClick: (event: Event) => void;
-  /** Sends `TRIGGER.CLICK` for Enter and Space on a non-native trigger; absent on a native one. */
-  readonly onKeyDown?: ((event: KeyboardEvent) => void) | undefined;
 }
 
 /** Props of the indicator: decorative. */

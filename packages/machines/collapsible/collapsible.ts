@@ -52,16 +52,6 @@ export function transitionCollapsible(state: CollapsibleState, event: Collapsibl
   return { open: next, effects: ['notify', ...closingEffects(state, next)] };
 }
 
-function onKeyDown(send: (event: CollapsibleEvent) => void) {
-  return (event: KeyboardEvent): void => {
-    if (event.defaultPrevented || event.isComposing) return;
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    // Sent first: the transition ignores an event whose default is already prevented.
-    send({ type: 'TRIGGER.CLICK', event });
-    event.preventDefault();
-  };
-}
-
 /**
  * Computes the props of the four parts. Pure: no DOM, same result on the server and the client. The handlers send
  * events; they compute nothing while the props are computed.
@@ -85,8 +75,8 @@ export function getCollapsibleProps(
       class: classes.trigger,
       ...shared,
       type: native ? 'button' : undefined,
-      role: native ? undefined : 'button',
-      tabindex: native ? undefined : 0,
+      // Role, the enabled tab stop and key activation are the adapter's, as for every non-native button.
+      tabindex: !native && disabled ? -1 : undefined,
       'aria-expanded': state.open ? 'true' : 'false',
       'aria-controls': collapsibleContentId(state.id),
       'aria-disabled': !native && disabled ? 'true' : undefined,
@@ -94,7 +84,6 @@ export function getCollapsibleProps(
       onClick: (event) => {
         send({ type: 'TRIGGER.CLICK', event });
       },
-      onKeyDown: native ? undefined : onKeyDown(send),
     },
     indicator: { class: classes.indicator, 'data-state': stateAttr, 'aria-hidden': 'true' },
     content: {

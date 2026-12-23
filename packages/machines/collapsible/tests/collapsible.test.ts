@@ -83,10 +83,10 @@ describe('getCollapsibleProps (collapsible-1)', () => {
       'aria-controls': 'c1-content',
       disabled: disabled ? true : undefined,
     });
-    expect(trigger.role).toBeUndefined();
+    expect(trigger).not.toHaveProperty('role');
+    expect(trigger).not.toHaveProperty('onKeyDown');
     expect(trigger.tabindex).toBeUndefined();
     expect(trigger['aria-disabled']).toBeUndefined();
-    expect(trigger.onKeyDown).toBeUndefined();
     expect(indicator).toEqual({ class: 'cck-collapsible__indicator', 'data-state': data, 'aria-hidden': 'true' });
     expect(content).toMatchObject({
       class: 'cck-collapsible__content',
@@ -114,59 +114,27 @@ describe('getCollapsibleProps (collapsible-1)', () => {
   });
 });
 
-describe('non-native trigger', () => {
-  const key = (name: string, init: object = {}): KeyboardEvent =>
-    Object.assign(new Event('keydown', { cancelable: true }), {
-      key: name,
-      isComposing: false,
-      ...init,
-    }) as unknown as KeyboardEvent;
+describe('trigger props by element and state', () => {
+  const rows = [
+    ['native, enabled', true, false, { type: 'button' }],
+    ['native, disabled', true, true, { type: 'button', disabled: true }],
+    ['non-native, enabled', false, false, {}],
+    ['non-native, disabled', false, true, { 'aria-disabled': 'true', tabindex: -1 }],
+  ] as const;
 
-  it('has role, tabindex and aria-disabled instead of type and disabled', () => {
-    const { trigger } = getCollapsibleProps(state({ nativeButton: false, disabled: true }), vi.fn());
-    expect(trigger).toMatchObject({ role: 'button', tabindex: 0, 'aria-disabled': 'true' });
-    expect(trigger.type).toBeUndefined();
-    expect(trigger.disabled).toBeUndefined();
-  });
-
-  it('has no aria-disabled while enabled', () => {
-    const { trigger } = getCollapsibleProps(state({ nativeButton: false }), vi.fn());
-    expect(trigger['aria-disabled']).toBeUndefined();
-  });
-
-  it.each(['Enter', ' '])('toggles on %j and prevents the default', (name) => {
-    const send = vi.fn();
-    const keydown = key(name);
-    getCollapsibleProps(state({ nativeButton: false }), send).trigger.onKeyDown?.(keydown);
-    expect(send).toHaveBeenCalledWith({ type: 'TRIGGER.CLICK', event: keydown });
-    expect(keydown.defaultPrevented).toBe(true);
-  });
-
-  it('sends the key event before it prevents the default, so the transition does not ignore it', () => {
-    const keydown = key('Enter');
-    const preventedWhenSent: boolean[] = [];
-    const send = vi.fn((event: CollapsibleEvent) => {
-      if (event.type === 'TRIGGER.CLICK') preventedWhenSent.push(event.event.defaultPrevented);
+  it.each(rows)('%s', (_name, nativeButton, disabled, expected) => {
+    const { trigger } = getCollapsibleProps(state({ nativeButton, disabled }), vi.fn());
+    const { onClick, ...attrs } = trigger;
+    expect(onClick).toBeTypeOf('function');
+    // `toEqual` treats an `undefined` member as absent: no role, no key handler, no enabled tabindex.
+    expect(attrs).toEqual({
+      class: 'cck-collapsible__trigger',
+      'data-state': 'closed',
+      'data-disabled': disabled ? '' : undefined,
+      'aria-expanded': 'false',
+      'aria-controls': 'c1-content',
+      ...expected,
     });
-    getCollapsibleProps(state({ nativeButton: false }), send).trigger.onKeyDown?.(keydown);
-    expect(preventedWhenSent).toEqual([false]);
-  });
-
-  it.each([
-    ['another key', key('a')],
-    [
-      'a prevented key',
-      (() => {
-        const k = key('Enter');
-        k.preventDefault();
-        return k;
-      })(),
-    ],
-    ['composition', key('Enter', { isComposing: true })],
-  ])('ignores %s', (_name, keydown) => {
-    const send = vi.fn();
-    getCollapsibleProps(state({ nativeButton: false }), send).trigger.onKeyDown?.(keydown);
-    expect(send).not.toHaveBeenCalled();
   });
 });
 
