@@ -3,8 +3,9 @@ import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-l
 import userEvent from '@testing-library/user-event';
 import { StrictMode, useState, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { FormField } from '../../form-field';
 import type { NumberFieldChangeDetails } from '../index';
-import { decrease, Field, group, increase, spin } from './fixtures';
+import { decrease, Field, group, increase, must, spin } from './fixtures';
 
 afterEach(() => {
   cleanup();
@@ -59,6 +60,22 @@ describe('NumberField text and commit', () => {
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith(12, expect.objectContaining({ reason: 'input-blur' }));
     expect(spin().value).toBe('12');
     expect(spin().getAttribute('aria-valuenow')).toBe('12');
+  });
+
+  it('becomes dirty by the change of the value, not by typing', async () => {
+    const user = userEvent.setup();
+    render(
+      <FormField>
+        <Field />
+      </FormField>,
+    );
+    const formField = must(document.querySelector('.cck-form-field'));
+    await user.type(spin(), '7');
+    expect(group().hasAttribute('data-dirty')).toBe(false);
+    expect(formField.hasAttribute('data-dirty')).toBe(false);
+    await user.tab();
+    expect(group().hasAttribute('data-dirty')).toBe(true);
+    expect(formField.hasAttribute('data-dirty')).toBe(true);
   });
 
   it('commits on Enter with the reason keyboard and keeps the default of the key', async () => {
@@ -252,13 +269,27 @@ describe('NumberField keys and steps', () => {
     expect(spin().value).toBe('8');
   });
 
-  it('does not step while disabled or read-only, and read-only keeps the focus', async () => {
+  it('does not step while read-only, and keeps the focus', async () => {
     const user = userEvent.setup();
     render(<Field defaultValue={5} readOnly />);
     await user.click(spin());
     await user.keyboard('{ArrowUp}');
     expect(spin().value).toBe('5');
     expect(document.activeElement).toBe(spin());
+  });
+
+  it('does not step while disabled, by a button or a key', () => {
+    const onValueChange = vi.fn();
+    render(<Field defaultValue={5} disabled onValueChange={onValueChange} />);
+    for (const stepper of [increase(), decrease()]) {
+      expect(stepper.disabled).toBe(true);
+      act(() => {
+        stepper.click();
+      });
+    }
+    fireEvent.keyDown(spin(), { key: 'ArrowUp' });
+    expect(spin().value).toBe('5');
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it('steps with the buttons: a mouse press steps at once and leaves the focus in the input', async () => {

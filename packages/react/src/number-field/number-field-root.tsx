@@ -174,10 +174,7 @@ function NumberFieldRootImpl({
     inputRef,
     text: draftState ?? parts.input.value,
     isEditAllowed: actions.isEditAllowed,
-    onType: (text) => {
-      setDirtyState(true);
-      setDraft(text);
-    },
+    onType: setDraft,
     onInputFocus: () => {
       setFocused(true);
     },
