@@ -66,7 +66,10 @@ export function installFileInputStub(): { restore(): void } {
   const originalReset = resetDescriptor?.value as (this: HTMLFormElement) => void;
   HTMLFormElement.prototype.reset = function (this: HTMLFormElement): void {
     originalReset.call(this);
-    for (const input of this.querySelectorAll<HTMLInputElement>('input[type="file"]')) input.files = fileList();
+    // `elements` also holds the inputs outside the form that name it with `form="id"`.
+    for (const input of this.elements) {
+      if (input instanceof HTMLInputElement && input.type === 'file') input.files = fileList();
+    }
   };
 
   return {

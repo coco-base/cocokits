@@ -62,7 +62,6 @@ export interface FileUploadRootProps {
    * passes.
    *
    * @cckSemantic file-upload.accept
-   * @defaultValue ''
    */
   readonly accept?: string | undefined;
   /**
@@ -159,8 +158,8 @@ export interface FileUploadRootProps {
    */
   readonly required?: boolean | undefined;
   /**
-   * Whether the control is invalid. The root shows the invalid state after `touched` or `submitted`, or at once while
-   * it is required and empty.
+   * Whether the value is not valid, for example required and empty. The root shows the invalid state as soon as it
+   * is; a FormField shows its error after the control is touched or submitted. A refused file does not make it invalid.
    *
    * @defaultValue false
    */

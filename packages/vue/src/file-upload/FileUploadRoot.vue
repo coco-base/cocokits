@@ -15,6 +15,7 @@ import {
   type ComponentPublicInstance,
   type VNode,
 } from 'vue';
+import { scheduleFocus } from '@cocokits/cdk/focus';
 import {
   FILE_UPLOAD_NAME_WARNING,
   FILE_UPLOAD_NO_TRIGGER_WARNING,
@@ -94,7 +95,7 @@ const focused = ref(false);
 // Set when the focus leaves the root; a `touched` you pass wins. A form reset clears it.
 const touchedState = ref(false);
 const dirtyState = ref(false);
-// A blocked submit (the input's `invalid` event): invalid and submitted until the value changes.
+// A blocked submit (the input's `invalid` event) is a submit attempt that fires no `submit` event; a reset clears it.
 const blocked = ref(false);
 
 const config = useFileUploadConfig(() => ({
@@ -136,11 +137,11 @@ const state = computed<FileUploadProps>(() => ({
   disabled: props.disabled === true || participation.fieldsetDisabled.value,
   readOnly: props.readonly,
   required: props.required,
-  invalid: blocked.value ? true : props.invalid,
+  invalid: props.invalid,
   pending: props.pending,
   touched: props.touched ?? touchedState.value,
   dirty: props.dirty ?? dirtyState.value,
-  submitted: (props.submitted ?? participation.submitted.value) || blocked.value,
+  submitted: props.submitted ?? (participation.submitted.value || blocked.value),
   focused: focused.value,
   hidden: props.hidden,
 }));
@@ -168,7 +169,6 @@ function addFiles(files: readonly File[]): void {
   const { value: next, rejections } = checkFiles(files, state.value);
   if (next !== current) {
     dirtyState.value = true;
-    blocked.value = false;
     model.value = [...next]; // emits update:modelValue
   }
   void nextTick(syncInput);
@@ -177,8 +177,9 @@ function addFiles(files: readonly File[]): void {
 
 function onChange(): void {
   const files = [...(input.value?.files ?? [])];
-  // A pick that returns no file (the dialog was closed) changes nothing; the browser may have emptied the input.
-  if (files.length === 0) syncInput();
+  const { disabled, readOnly } = parts.value.control;
+  // No file, or a dialog answered after the root got locked: nothing changes, the input shows the value again.
+  if (files.length === 0 || disabled === true || readOnly === true) syncInput();
   else addFiles(files);
 }
 
@@ -187,16 +188,18 @@ function focusTrigger(): void {
   element.value?.querySelector<HTMLElement>(`.${fileUploadAnatomy.classes.trigger}:not(:disabled)`)?.focus();
 }
 
-/** A blocked submit: the root shows invalid and submitted, and the browser's focus on the hidden input moves on. */
+let cancelFocus: (() => void) | undefined;
+onBeforeUnmount(() => cancelFocus?.());
+
+/** A blocked submit: the root is submitted, and the browser's focus on the hidden input moves on. */
 function onInvalid(): void {
   blocked.value = true;
   focusTrigger();
-  setTimeout(focusTrigger, 0);
+  // The browser focuses the invalid input right after the event, so the trigger takes the focus again after it.
+  cancelFocus?.();
+  if (element.value) cancelFocus = scheduleFocus(element.value.ownerDocument, focusTrigger);
 }
 
-watch(value, () => {
-  blocked.value = false;
-});
 // A value the parent sets reaches the native input; nothing is reported.
 watch(value, syncInput, { flush: 'post' });
 onMounted(syncInput);
@@ -261,7 +264,8 @@ function inputNode(): VNode {
     class: native.class,
     ref: input,
     onChange,
-    onCancel: onChange,
+    // The dialog was closed without a pick; the browser may have emptied the input.
+    onCancel: syncInput,
     onInvalid,
   });
 }

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, screen } from '@testing-library/vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import { mountView } from '../../internal/tests/mount-helpers';
+import { FileUploadDropzone } from '../index';
 import { fileList, installFileInputStub, makeFile } from './file-input-stub';
-import { bound, inputOf, namesOf, zoneUpload } from './fixtures';
+import { bound, inputOf, namesOf, upload, zoneUpload } from './fixtures';
 
 interface FakeTransfer {
   types: string[];
@@ -144,5 +145,33 @@ describe('File upload dropzone', () => {
     const remove = vi.spyOn(element, 'removeEventListener');
     cleanup();
     expect(remove).toHaveBeenCalled();
+  });
+
+  it('adds nothing when a @drop of the consumer prevents the default', async () => {
+    const changes: unknown[] = [];
+    const rejects: unknown[] = [];
+    mountView(() =>
+      upload(
+        {
+          'onUpdate:modelValue': (next: unknown) => changes.push(next),
+          onReject: (list: unknown) => rejects.push(list),
+        },
+        () => [
+          h(FileUploadDropzone, {
+            'data-testid': 'zone',
+            onDrop: (event: Event) => {
+              event.preventDefault();
+            },
+          }),
+        ],
+      ),
+    );
+    zone().dispatchEvent(drag('dragenter', [makeFile('a.txt')]));
+    zone().dispatchEvent(drag('drop', [makeFile('a.txt')]));
+    await nextTick();
+    expect(changes).toEqual([]);
+    expect(rejects).toEqual([]);
+    expect(namesOf(inputOf().files)).toEqual([]);
+    expect(zone().hasAttribute('data-dragging')).toBe(false);
   });
 });

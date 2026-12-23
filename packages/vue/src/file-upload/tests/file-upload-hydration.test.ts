@@ -3,7 +3,7 @@ import { createSSRApp, nextTick, type App } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { view } from '../../internal/tests/mount-helpers';
-import { field, upload, zoneUpload } from './fixtures';
+import { field, nextFrame, upload, zoneUpload } from './fixtures';
 
 let app: App | undefined;
 
@@ -12,6 +12,7 @@ afterEach(() => {
   app = undefined;
   vi.restoreAllMocks();
   document.body.innerHTML = '';
+  vi.useRealTimers();
 });
 
 /** The ids hydration must keep. The Label drops its `for` once its control reports as a group. */
@@ -28,6 +29,7 @@ const makeApp = (): App =>
 
 describe('File upload hydration', () => {
   it('hydrates the server markup without a mismatch or a warning, keeping the ids', async () => {
+    vi.useFakeTimers();
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const container = document.body.appendChild(document.createElement('div'));
@@ -38,11 +40,7 @@ describe('File upload hydration', () => {
     app = makeApp();
     app.mount(container);
     await nextTick();
-    await new Promise((resolve) => {
-      requestAnimationFrame(() => {
-        resolve(undefined);
-      });
-    });
+    await nextFrame();
 
     expect(error).not.toHaveBeenCalled();
     expect(warn).not.toHaveBeenCalled();

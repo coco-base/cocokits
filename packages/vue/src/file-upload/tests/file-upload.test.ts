@@ -7,18 +7,20 @@ import { Button } from '../../button';
 import { mountView } from '../../internal/tests/mount-helpers';
 import { FileUploadDropzone, FileUploadRoot, FileUploadTrigger } from '../index';
 import { installFileInputStub, makeFile } from './file-input-stub';
-import { bound, field, inputOf, namesOf, nextTask, rootOf, upload } from './fixtures';
+import { bound, field, inputOf, namesOf, nextFrame, nextTask, rootOf, upload } from './fixtures';
 
-const user = userEvent.setup({ applyAccept: false });
+const user = userEvent.setup({ applyAccept: false, delay: null });
 
 let stub: { restore(): void };
 beforeEach(() => {
+  vi.useFakeTimers();
   stub = installFileInputStub();
 });
 afterEach(() => {
   cleanup();
   stub.restore();
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 describe('File upload parts', () => {
@@ -247,6 +249,8 @@ describe('File upload trigger', () => {
   it('composes onto the Button of the author with asChild and still opens the dialog', async () => {
     mountView(() => upload({}, () => [h(FileUploadTrigger, { asChild: true }, () => h(Button, null, () => 'Browse'))]));
     const click = vi.spyOn(inputOf(), 'click').mockImplementation(() => undefined);
+    // Vue skips a listener attached at the time the event started, so the frozen clock has to move after the mount.
+    await nextFrame();
     const trigger = screen.getByRole('button', { name: 'Browse' });
     expect(trigger.classList.contains('cck-file-upload__trigger')).toBe(true);
     expect(trigger.classList.contains('cck-button')).toBe(true);
@@ -291,33 +295,23 @@ describe('File upload trigger', () => {
 });
 
 describe('File upload development warnings', () => {
-  const frame = (): Promise<void> =>
-    new Promise((resolve) => {
-      requestAnimationFrame(() => {
-        resolve();
-      });
-    });
-
   it('warns once for a root nothing names, and not for a named root with a trigger', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     mountView(() => h(FileUploadRoot, null, () => h(FileUploadTrigger, null, () => 'Choose')));
-    await frame();
-    await nextTask();
+    await nextFrame();
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0]?.[0])).toContain('has no name');
     cleanup();
     warn.mockClear();
     mountView(() => upload());
-    await frame();
-    await nextTask();
+    await nextFrame();
     expect(warn).not.toHaveBeenCalled();
   });
 
   it('warns once for a root with a dropzone and no trigger', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     mountView(() => upload({}, () => [h(FileUploadDropzone, null, () => 'Drop')]));
-    await frame();
-    await nextTask();
+    await nextFrame();
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0]?.[0])).toContain('no trigger');
   });

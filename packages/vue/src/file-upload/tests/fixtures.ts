@@ -1,11 +1,19 @@
 import { h, ref, type Ref, type VNode } from 'vue';
+import { vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { Hint } from '../../hint';
 import { Label } from '../../label';
 import { FileUploadDropzone, FileUploadRoot, FileUploadTrigger } from '../index';
 
-/** Resolves after the next task, where the cdk reports a reset. */
-export const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+/** Runs the next task of the fake timers, where the cdk reports a reset. The test must use fake timers. */
+export const nextTask = async (): Promise<void> => {
+  await vi.advanceTimersByTimeAsync(0);
+};
+
+/** Runs the next animation frame of the fake timers. The test must use fake timers. */
+export const nextFrame = async (): Promise<void> => {
+  await vi.advanceTimersByTimeAsync(16);
+};
 
 /** The root of the control. */
 export const rootOf = (container: Element = document.body): HTMLElement => {
