@@ -277,7 +277,7 @@
 
     // A day inside the shown range (a Range calendar, day view): the container fill, no rounding.
     // The context and the :not() weigh nothing, so the forced-colors rules below are not outweighed.
-    :where(.cck-calendar__grid[data-view='day'][aria-multiselectable='true'])
+    :where(.cck-calendar[data-range] .cck-calendar__grid[data-view='day'])
       &[data-selected]:where(:not([data-range-start], [data-range-end])) {
       border-radius: 0;
       background-color: var(--cck-calendar-range-bg);

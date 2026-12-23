@@ -142,7 +142,7 @@ describe('calendar look', () => {
   it('fills a day inside a range with the container colors and no rounding', () => {
     const inside = declarationsOf(
       entryCss,
-      ':where(.cck-calendar__grid[data-view=day][aria-multiselectable=true]) .cck-calendar__cell-trigger[data-selected]:where(:not([data-range-start], [data-range-end]))',
+      ':where(.cck-calendar[data-range] .cck-calendar__grid[data-view=day]) .cck-calendar__cell-trigger[data-selected]:where(:not([data-range-start], [data-range-end]))',
     );
     expect(inside).toContain('background-color: var(--cck-calendar-range-bg)');
     expect(inside).toContain('border-radius: 0');
@@ -243,7 +243,7 @@ const cellRule = (css: string, test: (selector: string) => boolean): string[] =>
 describe('calendar forced colors', () => {
   const rest = entryCss.slice(0, entryCss.indexOf('@media (forced-colors: active)'));
   const inside = (selector: string): boolean =>
-    selector.includes('[aria-multiselectable=true]') && selector.includes('[data-selected]');
+    selector.includes('[data-range]') && selector.includes('[data-selected]');
   const forcedSelected = (hover: boolean) => (selector: string) =>
     selector.includes('[data-range-start]') && selector.includes(':is(') && selector.includes(':hover') === hover;
 
@@ -260,8 +260,11 @@ describe('calendar forced colors', () => {
   });
 
   it('puts the context of the inside-range rule in :where(), so it adds no weight', () => {
-    expect(entryCss).toContain(':where(.cck-calendar__grid[data-view=day][aria-multiselectable=true])');
-    expect(forced).not.toContain('aria-');
+    expect(entryCss).toContain(':where(.cck-calendar[data-range] .cck-calendar__grid[data-view=day])');
+  });
+
+  it('reads a range from the data-range of the root and has no ARIA selector', () => {
+    expect(entryCss).not.toContain('[aria-');
   });
 
   it('uses Highlight for selected and range, CanvasText for today, GrayText for disabled and unavailable', () => {
