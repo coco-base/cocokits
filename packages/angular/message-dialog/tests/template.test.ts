@@ -155,6 +155,58 @@ describe('the template dialogs', () => {
   });
 });
 
+@Component({
+  selector: 'live-host',
+  imports: [CckMessageDialogImports],
+  template: `
+    <ng-template
+      cckPromptDialog
+      [title]="title()"
+      [description]="description()"
+      [confirmText]="confirmText()"
+      [cancelText]="cancelText()"
+      [icon]="icon()"
+      [closable]="closable()"
+      [field]="field()"
+      [open]="true"
+    />
+  `,
+})
+class LiveHost {
+  readonly title = signal('Rename');
+  readonly description = signal<string | undefined>(undefined);
+  readonly confirmText = signal('Save');
+  readonly cancelText = signal('Back');
+  readonly icon = signal<string | undefined>(undefined);
+  readonly closable = signal(false);
+  readonly field = signal<MessageDialogField<unknown>>({ type: 'input', label: 'Name', defaultValue: 'a' });
+}
+
+describe('an open template dialog', () => {
+  it('shows the current inputs', async () => {
+    const { fixture } = await render(LiveHost);
+    const host = fixture.componentInstance;
+    await dialogElement();
+    expect(part('confirm').textContent.trim()).toBe('Save');
+    host.title.set('Move');
+    host.description.set('Pick a place.');
+    host.confirmText.set('Apply');
+    host.cancelText.set('Stop');
+    host.icon.set('check');
+    host.closable.set(true);
+    host.field.set({ type: 'input', label: 'Folder' });
+    await vi.waitFor(() => {
+      expect(part('confirm').textContent.trim()).toBe('Apply');
+    });
+    expect(part('cancel').textContent.trim()).toBe('Stop');
+    expect(text('.cck-dialog__title')).toBe('Move');
+    expect(text('.cck-dialog__description')).toBe('Pick a place.');
+    expect(maybePart('icon')).not.toBeNull();
+    expect(document.querySelector('.cck-dialog__close')).not.toBeNull();
+    expect(text('.cck-message-dialog__field label')).toBe('Folder');
+  });
+});
+
 describe('type safety', () => {
   it('requires a description on the Alert and the Confirm, not on the Prompt', () => {
     // The checks run in `typecheck` (the spec project includes this file): see the calls below.

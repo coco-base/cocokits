@@ -6,6 +6,7 @@ import {
   TemplateRef,
   ViewContainerRef,
   booleanAttribute,
+  computed,
   effect,
   inject,
   input,
@@ -17,6 +18,7 @@ import type { CckDialogAutoFocus, CckDialogRestoreFocus } from '@cocokits/angula
 import type { CckDialogRef } from '@cocokits/angular/dialog';
 import type { MessageDialogField, MessageDialogFieldValue, MessageDialogType } from '@cocokits/machines/message-dialog';
 import { CckMessageDialog, type OpenedMessageDialog } from './message-dialog';
+import type { MessageDialogMessage } from './message-dialog-types';
 
 /**
  * The shared behaviour of the three template dialogs: `open` shows the dialog through `CckMessageDialog`, in the view
@@ -27,19 +29,45 @@ import { CckMessageDialog, type OpenedMessageDialog } from './message-dialog';
  */
 @Directive()
 export abstract class CckMessageDialogTemplate<R> {
-  /** The title; it names the dialog. */
+  /**
+   * The title; it names the dialog.
+   *
+   * @cckSemantic message-dialog.title
+   */
   readonly title = input.required<string>();
-  /** The text of the confirm button. When not set, the `labels.confirm` of the config. */
+  /**
+   * The text of the confirm button. When not set, the `labels.confirm` of the config.
+   *
+   * @cckSemantic message-dialog.confirmText
+   */
   readonly confirmText = input<string>();
-  /** The registered name of an icon shown in the header. When not set, there is no icon. */
+  /**
+   * The registered name of an icon shown in the header. When not set, there is no icon.
+   *
+   * @cckSemantic message-dialog.icon
+   */
   readonly icon = input<string>();
-  /** Whether the header has a close button. When not set, the `closable` of the config. */
+  /**
+   * Whether the header has a close button. When not set, the `closable` of the config.
+   *
+   * @cckSemantic message-dialog.closable
+   */
   readonly closable = input<boolean | undefined, unknown>(undefined, {
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
   });
-  /** Which element gets the focus when the dialog opens. When not set, the least destructive action. */
+  /**
+   * Which element gets the focus when the dialog opens. When not set, the least destructive action.
+   *
+   * @cckSemantic message-dialog.autoFocus
+   * @cckParity The Dialog member of the same name.
+   */
   readonly autoFocus = input<CckDialogAutoFocus>();
-  /** Where the focus goes when the dialog closes. When not set, it goes to the element that had it before the dialog opened. */
+  /**
+   * Where the focus goes when the dialog closes. When not set, it goes to the element that had it before the dialog opened.
+   *
+   * @cckSemantic message-dialog.restoreFocus
+   * @cckParity The Dialog member of the same name.
+   */
   readonly restoreFocus = input<CckDialogRestoreFocus>();
   /**
    * When the dialog closes because the location changes. When not set, it closes on `'pop-state'`.
@@ -47,12 +75,15 @@ export abstract class CckMessageDialogTemplate<R> {
    * @cckValue 'pop-state' - The dialog closes when the user goes back or forward in the history, or the hash changes.
    * @cckValue 'url-change' - The dialog closes on any change of the URL that `Location` reports.
    * @cckValue false - The dialog never closes on navigation.
+   * @cckSemantic message-dialog.closeOnNavigation
+   * @cckParity The Dialog member of the same name.
    */
   readonly closeOnNavigation = input<boolean | 'pop-state' | 'url-change'>();
 
   /**
    * Whether the dialog is open. Use `[(open)]` to read and change it.
    * @remarks `openChange` emits `false` when the dialog closes itself. It never emits when the parent changes `open`.
+   * @cckSemantic message-dialog.open
    * @defaultValue false
    */
   readonly open = model(false);
@@ -63,7 +94,8 @@ export abstract class CckMessageDialogTemplate<R> {
    * @example
    * <ng-template cckConfirmDialog title="Delete?" description="Gone." [(open)]="asking" (closed)="onAnswer($event)" />
    * <!-- In the class: onAnswer(confirmed: boolean | undefined) { if (confirmed) this.remove(); } -->
-   * @cckParity Declared as the result event of the dialog.
+   * @cckSemantic message-dialog.closed
+   * @cckParity The result of this component.
    */
   readonly closed = output<R | undefined>();
 
@@ -73,6 +105,21 @@ export abstract class CckMessageDialogTemplate<R> {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private opened: OpenedMessageDialog<R> | undefined;
   private destroyed = false;
+  /** The message of the current inputs; the open dialog shows it. */
+  private readonly message = computed<MessageDialogMessage>(() => {
+    const { description, cancelText } = this.messageOptions();
+    return {
+      options: {
+        title: this.title(),
+        ...optional('description', description),
+        ...optional('cancelText', cancelText),
+        ...optional('confirmText', this.confirmText()),
+        ...optional('icon', this.icon()),
+        ...optional('closable', this.closable()),
+      },
+      field: this.fieldOf(),
+    };
+  });
 
   constructor() {
     effect(() => {
@@ -104,22 +151,18 @@ export abstract class CckMessageDialogTemplate<R> {
 
   private show(): void {
     if (this.opened || !this.browser) return;
-    const { description, cancelText } = this.messageOptions();
+    const { options, field } = this.message();
     const opened = this.service._open<R>(this.type, {
       options: {
-        title: this.title(),
-        ...(description === undefined ? {} : { description }),
-        ...(cancelText === undefined ? {} : { cancelText }),
-        ...optional('confirmText', this.confirmText()),
-        ...optional('icon', this.icon()),
-        ...optional('closable', this.closable()),
+        ...options,
         ...optional('autoFocus', this.autoFocus()),
         ...optional('restoreFocus', this.restoreFocus()),
         ...optional('closeOnNavigation', this.closeOnNavigation()),
         viewContainerRef: this.viewContainerRef,
       },
-      field: this.fieldOf(),
+      field,
       content: this.content,
+      live: this.message,
     });
     this.opened = opened;
     const ref: CckDialogRef<unknown, R> = opened.ref;
@@ -149,7 +192,11 @@ function optional<K extends string, V>(key: K, value: V | undefined): Partial<Re
  */
 @Directive({ selector: 'ng-template[cckAlertDialog]', exportAs: 'cckAlertDialog' })
 export class CckAlertDialog extends CckMessageDialogTemplate<void> {
-  /** The message. It describes the dialog. */
+  /**
+   * The message. It describes the dialog.
+   *
+   * @cckSemantic message-dialog.description
+   */
   readonly description = input.required<string>();
   protected readonly type = 'alert';
   protected messageOptions(): { readonly description: string } {
@@ -169,9 +216,17 @@ export class CckAlertDialog extends CckMessageDialogTemplate<void> {
  */
 @Directive({ selector: 'ng-template[cckConfirmDialog]', exportAs: 'cckConfirmDialog' })
 export class CckConfirmDialog extends CckMessageDialogTemplate<boolean> {
-  /** The question. It describes the dialog. */
+  /**
+   * The question. It describes the dialog.
+   *
+   * @cckSemantic message-dialog.description
+   */
   readonly description = input.required<string>();
-  /** The text of the cancel button. When not set, the `labels.cancel` of the config. */
+  /**
+   * The text of the cancel button. When not set, the `labels.cancel` of the config.
+   *
+   * @cckSemantic message-dialog.cancelText
+   */
   readonly cancelText = input<string>();
   protected readonly type = 'confirm';
   protected messageOptions(): { readonly description: string; readonly cancelText: string | undefined } {
@@ -194,11 +249,23 @@ export class CckConfirmDialog extends CckMessageDialogTemplate<boolean> {
 export class CckPromptDialog<
   F extends MessageDialogField<unknown> = MessageDialogField<unknown>,
 > extends CckMessageDialogTemplate<MessageDialogFieldValue<F>> {
-  /** What the dialog says. When not set, the dialog has no description. */
+  /**
+   * What the dialog says. When not set, the dialog has no description.
+   *
+   * @cckSemantic message-dialog.description
+   */
   readonly description = input<string>();
-  /** The text of the cancel button. When not set, the `labels.cancel` of the config. */
+  /**
+   * The text of the cancel button. When not set, the `labels.cancel` of the config.
+   *
+   * @cckSemantic message-dialog.cancelText
+   */
   readonly cancelText = input<string>();
-  /** The one field of the dialog. */
+  /**
+   * The one field of the dialog.
+   *
+   * @cckSemantic message-dialog.field
+   */
   readonly field = input.required<F>();
   protected readonly type = 'prompt';
   protected override fieldOf(): MessageDialogField<unknown> {

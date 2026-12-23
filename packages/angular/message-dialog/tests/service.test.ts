@@ -170,8 +170,10 @@ describe('the answer', () => {
     const ref = confirm(host);
     const seen = answers(ref);
     const dialog = await dialogElement();
+    vi.useFakeTimers();
     pressBackdrop(dialog);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await vi.advanceTimersByTimeAsync(1000);
+    vi.useRealTimers();
     expect(dialog.open).toBe(true);
     expect(ref.getState()).toBe('open');
     expect(seen).toEqual([]);

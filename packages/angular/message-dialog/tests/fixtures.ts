@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, type Provider } from '@angular/core';
 import { render } from '@testing-library/angular';
 import type { Observable } from 'rxjs';
 import { vi } from 'vitest';
@@ -28,8 +28,8 @@ export async function settle(): Promise<void> {
 }
 
 /** Renders the host and focuses its opener, as a click would. */
-export async function setup(): Promise<Host> {
-  const { fixture } = await render(Host, { routes: [{ path: '**', children: [] }] });
+export async function setup(providers: Provider[] = []): Promise<Host> {
+  const { fixture } = await render(Host, { routes: [{ path: '**', children: [] }], providers });
   must(document.getElementById('opener')).focus();
   return fixture.componentInstance;
 }

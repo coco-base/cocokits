@@ -1,4 +1,4 @@
-import type { TemplateRef } from '@angular/core';
+import type { Signal, TemplateRef } from '@angular/core';
 import type { CckDialogConfig } from '@cocokits/angular/dialog';
 import type { MessageDialogField, MessageDialogOptions, MessageDialogType } from '@cocokits/machines/message-dialog';
 
@@ -41,11 +41,17 @@ export type CckPromptDialogOptions<F extends MessageDialogField<unknown> = Messa
     readonly field: F;
   };
 
-/** What the service gives the view of a dialog through `CCK_DIALOG_DATA`. @internal */
-export interface MessageDialogViewData {
-  readonly type: MessageDialogType;
+/** The texts, the icon, the close button and the field a dialog shows. @internal */
+export interface MessageDialogMessage {
   readonly options: MessageDialogOptions;
   readonly field?: MessageDialogField<unknown> | undefined;
+}
+
+/** What the service gives the view of a dialog through `CCK_DIALOG_DATA`. @internal */
+export interface MessageDialogViewData extends MessageDialogMessage {
+  readonly type: MessageDialogType;
+  /** The current message of a template dialog, which wins over `options` and `field` while the dialog is open. */
+  readonly live?: Signal<MessageDialogMessage> | undefined;
   /** The own content of a template dialog. */
   readonly content?: TemplateRef<unknown> | undefined;
 }

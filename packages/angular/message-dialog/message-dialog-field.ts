@@ -26,13 +26,13 @@ interface FieldView {
 }
 
 /**
- * The one control of a Prompt inside its Form field, with the label and the error. The value is kept by the dialog;
- * this component shows it and reports each change of the user.
+ * The field form of a Prompt: one control inside its Form field, with the label and the error. The value is kept by
+ * the dialog; this component shows it and reports each change of the user.
  *
  * @internal
  */
 @Component({
-  selector: 'cck-message-dialog-field',
+  selector: 'form[cckMessageDialogField]',
   imports: [
     CckFormField,
     CckLabel,
@@ -48,7 +48,6 @@ interface FieldView {
     ...CckAutocompleteImports,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: 'display: contents' },
   template: `
     <cck-form-field [invalid]="error() !== null" [required]="!!f().required">
       @switch (f().type) {
@@ -56,7 +55,7 @@ interface FieldView {
           <input
             cckInput
             [type]="f().inputType"
-            [placeholder]="f().placeholder ?? ''"
+            [attr.placeholder]="f().placeholder ?? null"
             [value]="text()"
             (valueChange)="changed.emit($event)"
           />
@@ -64,8 +63,8 @@ interface FieldView {
         @case ('textarea') {
           <textarea
             cckTextarea
-            [rows]="f().rows ?? 3"
-            [placeholder]="f().placeholder ?? ''"
+            [attr.rows]="f().rows ?? null"
+            [attr.placeholder]="f().placeholder ?? null"
             [value]="text()"
             (valueChange)="changed.emit($event)"
           ></textarea>
@@ -87,7 +86,7 @@ interface FieldView {
         @case ('autocomplete') {
           <input
             [cckAutocomplete]="auto"
-            [placeholder]="f().placeholder ?? ''"
+            [attr.placeholder]="f().placeholder ?? null"
             [value]="value()"
             (valueChange)="changed.emit($event)"
           />
@@ -112,11 +111,7 @@ interface FieldView {
           }}</cck-checkbox>
         }
         @case ('checkbox-group') {
-          <cck-checkbox-group
-            [aria-label]="f().label"
-            [value]="groupKeys()"
-            (valueChange)="changed.emit(fromKeys($event))"
-          >
+          <cck-checkbox-group [value]="groupKeys()" (valueChange)="changed.emit(fromKeys($event))">
             @for (option of options(); track $index) {
               <cck-checkbox [submitValue]="'' + $index" [disabled]="!!option.disabled">{{ option.label }}</cck-checkbox>
             }

@@ -1,15 +1,17 @@
-import { Injectable, Injector, inject, type TemplateRef } from '@angular/core';
+import { Injectable, Injector, inject, type Signal, type TemplateRef } from '@angular/core';
 import { CckDialog, type CckDialogConfig, type CckDialogRef } from '@cocokits/angular/dialog';
-import type {
-  MessageDialogField,
-  MessageDialogFieldValue,
-  MessageDialogOptions,
-  MessageDialogType,
+import {
+  getMessageDialogAnswer,
+  type MessageDialogField,
+  type MessageDialogFieldValue,
+  type MessageDialogOptions,
+  type MessageDialogType,
 } from '@cocokits/machines/message-dialog';
 import type {
   CckAlertDialogOptions,
   CckConfirmDialogOptions,
   CckPromptDialogOptions,
+  MessageDialogMessage,
   MessageDialogViewData,
 } from './message-dialog-types';
 import { CckMessageDialogView } from './message-dialog-view';
@@ -30,6 +32,8 @@ export interface OpenMessageDialogInput {
     >;
   readonly field?: MessageDialogField<unknown> | undefined;
   readonly content?: TemplateRef<unknown> | undefined;
+  /** The current message of a template dialog. */
+  readonly live?: Signal<MessageDialogMessage> | undefined;
 }
 
 /**
@@ -42,7 +46,8 @@ export interface OpenMessageDialogInput {
  * | Confirm | `true` for Confirm, `false` for Cancel, Close and Escape |
  * | Prompt | the value of the field for Confirm, `undefined` for Cancel, Close and Escape |
  *
- * A dialog that closes without an answer (a navigation, `CckDialog.closeAll()`) gives `undefined` in every case.
+ * A navigation closes a dialog without an answer and gives `undefined` in every case. `ref.close()` and
+ * `CckDialog.closeAll()` answer as Cancel.
  *
  * @remarks A press on the backdrop does nothing. Escape answers as Cancel, and only when the dialog is the top layer.
  * The dialog reads its config (`messageDialog` key) and its theme where it is rendered. That is the `injector` of the
@@ -79,7 +84,7 @@ export class CckMessageDialog {
    * Opens a dialog with a question, a Cancel button and a Confirm button.
    *
    * @param options - The title, the question and the other options.
-   * @returns The ref. `afterClosed()` emits `true`, `false`, or `undefined` for a close without an answer.
+   * @returns The ref. `afterClosed()` emits `true`, `false`, or `undefined` when a navigation closes the dialog.
    * @example
    * this.dialogs.confirm({ title: 'Delete project?', description: project.name }).afterClosed().subscribe(console.log);
    */
@@ -107,11 +112,13 @@ export class CckMessageDialog {
 
   /** Opens one dialog; the template forms call it with their own content. @internal */
   _open<R>(type: MessageDialogType, input: OpenMessageDialogInput): OpenedMessageDialog<R> {
-    const { options, field, content } = input;
+    const { options, field, content, live } = input;
     const outer = options.injector ?? options.viewContainerRef?.injector ?? this.injector;
     let backdrop = false;
     let unanswered = false;
-    const data: MessageDialogViewData = { type, options, field, content };
+    const data: MessageDialogViewData = { type, options, field, content, live };
+    // What a close with no value answers: `false` on a Confirm, nothing on the others.
+    const cancelled = getMessageDialogAnswer<R>(type, 'cancel') as R | undefined;
     const config: CckDialogConfig<MessageDialogViewData> = {
       id: options.id,
       viewContainerRef: options.viewContainerRef,
@@ -122,11 +129,11 @@ export class CckMessageDialog {
       closeOnNavigation: options.closeOnNavigation,
       role: type === 'prompt' ? 'dialog' : 'alertdialog',
       data,
-      // A press on the backdrop never answers. A Confirm answers `false` to every close that has no value.
+      // A press on the backdrop never answers. A close with no value answers as Cancel.
       closePredicate: (result) => {
         if (backdrop) return false;
-        if (type === 'confirm' && result === undefined && !unanswered) {
-          ref.close(false as R);
+        if (cancelled !== undefined && result === undefined && !unanswered) {
+          ref.close(cancelled);
           return false;
         }
         return true;

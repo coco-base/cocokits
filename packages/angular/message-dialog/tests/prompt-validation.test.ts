@@ -27,8 +27,6 @@ async function open(field: MessageDialogField<unknown>): Promise<{ ref: AnyRef; 
 const user = (): ReturnType<typeof userEvent.setup> => userEvent.setup();
 const error = (): string => document.querySelector('cck-field-error')?.textContent.trim() ?? '';
 const input = (): HTMLInputElement => screen.getByLabelText<HTMLInputElement>(/Name/);
-const wait = (ms = 20): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
-
 /** A Promise the test settles itself. */
 function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void; reject: (reason: unknown) => void } {
   let resolve!: (value: T) => void;
@@ -157,7 +155,8 @@ describe('the confirm press of a Prompt', () => {
         expect(ref.getState()).toBe('closed');
       });
       gate.resolve(null);
-      await wait();
+      // The dialog's own `then` was registered first, so it has run once this one has.
+      await gate.promise;
       expect(seen).toEqual([undefined]);
     });
 
@@ -175,9 +174,11 @@ describe('the confirm press of a Prompt', () => {
       await waitFor(() => {
         expect(part('confirm').hasAttribute('data-pending')).toBe(false);
       });
-      await wait(50);
+      // Node reports an unhandled rejection once its microtasks have run.
+      await vi.waitFor(() => {
+        expect(unhandled).toContain(failure);
+      });
       process.off('unhandledRejection', listener);
-      expect(unhandled).toContain(failure);
       expect(ref.getState()).toBe('open');
       expect(error()).toBe('');
     });

@@ -39,7 +39,57 @@ async function confirmed(ref: AnyRef): Promise<void> {
 
 const fieldClass = (): string => must(document.querySelector('.cck-message-dialog__field cck-form-field')).className;
 
+/** The field types with the role of their control; each is named by the label of the field. */
+const controls: { field: MessageDialogField<unknown>; role: string }[] = [
+  { field: { type: 'input', label: 'Name' }, role: 'textbox' },
+  { field: { type: 'textarea', label: 'Name' }, role: 'textbox' },
+  { field: { type: 'select', label: 'Name', options }, role: 'combobox' },
+  { field: { type: 'autocomplete', label: 'Name', options }, role: 'combobox' },
+  { field: { type: 'radio', label: 'Name', options }, role: 'radiogroup' },
+  { field: { type: 'checkbox', label: 'Name' }, role: 'checkbox' },
+  { field: { type: 'checkbox-group', label: 'Name', options }, role: 'group' },
+];
+
 describe('the field of a Prompt', () => {
+  it.each(controls)(
+    '$field.type: the control has the role $role and the label as its name',
+    async ({ field, role }) => {
+      await open(field);
+      await waitFor(() => {
+        expect(screen.getByRole(role, { name: 'Name' })).toBeTruthy();
+      });
+    },
+  );
+
+  it.each(controls)('$field.type: the Form field is the first child of the field form', async ({ field }) => {
+    await open(field);
+    const form = part('field');
+    expect(form.tagName).toBe('FORM');
+    expect(form.id).not.toBe('');
+    expect(form.hasAttribute('novalidate')).toBe(true);
+    expect(form.hasAttribute('style')).toBe(false);
+    expect(must(form.firstElementChild).classList).toContain('cck-form-field');
+  });
+
+  it.each(['input', 'textarea', 'autocomplete'] as const)(
+    '%s: an unset placeholder and rows write no attribute',
+    async (type) => {
+      await open(type === 'autocomplete' ? { type, label: 'Name', options } : { type, label: 'Name' });
+      const control = screen.getByRole(type === 'autocomplete' ? 'combobox' : 'textbox', { name: 'Name' });
+      expect(control.hasAttribute('placeholder')).toBe(false);
+      expect(control.hasAttribute('rows')).toBe(false);
+    },
+  );
+
+  it.each(['input', 'textarea', 'autocomplete'] as const)('%s: writes the placeholder', async (type) => {
+    await open(
+      type === 'autocomplete'
+        ? { type, label: 'Name', options, placeholder: 'x' }
+        : { type, label: 'Name', placeholder: 'x' },
+    );
+    expect(document.querySelector('.cck-message-dialog__field [placeholder="x"]')).not.toBeNull();
+  });
+
   it('input: shows the label and the default, confirms the typed text', async () => {
     const { ref, seen } = await open({
       type: 'input',
