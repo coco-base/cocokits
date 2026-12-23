@@ -293,3 +293,35 @@ describe('the focus boundary', () => {
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('a press outside the field', () => {
+  const first = (): HTMLElement => screen.getAllByRole('spinbutton')[0];
+  const found = (selector: string): Element => {
+    const element = document.querySelector(selector);
+    if (element === null) throw new Error(`No ${selector}.`);
+    return element;
+  };
+
+  it.each([
+    { name: 'on empty page area', target: () => document.body, left: true },
+    { name: 'on a focusable element', target: () => found('#other'), left: false },
+    { name: 'on a segment', target: () => first(), left: false },
+    { name: 'that the page prevented', target: () => found('#kept'), left: false },
+  ])('$name leaves the segment: $left', ({ target, left }) => {
+    mountView(() => [
+      h(Probe),
+      h('button', { id: 'other', type: 'button' }, 'Other'),
+      h('div', {
+        id: 'kept',
+        onMousedown: (event: Event) => {
+          event.preventDefault();
+        },
+      }),
+    ]);
+    first().focus();
+    const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    target().dispatchEvent(event);
+    expect(document.activeElement !== first()).toBe(left);
+    if (left) expect(event.defaultPrevented).toBe(true);
+  });
+});

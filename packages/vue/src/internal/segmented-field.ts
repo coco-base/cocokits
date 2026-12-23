@@ -17,7 +17,7 @@ import {
   type PropType,
 } from 'vue';
 import { coerceDate } from '@cocokits/cdk/date';
-import { whenFocusLeaves } from '@cocokits/cdk/focus';
+import { deepActiveElement, whenFocusLeaves } from '@cocokits/cdk/focus';
 import {
   createSegmentedFieldState,
   getFieldSegments,
@@ -70,6 +70,27 @@ const SEGMENT_RESERVED: readonly string[] = [
   'aria-disabled',
   'aria-describedby',
 ];
+
+/** What a press gives focus to by itself. */
+const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]';
+
+/**
+ * Takes the focus off a segment on a press outside the field on nothing focusable. A browser puts the caret of such a
+ * press into the nearest editable text, which focuses a segment again, so the default action is prevented.
+ * A press that the page prevented is left alone.
+ */
+function leaveOnEmptyPress(
+  event: MouseEvent,
+  segments: readonly HTMLElement[],
+  belongs: (node: Node) => boolean,
+): void {
+  const [target] = event.composedPath();
+  if (event.defaultPrevented || !(target instanceof Element) || belongs(target) || target.closest(FOCUSABLE)) return;
+  const active = deepActiveElement(target.ownerDocument);
+  if (!(active instanceof HTMLElement) || !segments.includes(active)) return;
+  event.preventDefault();
+  active.blur();
+}
 
 const sameTime = (a: Date | null, b: Date | null): boolean => a?.getTime() === b?.getTime();
 
@@ -241,6 +262,24 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   onBeforeUnmount(() => {
     for (const stop of [...unregister]) stop();
   });
+
+  // It listens on the document, after the handlers of the page. The box of a FormField belongs to the field.
+  let stopPress: (() => void) | undefined;
+  onMounted(() => {
+    const owner = rootElement.value?.ownerDocument ?? document;
+    const onPress = (event: MouseEvent): void => {
+      leaveOnEmptyPress(
+        event,
+        segmentElements(),
+        (node) => isInside(node) || field?.inputWrapper.value?.contains(node) === true,
+      );
+    };
+    owner.addEventListener('mousedown', onPress);
+    stopPress = () => {
+      owner.removeEventListener('mousedown', onPress);
+    };
+  });
+  onBeforeUnmount(() => stopPress?.());
 
   // The field's own `focus()` lets a press on the box of a FormField reach the first segment.
   onMounted(() => {
