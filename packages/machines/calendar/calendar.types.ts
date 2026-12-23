@@ -87,8 +87,10 @@ export interface CalendarConfig {
   /** The texts of the calendar, merged key by key. When not set, the English texts apply. */
   readonly labels?: { readonly [Key in keyof CalendarLabels]?: CalendarLabels[Key] | undefined } | undefined;
   /**
-   * Tone, unavailable and description of a day. It can run more than once for one day in one render (the drawn cell,
-   * the unavailable check, the range limits), so it must be pure and fast. When not set, no day has a config.
+   * Tone, unavailable and description of a day. When not set, no day has a config.
+   *
+   * @remarks It can run more than once for one day in one render: for the drawn cell, the unavailable check and the
+   * range limits. So it must be pure and fast.
    */
   readonly dayConfig?: ((day: CalendarDay) => CalendarDayConfig | undefined) | undefined;
 }
