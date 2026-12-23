@@ -1,6 +1,7 @@
 import {
   Component,
   DestroyRef,
+  Directive,
   ElementRef,
   ViewEncapsulation,
   afterNextRender,
@@ -14,31 +15,65 @@ import { CckSvgIcon } from '@cocokits/angular/svg-icon';
 import { createStepRepeat, numberFieldAnatomy, type NumberFieldDirection } from '@cocokits/machines/number-field';
 import { injectCckNumberField } from './number-field';
 
-/** The shared setup of the two buttons: their props, the default icon and the hold-to-repeat. */
-function useStepper(direction: NumberFieldDirection, selector: string, ownDisabled: () => boolean) {
-  const root = injectCckNumberField(selector);
-  const element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
-  const destroyRef = inject(DestroyRef);
-  const props = computed(() => root.parts()[direction]);
-  const blocked = computed(() => ownDisabled() || props().disabled === true);
-  bindAttrs(element, () => root._theme()[direction]);
-  afterNextRender(() => {
-    destroyRef.onDestroy(
-      createStepRepeat(element, {
-        step: (event) => root._step(direction, event),
-        focusInput: () => {
-          root.focus();
-        },
-        isDisabled: blocked,
-      }),
-    );
-  });
-  return {
-    props,
-    blocked,
-    // The theme's icon when registered, else the default; drawn when you give no content.
-    iconName: injectPartIconName(numberFieldAnatomy.block, direction),
-  };
+/**
+ * What the Increment and the Decrement button share. Not for direct use.
+ *
+ * Its hold-to-repeat listeners are the row "Hold-to-repeat of a Number field stepper" of the Exceptions table of
+ * `host-bindings-and-data-attrs.md`: `createStepRepeat` adds them after the first render and removes them with the
+ * button.
+ * @internal
+ */
+@Directive({
+  host: {
+    '[class]': 'props().class',
+    '[attr.type]': 'props().type',
+    '[attr.tabindex]': 'props().tabindex',
+    '[attr.aria-label]': 'props()["aria-label"]',
+    '[attr.disabled]': 'blocked() ? "" : null',
+    '[attr.data-disabled]': 'blocked() ? "" : null',
+  },
+})
+export abstract class CckNumberFieldStepper {
+  /**
+   * Whether the button cannot step. The field also disables it while it is disabled or read-only, and at its limit:
+   * `max` for Increment, `min` for Decrement.
+   * @defaultValue false
+   */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
+  /** The part this button is. A method, so the fields of this class can read it. @internal */
+  protected abstract direction(): NumberFieldDirection;
+
+  /** The selector of this button, for the error message. @internal */
+  protected abstract selector(): string;
+
+  private readonly root = injectCckNumberField(this.selector());
+
+  /** The props of the button. @internal */
+  protected readonly props = computed(() => this.root.parts()[this.direction()]);
+
+  /** Whether the button cannot step now. @internal */
+  protected readonly blocked = computed(() => this.disabled() || this.props().disabled === true);
+
+  /** The theme's icon when registered, else the default; drawn when you give no content. @internal */
+  protected readonly iconName = injectPartIconName(numberFieldAnatomy.block, this.direction());
+
+  constructor() {
+    const element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    bindAttrs(element, () => this.root._theme()[this.direction()]);
+    afterNextRender(() => {
+      destroyRef.onDestroy(
+        createStepRepeat(element, {
+          step: (event) => this.root._step(this.direction(), event),
+          focusInput: () => {
+            this.root.focus();
+          },
+          isDisabled: this.blocked,
+        }),
+      );
+    });
+  }
 }
 
 /**
@@ -58,25 +93,16 @@ function useStepper(direction: NumberFieldDirection, selector: string, ownDisabl
   exportAs: 'cckNumberFieldIncrement',
   encapsulation: ViewEncapsulation.None,
   imports: [CckSvgIcon],
-  host: {
-    '[class]': 'stepper.props().class',
-    '[attr.type]': 'stepper.props().type',
-    '[attr.tabindex]': 'stepper.props().tabindex',
-    '[attr.aria-label]': 'stepper.props()["aria-label"]',
-    '[attr.disabled]': 'stepper.blocked() ? "" : null',
-    '[attr.data-disabled]': 'stepper.blocked() ? "" : null',
-  },
-  template: `<ng-content><cck-svg-icon [iconName]="stepper.iconName()" /></ng-content>`,
+  template: '<ng-content><cck-svg-icon [iconName]="iconName()" /></ng-content>',
 })
-export class CckNumberFieldIncrement {
-  /**
-   * Whether the button cannot step. The field also disables it while it is disabled or read-only, and at `max`.
-   * @cckSemantic number-field.increment.disabled
-   * @defaultValue false
-   */
-  readonly disabled = input(false, { transform: booleanAttribute });
+export class CckNumberFieldIncrement extends CckNumberFieldStepper {
+  protected override direction() {
+    return 'increment' as const;
+  }
 
-  protected readonly stepper = useStepper('increment', 'button[cckNumberFieldIncrement]', () => this.disabled());
+  protected override selector() {
+    return 'button[cckNumberFieldIncrement]';
+  }
 }
 
 /**
@@ -96,23 +122,14 @@ export class CckNumberFieldIncrement {
   exportAs: 'cckNumberFieldDecrement',
   encapsulation: ViewEncapsulation.None,
   imports: [CckSvgIcon],
-  host: {
-    '[class]': 'stepper.props().class',
-    '[attr.type]': 'stepper.props().type',
-    '[attr.tabindex]': 'stepper.props().tabindex',
-    '[attr.aria-label]': 'stepper.props()["aria-label"]',
-    '[attr.disabled]': 'stepper.blocked() ? "" : null',
-    '[attr.data-disabled]': 'stepper.blocked() ? "" : null',
-  },
-  template: `<ng-content><cck-svg-icon [iconName]="stepper.iconName()" /></ng-content>`,
+  template: '<ng-content><cck-svg-icon [iconName]="iconName()" /></ng-content>',
 })
-export class CckNumberFieldDecrement {
-  /**
-   * Whether the button cannot step. The field also disables it while it is disabled or read-only, and at `min`.
-   * @cckSemantic number-field.decrement.disabled
-   * @defaultValue false
-   */
-  readonly disabled = input(false, { transform: booleanAttribute });
+export class CckNumberFieldDecrement extends CckNumberFieldStepper {
+  protected override direction() {
+    return 'decrement' as const;
+  }
 
-  protected readonly stepper = useStepper('decrement', 'button[cckNumberFieldDecrement]', () => this.disabled());
+  protected override selector() {
+    return 'button[cckNumberFieldDecrement]';
+  }
 }
