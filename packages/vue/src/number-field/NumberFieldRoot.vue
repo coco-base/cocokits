@@ -194,7 +194,6 @@ provideNumberFieldContext({
   text: computed(() => draft.value ?? parts.value.input.value),
   isEditAllowed: actions.isEditAllowed,
   onType: (text) => {
-    dirtyState.value = true;
     draft.value = text;
   },
   onFocus: () => {

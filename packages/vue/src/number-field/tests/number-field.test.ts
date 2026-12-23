@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { numberFieldMeta } from '@cocokits/machines/number-field';
 import { mountView } from '../../internal/tests/mount-helpers';
 import { NumberFieldIncrement, NumberFieldInput, NumberFieldRoot } from '../index';
-import { bound, decrement, increment, input, numberField, root } from './fixtures';
+import { bound, decrement, increment, inField, input, numberField, root } from './fixtures';
 
 afterEach(() => {
   cleanup();
@@ -137,6 +137,17 @@ describe('NumberField commit', () => {
     expect(onUpdate).toHaveBeenCalledWith(42);
     expect(root().hasAttribute('data-touched')).toBe(true);
     expect(root().hasAttribute('data-dirty')).toBe(true);
+  });
+
+  it('becomes dirty by the change of the value, not by typing', async () => {
+    mountView(() => inField());
+    const formField = document.querySelector('[data-testid="field"]');
+    await userEvent.type(input(), '7');
+    expect(root().hasAttribute('data-dirty')).toBe(false);
+    expect(formField?.hasAttribute('data-dirty')).toBe(false);
+    await userEvent.tab();
+    expect(root().hasAttribute('data-dirty')).toBe(true);
+    expect(formField?.hasAttribute('data-dirty')).toBe(true);
   });
 
   it('commits on Enter without preventing the default, and clamps', async () => {
@@ -302,13 +313,25 @@ describe('NumberField stepping', () => {
     expect(onUpdate).toHaveBeenLastCalledWith(21);
   });
 
-  it('does not step while disabled or read-only', async () => {
+  it('does not step while read-only', async () => {
     const onUpdate = vi.fn();
     mountView(() => numberField({ defaultValue: 5, readonly: true, 'onUpdate:modelValue': onUpdate }));
     input().focus();
     await key('{ArrowUp}');
     expect(input().value).toBe('5');
     expect(input().readOnly).toBe(true);
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  it('does not step while disabled, by a button or a key', async () => {
+    const onUpdate = vi.fn();
+    mountView(() => numberField({ defaultValue: 5, disabled: true, 'onUpdate:modelValue': onUpdate }));
+    for (const button of [increment(), decrement()]) {
+      expect(button?.disabled).toBe(true);
+      button?.click();
+    }
+    await fireEvent.keyDown(input(), { key: 'ArrowUp' });
+    expect(input().value).toBe('5');
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
