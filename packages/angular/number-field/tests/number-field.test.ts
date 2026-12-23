@@ -291,8 +291,21 @@ describe('Number field keys and steppers', () => {
     await render(r.template, { imports, componentProperties: r.properties });
     expect(input().readOnly).toBe(true);
     expect(inc().disabled).toBe(true);
+    input().focus();
+    expect(document.activeElement).toBe(input());
     fireEvent.keyDown(input(), { key: 'ArrowUp' });
     expect(r.state()).toBe(1);
+  });
+
+  // spec.md:81 "Disabled or read-only: no step. Read-only keeps focus and text selection."
+  it.each(['readonly', 'disabled'])('leaves the step and limit keys to a %s field', async (lock) => {
+    const h = host(`[${lock}]="true" [min]="0" [max]="10"`, 5);
+    await render(h.template, { imports, componentProperties: h.properties });
+    for (const key of ['Home', 'ArrowUp']) {
+      expect(fireEvent.keyDown(input(), { key }), key).toBe(true);
+    }
+    expect(h.state()).toBe(5);
+    expect(h.seen).toEqual([]);
   });
 
   it('presses once with the mouse, keeps focus in the input, and repeats while held', async () => {
@@ -312,6 +325,21 @@ describe('Number field keys and steppers', () => {
     vi.advanceTimersByTime(1000);
     expect(h.state()).toBe(4);
     expect(h.seen.every((d) => d.reason === 'increment-press')).toBe(true);
+  });
+
+  it.each<[string, (button: HTMLButtonElement) => void]>([
+    ['pointerleave', (button) => button.dispatchEvent(new Event('pointerleave'))],
+    ['window blur', () => window.dispatchEvent(new Event('blur'))],
+  ])('stops a held button on %s', async (_release, release) => {
+    vi.useFakeTimers();
+    const h = host('', 0);
+    await render(h.template, { imports, componentProperties: h.properties });
+    const down = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 });
+    Object.defineProperty(down, 'pointerType', { value: 'mouse' });
+    inc().dispatchEvent(down);
+    release(inc());
+    vi.advanceTimersByTime(1000);
+    expect(h.state()).toBe(1);
   });
 
   it('steps once for a click without a pointer press and has no timer left after removal', async () => {

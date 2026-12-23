@@ -368,7 +368,10 @@ export class CckNumberField extends CckFormControlBase implements FormValueContr
     if (result.changed) this.apply(result.value, reason, event);
   }
 
-  /** A key in the input. Arrow, Page, Home and End step or set a limit; Enter commits and keeps its default. @internal */
+  /**
+   * A key in the input. Arrow, Page, Home and End step or set a limit; Enter commits and keeps its default. A field
+   * that cannot step leaves every key its default. @internal
+   */
   _onKeyDown(event: KeyboardEvent): void {
     const action = getNumberFieldKeyAction(event, this.rules());
     if (action === null) return;
@@ -376,6 +379,7 @@ export class CckNumberField extends CckFormControlBase implements FormValueContr
       this._commit('keyboard', event);
       return;
     }
+    if (this.parts().stepLocked) return;
     event.preventDefault();
     this.runStep((base) => applyNumberFieldKeyAction(action, base, this.rules()), 'keyboard', event);
   }
