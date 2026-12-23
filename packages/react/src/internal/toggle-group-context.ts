@@ -7,6 +7,8 @@ import type { ToggleGroupItem, ToggleGroupToggleFacts } from '@cocokits/machines
 export interface ToggleGroupRegistration extends ToggleGroupItem {
   /** The Toggle's element. */
   readonly element: HTMLElement | null;
+  /** Whether a disabling `fieldset` disables the Toggle. */
+  readonly fieldsetDisabled: boolean;
 }
 
 /** What a ToggleGroup gives the Toggles inside it. Internal: not public API. */

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -171,6 +171,41 @@ describe('ToggleGroup form reset and fieldset', () => {
     );
     expect(toggles().every((element) => (element as HTMLButtonElement).disabled)).toBe(true);
     expect(toggles().every((element) => element.hasAttribute('data-disabled'))).toBe(true);
+    expect(root().hasAttribute('data-disabled')).toBe(true);
+    expect(root().getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('follows the disabled state of the fieldset', async () => {
+    const view = (disabled: boolean): ReactElement => (
+      <fieldset disabled={disabled}>
+        <Example strictMode={false} />
+      </fieldset>
+    );
+    const { rerender } = render(view(false));
+    expect(root().hasAttribute('data-disabled')).toBe(false);
+    rerender(view(true));
+    await waitFor(() => {
+      expect(root().getAttribute('aria-disabled')).toBe('true');
+    });
+    rerender(view(false));
+    await waitFor(() => {
+      expect(root().hasAttribute('data-disabled')).toBe(false);
+    });
+    expect(root().hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('is not disabled while only its Toggles are disabled by their own prop', () => {
+    render(
+      <fieldset>
+        <ToggleGroup aria-label="Format">
+          <Toggle value="a" disabled>
+            A
+          </Toggle>
+        </ToggleGroup>
+      </fieldset>,
+    );
+    expect(root().hasAttribute('data-disabled')).toBe(false);
+    expect(root().hasAttribute('aria-disabled')).toBe(false);
   });
 });
 

@@ -59,7 +59,14 @@ function ToggleImpl({
   // `''` counts as no value, as in the Radio group.
   const itemValue = value === '' ? undefined : value;
 
-  useToggleGroupItem({ group, itemValue, disabled: isDisabled, elementRef, submitted: participation.submitted });
+  useToggleGroupItem({
+    group,
+    itemValue,
+    disabled: isDisabled,
+    fieldsetDisabled: participation.fieldsetDisabled,
+    elementRef,
+    submitted: participation.submitted,
+  });
   useUnnamedWarning('Toggle', elementRef, {
     level: 'error',
     fix: NAME_FIX,

@@ -13,6 +13,8 @@ export interface ToggleGroupItemOptions {
   readonly itemValue: string | undefined;
   /** Whether the Toggle is disabled by its prop or a fieldset. */
   readonly disabled: boolean;
+  /** Whether a disabling `fieldset` disables the Toggle. */
+  readonly fieldsetDisabled: boolean;
   /** The element ref. */
   readonly elementRef: RefObject<HTMLElement | null>;
   /** Whether the owner form was submitted since the last reset. */
@@ -30,13 +32,14 @@ export function useToggleGroupItem({
   group,
   itemValue,
   disabled,
+  fieldsetDisabled,
   elementRef,
   submitted,
 }: ToggleGroupItemOptions): void {
   // What the group reads when it lists its Toggles; set before the registration below runs.
-  const registration = useRef<ToggleGroupRegistration>({ element: null });
+  const registration = useRef<ToggleGroupRegistration>({ element: null, fieldsetDisabled: false });
   useIsomorphicLayoutEffect(() => {
-    registration.current = { value: itemValue, disabled, element: elementRef.current };
+    registration.current = { value: itemValue, disabled, fieldsetDisabled, element: elementRef.current };
   });
   const register = group?.register;
   useIsomorphicLayoutEffect(() => register?.(() => registration.current), [register]);

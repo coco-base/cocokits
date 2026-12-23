@@ -16,6 +16,8 @@ import type { FormFieldControlContext } from '@cocokits/machines/form-field';
 import {
   TOGGLE_GROUP_NAME_WARNING,
   getToggleGroupProps,
+  isSameToggleGroupItems,
+  isSameToggleGroupValue,
   isToggleGroupValueShapeValid,
   toggleGroupAnatomy,
   transitionToggleGroup,
@@ -55,16 +57,6 @@ interface ElementProps {
 
 /** What the group holds: a text or `null` while single, a list while `multiple`. */
 type Value = string | readonly string[] | null;
-
-const sameItems = (a: readonly ToggleGroupItem[], b: readonly ToggleGroupItem[]): boolean =>
-  a.length === b.length &&
-  a.every((item, index) => item.value === b[index]?.value && item.disabled === b[index]?.disabled);
-
-/** Whether two values are the same, a list element by element. */
-function sameValue(a: Value | undefined, b: Value | undefined): boolean {
-  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((item, index) => item === b[index]);
-  return (a ?? null) === (b ?? null);
-}
 
 /** The value at mount: the controlled value (`null` included), else the default, else none. */
 const startValue = (value: Value | undefined, defaultValue: Value | undefined, multiple: boolean): Value =>
@@ -116,6 +108,8 @@ function ToggleGroupImpl<T extends string = string, M extends boolean = false>({
   // Set when the owner form was submitted or a hidden input blocked it; a form reset clears it.
   const [submittedState, setSubmittedState] = useState(false);
   const [items, setItems] = useState<readonly ToggleGroupItem[]>([]);
+  // A disabling `fieldset` disables every Toggle, so it disables the group.
+  const [fieldsetDisabled, setFieldsetDisabled] = useState(false);
   const [mounted, setMounted] = useState(false);
   // A mutable set the Toggles fill in their layout effects; state, not a ref, so the key handler can read it.
   const [registry] = useState(() => new Set<() => ToggleGroupRegistration>());
@@ -152,7 +146,7 @@ function ToggleGroupImpl<T extends string = string, M extends boolean = false>({
       disallowEmpty,
       items,
       name: name === '' ? undefined : name,
-      disabled,
+      disabled: disabled || fieldsetDisabled,
       required,
       touched: touched ?? touchedState,
       submitted: submittedProp ?? submittedState,
@@ -171,6 +165,7 @@ function ToggleGroupImpl<T extends string = string, M extends boolean = false>({
       items,
       name,
       disabled,
+      fieldsetDisabled,
       required,
       touched,
       touchedState,
@@ -202,7 +197,8 @@ function ToggleGroupImpl<T extends string = string, M extends boolean = false>({
     );
     const ordered = sortByDomOrder([...byElement.keys()]).flatMap((element) => byElement.get(element) ?? []);
     const next = ordered.map((entry): ToggleGroupItem => ({ value: entry.value, disabled: entry.disabled }));
-    setItems((previous) => (sameItems(previous, next) ? previous : next));
+    setItems((previous) => (isSameToggleGroupItems(previous, next) ? previous : next));
+    setFieldsetDisabled(registrations.length > 0 && registrations.every((entry) => entry.fieldsetDisabled));
   }, [registry]);
 
   const register = useCallback(
@@ -249,7 +245,7 @@ function ToggleGroupImpl<T extends string = string, M extends boolean = false>({
       lastReset.current = event;
       setTouchedState(false);
       setSubmittedState(false);
-      if (!sameValue(latest.current, mountValue)) setValue(mountValue, { reason: 'form-reset', event });
+      if (!isSameToggleGroupValue(latest.current, mountValue)) setValue(mountValue, { reason: 'form-reset', event });
     },
     [setValue, mountValue],
   );
