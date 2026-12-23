@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/vue';
-import { h } from 'vue';
+import { h, ref } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AlertRoot as BaseAlertRoot } from '@cocokits/vue/alert';
 import { cocokitsThemeConfig } from '@cocokits/theme-cocokits';
@@ -44,6 +44,23 @@ describe('theme AlertRoot', () => {
     const el = mountAlert({ variant: null });
     expect(el.hasAttribute('data-variant')).toBe(false);
     expect(el.getAttribute('data-size')).toBe('md');
+  });
+
+  it('lets a provider override win over the default and the own prop over the override', () => {
+    render(
+      themed(() => h(AlertRoot, { 'data-testid': 'alert', size: 'sm' }), {
+        alert: { variant: 'outline', size: 'lg' },
+      }),
+    );
+    const el = screen.getByTestId('alert');
+    expect(el.getAttribute('data-variant')).toBe('outline');
+    expect(el.getAttribute('data-size')).toBe('sm');
+  });
+
+  it('exposes the rendered root element through a component ref', () => {
+    const root = ref<{ readonly element: Element | null } | null>(null);
+    render(themed(() => h(AlertRoot, { 'data-testid': 'alert', ref: root })));
+    expect(root.value?.element).toBe(screen.getByTestId('alert'));
   });
 
   it('keeps the base role prop and renders no theme option as an attribute', () => {

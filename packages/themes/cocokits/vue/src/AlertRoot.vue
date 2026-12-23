@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<AlertRootProps>(), {
 });
 
 defineSlots<{
-  /** The parts of the Alert: an icon, a content part with the title and the description, and optional actions. */
+  /** The parts of the Alert: an icon, a content part with the title and the description, and optional actions. When not set, the Alert is empty. */
   default?(): unknown;
 }>();
 
