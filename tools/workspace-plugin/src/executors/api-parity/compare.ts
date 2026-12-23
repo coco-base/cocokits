@@ -71,7 +71,7 @@ const AUTOCOMPLETE_ON_THE_OTHER_PART: readonly (readonly [string, ReadonlySet<st
  * tagged `none`), so React and Vue have `items`, `itemToStringLabel`, `open` and the item `textValue` that Angular has
  * no input for; its `ng-template[cckSelectTrigger]` is the `Select.Value` children of React and the default slot of the Vue
  * `SelectValue`. The Angular Dialog is always modal and keeps nothing mounted, and Angular gets no keep-mounted option, so the
- * `modal` switch of the Dialog and the Popover and the `forceMount` of the Dialog, Popover, Tooltip and Select contents are
+ * `modal` switch of the Dialog and the `forceMount` of the Dialog, Popover, Tooltip and Select contents are
  * React and Vue only. The Angular Autocomplete keeps its open state in methods of its input, like the Select, so
  * `open` and its change event are React and Vue only, and so is the item `textValue`. The Slider thumb place is the
  * selector of the Angular input (`slider.thumb.index` is React and Vue only), the Angular `reset()` is the method of the
@@ -80,7 +80,11 @@ const AUTOCOMPLETE_ON_THE_OTHER_PART: readonly (readonly [string, ReadonlySet<st
  * and takes no content, so the default slot of every part is React and Vue only. The Angular Calendar takes author markup
  * only through the `ng-template` slots of its root (`calendar.header` and `calendar.cell`, as `select.trigger`), so React
  * and Vue lack those two ids and the Angular parts have no `calendar.default`; its focus on mount is the method
- * `focusActiveCell()`, so it has no `calendar.focusOnMount` (the id stays for the playground control).
+ * `focusActiveCell()`, so it has no `calendar.focusOnMount` (the id stays for the playground control). The Angular Date
+ * picker copies its default slot onto the field, the segments and the trigger icon that it renders, and React and Vue give
+ * those parts their own content, so React and Vue have no `date-picker.default`. The trigger icon is an
+ * `ng-template[cckDatePickerTriggerIcon]` slot of the Angular root, the children of the trigger-icon part in React and the
+ * slot of that part in Vue, so each framework lacks `date-picker.triggerIcon` on the part where the others have it.
  */
 const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ...[
@@ -94,7 +98,6 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'accordion.content.forceMount',
     'dialog.modal',
     'dialog.content.forceMount',
-    'popover.modal',
     'popover.content.forceMount',
     'tooltip.content.forceMount',
     'select.content.forceMount',
@@ -118,6 +121,8 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'calendar.focusOnMount',
   ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular'])]),
   ...['slider.thumb.id'].map((id): [string, ReadonlySet<string>] => [id, new Set(['react'])]),
+  ...['date-picker.default'].map((id): [string, ReadonlySet<string>] => [id, new Set(['react', 'vue'])]),
+  ...['date-picker.triggerIcon'].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular', 'react', 'vue'])]),
   ...['slider.default'].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular', 'react', 'vue'])]),
   ...['tabs.content', 'tabs.default', 'tab-nav.default', 'select.trigger', 'calendar.header', 'calendar.cell'].map(
     (id): [string, ReadonlySet<string>] => [id, new Set(['react', 'vue'])],

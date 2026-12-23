@@ -192,6 +192,7 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
    * The side of the picker where the popup prefers to open. The popup opens on the other side when there is no room.
    * @example
    * <cck-date-picker side="top" aria-label="Birthday" />
+   * @cckSemantic date-picker.content.side
    * @defaultValue 'bottom'
    */
   readonly side = input<PopoverSide>('bottom');
@@ -200,6 +201,7 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
    * How the popup lines up with the edge of the picker.
    * @example
    * <cck-date-picker align="end" aria-label="Birthday" />
+   * @cckSemantic date-picker.content.align
    * @defaultValue 'start'
    */
   readonly align = input<PopoverAlign>('start');

@@ -80,7 +80,8 @@ export class CckDateRangePicker extends CckDatePickerBase<DateRange> {
    * The text between the two fields. It is hidden from assistive technology.
    * @example
    * <cck-date-range-picker separator="to" aria-label="Trip dates" />
-   * @cckSemantic date-picker.separator
+   * @cckSemantic none
+   * @cckParity It sets the text of the separator that the tag renders.
    * @defaultValue '–'
    */
   readonly separator = input('–');

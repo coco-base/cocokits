@@ -20,7 +20,7 @@
 ></span>
 }
 <button
-  class="cck-date-picker__trigger"
+  [class]="triggerProps().class"
   modal
   [cckPopoverTriggerFor]="popup"
   [cckAttrs]="theme().trigger"
@@ -59,7 +59,7 @@
 }
 <ng-template #popup>
   <cck-popover-content
-    class="cck-date-picker__content"
+    [class]="contentProps().class"
     [cckAttrs]="theme().content"
     [attr.aria-label]="contentProps()['aria-label']"
     [side]="side()"
