@@ -232,6 +232,18 @@ export interface TimePickerFieldProps extends Omit<ComponentPropsWithRef<'span'>
  */
 export interface TimePickerTriggerProps extends Omit<ComponentPropsWithRef<'button'>, 'color'> {
   /**
+   * Whether the rendered element is a native `<button>`. Set it to `false` when `render` gives another element. That
+   * element then gets no `type` and no `disabled`: it has `tabindex="0"`, or `tabindex="-1"` and `aria-disabled="true"`
+   * while the picker is disabled or read only.
+   *
+   * In development, a tag that does not match logs an error.
+   *
+   * @cckSemantic none
+   * @cckParity Tells the part what element `render` produces.
+   * @defaultValue true
+   */
+  readonly nativeButton?: boolean | undefined;
+  /**
    * The content of the trigger. When not set, it holds a `TimePicker.TriggerIcon`.
    *
    * @example
@@ -240,8 +252,13 @@ export interface TimePickerTriggerProps extends Omit<ComponentPropsWithRef<'butt
    */
   readonly children?: ReactNode | undefined;
   /**
-   * Replaces the trigger element. Pass an element, or a function of the merged props that returns an element. When not set, the trigger is a `<button>`.
+   * Replaces the trigger element. Pass an element, or a function of the merged props that returns an element. The
+   * function must pass all props on, `ref` included, to one element.
    *
+   * An element that is not a `<button>` also needs `nativeButton={false}`. When not set, the trigger is a `<button>`.
+   *
+   * @example
+   * <TimePicker.Trigger nativeButton={false} render={(props) => <div {...props} />} />
    * @cckSemantic none
    * @cckParity Replaces the rendered element with the `render` prop.
    */
@@ -258,7 +275,7 @@ export interface TimePickerTriggerIconProps extends Omit<ComponentPropsWithRef<'
    * The icon to draw. When not set, the icon the theme names in `components.time-picker.icons` shows, else `clock`.
    *
    * @example
-   * <TimePicker.TriggerIcon><SvgIcon iconName="alarm" /></TimePicker.TriggerIcon>
+   * <TimePicker.TriggerIcon><SvgIcon iconName="calendar" /></TimePicker.TriggerIcon>
    * @cckSemantic time-picker.triggerIcon
    */
   readonly children?: ReactNode | undefined;

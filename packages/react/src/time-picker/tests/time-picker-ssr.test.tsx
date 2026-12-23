@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { TimePicker } from '../index';
 
 const segmentTexts = (html: string): string[] =>
@@ -21,8 +21,29 @@ describe('TimePicker on the server', () => {
     expect(html).not.toContain('role="listbox"');
   });
 
-  it('renders an open model as closed content and reads no clock', () => {
-    const html = renderToString(<TimePicker.Root aria-label="Start" locale="de-DE" defaultOpen />);
+  it('renders an open model as closed content, reads no clock and asks optionConfig nothing', () => {
+    const now = vi.fn();
+    // A proxy keeps `instanceof Date` true for every date; only reading the clock is counted.
+    vi.stubGlobal(
+      'Date',
+      new Proxy(Date, {
+        construct(target, args: unknown[], newTarget) {
+          if (args.length === 0) now();
+          return Reflect.construct(target, args, newTarget) as object;
+        },
+        get(target, key, receiver) {
+          if (key === 'now') now();
+          return Reflect.get(target, key, receiver) as unknown;
+        },
+      }),
+    );
+    const optionConfig = vi.fn(() => ({ disabled: false }));
+    const html = renderToString(
+      <TimePicker.Root aria-label="Start" locale="de-DE" defaultOpen optionConfig={optionConfig} />,
+    );
+    vi.unstubAllGlobals();
+    expect(now).not.toHaveBeenCalled();
+    expect(optionConfig).not.toHaveBeenCalled();
     expect(html).toContain('data-state="open"');
     expect(html).not.toContain('role="listbox"');
     expect(html).not.toContain('role="option"');

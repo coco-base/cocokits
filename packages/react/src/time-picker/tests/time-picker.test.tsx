@@ -322,7 +322,7 @@ describe('TimePicker keyboard', () => {
     expect(document.activeElement).toBe(outside());
   });
 
-  it('chooses with Alt+ArrowUp and only closes with no highlight', async () => {
+  it('chooses with Alt+ArrowUp', async () => {
     const user = userEvent.setup();
     const log = newLog();
     render(<Controlled log={log} />);
@@ -344,7 +344,13 @@ describe('TimePicker keyboard', () => {
     const disabled = screen.getAllByRole('option', { name: /:30/ });
     expect(disabled.every((option) => option.getAttribute('aria-disabled') === 'true')).toBe(true);
     expect(disabled.every((option) => option.hasAttribute('data-disabled'))).toBe(true);
-    expect(optionConfig.mock.calls[0]?.[0].value).toBeInstanceOf(Date);
+    const day = must(optionConfig.mock.calls[0]?.[0].value);
+    const today = new Date();
+    expect([day.getFullYear(), day.getMonth(), day.getDate()]).toEqual([
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate(),
+    ]);
     await user.keyboard('{ArrowDown}');
     expect(activeText()).toBe('10:00 AM');
     await user.click(must(disabled[0]));

@@ -6,15 +6,29 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TimePicker } from '../index';
 import { stubTopLayer } from './fixtures';
 
-const cases: readonly [string, ReactElement][] = [
-  ['empty', <TimePicker.Root aria-label="Start" locale="en-US" />],
-  ['en-US with a value', <TimePicker.Root aria-label="Start" locale="en-US" defaultValue="2026-12-05T14:35" />],
-  [
-    'de-DE with seconds and a name',
-    <TimePicker.Root aria-label="Start" locale="de-DE" granularity="second" name="t" />,
-  ],
-  ['fa-IR', <TimePicker.Root aria-label="Start" locale="fa-IR" defaultValue="2026-12-05T14:35" />],
-  ['open at start', <TimePicker.Root aria-label="Start" locale="en-US" defaultOpen min="09:00" max="10:00" />],
+interface HydrationCase {
+  readonly name: string;
+  readonly ui: ReactElement;
+  /** The number of options the list has after hydration, when the model starts open. */
+  readonly options?: number;
+}
+
+const cases: readonly HydrationCase[] = [
+  { name: 'empty', ui: <TimePicker.Root aria-label="Start" locale="en-US" /> },
+  {
+    name: 'en-US with a value',
+    ui: <TimePicker.Root aria-label="Start" locale="en-US" defaultValue="2026-12-05T14:35" />,
+  },
+  {
+    name: 'de-DE with seconds and a name',
+    ui: <TimePicker.Root aria-label="Start" locale="de-DE" granularity="second" name="t" />,
+  },
+  { name: 'fa-IR', ui: <TimePicker.Root aria-label="Start" locale="fa-IR" defaultValue="2026-12-05T14:35" /> },
+  {
+    name: 'open at start',
+    ui: <TimePicker.Root aria-label="Start" locale="en-US" defaultOpen min="09:00" max="10:00" />,
+    options: 3,
+  },
 ];
 
 beforeEach(() => {
@@ -28,7 +42,7 @@ afterEach(() => {
 });
 
 describe('TimePicker hydration', () => {
-  it.each(cases)('hydrates the server HTML without a mismatch: %s', async (name, ui) => {
+  it.each(cases)('hydrates the server HTML without a mismatch: $name', async ({ ui, options }) => {
     const host = document.body.appendChild(document.createElement('div'));
     host.innerHTML = renderToString(<StrictMode>{ui}</StrictMode>);
     const picker = (): string | undefined => host.querySelector('.cck-time-picker')?.outerHTML;
@@ -37,8 +51,8 @@ describe('TimePicker hydration', () => {
     render(<StrictMode>{ui}</StrictMode>, { container: host, hydrate: true });
     expect(error.mock.calls).toEqual([]);
     expect(before).toBeDefined();
-    if (name === 'open at start') {
-      expect((await screen.findByRole('listbox')).querySelectorAll('[role="option"]')).toHaveLength(3);
+    if (options !== undefined) {
+      expect((await screen.findByRole('listbox')).querySelectorAll('[role="option"]')).toHaveLength(options);
     } else {
       expect(picker()).toBe(before);
     }

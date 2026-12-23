@@ -84,8 +84,10 @@ function TimePickerRootImpl({
   const timeConfig = useTimeFieldConfig({ hourCycle, granularity });
   const config = useTimePickerConfig({ labels, optionConfig });
   const resolvedLocale = useLocale(locale);
+  // A server render reads no clock and asks `optionConfig` nothing: it draws no option.
+  const onServer = typeof document === 'undefined';
   // The clock, read when the list opens: it gives the day of a time chosen while the value is empty.
-  const [today, setToday] = useState(() => new Date());
+  const [today, setToday] = useState(() => (onServer ? new Date(0) : new Date()));
   const [openModel, setOpenModel] = useControllableState<boolean, TimePickerOpenChangeDetails>({
     value: open,
     defaultValue: defaultOpen ?? false,
@@ -127,7 +129,11 @@ function TimePickerRootImpl({
     submitted,
     hidden,
     onFocus,
-    onBlur,
+    // Focus left the segments and the trigger: an open list closes without a choice.
+    onBlur: (event) => {
+      send({ type: 'LIST.DISMISS', reason: 'blur', event: event.nativeEvent });
+      onBlur?.(event);
+    },
     // Alt+ArrowDown and Escape are the picker's; every other key is the engine's.
     onKeyDown: (event) => partsRef.current?.segmentKeyDown(event.nativeEvent) === true,
   });
@@ -146,7 +152,7 @@ function TimePickerRootImpl({
     interval,
     fallbackInterval: config.interval,
     options,
-    optionConfig: config.optionConfig,
+    optionConfig: onServer ? undefined : config.optionConfig,
     today,
   };
   const state = createTimePickerState(props, {
@@ -195,6 +201,12 @@ function TimePickerRootImpl({
     }
     send({ type: 'OPEN.SYNC', open: openModel });
   }, [openModel, send]);
+
+  // The highlight follows a value that changes while the list is open: typed, stepped or written from outside.
+  const shownTime = handle.state.value?.getTime();
+  useIsomorphicLayoutEffect(() => {
+    send({ type: 'VALUE.SYNC' });
+  }, [shownTime, send]);
 
   // A picker that stops being interactive closes its list; read only moves the focus off the trigger it disables.
   const wasInteractive = useRef(interactive);
@@ -293,10 +305,11 @@ interface TimePickerRootComponent {
  * input for forms.
  *
  * @remarks
- * The list has a time every 30 minutes, or every `interval`, or the `options` you give. The value is a `Date`, or
- * `null` while a segment is empty. Typing or choosing changes only its time and keeps the date; from `null` the date
- * is today. Control it with `value` and `onValueChange`, or set `defaultValue`. The `reason` in the details tells a
- * choice (`'option'`) from typing (`'user'`).
+ * The list has a time every 30 minutes, or every `interval`, or the `options` you give. The value is a `Date`. It is
+ * `null` until a first full time is entered, and again after every segment is cleared; a half-filled picker keeps its
+ * last value. Typing or choosing changes only its time and keeps the date; from `null` the date is today. Control it
+ * with `value` and `onValueChange`, or set `defaultValue`. The `reason` in the details tells a choice (`'option'`)
+ * from typing (`'user'`).
  *
  * The list opens with the trigger, or with Alt+ArrowDown on a segment. DOM focus stays where it is while the list is
  * open, and the highlighted option is named by `aria-activedescendant`. Control it with `open` and `onOpenChange`.

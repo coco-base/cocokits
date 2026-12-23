@@ -2,6 +2,7 @@
 
 import { isValidElement, type KeyboardEvent, type MouseEvent, type ReactElement, type Ref } from 'react';
 import { toReactProps } from '@cocokits/react-core';
+import { useElementKind } from '../internal/button-kind';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useMergedRef } from '../internal/use-merged-ref';
@@ -24,14 +25,30 @@ const RESERVED = [
   'data-state',
 ];
 
-function TimePickerTriggerImpl({ children, render, ref, ...rest }: TimePickerTriggerProps): ReactElement {
+function TimePickerTriggerImpl({
+  nativeButton = true,
+  children,
+  render,
+  ref,
+  ...rest
+}: TimePickerTriggerProps): ReactElement {
   const { parts, theme, setTrigger } = useTimePickerContext('TimePicker.Trigger');
+  const internalRef = useElementKind('TimePicker.Trigger', nativeButton, setTrigger);
   const elementRef = isValidElement<{ ref?: Ref<HTMLElement> }>(render) ? render.props.ref : undefined;
-  const merged = useMergedRef<HTMLElement>(ref, elementRef, setTrigger);
+  const merged = useMergedRef<HTMLElement>(ref, elementRef, internalRef);
+  const { disabled } = parts.trigger;
+  const machineProps = toReactProps(parts.trigger);
   const props = mergeProps(
     {
       ...theme.trigger,
-      ...toReactProps(parts.trigger),
+      // An element that is not a button takes no `type` and no `disabled`, so it says its state itself.
+      ...(nativeButton
+        ? machineProps
+        : {
+            ...withoutReserved(machineProps, ['type', 'disabled']),
+            tabIndex: disabled ? -1 : 0,
+            'aria-disabled': disabled ? 'true' : undefined,
+          }),
       // The machine reads the key and the modifiers, so its handlers get the native events.
       onClick: (event: MouseEvent) => {
         parts.trigger.onClick(event.nativeEvent);

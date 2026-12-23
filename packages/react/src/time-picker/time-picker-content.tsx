@@ -16,7 +16,17 @@ import { TimePickerOptions } from './time-picker-options';
 import type { TimePickerContentProps, TimePickerPart, TimePickerRenderProps } from './time-picker.types';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
-const RESERVED = ['id', 'role', 'aria-labelledby', 'aria-label', 'data-state', 'data-side', 'data-align', 'class'];
+const RESERVED = [
+  'id',
+  'tabIndex',
+  'role',
+  'aria-labelledby',
+  'aria-label',
+  'data-state',
+  'data-side',
+  'data-align',
+  'class',
+];
 
 function TimePickerContentLayer({
   side = 'bottom',

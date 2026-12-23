@@ -113,7 +113,7 @@ describe('TimePicker names', () => {
     expect(trigger().getAttribute('aria-activedescendant')).toBe(screen.getAllByRole('option')[0]?.id);
   });
 
-  it('is a group control of its form field and the list lines up with its box', async () => {
+  it('is a group control of its form field, which names the list', async () => {
     const user = userEvent.setup();
     render(
       <FormField>
@@ -125,6 +125,39 @@ describe('TimePicker names', () => {
     expect(screen.getByRole('group', { name: 'Start' })).toBe(root());
     await open(user);
     expect(screen.getByRole('listbox', { name: 'Start' })).toBeTruthy();
+  });
+
+  it.each([
+    { name: 'standalone', ui: <Picker />, anchor: () => root(), left: 30, width: 200 },
+    {
+      name: 'in a FormField',
+      ui: (
+        <FormField>
+          <Label>Start</Label>
+          <Picker />
+        </FormField>
+      ),
+      anchor: () => must(root().parentElement),
+      left: 10,
+      width: 320,
+    },
+  ])('lines the list up with its box, $name', async ({ ui, anchor, left, width }) => {
+    const user = userEvent.setup();
+    render(ui);
+    const rect = (element: Element): DOMRect => {
+      if (element === anchor()) return new DOMRect(left, 40, width, 36);
+      if (element === root()) return new DOMRect(left + 20, 40, width - 40, 36);
+      return new DOMRect(0, 0, 0, 0);
+    };
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return rect(this);
+    });
+    await open(user);
+    const list = screen.getByRole('listbox');
+    await waitFor(() => {
+      expect(list.style.left).toBe(`${String(left)}px`);
+    });
+    expect(list.style.getPropertyValue('--anchor-width')).toBe(`${String(width)}px`);
   });
 });
 

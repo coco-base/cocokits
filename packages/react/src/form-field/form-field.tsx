@@ -150,6 +150,9 @@ function FormFieldImpl({
   // A press on the input wrapper belongs to the control: see `shouldFocusControl`. React gives the handler the
   // synthetic event, which has the fields the function reads, with `currentTarget` the wrapper.
   const onInputWrapperPress = (event: MouseEvent<HTMLElement>): void => {
+    // React also sends the wrapper the events of a list that is portaled out of it: those are not presses on the box.
+    const [target] = event.nativeEvent.composedPath();
+    if (target instanceof Node && !event.currentTarget.contains(target)) return;
     const control = controlElement.current;
     if (!control || !shouldFocusControl(event as unknown as globalThis.MouseEvent, control)) return;
     if (event.type === 'click') control.focus();
