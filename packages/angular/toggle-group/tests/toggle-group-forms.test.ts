@@ -118,6 +118,19 @@ describe('Toggle group in a native form', () => {
     expect(pressedNames()).toEqual(['Bold']);
   });
 
+  it('reports nothing on a reset when the value is none as at mount, written as undefined', async () => {
+    const { fixture } = await render(NativeForm, {
+      componentProperties: { value: signal<string | readonly string[] | null>(null) },
+    });
+    const host = fixture.componentInstance;
+    await fixture.whenStable();
+    host.value.set(undefined as unknown as null);
+    await fixture.whenStable();
+    formElement().reset();
+    await settle();
+    expect(host.events).toEqual([]);
+  });
+
   it('disables the group and every Toggle through a disabling fieldset', async () => {
     const { container } = await render(
       `<fieldset disabled><cck-toggle-group aria-label="x">${buttons}</cck-toggle-group></fieldset>`,

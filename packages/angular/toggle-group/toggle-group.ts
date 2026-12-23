@@ -30,6 +30,7 @@ import type { FormFieldControlContext } from '@cocokits/machines/form-field';
 import {
   TOGGLE_GROUP_NAME_WARNING,
   getToggleGroupProps,
+  isSameToggleGroupValue,
   isToggleGroupValueShapeValid,
   toggleGroupAnatomy,
   transitionToggleGroup,
@@ -68,12 +69,6 @@ export interface CckToggleGroupRegistration {
   readonly disabled: Signal<boolean>;
   /** Whether a disabling `fieldset` disables the Toggle. */
   readonly fieldsetDisabled: Signal<boolean>;
-}
-
-/** Whether two group values hold the same texts in the same order. */
-function sameValue(a: unknown, b: unknown): boolean {
-  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((item, i) => item === b[i]);
-  return a === b;
 }
 
 /**
@@ -192,7 +187,7 @@ export class CckToggleGroup<
   readonly multiple = input(false, { transform: booleanAttribute });
 
   /**
-   * Whether the user can leave the group with nothing pressed. `true` keeps the last pressed Toggle pressed.
+   * Whether a press by the user may not leave the group with nothing pressed: `true` keeps the last pressed Toggle pressed.
    * @remarks It guards presses of the user only; it presses nothing by itself. When not set, the nearest `CCK_TOGGLE_GROUP_CONFIG` provider, then the `toggleGroup` key of `provideCckConfig()`, decides.
    * @cckSemantic toggle-group.disallowEmpty
    * @defaultValue false
@@ -424,7 +419,7 @@ export class CckToggleGroup<
     if (this.lastReset === event) return;
     this.lastReset = event;
     this.clearState();
-    if (sameValue(this.value(), this.mountValue)) return;
+    if (isSameToggleGroupValue(this.value(), this.mountValue)) return;
     this.value.set(this.mountValue);
     this.valueChangeDetails.emit({ value: this.mountValue, reason: 'form-reset', event });
   }

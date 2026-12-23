@@ -8,7 +8,7 @@ import { provideComponentConfig } from '@cocokits/angular-core';
  */
 export interface CckToggleGroupConfig {
   /**
-   * Whether the user can press the pressed Toggle again to leave the group with nothing pressed. `true` forbids it.
+   * Whether a press by the user may not leave the group with nothing pressed: `true` keeps the last pressed Toggle pressed.
    * @defaultValue false
    */
   readonly disallowEmpty?: boolean | undefined;
