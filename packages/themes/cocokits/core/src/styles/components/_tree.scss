@@ -130,7 +130,7 @@ $level: calc((var(--tree-level, 1) - 1) * #{$indent});
   // The checkbox of a node (`multiple` only; the base hides it otherwise): a part of at least 24px each way, the pointer
   // target, with the box drawn at the Checkbox look in `::before` (behind the content, in the stacking context of the
   // part), the theme's tick as its icon child and the dash in `::after`. The tick takes the part's color, so it is
-  // transparent until the node is selected. A selected node fills the box with the active color; an indeterminate one
+  // transparent until the node is selected. A selected node fills the box with the brand color; an indeterminate one
   // shows the dash and no tick.
   #{$checkbox} {
     box-sizing: border-box;

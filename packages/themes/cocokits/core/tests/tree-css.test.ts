@@ -116,7 +116,8 @@ describe('tree output', () => {
     expect(sizeTokenOf('.cck-tree', 'sm', 'tree-item-checkbox-size')).toBe('var(--cck-size-14)');
     expect(sizeTokenOf('.cck-tree', 'lg', 'tree-item-checkbox-size')).toBe('var(--cck-size-20)');
     expect(structureTokenOf('.cck-tree', 'tree-item-checkbox-min-size')).toBe('var(--cck-size-24)');
-    expect(structureTokenOf('.cck-tree', 'tree-item-checkbox-checked-bg')).toBe('var(--cck-color)');
+    expect(structureTokenOf('.cck-tree', 'tree-item-checkbox-checked-bg')).toBe('var(--cck-brand-color)');
+    expect(structureTokenOf('.cck-tree', 'tree-item-checkbox-mark-color')).toBe('var(--cck-brand-on-color)');
   });
 
   it('keeps the filled checkbox box visible in forced colors', () => {
