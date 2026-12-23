@@ -34,7 +34,7 @@ function CollapsibleTriggerImpl({ nativeButton = true, render, ref, ...rest }: C
   const { trigger } = getCollapsibleProps({ ...context.state, nativeButton }, context.dispatch);
   const machineProps = withoutReserved(
     toReactProps(trigger),
-    nativeButton ? ['onClick', 'onKeyDown'] : ['onClick', 'onKeyDown', 'type', 'disabled'],
+    nativeButton ? ['onClick'] : ['onClick', 'type', 'disabled'],
   );
   const elementRef = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
   const mergedRef = useElementKind(
@@ -44,16 +44,19 @@ function CollapsibleTriggerImpl({ nativeButton = true, render, ref, ...rest }: C
   );
   const nonNative = nativeButton ? {} : nonNativeButtonProps();
   // A disabled non-native trigger has no `disabled` attribute: the machine's `aria-disabled` and the transition stop it.
+  const outOfTabOrder = !nativeButton && context.disabled;
   const ours = {
     ...themeAttrs,
     ...machineProps,
     ...nonNative,
+    ...(outOfTabOrder ? { tabIndex: -1 } : {}),
     onClick: (event: MouseEvent<HTMLElement>) => {
       trigger.onClick(event.nativeEvent);
     },
     ref: mergedRef,
   };
-  const props = mergeProps(ours, withoutReserved(rest, RESERVED)) as unknown as CollapsibleRenderProps;
+  const reserved = outOfTabOrder ? [...RESERVED, 'tabIndex'] : RESERVED;
+  const props = mergeProps(ours, withoutReserved(rest, reserved)) as unknown as CollapsibleRenderProps;
   return renderElement<CollapsibleRenderProps, CollapsibleState>(render, 'button', props, {
     open: context.open,
     disabled: context.disabled,

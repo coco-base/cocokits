@@ -43,6 +43,7 @@ export interface CollapsibleRootProps extends Omit<ComponentPropsWithRef<'div'>,
    *
    * When not set, the collapsible keeps its own state, which starts as `defaultOpen`.
    *
+   * @defaultValue false
    * @cckSemantic collapsible.open
    * @cckParity The controlled value.
    */
@@ -66,7 +67,7 @@ export interface CollapsibleRootProps extends Omit<ComponentPropsWithRef<'div'>,
    * const [open, setOpen] = useState(false);
    * <Collapsible.Root open={open} onOpenChange={setOpen}>...</Collapsible.Root>
    * @cckSemantic collapsible.openChange
-   * @cckParity Not available in every framework.
+   * @cckParity The change callback of this component.
    */
   readonly onOpenChange?: ((open: boolean, details: CollapsibleChangeDetails) => void) | undefined;
   /**

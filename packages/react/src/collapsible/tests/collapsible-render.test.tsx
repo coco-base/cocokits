@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, type ReactElement } from 'react';
+import { createRef, type MouseEvent, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Collapsible, type CollapsibleRenderProps } from '../index';
 
@@ -32,7 +32,7 @@ describe('Collapsible nativeButton={false}', () => {
     );
     const element = screen.getByRole('button', { name: 'Details' });
     expect(element.tagName).toBe('DIV');
-    expect(element.getAttribute('tabindex')).toBe('0');
+    expect(element.getAttribute('tabindex')).toBe('-1');
     expect(element.getAttribute('aria-disabled')).toBe('true');
     expect(element.hasAttribute('disabled')).toBe(false);
     expect(element.hasAttribute('type')).toBe(false);
@@ -42,6 +42,7 @@ describe('Collapsible nativeButton={false}', () => {
     render(link);
     const element = screen.getByRole('button', { name: 'Details' });
     expect(element.getAttribute('role')).toBe('button');
+    expect(element.getAttribute('tabindex')).toBe('0');
     await userEvent.click(element);
     expect(element.getAttribute('aria-expanded')).toBe('true');
     element.focus();
@@ -51,19 +52,64 @@ describe('Collapsible nativeButton={false}', () => {
     expect(element.getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('does not toggle while disabled', async () => {
+  it.each([
+    ['without a tabIndex', undefined],
+    ["with the author's tabIndex", 0],
+  ])('leaves a disabled one out of the tab order and closed, %s', async (_name, tabIndex) => {
     render(
       <Collapsible.Root disabled>
-        <Collapsible.Trigger nativeButton={false} render={<div />}>
+        <Collapsible.Trigger nativeButton={false} render={<div />} tabIndex={tabIndex}>
           Details
         </Collapsible.Trigger>
         <Collapsible.Content>text</Collapsible.Content>
       </Collapsible.Root>,
     );
     const element = screen.getByRole('button', { name: 'Details' });
+    expect(element.getAttribute('tabindex')).toBe('-1');
     await userEvent.click(element);
     element.focus();
     await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    expect(element.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it("keeps the author's tabIndex on an enabled one", () => {
+    render(
+      withTrigger(
+        <Collapsible.Trigger nativeButton={false} render={<div />} tabIndex={3}>
+          Details
+        </Collapsible.Trigger>,
+      ),
+    );
+    expect(screen.getByRole('button', { name: 'Details' }).getAttribute('tabindex')).toBe('3');
+  });
+
+  it('toggles on Space at keyup, not at keydown', () => {
+    render(link);
+    const element = screen.getByRole('button', { name: 'Details' });
+    fireEvent.keyDown(element, { key: ' ' });
+    expect(element.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.keyUp(element, { key: ' ' });
+    expect(element.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it("lets the author's onClick veto a click, Enter and Space", async () => {
+    const onClick = vi.fn((event: MouseEvent) => {
+      event.preventDefault();
+    });
+    render(
+      withTrigger(
+        <Collapsible.Trigger nativeButton={false} render={<div />} onClick={onClick}>
+          Details
+        </Collapsible.Trigger>,
+      ),
+    );
+    const element = screen.getByRole('button', { name: 'Details' });
+    await userEvent.click(element);
+    element.focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    expect(onClick).toHaveBeenCalledTimes(3);
     expect(element.getAttribute('aria-expanded')).toBe('false');
   });
 
