@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TimePickerEvent, TimePickerProps, TimePickerState } from '../index';
 import { createTimePickerKeyDown, createTimePickerSegmentKeyDown, timePickerKeymap } from '../time-picker-keyboard';
 import { timePickerMeta } from '../index';
-import { key, opened, picker, type KeyInit } from './fixtures';
+import { key, opened, picker, pressKey, type KeyInit, type Outcome } from './fixtures';
 
 /** 09:00 to 11:00 every 30 minutes; the first and the last are disabled, so the edges are 09:30 and 10:30. */
 const props: Partial<TimePickerProps> = {
@@ -38,34 +38,34 @@ const describeSent = (sent: readonly TimePickerEvent[]): string =>
 describe('the trigger, closed', () => {
   const closed = picker(props, { highlighted: undefined });
 
-  it.each<[string, KeyInit, string]>([
-    ['ArrowDown', {}, 'TRIGGER.OPEN selected'],
-    ['ArrowDown', { altKey: true }, 'TRIGGER.OPEN selected'],
-    ['Enter', {}, 'TRIGGER.OPEN selected'],
-    [' ', {}, 'TRIGGER.OPEN selected'],
-    ['ArrowUp', {}, 'TRIGGER.OPEN first'],
-    ['Home', {}, 'TRIGGER.OPEN first'],
-    ['End', {}, 'TRIGGER.OPEN last'],
-  ])('%s %j opens: %s, and prevents the default', (keyName, init, sent) => {
+  it.each<{ keyName: string; init: KeyInit; sent: string }>([
+    { keyName: 'ArrowDown', init: {}, sent: 'TRIGGER.OPEN selected' },
+    { keyName: 'ArrowDown', init: { altKey: true }, sent: 'TRIGGER.OPEN selected' },
+    { keyName: 'Enter', init: {}, sent: 'TRIGGER.OPEN selected' },
+    { keyName: ' ', init: {}, sent: 'TRIGGER.OPEN selected' },
+    { keyName: 'ArrowUp', init: {}, sent: 'TRIGGER.OPEN first' },
+    { keyName: 'Home', init: {}, sent: 'TRIGGER.OPEN first' },
+    { keyName: 'End', init: {}, sent: 'TRIGGER.OPEN last' },
+  ])('$keyName $init opens: $sent, and prevents the default', ({ keyName, init, sent }) => {
     const result = press(closed, keyName, init);
     expect(describeSent(result.sent)).toBe(sent);
     expect(result.prevented).toBe(true);
   });
 
-  it.each<[string, KeyInit]>([
-    ['ArrowUp', { altKey: true }],
-    ['PageDown', {}],
-    ['PageUp', {}],
-    ['Escape', {}],
-    ['Tab', {}],
-    ['a', {}],
-    ['1', {}],
-    ['ArrowDown', { ctrlKey: true }],
-    ['ArrowDown', { metaKey: true }],
-    ['ArrowDown', { isComposing: true }],
-    ['ArrowDown', { shiftKey: true }],
-    ['Enter', { shiftKey: true }],
-  ])('leaves %s %j alone', (keyName, init) => {
+  it.each<{ keyName: string; init: KeyInit }>([
+    { keyName: 'ArrowUp', init: { altKey: true } },
+    { keyName: 'PageDown', init: {} },
+    { keyName: 'PageUp', init: {} },
+    { keyName: 'Escape', init: {} },
+    { keyName: 'Tab', init: {} },
+    { keyName: 'a', init: {} },
+    { keyName: '1', init: {} },
+    { keyName: 'ArrowDown', init: { ctrlKey: true } },
+    { keyName: 'ArrowDown', init: { metaKey: true } },
+    { keyName: 'ArrowDown', init: { isComposing: true } },
+    { keyName: 'ArrowDown', init: { shiftKey: true } },
+    { keyName: 'Enter', init: { shiftKey: true } },
+  ])('leaves $keyName $init alone', ({ keyName, init }) => {
     expect(press(closed, keyName, init)).toEqual({ sent: [], prevented: false });
   });
 
@@ -77,10 +77,10 @@ describe('the trigger, closed', () => {
     expect(sent).toEqual([]);
   });
 
-  it.each<[string, Partial<TimePickerProps>]>([
-    ['disabled', { disabled: true }],
-    ['read only', { readOnly: true }],
-  ])('handles no key while %s', (_name, extra) => {
+  it.each<{ by: string; extra: Partial<TimePickerProps> }>([
+    { by: 'disabled', extra: { disabled: true } },
+    { by: 'read only', extra: { readOnly: true } },
+  ])('handles no key while $by', ({ extra }) => {
     for (const keyName of ['ArrowDown', 'Enter', ' ', 'End']) {
       expect(press(picker({ ...props, ...extra }), keyName)).toEqual({ sent: [], prevented: false });
     }
@@ -90,29 +90,29 @@ describe('the trigger, closed', () => {
 describe('the trigger, open, from the first and from the last option', () => {
   const from = (time: string): TimePickerState => opened(props, { highlighted: at(time) });
 
-  it.each<[string, string, string, string]>([
-    // [key, from, expected move, note]
-    ['ArrowDown', '09:30', '10:00', 'next'],
-    ['ArrowDown', '10:00', '10:30', 'next'],
-    ['ArrowUp', '10:00', '09:30', 'previous'],
-    ['Home', '10:30', '09:30', 'first enabled'],
-    ['End', '09:30', '10:30', 'last enabled'],
-    ['PageDown', '09:30', '10:30', '10 down stops at the last enabled'],
-    ['PageUp', '10:30', '09:30', '10 up stops at the first enabled'],
-  ])('%s from %s moves to %s (%s)', (keyName, start, target) => {
+  it.each<{ keyName: string; start: string; target: string; note: string }>([
+    { keyName: 'ArrowDown', start: '09:30', target: '10:00', note: 'next' },
+    { keyName: 'ArrowDown', start: '10:00', target: '10:30', note: 'next' },
+    { keyName: 'ArrowUp', start: '10:00', target: '09:30', note: 'previous' },
+    { keyName: 'Home', start: '10:30', target: '09:30', note: 'first enabled' },
+    { keyName: 'End', start: '09:30', target: '10:30', note: 'last enabled' },
+    { keyName: 'PageDown', start: '09:30', target: '10:30', note: '10 down stops at the last enabled' },
+    { keyName: 'PageUp', start: '10:30', target: '09:30', note: '10 up stops at the first enabled' },
+  ])('$keyName from $start moves to $target ($note)', ({ keyName, start, target }) => {
     const result = press(from(start), keyName);
     expect(describeSent(result.sent)).toBe(`LIST.MOVE ${at(target)}`);
     expect(result.prevented).toBe(true);
   });
 
-  it.each<[string, string]>([
-    ['ArrowUp', '09:30'],
-    ['ArrowDown', '10:30'],
-    ['Home', '09:30'],
-    ['End', '10:30'],
-    ['PageUp', '09:30'],
-    ['PageDown', '10:30'],
-  ])('%s at the end it points to sends nothing (no wrap, no disabled option) but prevents the default', (k, start) => {
+  it.each<{ keyName: string; start: string }>([
+    { keyName: 'ArrowUp', start: '09:30' },
+    { keyName: 'ArrowDown', start: '10:30' },
+    { keyName: 'Home', start: '09:30' },
+    { keyName: 'End', start: '10:30' },
+    { keyName: 'PageUp', start: '09:30' },
+    { keyName: 'PageDown', start: '10:30' },
+  ])('$keyName at the end it points to sends nothing (no wrap, no disabled option) but prevents the default', (row) => {
+    const { keyName: k, start } = row;
     expect(press(from(start), k)).toEqual({ sent: [], prevented: true });
   });
 
@@ -122,20 +122,20 @@ describe('the trigger, open, from the first and from the last option', () => {
     expect(describeSent(press({ ...many, highlighted: at('10:00') }, 'PageUp').sent)).toBe(`LIST.MOVE ${at('05:00')}`);
   });
 
-  it.each<[string, KeyInit]>([
-    ['Enter', {}],
-    [' ', {}],
-    ['ArrowUp', { altKey: true }],
-  ])('%s %j chooses the highlighted option', (keyName, init) => {
+  it.each<{ keyName: string; init: KeyInit }>([
+    { keyName: 'Enter', init: {} },
+    { keyName: ' ', init: {} },
+    { keyName: 'ArrowUp', init: { altKey: true } },
+  ])('$keyName $init chooses the highlighted option', ({ keyName, init }) => {
     const result = press(from('10:00'), keyName, init);
     expect(describeSent(result.sent)).toBe('LIST.CHOOSE');
     expect(result.prevented).toBe(true);
   });
 
-  it.each<[string, KeyInit]>([
-    ['Tab', {}],
-    ['Tab', { shiftKey: true }],
-  ])('%s %j closes without choosing and leaves the default to the browser', (keyName, init) => {
+  it.each<{ keyName: string; init: KeyInit }>([
+    { keyName: 'Tab', init: {} },
+    { keyName: 'Tab', init: { shiftKey: true } },
+  ])('$keyName $init closes without choosing and leaves the default to the browser', ({ keyName, init }) => {
     expect(press(from('10:00'), keyName, init)).toEqual({
       sent: [{ type: 'LIST.DISMISS', reason: 'blur', event: expect.anything() as Event }],
       prevented: false,
@@ -148,11 +148,11 @@ describe('the trigger, open, from the first and from the last option', () => {
     expect(result.prevented).toBe(true);
   });
 
-  it.each<[string, KeyInit]>([
-    ['ArrowDown', { altKey: true }],
-    ['a', {}],
-    ['Enter', { ctrlKey: true }],
-  ])('leaves %s %j alone', (keyName, init) => {
+  it.each<{ keyName: string; init: KeyInit }>([
+    { keyName: 'ArrowDown', init: { altKey: true } },
+    { keyName: 'a', init: {} },
+    { keyName: 'Enter', init: { ctrlKey: true } },
+  ])('leaves $keyName $init alone', ({ keyName, init }) => {
     expect(press(from('10:00'), keyName, init)).toEqual({ sent: [], prevented: false });
   });
 });
@@ -165,10 +165,10 @@ describe('the segments', () => {
     return { taken, sent, prevented: event.defaultPrevented };
   };
 
-  it.each<[string, boolean]>([
-    ['closed', false],
-    ['open', true],
-  ])('Alt+ArrowDown takes the key, %s, and the unit gets none', (_name, isOpen) => {
+  it.each<{ phase: string; isOpen: boolean }>([
+    { phase: 'closed', isOpen: false },
+    { phase: 'open', isOpen: true },
+  ])('Alt+ArrowDown takes the key, $phase, and the unit gets none', ({ isOpen }) => {
     const state = isOpen ? opened(props) : picker(props);
     const result = hook(state, 'ArrowDown', { altKey: true });
     expect(result).toMatchObject({ taken: true, prevented: true });
@@ -181,17 +181,22 @@ describe('the segments', () => {
     expect(describeSent(result.sent)).toBe('LIST.DISMISS escape');
   });
 
-  it.each<[string, string, KeyInit, boolean]>([
-    ['Escape while closed (a dialog around it closes)', 'Escape', {}, false],
-    ['ArrowUp, closed', 'ArrowUp', {}, false],
-    ['ArrowUp, open', 'ArrowUp', {}, true],
-    ['ArrowDown, open', 'ArrowDown', {}, true],
-    ['Tab, open', 'Tab', {}, true],
-    ['a digit, open', '5', {}, true],
-    ['Alt+ArrowUp, open', 'ArrowUp', { altKey: true }, true],
-    ['Alt+ArrowDown with Ctrl', 'ArrowDown', { altKey: true, ctrlKey: true }, false],
-    ['Alt+ArrowDown while composing', 'ArrowDown', { altKey: true, isComposing: true }, false],
-  ])('leaves %s to the engine', (_name, keyName, init, isOpen) => {
+  it.each<{ name: string; keyName: string; init: KeyInit; isOpen: boolean }>([
+    { name: 'Escape while closed (a dialog around it closes)', keyName: 'Escape', init: {}, isOpen: false },
+    { name: 'ArrowUp, closed', keyName: 'ArrowUp', init: {}, isOpen: false },
+    { name: 'ArrowUp, open', keyName: 'ArrowUp', init: {}, isOpen: true },
+    { name: 'ArrowDown, open', keyName: 'ArrowDown', init: {}, isOpen: true },
+    { name: 'Tab, open', keyName: 'Tab', init: {}, isOpen: true },
+    { name: 'a digit, open', keyName: '5', init: {}, isOpen: true },
+    { name: 'Alt+ArrowUp, open', keyName: 'ArrowUp', init: { altKey: true }, isOpen: true },
+    { name: 'Alt+ArrowDown with Ctrl', keyName: 'ArrowDown', init: { altKey: true, ctrlKey: true }, isOpen: false },
+    {
+      name: 'Alt+ArrowDown while composing',
+      keyName: 'ArrowDown',
+      init: { altKey: true, isComposing: true },
+      isOpen: false,
+    },
+  ])('leaves $name to the engine', ({ keyName, init, isOpen }) => {
     const result = hook(isOpen ? opened(props) : picker(props), keyName, init);
     expect(result).toEqual({ taken: false, sent: [], prevented: false });
   });
@@ -199,6 +204,124 @@ describe('the segments', () => {
   it('does not open a read-only picker with Alt+ArrowDown', () => {
     expect(hook(picker({ ...props, readOnly: true }), 'ArrowDown', { altKey: true }).taken).toBe(false);
   });
+});
+
+/**
+ * The Keyboard and close tables of the spec, one case per row: 09:00 and 11:00 are disabled, so the first option of
+ * the list cannot be highlighted; `from` is the first or the last enabled option.
+ */
+describe('the Keyboard table: open, highlighted and defaultPrevented', () => {
+  const first = '09:30';
+  const last = '10:30';
+  const closedAt = (time: string): TimePickerState => {
+    const [hour = 0, minute = 0] = time.split(':').map(Number);
+    return picker({ ...props, value: new Date(2026, 11, 5, hour, minute) });
+  };
+  const openAt = (time: string | undefined): TimePickerState =>
+    opened(props, { highlighted: time === undefined ? undefined : at(time) });
+  const opens = (time: string): Outcome => ({ open: true, highlighted: at(time), defaultPrevented: true });
+  const moves = opens;
+  const closes = (defaultPrevented: boolean): Outcome => ({ open: false, highlighted: undefined, defaultPrevented });
+
+  it.each<{ keyName: string; init: KeyInit; from: string; to: string }>([
+    { keyName: 'ArrowDown', init: {}, from: first, to: first },
+    { keyName: 'ArrowDown', init: {}, from: last, to: last },
+    { keyName: 'ArrowDown', init: { altKey: true }, from: first, to: first },
+    { keyName: 'ArrowDown', init: { altKey: true }, from: last, to: last },
+    { keyName: 'Enter', init: {}, from: first, to: first },
+    { keyName: 'Enter', init: {}, from: last, to: last },
+    { keyName: ' ', init: {}, from: first, to: first },
+    { keyName: ' ', init: {}, from: last, to: last },
+    { keyName: 'Enter', init: {}, from: '09:00', to: first },
+    { keyName: 'ArrowUp', init: {}, from: first, to: first },
+    { keyName: 'ArrowUp', init: {}, from: last, to: first },
+    { keyName: 'Home', init: {}, from: first, to: first },
+    { keyName: 'Home', init: {}, from: last, to: first },
+    { keyName: 'End', init: {}, from: first, to: last },
+    { keyName: 'End', init: {}, from: last, to: last },
+  ])('closed: $keyName $init with the value $from opens on $to', ({ keyName, init, from, to }) => {
+    expect(pressKey(closedAt(from), keyName, init)).toEqual(opens(to));
+  });
+
+  it.each<{ keyName: string; init: KeyInit; from: string; to: string }>([
+    { keyName: 'ArrowDown', init: {}, from: first, to: '10:00' },
+    { keyName: 'ArrowDown', init: {}, from: last, to: last },
+    { keyName: 'ArrowUp', init: {}, from: first, to: first },
+    { keyName: 'ArrowUp', init: {}, from: last, to: '10:00' },
+    { keyName: 'Home', init: {}, from: first, to: first },
+    { keyName: 'Home', init: {}, from: last, to: first },
+    { keyName: 'End', init: {}, from: first, to: last },
+    { keyName: 'End', init: {}, from: last, to: last },
+    { keyName: 'PageDown', init: {}, from: first, to: last },
+    { keyName: 'PageDown', init: {}, from: last, to: last },
+    { keyName: 'PageUp', init: {}, from: first, to: first },
+    { keyName: 'PageUp', init: {}, from: last, to: first },
+  ])('open: $keyName from $from highlights $to', ({ keyName, init, from, to }) => {
+    expect(pressKey(openAt(from), keyName, init)).toEqual(moves(to));
+  });
+
+  it.each<{ keyName: string; init: KeyInit; from: string | undefined; prevented: boolean }>([
+    { keyName: 'Enter', init: {}, from: first, prevented: true },
+    { keyName: 'Enter', init: {}, from: last, prevented: true },
+    { keyName: ' ', init: {}, from: first, prevented: true },
+    { keyName: ' ', init: {}, from: last, prevented: true },
+    { keyName: 'ArrowUp', init: { altKey: true }, from: first, prevented: true },
+    { keyName: 'ArrowUp', init: { altKey: true }, from: last, prevented: true },
+    { keyName: 'Enter', init: {}, from: undefined, prevented: true },
+    { keyName: ' ', init: {}, from: undefined, prevented: true },
+    { keyName: 'Escape', init: {}, from: first, prevented: true },
+    { keyName: 'Escape', init: {}, from: last, prevented: true },
+    { keyName: 'Tab', init: {}, from: first, prevented: false },
+    { keyName: 'Tab', init: {}, from: last, prevented: false },
+    { keyName: 'Tab', init: { shiftKey: true }, from: first, prevented: false },
+    { keyName: 'Tab', init: { shiftKey: true }, from: last, prevented: false },
+  ])('open: $keyName $init with $from highlighted closes', ({ keyName, init, from, prevented }) => {
+    expect(pressKey(openAt(from), keyName, init)).toEqual(closes(prevented));
+  });
+
+  it.each<{ keyName: string; init: KeyInit }>([
+    { keyName: 'a', init: {} },
+    { keyName: 'ArrowDown', init: { altKey: true } },
+    { keyName: 'ArrowDown', init: { ctrlKey: true } },
+    { keyName: 'Enter', init: { metaKey: true } },
+    { keyName: 'Escape', init: { isComposing: true } },
+  ])('open: $keyName $init is not handled', ({ keyName, init }) => {
+    for (const from of [first, last]) {
+      expect(pressKey(openAt(from), keyName, init)).toEqual({
+        open: true,
+        highlighted: at(from),
+        defaultPrevented: false,
+      });
+    }
+  });
+
+  it('closed: Escape is left alone', () => {
+    for (const from of [first, last]) {
+      expect(pressKey(closedAt(from), 'Escape')).toEqual(closes(false));
+    }
+  });
+
+  it.each<{ from: string }>([{ from: first }, { from: last }])(
+    'a segment: Alt+ArrowDown with the value $from opens on it, and keeps the highlight while open',
+    ({ from }) => {
+      expect(pressKey(closedAt(from), 'ArrowDown', { altKey: true }, 'segment')).toEqual(opens(from));
+      expect(pressKey(openAt(from), 'ArrowDown', { altKey: true }, 'segment')).toEqual(opens(from));
+    },
+  );
+
+  it.each<{ from: string }>([{ from: first }, { from: last }])(
+    "a segment, open with $from highlighted: Escape closes, every other key is the engine's",
+    ({ from }) => {
+      expect(pressKey(openAt(from), 'Escape', {}, 'segment')).toEqual(closes(true));
+      for (const keyName of ['ArrowUp', 'ArrowDown', 'Tab', '5']) {
+        expect(pressKey(openAt(from), keyName, {}, 'segment')).toEqual({
+          open: true,
+          highlighted: at(from),
+          defaultPrevented: false,
+        });
+      }
+    },
+  );
 });
 
 describe('the keymap and the meta table agree', () => {

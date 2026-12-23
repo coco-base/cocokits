@@ -148,8 +148,13 @@ export interface TimePickerState {
   readonly mounted: boolean;
   /** The key of the highlighted option. */
   readonly highlighted?: string | undefined;
-  /** The options in the order shown. Empty only for an empty `options`. */
+  /**
+   * The options in the order shown. Empty while the list is neither open nor in the document (a closed picker builds
+   * no list), and for an empty `options`.
+   */
   readonly items: readonly SelectItem<Time>[];
+  /** The options of the list, built on the first call and kept for this state; also while closed. */
+  readonly listItems: () => readonly SelectItem<Time>[];
   /** The time of day of the value, `null` while it is empty. */
   readonly value: Time | null;
   /** Whether two times are the same in the units the granularity shows. */
@@ -175,6 +180,7 @@ export interface TimePickerState {
  * @cckValue TRIGGER.OPEN - A key opened the list.
  * @cckValue SEGMENT.OPEN - Alt+ArrowDown on a segment: opens and moves focus to the trigger.
  * @cckValue OPEN.SYNC - The open model was set from outside.
+ * @cckValue VALUE.SYNC - The value changed (typed, stepped or written from outside).
  * @cckValue LIST.MOVE - A key moved the highlight.
  * @cckValue OPTION.POINTER_MOVE - The pointer moved over an option.
  * @cckValue OPTION.CLICK - An option was pressed.
@@ -186,6 +192,7 @@ export type TimePickerEvent =
   | { readonly type: 'TRIGGER.OPEN'; readonly initial: TimePickerInitialHighlight; readonly event: Event }
   | { readonly type: 'SEGMENT.OPEN'; readonly event: Event }
   | { readonly type: 'OPEN.SYNC'; readonly open: boolean }
+  | { readonly type: 'VALUE.SYNC' }
   | { readonly type: 'LIST.MOVE'; readonly key: string; readonly event: Event }
   | SelectListEvent
   | { readonly type: 'LIST.CHOOSE'; readonly event: Event }
@@ -271,6 +278,8 @@ export interface TimePickerContentProps {
   readonly class: string;
   /** The list id. */
   readonly id: string;
+  /** Always -1: focus stays outside the list, and a scroll box is no tab stop. */
+  readonly tabindex: -1;
   /** Always `'listbox'`. */
   readonly role: 'listbox';
   /** The ids of the labels of the picker. */

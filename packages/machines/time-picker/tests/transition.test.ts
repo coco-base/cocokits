@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TimePickerEvent, TimePickerProps, TimePickerState } from '../index';
-import { TODAY, event, opened, picker, run } from './fixtures';
+import { TODAY, event, opened, outcomeOf, partsOf, picker, run } from './fixtures';
 
 /** 09:00 to 11:00 every 30 minutes, 24-hour; the first and the last are disabled. */
 const base: Partial<TimePickerProps> = {
@@ -35,20 +35,20 @@ describe('opening', () => {
     expect(run(state, click)?.highlight).toBe(keyOf('09:30'));
   });
 
-  it.each<['selected' | 'first' | 'last', string]>([
-    ['selected', '09:30'],
-    ['first', '09:30'],
-    ['last', '10:30'],
-  ])('key open %s highlights %s, skipping disabled edges', (initial, time) => {
+  it.each<{ initial: 'selected' | 'first' | 'last'; time: string }>([
+    { initial: 'selected', time: '09:30' },
+    { initial: 'first', time: '09:30' },
+    { initial: 'last', time: '10:30' },
+  ])('key open $initial highlights $time, skipping disabled edges', ({ initial, time }) => {
     expect(run(picker(base), { type: 'TRIGGER.OPEN', initial, event })?.highlight).toBe(keyOf(time));
   });
 
-  it.each<[string, Partial<TimePickerProps>]>([
-    ['disabled', { disabled: true }],
-    ['read only', { readOnly: true }],
-    ['an empty options list', { options: [] }],
-    ['options none of which is a time', { options: [{ value: 'x', label: 'x' }] }],
-  ])('never opens while %s', (_name, props) => {
+  it.each<{ by: string; props: Partial<TimePickerProps> }>([
+    { by: 'disabled', props: { disabled: true } },
+    { by: 'read only', props: { readOnly: true } },
+    { by: 'an empty options list', props: { options: [] } },
+    { by: 'options none of which is a time', props: { options: [{ value: 'x', label: 'x' }] } },
+  ])('never opens while $by', ({ props }) => {
     const state = picker({ ...base, ...props });
     expect(run(state, click)).toBeNull();
     expect(run(state, { type: 'TRIGGER.OPEN', initial: 'selected', event })).toBeNull();
@@ -79,11 +79,11 @@ describe('the open model set from code', () => {
     expect(result).toEqual({ highlight: keyOf('10:00'), reveal: true });
   });
 
-  it.each<[string, Partial<TimePickerProps>]>([
-    ['disabled', { disabled: true }],
-    ['read only', { readOnly: true }],
-    ['empty', { options: [] }],
-  ])('is turned back to closed while %s', (_name, props) => {
+  it.each<{ by: string; props: Partial<TimePickerProps> }>([
+    { by: 'disabled', props: { disabled: true } },
+    { by: 'read only', props: { readOnly: true } },
+    { by: 'empty', props: { options: [] } },
+  ])('is turned back to closed while $by', ({ props }) => {
     expect(run(picker({ ...base, ...props }), { type: 'OPEN.SYNC', open: true })?.open).toEqual({
       open: false,
       reason: 'trigger',
@@ -107,13 +107,17 @@ describe('closing without a choice', () => {
     expect(result?.highlight).toBeNull();
   };
 
-  it.each<[string, TimePickerEvent, string]>([
-    ['Escape', { type: 'LIST.DISMISS', reason: 'escape', event }, 'escape'],
-    ['an outside press', { type: 'LIST.DISMISS', reason: 'outside-press', event }, 'outside-press'],
-    ['Tab', { type: 'LIST.DISMISS', reason: 'blur', event }, 'blur'],
-    ['a press on the trigger', click, 'trigger'],
-    ['Enter with no highlight', choose, 'blur'],
-  ])('%s keeps the value and reports %s', (_name, sent, reason) => {
+  it.each<{ name: string; sent: TimePickerEvent; reason: string }>([
+    { name: 'Escape', sent: { type: 'LIST.DISMISS', reason: 'escape', event }, reason: 'escape' },
+    {
+      name: 'an outside press',
+      sent: { type: 'LIST.DISMISS', reason: 'outside-press', event },
+      reason: 'outside-press',
+    },
+    { name: 'Tab', sent: { type: 'LIST.DISMISS', reason: 'blur', event }, reason: 'blur' },
+    { name: 'a press on the trigger', sent: click, reason: 'trigger' },
+    { name: 'Enter with no highlight', sent: choose, reason: 'blur' },
+  ])('$name keeps the value and reports $reason', ({ sent, reason }) => {
     const state = opened({ ...base, value: new Date(2026, 11, 5, 14, 35, 20) });
     const result = run(state, sent);
     noValue(result);
@@ -192,6 +196,105 @@ describe('choosing', () => {
     expect(TODAY.getDate()).toBe(5);
     const result = run(chosenState(null, { today: new Date(2030, 0, 2, 3, 4, 5) }), choose);
     expect(result?.value).toEqual(new Date(2030, 0, 2, 9, 30, 0, 0));
+  });
+});
+
+/** F1: the value changed while the list may be open (typed, stepped or written from outside). */
+describe('the value changes', () => {
+  const sync: TimePickerEvent = { type: 'VALUE.SYNC' };
+  const openWith = (value: Date | null): TimePickerState => opened({ ...base, value }, { highlighted: keyOf('09:30') });
+
+  it.each<{ name: string; value: Date | null; time: string }>([
+    { name: 'a match', value: new Date(2026, 11, 5, 10, 30, 15), time: '10:30' },
+    { name: 'no match', value: new Date(2026, 11, 5, 10, 45), time: '09:30' },
+    { name: 'a disabled match', value: new Date(2026, 11, 5, 11, 0), time: '09:30' },
+    { name: 'null', value: null, time: '09:30' },
+  ])('while open, $name highlights $time and reveals it', ({ value, time }) => {
+    expect(run(openWith(value), sync)).toEqual({ highlight: keyOf(time), reveal: true });
+  });
+
+  it('does nothing while closed', () => {
+    expect(run(picker({ ...base, value: new Date(2026, 11, 5, 10, 0) }), sync)).toBeNull();
+    expect(run(picker(base, { mounted: true }), sync)).toBeNull();
+  });
+});
+
+/** The close table of the spec: what closes, and what leaves the list open. */
+describe('the close table: open, highlighted and defaultPrevented', () => {
+  const first = keyOf('09:30');
+  const last = keyOf('10:30');
+  const at = (highlighted: string): TimePickerState => opened(base, { highlighted });
+  const closed = { open: false, highlighted: undefined, defaultPrevented: false };
+
+  it.each<{ row: string; sent: TimePickerEvent }>([
+    { row: 'a press on an enabled option', sent: { type: 'OPTION.CLICK', key: keyOf('10:00'), event } },
+    { row: 'Escape, wherever focus is', sent: { type: 'LIST.DISMISS', reason: 'escape', event } },
+    { row: 'a press on the trigger', sent: click },
+    { row: 'the open model set to closed', sent: { type: 'OPEN.SYNC', open: false } },
+    { row: 'a press outside', sent: { type: 'LIST.DISMISS', reason: 'outside-press', event } },
+    { row: 'focus leaving the picker', sent: { type: 'LIST.DISMISS', reason: 'blur', event: null } },
+  ])('$row closes, from the first and from the last option', ({ sent }) => {
+    for (const from of [first, last]) {
+      const state = at(from);
+      // The open model written closed is the adapter's own change: the machine only clears the highlight.
+      const expected = sent.type === 'OPEN.SYNC' ? { ...closed, open: state.open } : closed;
+      expect(outcomeOf(state, [sent], false)).toEqual(expected);
+    }
+  });
+
+  it('a press on a disabled option changes nothing', () => {
+    const sent: TimePickerEvent = { type: 'OPTION.CLICK', key: keyOf('09:00'), event };
+    expect(outcomeOf(at(first), [sent], false)).toEqual({ open: true, highlighted: first, defaultPrevented: false });
+  });
+
+  it('a press on a segment sends the picker nothing, so the list stays open', () => {
+    const { parts, sent } = partsOf(at(last));
+    for (const segment of parts.segments) {
+      for (const value of Object.values(parts.segment(segment))) expect(typeof value).not.toBe('function');
+    }
+    expect(sent).toEqual([]);
+  });
+
+  it.each<{ by: string; extra: Partial<TimePickerProps> }>([
+    { by: 'disabled', extra: { disabled: true } },
+    { by: 'read only', extra: { readOnly: true } },
+  ])('an open picker that becomes $by does not stay open', ({ extra }) => {
+    const state = opened({ ...base, ...extra }, { highlighted: first });
+    expect(outcomeOf(state, [{ type: 'OPEN.SYNC', open: true }], false)).toEqual(closed);
+  });
+});
+
+/** The choice table of the spec, by each way of choosing. */
+describe('the choice table', () => {
+  const at = (h: number, m: number, s = 0): Date => new Date(2026, 11, 5, h, m, s);
+  const list: Partial<TimePickerProps> = { locale: 'de-DE', min: '09:00', max: '10:00' };
+  const ways: readonly TimePickerEvent[] = [choose, { type: 'OPTION.CLICK', key: keyOf('09:30'), event }];
+
+  it.each<{
+    row: string;
+    value: Date | null;
+    half?: boolean;
+    granularity?: 'second';
+    after: Date;
+    changed: boolean;
+  }>([
+    { row: 'null, empty segments', value: null, after: at(9, 30), changed: true },
+    { row: 'null, half-filled', value: null, half: true, after: at(9, 30), changed: true },
+    { row: 'a value, complete', value: at(14, 35, 20), after: at(9, 30, 20), changed: true },
+    { row: 'a value, half-filled', value: at(14, 35, 20), half: true, after: at(9, 30, 20), changed: true },
+    { row: 'the selected option', value: at(9, 30, 45), after: at(9, 30, 45), changed: false },
+    { row: 'granularity second', value: at(14, 35, 20), granularity: 'second', after: at(9, 30), changed: true },
+  ])('$row', ({ value, half, granularity, after, changed }) => {
+    const props = { ...list, value, ...(granularity ? { granularity } : {}) };
+    const base = picker(props);
+    const segments = half ? { ...base.segments, numbers: { hour: 7 }, incomplete: true } : base.segments;
+    for (const way of ways) {
+      const result = run(opened(props, { segments, highlighted: keyOf('09:30') }), way);
+      expect(result?.chosen).toEqual(after);
+      expect(result?.value).toEqual(changed ? after : undefined);
+      expect(result?.open).toEqual({ open: false, reason: 'select' });
+      expect(result?.highlight).toBeNull();
+    }
   });
 });
 

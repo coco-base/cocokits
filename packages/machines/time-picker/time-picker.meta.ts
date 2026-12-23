@@ -33,7 +33,7 @@ export const timePickerMeta: ComponentMeta<Part> = {
       setWhen: 'Always set: `open` while the list is open, `closed` otherwise.',
     },
     'data-side': {
-      values: ['top', 'bottom'],
+      values: ['top', 'bottom', 'start', 'end'],
       default: 'bottom',
       setWhen: 'Always set once the list is positioned: the side of the picker the list sits on.',
     },

@@ -60,3 +60,39 @@ export function key(keyName: string, init: KeyInit = {}): KeyboardEvent {
     ...init,
   }) as unknown as KeyboardEvent;
 }
+
+/** What a test reads after the picker acted. */
+export interface Outcome {
+  readonly open: boolean;
+  readonly highlighted: string | undefined;
+  readonly defaultPrevented: boolean;
+}
+
+/** The state after a transition, as an adapter would keep it. */
+export function outcomeOf(
+  state: TimePickerState,
+  sent: readonly TimePickerEvent[],
+  defaultPrevented: boolean,
+): Outcome {
+  let { open, highlighted } = state;
+  for (const entry of sent) {
+    const next = transitionTimePicker({ ...state, open, highlighted }, entry);
+    if (next?.open) open = next.open.open;
+    if (next?.highlight !== undefined) highlighted = next.highlight ?? undefined;
+  }
+  return { open, highlighted, defaultPrevented };
+}
+
+/** A key on the trigger, or on a segment, through the handlers of the parts. */
+export function pressKey(
+  state: TimePickerState,
+  keyName: string,
+  init: KeyInit = {},
+  on: 'trigger' | 'segment' = 'trigger',
+): Outcome {
+  const { parts, sent } = partsOf(state);
+  const down = key(keyName, init);
+  if (on === 'trigger') parts.trigger.onKeyDown(down);
+  else parts.segmentKeyDown(down);
+  return outcomeOf(state, sent, down.defaultPrevented);
+}

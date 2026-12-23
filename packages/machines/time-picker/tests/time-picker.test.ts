@@ -40,6 +40,11 @@ describe('@cocokits/machines/time-picker', () => {
     expect(timePickerMeta.dataAttrs.option).toEqual(['data-selected', 'data-highlighted', 'data-disabled']);
   });
 
+  it('lists the four sides and the three alignments of the list', () => {
+    expect(timePickerMeta.dataAttrDetails?.['data-side']?.values).toEqual(['top', 'bottom', 'start', 'end']);
+    expect(timePickerMeta.dataAttrDetails?.['data-align']?.values).toEqual(['start', 'center', 'end']);
+  });
+
   it('records the roles, the pattern and the default elements', () => {
     expect(timePickerMeta.apg).toBe('https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/');
     expect(timePickerMeta.roles).toMatchObject({

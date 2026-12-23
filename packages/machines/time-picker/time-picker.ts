@@ -82,6 +82,7 @@ export function getTimePickerProps(state: TimePickerState, send: (event: TimePic
     content: {
       class: classes.content,
       id: contentId,
+      tabindex: -1,
       role: 'listbox',
       'aria-labelledby': labelledBy,
       'aria-label': labelledBy === undefined ? nonEmpty(context.ariaLabel) : undefined,

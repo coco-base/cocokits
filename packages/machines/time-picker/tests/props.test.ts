@@ -141,11 +141,11 @@ describe('trigger', () => {
     expect(partsOf(opened(props, { highlighted: 'gone' })).parts.trigger['aria-activedescendant']).toBeUndefined();
   });
 
-  it.each<[string, Partial<TimePickerProps>]>([
-    ['disabled', { disabled: true }],
-    ['read only', { readOnly: true }],
-    ['disabled by the Form field', { field: { ...FIELD, state: { disabled: true } } }],
-  ])('is natively disabled while %s', (_name, props) => {
+  it.each<{ by: string; props: Partial<TimePickerProps> }>([
+    { by: 'disabled', props: { disabled: true } },
+    { by: 'read only', props: { readOnly: true } },
+    { by: 'disabled by the Form field', props: { field: { ...FIELD, state: { disabled: true } } } },
+  ])('is natively disabled while $by', ({ props }) => {
     expect(partsOf(picker(props)).parts.trigger.disabled).toBe(true);
   });
 
@@ -194,15 +194,20 @@ describe('content and options', () => {
     });
   });
 
-  it.each<[string, Partial<TimePickerProps>, string | undefined, string | undefined]>([
-    ['the label ids of the root', { ariaLabelledBy: 'lbl' }, 'lbl', undefined],
-    ['the Label of the Form field', { field: FIELD }, 'field-label', undefined],
-    ['the aria-label of the root', { ariaLabel: 'Start' }, undefined, 'Start'],
-    ['nothing', {}, undefined, undefined],
-  ])('is named by %s', (_name, extra, labelledBy, label) => {
+  it.each<{ source: string; extra: Partial<TimePickerProps>; labelledBy?: string; label?: string }>([
+    { source: 'the label ids of the root', extra: { ariaLabelledBy: 'lbl' }, labelledBy: 'lbl' },
+    { source: 'the Label of the Form field', extra: { field: FIELD }, labelledBy: 'field-label' },
+    { source: 'the aria-label of the root', extra: { ariaLabel: 'Start' }, label: 'Start' },
+    { source: 'nothing', extra: {} },
+  ])('is named by $source', ({ extra, labelledBy, label }) => {
     const { content } = partsOf(opened({ ...props, ...extra })).parts;
     expect(content['aria-labelledby']).toBe(labelledBy);
     expect(content['aria-label']).toBe(label);
+  });
+
+  it('is no tab stop', () => {
+    expect(partsOf(opened(props)).parts.content.tabindex).toBe(-1);
+    expect(partsOf(picker(props)).parts.content.tabindex).toBe(-1);
   });
 
   it('keeps focus where it is on a press', () => {

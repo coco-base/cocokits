@@ -1,4 +1,4 @@
-import { coerceDate, createTime, formatDate, toTime, type Time } from '@cocokits/cdk/date';
+import { coerceDate, createTime, formatDate, toTime, withTimePart, type Time } from '@cocokits/cdk/date';
 import { resolveHourCycle, type SegmentedFieldBound, type SegmentedFieldContext } from '../date-field';
 import type { SelectItem } from '../select';
 import type { TimeFieldGranularity } from '../time-field';
@@ -152,14 +152,9 @@ export function sameTimeAt(granularity: TimeFieldGranularity): (a: Time, b: Time
  * @returns A new `Date`.
  */
 export function optionDate(day: Date, time: Time, granularity: TimeFieldGranularity): Date {
-  return new Date(
-    day.getFullYear(),
-    day.getMonth(),
-    day.getDate(),
-    time.hour,
-    granularity === 'hour' ? 0 : time.minute,
-    granularity === 'second' ? time.second : 0,
-    0,
+  return withTimePart(
+    day,
+    createTime(time.hour, granularity === 'hour' ? 0 : time.minute, granularity === 'second' ? time.second : 0),
   );
 }
 

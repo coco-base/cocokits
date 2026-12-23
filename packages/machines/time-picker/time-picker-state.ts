@@ -71,31 +71,39 @@ function createContext(props: TimePickerProps): SegmentedFieldContext {
   };
 }
 
-/**
- * The options of the list: the given ones, else a generated list, with `optionConfig` applied. Also how many a
- * generated list holds.
- */
-function createItems(
-  props: TimePickerProps,
-  context: SegmentedFieldContext,
-  day: Date,
-): { items: readonly SelectItem<Time>[]; generated: number } {
+/** How many options a generated list of these props holds, without building it; 0 with `options`. */
+function countItems(props: TimePickerProps, context: SegmentedFieldContext): number {
+  if (props.options !== undefined) return 0;
+  const { min, max } = listBounds(context);
+  return countGeneratedOptions(min, max, resolveIntervalSeconds(props.interval, props.fallbackInterval));
+}
+
+/** The options of the list: the given ones, else a generated list, with `optionConfig` applied. */
+function createItems(props: TimePickerProps, context: SegmentedFieldContext, day: Date): readonly SelectItem<Time>[] {
   const granularity = props.granularity ?? 'minute';
   const { min, max } = listBounds(context);
-  const seconds = resolveIntervalSeconds(props.interval, props.fallbackInterval);
-  const label = createOptionLabel(context, granularity);
   const listed =
-    props.options === undefined ? generateTimeOptions(min, max, seconds, label) : toOptionItems(props.options);
-  return {
-    items: applyOptionConfig(listed, props.optionConfig, day, granularity),
-    generated: props.options === undefined ? countGeneratedOptions(min, max, seconds) : 0,
-  };
+    props.options === undefined
+      ? generateTimeOptions(
+          min,
+          max,
+          resolveIntervalSeconds(props.interval, props.fallbackInterval),
+          createOptionLabel(context, granularity),
+        )
+      : toOptionItems(props.options);
+  return applyOptionConfig(listed, props.optionConfig, day, granularity);
+}
+
+/** Runs `build` on the first call and keeps the result. */
+function once<T>(build: () => T): () => T {
+  let built: { readonly value: T } | undefined;
+  return () => (built ??= { value: build() }).value;
 }
 
 /**
- * Builds the state of a Time picker from the author's props and what the adapter tracks. The list is built on every
- * call, so a closed picker already knows whether it has options; an adapter keeps the result until a prop or the
- * value changes.
+ * Builds the state of a Time picker from the author's props and what the adapter tracks. The list is built only for
+ * an open picker, one whose list is still in the document, and on the first `listItems()` call of a closed one (the
+ * events that open it ask); an adapter keeps the result until a prop or the value changes.
  *
  * @param props - The author's props and the facts of the control.
  * @param tracked - The segment state, the open model and the highlight.
@@ -105,16 +113,18 @@ export function createTimePickerState(props: TimePickerProps, tracked: TimePicke
   const context = createContext(props);
   const granularity = props.granularity ?? 'minute';
   const segments = tracked.segments ?? createSegmentedFieldState(context);
-  const { items, generated } = createItems(props, context, segments.value ?? props.today);
+  const listItems = once(() => createItems(props, context, segments.value ?? props.today));
   const open = tracked.open ?? false;
+  const mounted = tracked.mounted ?? open;
   return {
     id: nonEmpty(context.id) ?? context.field?.ids?.control ?? context.generatedId,
     context,
     segments,
     open,
-    mounted: tracked.mounted ?? open,
+    mounted,
     highlighted: tracked.highlighted,
-    items,
+    items: open || mounted ? listItems() : [],
+    listItems,
     value: segments.value === null ? null : toTime(segments.value),
     isItemEqual: sameTimeAt(granularity),
     granularity,
@@ -122,7 +132,7 @@ export function createTimePickerState(props: TimePickerProps, tracked: TimePicke
     today: props.today,
     side: props.side,
     align: props.align,
-    diagnostics: diagnose(props, generated),
+    diagnostics: diagnose(props, countItems(props, context)),
   };
 }
 
@@ -135,9 +145,13 @@ export function findSelectedItem(state: TimePickerState): TimePickerState['items
   return value === null ? undefined : state.items.find((item) => state.isItemEqual(item.value, value));
 }
 
-/** The state the list slice of the Select reads: its value is the one selected option (compared by identity). */
+/**
+ * The state the list slice of the Select reads: the whole list, and as its value the one selected option (compared by
+ * identity).
+ */
 export function getListState(state: TimePickerState): SelectListState<Time> {
-  return { ...state, value: findSelectedItem(state)?.value ?? null, isItemEqual: Object.is };
+  const items = state.listItems();
+  return { ...state, items, value: findSelectedItem({ ...state, items })?.value ?? null, isItemEqual: Object.is };
 }
 
 /** The key the highlight starts on: the selected option (else the first enabled), the first or the last enabled one. */

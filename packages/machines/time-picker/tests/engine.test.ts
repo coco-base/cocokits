@@ -60,7 +60,7 @@ function driver(props: Partial<TimePickerProps> = {}) {
 const click: TimePickerEvent = { type: 'TRIGGER.CLICK', event };
 const choose: TimePickerEvent = { type: 'LIST.CHOOSE', event };
 const selectedLabel = (state: TimePickerState): string | undefined =>
-  state.items.find((item) => state.value !== null && state.isItemEqual(item.value, state.value))?.label;
+  state.listItems().find((item) => state.value !== null && state.isItemEqual(item.value, state.value))?.label;
 
 describe('a choice through the engine', () => {
   it('shows the time in the segments, emits once with the reason option and keeps the day', () => {
