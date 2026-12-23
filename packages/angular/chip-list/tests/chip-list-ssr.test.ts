@@ -21,8 +21,18 @@ describe('Chip list on the server', () => {
       'Pizza',
       'Salad',
       'Locked',
+      'Ham',
+      'Olives',
     ]);
     expect(html.indexOf('Salad')).toBeLessThan(html.indexOf('cck-chip-list__input'));
+  });
+
+  it('renders the written chips of a list and draws none of its own (state 3)', async () => {
+    const html = (await renderOnServer()).replace(/<!--[^>]*-->/g, '');
+    const written = must(html.split('<cck-chip-list').find((part) => part.includes('id="written"'))).split(
+      '</cck-chip-list>',
+    )[0];
+    expect(tags(written, 'cck-chip')).toHaveLength(2);
   });
 
   it('renders the text box with the field control id, the description and no name', async () => {
