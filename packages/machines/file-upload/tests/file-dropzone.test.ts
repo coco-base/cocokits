@@ -143,17 +143,19 @@ describe('data-drag-reject only when certain (criterion 5)', () => {
   };
 
   it.each([
-    ['image/* with application/pdf', 'image/*', [pdf], true],
-    ['image/png with application/pdf', 'image/png', [pdf], true],
-    ['image/* with image/png', 'image/*', [png], false],
-    ['.png (a name is unknown during a drag)', '.png', [pdf], false],
-    ['image/*,.png with application/pdf (a dot token)', 'image/*,.png', [pdf], false],
-    ['image/* with a file of no type', 'image/*', [{ kind: 'file', type: '' }], false],
-    ['image/* with one fitting and one not', 'image/*', [png, pdf], false],
-    ['image/* with no file item', 'image/*', [], false],
-    ['no accept', undefined, [pdf], false],
-    ['an empty accept', '', [pdf], false],
-  ])('%s', (_name, accept, items, expected) => {
+    { name: 'image/* with application/pdf', accept: 'image/*', items: [pdf], expected: true },
+    { name: 'image/png with application/pdf', accept: 'image/png', items: [pdf], expected: true },
+    { name: 'image/* with image/png', accept: 'image/*', items: [png], expected: false },
+    { name: '.png (a name is unknown during a drag)', accept: '.png', items: [pdf], expected: false },
+    { name: 'image/*,.png with application/pdf (a dot token)', accept: 'image/*,.png', items: [pdf], expected: false },
+    { name: 'image/* with a file of no type', accept: 'image/*', items: [{ kind: 'file', type: '' }], expected: false },
+    { name: 'image/* with one fitting and one not', accept: 'image/*', items: [png, pdf], expected: false },
+    { name: 'image/* with no file item', accept: 'image/*', items: [], expected: false },
+    { name: '*/* with application/pdf', accept: '*/*', items: [pdf], expected: false },
+    { name: 'image/png,*/* with application/pdf', accept: 'image/png,*/*', items: [pdf], expected: false },
+    { name: 'no accept', accept: undefined, items: [pdf], expected: false },
+    { name: 'an empty accept', accept: '', items: [pdf], expected: false },
+  ])('$name', ({ accept, items, expected }) => {
     expect(rejectedAfterEnter(accept, items)).toBe(expected);
   });
 

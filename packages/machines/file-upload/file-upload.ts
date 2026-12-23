@@ -28,16 +28,22 @@ export const FILE_UPLOAD_NO_TRIGGER_WARNING =
 /** The built-in defaults of the config: one file at a time, no limit. Config levels are merged over it. */
 export const FILE_UPLOAD_CONFIG_DEFAULTS = { multiple: false } as const;
 
+/** `current` itself when `next` holds the same files in the same order, so no change is reported. */
+function keepUnchanged(current: readonly File[], next: readonly File[]): readonly File[] {
+  return next.length === current.length && next.every((file, index) => file === current[index]) ? current : next;
+}
+
 /**
  * Checks incoming files against `accept`, `maxSize` and `maxFiles` and adds the passing ones to the value. Pure:
  * it never changes the list it gets. Files are checked in order. A file gets `type` when `accept` is set and no
  * token matches, `size` when it is larger than `maxSize`, and, if it passes both, `count` when no place is left
  * (1 place without `multiple`; with it `maxFiles` minus the files already in the value). Without `multiple` the
  * first passing file replaces the value; with it the passing files follow the current ones.
+ * A result that holds the same files in the same order is the current list itself.
  *
  * @param incoming - The files of a pick or a drop. An empty list changes nothing.
  * @param state - The current value and the limits.
- * @returns The new value (the same list when no file passed) and the refused files with their reasons.
+ * @returns The new value (the same list when nothing changed) and the refused files with their reasons.
  */
 export function checkFiles(incoming: readonly File[], state: FileUploadCheckState = {}): FileUploadCheckResult {
   const current = state.value ?? [];
@@ -55,7 +61,7 @@ export function checkFiles(incoming: readonly File[], state: FileUploadCheckStat
     else passed.push(file);
   }
   if (passed.length === 0) return { value: current, rejections };
-  return { value: multiple ? [...current, ...passed] : passed, rejections };
+  return { value: keepUnchanged(current, multiple ? [...current, ...passed] : passed), rejections };
 }
 
 /**
@@ -93,6 +99,7 @@ export function getFileUploadProps(state: FileUploadProps, field?: FormFieldCont
   const { classes } = fileUploadAnatomy;
   const disabledAttr = dataAttr(disabled);
   const readonlyAttr = dataAttr(readonly);
+  const locked = disabled === true || readonly === true;
   return {
     root: {
       class: classes.root,
@@ -127,8 +134,8 @@ export function getFileUploadProps(state: FileUploadProps, field?: FormFieldCont
     },
     dropzone: {
       class: classes.dropzone,
-      'data-dragging': dataAttr(state.dragging),
-      'data-drag-reject': dataAttr(state.dragReject),
+      'data-dragging': dataAttr(!locked && state.dragging),
+      'data-drag-reject': dataAttr(!locked && state.dragReject),
       'data-disabled': disabledAttr,
       'data-readonly': readonlyAttr,
     },

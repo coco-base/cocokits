@@ -7,11 +7,13 @@ export function acceptTokens(accept: string | undefined): readonly string[] {
 }
 
 /**
- * Whether one token matches a file. `.ext` matches the end of the file name; `type/*` matches a MIME type that
+ * Whether one token matches a file. The any-type token (a star on both sides of the slash) matches every
+ * file, also one without a type; `.ext` matches the end of the file name; `type/*` matches a MIME type that
  * starts with `type/`; any other token must equal the MIME type. Names and types compare without case.
  */
 export function tokenMatches(token: string, name: string, type: string): boolean {
   const mime = type.toLowerCase();
+  if (token === '*/*') return true;
   if (token.startsWith('.')) return name.toLowerCase().endsWith(token);
   if (token.endsWith('/*')) return mime.startsWith(token.slice(0, -1));
   return mime === token;

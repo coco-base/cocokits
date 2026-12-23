@@ -42,7 +42,7 @@ export interface FileUploadCheckState {
 
 /** What `checkFiles` returns. */
 export interface FileUploadCheckResult {
-  /** The new value; the same list, unchanged, when no file passed (compare by reference to know whether to report). */
+  /** The new value; the same list when its files did not change (compare by reference to know whether to report). */
   readonly value: readonly File[];
   /** The refused files, in the order they came; empty when every file passed. */
   readonly rejections: readonly FileUploadRejection[];
@@ -59,7 +59,7 @@ export interface FileUploadProps extends Omit<FormFieldControlProps, 'filled'>, 
   readonly ariaLabel?: string | undefined;
   /** The id (or ids) of the element that names the group. It wins over the Label of the field. */
   readonly ariaLabelledBy?: string | undefined;
-  /** A drag that carries files is over the dropzone (the state `createFileDropzone` reports). */
+  /** A drag that carries files is over the dropzone (from `createFileDropzone`). Ignored while disabled or read-only. */
   readonly dragging?: boolean | undefined;
   /** During that drag, it is certain that no dragged file fits `accept`. */
   readonly dragReject?: boolean | undefined;
@@ -191,9 +191,15 @@ export interface FileDropzoneOptions {
   readonly isReadOnly: () => boolean;
   /** The current `accept`. */
   readonly getAccept: () => string | undefined;
-  /** Called when `dragging` or `rejected` changes. Never called while disabled or read-only. */
+  /**
+   * Called when `dragging` or `rejected` changes. Never reports a drag while disabled or read-only; a zone that
+   * gets locked during a drag reports both `false` at the next drag event.
+   */
   readonly onDragChange: (state: FileDropzoneDragState) => void;
-  /** Called with the dropped files of an enabled dropzone (every file, unchecked), in drop order. */
+  /**
+   * Called with the dropped files of an enabled dropzone (every file, unchecked), in drop order. Not called
+   * for a `drop` that was already default prevented.
+   */
   readonly onDrop: (files: readonly File[], event: DragEvent) => void;
 }
 

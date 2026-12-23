@@ -25,17 +25,25 @@ describe('accept matching (criterion 1)', () => {
     checkFiles(files, { accept, multiple: true }).rejections.map((r) => r.file.name);
 
   it.each([
-    ['.pdf', ['b.png', 'c.txt', 'd']],
-    ['.PDF', ['b.png', 'c.txt', 'd']],
-    ['image/*', ['a.PDF', 'c.txt', 'd']],
-    ['image/png', ['a.PDF', 'c.txt', 'd']],
-    [' .png , image/*', ['a.PDF', 'c.txt', 'd']],
-    ['', []],
-  ])('accept %j refuses %j with the reason type', (accept, names) => {
+    { accept: '.pdf', names: ['b.png', 'c.txt', 'd'] },
+    { accept: '.PDF', names: ['b.png', 'c.txt', 'd'] },
+    { accept: 'image/*', names: ['a.PDF', 'c.txt', 'd'] },
+    { accept: 'image/png', names: ['a.PDF', 'c.txt', 'd'] },
+    { accept: ' .png , image/*', names: ['a.PDF', 'c.txt', 'd'] },
+    { accept: '', names: [] },
+  ])('accept $accept refuses $names with the reason type', ({ accept, names }) => {
     expect(refused(accept)).toEqual(names);
     for (const rejection of checkFiles(files, { accept, multiple: true }).rejections) {
       expect(rejection.reasons).toEqual(['type']);
     }
+  });
+
+  it.each([
+    { list: '*/*', incoming: [file('a.png', 'image/png')] },
+    { list: '*/*', incoming: [file('untyped')] },
+    { list: '.pdf, */*', incoming: [file('b.txt', 'text/plain'), file('untyped')] },
+  ])('$list accepts every file, typed or not', ({ list, incoming }) => {
+    expect(checkFiles(incoming, { accept: list, multiple: true })).toEqual({ value: incoming, rejections: [] });
   });
 
   it('matches a type without case', () => {
@@ -62,6 +70,12 @@ describe('the adding rule (criterion 3)', () => {
     const result = checkFiles([file('big', '', 5), b], { maxSize: 3 });
     expect(result.value).toEqual([b]);
     expect(result.rejections.map((r) => [r.file.name, r.reasons])).toEqual([['big', ['size']]]);
+  });
+
+  it('single: the file the value already holds keeps the list itself', () => {
+    const value = [a];
+    expect(checkFiles([a], { value }).value).toBe(value);
+    expect(checkFiles([a, b], { value }).value).toBe(value);
   });
 
   it('multiple adds after the current files, in order', () => {
@@ -232,6 +246,26 @@ describe('meta (criterion 2)', () => {
       }
     }
     expect([...emitted].sort()).toEqual([...fileUploadMeta.dataAttrs[part]].sort());
+  });
+
+  it.each([
+    { fact: 'disabled', locked: { disabled: true } },
+    { fact: 'read-only', locked: { readOnly: true } },
+  ])('shows no drag attribute while the root is $fact, also when that starts during a drag', ({ locked }) => {
+    const during = { dragging: true, dragReject: true };
+    const before = getFileUploadProps(during).dropzone;
+    const whileLocked = getFileUploadProps({ ...during, ...locked }).dropzone;
+    const after = getFileUploadProps(during).dropzone;
+    expect([before, whileLocked, after].map((zone) => [zone['data-dragging'], zone['data-drag-reject']])).toEqual([
+      ['', ''],
+      [undefined, undefined],
+      ['', ''],
+    ]);
+  });
+
+  it('shows no drag attribute while the FormField disables the root', () => {
+    const zone = getFileUploadProps({ dragging: true }, inField({ state: { disabled: true } })).dropzone;
+    expect(zone['data-dragging']).toBeUndefined();
   });
 
   it('declares the roles, the elements and one detail per attribute', () => {
