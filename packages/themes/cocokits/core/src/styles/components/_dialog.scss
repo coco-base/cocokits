@@ -152,6 +152,13 @@ $phone-max-width: 599.98px;
     gap: var(--cck-dialog-header-gap);
   }
 
+  // The title takes the free inline space: it starts right after what the author puts before it (an icon), and what
+  // follows it (the Close part) sits at the end of the header.
+  .cck-dialog__header > .cck-dialog__title {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
   // The body scrolls when the content reaches its maximum height, so the header and the footer stay in view. Its
   // scroll box reaches into the padding of the content by the room of a focus ring, and the padding gives the room
   // back, so the text keeps its place and the box does not cut the ring of a control at its edge.

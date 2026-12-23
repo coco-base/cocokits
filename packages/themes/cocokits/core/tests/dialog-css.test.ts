@@ -73,6 +73,14 @@ describe('dialog output', () => {
     expect(forced).toContain('outline-color: Highlight');
   });
 
+  it('gives the title of a header the free inline space, so what follows it sits at the header end', () => {
+    const rule = declarationsOf(css, '.cck-dialog__header > .cck-dialog__title') ?? '';
+    expect(rule).toContain('flex: 1 1 auto');
+    expect(rule).toContain('min-inline-size: 0');
+    // A title outside a header is in the column of the content, where a flex value would stretch it in height.
+    expect(declarationsOf(css, '.cck-dialog__title') ?? '').not.toContain('flex:');
+  });
+
   it('leaves the trigger and its focus ring to the author', () => {
     expect(css).not.toContain('.cck-dialog__trigger');
   });
