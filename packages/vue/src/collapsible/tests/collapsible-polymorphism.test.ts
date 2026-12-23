@@ -108,6 +108,48 @@ describe('Collapsible as and asChild', () => {
   });
 });
 
+describe('Collapsible non-native trigger keys and tab stop', () => {
+  const mountTrigger = (attrs: Record<string, unknown>, disabled = false): HTMLElement => {
+    mountView(() =>
+      h(CollapsibleRoot, { disabled }, () => [
+        h(CollapsibleTrigger, attrs, () => 'A'),
+        h(CollapsibleContent, null, () => 'x'),
+      ]),
+    );
+    return trigger();
+  };
+  const expanded = (): string | null => trigger().getAttribute('aria-expanded');
+
+  it('toggles on the keyup of Space, not on its keydown', async () => {
+    const user = userEvent.setup();
+    mountTrigger({ as: 'div' }).focus();
+    await user.keyboard('[Space>]');
+    expect(expanded()).toBe('false');
+    await user.keyboard('[/Space]');
+    expect(expanded()).toBe('true');
+  });
+
+  it.each(['{Enter}', ' '])('lets a consumer click listener veto the key %j', async (key) => {
+    const onClick = vi.fn((event: Event) => {
+      event.preventDefault();
+    });
+    mountTrigger({ as: 'div', onClick }).focus();
+    await userEvent.keyboard(key);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(expanded()).toBe('false');
+  });
+
+  it.each([
+    { name: 'enabled non-native', attrs: { as: 'div' }, disabled: false, tabindex: '0' },
+    { name: 'enabled non-native with its own', attrs: { as: 'div', tabindex: '3' }, disabled: false, tabindex: '3' },
+    { name: 'enabled native with its own', attrs: { tabindex: '3' }, disabled: false, tabindex: '3' },
+    { name: 'disabled non-native', attrs: { as: 'div' }, disabled: true, tabindex: '-1' },
+    { name: 'disabled non-native with its own', attrs: { as: 'div', tabindex: '3' }, disabled: true, tabindex: '-1' },
+  ])('sets the tab stop: $name', ({ attrs, disabled, tabindex }) => {
+    expect(mountTrigger(attrs, disabled).getAttribute('tabindex')).toBe(tabindex);
+  });
+});
+
 describe('Collapsible slot prop', () => {
   it('gives the root slot the open state, which follows the clicks', async () => {
     mountView(() =>

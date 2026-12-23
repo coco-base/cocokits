@@ -11,8 +11,9 @@ import {
 } from 'vue';
 import { collapsibleAnatomy, getCollapsibleProps } from '@cocokits/machines/collapsible';
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
-import { buttonPartKind, typedForKind } from '../internal/button-part';
+import { buttonPartKind, NON_NATIVE_DEFAULTS, nonNativePress, typedForKind } from '../internal/button-part';
 import { toVueListeners } from '../internal/listeners';
+import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import { useCollapsibleContext } from './collapsible.context';
 import type { CollapsibleTriggerProps } from './collapsible.types';
@@ -35,18 +36,27 @@ const ctx = useCollapsibleContext('CollapsibleTrigger');
 const themeAttrs = useThemeAttrs(collapsibleAnatomy);
 const attrs = useAttrs();
 const kind = computed(() => buttonPartKind(props.as, props.asChild));
-// The machine props differ for a trigger that is not a native button: role, tab stop, keys and `aria-disabled`.
+// The machine props differ for a trigger that is not a native button: `aria-disabled` and, when disabled, -1.
 const machine = computed(() => {
   const trigger = getCollapsibleProps(
     { ...ctx.state.value, nativeButton: kind.value !== 'non-native' },
     ctx.dispatch,
   ).trigger;
-  const props = toVueListeners(typedForKind(kind.value, trigger));
-  // A disabled one also leaves the Tab sequence.
-  return kind.value === 'non-native' && trigger['aria-disabled'] === 'true' ? { ...props, tabindex: -1 } : props;
+  const listeners = toVueListeners(typedForKind(kind.value, trigger));
+  // An unset `tabindex` would erase the author's one and the default of a non-native trigger.
+  return trigger.tabindex === undefined ? omit(listeners, 'tabindex') : listeners;
 });
-// A consumer listener runs first (`mergeProps` chains it before ours); the machine skips a vetoed click.
-const bound = computed(() => mergeProps(themeAttrs.value.trigger, attrs, { ...machine.value }));
+// Another element gets the button role, a tab stop and the keys. A consumer listener runs first (`mergeProps` chains
+// it before ours); the machine skips a vetoed click.
+const bound = computed(() =>
+  mergeProps(
+    themeAttrs.value.trigger,
+    kind.value === 'non-native' ? NON_NATIVE_DEFAULTS : {},
+    attrs,
+    { ...machine.value },
+    kind.value === 'non-native' ? nonNativePress() : {},
+  ),
+);
 // The state markers win over an `asChild` child's own props.
 const priorityAttrs = ['aria-expanded', 'aria-controls', 'aria-disabled', 'data-state', 'data-disabled'];
 
