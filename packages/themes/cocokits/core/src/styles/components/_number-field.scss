@@ -156,6 +156,11 @@
     &:focus-visible {
       outline: none;
     }
+
+    // The display above beats the user-agent [hidden] rule.
+    &[hidden] {
+      display: none;
+    }
   }
 
   // A disabled field fades as a whole (its box, or the wrapper of a FormField): its steppers do not fade a second time.

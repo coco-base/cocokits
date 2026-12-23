@@ -94,7 +94,7 @@ describe('number field tokens', () => {
     expect(sizeTokenOf(ROOT, mode, 'number-field-stepper-icon-size')).toBe(ref(icon));
   });
 
-  it('colours the stepper icon text/3, its hover icon text/1, the hover fill surface/2 and the press fill surface/3', () => {
+  it('colors the stepper icon text/3, its hover icon text/1, the hover fill surface/2 and the press fill surface/3', () => {
     expect(structureTokenOf(ROOT, 'number-field-stepper-icon-color')).toBe(ref('text-3'));
     expect(structureTokenOf(ROOT, 'number-field-stepper-hover-icon-color')).toBe(ref('text-1'));
     expect(structureTokenOf(ROOT, 'number-field-stepper-hover-bg')).toBe(ref('surface-2'));
@@ -126,6 +126,8 @@ describe('standalone number field box', () => {
       expect(rule).toContain(line);
     }
     expect(declarationsOf(css, `${ROOT}[hidden]`)).toContain('display: none');
+    for (const stepper of STEPPERS)
+      expect(declarationsInList(css, `${stepper}[hidden]`), stepper).toContain('display: none');
   });
 
   it('shows the hover on the border, read-only on the fill and disabled as the resting border, faded', () => {
@@ -142,7 +144,7 @@ describe('standalone number field box', () => {
     expect(css.indexOf(`${ROOT}${DISABLED} {`)).toBeGreaterThan(css.indexOf(`${ROOT}:where(:hover) {`));
   });
 
-  it('shows the invalid border only when touched or submitted, and no rule colours it on [data-invalid] alone', () => {
+  it('shows the invalid border only when touched or submitted, and no rule colors it on [data-invalid] alone', () => {
     const invalid = declarationsOf(css, `${ROOT}${INVALID}`) ?? '';
     expect(invalid).toContain('border-color: var(--cck-number-field-invalid-border-color)');
     expect(invalid).toContain('--_focus: var(--cck-number-field-invalid-border-color)');
