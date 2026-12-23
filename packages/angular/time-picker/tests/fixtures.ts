@@ -19,7 +19,7 @@ export const segment = (unit: string): HTMLElement =>
 export const trigger = (): HTMLButtonElement => screen.getByRole<HTMLButtonElement>('combobox');
 
 /** The picker root. */
-export const root = (): HTMLElement => must(document.querySelector<HTMLElement>('cck-time-picker'));
+export const root = (): HTMLElement => must(trigger().closest<HTMLElement>('[role="group"]'));
 
 /** The text of every option of the open list. */
 export const optionTexts = (): string[] => screen.getAllByRole('option').map((option) => option.textContent.trim());

@@ -36,6 +36,7 @@ import {
 } from '@cocokits/machines/date-field';
 import type { ValueChangeDetails } from '@cocokits/shared';
 import { CckFieldHiddenInput } from './field-segment';
+import { leaveOnEmptyPress } from './leave-on-empty-press';
 import type { SegmentedFieldHiddenProps, SegmentedFieldHost } from './segmented-field-host';
 
 /** The props of a segmented field that the base collects; the block adds its anatomy, units and texts to them. */
@@ -91,6 +92,7 @@ function asBound(value: unknown): Date | undefined {
     '[attr.locale]': 'null',
     '(focusin)': 'onFocusIn($event)',
     '(focusout)': 'onFocusOut($event)',
+    '(document:mousedown)': 'onDocumentPress($event)',
   },
 })
 export abstract class CckSegmentedFieldBase<R extends string = never>
@@ -371,6 +373,14 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
         this.dispatch({ type: 'FIELD.BLUR', today: new Date() }, event);
         this.onBlur();
       },
+    );
+  }
+
+  protected onDocumentPress(event: MouseEvent): void {
+    leaveOnEmptyPress(
+      event,
+      this.segmentElements(),
+      (node) => this.isInside(node) || !!this.fieldAnchor()?.contains(node),
     );
   }
 
