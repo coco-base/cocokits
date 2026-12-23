@@ -8,6 +8,7 @@ import {
   resolveTreeFocusTarget,
   transitionTree,
   treeAnatomy,
+  treeCascades,
   type TreeEvent,
   type TreeItemFacts,
   type TreeNode,
@@ -89,7 +90,7 @@ function TreeRootImpl<T>({
   const rootRef = useRef<HTMLElement | null>(null);
   const typeahead = useMemo(() => createTypeahead(), []);
 
-  const cascade = selectionMode === 'multiple' && (propagateSelect || bubbleSelect);
+  const cascade = treeCascades({ selectionMode, propagateSelect, bubbleSelect });
   const nodes = useMemo(
     () => flattenTree(items, { getKey, getChildren, expandedKeys, value, cascade }),
     [items, getKey, getChildren, expandedKeys, value, cascade],

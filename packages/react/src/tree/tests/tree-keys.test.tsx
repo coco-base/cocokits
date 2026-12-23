@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Tree } from '../index';
-import { Example, indicator, item, keys, selectedKeys } from './fixtures';
+import { Example, files, getChildren, getKey, indicator, item, keys, selectedKeys, type FileItem } from './fixtures';
 
 afterEach(() => {
   cleanup();
@@ -13,6 +13,45 @@ afterEach(() => {
 const active = (): string | null => (document.activeElement as HTMLElement | null)?.dataset.testid ?? null;
 
 describe('Tree keys', () => {
+  it('leaves the keys of a button inside an item to the button', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const onClick = vi.fn();
+    render(
+      <Tree.Root<FileItem>
+        aria-label="Files"
+        selectionMode="multiple"
+        items={files}
+        getKey={getKey}
+        getChildren={getChildren}
+        onValueChange={onValueChange}
+      >
+        {(nodes) =>
+          nodes.map((node) => (
+            <Tree.Item key={node.key} node={node} data-testid={node.key}>
+              {node.item.name}
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.preventDefault(); // keeps the click from the item, so only the keys are under test
+                  onClick(node.key);
+                }}
+              >
+                act
+              </button>
+            </Tree.Item>
+          ))
+        }
+      </Tree.Root>,
+    );
+    const button = item('docs').querySelector('button');
+    button?.focus();
+    await user.keyboard(' a');
+    expect(document.activeElement).toBe(button);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(onClick.mock.calls).toEqual([['docs']]);
+  });
+
   it('walks the tree: Down, Right opens, Right enters, Left goes to the parent, Left closes, Home, End', async () => {
     const user = userEvent.setup();
     render(<Example />);

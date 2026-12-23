@@ -19,7 +19,8 @@ function TreeItemCheckboxImpl({ children, ref, ...rest }: TreeItemCheckboxProps)
   const mergedRef = useMergedRef<HTMLElement>(ref, undefined, undefined);
   const themeAttrs = useThemeAttrs(treeAnatomy).itemCheckbox;
   const { onClick, ...attributes } = getTreeItemCheckboxProps(tree.state, item.node, item.own, item.send);
-  const iconName = usePartIcon(treeAnatomy, 'itemCheckbox', children, attributes['data-selected'] !== undefined);
+  const checked = attributes['data-selected'] !== undefined && attributes['data-indeterminate'] === undefined;
+  const iconName = usePartIcon(treeAnatomy, 'itemCheckbox', children, checked);
   const ours = {
     ...themeAttrs,
     ...toReactProps(attributes),
@@ -38,8 +39,8 @@ function TreeItemCheckboxImpl({ children, ref, ...rest }: TreeItemCheckboxProps)
  * `<span aria-hidden="true">` inside the `Tree.Item`, and is `hidden` unless the root is in the `multiple` mode.
  * A click on it selects or unselects the node, with the cascade of the root, and never opens or closes it.
  *
- * @remarks It shows its children; when not set, the icon of the theme, else a check mark while the node is selected.
- * The item carries the state. Native `span` props pass through, and `ref` reaches the element.
+ * @remarks It shows its children; when not set, the icon of the theme, else a check mark while the node is
+ * selected and not indeterminate. The item carries the state. Native `span` props pass through, and `ref` reaches the element.
  *
  * @example
  * <Tree.ItemCheckbox />

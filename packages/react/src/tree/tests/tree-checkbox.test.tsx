@@ -73,6 +73,17 @@ describe('Tree.ItemCheckbox', () => {
     expect(item('src').getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('draws no default icon in an indeterminate node, also while it stays selected', async () => {
+    const { user } = setup({ propagateSelect: true });
+    await user.click(checkbox('app'));
+    expect(checkbox('app').querySelector('svg')).not.toBeNull();
+    await user.click(checkbox('main'));
+    expect(checkbox('app').hasAttribute('data-selected')).toBe(true);
+    expect(checkbox('app').hasAttribute('data-indeterminate')).toBe(true);
+    expect(checkbox('app').querySelector('svg')).toBeNull();
+    expect(checkbox('util').querySelector('svg')).not.toBeNull();
+  });
+
   it('draws the check icon only in a selected node and a consumer value cannot replace the state', () => {
     render(
       <Tree.Root<{ id: string; children?: { id: string }[] }>

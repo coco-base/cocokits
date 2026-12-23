@@ -98,7 +98,6 @@ function TreeItemImpl({
       if (event.currentTarget.isConnected) setFocused(null);
     },
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
-      if (event.target !== event.currentTarget) return;
       start(event.nativeEvent);
       onKeyDown(event.nativeEvent);
     },
@@ -132,8 +131,9 @@ function TreeItemImpl({
 }
 
 /**
- * One visible node. It renders a `<div role="treeitem">` with `aria-level`, `aria-expanded`, `aria-selected` and the
- * `data-*` attributes of the node. Write one for each node the Root gives, as a direct child of the Root.
+ * One visible node. It renders a `<div role="treeitem">` with `aria-level`, `aria-expanded`, `aria-selected` (or
+ * `aria-checked` while the tree cascades) and the `data-*` attributes of the node. Write one for each node the Root
+ * gives, as a direct child of the Root.
  *
  * A click selects the node by the `selectionMode`, then opens or closes it when it can open. Only one node is in the
  * tab order; the arrow keys move between the others.

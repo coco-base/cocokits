@@ -79,7 +79,7 @@ export interface TreeRootProps<T = unknown> extends Omit<
    *     </Tree.Item>
    *   ))}
    * </Tree.Root>
-   * @cckSemantic tree.nodes
+   * @cckSemantic tree.default
    * @cckParity The visible nodes reach the author as a function of the children.
    */
   readonly children?: ((nodes: readonly TreeNode<T>[]) => ReactNode) | undefined;
@@ -143,6 +143,7 @@ export interface TreeRootProps<T = unknown> extends Omit<
    *
    * When not set, the tree keeps its own open nodes, which start as `defaultExpandedKeys`.
    *
+   * @cckDefaultDiffers When not set, the tree keeps its own open nodes, which start as `defaultExpandedKeys`.
    * @cckSemantic tree.expandedKeys
    */
   readonly expandedKeys?: readonly string[] | undefined;
@@ -185,7 +186,6 @@ export interface TreeRootProps<T = unknown> extends Omit<
    *
    * @cckSemantic none
    * @cckParity Replaces the rendered element with the `render` prop.
-   * @cckShared
    */
   readonly render?: RenderProp<TreeRenderProps, TreeState> | undefined;
 }
@@ -242,7 +242,6 @@ export interface TreeItemProps extends Omit<ComponentPropsWithRef<'div'>, 'color
    *
    * @cckSemantic none
    * @cckParity Replaces the rendered element with the `render` prop.
-   * @cckShared
    */
   readonly render?: RenderProp<TreeRenderProps, TreeItemState> | undefined;
 }
@@ -262,7 +261,8 @@ export interface TreeItemIndicatorProps extends Omit<ComponentPropsWithRef<'span
 /** Props of the {@link TreeItemCheckbox}. Native `span` props pass through. */
 export interface TreeItemCheckboxProps extends Omit<ComponentPropsWithRef<'span'>, 'color'> {
   /**
-   * The mark of a selected node. When not set, the icon of the theme, else a check mark.
+   * The mark of a selected node. When not set, a selected node that is not indeterminate shows the icon of the
+   * theme, else a check mark.
    *
    * @example
    * <Tree.ItemCheckbox />

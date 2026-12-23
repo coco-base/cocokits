@@ -8,9 +8,10 @@ export interface TreeConfig {
   /**
    * Gives one node a tone, a disabled state or a description. The tree calls it for each visible node.
    *
+   * When not set, no node gets a tone, a state or a description.
+   *
    * @remarks
    * A config cannot know the type of your items, so its node is typed `TreeNode<unknown>`.
-   * @defaultValue not set: no node gets a tone, a state or a description
    */
   readonly nodeConfig?: ((node: TreeNode) => TreeNodeConfig) | undefined;
 }
