@@ -79,6 +79,10 @@ describe('collapsible output', () => {
     expect(selectorsOf(css).filter((s) => s.includes('__trigger'))).not.toContain('.cck-collapsible__trigger');
   });
 
+  it('fills its container, so opening the content never changes the width', () => {
+    expect(declarationsOf(css, '.cck-collapsible')).toContain('inline-size: 100%');
+  });
+
   it('writes the position as two properties on the root, after by default and before on the attribute', () => {
     const root = declarationsOf(css, '.cck-collapsible') ?? '';
     expect(root).toContain('--cck-collapsible-indicator-order: 0');

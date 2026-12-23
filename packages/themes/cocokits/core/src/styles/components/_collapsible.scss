@@ -20,6 +20,8 @@ $own-trigger: '#{$trigger}:not(.cck-button, .cck-icon-button)';
 
     box-sizing: border-box;
     display: block;
+    // Fills its container; opening the content never changes the width.
+    inline-size: 100%;
 
     &[hidden] {
       display: none;
