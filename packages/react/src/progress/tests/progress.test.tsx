@@ -3,7 +3,7 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { createRef, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { axe } from 'vitest-axe';
-import { progressMeta } from '@cocokits/machines/progress';
+import { PROGRESS_NAME_WARNING, progressMeta } from '@cocokits/machines/progress';
 import { Progress, type ProgressRootProps } from '../index';
 import { Example } from './fixtures';
 
@@ -73,6 +73,19 @@ describe('Progress DOM contract', () => {
     for (const el of [element, ...PARTS.map((name) => part(container, name))]) {
       expect(stateOf(el)).toBe(state);
     }
+  });
+
+  it('renders the children of the Indicator inside it', () => {
+    const { container } = render(
+      <Progress.Root value={1} aria-label="Upload">
+        <Progress.Track>
+          <Progress.Indicator>
+            <i />
+          </Progress.Indicator>
+        </Progress.Track>
+      </Progress.Root>,
+    );
+    expect(part(container, 'indicator').firstElementChild?.tagName).toBe('I');
   });
 
   it('writes the percent of min to max with at most three decimals', () => {
@@ -145,6 +158,7 @@ describe('Progress name', () => {
     );
     await frame();
     expect(nameWarnings(warn)).toBe(1);
+    expect(warn).toHaveBeenCalledWith(PROGRESS_NAME_WARNING);
   });
 
   it('never warns for a Label, aria-label, aria-labelledby to a heading or aria-hidden', async () => {

@@ -123,7 +123,7 @@ export interface ProgressRootProps extends Omit<ComponentPropsWithRef<'span'>, '
    * When not set, the name comes from the `Progress.Label`; a progress with none has no name.
    *
    * @example
-   * <Progress.Root value={42} aria-label="Storage" />
+   * <Progress.Root value={42} aria-label="Uploading photos" />
    * @cckSemantic progress.ariaLabel
    */
   'aria-label'?: string | undefined;
@@ -144,12 +144,24 @@ export interface ProgressTrackProps extends Omit<ComponentPropsWithRef<'span'>, 
    *
    * @example
    * <Progress.Track><Progress.Indicator /></Progress.Track>
+   * @cckSemantic progress.default
    */
   children?: ReactNode | undefined;
 }
 
 /** Props of the {@link ProgressIndicator}. Native `span` props pass through, and `ref` reaches the element. */
-export interface ProgressIndicatorProps extends Omit<ComponentPropsWithRef<'span'>, 'color'>, ProgressRenderProp {}
+export interface ProgressIndicatorProps extends Omit<ComponentPropsWithRef<'span'>, 'color'>, ProgressRenderProp {
+  /**
+   * Your own content inside the indicator, such as a mark at its end. When not set, the indicator is empty.
+   *
+   * @example
+   * <Progress.Indicator>
+   *   <span aria-hidden="true">▸</span>
+   * </Progress.Indicator>
+   * @cckSemantic progress.default
+   */
+  children?: ReactNode | undefined;
+}
 
 /** Props of the {@link ProgressLabel}. Native `span` props pass through, and `ref` reaches the element. */
 export interface ProgressLabelProps extends Omit<ComponentPropsWithRef<'span'>, 'color'>, ProgressRenderProp {
@@ -160,6 +172,7 @@ export interface ProgressLabelProps extends Omit<ComponentPropsWithRef<'span'>, 
    *
    * @example
    * <Progress.Label>Uploading photos</Progress.Label>
+   * @cckSemantic progress.default
    */
   children?: ReactNode | undefined;
 }
@@ -172,6 +185,7 @@ export interface ProgressValueProps extends Omit<ComponentPropsWithRef<'span'>, 
    *
    * @example
    * <Progress.Value>4 of 12 files</Progress.Value>
+   * @cckSemantic progress.default
    */
   children?: ReactNode | undefined;
 }

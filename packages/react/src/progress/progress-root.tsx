@@ -1,18 +1,13 @@
 'use client';
 
 import { isValidElement, useEffect, useId, useRef, type ReactElement, type Ref } from 'react';
-import {
-  PROGRESS_NAME_WARNING,
-  getProgressProps,
-  getProgressValueText,
-  progressAnatomy,
-} from '@cocokits/machines/progress';
+import { getProgressProps, getProgressValueText, progressAnatomy } from '@cocokits/machines/progress';
 import { toReactProps, useLocale, useThemeAttrs } from '@cocokits/react-core';
-import { hasAccessibleName } from '@cocokits/utils';
 import { isDevelopment } from '../internal/dev';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useMergedRef } from '../internal/use-merged-ref';
+import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { ProgressContext } from './progress-context';
 import { useProgressConfig } from './progress-config';
 import type { ProgressPart, ProgressRenderProps, ProgressRootProps, ProgressState } from './progress.types';
@@ -23,6 +18,8 @@ interface ElementProps {
 
 /** The attributes the machine owns: an author's value never replaces them. */
 const RESERVED = ['role', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-valuetext'];
+
+const NAME_FIX = 'Put a Label part in it, or give it aria-label or aria-labelledby.';
 
 function ProgressRootImpl({
   render,
@@ -73,19 +70,11 @@ function ProgressRootImpl({
   const ownRef = useRef<HTMLElement | null>(null);
   const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, ownRef);
 
-  const nameKey = `${ariaLabel ?? ''}|${ariaLabelledby ?? ''}`;
-  useEffect(() => {
-    if (!isDevelopment()) return undefined;
-    const frame = requestAnimationFrame(() => {
-      const element = ownRef.current;
-      if (element && element.getAttribute('aria-hidden') !== 'true' && !hasAccessibleName(element)) {
-        console.warn(PROGRESS_NAME_WARNING);
-      }
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, [nameKey]);
+  useUnnamedWarning('progress', ownRef, {
+    fix: NAME_FIX,
+    key: `${ariaLabel ?? ''}|${ariaLabelledby ?? ''}`,
+    skipHidden: true,
+  });
 
   const props = mergeProps(
     { ...themeAttrs, ...toReactProps(root), ref: mergedRef },

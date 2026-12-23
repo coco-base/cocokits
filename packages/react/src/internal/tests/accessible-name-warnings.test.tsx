@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react';
-import type { ReactElement } from 'react';
+import { useRef, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Checkbox } from '../../checkbox';
 import { Dialog } from '../../dialog';
@@ -15,6 +15,7 @@ import { Switch } from '../../switch';
 import { TabNav } from '../../tab-nav';
 import { Textarea } from '../../textarea';
 import { nextFrame } from './choice-fixtures';
+import { useUnnamedWarning } from '../use-unnamed-warning';
 
 beforeEach(() => {
   stubTopLayer();
@@ -235,6 +236,20 @@ describe('Named when shown', () => {
 
 const SLIDER =
   'CocoKits: a Slider has no accessible name. Add an aria-label or aria-labelledby to Slider.Root, a <label for> with text that points at the id of the input, or a Label in a FormField.';
+
+describe('useUnnamedWarning on an aria-hidden element', () => {
+  function Probe({ skipHidden }: { readonly skipHidden?: boolean }): ReactElement {
+    const ref = useRef<HTMLSpanElement>(null);
+    useUnnamedWarning('probe', ref, skipHidden === undefined ? {} : { skipHidden });
+    return <span ref={ref} aria-hidden="true" />;
+  }
+
+  it('warns by default and skips it only with skipHidden', async () => {
+    expect(await nameWarnings(<Probe />)).toEqual([CHOICE('probe')]);
+    expect(await nameWarnings(<Probe skipHidden={false} />)).toEqual([CHOICE('probe')]);
+    expect(await nameWarnings(<Probe skipHidden />)).toEqual([]);
+  });
+});
 
 describe('Slider name', () => {
   const slider = (props: object = {}, range = false): ReactElement => (

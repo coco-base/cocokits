@@ -12,6 +12,8 @@ export interface UnnamedWarningOptions {
   readonly fix?: string;
   /** A value that changes when the sources of the name change; the check runs again then. */
   readonly key?: string;
+  /** Whether an element with `aria-hidden="true"` needs no name, such as a spinner inside a button. */
+  readonly skipHidden?: boolean;
 }
 
 const CAPTION_FIX =
@@ -23,18 +25,19 @@ const CAPTION_FIX =
  *
  * @param componentName - The name of the component, for the text.
  * @param elementRef - The ref of the element that needs a name.
- * @param options - The console method, the fix sentence and the re-check key; a warning with the caption text by default.
+ * @param options - The console method, the fix sentence, the re-check key and whether a hidden element is skipped;
+ *   a warning with the caption text by default.
  */
 export function useUnnamedWarning(
   componentName: string,
   elementRef: RefObject<Element | null>,
-  { level = 'warn', fix = CAPTION_FIX, key = '' }: UnnamedWarningOptions = {},
+  { level = 'warn', fix = CAPTION_FIX, key = '', skipHidden = false }: UnnamedWarningOptions = {},
 ): void {
   useEffect(() => {
     if (!isDevelopment()) return undefined;
     const frame = requestAnimationFrame(() => {
       const element = elementRef.current;
-      if (element && !hasAccessibleName(element)) {
+      if (element && !(skipHidden && element.getAttribute('aria-hidden') === 'true') && !hasAccessibleName(element)) {
         console[level](
           `CocoKits: ${/^[AEIOU]/.test(componentName) ? 'an' : 'a'} ${componentName} has no accessible name. ${fix}`,
         );
@@ -43,5 +46,5 @@ export function useUnnamedWarning(
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [componentName, elementRef, level, fix, key]);
+  }, [componentName, elementRef, level, fix, key, skipHidden]);
 }
