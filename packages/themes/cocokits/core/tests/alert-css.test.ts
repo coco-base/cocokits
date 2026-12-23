@@ -89,6 +89,23 @@ describe('alert variants and color', () => {
     expect(rule('.cck-alert__title')).toContain('font-weight: var(--cck-alert-title-font-weight)');
   });
 
+  it('takes the description weight from regular', () => {
+    expect(own('description-font-weight')).toBe(ref('font-weight-regular'));
+    expect(rule('.cck-alert__description')).toContain('font-weight: var(--cck-alert-description-font-weight)');
+  });
+
+  it('keeps the text style of the current size on a title in any element, a heading included', () => {
+    const title = rule('.cck-alert__title');
+    for (const part of ['font-family', 'font-size', 'line-height', 'letter-spacing']) {
+      expect(title, part).toContain(`${part}: var(--cck-alert-${part})`);
+    }
+    expect(title).toContain('margin: 0');
+  });
+
+  it('takes no margin from the element of the description', () => {
+    expect(rule('.cck-alert__description')).toContain('margin: 0');
+  });
+
   it.each([
     ['soft', 'container', 'on-container'],
     ['solid', 'color', 'on-color'],

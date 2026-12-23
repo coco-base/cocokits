@@ -70,15 +70,22 @@
     }
   }
 
+  // Restated from the root: a heading element brings its own font size and margins.
   .cck-alert__title {
     box-sizing: border-box;
+    margin: 0;
+    font-family: var(--cck-alert-font-family);
+    font-size: var(--cck-alert-font-size);
     font-weight: var(--cck-alert-title-font-weight);
+    line-height: var(--cck-alert-line-height);
+    letter-spacing: var(--cck-alert-letter-spacing);
   }
 
   .cck-alert__description {
     box-sizing: border-box;
     display: block;
-    font-weight: normal;
+    margin: 0;
+    font-weight: var(--cck-alert-description-font-weight);
 
     &[hidden] {
       display: none;
