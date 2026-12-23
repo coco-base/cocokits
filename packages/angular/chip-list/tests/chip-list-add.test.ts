@@ -3,7 +3,12 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { describe, expect, it } from 'vitest';
 import { CCK_CHIP_CONFIG, provideCckChipConfig } from '../../chip';
-import { CckChipListImports, provideCckChipListConfig, type ChipListChangeDetails } from '../index';
+import {
+  CckChipListImports,
+  provideCckChipListConfig,
+  type CckChipListConfig,
+  type ChipListChangeDetails,
+} from '../index';
 import { must } from './fixtures';
 
 const imports = [...CckChipListImports, ...CckFormFieldImports];
@@ -196,5 +201,76 @@ describe('Chip list and chip config', () => {
     await render(Configured, { imports });
     expect(screen.getByRole('button', { name: 'Entfernen Pizza' })).toBeTruthy();
     expect(CCK_CHIP_CONFIG).toBeDefined();
+  });
+
+  it.each<[string, CckChipListConfig, () => void, string[]]>([
+    [
+      'delimiter',
+      { delimiter: ',' },
+      () => {
+        typeText('a,', ',');
+      },
+      ['x', 'a'],
+    ],
+    [
+      'addOnPaste',
+      { addOnPaste: true },
+      () => {
+        paste('a');
+      },
+      ['x', 'a'],
+    ],
+    [
+      'addOnBlur',
+      { addOnBlur: true },
+      () => {
+        typeText('a', 'a');
+        fireEvent.blur(textbox());
+      },
+      ['x', 'a'],
+    ],
+    [
+      'max',
+      { max: 1 },
+      () => {
+        typeText('a', 'a');
+        fireEvent.keyDown(textbox(), { key: 'Enter' });
+      },
+      ['x'],
+    ],
+  ])('a Signal config that changes reaches a mounted list: %s', async (_name, next, act, expected) => {
+    const config = signal<CckChipListConfig>({});
+    @Component({
+      imports,
+      providers: [provideCckChipListConfig(config)],
+      template: `<cck-chip-list aria-label="A" [(value)]="value" />`,
+    })
+    class Configured {
+      readonly value = signal<string[]>(['x']);
+    }
+    const { fixture } = await render(Configured, { imports });
+    config.set(next);
+    await fixture.whenStable();
+    act();
+    expect(fixture.componentInstance.value()).toEqual(expected);
+  });
+
+  it('an instance value wins over a config that changes', async () => {
+    const config = signal<CckChipListConfig>({});
+    @Component({
+      imports,
+      providers: [provideCckChipListConfig(config)],
+      template: `<cck-chip-list aria-label="A" delimiter=";" [max]="2" [(value)]="value" />`,
+    })
+    class Configured {
+      readonly value = signal<string[]>(['x']);
+    }
+    const { fixture } = await render(Configured, { imports });
+    config.set({ delimiter: ',', max: 1 });
+    await fixture.whenStable();
+    typeText('a,', ',');
+    expect(fixture.componentInstance.value()).toEqual(['x']);
+    typeText('a;', ';');
+    expect(fixture.componentInstance.value()).toEqual(['x', 'a']);
   });
 });

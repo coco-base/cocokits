@@ -3,7 +3,6 @@ import {
   ElementRef,
   ViewEncapsulation,
   afterNextRender,
-  booleanAttribute,
   contentChildren,
   computed,
   inject,
@@ -16,13 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import {
-  CckAttrs,
-  checkNameWhenAttached,
-  injectComponentConfig,
-  injectFormParticipation,
-  themeAttrs,
-} from '@cocokits/angular-core';
+import { CckAttrs, checkNameWhenAttached, injectFormParticipation, themeAttrs } from '@cocokits/angular-core';
 import { CCK_AUTOCOMPLETE_HOST, CckAutocompleteTrigger, type CckAutocomplete } from '@cocokits/angular/autocomplete';
 import { CCK_CHIP_LIST_ITEM, CckChip, type CckChipListLink } from '@cocokits/angular/chip';
 import {
@@ -49,7 +42,7 @@ import {
 } from '@cocokits/machines/chip-list';
 import type { ValueChangeDetails } from '@cocokits/shared';
 import { visuallyHiddenStyleText } from '@cocokits/utils';
-import { CCK_CHIP_LIST_CONFIG, maxOf, type CckChipListConfig } from './chip-list-config';
+import { injectChipListConfig, maxOf, optionalBoolean } from './chip-list-config';
 import {
   addPieces,
   chipElements,
@@ -131,10 +124,14 @@ export class CckChipList<T extends ChipListEntry = string>
   extends CckFormControlBase
   implements Omit<FormValueControl<ChipListValue<T>>, 'max'>
 {
-  private readonly config = injectComponentConfig<'chipList', CckChipListConfig>('chipList', CCK_CHIP_LIST_CONFIG, {
-    addOnBlur: false,
-    addOnPaste: false,
-  });
+  /** The values in force: the inputs, then the config, then the defaults. */
+  private readonly config = injectChipListConfig(() => ({
+    addOnBlur: this.addOnBlur(),
+    addOnPaste: this.addOnPaste(),
+    delimiter: this.delimiter(),
+    max: this.max(),
+  }));
+  private readonly limit = computed(() => this.config().max);
 
   /**
    * The values, in the order they were added. Each one is a chip.
@@ -181,11 +178,10 @@ export class CckChipList<T extends ChipListEntry = string>
 
   /**
    * Whether leaving the text box adds the text as a chip. When not set, the Chip list config gives the value; without a config only Enter adds it.
-   * @remarks The config is read once, when the list is created.
    * @cckSemantic chip-list.addOnBlur
    * @defaultValue false
    */
-  readonly addOnBlur = input(this.config().addOnBlur ?? false, { transform: booleanAttribute });
+  readonly addOnBlur = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
 
   /**
    * The text that adds a chip while the user types it, for example `','`. A RegExp such as `/[,;]/` works too. When not set, the Chip list config gives the value; without it only Enter adds a chip.
@@ -193,8 +189,9 @@ export class CckChipList<T extends ChipListEntry = string>
    * @example
    * <cck-chip-list aria-label="Tags" delimiter="," />
    * @cckSemantic chip-list.delimiter
+   * @defaultValue not set
    */
-  readonly delimiter = input<string | RegExp | undefined>(this.config().delimiter);
+  readonly delimiter = input<string | RegExp | undefined>(undefined);
 
   /**
    * Whether pasted text is split by the `delimiter` into chips, one for each piece. Line breaks are taken out of each piece. When not set, the Chip list config gives the value; without it the browser pastes the text.
@@ -204,7 +201,7 @@ export class CckChipList<T extends ChipListEntry = string>
    * @cckSemantic chip-list.addOnPaste
    * @defaultValue false
    */
-  readonly addOnPaste = input(this.config().addOnPaste ?? false, { transform: booleanAttribute });
+  readonly addOnPaste = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
 
   /**
    * The largest number of values the user may add. A full list adds nothing and keeps the text. When not set, the Chip list config gives the value; without it there is no limit.
@@ -212,8 +209,9 @@ export class CckChipList<T extends ChipListEntry = string>
    * @example
    * <cck-chip-list aria-label="Tags" [max]="3" />
    * @cckSemantic chip-list.max
+   * @defaultValue not set
    */
-  readonly max = input<number | undefined, unknown>(this.config().max, { transform: maxOf });
+  readonly max = input<number | undefined, unknown>(undefined, { transform: maxOf });
 
   /**
    * The Autocomplete that suggests values while the user types: the template reference of a `cck-autocomplete`. The text box of the list becomes its input. When not set, the list suggests nothing.
@@ -221,7 +219,8 @@ export class CckChipList<T extends ChipListEntry = string>
    * @example
    * <cck-chip-list [(value)]="fruits" [cckAutocomplete]="auto" aria-label="Fruits" />
    * <cck-autocomplete #auto="cckAutocomplete">...</cck-autocomplete>
-   * @cckSemantic chip-list.autocomplete
+   * @cckSemantic none
+   * @cckParity Links the list's text box to an Autocomplete by its template reference.
    */
   readonly cckAutocomplete = input<CckAutocomplete | undefined>(undefined);
 
@@ -311,7 +310,7 @@ export class CckChipList<T extends ChipListEntry = string>
     draft: this.draft,
     input: computed(() => this.parts().input),
     anchor: computed(() => this.fieldAnchor() ?? this.element),
-    max: this.max,
+    max: this.limit,
     setDraft: this.setDraft.bind(this),
     commit: this.commit.bind(this),
   });
@@ -379,13 +378,17 @@ export class CckChipList<T extends ChipListEntry = string>
   protected onInput(event: Event): void {
     const text = (event.target as HTMLInputElement).value;
     this.draft.set(text);
-    const delimiter = this.delimiter();
-    if (!isTypedDelimiter(event, delimiter) || this.parts().chipDisabled || isChipListFull(this.items(), this.max())) {
+    const delimiter = this.config().delimiter;
+    if (
+      !isTypedDelimiter(event, delimiter) ||
+      this.parts().chipDisabled ||
+      isChipListFull(this.items(), this.limit())
+    ) {
       return;
     }
     const pieces = splitChipListText(text, delimiter);
     const last = pieces.length - 1;
-    const next = addPieces(this.items(), pieces.slice(0, last), this.max());
+    const next = addPieces(this.items(), pieces.slice(0, last), this.limit());
     this.setDraft(pieces[last] ?? '');
     if (next !== this.items()) this.commit(next, 'add', event);
   }
@@ -393,10 +396,10 @@ export class CckChipList<T extends ChipListEntry = string>
   /** The browser's paste is replaced by one chip for each piece of the text, when the list can add. */
   protected onPaste(event: ClipboardEvent): void {
     const text = event.clipboardData?.getData('text/plain');
-    if (!this.addOnPaste() || text === undefined || this.parts().chipDisabled) return;
-    if (isChipListFull(this.items(), this.max())) return;
+    if (!this.config().addOnPaste || text === undefined || this.parts().chipDisabled) return;
+    if (isChipListFull(this.items(), this.limit())) return;
     event.preventDefault();
-    const next = addPieces(this.items(), pastedPieces(text, this.delimiter()), this.max());
+    const next = addPieces(this.items(), pastedPieces(text, this.config().delimiter), this.limit());
     if (next !== this.items()) this.commit(next, 'add', event);
   }
 
@@ -414,7 +417,7 @@ export class CckChipList<T extends ChipListEntry = string>
   }
 
   protected onInputBlur(event: FocusEvent): void {
-    if (this.addOnBlur() && !this.parts().chipDisabled) this.add(event);
+    if (this.config().addOnBlur && !this.parts().chipDisabled) this.add(event);
   }
 
   /** Focus left the list when it goes to nothing or to an element outside it; it stays while it moves inside. */
@@ -472,7 +475,7 @@ export class CckChipList<T extends ChipListEntry = string>
   /** Adds the typed text, if it is new, and clears the text box either way. */
   private add(event: Event): void {
     const value = this.items();
-    if (isChipListFull(value, this.max())) return;
+    if (isChipListFull(value, this.limit())) return;
     const next = addChipListValue(value, this.draft());
     this.setDraft('');
     if (next !== value) this.commit(next, 'add', event);
