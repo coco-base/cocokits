@@ -18,7 +18,7 @@ export interface AlertRootPartProps {
   /** The `cck-alert` block class. */
   readonly class: string;
   /** The live-region role; left out for `'none'`. */
-  readonly role?: 'alert' | 'status';
+  readonly role?: Exclude<AlertRole, 'none'>;
 }
 
 /** Props of the icon part. */
