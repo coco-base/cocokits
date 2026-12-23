@@ -7,6 +7,8 @@ import {
 } from '@angular/core';
 import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
+import { provideCckTheme } from '@cocokits/angular-core';
+import { defineThemeConfig } from '@cocokits/shared';
 import { CckSkeletonImports } from '../index';
 
 /** The app both the server and the client render. */
@@ -26,7 +28,22 @@ const document = '<html><head></head><body><app-root></app-root></body></html>';
 
 type AnyProvider = Provider | EnvironmentProviders;
 
-const providers = (...extra: AnyProvider[]): AnyProvider[] => [provideZonelessChangeDetection(), ...extra];
+/** A small theme config with the two Skeleton options of the cocokits theme. */
+const testThemeConfig = defineThemeConfig({
+  name: 'test',
+  components: {
+    skeleton: {
+      shape: { attrName: 'shape', values: ['text', 'rectangle', 'circle'], default: 'text' },
+      animation: { attrName: 'animation', values: ['pulse', 'wave', 'none'], default: 'pulse' },
+    },
+  },
+});
+
+const providers = (...extra: AnyProvider[]): AnyProvider[] => [
+  provideZonelessChangeDetection(),
+  provideCckTheme(testThemeConfig),
+  ...extra,
+];
 
 /**
  * Renders `Root` on the server and returns the full HTML. The dev-mode renderer reads `document`,

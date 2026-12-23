@@ -47,6 +47,8 @@ describe('Skeleton hydration', () => {
     expect(logs.some(([m]) => String(m).startsWith('Angular hydrated'))).toBe(true);
     expect(normalized(must(document.querySelector('app-root')))).toBe(first);
     expect(first).toContain('aria-hidden="true"');
+    expect(first).toContain('data-shape="text"');
+    expect(first).toContain('data-animation="pulse"');
     expect(problems).toEqual([]);
   });
 });

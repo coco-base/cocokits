@@ -3,8 +3,8 @@ import { themeAttrs } from '@cocokits/angular-core';
 import { getSkeletonProps, skeletonAnatomy } from '@cocokits/machines/skeleton';
 
 /**
- * A grey placeholder with the shape of content that is still loading: a line of text, a block or a circle. It is
- * one empty element with no role, and it is hidden from assistive technology (`aria-hidden="true"`).
+ * A placeholder with the shape of content that is still loading: a line of text, a block or a circle. It is one
+ * empty element with no role, and it is hidden from assistive technology (`aria-hidden="true"`).
  *
  * The app shows Skeletons while it loads and the real content after; the Skeleton has no state of its own. Size it
  * with your own class that sets `width` and `height`. The directive owns `aria-hidden`: a value you write is replaced
