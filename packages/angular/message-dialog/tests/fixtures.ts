@@ -23,10 +23,6 @@ export function must<T>(value: T | null | undefined): T {
   return value;
 }
 
-export async function settle(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 0));
-}
-
 /** Renders the host and focuses its opener, as a click would. */
 export async function setup(providers: Provider[] = []): Promise<Host> {
   const { fixture } = await render(Host, { routes: [{ path: '**', children: [] }], providers });
