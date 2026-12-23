@@ -85,6 +85,8 @@ const AUTOCOMPLETE_ON_THE_OTHER_PART: readonly (readonly [string, ReadonlySet<st
  * those parts their own content, so React and Vue have no `date-picker.default`. The trigger icon is an
  * `ng-template[cckDatePickerTriggerIcon]` slot of the Angular root, the children of the trigger-icon part in React and the
  * slot of that part in Vue, so each framework lacks `date-picker.triggerIcon` on the part where the others have it.
+ * The Time picker icon has the same shape: an `ng-template[cckTimePickerTriggerIcon]` of the Angular root, and the
+ * content of the trigger-icon part in React and Vue, so `time-picker.triggerIcon` is listed for the three too.
  */
 const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ...[
@@ -114,7 +116,6 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'autocomplete.option.textValue',
     'time-picker.default',
     'paginator.default',
-    'time-picker.triggerIcon',
     'slider.thumb.index',
     'slider.reset',
     'calendar.default',
@@ -122,7 +123,10 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular'])]),
   ...['slider.thumb.id'].map((id): [string, ReadonlySet<string>] => [id, new Set(['react'])]),
   ...['date-picker.default'].map((id): [string, ReadonlySet<string>] => [id, new Set(['react', 'vue'])]),
-  ...['date-picker.triggerIcon'].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular', 'react', 'vue'])]),
+  ...['date-picker.triggerIcon', 'time-picker.triggerIcon'].map((id): [string, ReadonlySet<string>] => [
+    id,
+    new Set(['angular', 'react', 'vue']),
+  ]),
   ...['slider.default'].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular', 'react', 'vue'])]),
   ...['tabs.content', 'tabs.default', 'tab-nav.default', 'select.trigger', 'calendar.header', 'calendar.cell'].map(
     (id): [string, ReadonlySet<string>] => [id, new Set(['react', 'vue'])],
