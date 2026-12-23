@@ -69,6 +69,7 @@ function today(): Date {
     '[attr.data-view]': 'parts().root["data-view"]',
     '[attr.data-disabled]': 'parts().root["data-disabled"]',
     '[attr.data-readonly]': 'parts().root["data-readonly"]',
+    '[attr.data-range]': 'parts().root["data-range"]',
     '[attr.selected]': 'null',
     '[attr.startat]': 'null',
     '[attr.activedate]': 'null',

@@ -21,6 +21,11 @@ describe('Calendar on the server', () => {
     expect(html).not.toContain('data-today');
     expect(html).not.toContain('aria-current');
     expect(html).toContain('aria-live="polite"');
+    const tags = html.match(/<cck(-range)?-calendar(?=[\s>])[^>]*>/g) ?? [];
+    expect(tags.map((tag) => [tag.startsWith('<cck-range-calendar'), tag.includes('data-range=""')])).toEqual([
+      [false, false],
+      [true, true],
+    ]);
   });
 
   it('resolves every aria-labelledby inside the same html', async () => {

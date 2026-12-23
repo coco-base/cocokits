@@ -94,6 +94,11 @@ describe('Calendar default layout', () => {
     expect(fixture.componentInstance).toBeDefined();
   });
 
+  it('has no data-range on the root', async () => {
+    await render(`<cck-calendar aria-label="Date" />`, { imports });
+    expect(document.querySelector('.cck-calendar')?.hasAttribute('data-range')).toBe(false);
+  });
+
   it('marks the selected day', async () => {
     await render(`<cck-calendar [selected]="value" />`, {
       imports,

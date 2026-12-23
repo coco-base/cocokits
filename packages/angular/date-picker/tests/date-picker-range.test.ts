@@ -88,6 +88,15 @@ describe('DateRangePicker between the two fields', () => {
   });
 });
 
+describe('DateRangePicker calendar', () => {
+  it('has data-range on the root of its calendar', async () => {
+    await render(`<cck-date-range-picker aria-label="Trip" locale="en-US" />`, { imports });
+    await userEvent.setup().click(trigger());
+    await frames();
+    expect(content()?.querySelector('.cck-calendar')?.getAttribute('data-range')).toBe('');
+  });
+});
+
 describe('DateRangePicker value', () => {
   const typed = async (user: ReturnType<typeof userEvent.setup>, side: string, text: string) => {
     segment('month', side).focus();
