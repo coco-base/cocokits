@@ -226,6 +226,8 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   private readonly highlighted = signal<string | undefined>(undefined);
   private readonly placement = signal<{ side: OverlaySide; align: OverlayAlign } | null>(null);
   private readonly revealTick = signal(0);
+  /** The day a choice from an empty value writes. It is read again on each event, so it is right after midnight. */
+  private readonly today = signal(new Date(), { equal: (a, b) => a.toDateString() === b.toDateString() });
   private readonly logged = new Set<string>();
   /** The open model as this picker last wrote it: a different value is a change from code. */
   private knownOpen = false;
@@ -241,7 +243,7 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
     fallbackInterval: this.config().interval,
     options: this.options(),
     optionConfig: this.config().optionConfig,
-    today: new Date(),
+    today: this.today(),
     side: this.placement()?.side ?? this.side(),
     align: this.placement()?.align ?? this.align(),
   }));
@@ -307,12 +309,21 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
         }
       });
     });
-    // The highlighted option scrolls into view at the nearest edge after a key move or an open.
+    // The highlight follows a value that changes while the list is open: typed, stepped or written from outside.
+    const shownTime = computed(() => this.segmentState().value?.getTime());
+    effect(() => {
+      shownTime();
+      untracked(() => this.send({ type: 'VALUE.SYNC' }));
+    });
+    // The highlighted option scrolls into view at the nearest edge after an open or a key move. An open waits
+    // until the list is rendered and placed: before that it has no scroll box to move.
+    let revealed = 0;
     afterRenderEffect(() => {
-      if (this.revealTick() === 0 || !this.mounted()) return;
-      untracked(() => {
-        this.contentRef()?.nativeElement.querySelector('[data-highlighted]')?.scrollIntoView({ block: 'nearest' });
-      });
+      const tick = this.revealTick();
+      const content = this.contentRef()?.nativeElement;
+      if (tick === revealed || !content || this.placement() === null) return;
+      revealed = tick;
+      content.querySelector('[data-highlighted]')?.scrollIntoView({ block: 'nearest' });
     });
     effect(() => {
       if (typeof ngDevMode !== 'undefined' && !ngDevMode) return;
@@ -349,6 +360,12 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
     this.opened.set(false);
   }
 
+  /** Focus left the segments and the trigger: an open list closes without a choice. */
+  protected override onBlur(): void {
+    super.onBlur();
+    this.send({ type: 'LIST.DISMISS', reason: 'blur', event: null });
+  }
+
   protected override handleKey(event: KeyboardEvent): boolean {
     return this.parts().segmentKeyDown(event);
   }
@@ -358,6 +375,7 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   }
 
   private readonly send = (event: TimePickerEvent): boolean => {
+    this.today.set(new Date());
     const next = transitionTimePicker(this.state(), event);
     if (next === null) return false;
     if (next.highlight !== undefined) this.highlighted.set(next.highlight ?? undefined);

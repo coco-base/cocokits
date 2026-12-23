@@ -161,8 +161,7 @@ describe('Time picker form', () => {
       readonly model = form(this.state);
     }
     const { fixture } = await render(Host);
-    const pickers = document.querySelectorAll('cck-time-picker');
-    expect(pickers).toHaveLength(2);
+    expect(screen.getAllByRole('group')).toHaveLength(2);
     const triggers = screen.getAllByRole('combobox');
     await userEvent.click(must(triggers[0]));
     await userEvent.click(await screen.findByRole('option', { name: '9:30 AM' }));
