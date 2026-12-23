@@ -4,12 +4,14 @@ import {
   isValidElement,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FocusEvent,
   type ReactElement,
   type Ref,
 } from 'react';
+import { scheduleFocus } from '@cocokits/cdk/focus';
 import {
   FILE_UPLOAD_NAME_WARNING,
   FILE_UPLOAD_NO_TRIGGER_WARNING,
@@ -17,7 +19,6 @@ import {
   fileUploadAnatomy,
   getFileUploadProps,
   writeInputFiles,
-  type FileDropzoneDragState,
   type FileUploadChangeReason,
   type FileUploadProps,
 } from '@cocokits/machines/file-upload';
@@ -33,7 +34,7 @@ import { useControlClaim, useControlReport } from '../internal/use-field-control
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useFileUploadConfig } from './file-upload-config';
-import { FileUploadContext, type FileUploadContextValue } from './file-upload-context';
+import { FileUploadContext, withoutReservedRender, type FileUploadContextValue } from './file-upload-context';
 import type {
   FileUploadChangeDetails,
   FileUploadPart,
@@ -97,7 +98,7 @@ function FileUploadRootImpl({
   const [focused, setFocused] = useState(false);
   const [touchedState, setTouchedState] = useState(false);
   const [dirtyState, setDirtyState] = useState(false);
-  // A blocked submit: the browser found the input invalid. The root then counts as invalid and submitted.
+  // A blocked submit is a submit attempt that fires no `submit` event; only a reset clears it.
   const [blocked, setBlocked] = useState(false);
   const [, setSyncs] = useState(0);
   // The list the native input holds, so a commit writes it again only when it differs from the value.
@@ -118,7 +119,7 @@ function FileUploadRootImpl({
       setTouchedState(false);
       setDirtyState(false);
       setBlocked(false);
-      setFiles(NO_FILES, { reason: 'form-reset', event });
+      if (files.length > 0) setFiles(NO_FILES, { reason: 'form-reset', event });
       setSyncs((count) => count + 1);
     },
   });
@@ -138,12 +139,12 @@ function FileUploadRootImpl({
     disabled: disabled === true || participation.fieldsetDisabled,
     readOnly,
     required,
-    invalid: invalid === true || blocked,
+    invalid,
     pending,
     hidden,
     touched: touched ?? touchedState,
     dirty: dirty ?? dirtyState,
-    submitted: (submitted ?? participation.submitted) || blocked,
+    submitted: submitted ?? (participation.submitted || blocked),
     focused,
   };
   const fieldContext = field
@@ -168,6 +169,12 @@ function FileUploadRootImpl({
   const add = useCallback((incoming: readonly File[], reason: FileUploadChangeReason, event: Event): void => {
     const current = state.current;
     const input = inputRef.current;
+    // A dialog answered after the root got locked: nothing changes, the input shows the value again.
+    if (current.parts.control.disabled === true || current.parts.control.readOnly === true) {
+      if (input !== null) writeInputFiles(input, current.files);
+      written.current = current.files;
+      return;
+    }
     const result = checkFiles(incoming, { ...current, value: current.files });
     if (input !== null) {
       // The browser may have emptied the input (a cancel); a refused pick never stays in it.
@@ -176,7 +183,6 @@ function FileUploadRootImpl({
     }
     if (result.value !== current.files) {
       setDirtyState(true);
-      setBlocked(false);
       current.setFiles(result.value, { reason, event });
     }
     if (result.rejections.length > 0) current.onReject?.(result.rejections);
@@ -210,35 +216,38 @@ function FileUploadRootImpl({
     };
   }, []);
 
-  const context: FileUploadContextValue = {
-    trigger: parts.trigger,
-    getDropzone: (drag: FileDropzoneDragState) =>
-      getFileUploadProps({ ...machineState, dragging: drag.dragging, dragReject: drag.rejected }, fieldContext)
-        .dropzone,
-    open: () => {
-      const control = state.current.parts.control;
-      if (control.disabled !== true && control.readOnly !== true) inputRef.current?.click();
-    },
-    add,
-    isDisabled: () => state.current.parts.control.disabled === true,
-    isReadOnly: () => state.current.parts.control.readOnly === true,
-    getAccept: () => state.current.accept,
-    register: (part) => {
-      counts.current[part] += 1;
-      return () => {
-        counts.current[part] -= 1;
-      };
-    },
-  };
+  const isDisabled = useCallback(() => state.current.parts.control.disabled === true, []);
+  const isReadOnly = useCallback(() => state.current.parts.control.readOnly === true, []);
+  const getAccept = useCallback(() => state.current.accept, []);
+  const open = useCallback(() => {
+    if (!isDisabled() && !isReadOnly()) inputRef.current?.click();
+  }, [isDisabled, isReadOnly]);
+  const register = useCallback((part: 'trigger' | 'dropzone') => {
+    counts.current[part] += 1;
+    return () => {
+      counts.current[part] -= 1;
+    };
+  }, []);
+  const locked = parts.control.disabled === true;
+  const fixed = parts.control.readOnly === true;
+  const context = useMemo<FileUploadContextValue>(
+    () => ({ disabled: locked, readOnly: fixed, open, add, isDisabled, isReadOnly, getAccept, register }),
+    [locked, fixed, open, add, isDisabled, isReadOnly, getAccept, register],
+  );
 
+  const cancelFocus = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => cancelFocus.current?.(), []);
   const onInvalid = (): void => {
     setBlocked(true);
-    // The browser focuses the invalid input right after the event, so the first trigger takes the focus after it.
     const focusTrigger = (): void => {
       rootElement.current?.querySelector<HTMLElement>(`.${fileUploadAnatomy.classes.trigger}:not(:disabled)`)?.focus();
     };
     focusTrigger();
-    setTimeout(focusTrigger, 0);
+    // The browser focuses the invalid input right after the event, so the trigger takes the focus again after it.
+    cancelFocus.current?.();
+    if (rootElement.current !== null) {
+      cancelFocus.current = scheduleFocus(rootElement.current.ownerDocument, focusTrigger);
+    }
   };
 
   const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, rootElement);
@@ -277,7 +286,11 @@ function FileUploadRootImpl({
       }),
     },
   ) as unknown as FileUploadRenderProps;
-  return renderContainerRoot<FileUploadRenderProps, undefined>(render, props, undefined);
+  return renderContainerRoot<FileUploadRenderProps, undefined>(
+    withoutReservedRender(render, RESERVED),
+    props,
+    undefined,
+  );
 }
 
 /**

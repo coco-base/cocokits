@@ -41,9 +41,3 @@ export function Basic(props: Partial<FileUploadRootProps> = {}): ReactElement {
     </FileUpload.Root>
   );
 }
-
-/** Waits one task. */
-export const nextTask = (): Promise<void> =>
-  new Promise((resolve) => {
-    setTimeout(resolve, 0);
-  });

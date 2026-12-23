@@ -45,15 +45,31 @@ function refused(levels: Levels): boolean {
 }
 
 describe('FileUpload config, maxSize from each level', () => {
-  const rows: readonly (readonly [string, Levels, boolean])[] = [
-    ['no config: no limit', {}, false],
-    ['the app-wide key', { app: { maxSize: 5 } }, true],
-    ['a provider over the app-wide key', { app: { maxSize: 5 }, nearest: { maxSize: 50 } }, false],
-    ['the nearest provider over the outer one', { outer: { maxSize: 50 }, nearest: { maxSize: 5 } }, true],
-    ['the outer provider when the nearest sets none', { outer: { maxSize: 5 }, nearest: {} }, true],
-    ['the instance over a provider', { nearest: { maxSize: 5 }, instance: { maxSize: 50 } }, false],
+  const rows: readonly { readonly name: string; readonly levels: Levels; readonly expected: boolean }[] = [
+    { name: 'no config: no limit', levels: {}, expected: false },
+    { name: 'the app-wide key', levels: { app: { maxSize: 5 } }, expected: true },
+    {
+      name: 'a provider over the app-wide key',
+      levels: { app: { maxSize: 5 }, nearest: { maxSize: 50 } },
+      expected: false,
+    },
+    {
+      name: 'the nearest provider over the outer one',
+      levels: { outer: { maxSize: 50 }, nearest: { maxSize: 5 } },
+      expected: true,
+    },
+    {
+      name: 'the outer provider when the nearest sets none',
+      levels: { outer: { maxSize: 5 }, nearest: {} },
+      expected: true,
+    },
+    {
+      name: 'the instance over a provider',
+      levels: { nearest: { maxSize: 5 }, instance: { maxSize: 50 } },
+      expected: false,
+    },
   ];
-  it.each(rows)('%s', (_name, levels, expected) => {
+  it.each(rows)('$name', ({ levels, expected }) => {
     expect(refused(levels)).toBe(expected);
   });
 });

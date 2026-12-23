@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { StrictMode, type ReactElement } from 'react';
+import { StrictMode, type DragEvent, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FileUpload, type FileUploadRootProps } from '../index';
 import { installFileInputStub, type FileInputStub } from './file-input-stub';
@@ -90,24 +91,20 @@ describe('FileUpload dropzone', () => {
     expect(over.defaultPrevented).toBe(false);
   });
 
-  it('sets data-drag-reject only when it is certain that no dragged file fits accept', () => {
-    const png = { kind: 'file', type: 'image/png' };
-    const pdf = { kind: 'file', type: 'application/pdf' };
-    const unknown = { kind: 'file', type: '' };
-    const rows: readonly (readonly [string | undefined, typeof png, boolean])[] = [
-      ['image/*', pdf, true],
-      ['image/*', png, false],
-      ['.png', pdf, false],
-      ['image/*', unknown, false],
-      [undefined, pdf, false],
-    ];
-    for (const [accept, item, rejected] of rows) {
-      const { unmount } = render(<Zone accept={accept} />);
-      drag('dragenter', zone(), { items: [item] });
-      expect(zone().hasAttribute('data-dragging')).toBe(true);
-      expect(zone().hasAttribute('data-drag-reject'), `${accept ?? 'none'} ${item.type}`).toBe(rejected);
-      unmount();
-    }
+  const png = { kind: 'file', type: 'image/png' };
+  const pdf = { kind: 'file', type: 'application/pdf' };
+  const unknown = { kind: 'file', type: '' };
+  it.each([
+    { name: 'a PDF for images', accept: 'image/*', item: pdf, rejected: true },
+    { name: 'a PNG for images', accept: 'image/*', item: png, rejected: false },
+    { name: 'an extension token, names unknown', accept: '.png', item: pdf, rejected: false },
+    { name: 'a file without a type', accept: 'image/*', item: unknown, rejected: false },
+    { name: 'no accept', accept: undefined, item: pdf, rejected: false },
+  ])('sets data-drag-reject only when it is certain that no file fits: $name', ({ accept, item, rejected }) => {
+    render(<Zone accept={accept} />);
+    drag('dragenter', zone(), { items: [item] });
+    expect(zone().hasAttribute('data-dragging')).toBe(true);
+    expect(zone().hasAttribute('data-drag-reject')).toBe(rejected);
   });
 
   it('adds the dropped files through the check, with the reason drop', () => {
@@ -128,9 +125,9 @@ describe('FileUpload dropzone', () => {
   });
 
   it.each([
-    ['disabled', { disabled: true }],
-    ['read-only', { readOnly: true }],
-  ])('sets nothing, prevents the default and takes nothing while %s', (_name, props) => {
+    { lock: 'disabled', attribute: 'data-disabled', props: { disabled: true } },
+    { lock: 'read-only', attribute: 'data-readonly', props: { readOnly: true } },
+  ])('sets nothing, prevents the default and takes nothing while $lock', ({ attribute, props }) => {
     const onValueChange = vi.fn();
     render(<Zone {...props} onValueChange={onValueChange} />);
     drag('dragenter', zone());
@@ -142,7 +139,7 @@ describe('FileUpload dropzone', () => {
     expect(dropped.defaultPrevented).toBe(true);
     expect(onValueChange).not.toHaveBeenCalled();
     expect(inputFiles()).toEqual([]);
-    expect(zone().hasAttribute(`data-${'disabled' in props ? 'disabled' : 'readonly'}`)).toBe(true);
+    expect(zone().hasAttribute(attribute)).toBe(true);
   });
 
   it('opens nothing on a click of the zone itself', () => {
@@ -160,5 +157,51 @@ describe('FileUpload dropzone', () => {
     unmount();
     const event = drag('dragover', element);
     expect(event.defaultPrevented).toBe(false);
+  });
+
+  const veto = (event: { preventDefault(): void }): void => {
+    event.preventDefault();
+  };
+  it.each([
+    {
+      name: 'on the Dropzone',
+      zoneUi: (onDrop: (event: DragEvent) => void) => <FileUpload.Dropzone data-testid="zone" onDrop={onDrop} />,
+    },
+    {
+      name: 'on its render element',
+      zoneUi: (onDrop: (event: DragEvent) => void) => (
+        <FileUpload.Dropzone data-testid="zone" render={<section onDrop={onDrop} />} />
+      ),
+    },
+  ])('runs a consumer onDrop $name before the files are added, and takes its veto', ({ zoneUi }) => {
+    const calls: string[] = [];
+    let prevent = false;
+    render(
+      <FileUpload.Root aria-label="Files" onValueChange={() => calls.push('change')}>
+        {zoneUi((event) => {
+          calls.push('drop');
+          if (prevent) veto(event);
+        })}
+      </FileUpload.Root>,
+    );
+    drag('drop', zone(), { files: [file('a')] });
+    expect(calls).toEqual(['drop', 'change']);
+    calls.length = 0;
+    prevent = true;
+    drag('drop', zone(), { files: [file('b')] });
+    expect(calls).toEqual(['drop']);
+  });
+
+  it('takes no drop of a portal inside the zone', () => {
+    const onValueChange = vi.fn();
+    render(
+      <FileUpload.Root aria-label="Files" onValueChange={onValueChange}>
+        <FileUpload.Dropzone>
+          {createPortal(<div data-testid="portal">Outside</div>, document.body)}
+        </FileUpload.Dropzone>
+      </FileUpload.Root>,
+    );
+    drag('drop', screen.getByTestId('portal'), { files: [file('a')] });
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });

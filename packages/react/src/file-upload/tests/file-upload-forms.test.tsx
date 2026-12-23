@@ -8,7 +8,7 @@ import { Hint } from '../../hint';
 import { Label } from '../../label';
 import { FileUpload } from '../index';
 import { installFileInputStub, type FileInputStub } from './file-input-stub';
-import { Basic, file, fileInput, pick, rootElement } from './fixtures';
+import { Basic, file, fileInput, inputFiles, pick, rootElement } from './fixtures';
 
 function formOf(container: HTMLElement): HTMLFormElement {
   const form = container.querySelector('form');
@@ -23,6 +23,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   stub.restore();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -104,6 +105,7 @@ describe('FileUpload in a form', () => {
   });
 
   it('marks the root submitted on a submit attempt and clears it on reset', async () => {
+    vi.useFakeTimers();
     const { container } = render(
       <form
         onSubmit={(event) => {
@@ -122,8 +124,104 @@ describe('FileUpload in a form', () => {
       form.reset();
     });
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await vi.advanceTimersByTimeAsync(20);
     });
     expect(rootElement().hasAttribute('data-submitted')).toBe(false);
+  });
+
+  it('has no FormData entry while disabled', () => {
+    const { container } = render(
+      <form>
+        <Basic name="docs" disabled />
+      </form>,
+    );
+    expect([...new FormData(formOf(container)).keys()]).toEqual([]);
+  });
+
+  it('empties a root outside its form on the reset of the form it names', async () => {
+    vi.useFakeTimers();
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <>
+        <form id="upload" />
+        <Basic name="docs" form="upload" onValueChange={onValueChange} />
+      </>,
+    );
+    pick([file('a')]);
+    onValueChange.mockClear();
+    act(() => {
+      formOf(container).reset();
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20);
+    });
+    expect(onValueChange.mock.calls[0]?.[0]).toEqual([]);
+    expect(inputFiles()).toEqual([]);
+  });
+});
+
+describe('FileUpload after a lock or an empty list', () => {
+  it.each([
+    { lock: 'disabled', props: { disabled: true } },
+    { lock: 'read-only', props: { readOnly: true } },
+  ])('adds nothing and calls no handler for a pick that arrives while $lock', ({ props }) => {
+    const onValueChange = vi.fn();
+    const onReject = vi.fn();
+    const handlers = { onValueChange, onReject, maxSize: 5 };
+    const { rerender } = render(<Basic {...handlers} />);
+    const kept = file('a');
+    pick([kept]);
+    onValueChange.mockClear();
+    rerender(<Basic {...handlers} {...props} />);
+    pick([file('b'), file('big', 9)]);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(onReject).not.toHaveBeenCalled();
+    expect(inputFiles()).toEqual([kept]);
+  });
+
+  it.each([
+    { name: 'uncontrolled', props: {} },
+    { name: 'controlled with value={[]}', props: { value: [] as File[] } },
+  ])('resets the facts of an empty list without a change, $name', async ({ props }) => {
+    vi.useFakeTimers();
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <form>
+        <Basic {...props} required onValueChange={onValueChange} />
+        <button type="button">Outside</button>
+      </form>,
+    );
+    // Only a controlled empty list can be dirty: the parent refused the pick.
+    if (props.value) pick([file('a')]);
+    onValueChange.mockClear();
+    expect(rootElement().hasAttribute('data-dirty')).toBe(props.value !== undefined);
+    act(() => {
+      screen.getByRole('button', { name: 'Choose' }).focus();
+      screen.getByRole('button', { name: 'Outside' }).focus();
+      fileInput().dispatchEvent(new Event('invalid'));
+    });
+    expect(rootElement().hasAttribute('data-touched')).toBe(true);
+    expect(rootElement().hasAttribute('data-submitted')).toBe(true);
+    act(() => {
+      formOf(container).reset();
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20);
+    });
+    expect(onValueChange).not.toHaveBeenCalled();
+    for (const fact of ['data-touched', 'data-dirty', 'data-submitted']) {
+      expect(rootElement().hasAttribute(fact), fact).toBe(false);
+    }
+  });
+
+  it('keeps no data-invalid after a blocked submit once required is off', () => {
+    const { rerender } = render(<Basic required />);
+    act(() => {
+      fileInput().dispatchEvent(new Event('invalid'));
+    });
+    expect(rootElement().hasAttribute('data-invalid')).toBe(true);
+    rerender(<Basic />);
+    expect(rootElement().hasAttribute('data-invalid')).toBe(false);
+    expect(rootElement().hasAttribute('data-submitted')).toBe(true);
   });
 });

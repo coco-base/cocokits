@@ -14,6 +14,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   stub.restore();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -237,6 +238,7 @@ describe('FileUpload value', () => {
   });
 
   it('empties the value on a form reset and reports form-reset', async () => {
+    vi.useFakeTimers();
     const onValueChange = vi.fn();
     const { container } = render(
       <form>
@@ -249,7 +251,7 @@ describe('FileUpload value', () => {
       container.querySelector('form')?.reset();
     });
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await vi.advanceTimersByTimeAsync(20);
     });
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange.mock.calls[0]?.[0]).toEqual([]);
@@ -332,27 +334,23 @@ describe('FileUpload trigger', () => {
 describe('FileUpload failed validation', () => {
   it('shows data-invalid and data-submitted and moves the focus to the first enabled trigger', async () => {
     vi.useFakeTimers();
-    try {
-      render(
-        <FileUpload.Root aria-label="Files" required>
-          <FileUpload.Trigger>First</FileUpload.Trigger>
-          <FileUpload.Trigger>Second</FileUpload.Trigger>
-        </FileUpload.Root>,
-      );
-      act(() => {
-        fileInput().dispatchEvent(new Event('invalid'));
-      });
-      expect(rootElement().hasAttribute('data-invalid')).toBe(true);
-      expect(rootElement().hasAttribute('data-submitted')).toBe(true);
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'First' }));
-      fileInput().focus();
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(1);
-      });
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'First' }));
-    } finally {
-      vi.useRealTimers();
-    }
+    render(
+      <FileUpload.Root aria-label="Files" required>
+        <FileUpload.Trigger>First</FileUpload.Trigger>
+        <FileUpload.Trigger>Second</FileUpload.Trigger>
+      </FileUpload.Root>,
+    );
+    act(() => {
+      fileInput().dispatchEvent(new Event('invalid'));
+    });
+    expect(rootElement().hasAttribute('data-invalid')).toBe(true);
+    expect(rootElement().hasAttribute('data-submitted')).toBe(true);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'First' }));
+    fileInput().focus();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20);
+    });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'First' }));
   });
 
   it('is invalid while required and empty, valid after a pick', () => {

@@ -1,19 +1,31 @@
 'use client';
 
-import { isValidElement, useEffect, useRef, useState, type ReactElement, type Ref } from 'react';
-import { createFileDropzone, fileUploadAnatomy, type FileDropzoneDragState } from '@cocokits/machines/file-upload';
+import { isValidElement, useEffect, useRef, useState, type DragEvent, type ReactElement, type Ref } from 'react';
+import {
+  createFileDropzone,
+  fileUploadAnatomy,
+  getFileUploadProps,
+  type FileDropzoneDragState,
+} from '@cocokits/machines/file-upload';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
+import { composeEventHandlers } from '../internal/compose-event-handlers';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
-import { useFileUploadContext } from './file-upload-context';
+import { useFileUploadContext, withoutReservedRender } from './file-upload-context';
 import type { FileUploadDropzoneProps, FileUploadPart, FileUploadRenderProps } from './file-upload.types';
 
 /** The attributes that state the dropzone; a consumer value can never replace them. */
 const RESERVED = ['data-dragging', 'data-drag-reject', 'data-disabled', 'data-readonly'];
 
 const IDLE: FileDropzoneDragState = { dragging: false, rejected: false };
+
+/** The files of a drop the zone takes, until the consumer's handlers have run. */
+interface HeldDrop {
+  readonly files: readonly File[];
+  vetoed: boolean;
+}
 
 function FileUploadDropzoneImpl({ render, ref, children, ...rest }: FileUploadDropzoneProps): ReactElement {
   const context = useFileUploadContext('FileUpload.Dropzone');
@@ -30,6 +42,8 @@ function FileUploadDropzoneImpl({ render, ref, children, ...rest }: FileUploadDr
   useIsomorphicLayoutEffect(() => {
     latest.current = context;
   });
+  // The machine listens on the element, so it answers a drop before React runs the consumer's `onDrop`.
+  const [held] = useState(() => new WeakMap<Event, HeldDrop>());
   useEffect(() => {
     const element = internalRef.current;
     if (element === null) return undefined;
@@ -39,19 +53,43 @@ function FileUploadDropzoneImpl({ render, ref, children, ...rest }: FileUploadDr
       getAccept: () => latest.current.getAccept(),
       onDragChange: setDrag,
       onDrop: (files, event) => {
-        latest.current.add(files, 'drop', event);
+        const drop: HeldDrop = { files, vetoed: false };
+        held.set(event, drop);
+        // The machine prevented the default already, so a later call is the consumer's veto.
+        event.preventDefault = () => {
+          drop.vetoed = true;
+        };
       },
     });
     return () => {
       dropzone.destroy();
     };
-  }, []);
+  }, [held]);
 
+  const facts = getFileUploadProps({
+    disabled: context.disabled,
+    readOnly: context.readOnly,
+    dragging: drag.dragging,
+    dragReject: drag.rejected,
+  }).dropzone;
   const props = mergeProps(
-    { ...themeAttrs, ...toReactProps(context.getDropzone(drag)), ref: mergedRef },
-    { ...withoutReserved(rest, RESERVED), children },
+    { ...themeAttrs, ...toReactProps(facts), ref: mergedRef },
+    {
+      ...withoutReserved(rest, RESERVED),
+      // Composed after the consumer's `onDrop`, also the one of a `render` element.
+      onDrop: composeEventHandlers(rest.onDrop, (event: DragEvent<HTMLElement>) => {
+        const drop = held.get(event.nativeEvent);
+        if (drop !== undefined && !drop.vetoed) context.add(drop.files, 'drop', event.nativeEvent);
+      }),
+      children,
+    },
   ) as unknown as FileUploadRenderProps;
-  return renderElement<FileUploadRenderProps, undefined>(render, 'div', props, undefined);
+  return renderElement<FileUploadRenderProps, undefined>(
+    withoutReservedRender(render, RESERVED),
+    'div',
+    props,
+    undefined,
+  );
 }
 
 /**

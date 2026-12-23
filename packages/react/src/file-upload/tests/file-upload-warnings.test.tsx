@@ -18,18 +18,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const nextFrame = (): Promise<void> =>
-  new Promise((resolve) => {
-    requestAnimationFrame(() => {
-      resolve();
-    });
-  });
-
 async function warnings(ui: ReactElement): Promise<string[]> {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  vi.useFakeTimers();
   render(<StrictMode>{ui}</StrictMode>);
-  await nextFrame();
-  await nextFrame();
+  await vi.advanceTimersByTimeAsync(40);
+  vi.useRealTimers();
   const texts = warn.mock.calls.map(([text]) => String(text));
   warn.mockRestore();
   return texts;

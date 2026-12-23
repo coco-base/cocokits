@@ -1,14 +1,14 @@
 'use client';
 
 import { isValidElement, useRef, type MouseEvent, type ReactElement, type Ref } from 'react';
-import { fileUploadAnatomy } from '@cocokits/machines/file-upload';
+import { fileUploadAnatomy, getFileUploadProps } from '@cocokits/machines/file-upload';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { composeEventHandlers } from '../internal/compose-event-handlers';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
-import { useFileUploadContext } from './file-upload-context';
+import { useFileUploadContext, withoutReservedRender } from './file-upload-context';
 import type { FileUploadPart, FileUploadRenderProps, FileUploadTriggerProps } from './file-upload.types';
 
 /** The attributes that state the trigger; a consumer value can never replace them. */
@@ -24,7 +24,11 @@ function FileUploadTriggerImpl({ render, ref, children, ...rest }: FileUploadTri
   useIsomorphicLayoutEffect(() => register('trigger'), [register]);
 
   const props = mergeProps(
-    { ...themeAttrs, ...toReactProps(context.trigger), ref: mergedRef },
+    {
+      ...themeAttrs,
+      ...toReactProps(getFileUploadProps({ disabled: context.disabled, readOnly: context.readOnly }).trigger),
+      ref: mergedRef,
+    },
     {
       ...withoutReserved(rest, RESERVED),
       onClick: composeEventHandlers(rest.onClick, (event: MouseEvent<HTMLElement>) => {
@@ -33,7 +37,12 @@ function FileUploadTriggerImpl({ render, ref, children, ...rest }: FileUploadTri
       children,
     },
   ) as unknown as FileUploadRenderProps;
-  return renderElement<FileUploadRenderProps, undefined>(render, 'button', props, undefined);
+  return renderElement<FileUploadRenderProps, undefined>(
+    withoutReservedRender(render, RESERVED),
+    'button',
+    props,
+    undefined,
+  );
 }
 
 /**

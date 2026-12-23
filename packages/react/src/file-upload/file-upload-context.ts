@@ -1,19 +1,13 @@
 'use client';
 
-import { createContext, useContext, type Context } from 'react';
-import type {
-  FileDropzoneDragState,
-  FileUploadChangeReason,
-  FileUploadDropzoneProps as DropzoneFacts,
-  FileUploadTriggerProps as TriggerFacts,
-} from '@cocokits/machines/file-upload';
+import { cloneElement, createContext, isValidElement, useContext, type Context } from 'react';
+import type { FileUploadChangeReason } from '@cocokits/machines/file-upload';
 
 /** What the root gives its triggers and dropzones. Internal. */
 export interface FileUploadContextValue {
-  /** The attributes every trigger renders (native `disabled`, `aria-disabled`, the `data-*` facts). */
-  readonly trigger: TriggerFacts;
-  /** The attributes of a dropzone for the drag state it reports. */
-  readonly getDropzone: (drag: FileDropzoneDragState) => DropzoneFacts;
+  /** The resolved locks of the root; its parts compute their attributes from them. */
+  readonly disabled: boolean;
+  readonly readOnly: boolean;
   /** Opens the file dialog of the root; does nothing while the root is read-only or disabled. */
   readonly open: () => void;
   /** Adds the files of a drop through the one rule of the root. */
@@ -24,6 +18,20 @@ export interface FileUploadContextValue {
   readonly getAccept: () => string | undefined;
   /** Counts a mounted trigger or dropzone, for the development warning; returns the function that undoes it. */
   readonly register: (part: 'trigger' | 'dropzone') => () => void;
+}
+
+/**
+ * The element of a `render` prop without the attributes a part owns, so the element cannot replace a state fact.
+ * Its classes, ref, handlers and other props stay. A render function is returned as it is: it gets the props.
+ *
+ * @param render - The author's `render` prop.
+ * @param reserved - The attribute names the part renders.
+ * @returns The `render` prop to hand to the render helper.
+ */
+export function withoutReservedRender<R>(render: R, reserved: readonly string[]): R {
+  if (!isValidElement<object>(render)) return render;
+  // The merge of the render helper skips an `undefined` value of the element, so the part's value wins.
+  return cloneElement(render, Object.fromEntries(reserved.map((name) => [name, undefined]))) as R;
 }
 
 /** The context of the root. */
