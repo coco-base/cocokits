@@ -14,7 +14,7 @@ export type ToggleGroupColor = ToggleGroupOptions['color']['values'][number];
  * Props of the cocokits ToggleGroup. It renders the base ToggleGroup and supplies `variant`, `size` and `color` to it, which
  * render the `data-*` attributes on the root. `size` and `color` exist to be inherited: a `Toggle` that sets none of its own
  * takes the one of its group. Each option resolves as own option, then `ThemeProvider` override, then config default
- * (none); `null` removes the attribute. Bind the value with `v-model`; native attributes and listeners fall through
+ * (`segmented` for `variant`, none for the others); `null` removes the attribute. Bind the value with `v-model`; native attributes and listeners fall through
  * to the base.
  *
  * @typeParam T - The type of the value of one Toggle. The default is `string`.

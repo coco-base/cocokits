@@ -68,8 +68,9 @@ interface ToggleGroupComponent {
 /**
  * The cocokits ToggleGroup. It renders the base group and supplies `variant`, `size` and `color` to it, which render the
  * `data-*` attributes on the root. `size` and `color` are inherited: a `Toggle` that sets none of its own takes the
- * one of its group; `variant` is the group's own look. Each option resolves in order: the prop, then the `ThemeProvider` override, then the config
- * default (none); `null` removes the attribute. The theme needs a `ThemeProvider`.
+ * one of its group; `variant` is the group's own look. Each option resolves in order: the prop, then the
+ * `ThemeProvider` override, then the config default (`segmented` for `variant`, none for the others); `null` removes
+ * the attribute. The theme needs a `ThemeProvider`.
  *
  * @example
  * <ToggleGroup multiple size="lg" color="info" aria-label="Text style">
