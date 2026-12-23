@@ -49,7 +49,7 @@ const stringOf = (value: unknown): string | undefined => (typeof value === 'stri
 function AutocompleteInputImpl({ render, ref, ...rest }: AutocompleteInputProps): ReactElement {
   const context = useAutocompleteContext<unknown>('Autocomplete.Input');
   const { state, field, dispatch, setInputAria, setFocused, setTouched, isFocusOutHeld, layerActiveRef } = context;
-  // A Chip list that hosts the input keeps its id, description and native state, and the input shows two `data-*`.
+  // A Chip list that hosts the input keeps its id, description and native state, and the input shows two `data-*` and no theme attribute.
   const hosted = useContext(AutocompleteHostedInputContext);
   // The FormField nearest around the input is the Autocomplete's field, unless a Chip list hosts the input or it stands in a zone.
   const near = useFormFieldContext();
@@ -94,7 +94,8 @@ function AutocompleteInputImpl({ render, ref, ...rest }: AutocompleteInputProps)
 
   const props = usePartProps<AutocompleteRenderProps>({
     ours: {
-      ...context.theme.input,
+      // A hosted input is the text box of the host, so it takes no theme attribute of this part.
+      ...(!hosted && context.theme.input),
       ...withoutReserved(toReactProps(input), HANDLERS),
       ...(hosted && {
         ...hosted,

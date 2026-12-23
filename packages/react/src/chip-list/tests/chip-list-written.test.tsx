@@ -21,7 +21,7 @@ describe('ChipList who draws the chips', () => {
     ['1: empty, none written', <ChipList key="a" aria-label="T" />, []],
     ['2: two values, none written', <ChipList key="b" aria-label="T" defaultValue={['A', 'B']} />, ['A', 'B']],
     [
-      '2: written chips of an empty list',
+      '1: empty list, only empty children',
       <ChipList key="c" aria-label="T" value={[]}>
         {[]}
         {null}
