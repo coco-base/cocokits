@@ -15,8 +15,8 @@ export type CckSkeletonAnimation = SkeletonOptions['animation']['values'][number
  * in order: the input, then the `provideCckTheme` override, then the config default; `null` removes the
  * attribute. The theme needs `provideCckTheme`; without it no theme attribute renders.
  *
- * The size is yours: give the tag a class with a width and a height. Hide nothing else: the Skeleton is always
- * `aria-hidden`, so mark the loading region with `aria-busy` on your own container.
+ * The size is yours: give the tag a class with a width and a height. It is always `aria-hidden`, so mark the
+ * loading region with `aria-busy` on your own container.
  *
  * @example
  * <cck-skeleton shape="circle" class="avatar-size" />
