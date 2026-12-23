@@ -1,15 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, render } from '@testing-library/react';
-import type { ReactElement } from 'react';
+import { act, cleanup, render } from '@testing-library/react';
+import type { ComponentProps, ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ThemeProvider } from '@cocokits/react-core';
 import { cocokitsThemeConfig } from '@cocokits/theme-cocokits';
 import { Toast } from '../src/index';
 
-type Value = string | null | undefined;
+type Value = ComponentProps<typeof Toast.Viewport>['placement'];
 const { placement } = cocokitsThemeConfig.components.toast;
-// The prop is typed per option; the tests set one value at a time and read the attribute it renders.
-const loose = (value: Value): never => value as never;
 
 beforeEach(() => {
   HTMLElement.prototype.showPopover = function (this: HTMLElement) {
@@ -27,7 +25,7 @@ afterEach(() => {
 const ui = (value: Value, override?: string, themed = true): ReactElement => {
   const inner = (
     <Toast.Provider>
-      <Toast.Viewport placement={loose(value)} />
+      <Toast.Viewport placement={value} />
     </Toast.Provider>
   );
   if (!themed) return inner;
@@ -105,7 +103,7 @@ describe('the Toast icon part of the React theme (D17)', () => {
         </Toast.Provider>
       </ThemeProvider>,
     );
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await act(() => Promise.resolve());
     expect(read()).toBe('top-end');
     const icon = document.querySelector('.cck-toast__viewport .cck-toast__icon');
     expect(icon?.textContent).toBe('own');
