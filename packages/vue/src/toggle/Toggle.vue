@@ -7,6 +7,7 @@ import {
   onUpdated,
   useAttrs,
   useTemplateRef,
+  watch,
   type ComponentPublicInstance,
 } from 'vue';
 import { getToggleProps, toggleAnatomy } from '@cocokits/machines/toggle';
@@ -78,6 +79,7 @@ onMounted(() => {
   unregister = group?.register({
     value: () => props.value,
     disabled: ownDisabled,
+    fieldsetDisabled: () => participation.fieldsetDisabled.value,
     element: () => element() ?? button.value,
   });
   if (isDevelopment() && group && !props.value) {
@@ -87,6 +89,8 @@ onMounted(() => {
 onUpdated(() => {
   group?.refresh();
 });
+// A Toggle disabled by its own prop does not render again when a fieldset disables or enables it.
+watch(participation.fieldsetDisabled, () => group?.refresh());
 onBeforeUnmount(() => {
   unregister?.();
   unregister = undefined;

@@ -7,6 +7,8 @@ export interface ToggleGroupRegistration {
   readonly value: () => string | undefined;
   /** Whether the Toggle is disabled, a disabling fieldset included. */
   readonly disabled: () => boolean;
+  /** Whether a disabling fieldset disables the Toggle. */
+  readonly fieldsetDisabled: () => boolean;
   /** The native element, `null` before mount. */
   readonly element: () => HTMLElement | null;
 }

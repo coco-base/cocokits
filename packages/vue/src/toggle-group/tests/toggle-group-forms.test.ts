@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
-import { cleanup, screen } from '@testing-library/vue';
-import { h, nextTick } from 'vue';
+import { cleanup, screen, waitFor } from '@testing-library/vue';
+import { h, nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { must, nextTask } from '../../internal/tests/choice-helpers';
 import { Toggle } from '../../toggle';
@@ -143,5 +143,51 @@ describe('ToggleGroup form reset and fieldset', () => {
     expect(toggles()[0]?.hasAttribute('data-disabled')).toBe(true);
     expect((toggles()[0] as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole('radiogroup').hasAttribute('data-disabled')).toBe(true);
+    expect(screen.getByRole('radiogroup').getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it.each([
+    ['no Toggle is disabled by its own prop', []],
+    ['the first Toggle is disabled by its own prop', ['mon']],
+    ['every Toggle is disabled by its own prop', ['mon', 'tue']],
+  ])('follows the disabled state of the fieldset while %s', async (_case, own) => {
+    const fieldsetDisabled = ref(false);
+    mountView(() =>
+      h('fieldset', { disabled: fieldsetDisabled.value }, [
+        h(ToggleGroup, { 'aria-label': 'Days' }, () =>
+          ['mon', 'tue'].map((value) => h(Toggle, { key: value, value, disabled: own.includes(value) }, () => value)),
+        ),
+      ]),
+    );
+    const group = screen.getByRole('radiogroup');
+    await nextTick();
+    expect(group.hasAttribute('data-disabled')).toBe(false);
+    expect(group.hasAttribute('aria-disabled')).toBe(false);
+    fieldsetDisabled.value = true;
+    await waitFor(() => {
+      expect(group.getAttribute('aria-disabled')).toBe('true');
+    });
+    expect(group.hasAttribute('data-disabled')).toBe(true);
+    fieldsetDisabled.value = false;
+    await waitFor(() => {
+      expect(group.hasAttribute('data-disabled')).toBe(false);
+    });
+    expect(group.hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('is not disabled while a fieldset disables only its first Toggle', async () => {
+    mountView(() =>
+      h(ToggleGroup, { 'aria-label': 'Days' }, () => [
+        h('fieldset', { disabled: true }, [h(Toggle, { value: 'mon' }, () => 'mon')]),
+        h(Toggle, { value: 'tue' }, () => 'tue'),
+      ]),
+    );
+    await nextTick();
+    await nextTick();
+    const group = screen.getByRole('radiogroup');
+    expect((toggles()[0] as HTMLButtonElement).matches(':disabled')).toBe(true);
+    expect((toggles()[1] as HTMLButtonElement).disabled).toBe(false);
+    expect(group.hasAttribute('data-disabled')).toBe(false);
+    expect(group.hasAttribute('aria-disabled')).toBe(false);
   });
 });

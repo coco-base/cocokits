@@ -17,6 +17,8 @@ import {
 } from 'vue';
 import {
   getToggleGroupProps,
+  isSameToggleGroupItems,
+  isSameToggleGroupValue,
   isToggleGroupValueShapeValid,
   toggleGroupAnatomy,
   TOGGLE_GROUP_NAME_WARNING,
@@ -99,6 +101,8 @@ const registry = new Set<ToggleGroupRegistration>();
 // The registered Toggles in document order. Empty on the server and in the first client render, so the markup matches.
 const items = shallowRef<readonly ToggleGroupItem[]>([]);
 const mounted = shallowRef(false);
+// A disabling fieldset disables every Toggle, so it disables the group.
+const fieldsetDisabled = shallowRef(false);
 let lastReset: Event | undefined;
 
 const state = computed<ToggleGroupState>(() => ({
@@ -107,8 +111,7 @@ const state = computed<ToggleGroupState>(() => ({
   disallowEmpty: config.value.disallowEmpty,
   items: items.value,
   name: nonEmpty(props.name),
-  // A disabling fieldset disables the first Toggle, which stands for the group.
-  disabled: participation.fieldsetDisabled.value ? true : props.disabled,
+  disabled: fieldsetDisabled.value ? true : props.disabled,
   required: props.required,
   touched: props.touched ?? touchedState.value,
   submitted: props.submitted ?? (blocked.value || formSubmitted.value),
@@ -120,10 +123,6 @@ const state = computed<ToggleGroupState>(() => ({
   ariaLabelledBy: stringOf(attrs['aria-labelledby']),
   ariaDescribedBy: stringOf(attrs['aria-describedby']),
 }));
-
-const sameItems = (a: readonly ToggleGroupItem[], b: readonly ToggleGroupItem[]): boolean =>
-  a.length === b.length &&
-  a.every((item, index) => item.value === b.at(index)?.value && item.disabled === b.at(index)?.disabled);
 
 /** The first Toggle's native button stands for the group in the owner form (submit attempt). */
 const firstButton = shallowRef<HTMLButtonElement | null>(null);
@@ -140,7 +139,8 @@ function refresh(): void {
     const entry = byElement.get(toggle);
     return entry ? [{ value: entry.value(), disabled: entry.disabled() }] : [];
   });
-  if (!sameItems(items.value, next)) items.value = next;
+  if (!isSameToggleGroupItems(items.value, next)) items.value = next;
+  fieldsetDisabled.value = ordered.length > 0 && ordered.every((toggle) => byElement.get(toggle)?.fieldsetDisabled());
   const first = ordered.at(0);
   firstButton.value = first?.tagName === 'BUTTON' ? (first as HTMLButtonElement) : null;
 }
@@ -177,11 +177,6 @@ function setValue(value: Value): void {
   model.value = value; // emits update:modelValue
 }
 
-const sameValue = (a: Value, b: Value): boolean =>
-  Array.isArray(a) && Array.isArray(b)
-    ? a.length === b.length && a.every((entry, index) => entry === b[index])
-    : (a ?? null) === (b ?? null);
-
 function press(value: string | undefined, event: Event): void {
   const result = transitionToggleGroup(state.value, { type: 'TOGGLE.PRESS', value, event });
   if ('value' in result) setValue(result.value);
@@ -194,7 +189,7 @@ function formReset(event: Event): void {
   touchedState.value = false;
   blocked.value = false;
   inputsKey.value += 1;
-  if (!sameValue(model.value, mountValue)) setValue(copyOf(mountValue));
+  if (!isSameToggleGroupValue(model.value ?? null, mountValue ?? null)) setValue(copyOf(mountValue));
 }
 
 function dispatch(event: ToggleGroupEvent): void {
