@@ -1,5 +1,5 @@
 import { resolveNextIndex } from '@cocokits/cdk/roving-focus';
-import { resolveTreeEntries } from './tree-entries';
+import { resolveTreeEntries, treeItemId } from './tree-entries';
 import type { TreeEntry, TreeEvent, TreeKeyBinding, TreeKeyContext, TreeState } from './tree.types';
 
 /** The handled keys, as data. The meta keyboard table has one row for each `row` and `context`. */
@@ -21,6 +21,12 @@ export const treeKeymap: readonly TreeKeyBinding[] = [
 
 const shouldIgnore = (event: KeyboardEvent): boolean =>
   event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey;
+
+// By id, not `currentTarget`: a framework that delegates events hands on one whose `currentTarget` is not the item.
+function fromContent(event: KeyboardEvent, itemId: string): boolean {
+  const target = event.target as { readonly id?: string } | null;
+  return target !== null && target.id !== itemId;
+}
 
 /** The context a key is pressed in, from the facts of the focused node. */
 function contextOf(entry: TreeEntry, key: string): TreeKeyContext {
@@ -134,7 +140,7 @@ const actions: Partial<Record<TreeKeyBinding['intent'], KeyAction>> = {
  * Builds the `keydown` handler of one item: the arrows, Home and End move the focus, ArrowRight and ArrowLeft open,
  * close and walk the levels, Enter clicks the item, Space selects it, `*` opens the siblings and a printable
  * character finds a node by its text. A key the tree does not handle is left alone, as is a vetoed, composing or
- * modified key. Space belongs to a typeahead search that is running.
+ * modified key, and any key pressed on an element inside the item. Space belongs to a typeahead search that is running.
  *
  * @param state - The tree state, with its facts and its typeahead.
  * @param key - The key of the item the handler is for.
@@ -148,6 +154,7 @@ export function createTreeItemKeyDown<T>(
 ): (event: KeyboardEvent) => void {
   return (event) => {
     if (shouldIgnore(event) || (event.shiftKey && event.key.length > 1)) return;
+    if (fromContent(event, treeItemId(state.id, key))) return;
     const entries = resolveTreeEntries(state);
     const index = entries.findIndex((entry) => entry.node.key === key);
     const entry = entries[index];

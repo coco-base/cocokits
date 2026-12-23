@@ -1,4 +1,16 @@
+import { toIdSegment } from '@cocokits/utils';
 import type { TreeEntry, TreeItemOwn, TreeNode, TreeNodeConfig, TreeState } from './tree.types';
+
+/**
+ * The id of one item.
+ *
+ * @param id - The id of the tree, from the adapter.
+ * @param key - The key of the node; it enters the id only through `toIdSegment`.
+ * @returns `<id>-item-<segment>`.
+ */
+export function treeItemId(id: string, key: string): string {
+  return `${id}-item-${toIdSegment(key)}`;
+}
 
 /**
  * The config of one node: what `nodeConfig` returns, or nothing.
@@ -62,11 +74,12 @@ export function resolveTreeEntries<T>(state: TreeState<T>): TreeEntry<T>[] {
  * @returns The key, or `undefined` when no node is enabled.
  */
 export function resolveTreeTabStop<T>(state: TreeState<T>): string | undefined {
-  const entries = resolveTreeEntries(state);
-  const enabled = entries.filter((entry) => !entry.disabled);
+  const enabled = (node: TreeNode<T>): boolean => !resolveTreeEntry(state, node).disabled;
+  const selected = new Set((state.selectionMode ?? 'none') === 'none' ? [] : state.value);
+  // `find` stops at the first enabled node, so only the nodes that can decide are resolved.
   return (
-    enabled.find((entry) => entry.node.key === state.activeKey)?.node.key ??
-    enabled.find((entry) => entry.selected)?.node.key ??
-    enabled[0]?.node.key
-  );
+    state.nodes.find((node) => node.key === state.activeKey && enabled(node)) ??
+    state.nodes.find((node) => selected.has(node.key) && enabled(node)) ??
+    state.nodes.find(enabled)
+  )?.key;
 }

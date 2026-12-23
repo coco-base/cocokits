@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { flattenTree } from '../index';
+import { flattenTree, treeCascades } from '../index';
 import { getChildren, getKey, items, keys, nodesOf, type Item } from './fixtures';
 
 afterEach(() => {
@@ -150,6 +150,22 @@ describe('flattenTree', () => {
       expect(error).not.toHaveBeenCalled();
     });
   });
+});
+
+describe('treeCascades', () => {
+  it.each([
+    ['multiple', true, false, true],
+    ['multiple', false, true, true],
+    ['multiple', false, false, false],
+    ['multiple', undefined, undefined, false],
+    ['single', true, true, false],
+    ['none', true, true, false],
+  ] as const)(
+    '%s with propagate %s and bubble %s gives %s',
+    (selectionMode, propagateSelect, bubbleSelect, expected) => {
+      expect(treeCascades({ selectionMode, propagateSelect, bubbleSelect })).toBe(expected);
+    },
+  );
 });
 
 describe('flattenTree indeterminate', () => {

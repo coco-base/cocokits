@@ -61,7 +61,7 @@ export interface FlattenTreeOptions<T> {
   readonly expandedKeys: readonly string[];
   /** The keys of the selected nodes. */
   readonly value: readonly string[];
-  /** Whether the tree cascades (`multiple` with `propagateSelect` or `bubbleSelect`); it turns `indeterminate` on. */
+  /** Whether the tree cascades, from `treeCascades`; it turns `indeterminate` on. */
   readonly cascade?: boolean | undefined;
 }
 

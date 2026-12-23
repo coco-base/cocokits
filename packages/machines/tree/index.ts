@@ -1,15 +1,21 @@
 export { treeAnatomy } from './tree.anatomy';
 export { treeMeta } from './tree.meta';
 export { flattenTree } from './flatten-tree';
+export { treeCascades } from './tree-cascade';
 export {
   getTreeItemCheckboxProps,
   getTreeItemIndicatorProps,
   getTreeItemProps,
   getTreeProps,
   transitionTree,
-  treeItemId,
 } from './tree';
-export { getTreeNodeConfig, resolveTreeEntries, resolveTreeEntry, resolveTreeTabStop } from './tree-entries';
+export {
+  getTreeNodeConfig,
+  resolveTreeEntries,
+  resolveTreeEntry,
+  resolveTreeTabStop,
+  treeItemId,
+} from './tree-entries';
 export { resolveTreeFocusTarget } from './tree-focus';
 export { createTreeItemKeyDown, treeKeymap } from './tree-keyboard';
 export type {

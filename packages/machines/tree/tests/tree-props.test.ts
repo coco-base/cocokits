@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  flattenTree,
   getTreeItemCheckboxProps,
   getTreeItemIndicatorProps,
   getTreeItemProps,
@@ -13,7 +14,7 @@ import {
   type TreeItemProps,
   type TreeState,
 } from '../index';
-import { nodeOf, stateOf, type Item } from './fixtures';
+import { getChildren, getKey, nodeOf, stateOf, type Item } from './fixtures';
 
 const send = vi.fn();
 
@@ -185,6 +186,55 @@ describe('disabled and expandable', () => {
   it('shows an expandable node without children as open when its key is open', () => {
     const state = stateOf({ expandedKeys: ['docs'], itemFacts: { docs: { expandable: true } } });
     expect(itemProps(state, 'docs')).toMatchObject({ 'aria-expanded': 'true', 'data-expanded': '' });
+  });
+});
+
+describe('tab stop of one state', () => {
+  const flat: Item[] = Array.from({ length: 50 }, (_, index) => ({ id: `n${String(index)}` }));
+  const counted = (locked: ReadonlySet<string>, over: Partial<TreeState<Item>> = {}) => {
+    const nodeConfig = vi.fn((node: { key: string }) => ({ disabled: locked.has(node.key) }));
+    const state = stateOf({
+      items: flat,
+      nodes: flattenTree(flat, { getKey, getChildren, expandedKeys: [], value: [] }),
+      nodeConfig,
+      ...over,
+    });
+    const stops = (): string[] =>
+      state.nodes.filter((node) => getTreeItemProps(state, node, undefined, send).tabIndex === 0).map((n) => n.key);
+    return { nodeConfig, stops };
+  };
+  const firstHalf = new Set(flat.slice(0, 25).map((item) => item.id));
+
+  it.each([
+    ['no active or selected node', {}, 'n0'],
+    ['an active node', { activeKey: 'n40' }, 'n40'],
+    ['a selected node', { value: ['n30'] }, 'n30'],
+  ] as const)('calls nodeConfig at most twice an item with %s', (_name, over, stop) => {
+    const { nodeConfig, stops } = counted(new Set(), over);
+    expect(stops()).toEqual([stop]);
+    expect(nodeConfig.mock.calls.length).toBeLessThanOrEqual(2 * flat.length);
+  });
+
+  it('stays linear when the first half is disabled', () => {
+    const { nodeConfig, stops } = counted(firstHalf);
+    expect(stops()).toEqual(['n25']);
+    expect(nodeConfig.mock.calls.length).toBeLessThanOrEqual(3 * flat.length);
+  });
+
+  it('moves the tab stop when nodeConfig disables its node for the same state', () => {
+    const locked = new Set<string>();
+    const { stops } = counted(locked);
+    expect(stops()).toEqual(['n0']);
+    locked.add('n0');
+    expect(stops()).toEqual(['n1']);
+  });
+
+  it('finds a tab stop when nodeConfig enables a node of a locked tree', () => {
+    const locked = new Set(flat.map((item) => item.id));
+    const { stops } = counted(locked);
+    expect(stops()).toEqual([]);
+    locked.delete('n3');
+    expect(stops()).toEqual(['n3']);
   });
 });
 

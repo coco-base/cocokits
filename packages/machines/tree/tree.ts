@@ -1,7 +1,13 @@
-import { dataAttr, toIdSegment } from '@cocokits/utils';
+import { dataAttr } from '@cocokits/utils';
 import { cascadeValue, treeCascades } from './tree-cascade';
 import { createTreeItemKeyDown } from './tree-keyboard';
-import { getTreeNodeConfig, resolveTreeEntries, resolveTreeEntry, resolveTreeTabStop } from './tree-entries';
+import {
+  getTreeNodeConfig,
+  resolveTreeEntries,
+  resolveTreeEntry,
+  resolveTreeTabStop,
+  treeItemId,
+} from './tree-entries';
 import { treeAnatomy } from './tree.anatomy';
 import type {
   TreeEntry,
@@ -16,19 +22,31 @@ import type {
   TreeTransition,
 } from './tree.types';
 
-/**
- * The id of one item.
- *
- * @param id - The id of the tree, from the adapter.
- * @param key - The key of the node; it enters the id only through `toIdSegment`.
- * @returns `<id>-item-<segment>`.
- */
-export function treeItemId(id: string, key: string): string {
-  return `${id}-item-${toIdSegment(key)}`;
-}
-
 /** The clicks that reached an indicator or a checkbox first; the item's own handler skips them. */
 const partClicks = new WeakSet<Event>();
+
+/** The tab stop of each state, so the props of all its items resolve it once. */
+const tabStops = new WeakMap<TreeState, TreeNode | null>();
+
+/**
+ * Whether the item of `node` is the tab stop of the state. The kept answer is checked against the config of its node
+ * (and a tree without one against the asking node), so a `nodeConfig` that reads changing data moves the tab stop.
+ */
+function isTabStop(state: TreeState, entry: TreeEntry): boolean {
+  let stop = tabStops.get(state);
+  const own = entry.node;
+  const stale =
+    stop === undefined ||
+    (stop === null
+      ? !entry.disabled
+      : resolveTreeEntry(state, stop, undefined, stop === own ? getTreeNodeConfig(state, own) : undefined).disabled);
+  if (stale) {
+    const key = resolveTreeTabStop(state);
+    stop = state.nodes.find((node) => node.key === key) ?? null;
+    tabStops.set(state, stop);
+  }
+  return stop?.key === own.key;
+}
 
 const toggled = (keys: readonly string[], key: string): readonly string[] =>
   keys.includes(key) ? keys.filter((own) => own !== key) : [...keys, key];
@@ -141,7 +159,7 @@ export function getTreeItemProps<T>(
     class: treeAnatomy.classes.item,
     id: treeItemId(state.id, node.key),
     role: 'treeitem',
-    tabIndex: resolveTreeTabStop(state) === node.key ? 0 : -1,
+    tabIndex: isTabStop(state as TreeState, entry) ? 0 : -1,
     'aria-level': node.level,
     'aria-setsize': node.setSize,
     'aria-posinset': node.posInSet,

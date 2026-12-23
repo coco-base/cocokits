@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { treeKeymap, treeMeta, type TreeEvent, type TreeState } from '../index';
-import { fakeTypeahead, press, stateOf, type Item } from './fixtures';
+import { createTreeItemKeyDown, treeItemId, treeKeymap, treeMeta, type TreeEvent, type TreeState } from '../index';
+import { fakeTypeahead, key, press, stateOf, type Item } from './fixtures';
 
 describe('keymap and meta', () => {
   it('has one meta keyboard row for every binding row, and a binding for every meta row', () => {
@@ -17,6 +17,26 @@ const open = (over: Partial<TreeState<Item>> = {}): TreeState<Item> =>
 const lockUtil = { itemFacts: { util: { disabled: true } } };
 
 type Row = [name: string, at: string, keyName: string, expected: Partial<TreeEvent> | undefined, over?: object];
+
+describe('keys pressed in author content', () => {
+  it.each(['ArrowDown', 'ArrowLeft', 'Enter', ' ', 'a', '*'])('leaves %s on a child of the item alone', (keyName) => {
+    const sent: TreeEvent[] = [];
+    const state = open({ typeahead: fakeTypeahead(0) });
+    const event = key(keyName);
+    Object.defineProperty(event, 'target', { value: { id: '' } });
+    createTreeItemKeyDown(state, 'src', (own) => sent.push(own))(event);
+    expect(sent).toEqual([]);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('handles the key whose target is the item itself', () => {
+    const sent: TreeEvent[] = [];
+    const event = key('ArrowDown');
+    Object.defineProperty(event, 'target', { value: { id: treeItemId('t1', 'src') } });
+    createTreeItemKeyDown(open(), 'src', (own) => sent.push(own))(event);
+    expect(sent).toMatchObject([{ type: 'FOCUS.MOVE', key: 'app' }]);
+  });
+});
 
 describe('keys', () => {
   const rows: Row[] = [
