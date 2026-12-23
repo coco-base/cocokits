@@ -36,7 +36,7 @@ describe('slider output', () => {
     expect(sizeTokenOf(root, 'md', 'slider-thumb-size')).toBe(ref('size-16'));
     expect(sizeTokenOf(root, 'lg', 'slider-thumb-size')).toBe(ref('size-20'));
     expect(structureTokenOf(root, 'slider-hit-size')).toBe(ref('size-24'));
-    expect(structureTokenOf(root, 'slider-vertical-min-length')).toBe(ref('size-128'));
+    expect(structureTokenOf(root, 'slider-min-length')).toBe(ref('size-128'));
     expect(declarationsOf(css, '.cck-slider__track::before')).toContain('block-size: var(--cck-slider-hit-size)');
   });
 
@@ -75,10 +75,16 @@ describe('slider output', () => {
     );
   });
 
+  it('keeps a minimum length on the axis of each orientation', () => {
+    expect(declarationsOf(css, root)).toContain('min-inline-size: var(--cck-slider-min-length)');
+    expect(declarationsOf(css, vertical)).toContain('min-block-size: var(--cck-slider-min-length)');
+    expect(declarationsOf(css, vertical)).toContain('min-inline-size: auto');
+  });
+
   it('pads the root by half a thumb so a thumb at an end stays inside', () => {
     expect(declarationsOf(css, root)).toContain('padding-inline: calc(var(--cck-slider-thumb-size) / 2)');
     expect(declarationsOf(css, vertical)).toContain('padding-block: calc(var(--cck-slider-thumb-size) / 2)');
-    expect(declarationsOf(css, vertical)).toContain('min-block-size: var(--cck-slider-vertical-min-length)');
+    expect(declarationsOf(css, vertical)).toContain('min-block-size: var(--cck-slider-min-length)');
     expect(declarationsOf(css, vertical)).toContain('block-size: 100%');
   });
 

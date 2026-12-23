@@ -1,9 +1,16 @@
 import type { RootOption } from './option-types';
 import { rootSize } from './option-helpers';
-import { sliderSizeDefaultMode, sliderSizeModes } from './generated/token-modes';
+import {
+  sliderSizeDefaultMode,
+  sliderSizeModes,
+  themeActiveColorModes,
+  type ThemeActiveColorMode,
+} from './generated/token-modes';
 
 /** The Active Color families without neutral: its range would be the color of the unfilled track. */
-const SLIDER_COLORS = ['brand', 'info', 'success', 'warning', 'danger', 'contrast'] as const;
+const SLIDER_COLORS: readonly Exclude<ThemeActiveColorMode, 'neutral'>[] = themeActiveColorModes.filter(
+  (mode): mode is Exclude<ThemeActiveColorMode, 'neutral'> => mode !== 'neutral',
+);
 
 /** The options of the Slider. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type SliderOptions = Readonly<{

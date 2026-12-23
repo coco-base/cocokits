@@ -20,7 +20,7 @@
       "modes": ["Default"],
       "tokens": [
         { "name": "hit-size", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-24}" } },
-        { "name": "vertical-min-length", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-128}" } },
+        { "name": "min-length", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-128}" } },
         { "name": "track-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#surface/3}" } },
         { "name": "range-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Active Color#color}" } },
         { "name": "thumb-color", "type": "color", "valuesByMode": { "Default": "{Core / Color#white}" } },

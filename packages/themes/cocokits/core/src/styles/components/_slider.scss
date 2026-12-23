@@ -28,6 +28,7 @@ $editable: ':where(:not([data-disabled], [data-readonly], :has(#{$input}:disable
     display: inline-flex;
     align-items: center;
     inline-size: 100%;
+    min-inline-size: var(--cck-slider-min-length);
     padding-inline: calc(var(--cck-slider-thumb-size) / 2);
     user-select: none;
   }
@@ -41,8 +42,9 @@ $editable: ':where(:not([data-disabled], [data-readonly], :has(#{$input}:disable
   .cck-slider#{$vertical} {
     flex-direction: column;
     inline-size: auto;
+    min-inline-size: auto;
     block-size: 100%;
-    min-block-size: var(--cck-slider-vertical-min-length);
+    min-block-size: var(--cck-slider-min-length);
     padding-inline: 0;
     padding-block: calc(var(--cck-slider-thumb-size) / 2);
   }
