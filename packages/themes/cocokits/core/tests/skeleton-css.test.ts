@@ -31,12 +31,28 @@ describe('skeleton output', () => {
     expect(blocks.join('')).not.toContain('--cck-skeleton');
   });
 
-  it('has no literal colour, no !important and no margin', () => {
-    expect(scss).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|!important|margin/i);
+  it('has no hex, rgb, hsl or oklch color, no system color outside forced colors, no !important and no margin', () => {
+    expect(scss).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(|!important|margin/i);
+    // The compiled entry has no comments, so a word of one cannot read as a system color.
+    const unforced = entryCss.replace(/@media \(forced-colors: active\) \{(?:[^{}]|\{[^{}]*\})*\}/g, '');
+    expect(unforced).not.toMatch(
+      /\b(?:(?:Canvas|Link|Visited|Active|Button|Highlight|Gray|Field|Mark|SelectedItem|AccentColor)Text|Canvas|ButtonFace|ButtonBorder|Highlight|SelectedItem|AccentColor)\b/i,
+    );
   });
 });
 
 describe('skeleton tokens', () => {
+  it('reads each of its eight tokens, no other skeleton name, and declares each in tokens.css', () => {
+    const source = JSON.parse(read('src', 'tokens', 'skeleton.tokens.json')) as {
+      collections: { tokens: { name: string }[] }[];
+    };
+    const names = source.collections.flatMap(({ tokens }) => tokens.map(({ name }) => name));
+    const reads = new Set([...entryCss.matchAll(/var\(--cck-skeleton-([\w-]+)/g)].map((match) => match[1]));
+    expect(names).toHaveLength(8);
+    expect([...reads].sort()).toEqual([...names].sort());
+    for (const name of names) expect(own(name), name).toBeDefined();
+  });
+
   it.each([
     ['bg', 'contrast-alpha-6'],
     ['wave-color', 'contrast-alpha-6'],
@@ -102,7 +118,7 @@ describe('skeleton rules', () => {
     expect(entryCss.split('@media (prefers-reduced-motion: no-preference)')[0]).not.toMatch(/\sanimation:/);
   });
 
-  it('draws a border in a system colour in forced colors only', () => {
+  it('draws a border in a system color in forced colors only', () => {
     const forced = entryCss.split('@media (forced-colors: active)')[1] ?? '';
     expect(forced).toContain('border: 1px solid GrayText');
     expect(rule('.cck-skeleton')).not.toContain('border:');
