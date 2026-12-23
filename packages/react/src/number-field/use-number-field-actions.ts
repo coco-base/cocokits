@@ -86,7 +86,11 @@ export function useNumberFieldActions(options: NumberFieldActionOptions): Number
     };
 
     // The typed text counts as committed first; the step starts from that number.
-    const run = (compute: (base: number | null) => number, reason: NumberFieldChangeReason, event: Event): boolean => {
+    const run = (
+      compute: (base: number | null) => number | null,
+      reason: NumberFieldChangeReason,
+      event: Event,
+    ): boolean => {
       const { state, draft, setDraft } = latest.current;
       if (state.stepLocked) return false;
       const before = currentValue();

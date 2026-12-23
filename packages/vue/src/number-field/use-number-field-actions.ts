@@ -53,7 +53,7 @@ export function useNumberFieldActions(options: NumberFieldActionOptions): Number
   };
 
   // The typed text counts as committed first; the step starts from that number.
-  const run = (compute: (base: number | null) => number): boolean => {
+  const run = (compute: (base: number | null) => number | null): boolean => {
     if (options.stepLocked()) return false;
     const before = options.value();
     const text = draft.value;

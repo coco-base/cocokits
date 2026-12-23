@@ -262,6 +262,16 @@ describe('keyboard', () => {
     expect(applyNumberFieldKeyAction({ type: 'limit', limit: 'min' }, 3, rules)).toBe(0);
   });
 
+  // Spec Keyboard: "Home / End, limit not set: Native caret move".
+  it.each<['min' | 'max', number | null]>([
+    ['min', 7],
+    ['min', null],
+    ['max', 7],
+    ['max', null],
+  ])('a limit action (%s not set) leaves %s unchanged', (limit, value) => {
+    expect(applyNumberFieldKeyAction({ type: 'limit', limit }, value, en)).toBe(value);
+  });
+
   it('agrees with the meta keyboard table in both directions', () => {
     const nativeRows = ['Text editing keys, paste', 'Tab / Shift+Tab'];
     const metaKeys = new Set(numberFieldMeta.keyboard.map((row) => row.key));

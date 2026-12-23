@@ -397,7 +397,11 @@ export class CckNumberField extends CckFormControlBase implements FormValueContr
   }
 
   /** The typed text counts as committed first; the step starts from that number. */
-  private runStep(compute: (base: number | null) => number, reason: NumberFieldChangeReason, event: Event): boolean {
+  private runStep(
+    compute: (base: number | null) => number | null,
+    reason: NumberFieldChangeReason,
+    event: Event,
+  ): boolean {
     if (this.parts().stepLocked) return false;
     const before = this.current();
     const text = this._draft();

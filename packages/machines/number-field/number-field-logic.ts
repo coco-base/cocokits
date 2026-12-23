@@ -132,7 +132,7 @@ export function stepNumberFieldValue(
 }
 
 /**
- * The value a key action leads to: a step, or the limit as given.
+ * The value a key action leads to: a step, or the limit as given; the value unchanged when that limit is not set.
  *
  * @param action - A `step` or `limit` action of {@link getNumberFieldKeyAction}.
  * @param value - The committed value.
@@ -143,9 +143,9 @@ export function applyNumberFieldKeyAction(
   action: Exclude<NumberFieldKeyAction, { readonly type: 'commit' }>,
   value: number | null,
   rules: NumberFieldRules & NumberFieldSteps,
-): number {
+): number | null {
   if (action.type === 'step') return stepNumberFieldValue(value, action.direction, action.size, rules);
-  return (action.limit === 'min' ? rules.min : rules.max) ?? stepNumberFieldValue(value, 'increment', 'step', rules);
+  return (action.limit === 'min' ? rules.min : rules.max) ?? value;
 }
 
 const arrowRow = (metaKey: string, shift: boolean, size: 'step' | 'largeStep'): NumberFieldKeyRow => ({
