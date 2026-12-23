@@ -18,7 +18,7 @@ defineSlots<{
    * the default `clock`.
    *
    * @example
-   * <TimePickerTriggerIcon><SvgIcon icon-name="alarm" /></TimePickerTriggerIcon>
+   * <TimePickerTriggerIcon><SvgIcon icon-name="calendar" /></TimePickerTriggerIcon>
    * @cckSemantic time-picker.triggerIcon
    */
   default?(): unknown;

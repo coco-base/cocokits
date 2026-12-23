@@ -100,8 +100,10 @@ const locale = useLocale(() => props.locale);
 const model = useDefaultModel(props, 'modelValue', props.defaultValue);
 const openModel = useDefaultModel(props, 'open', props.defaultOpen ?? false);
 
+// A server render reads no clock and asks `optionConfig` nothing: it draws no option.
+const onServer = typeof document === 'undefined';
 // The clock, read when the list opens: it gives the day of a time chosen while the value is empty.
-const today = shallowRef(new Date());
+const today = shallowRef(onServer ? new Date(0) : new Date());
 const highlighted = shallowRef<string | undefined>(undefined);
 const reveal = shallowRef(0);
 const mounted = shallowRef(false);
@@ -144,13 +146,19 @@ const handle: SegmentedFieldHandle<'option'> = useSegmentedField<'option'>({
   onFocus: (event) => {
     emit('focus', event);
   },
+  // Focus left the segments and the trigger: an open list closes without a choice.
   onBlur: (event) => {
+    send({ type: 'LIST.DISMISS', reason: 'blur', event });
     emit('blur', event);
   },
 });
 provideSegmentedField(handle);
 
-const interactive = computed(() => handle.context.value.disabled !== true && handle.context.value.readOnly !== true);
+// From the root props: they carry the facts of the FormField and the fieldset too.
+const interactive = computed(() => {
+  const { root } = handle.parts.value;
+  return root['data-disabled'] === undefined && root['data-readonly'] === undefined;
+});
 const isOpen = computed(() => interactive.value && (forcedOpen.value ?? openModel.value) === true);
 
 const state: ComputedRef<TimePickerState> = computed(() =>
@@ -164,7 +172,7 @@ const state: ComputedRef<TimePickerState> = computed(() =>
       interval: props.interval,
       fallbackInterval: config.value.interval,
       options: props.options,
-      optionConfig: config.value.optionConfig,
+      optionConfig: onServer ? undefined : config.value.optionConfig,
       today: today.value,
     },
     {
@@ -210,25 +218,27 @@ watch(openModel, (value) => {
   send({ type: 'OPEN.SYNC', open });
 });
 
+// The highlight follows a value that changes while the list is open: typed, stepped or written from outside.
+watch(
+  () => handle.state.value.value?.getTime(),
+  () => {
+    send({ type: 'VALUE.SYNC' });
+  },
+);
+
 // A picker that stops being interactive closes its list; read only moves the focus off the trigger it disables.
 watch(interactive, (now) => {
   if (now) return;
   if (openModel.value) openModel.value = false;
   const trigger = triggerElement.value;
-  if (trigger !== null && trigger.ownerDocument.activeElement === trigger && handle.context.value.readOnly === true) {
+  if (
+    trigger !== null &&
+    trigger.ownerDocument.activeElement === trigger &&
+    handle.parts.value.root['data-readonly'] !== undefined
+  ) {
     rootElement.value?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();
   }
 });
-
-// The highlighted option scrolls into view at the nearest edge after a key move or an open.
-watch(
-  [reveal, contentElement],
-  ([tick, content]) => {
-    if (tick === 0) return;
-    content?.querySelector('[data-highlighted]')?.scrollIntoView({ block: 'nearest' });
-  },
-  { flush: 'post' },
-);
 
 const logged = new Set<string>();
 function report(): void {
@@ -257,6 +267,7 @@ provideTimePicker({
   parts,
   open: isOpen,
   mounted,
+  reveal,
   rootElement,
   triggerElement,
   contentElement,

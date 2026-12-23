@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { createSSRApp, h, nextTick, type VNode } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { view } from '../../internal/tests/mount-helpers';
 import { TimePickerRoot } from '../index';
 
@@ -27,8 +27,29 @@ describe('TimePicker on the server', () => {
     expect(html).not.toContain('role="listbox"');
   });
 
-  it('renders an open model as closed content and reads no clock', async () => {
-    const html = await markup(() => h(TimePickerRoot, { 'aria-label': 'Start', locale: 'de-DE', defaultOpen: true }));
+  it('renders an open model as closed content, reads no clock and asks optionConfig nothing', async () => {
+    const now = vi.fn();
+    // A proxy keeps `instanceof Date` true for every date; only reading the clock is counted.
+    vi.stubGlobal(
+      'Date',
+      new Proxy(Date, {
+        construct(target, args: unknown[], newTarget) {
+          if (args.length === 0) now();
+          return Reflect.construct(target, args, newTarget) as object;
+        },
+        get(target, key, receiver) {
+          if (key === 'now') now();
+          return Reflect.get(target, key, receiver) as unknown;
+        },
+      }),
+    );
+    const optionConfig = vi.fn(() => ({ disabled: false }));
+    const html = await markup(() =>
+      h(TimePickerRoot, { 'aria-label': 'Start', locale: 'de-DE', defaultOpen: true, optionConfig }),
+    );
+    vi.unstubAllGlobals();
+    expect(now).not.toHaveBeenCalled();
+    expect(optionConfig).not.toHaveBeenCalled();
     expect(html).toContain('data-state="open"');
     expect(html).not.toContain('role="listbox"');
     expect(html).not.toContain('role="option"');

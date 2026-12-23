@@ -50,11 +50,15 @@ const bound = computed(() => {
   const machine = ctx.parts.value.trigger;
   return mergeProps(
     themeAttrs.value.trigger,
+    // An element that is not a button takes no `type` and no `disabled`, so it says its state itself.
     kind.value === 'non-native'
       ? { tabindex: machine.disabled ? -1 : 0, 'aria-disabled': machine.disabled ? 'true' : undefined }
       : {},
     omit(attrs, ...RESERVED),
-    typedForKind(kind.value, toVueListeners(omit(machine, 'class'))),
+    typedForKind(
+      kind.value,
+      toVueListeners(omit(machine, 'class', ...(kind.value === 'non-native' ? ['disabled'] : []))),
+    ),
     { class: [machine.class, attrs.class] },
   );
 });

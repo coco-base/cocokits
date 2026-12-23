@@ -14,6 +14,8 @@ export interface TimePickerContextValue {
   readonly open: ComputedRef<boolean>;
   /** Whether the list is in the document; the content reports it and the trigger's `aria-controls` follows. */
   readonly mounted: ShallowRef<boolean>;
+  /** Counts the opens and the key moves: the list then scrolls its highlighted option into view. */
+  readonly reveal: ShallowRef<number>;
   /** The root element, `null` until it is attached. */
   readonly rootElement: Readonly<ShallowRef<HTMLElement | null>>;
   /** The trigger element, `null` until it is attached. */

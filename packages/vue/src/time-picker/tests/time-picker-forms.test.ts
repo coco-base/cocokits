@@ -38,7 +38,7 @@ describe('TimePicker names', () => {
     expect(optionTexts().length).toBe(48);
   });
 
-  it('is a group control of its form field and the list lines up with its box', async () => {
+  it('is a group control of its form field', async () => {
     const user = userEvent.setup();
     mountView(() =>
       h(FormField, null, {

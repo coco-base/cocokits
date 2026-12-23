@@ -33,9 +33,10 @@ export type {
  * picks it from the list.
  *
  * @remarks
- * The list has a time every 30 minutes, or every `interval`, or the `options` you give. The value is a `Date`, or
- * `null` while a segment is empty. Typing or choosing changes only its time and keeps the date; from `null` the date
- * is today. Bind it with `v-model`, or set `defaultValue`. A choice arrives as `update:modelValue`, as typing does.
+ * The list has a time every 30 minutes, or every `interval`, or the `options` you give. The value is a `Date`. It is
+ * `null` until a first full time is entered, and again after every segment is cleared; a half-filled picker keeps its
+ * last value. Typing or choosing changes only its time and keeps the date; from `null` the date is today. Bind it
+ * with `v-model`, or set `defaultValue`. A choice arrives as `update:modelValue`, as typing does.
  *
  * The list opens with the trigger, or with Alt+ArrowDown on a segment. DOM focus stays where it is while the list is
  * open, and the highlighted option is named by `aria-activedescendant`. Bind it with `v-model:open`.

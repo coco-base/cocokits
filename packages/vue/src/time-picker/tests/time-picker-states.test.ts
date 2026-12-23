@@ -1,0 +1,207 @@
+// @vitest-environment jsdom
+import { cleanup, screen } from '@testing-library/vue';
+import userEvent from '@testing-library/user-event';
+import { h, nextTick, type VNode } from 'vue';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FormField } from '../../form-field';
+import { mountView } from '../../internal/tests/mount-helpers';
+import { LEVELS, setAt, withLevels } from '../../internal/tests/config-levels';
+import {
+  TimePickerContent,
+  TimePickerField,
+  TimePickerRoot,
+  TimePickerTrigger,
+  provideTimePickerConfig,
+  type TimePickerConfig,
+  type TimePickerOptionConfig,
+} from '../index';
+import { hiddenInput, must, picker, segment, stubTopLayer, trigger } from './fixtures';
+import { at, focused, openFromTrigger, renderPicker } from './harness';
+
+beforeEach(() => {
+  stubTopLayer();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  document.body.innerHTML = '';
+});
+
+interface StateRow {
+  readonly name: string;
+  readonly ui: (props: Record<string, unknown>) => VNode;
+  readonly props?: Record<string, unknown>;
+  readonly disabled: boolean;
+}
+
+describe('TimePicker disabled and read only', () => {
+  it.each<StateRow>([
+    { name: 'disabled by its input', ui: picker, props: { disabled: true }, disabled: true },
+    { name: 'read only by its input', ui: picker, props: { readonly: true }, disabled: false },
+    { name: 'disabled by its FormField', ui: (p) => h(FormField, { disabled: true }, () => picker(p)), disabled: true },
+    {
+      name: 'read only by its FormField',
+      ui: (p) => h(FormField, { readonly: true }, () => picker(p)),
+      disabled: false,
+    },
+    { name: 'disabled by a fieldset', ui: (p) => h('fieldset', { disabled: true }, [picker(p)]), disabled: true },
+  ])('$name', async ({ ui, props = {}, disabled }) => {
+    const user = userEvent.setup();
+    mountView(() => ui(props));
+    await nextTick();
+    await nextTick();
+    expect(trigger().disabled).toBe(true);
+    expect(segment('hour').hasAttribute('tabindex')).toBe(!disabled);
+    expect(hiddenInput()?.disabled).toBe(disabled);
+    await user.click(trigger());
+    segment('hour').focus();
+    await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    cleanup();
+    mountView(() => ui({ ...props, open: true }));
+    await nextTick();
+    await nextTick();
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+});
+
+const noon: TimePickerOptionConfig = ({ value }) => ({ disabled: value.getHours() === 9 && value.getMinutes() === 0 });
+const half: TimePickerOptionConfig = ({ value }) => ({ disabled: value.getMinutes() === 30 });
+const none: TimePickerOptionConfig = () => ({ disabled: false });
+
+describe('TimePicker optionConfig per level', () => {
+  it.each(LEVELS)('reads the optionConfig of the %s level', async (level) => {
+    const set = setAt(level, { app: noon, provider: half, instance: none });
+    const expected = { default: [], 'app-wide': ['9:00 AM'], 'per-component': ['9:30 AM'], instance: [] };
+    const user = userEvent.setup();
+    mountView(
+      withLevels<TimePickerConfig>({
+        componentKey: 'timePicker',
+        provide: provideTimePickerConfig,
+        app: set.app ? { optionConfig: set.app } : undefined,
+        provider: set.provider ? { optionConfig: set.provider } : undefined,
+        content: () => [picker({ min: '09:00', max: '10:00', optionConfig: set.instance })],
+      }),
+    );
+    await user.click(trigger());
+    const options = await screen.findAllByRole('option');
+    expect(options.filter((o) => o.hasAttribute('data-disabled')).map((o) => o.textContent.trim())).toEqual(
+      expected[level],
+    );
+  });
+});
+
+describe('TimePicker list cost, day and tab stop', () => {
+  it('asks optionConfig nothing while closed, also after a value or a prop change', async () => {
+    const optionConfig = vi.fn(half);
+    const host = renderPicker({ props: { optionConfig } });
+    await host.setValue(at(10, 0));
+    await host.setProps({ optionConfig, interval: '15m' });
+    expect(optionConfig).not.toHaveBeenCalled();
+    await openFromTrigger(host);
+    expect(optionConfig).toHaveBeenCalled();
+  });
+
+  it('gives optionConfig a Date on the day of the value', async () => {
+    const optionConfig = vi.fn(none);
+    const host = renderPicker({ value: at(10, 0), props: { optionConfig } });
+    await openFromTrigger(host);
+    const { value } = must(optionConfig.mock.calls[0])[0];
+    expect([value.getFullYear(), value.getMonth(), value.getDate()]).toEqual([2026, 11, 5]);
+  });
+
+  it('renders a content that is no tab stop, whatever the author writes', async () => {
+    const user = userEvent.setup();
+    mountView(() =>
+      h(TimePickerRoot, { 'aria-label': 'Start', locale: 'en-US' }, () => [
+        h(TimePickerField),
+        h(TimePickerTrigger),
+        h(TimePickerContent, { tabindex: 0 }),
+      ]),
+    );
+    await user.click(trigger());
+    expect((await screen.findByRole('listbox')).getAttribute('tabindex')).toBe('-1');
+  });
+});
+
+/** A picker whose trigger is rendered by `triggerNode`. */
+const custom = (triggerNode: () => VNode, props: Record<string, unknown> = {}): VNode =>
+  h(TimePickerRoot, { 'aria-label': 'Start', locale: 'en-US', min: '09:00', max: '10:00', ...props }, () => [
+    h(TimePickerField),
+    triggerNode(),
+    h(TimePickerContent),
+  ]);
+const asDiv = (): VNode => h(TimePickerTrigger, { as: 'div' });
+const asChild = (): VNode => h(TimePickerTrigger, { asChild: true }, () => h('div', 'Pick'));
+const element = (): HTMLElement => must(document.querySelector<HTMLElement>('.cck-time-picker__trigger'));
+
+describe('TimePickerTrigger on a replaced element', () => {
+  it('with as="div" is a combobox with tabindex 0, without type and disabled', () => {
+    mountView(() => custom(asDiv));
+    expect(element().tagName).toBe('DIV');
+    expect(element().getAttribute('role')).toBe('combobox');
+    expect(element().getAttribute('tabindex')).toBe('0');
+    expect(element().hasAttribute('type')).toBe(false);
+    expect(element().hasAttribute('disabled')).toBe(false);
+  });
+
+  it.each([
+    { name: 'disabled', props: { disabled: true } },
+    { name: 'read only', props: { readonly: true } },
+  ])('with as="div" is -1 with aria-disabled while $name', ({ props }) => {
+    mountView(() => custom(asDiv, props));
+    expect(element().getAttribute('tabindex')).toBe('-1');
+    expect(element().getAttribute('aria-disabled')).toBe('true');
+    expect(element().hasAttribute('disabled')).toBe(false);
+  });
+
+  it('with asChild keeps the semantics of the child', () => {
+    mountView(() => custom(() => h(TimePickerTrigger, { asChild: true }, () => h('a', { href: '#t' }, 'Pick'))));
+    expect(element().tagName).toBe('A');
+    expect(element().hasAttribute('type')).toBe(false);
+    expect(element().hasAttribute('tabindex')).toBe(false);
+  });
+
+  const renderings = [
+    { rendering: 'as', node: asDiv },
+    { rendering: 'asChild', node: asChild },
+  ];
+  const ways = [
+    { way: 'Enter', keys: '{Enter}' },
+    { way: 'Space', keys: ' ' },
+    { way: 'a press', keys: null },
+  ];
+  const rows = renderings.flatMap((r) => ways.map((w) => ({ ...r, ...w })));
+
+  const use = async (keys: string | null): Promise<void> => {
+    const user = userEvent.setup();
+    if (keys === null) await user.click(element());
+    else {
+      // A `div` child of `asChild` has no tab stop of its own: the event goes to it directly.
+      element().setAttribute('tabindex', element().getAttribute('tabindex') ?? '-1');
+      element().focus();
+      await user.keyboard(keys);
+    }
+  };
+
+  it.each(rows)('with $rendering opens with $way', async ({ node, keys }) => {
+    mountView(() => custom(node));
+    await use(keys);
+    expect(await screen.findByRole('listbox')).toBeTruthy();
+  });
+
+  it.each(rows)('with $rendering does nothing on $way while disabled', async ({ node, keys }) => {
+    mountView(() => custom(node, { disabled: true }));
+    await use(keys);
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('moves focus off the trigger when it turns read only', async () => {
+    const host = renderPicker();
+    await openFromTrigger(host);
+    trigger().focus();
+    await host.setProps({ readonly: true });
+    expect(focused()).toBe(segment('hour'));
+  });
+});

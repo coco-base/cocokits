@@ -46,7 +46,17 @@ const placement = shallowRef<{ side: OverlaySide; align: OverlayAlign } | null>(
 const presenceGone = shallowRef(true);
 
 /** The names the machine owns on the list; an author's value can never replace them. */
-const RESERVED = ['id', 'role', 'aria-labelledby', 'aria-label', 'data-state', 'data-side', 'data-align', 'class'];
+const RESERVED = [
+  'id',
+  'tabindex',
+  'role',
+  'aria-labelledby',
+  'aria-label',
+  'data-state',
+  'data-side',
+  'data-align',
+  'class',
+];
 const bound = computed(() =>
   mergeProps(
     themeAttrs.value.content,
@@ -121,6 +131,19 @@ watch(
       stop();
       ownLayer.value = null;
     });
+  },
+  { flush: 'post' },
+);
+
+// The highlighted option scrolls into view at the nearest edge after an open or a key move. An open waits until the
+// list is placed: before that it has no final width and no height limit, so there is nothing to scroll.
+let revealed = 0;
+watch(
+  [ctx.reveal, ctx.contentElement, placement],
+  ([tick, content, placed]) => {
+    if (tick === revealed || !content || !placed) return;
+    revealed = tick;
+    content.querySelector('[data-highlighted]')?.scrollIntoView({ block: 'nearest' });
   },
   { flush: 'post' },
 );
