@@ -1,8 +1,20 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, render } from '@testing-library/vue';
-import { afterEach, describe, expect, it } from 'vitest';
-import { indicatorOf, item, keys, treeFixture, type TreeFixture } from './fixtures';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { h } from 'vue';
+import { TreeItem, TreeRoot, type TreeNode } from '../index';
+import {
+  files,
+  getChildren,
+  getKey,
+  indicatorOf,
+  item,
+  keys,
+  treeFixture,
+  type FileNode,
+  type TreeFixture,
+} from './fixtures';
 
 afterEach(cleanup);
 
@@ -98,6 +110,50 @@ describe('Tree pointer', () => {
 });
 
 describe('Tree keyboard', () => {
+  it('leaves the keys of a button inside an item to the button', async () => {
+    const value = vi.fn();
+    const clicked = vi.fn();
+    render({
+      setup: () => () =>
+        h(
+          TreeRoot<FileNode>,
+          {
+            'aria-label': 'Files',
+            items: files,
+            getKey,
+            getChildren,
+            selectionMode: 'multiple',
+            'onUpdate:modelValue': value,
+          },
+          {
+            default: ({ nodes }: { nodes: readonly TreeNode<FileNode>[] }) =>
+              nodes.map((node) =>
+                h(TreeItem, { key: node.key, node }, () => [
+                  node.item.name,
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      onClick: (event: Event) => {
+                        event.preventDefault(); // keeps the click from the item, so only the keys are under test
+                        clicked(node.key);
+                      },
+                    },
+                    'act',
+                  ),
+                ]),
+              ),
+          },
+        ),
+    });
+    const button = item('docs').querySelector('button');
+    button?.focus();
+    await userEvent.keyboard(' a');
+    expect(document.activeElement).toBe(button);
+    expect(value).not.toHaveBeenCalled();
+    expect(clicked.mock.calls).toEqual([['docs']]);
+  });
+
   it('walks the nodes with the arrow keys', async () => {
     mount({ expanded: ['src'] });
     await userEvent.tab();

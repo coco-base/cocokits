@@ -11,7 +11,7 @@ export interface TreeConfig {
    *
    * A config cannot know the item type of your data, so its node is typed `TreeNode<unknown>`.
    *
-   * @defaultValue not set: no node gets a tone, a state or a description
+   * When not set, no node gets a tone, a state or a description.
    */
   readonly nodeConfig?: ((node: TreeNode) => TreeNodeConfig) | undefined;
 }

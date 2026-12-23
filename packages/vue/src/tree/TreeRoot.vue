@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T">
-import { computed, mergeProps, onMounted, provide, shallowRef, useAttrs, useId, useTemplateRef, watch } from 'vue';
+import { computed, mergeProps, provide, shallowRef, useAttrs, useId, useTemplateRef, watch } from 'vue';
 import { createTypeahead } from '@cocokits/cdk/roving-focus';
 import {
   flattenTree,
@@ -7,13 +7,15 @@ import {
   resolveTreeFocusTarget,
   transitionTree,
   treeAnatomy,
+  treeCascades,
   type TreeEvent,
   type TreeItemFacts,
   type TreeNode,
   type TreeState,
 } from '@cocokits/machines/tree';
-import { Primitive, isDevelopment, useThemeAttrs } from '@cocokits/vue-core';
+import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { rootElementOf } from '../internal/root-element';
+import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { toTreeDomProps } from './tree-dom-props';
 import { useTreeConfig } from './tree.config';
 import { TREE_KEY, type TreeItemRegistration } from './tree.context';
@@ -64,7 +66,7 @@ const id = useId();
 const rootRef = useTemplateRef('root');
 const typeahead = createTypeahead();
 
-const cascade = computed(() => props.selectionMode === 'multiple' && (props.propagateSelect || props.bubbleSelect));
+const cascade = computed(() => treeCascades(props));
 
 const nodes = computed(() =>
   flattenTree<T>(props.items, {
@@ -153,14 +155,15 @@ watch(
   { flush: 'post' },
 );
 
-// Development only, after mount, so the server render has no effect.
-onMounted(() => {
-  const element = rootElementOf(rootRef.value);
-  if (!isDevelopment() || !element || element.hasAttribute('aria-label') || element.hasAttribute('aria-labelledby')) {
-    return;
-  }
-  console.warn('CocoKits: <TreeRoot> has no accessible name. Add `aria-label` or `aria-labelledby` to name the tree.');
-});
+useUnnamedWarning(
+  'Tree',
+  {
+    get value() {
+      return rootElementOf(rootRef.value);
+    },
+  },
+  { fix: 'Add an aria-label, or an aria-labelledby that points to an element with text.' },
+);
 
 provide(TREE_KEY, { state, send, register, focusItem, blurItem });
 

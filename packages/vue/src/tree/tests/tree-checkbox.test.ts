@@ -69,6 +69,17 @@ describe('TreeItemCheckbox', () => {
     expect(item('src').getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('draws no default icon in an indeterminate node, also while it stays selected', async () => {
+    mount({ root: { 'aria-label': 'Files', propagateSelect: true } });
+    await userEvent.click(checkboxOf('app'));
+    expect(checkboxOf('app').querySelector('svg')).not.toBeNull();
+    await userEvent.click(checkboxOf('main'));
+    expect(checkboxOf('app').hasAttribute('data-selected')).toBe(true);
+    expect(checkboxOf('app').hasAttribute('data-indeterminate')).toBe(true);
+    expect(checkboxOf('app').querySelector('svg')).toBeNull();
+    expect(checkboxOf('util').querySelector('svg')).not.toBeNull();
+  });
+
   it('draws the check icon only in a selected node, and an author value cannot replace the state', () => {
     mount({ value: ['docs'], root: { 'aria-label': 'Files' } });
     expect(checkboxOf('docs').querySelector('svg')).not.toBeNull();

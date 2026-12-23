@@ -101,6 +101,7 @@ export interface TreeRootProps<T> {
    *
    * @cckSemantic tree.expandedKeys
    * @cckParity Bound with `v-model:expandedKeys`.
+   * @cckDefaultDiffers When not set, the tree keeps its own list, which starts as `defaultExpandedKeys`.
    * @defaultValue []
    */
   readonly expandedKeys?: readonly string[] | undefined;
@@ -128,7 +129,6 @@ export interface TreeRootProps<T> {
    * A `disabled` prop on the item wins over it. The `tone` is a value of the theme's `color` option for the item.
    *
    * @cckSemantic tree.nodeConfig
-   * @defaultValue config, else not set
    */
   readonly nodeConfig?: ((node: TreeNode<T>) => TreeNodeConfig) | undefined;
   /**
@@ -208,7 +208,6 @@ export interface TreeItemProps {
    * tree decides.
    *
    * @cckSemantic tree.item.disabled
-   * @defaultValue not set
    */
   readonly disabled?: boolean | undefined;
   /**
@@ -217,14 +216,12 @@ export interface TreeItemProps {
    * while it has children.
    *
    * @cckSemantic tree.item.expandable
-   * @defaultValue not set
    */
   readonly expandable?: boolean | undefined;
   /**
    * The text a typed character is matched with. When not set, the text content of the node is used.
    *
    * @cckSemantic tree.item.textValue
-   * @defaultValue not set
    */
   readonly textValue?: string | undefined;
   /**
@@ -293,7 +290,8 @@ export interface TreeItemIndicatorProps {
  * `multiple` mode.
  *
  * @remarks A click on it selects or unselects the node, with the cascade of the root, and never opens or closes it.
- * Leave it empty to draw the icon the theme names for it, else a check mark while the node is selected.
+ * Leave it empty to draw the icon the theme names for it, else a check mark while the node is selected and
+ * not indeterminate.
  *
  * @example
  * <TreeItemCheckbox />
