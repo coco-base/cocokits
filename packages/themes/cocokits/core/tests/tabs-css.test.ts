@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { declarationsOf, read, ref, selectorsOf, sizeTokenOf, structureTokenOf, tokensCss } from './css-test-helpers';
+import {
+  declarationsOf,
+  read,
+  ref,
+  selectorsOf,
+  sizeTokenOf,
+  specificity,
+  structureTokenOf,
+  tokensCss,
+} from './css-test-helpers';
 
 const css = read('dist', 'components', 'tabs.css');
 const source = read('src', 'styles', 'components', '_tabs.scss');
@@ -201,6 +210,8 @@ describe('tabs design match', () => {
     ['focus-color', 'focus-2'],
     ['focus-width', 'border-width-2'],
     ['focus-offset', 'spacing-2'],
+    ['button-mark-focus-width', 'size-4'],
+    ['button-mark-inset', 'size-8'],
   ])('structure token %s is %s', (name, value) => {
     expect(own(name)).toBe(ref(value));
   });
@@ -262,16 +273,13 @@ describe('tabs design match', () => {
     );
   });
 
-  it('colors the label at rest, then the selected label after the hover rule, so it wins', () => {
+  it('colors the label at rest and the selected label from their tokens', () => {
     expect(declarationsOf(css, `${triggers}:not(.cck-button, .cck-icon-button)`)).toContain(
       'color: var(--cck-tabs-label-color)',
     );
     expect(declarationsOf(css, `${triggers}:not(.cck-button, .cck-icon-button)[data-selected]`)).toContain(
       'color: var(--cck-tabs-selected-label-color)',
     );
-    expect(
-      css.indexOf(`${triggers}:not(.cck-button, .cck-icon-button):hover:not([data-disabled], :disabled) {`),
-    ).toBeLessThan(css.indexOf(`${triggers}:not(.cck-button, .cck-icon-button)[data-selected] {`));
   });
 
   it.each([
@@ -297,7 +305,8 @@ describe('tabs design match', () => {
       declarationsOf(sheet, `${trigger}:not(.cck-button, .cck-icon-button):hover:not([data-disabled], :disabled)`),
     ).toContain('color: var(--cck-tabs-hover-label-color)');
     expect(declarationsOf(sheet, `${trigger}:not(.cck-button, .cck-icon-button)`)).toContain('cursor: pointer');
-    const disabled = declarationsOf(sheet, `${trigger}[data-disabled],\n  ${trigger}:disabled`) ?? '';
+    const plain = `${trigger}:not(.cck-button, .cck-icon-button)`;
+    const disabled = declarationsOf(sheet, `${plain}[data-disabled],\n  ${plain}:disabled`) ?? '';
     expect(disabled).toContain('opacity: var(--cck-tabs-disabled-opacity)');
     expect(disabled).toContain('cursor: not-allowed');
     expect(disabled).not.toContain('background-color');
@@ -358,10 +367,20 @@ describe('tabs and tab nav items rendered as a Button or an IconButton', () => {
     for (const property of ['display', 'gap', 'min-block-size', 'position', 'z-index']) {
       expect(layout, property).toContain(`${property}:`);
     }
-    for (const property of ['color', 'background-color', 'border', 'padding-inline', 'font-size', 'border-radius']) {
+    for (const property of [
+      'color',
+      'background-color',
+      'border',
+      'padding-inline',
+      'font-size',
+      'border-radius',
+      'opacity',
+    ]) {
       expect(layout, property).not.toContain(`${property}:`);
-      expect(look, property).toContain(`${property}:`);
+      if (property !== 'opacity') expect(look, property).toContain(`${property}:`);
     }
+    const disabled = `${item}${skip}[data-disabled],\n  ${item}${skip}:disabled`;
+    expect(declarationsOf(sheet, disabled)).toContain('opacity:');
     expect(declarationsOf(sheet, `${item}${skip}[${selected}]`)).toContain('color:');
   });
 
@@ -369,7 +388,7 @@ describe('tabs and tab nav items rendered as a Button or an IconButton', () => {
     ['tabs', 'trigger', css],
     ['tab-nav', 'link', navCss],
   ])(
-    'scopes the icon size, radius, focus ring and forced-colors rules of a %s %s away from a Button',
+    'keeps the icon size, radius, ring and forced-colors rules of a %s %s off a Button, its state rules aside',
     (_b, part, sheet) => {
       const itemClass = new RegExp(String.raw`\.cck-[\w-]+__${part}(?![\w-])`);
       const rules = [...sheet.matchAll(/([^{}]+)\{([^}]*)\}/g)]
@@ -380,8 +399,79 @@ describe('tabs and tab nav items rendered as a Button or an IconButton', () => {
             !selector.includes(`__${part}-label`) &&
             /font-size|border-radius|outline|GrayText|HighlightText/.test(body),
         );
-      expect(rules.length).toBeGreaterThan(5);
-      for (const { selector } of rules) expect(selector, selector).toContain(skip);
+      // The state rules of a Button item name it with `:is()`; every other rule skips it.
+      const only = ':is(.cck-button, .cck-icon-button)';
+      for (const { selector } of rules)
+        for (const one of selector.split(/,(?![^()]*\))/))
+          expect(one.includes(skip) || one.includes(only), one).toBe(true);
+      expect(rules.filter(({ selector }) => selector.includes(skip)).length).toBeGreaterThan(5);
     },
   );
+});
+
+describe.each([
+  ['tabs', 'trigger', 'data-selected', css],
+  ['tab-nav', 'link', 'data-active', read('dist', 'components', 'tab-nav.css')],
+])('the states of a Button or IconButton item in %s', (block, part, selected, sheet) => {
+  const list = `.cck-${block} > .cck-${block}__list`;
+  const button = `${list} > .cck-${block}__${part}:is(.cck-button, .cck-icon-button)`;
+  const current = `${button}[${selected}]`;
+  const off = `${current}:is([data-disabled], :disabled)`;
+  const forcedColors = sheet.slice(sheet.indexOf('@media (forced-colors: active)'));
+
+  it('hides the indicator only behind a current Button item', () => {
+    const has = `${list}:has(> .cck-${block}__${part}:is(.cck-button, .cck-icon-button)[${selected}]) > .cck-${block}__indicator`;
+    expect(declarationsOf(sheet, has)).toMatch(/^\s*display: none;\s*$/);
+  });
+
+  it('draws the current bar inside the item, in its label color, clipped to its radius', () => {
+    expect(declarationsOf(sheet, current)).toContain('overflow: clip');
+    const bar = declarationsOf(sheet, `${current}::after`);
+    for (const line of [
+      'position: absolute',
+      'inset-inline: var(--cck-tabs-button-mark-inset)',
+      'inset-block-end: 1px',
+      'block-size: var(--cck-tabs-indicator-line-width)',
+      'background-color: currentColor',
+    ])
+      expect(bar).toContain(line);
+  });
+
+  it('draws the ring inside the item in its label color, and thickens the bar of a current focused one', () => {
+    const ring = declarationsOf(sheet, `${button}:focus-visible`);
+    expect(ring).toContain('outline: var(--cck-tabs-focus-width) solid currentColor');
+    expect(ring).toContain('outline-offset: calc(-1 * (var(--cck-tabs-focus-width) + var(--cck-tabs-focus-offset)))');
+    expect(declarationsOf(sheet, `${current}:focus-visible::after`)).toContain(
+      'block-size: var(--cck-tabs-button-mark-focus-width)',
+    );
+  });
+
+  it('paints bar, ring and current border Highlight in forced colors, and GrayText when also disabled', () => {
+    expect(declarationsOf(forcedColors, current)).toContain('border-color: Highlight');
+    expect(declarationsOf(forcedColors, `${current}::after`)).toContain('background-color: Highlight');
+    expect(declarationsOf(forcedColors, `${button}:focus-visible`)).toContain('outline-color: Highlight');
+    expect(declarationsOf(forcedColors, off)).toContain('border-color: GrayText');
+    expect(declarationsOf(forcedColors, `${off}::after`)).toContain('background-color: GrayText');
+    expect(specificity(off)[1]).toBeGreaterThan(specificity(current)[1]);
+    expect(specificity(current)[1]).toBeGreaterThan(specificity('.cck-button[data-variant][data-disabled]')[1]);
+  });
+});
+
+describe.each([
+  ['tabs', 'trigger', 'data-selected', css],
+  ['tab-nav', 'link', 'data-active', read('dist', 'components', 'tab-nav.css')],
+])('the focused selected plain item of a filled %s in forced colors', (block, part, selected, sheet) => {
+  const filled = ':is([data-variant=border], [data-variant=fill], [data-variant=basic])';
+  const item = `.cck-${block}${filled} > .cck-${block}__list > .cck-${block}__${part}[${selected}]:not(.cck-button, .cck-icon-button)`;
+  const forcedColors = sheet.slice(sheet.indexOf('@media (forced-colors: active)'));
+
+  it('draws its focus ring in HighlightText, over the Highlight ring of the other items', () => {
+    const ring = declarationsOf(forcedColors, `${item}:focus-visible`);
+    expect(ring).toContain('outline-color: HighlightText');
+    // Inside the Highlight block, not on its edge.
+    expect(ring).toContain('outline-offset: calc(-2 * var(--cck-tabs-focus-width))');
+    const other = `.cck-${block} > .cck-${block}__list > .cck-${block}__${part}:not(.cck-button, .cck-icon-button):focus-visible`;
+    expect(declarationsOf(forcedColors, other)).toContain('outline-color: Highlight;');
+    expect(specificity(`${item}:focus-visible`)[1]).toBeGreaterThan(specificity(other)[1]);
+  });
 });

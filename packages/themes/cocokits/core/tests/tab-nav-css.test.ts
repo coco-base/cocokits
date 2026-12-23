@@ -40,7 +40,7 @@ describe('tab-nav output', () => {
     expect(css).toContain(
       '.cck-tab-nav > .cck-tab-nav__list > .cck-tab-nav__link:not(.cck-button, .cck-icon-button)[data-active] {',
     );
-    expect(css).toContain('.cck-tab-nav__link[data-disabled]');
+    expect(css).toContain('.cck-tab-nav__link:not(.cck-button, .cck-icon-button)[data-disabled]');
     expect(css).not.toMatch(/\[aria-|\[role|data-selected|\.cck-tab-nav--|\.is-/);
   });
 

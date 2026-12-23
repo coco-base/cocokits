@@ -23,9 +23,10 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
   $root: '.cck-#{$block}';
   $list: '#{$root} > .cck-#{$block}__list';
   $trigger: '#{$list} > .cck-#{$block}__#{$item}';
-  // A Button or an IconButton rendered as the item keeps its own look: the look rules skip it, the layout and the
-  // indicator still track it.
+  // A Button or an IconButton rendered as the item keeps its own look: the look rules skip it, the layout still tracks
+  // it. It draws its current and focused state itself (`$button`), and no indicator shows behind a current one.
   $look: '#{$trigger}:not(.cck-button, .cck-icon-button)';
+  $button: '#{$trigger}:is(.cck-button, .cck-icon-button)';
   $indicator: '#{$list} > .cck-#{$block}__indicator';
 
   #{$root} {
@@ -178,8 +179,8 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
   }
 
   // `:disabled` covers `<fieldset disabled>`. The tab keeps its look and fades.
-  #{$trigger}[data-disabled],
-  #{$trigger}:disabled {
+  #{$look}[data-disabled],
+  #{$look}:disabled {
     opacity: var(--cck-tabs-disabled-opacity);
     cursor: not-allowed;
   }
@@ -188,6 +189,39 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
   #{$look}:focus-visible {
     outline: var(--cck-tabs-focus-width) solid var(--cck-tabs-focus-color);
     outline-offset: calc(-1 * var(--cck-tabs-focus-width));
+  }
+
+  // The current mark of a Button item: a bar near its bottom edge, in its label color (the indicator color is lost on a
+  // Button fill). The clip keeps the bar on the fill in every radius.
+  #{$button}[#{$selected}] {
+    overflow: clip;
+  }
+
+  #{$button}[#{$selected}]::after {
+    content: '';
+    box-sizing: border-box;
+    position: absolute;
+    inset-inline: var(--cck-tabs-button-mark-inset);
+    inset-block-end: 1px;
+    block-size: var(--cck-tabs-indicator-line-width);
+    background-color: currentColor;
+    pointer-events: none;
+  }
+
+  // Inside the item with a gap, so neither the next Button nor the scrolling list cuts the ring.
+  #{$button}:focus-visible {
+    outline: var(--cck-tabs-focus-width) solid currentColor;
+    outline-offset: calc(-1 * (var(--cck-tabs-focus-width) + var(--cck-tabs-focus-offset)));
+  }
+
+  // The ring runs over the bar, so a thicker bar tells current and focused from focused.
+  #{$button}[#{$selected}]:focus-visible::after {
+    inset-block-end: 0;
+    block-size: var(--cck-tabs-button-mark-focus-width);
+  }
+
+  #{$list}:has(> .cck-#{$block}__#{$item}:is(.cck-button, .cck-icon-button)[#{$selected}]) > .cck-#{$block}__indicator {
+    display: none;
   }
 
   // The indicator is hidden until the base has measured the selected item (on the server and before mount it
@@ -290,10 +324,17 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
       background-color: Highlight;
     }
 
+    // The ring of the selected item is inside it, over the Highlight indicator, so it takes the pair of Highlight. It
+    // moves one width further in: at the edge it would merge with the Canvas around the indicator.
     #{$root}#{$filled}
       > .cck-#{$block}__list
       > .cck-#{$block}__#{$item}[#{$selected}]:not(.cck-button, .cck-icon-button) {
       color: HighlightText;
+
+      &:focus-visible {
+        outline-color: HighlightText;
+        outline-offset: calc(-2 * var(--cck-tabs-focus-width));
+      }
     }
 
     // Forced colors drop shadows, so the list line is a real border; the indicator stays inside the padding box.
@@ -325,6 +366,27 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
 
     #{$look}:focus-visible {
       outline-color: Highlight;
+    }
+
+    #{$button}[#{$selected}] {
+      border-color: Highlight;
+    }
+
+    #{$button}[#{$selected}]::after {
+      background-color: Highlight;
+    }
+
+    #{$button}:focus-visible {
+      outline-color: Highlight;
+    }
+
+    // A current and disabled Button keeps its disabled color.
+    #{$button}[#{$selected}]:is([data-disabled], :disabled) {
+      border-color: GrayText;
+
+      &::after {
+        background-color: GrayText;
+      }
     }
   }
 }

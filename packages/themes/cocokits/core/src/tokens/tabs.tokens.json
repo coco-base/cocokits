@@ -55,6 +55,8 @@
         { "name": "focus-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#focus/2}" } },
         { "name": "focus-width", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Border Width#border-width-2}" } },
         { "name": "focus-offset", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Spacing#spacing-2}" } },
+        { "name": "button-mark-focus-width", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-4}" } },
+        { "name": "button-mark-inset", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-8}" } },
         { "name": "motion-duration", "type": "string", "valuesByMode": { "Default": "200ms" } }
       ]
     }
