@@ -122,6 +122,14 @@ describe('progress bar', () => {
     expect(rule(`${bar}:not(:has(> ${part('label')})) > ${part('track')}`)).toContain('grid-row: 1');
   });
 
+  it('caps the value column at half the root and wraps both texts, a long word too', () => {
+    const bar = '.cck-progress:where(:not([data-shape=circle]))';
+    expect(rule('.cck-progress')).toContain('grid-template-columns: minmax(0, 1fr) fit-content(50%)');
+    for (const name of ['label', 'value']) {
+      expect(rule(`${bar} > ${part(name)}`), name).toContain('overflow-wrap: anywhere');
+    }
+  });
+
   it('sets the value in tabular figures at the end', () => {
     const value = rule(part('value'));
     expect(value).toContain('font-variant-numeric: tabular-nums');
@@ -137,6 +145,14 @@ describe('progress circle', () => {
     expect(track).toContain('inline-size: var(--cck-progress-circle-size)');
     expect(track).toContain('var(--cck-progress-ring-thickness)');
     expect(track).toMatch(/mask: radial-gradient\(farthest-side,/);
+  });
+
+  it('masks with the opaque track token, not a literal colour', () => {
+    const track = rule(`${part('track')}${ring}`);
+    const mask = /mask: ([^;]*);/.exec(track)?.[1] ?? '';
+    expect(mask).toContain('currentColor');
+    expect(mask).not.toMatch(/#|black|rgb\(/);
+    expect(track).toContain('color: var(--cck-progress-track-bg)');
   });
 
   it('draws the done part as a conic gradient of the registered arc', () => {
@@ -191,14 +207,23 @@ describe('progress motion', () => {
 describe('progress forced colors and direction', () => {
   const forced = entryCss.split('@media (forced-colors: active)')[1] ?? '';
 
+  const system = (selector: string): string => declarationsOf(forced, selector) ?? '';
+
   it('draws the track with Canvas and CanvasText and the done part with Highlight', () => {
-    expect(forced).toContain('outline: 1px solid CanvasText');
-    expect(forced).toContain('background-color: Highlight');
+    expect(system(part('track'))).toContain('outline: 1px solid CanvasText');
+    expect(system(part('track'))).toContain('background-color: Canvas;');
+    expect(system(part('indicator'))).toContain('background-color: Highlight');
   });
 
   it('keeps the ring gradient in system colors', () => {
-    expect(forced).toContain('forced-color-adjust: none');
-    expect(forced).toContain('conic-gradient(Highlight var(--_progress-arc), transparent 0)');
+    const indicator = system(`${part('indicator')}[data-shape=circle]`);
+    expect(indicator).toContain('forced-color-adjust: none');
+    expect(indicator).toContain('conic-gradient(Highlight var(--_progress-arc), Canvas 0)');
+    expect(system(`${part('track')}[data-shape=circle]`)).not.toContain('CanvasText');
+  });
+
+  it('gives a resting indeterminate indicator full opacity, over the idle rule', () => {
+    expect(system(`${part('indicator')}[data-indeterminate]`)).toContain('opacity: 1');
   });
 
   it('has no hover, focus, pressed or disabled look, and no physical direction', () => {

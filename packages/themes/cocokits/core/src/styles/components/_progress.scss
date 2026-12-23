@@ -28,7 +28,7 @@ $wait: '[data-indeterminate]';
   .cck-progress {
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) fit-content(50%);
     align-items: center;
     column-gap: var(--cck-progress-gap);
     row-gap: var(--cck-progress-label-gap);
@@ -92,13 +92,15 @@ $wait: '[data-indeterminate]';
   }
 
   // Bar placement. With a label: label and value on row 1, the track under both. Without a label the track shares
-  // row 1 with the value.
+  // row 1 with the value. Both texts wrap, a long word too, and the value takes half of the root at most.
   #{$bar} > #{$label} {
     grid-area: 1 / 1;
+    overflow-wrap: anywhere;
   }
 
   #{$bar} > #{$value} {
     grid-area: 1 / 2;
+    overflow-wrap: anywhere;
   }
 
   #{$bar} > .cck-progress__track {
@@ -133,7 +135,9 @@ $wait: '[data-indeterminate]';
     inline-size: var(--cck-progress-circle-size);
     block-size: var(--cck-progress-circle-size);
     border-radius: 50%;
-    mask: radial-gradient(farthest-side, transparent var(--_ring), #000 calc(var(--_ring) + 0.5px));
+    // A mask reads only alpha, so its opaque stop takes the track color, whatever color the page sets around.
+    color: var(--cck-progress-track-bg);
+    mask: radial-gradient(farthest-side, transparent var(--_ring), currentColor calc(var(--_ring) + 0.5px));
   }
 
   #{$indicator}#{$ring} {
@@ -277,18 +281,21 @@ $wait: '[data-indeterminate]';
 
     #{$indicator} {
       background-color: Highlight;
+    }
+
+    // As specific as the idle rule, so a resting indeterminate indicator is full too.
+    #{$indicator}#{$wait} {
       opacity: 1;
     }
 
     .cck-progress__track#{$ring} {
       outline: none;
-      background-color: CanvasText;
     }
 
     #{$indicator}#{$ring} {
       forced-color-adjust: none;
       background-color: transparent;
-      background-image: conic-gradient(Highlight var(--_progress-arc), transparent 0);
+      background-image: conic-gradient(Highlight var(--_progress-arc), Canvas 0);
     }
   }
 }
