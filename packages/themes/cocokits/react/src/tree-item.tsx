@@ -13,7 +13,7 @@ export type TreeItemColor = TreeOptions['color']['values'][number];
 /** Props of the themed {@link Tree.Item}: the base props plus the cocokits `color`. */
 export interface TreeItemProps extends BaseTreeItemProps {
   /**
-   * Color of the node: the text color, or the danger color for a node that cannot be used.
+   * Color of the node: the text color, or the danger color for a node that needs care.
    */
   readonly color?: TreeItemColor | null | undefined;
 }

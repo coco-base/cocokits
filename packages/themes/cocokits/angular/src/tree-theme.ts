@@ -64,7 +64,7 @@ export class CckTreeTheme {
 })
 export class CckTreeItemTheme {
   /**
-   * Color of the node: the text color, or the danger color for a node that cannot be used.
+   * Color of the node: the text color, or the danger color for a node that needs care.
    */
   readonly color = input<CckTreeItemColor | null>();
 }

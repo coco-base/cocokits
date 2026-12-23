@@ -39,7 +39,7 @@ export interface TreeRootProps<T> extends BaseTreeRootProps<T> {
  */
 export interface TreeItemProps extends BaseTreeItemProps {
   /**
-   * Color of the node: the text color, or the danger color for a node that cannot be used.
+   * Color of the node: the text color, or the danger color for a node that needs care.
    */
   readonly color?: TreeItemColor | null | undefined;
 }
