@@ -3,7 +3,7 @@ import { TIME_FIELD_DEFAULT_LABELS, getTimeFieldUnits, timeFieldAnatomy } from '
 import { SegmentedFieldRootView, useSegmentedFieldRoot } from '../internal/segmented-field-root';
 import { useTimeFieldConfig } from '../internal/time-field-config';
 import TimeFieldInput from './TimeFieldInput.vue';
-import type { TimeFieldRootEmits, TimeFieldRootProps, TimeFieldSegmentItem } from './time-field.types';
+import type { TimeFieldRootEmits, TimeFieldRootProps, FieldSegment } from './time-field.types';
 
 defineOptions({ name: 'CckTimeFieldRoot', inheritAttrs: false });
 
@@ -38,24 +38,24 @@ const emit = defineEmits<TimeFieldRootEmits>();
 
 defineSlots<{
   /**
-   * The segments, laid out by you. Give each entry to a `TimeFieldInput` as its `part`. When not set, the field
+   * The segments, laid out by you. Give each entry to a `TimeFieldInput` as its `segment`. When not set, the field
    * renders one `TimeFieldInput` for each segment.
    *
    * @example
    * <TimeFieldRoot aria-label="Start" v-slot="{ segments }">
-   *   <TimeFieldInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+   *   <TimeFieldInput v-for="s in segments" :key="s.id" :segment="s" />
    * </TimeFieldRoot>
    * @cckSemantic none
    * @cckParity Only this framework lays out the segments in a slot.
    */
   default?(props: {
     /**
-     * The segments in reading order: the unit (`part`), the text to show (`value`) and the `id`.
+     * The segments in reading order. Give each one to a `TimeFieldInput` as its `segment`.
      *
      * @cckSemantic none
      * @cckParity The `segments` of the slot of the reference.
      */
-    segments: readonly TimeFieldSegmentItem[];
+    segments: readonly FieldSegment[];
   }): unknown;
 }>();
 

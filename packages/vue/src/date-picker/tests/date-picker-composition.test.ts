@@ -16,7 +16,7 @@ import {
   DatePickerTrigger,
   DatePickerTriggerIcon,
   DateRangePickerRoot,
-  type DatePickerSegmentItem,
+  type FieldSegment,
 } from '../index';
 import { content, dayButton, mountView, root, settle, stubTopLayer, trigger, ymd } from './fixtures';
 
@@ -79,16 +79,37 @@ describe('DatePicker composition', () => {
     mountView(() =>
       h(DatePickerRoot, rootProps, () =>
         h(DatePickerField, null, {
-          default: ({ segments }: { segments: readonly DatePickerSegmentItem[] }) =>
+          default: ({ segments }: { segments: readonly FieldSegment[] }) =>
             segments.map((item) => {
-              seen.push(item.part);
-              return h(DatePickerInput, { part: item.part, segmentId: item.id, key: item.id });
+              seen.push(item.type);
+              return h(DatePickerInput, { segment: item, key: item.id });
             }),
         }),
       ),
     );
     expect(seen.slice(0, 5)).toEqual(['month', 'literal', 'day', 'literal', 'year']);
     expect(document.querySelectorAll('.cck-date-picker__segment')).toHaveLength(5);
+  });
+
+  it('renders the text and the id of each of two literals through the Field slot', () => {
+    const given: string[] = [];
+    mountView(() =>
+      h(DatePickerRoot, rootProps, () =>
+        h(DatePickerField, null, {
+          default: ({ segments }: { segments: readonly FieldSegment[] }) =>
+            segments
+              .filter((item) => item.type === 'literal')
+              .map((item, index) => {
+                given[index] = item.id;
+                return h(DatePickerInput, { key: item.id, segment: { ...item, text: `<${String(index)}>` } });
+              }),
+        }),
+      ),
+    );
+    const literals = [...document.querySelectorAll('[data-type="literal"]')];
+    expect(literals.map((element) => element.textContent)).toEqual(['<0>', '<1>']);
+    expect(literals.map((element) => element.id)).toEqual(given);
+    expect(new Set(given).size).toBe(2);
   });
 
   it('keeps the behaviour of a trigger written with asChild', async () => {

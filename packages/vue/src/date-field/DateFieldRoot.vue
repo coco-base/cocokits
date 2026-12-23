@@ -3,7 +3,7 @@ import { DATE_FIELD_DEFAULT_LABELS, DATE_FIELD_UNITS, dateFieldAnatomy } from '@
 import { useDateFieldConfig } from '../internal/date-field-config';
 import { SegmentedFieldRootView, useSegmentedFieldRoot } from '../internal/segmented-field-root';
 import DateFieldInput from './DateFieldInput.vue';
-import type { DateFieldRootEmits, DateFieldRootProps, DateFieldSegmentItem } from './date-field.types';
+import type { DateFieldRootEmits, DateFieldRootProps, FieldSegment } from './date-field.types';
 
 defineOptions({ name: 'CckDateFieldRoot', inheritAttrs: false });
 
@@ -36,24 +36,24 @@ const emit = defineEmits<DateFieldRootEmits>();
 
 defineSlots<{
   /**
-   * The segments, laid out by you. Give each entry to a `DateFieldInput` as its `part`. When not set, the field
+   * The segments, laid out by you. Give each entry to a `DateFieldInput` as its `segment`. When not set, the field
    * renders one `DateFieldInput` for each segment.
    *
    * @example
    * <DateFieldRoot aria-label="Birthday" v-slot="{ segments }">
-   *   <DateFieldInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+   *   <DateFieldInput v-for="s in segments" :key="s.id" :segment="s" />
    * </DateFieldRoot>
    * @cckSemantic none
    * @cckParity Only this framework lays out the segments in a slot.
    */
   default?(props: {
     /**
-     * The segments in reading order: the unit (`part`), the text to show (`value`) and the `id`.
+     * The segments in reading order. Give each one to a `DateFieldInput` as its `segment`.
      *
      * @cckSemantic none
      * @cckParity The `segments` of the slot of the reference.
      */
-    segments: readonly DateFieldSegmentItem[];
+    segments: readonly FieldSegment[];
   }): unknown;
 }>();
 

@@ -4,7 +4,7 @@ import { cleanup, screen } from '@testing-library/vue';
 import { h, nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountView } from '../../internal/tests/mount-helpers';
-import { TimeFieldInput, TimeFieldRoot } from '../index';
+import { TimeFieldInput, TimeFieldRoot, type FieldSegment } from '../index';
 import { clock, group, hiddenInputs, hms, must, segment, shown, spinbuttons, types } from './fixtures';
 
 afterEach(() => {
@@ -201,10 +201,8 @@ describe('TimeField parts', () => {
         TimeFieldRoot,
         { 'aria-label': 'Start', locale: 'de-DE', defaultValue: new Date(2026, 11, 5, 9, 5) },
         {
-          default: ({ segments }: { segments: { part: 'hour'; id: string }[] }) =>
-            segments.map((item) =>
-              h(TimeFieldInput, { key: item.id, part: item.part, segmentId: item.id, class: 'mine' }),
-            ),
+          default: ({ segments }: { segments: readonly FieldSegment[] }) =>
+            segments.map((item) => h(TimeFieldInput, { key: item.id, segment: item, class: 'mine' })),
         },
       ),
     );
@@ -219,9 +217,34 @@ describe('TimeField parts', () => {
 
   it('throws a named error for an input outside a root', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    expect(() => mountView(() => h(TimeFieldInput, { part: 'hour' }))).toThrow(
-      'TimeFieldInput must be used inside its field root.',
-    );
+    expect(() =>
+      mountView(() =>
+        h(TimeFieldInput, { segment: { id: 'h', type: 'hour', text: '1', isPlaceholder: false, isEditable: true } }),
+      ),
+    ).toThrow('TimeFieldInput must be used inside its field root.');
     expect(must(true)).toBe(true);
+  });
+});
+
+describe('TimeField slot', () => {
+  it('renders the text and the id of each of two literals', () => {
+    mountView(() =>
+      h(
+        TimeFieldRoot,
+        { 'aria-label': 'Start', locale: 'en-US', granularity: 'second', defaultValue: '2026-12-05T14:35:10' },
+        {
+          default: ({ segments }: { segments: readonly FieldSegment[] }) =>
+            segments
+              .filter((item) => item.type === 'literal')
+              .map((item, index) =>
+                h(TimeFieldInput, { key: item.id, segment: { ...item, text: `<${String(index)}>` } }),
+              ),
+        },
+      ),
+    );
+    const literals = [...document.querySelectorAll('[data-type="literal"]')];
+    expect(literals.length).toBeGreaterThan(1);
+    expect(literals.map((element) => element.textContent)).toEqual(literals.map((_, index) => `<${String(index)}>`));
+    expect(new Set(literals.map((element) => element.id)).size).toBe(literals.length);
   });
 });

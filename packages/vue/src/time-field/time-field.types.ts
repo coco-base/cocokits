@@ -5,13 +5,12 @@ import type {
   SegmentedFieldBaseProps,
   SegmentedFieldEmits,
   SegmentedFieldInputBaseProps,
-  SegmentedFieldSlotItem,
 } from '../internal/segmented-field.types';
 
 export type { FieldSegment, SegmentType, TimeFieldConfig, TimeFieldGranularity, TimeFieldLabels };
 
 /** One entry of the `segments` that `TimeFieldRoot` gives its default slot. */
-export type TimeFieldSegmentItem = SegmentedFieldSlotItem;
+export type TimeFieldSegmentItem = FieldSegment;
 
 /**
  * A field for typing a time one unit at a time: hour, minute, an optional second and, in a 12-hour cycle, AM or PM.
@@ -39,7 +38,7 @@ export type TimeFieldSegmentItem = SegmentedFieldSlotItem;
  * <TimeFieldRoot aria-label="Start" />
  * @example
  * <TimeFieldRoot aria-label="Start" v-slot="{ segments }">
- *   <TimeFieldInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+ *   <TimeFieldInput v-for="s in segments" :key="s.id" :segment="s" />
  * </TimeFieldRoot>
  *
  * @cckPart root
@@ -106,7 +105,7 @@ export type TimeFieldRootEmits = SegmentedFieldEmits;
  *
  * @example
  * <TimeFieldRoot aria-label="Start" v-slot="{ segments }">
- *   <TimeFieldInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+ *   <TimeFieldInput v-for="s in segments" :key="s.id" :segment="s" />
  * </TimeFieldRoot>
  *
  * @cckPart segment

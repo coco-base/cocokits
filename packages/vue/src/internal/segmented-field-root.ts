@@ -1,4 +1,4 @@
-import { defineComponent, h, useAttrs, type Component, type PropType } from 'vue';
+import { defineComponent, h, renderSlot, useAttrs, type Component, type PropType } from 'vue';
 import { useLocale, useThemeAttrs, Primitive, type AsTag } from '@cocokits/vue-core';
 import type { Anatomy, AnatomyPart } from '@cocokits/shared';
 import { Nodes } from './own-content';
@@ -101,11 +101,10 @@ export const SegmentedFieldRootView: Component = defineComponent({
   setup(props, { slots }) {
     return () =>
       h(Primitive, { ref: props.handle.setRoot, ...props.bound, as: props.as }, () => [
-        slots.default
-          ? slots.default({ segments: props.handle.slotItems.value })
-          : props.handle.segments.value.map((segment) =>
-              h(props.input, { key: segment.id, part: segment.type, segmentId: segment.id }),
-            ),
+        // `renderSlot` shows the fallback when the slot gives nothing, as when a wrapper forwards an empty one.
+        renderSlot(slots, 'default', { segments: props.handle.segments.value }, () =>
+          props.handle.segments.value.map((segment) => h(props.input, { key: segment.id, segment })),
+        ),
         h(Nodes, { nodes: props.handle.hiddenInputs() }),
       ]);
   },

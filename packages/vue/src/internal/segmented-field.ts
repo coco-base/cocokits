@@ -162,9 +162,6 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
 
   const parts = computed(() => getSegmentedFieldProps(state.value, context.value));
   const segments = computed(() => getFieldSegments(state.value, context.value));
-  const slotItems = computed(() =>
-    segments.value.map((segment) => ({ part: segment.type, value: segment.text, id: segment.id })),
-  );
   useUnnamedWarning(args.componentName, rootElement, { fix: NAME_FIX });
 
   // The segments are the root's children, or the children of a part inside it (the field part of a picker).
@@ -294,7 +291,6 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
 
   return {
     segments,
-    slotItems,
     parts,
     setRoot: (instance) => {
       root.value = instance;

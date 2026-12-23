@@ -2,10 +2,15 @@ import type { Component } from 'vue';
 import type { AsTag } from '@cocokits/vue-core';
 import type { DatePickerPosition } from '@cocokits/machines/date-picker';
 import type { PopoverContentEmits, PopoverContentProps } from '../popover';
-import type { SegmentedFieldInputBaseProps, SegmentedFieldSlotItem } from '../internal/segmented-field.types';
+import type { FieldSegment, SegmentedFieldInputBaseProps } from '../internal/segmented-field.types';
 
-/** Props that a part that renders an element shares: the tag to render, or the child to merge onto. */
-interface DatePickerElementProps {
+/**
+ * Props that a part that renders an element shares: the tag to render, or the child to merge onto. Exported so the
+ * declarations of the parts can name it; not part of the entry point.
+ *
+ * @internal
+ */
+export interface DatePickerElementProps {
   /**
    * The tag or component to render in place of the element of the part. The part keeps its attributes, state and
    * handlers. It is ignored with `asChild`.
@@ -27,18 +32,18 @@ interface DatePickerElementProps {
 }
 
 /** One entry of the `segments` that `DatePickerField` gives its default slot. */
-export type DatePickerSegmentItem = SegmentedFieldSlotItem;
+export type DatePickerSegmentItem = FieldSegment;
 
 /**
  * The segments of one date: year, month and day in the order of the locale, and the fixed text between them. It
  * renders a `<span>` that holds one `<span>` for each segment. A range picker has two, named by `position`.
  *
  * Use the default slot to lay out the segments yourself: it gets `segments`, and each entry goes to a
- * `DatePickerInput` as its `part`.
+ * `DatePickerInput` as its `segment`.
  *
  * @example
  * <DatePickerField v-slot="{ segments }">
- *   <DatePickerInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+ *   <DatePickerInput v-for="s in segments" :key="s.id" :segment="s" />
  * </DatePickerField>
  *
  * @cckPart field
@@ -64,7 +69,7 @@ export interface DatePickerFieldProps extends DatePickerElementProps {
  *
  * @example
  * <DatePickerField v-slot="{ segments }">
- *   <DatePickerInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+ *   <DatePickerInput v-for="s in segments" :key="s.id" :segment="s" />
  * </DatePickerField>
  *
  * @cckPart segment
@@ -124,7 +129,32 @@ export type DatePickerTriggerIconProps = DatePickerElementProps;
  *
  * @cckPart content
  */
-export type DatePickerContentProps = PopoverContentProps;
+export interface DatePickerContentProps extends PopoverContentProps {
+  /**
+   * The gap in pixels between the box of the picker and the popup. When not set, the popup takes the `--side-offset`
+   * value of the theme.
+   *
+   * @cckSemantic none
+   * @cckParity Not available in every framework.
+   */
+  readonly sideOffset?: number | undefined;
+  /**
+   * How far, in pixels, the popup moves along the edge of the box, away from the aligned edge. It has no effect with
+   * `align="center"`.
+   *
+   * @cckSemantic none
+   * @cckParity Not available in every framework.
+   * @defaultValue 0
+   */
+  readonly alignOffset?: number | undefined;
+  /**
+   * How the popup lines up along the edge of the box. It moves to stay in view, and `data-align` gives the result.
+   * The `align` of a popover config does not change it.
+   *
+   * @defaultValue 'start'
+   */
+  readonly align?: PopoverContentProps['align'];
+}
 
 /** The events of the {@link DatePickerContentProps | DatePickerContent}: those of the `PopoverContent`. */
 export type DatePickerContentEmits = PopoverContentEmits;

@@ -12,35 +12,6 @@ import type { AsTag } from '@cocokits/vue-core';
 
 export type { FieldSegment, SegmentType };
 
-/**
- * One entry of the `segments` the root gives its default slot: the unit (or `literal`), the text to show and the id
- * of the segment. Give `part` to a `Input`; a `literal` also needs `id` as its `segment-id`.
- */
-export interface SegmentedFieldSlotItem {
-  /**
-   * The unit this segment edits, or `literal` for the fixed text between two units.
-   *
-   * @cckSemantic none
-   * @cckParity The `part` of a segment of the slot.
-   */
-  readonly part: SegmentType;
-  /**
-   * The text the segment shows: the number, the label of an empty unit, or the separator.
-   *
-   * @cckSemantic none
-   * @cckParity The `value` of a segment of the slot.
-   */
-  readonly value: string;
-  /**
-   * The id of the segment, unique in the field. A `literal` appears more than once, so its `Input` takes this id as
-   * `segment-id`.
-   *
-   * @cckSemantic none
-   * @cckParity Only this framework has this member.
-   */
-  readonly id: string;
-}
-
 /** The change events of the Date field and the Time field. */
 export interface SegmentedFieldEmits {
   /**
@@ -227,21 +198,12 @@ export interface SegmentedFieldBaseProps {
 /** The props of an `Input`, the part that shows one segment. */
 export interface SegmentedFieldInputBaseProps {
   /**
-   * The unit this part shows: one of the `part` values of the `segments` the root gives its default slot. Give it
-   * the `part` of one entry. An `Input` of a unit the field does not show renders nothing.
+   * The segment to show: one entry of the `segments` that the default slot above the part gets.
    *
    * @cckSemantic none
-   * @cckParity The `part` prop of the segment input.
+   * @cckParity The segment this part shows, given by the `segments` of a slot.
    */
-  readonly part: SegmentType;
-  /**
-   * The id of the segment, from the `id` of an entry of the slot. A `literal` appears more than once, so it needs
-   * this to find its own text; a unit does not. When not set, the first segment of the `part` is used.
-   *
-   * @cckSemantic none
-   * @cckParity Only this framework has this member.
-   */
-  readonly segmentId?: string | undefined;
+  readonly segment: FieldSegment;
 }
 
 /** The facts the caller gives the hook: the engine context without what the hook itself tracks. */
@@ -286,8 +248,6 @@ export interface SegmentedFieldArgs<R extends string = never> {
 export interface SegmentedFieldHandle<R extends string = never> {
   /** The segments in reading order. */
   readonly segments: ComputedRef<readonly FieldSegment[]>;
-  /** The segments as the root gives them to its default slot. */
-  readonly slotItems: ComputedRef<readonly SegmentedFieldSlotItem[]>;
   /** The machine's props of the field: the root, the hidden input, the field control. */
   readonly parts: ComputedRef<SegmentedFieldParts>;
   /** The function ref of the root part: it receives the component instance of the `Primitive`. */

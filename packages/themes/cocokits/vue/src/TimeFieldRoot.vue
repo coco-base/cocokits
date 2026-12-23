@@ -3,7 +3,7 @@ import { inject, useTemplateRef } from 'vue';
 import {
   TimeFieldRoot as BaseTimeFieldRoot,
   type TimeFieldRootEmits,
-  type TimeFieldSegmentItem,
+  type FieldSegment,
 } from '@cocokits/vue/time-field';
 import { provideThemeOptions } from '@cocokits/vue-core';
 import { resolveInheritedValue } from '@cocokits/theme-cocokits';
@@ -46,7 +46,7 @@ const emit = defineEmits<TimeFieldRootEmits>();
 
 defineSlots<{
   /**
-   * The segments, laid out by you. Give each entry to a `TimeFieldInput` as its `part`. When not set, the field renders
+   * The segments, laid out by you. Give each entry to a `TimeFieldInput` as its `segment`. When not set, the field renders
    * one `TimeFieldInput` for each segment.
    *
    * @cckSemantic none
@@ -54,12 +54,12 @@ defineSlots<{
    */
   default?(props: {
     /**
-     * The segments in reading order: the unit (`part`), the text to show (`value`) and the `id`.
+     * The segments in reading order. Give each one to a `TimeFieldInput` as its `segment`.
      *
      * @cckSemantic none
      * @cckParity The `segments` of the slot of the reference.
      */
-    segments: readonly TimeFieldSegmentItem[];
+    segments: readonly FieldSegment[];
   }): unknown;
 }>();
 

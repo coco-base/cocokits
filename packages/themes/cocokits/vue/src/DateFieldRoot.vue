@@ -3,7 +3,7 @@ import { inject, useTemplateRef } from 'vue';
 import {
   DateFieldRoot as BaseDateFieldRoot,
   type DateFieldRootEmits,
-  type DateFieldSegmentItem,
+  type FieldSegment,
 } from '@cocokits/vue/date-field';
 import { provideThemeOptions } from '@cocokits/vue-core';
 import { resolveInheritedValue } from '@cocokits/theme-cocokits';
@@ -44,7 +44,7 @@ const emit = defineEmits<DateFieldRootEmits>();
 
 defineSlots<{
   /**
-   * The segments, laid out by you. Give each entry to a `DateFieldInput` as its `part`. When not set, the field renders
+   * The segments, laid out by you. Give each entry to a `DateFieldInput` as its `segment`. When not set, the field renders
    * one `DateFieldInput` for each segment.
    *
    * @cckSemantic none
@@ -52,12 +52,12 @@ defineSlots<{
    */
   default?(props: {
     /**
-     * The segments in reading order: the unit (`part`), the text to show (`value`) and the `id`.
+     * The segments in reading order. Give each one to a `DateFieldInput` as its `segment`.
      *
      * @cckSemantic none
      * @cckParity The `segments` of the slot of the reference.
      */
-    segments: readonly DateFieldSegmentItem[];
+    segments: readonly FieldSegment[];
   }): unknown;
 }>();
 

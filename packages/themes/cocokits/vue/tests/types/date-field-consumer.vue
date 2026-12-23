@@ -11,7 +11,7 @@ const text = ref<string | null>('2026-12-05');
   <DateFieldRoot v-model="day" aria-label="Day" size="lg" />
   <DateFieldRoot :model-value="text" aria-label="Day" default-value="2026-12-05" />
   <DateFieldRoot aria-label="Day" v-slot="{ segments }">
-    <DateFieldInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+    <DateFieldInput v-for="s in segments" :key="s.id" :segment="s" />
   </DateFieldRoot>
   <!-- @vue-expect-error `xl` is no size of the theme -->
   <DateFieldRoot aria-label="Day" size="xl" />

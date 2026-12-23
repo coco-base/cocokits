@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/vue';
 import { h, nextTick, ref, type Component, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DateFieldRoot as BaseDateFieldRoot } from '@cocokits/vue/date-field';
+import { DateFieldRoot as BaseDateFieldRoot, type FieldSegment } from '@cocokits/vue/date-field';
 import { TimeFieldRoot as BaseTimeFieldRoot } from '@cocokits/vue/time-field';
 import { ThemeProvider } from '@cocokits/vue-core';
 import { cocokitsThemeConfig } from '@cocokits/theme-cocokits';
@@ -123,8 +123,8 @@ describe('theme DateFieldRoot value and slot', () => {
           DateFieldRoot,
           { 'data-testid': 'root', ariaLabel: 'Birthday' },
           {
-            default: ({ segments }: { segments: readonly { part: never; id: string }[] }) =>
-              segments.map((s) => h(DateFieldInput, { key: s.id, part: s.part, segmentId: s.id })),
+            default: ({ segments }: { segments: readonly FieldSegment[] }) =>
+              segments.map((s) => h(DateFieldInput, { key: s.id, segment: s })),
           },
         ),
       ),

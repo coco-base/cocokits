@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useAttrs } from 'vue';
+import { useAttrs } from 'vue';
 import { timeFieldAnatomy } from '@cocokits/machines/time-field';
 import { useThemeAttrs } from '@cocokits/vue-core';
 import { SegmentElement, useSegmentedFieldContext } from '../internal/segmented-field';
@@ -7,7 +7,7 @@ import type { TimeFieldInputProps } from './time-field.types';
 
 defineOptions({ name: 'CckTimeFieldInput', inheritAttrs: false });
 
-const props = withDefaults(defineProps<TimeFieldInputProps>(), { segmentId: undefined });
+const props = defineProps<TimeFieldInputProps>();
 
 defineSlots<{
   /**
@@ -15,7 +15,7 @@ defineSlots<{
    * label of an empty unit, or the separator.
    *
    * @example
-   * <TimeFieldInput :part="s.part" :segment-id="s.id"><b>{{ s.value }}</b></TimeFieldInput>
+   * <TimeFieldInput :segment="s"><b>{{ s.text }}</b></TimeFieldInput>
    * @cckSemantic none
    * @cckParity Replaces the text of the segment.
    */
@@ -25,15 +25,10 @@ defineSlots<{
 const attrs = useAttrs();
 const handle = useSegmentedFieldContext('TimeFieldInput');
 const themeAttrs = useThemeAttrs(timeFieldAnatomy);
-const segment = computed(() =>
-  handle.segments.value.find((entry) =>
-    props.segmentId === undefined ? entry.type === props.part : entry.id === props.segmentId,
-  ),
-);
 </script>
 
 <template>
-  <SegmentElement v-if="segment" v-bind="attrs" :handle="handle" :segment="segment" :theme-attrs="themeAttrs.segment">
-    <slot>{{ segment.text }}</slot>
+  <SegmentElement v-bind="attrs" :handle="handle" :segment="props.segment" :theme-attrs="themeAttrs.segment">
+    <slot>{{ props.segment.text }}</slot>
   </SegmentElement>
 </template>

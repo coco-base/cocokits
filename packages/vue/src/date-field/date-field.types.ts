@@ -5,13 +5,12 @@ import type {
   SegmentedFieldBaseProps,
   SegmentedFieldEmits,
   SegmentedFieldInputBaseProps,
-  SegmentedFieldSlotItem,
 } from '../internal/segmented-field.types';
 
 export type { DateFieldConfig, DateFieldLabels, FieldSegment, SegmentType };
 
 /** One entry of the `segments` that `DateFieldRoot` gives its default slot. */
-export type DateFieldSegmentItem = SegmentedFieldSlotItem;
+export type DateFieldSegmentItem = FieldSegment;
 
 /**
  * A field for typing a date one unit at a time: year, month and day. The root is a `<div role="group">` that holds
@@ -40,7 +39,7 @@ export type DateFieldSegmentItem = SegmentedFieldSlotItem;
  * <DateFieldRoot aria-label="Birthday" default-value="2026-12-05" />
  * @example
  * <DateFieldRoot aria-label="Birthday" v-slot="{ segments }">
- *   <DateFieldInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+ *   <DateFieldInput v-for="s in segments" :key="s.id" :segment="s" />
  * </DateFieldRoot>
  *
  * @cckPart root
@@ -87,7 +86,7 @@ export type DateFieldRootEmits = SegmentedFieldEmits;
  *
  * @example
  * <DateFieldRoot aria-label="Birthday" v-slot="{ segments }">
- *   <DateFieldInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+ *   <DateFieldInput v-for="s in segments" :key="s.id" :segment="s" />
  * </DateFieldRoot>
  *
  * @cckPart segment

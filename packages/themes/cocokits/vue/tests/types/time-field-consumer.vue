@@ -9,7 +9,7 @@ const time = ref<Date | null>(null);
 <template>
   <TimeFieldRoot v-model="time" aria-label="Start" size="sm" granularity="second" :hour-cycle="12" />
   <TimeFieldRoot aria-label="Start" v-slot="{ segments }">
-    <TimeFieldInput v-for="s in segments" :key="s.id" :part="s.part" :segment-id="s.id" />
+    <TimeFieldInput v-for="s in segments" :key="s.id" :segment="s" />
   </TimeFieldRoot>
   <!-- @vue-expect-error `xl` is no size of the theme -->
   <TimeFieldRoot aria-label="Start" size="xl" />
