@@ -248,7 +248,7 @@ describe('Collapsible presence and size', () => {
 describe('Collapsible focus when closing', () => {
   const template = `
     <cck-collapsible [open]="open">
-      <button cckCollapsibleTrigger id="head" [disabled]="false">Head</button>
+      <button cckCollapsibleTrigger id="head">Head</button>
       <cck-collapsible-content><button type="button" id="inner" (click)="open = false">Inner</button></cck-collapsible-content>
     </cck-collapsible>`;
 
@@ -288,6 +288,23 @@ describe('Collapsible focus when closing', () => {
     expect(document.activeElement).toBe(document.getElementById('elsewhere'));
     await user.click(must(document.getElementById('head')));
     expect(document.activeElement).toBe(document.getElementById('head'));
+  });
+
+  it('does not move focus to the trigger of a disabled collapsible', async () => {
+    const { fixture } = await render(
+      `<cck-collapsible disabled [open]="open">
+        <button cckCollapsibleTrigger id="head">Head</button>
+        <cck-collapsible-content><button type="button" id="inner">Inner</button></cck-collapsible-content>
+      </cck-collapsible>`,
+      { imports, componentProperties: { open: true } },
+    );
+    must(document.getElementById('inner')).focus();
+    expect(document.activeElement).toBe(document.getElementById('inner'));
+    fixture.componentInstance.open = false;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('cck-collapsible')?.getAttribute('data-state')).toBe('closed');
+    expect(document.activeElement).not.toBe(document.getElementById('head'));
   });
 
   it('does not move focus when the only trigger is inside the content', async () => {
