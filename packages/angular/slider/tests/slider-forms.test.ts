@@ -136,11 +136,34 @@ describe('Slider forms', () => {
     expect(reasons.at(-1)).toBe('form-reset');
   });
 
+  it('shows an off-grid value snapped and a form reset emits that shown number', async () => {
+    const changes: unknown[] = [];
+    const details: unknown[][] = [];
+    const { container } = await render(
+      `<form><cck-slider step="10" aria-label="V" [value]="33" (valueChange)="changes.push($event)"
+         (valueChangeDetails)="details.push([$event.value, $event.reason])"><input cckSliderThumb /></cck-slider></form>`,
+      { imports: [...CckSliderImports], componentProperties: { changes, details } },
+    );
+    const input = must(inputs()[0]);
+    expect(input.value).toBe('30');
+    input.focus();
+    await userEvent.setup().keyboard('{ArrowRight}');
+    expect(input.value).toBe('40');
+    must(container.querySelector('form')).reset();
+    await nextTask();
+    expect(input.value).toBe('30');
+    expect(changes.at(-1)).toBe(30);
+    expect(details.at(-1)).toEqual([30, 'form-reset']);
+  });
+
   it('disables the inputs in a disabled fieldset', async () => {
-    await render(`<fieldset disabled><cck-slider aria-label="V"><input cckSliderThumb /></cck-slider></fieldset>`, {
-      imports: [...CckSliderImports],
-    });
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    const { fixture } = await render(
+      `<fieldset disabled><cck-slider aria-label="V"><input cckSliderThumb /></cck-slider></fieldset>`,
+      {
+        imports: [...CckSliderImports],
+      },
+    );
+    await fixture.whenStable();
     expect(must(inputs()[0]).matches(':disabled')).toBe(true);
   });
 });
