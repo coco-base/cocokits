@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react';
+import type { OverlayAlign } from '@cocokits/cdk/positioning';
 import type { RenderProp } from '../internal/render-element';
 import type { FieldSegment, SegmentedFieldSegmentBaseProps } from '../internal/segmented-field.types';
 import type { PopoverContentProps, PopoverTriggerProps } from '../popover';
@@ -137,7 +138,7 @@ export interface DatePickerContentProps extends PopoverContentProps {
    *
    * @defaultValue 'start'
    */
-  readonly align?: PopoverContentProps['align'];
+  readonly align?: OverlayAlign | undefined;
   /**
    * The gap in pixels between the trigger and the content. When not set, the content takes the `--side-offset` value
    * of the theme.
