@@ -89,6 +89,24 @@ describe('Slider in a native form', () => {
     for (const name of ['touched', 'dirty', 'submitted']) expect(root().hasAttribute(`data-${name}`), name).toBe(false);
   });
 
+  it('restores and emits the value shown at mount, not an off-grid prop, on a reset', async () => {
+    const change = vi.fn();
+    mountView(() =>
+      h('form', null, [one({ name: 'volume', defaultValue: 33, step: 10, 'onUpdate:modelValue': change })]),
+    );
+    expect(entries('volume')).toEqual(['30']);
+    const user = userEvent.setup();
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+    expect(entries('volume')).toEqual(['40']);
+    change.mockClear();
+    form().reset();
+    await nextTask();
+    await nextTick();
+    expect(change.mock.calls).toEqual([[30]]);
+    expect(inputs()[0].value).toBe('30');
+  });
+
   it('puts the inputs back on a reset when the value had not moved', async () => {
     mountView(() => h('form', null, [pair({ name: 'price' })]));
     inputs()[1].value = '55';

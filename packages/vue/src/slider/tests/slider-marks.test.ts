@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup } from '@testing-library/vue';
-import { h, type VNode } from 'vue';
+import { cleanup, fireEvent, screen } from '@testing-library/vue';
+import { h, nextTick, ref, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountView } from '../../internal/tests/mount-helpers';
 import { SliderMark, SliderMarks, SliderRange, SliderRoot, SliderThumb, SliderTrack } from '../index';
+import { boxTrack, inputs, press, release } from './fixtures';
 
 afterEach(() => {
   cleanup();
@@ -88,6 +89,44 @@ describe('SliderMarks', () => {
     mountView(() => slider({ defaultValue: 40, step: 1 }));
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0]?.[0])).toContain('automatic marks');
+  });
+
+  it('logs each mark warning once per mark, also when it comes back', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const value = ref(150);
+    mountView(() => slider({}, () => [h(SliderMark, { value: value.value })]));
+    for (const next of [50, 150]) {
+      value.value = next;
+      await nextTick();
+    }
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives the 50 mark data-in-range when the value moves from 49 to 50', async () => {
+    mountView(() =>
+      slider({ defaultValue: 49 }, () => [
+        h(SliderMark, { value: 0 }),
+        h(SliderMark, { value: 50 }, () => 'Half'),
+        h(SliderMark, { value: 100 }),
+      ]),
+    );
+    expect(marks()[1]?.hasAttribute('data-in-range')).toBe(false);
+    await fireEvent.keyDown(inputs()[0], { key: 'ArrowRight' });
+    expect(inputs()[0].value).toBe('50');
+    expect(marks()[1]?.hasAttribute('data-in-range')).toBe(true);
+  });
+
+  it('a press on the label of a mark at 75 percent sets 75 once and focuses the thumb', async () => {
+    const change = vi.fn();
+    mountView(() =>
+      slider({ defaultValue: 10, 'onUpdate:modelValue': change }, () => [h(SliderMark, { value: 75 }, () => 'High')]),
+    );
+    const track = boxTrack(200);
+    await press(screen.getByText('High'), { clientX: 150 });
+    await release(track, { clientX: 150 });
+    expect(inputs()[0].value).toBe('75');
+    expect(change.mock.calls).toEqual([[75]]);
+    expect(document.activeElement).toBe(inputs()[0]);
   });
 
   it('merges class, style and attributes, and supports as', () => {

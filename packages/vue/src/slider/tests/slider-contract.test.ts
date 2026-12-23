@@ -4,7 +4,7 @@ import { h, nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { must } from '../../internal/tests/choice-helpers';
 import { mountView } from '../../internal/tests/mount-helpers';
-import { SliderRoot, SliderThumb, SliderTrack } from '../index';
+import { SliderRoot, SliderThumb, SliderTrack, SliderValue } from '../index';
 import { inputs, one, pair, root, values } from './fixtures';
 
 afterEach(() => {
@@ -30,6 +30,32 @@ describe('Slider DOM contract', () => {
     expect(value.getAttribute('aria-live')).toBe('off');
     expect(value.getAttribute('for')).toBe(inputs()[0].id);
     expect(value.textContent).toBe('25');
+  });
+
+  it('shows only the value text in the Value part: a slot text under `as` does not replace it', () => {
+    mountView(() =>
+      h(SliderRoot, { ariaLabel: 'Volume', defaultValue: 25 }, () => [
+        h(SliderTrack, null, () => h(SliderThumb)),
+        h(SliderValue, { as: 'strong' }, () => 'mine'),
+      ]),
+    );
+    expect(document.querySelector('.cck-slider__value')?.textContent).toBe('25');
+  });
+
+  it('writes the value text into the `asChild` host of the Value part, also after a change', async () => {
+    const value = ref(25);
+    mountView(() =>
+      h(SliderRoot, { ariaLabel: 'Volume', modelValue: value.value }, () => [
+        h(SliderTrack, null, () => h(SliderThumb)),
+        h(SliderValue, { asChild: true }, () => h('span')),
+      ]),
+    );
+    const host = must(document.querySelector('.cck-slider__value'));
+    expect(host.tagName).toBe('SPAN');
+    expect(host.textContent).toBe('25');
+    value.value = 40;
+    await nextTick();
+    expect(host.textContent).toBe('40');
   });
 
   it('writes only the three geometry variables as inline style', () => {
@@ -173,14 +199,32 @@ describe('Slider names', () => {
     );
   });
 
-  it('warns once in development for one thumb with no name', async () => {
+  it('warns once in development for one thumb with no name', () => {
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame'] });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     mountView(() => h(SliderRoot, null, () => h(SliderTrack, null, () => h(SliderThumb))));
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+    vi.advanceTimersToNextFrame();
+    vi.advanceTimersToNextFrame();
+    vi.useRealTimers();
     expect(
       warn.mock.calls.map(([text]) => String(text)).filter((text) => text.includes('no accessible name')),
     ).toHaveLength(1);
+  });
+});
+
+describe('Slider development messages', () => {
+  it('logs each error and warning once, also when another is added or it comes back', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const step = ref(1);
+    mountView(() => one({ modelValue: [20, 80], step: step.value }));
+    await nextTick();
+    for (const next of [0, 1, 0]) {
+      step.value = next;
+      await nextTick();
+    }
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -4,7 +4,7 @@ import { getSliderMarkIssues, getSliderProps, resolveSliderScale, sliderAnatomy 
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { useSliderContext } from './slider.context';
 import type { SliderMarkProps } from './slider.types';
-import { useMarkWarnings } from './use-mark-warnings';
+import { useIssueLog } from './use-issue-log';
 
 defineOptions({ name: 'CckSliderMark', inheritAttrs: false });
 
@@ -25,9 +25,7 @@ const ctx = useSliderContext('SliderMark');
 const attrs = useAttrs();
 const themeAttrs = useThemeAttrs(sliderAnatomy);
 const mark = computed(() => getSliderProps(ctx.state.value, () => undefined, ctx.field.value).mark(props.value));
-useMarkWarnings(
-  computed(() => getSliderMarkIssues(resolveSliderScale(ctx.state.value), [props.value]).map((issue) => issue.message)),
-);
+useIssueLog(computed(() => getSliderMarkIssues(resolveSliderScale(ctx.state.value), [props.value])));
 
 // The attrs are not reactive, so the template reads them through a function.
 const bound = (): Record<string, unknown> => mergeProps(themeAttrs.value.mark, attrs, { ...mark.value });

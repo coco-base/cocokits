@@ -3,7 +3,6 @@ import {
   computed,
   mergeProps,
   nextTick,
-  onMounted,
   provide,
   ref,
   shallowRef,
@@ -25,7 +24,7 @@ import {
   type SliderTransition,
   type SliderValue,
 } from '@cocokits/machines/slider';
-import { isDevelopment, Primitive, useFormParticipation, useLocale, useThemeAttrs } from '@cocokits/vue-core';
+import { Primitive, useFormParticipation, useLocale, useThemeAttrs } from '@cocokits/vue-core';
 import { nonEmpty, useFormFieldContext } from '../internal/form-field-context';
 import { rootElementOf } from '../internal/root-element';
 import { omit } from '../internal/record';
@@ -35,6 +34,7 @@ import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { SLIDER_KEY } from './slider.context';
 import { useSliderConfig } from './slider.config';
 import type { SliderRootEmits, SliderRootProps } from './slider.types';
+import { useIssueLog } from './use-issue-log';
 
 defineOptions({ name: 'CckSliderRoot', inheritAttrs: false });
 
@@ -101,8 +101,6 @@ const baseId = useId();
 const themeAttrs = useThemeAttrs(sliderAnatomy);
 const config = useSliderConfig(() => ({ labels: props.labels }));
 const locale = useLocale(() => props.locale);
-// What a form reset restores: the value at mount.
-const mountValue: SliderValue = props.modelValue ?? props.defaultValue ?? props.min ?? 0;
 const model = useDefaultModel(props, 'modelValue', props.defaultValue);
 
 const inputs: (HTMLInputElement | null)[] = [];
@@ -179,24 +177,12 @@ const fieldArg = computed(() =>
 const ignore = (): void => undefined;
 const parts = computed(() => getSliderProps(state.value, ignore, fieldArg.value));
 const shown = computed(() => sliderValues(parts.value.shown));
+// What a form reset restores: the value shown at mount, so an off-grid or out-of-range value comes back repaired.
+const mountValue: SliderValue = parts.value.shown;
 
 useUnnamedWarning('Slider', firstInput, { fix: NAME_FIX });
 
-// The problems the machine found, once for each text, in development only.
-onMounted(() => {
-  if (!isDevelopment()) return;
-  watch(
-    () => parts.value.issues.map((issue) => `${issue.level}:${issue.message}`).join('\n'),
-    (key) => {
-      if (key === '') return;
-      for (const line of key.split('\n')) {
-        const log = line.startsWith('error:') ? console.error : console.warn;
-        log(line.slice(line.indexOf(':') + 1));
-      }
-    },
-    { immediate: true },
-  );
-});
+useIssueLog(computed(() => parts.value.issues));
 
 /** Writes the shown value to every input that differs: after a reset, and after a change the parent did not take. */
 function syncInputs(): void {
