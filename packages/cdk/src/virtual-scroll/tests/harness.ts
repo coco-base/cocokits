@@ -18,6 +18,8 @@ export interface HarnessOptions {
   groupSize?: number;
   initialViewportSize?: number;
   overscan?: number;
+  /** A window writes only its space; `commit()` renders its items later. The scroll offset clamps to the content. */
+  deferred?: boolean;
 }
 
 /** A list in jsdom with stubbed geometry: the window renders item elements whose boxes follow the module's space. */
@@ -38,6 +40,7 @@ export class Harness {
   vs: VirtualScroll;
   private frames: (() => void)[] = [];
   private current: VirtualWindow | undefined;
+  private committed: readonly number[] = [];
 
   constructor(private readonly options: HarnessOptions) {
     this.count = options.count;
@@ -57,6 +60,7 @@ export class Harness {
     this.scroll.getBoundingClientRect = () => rect(SCROLL_TOP_ON_SCREEN, this.viewport);
     this.items.getBoundingClientRect = () =>
       rect(SCROLL_TOP_ON_SCREEN + this.itemsOffset - this.scroll.scrollTop, this.itemsHeight());
+    if (options.deferred) this.clampScrollTop();
     for (let group = 0; options.groupSize && group * options.groupSize < options.count; group += 1) {
       const wrapper = document.createElement('div');
       this.wrappers.push(wrapper);
@@ -79,7 +83,19 @@ export class Harness {
   private itemsHeight(): number {
     const window = this.current;
     if (!window) return 0;
-    return window.spaceBefore + window.spaceAfter + window.indexes.reduce((sum, index) => sum + this.real(index), 0);
+    return window.spaceBefore + window.spaceAfter + this.committed.reduce((sum, index) => sum + this.real(index), 0);
+  }
+
+  /** As a browser does at layout: the offset never passes the end of the content. */
+  private clampScrollTop(): void {
+    let offset = 0;
+    const clamp = (value: number) => Math.max(0, Math.min(value, this.scroll.scrollHeight - this.viewport));
+    Object.defineProperty(this.scroll, 'scrollTop', {
+      get: () => (offset = clamp(offset)),
+      set: (value: number) => {
+        offset = clamp(value);
+      },
+    });
   }
 
   private start(): VirtualScroll {
@@ -94,7 +110,8 @@ export class Harness {
       initialViewportSize: options.initialViewportSize,
       onWindowChange: (rendered: VirtualWindow) => {
         this.windows.push(rendered);
-        this.render(rendered);
+        if (options.deferred) this.writeSpace(rendered);
+        else this.render(rendered);
       },
       onEndReached: () => {
         this.endReached += 1;
@@ -115,16 +132,27 @@ export class Harness {
 
   /** Renders the indexes as elements in index order and writes the space, as an adopting list does. */
   render(rendered: VirtualWindow): void {
+    this.writeSpace(rendered);
+    this.commit();
+  }
+
+  private writeSpace(rendered: VirtualWindow): void {
     this.current = rendered;
-    rendered.indexes.forEach((index) => this.everRendered.add(index));
     writeVirtualSpace(this.items, rendered);
+  }
+
+  /** Renders the items of the last window. */
+  commit(): void {
+    const indexes = this.current?.indexes ?? [];
+    this.committed = indexes;
+    indexes.forEach((index) => this.everRendered.add(index));
     this.elements.clear();
     const { groupSize } = this.options;
     const parents = groupSize ? this.wrappers : [this.items];
     parents.forEach((parent) => {
       parent.replaceChildren();
     });
-    for (const index of rendered.indexes) {
+    for (const index of indexes) {
       const element = document.createElement('div');
       element.getBoundingClientRect = () => rect(this.topOf(index), this.real(index));
       this.elements.set(index, element);
@@ -137,7 +165,7 @@ export class Harness {
     const window = this.current;
     if (!window) return 0;
     let top = SCROLL_TOP_ON_SCREEN + this.itemsOffset - this.scroll.scrollTop + window.spaceBefore;
-    for (const at of window.indexes) {
+    for (const at of this.committed) {
       if (at >= index) break;
       top += this.real(at);
     }

@@ -98,6 +98,9 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
   let lastSeenScrollTop: number | undefined;
   let anchor: Anchor | undefined;
   let pending: PendingAlign | undefined;
+  /** The content is shorter than the list until the items of the last window render, which clamps the offset. */
+  let clamped = false;
+  let lastCount: number | undefined;
   let reachedCount = -1;
   let reachedKey: string | number | undefined;
 
@@ -212,6 +215,7 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
     lastSeenScrollTop = undefined;
     anchor = undefined;
     pending = undefined;
+    clamped = false;
   };
 
   /** Writes the scroll offset and remembers what the element took, so it is not mistaken for a user scroll. */
@@ -253,13 +257,49 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
     }
   };
 
-  /** Puts the anchor back at its distance from the viewport top when sizes or data moved it. */
-  const keepAnchor = (element: HTMLElement, itemsOffset: number): void => {
-    if (!anchor) return;
+  /** Puts the anchor back at its distance from the viewport top; returns the offset that does so. */
+  const keepAnchor = (element: HTMLElement, itemsOffset: number): number | undefined => {
+    if (!anchor) return undefined;
     const at = anchorIndex(anchor, options.getCount());
-    if (at < 0) return;
+    if (at < 0) return undefined;
     const wanted = itemsOffset + offsetOf(at) - anchor.distance;
     if (Math.abs(wanted - element.scrollTop) > 0.01) writeScrollTop(element, wanted);
+    return wanted;
+  };
+
+  /**
+   * Reports the window. A list that writes the space now and renders the items later is too short in between, and
+   * the browser clamps the offset at the next layout. Reading it here makes that layout happen, so the clamp is not
+   * taken for a user scroll and the anchor is put back once the items render.
+   */
+  const report = (next: VirtualWindow, element: HTMLElement, sameData: boolean): void => {
+    options.onWindowChange(next);
+    if (destroyed || !sameData || element.scrollTop === lastSeenScrollTop) return;
+    lastSeenScrollTop = element.scrollTop;
+    clamped = true;
+  };
+
+  /**
+   * Measures the rendered items and corrects the offset for what changed. Returns the offset the anchor needs when
+   * `clampedBefore` and the content is still too short for it.
+   */
+  const correctScroll = (
+    element: HTMLElement,
+    itemsOffset: number,
+    { userScrolled, forceAlign, clampedBefore }: Record<'userScrolled' | 'forceAlign' | 'clampedBefore', boolean>,
+  ): number | undefined => {
+    const { targetChanged } = measure(pending);
+    let unreached: number | undefined;
+    if (options.getCount() === 0) {
+      if (element.scrollTop !== 0) writeScrollTop(element, 0);
+    } else if (pending) {
+      alignPending(element, itemsOffset, forceAlign || targetChanged);
+    } else if (!userScrolled) {
+      const wanted = keepAnchor(element, itemsOffset);
+      if (clampedBefore && wanted !== undefined && Math.abs(wanted - element.scrollTop) > 1) unreached = wanted;
+    }
+    if (itemSize !== undefined) pending = undefined;
+    return unreached;
   };
 
   function compute(forceAlign = false): void {
@@ -272,24 +312,23 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
     const itemsOffset = readItemsOffset(element);
     const userScrolled = lastSeenScrollTop === undefined || element.scrollTop !== lastSeenScrollTop;
     if (userScrolled && !forceAlign) pending = undefined;
-
-    const { targetChanged } = measure(pending);
-    if (count === 0) {
-      if (element.scrollTop !== 0) writeScrollTop(element, 0);
-    } else if (pending) {
-      alignPending(element, itemsOffset, forceAlign || targetChanged);
-    } else if (!userScrolled) {
-      keepAnchor(element, itemsOffset);
-    }
-    if (itemSize !== undefined) pending = undefined;
+    const sameData = count === lastCount;
+    lastCount = count;
+    const unreached = correctScroll(element, itemsOffset, {
+      userScrolled,
+      forceAlign,
+      clampedBefore: clamped && sameData,
+    });
+    clamped = unreached !== undefined;
 
     const scrollTop = element.scrollTop;
     lastSeenScrollTop = scrollTop;
-    captureAnchor(scrollTop, itemsOffset);
-    const next = resolve(scrollTop - itemsOffset, element.clientHeight || initialViewportSize);
+    // While the items are not rendered the offset cannot be restored yet: the anchor and the window stay.
+    if (unreached === undefined) captureAnchor(scrollTop, itemsOffset);
+    const next = resolve((unreached ?? scrollTop) - itemsOffset, element.clientHeight || initialViewportSize);
     if (!sameWindow(current, next)) {
       current = next;
-      options.onWindowChange(next);
+      report(next, element, sameData);
     }
     checkEnd(count);
   }
