@@ -25,8 +25,8 @@ export const collapsibleAnatomy: Anatomy<
     indicator: {
       name: 'Indicator',
       description:
-        'Decorative and optional: the open and close affordance. The author writes it inside the trigger; it shows ' +
-        "its own content, else the theme's icon.",
+        'Decorative and optional: the icon that shows whether the content is open. You write it inside the trigger; ' +
+        'it shows its own content, else the icon of the theme.',
     },
     content: {
       name: 'Content',

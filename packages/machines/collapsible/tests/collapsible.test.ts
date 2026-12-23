@@ -27,6 +27,13 @@ describe('anatomy, ids, size variables and meta', () => {
     });
   });
 
+  it('describes the indicator in plain words', () => {
+    expect(collapsibleAnatomy.parts.indicator.description).toBe(
+      'Decorative and optional: the icon that shows whether the content is open. You write it inside the trigger; ' +
+        'it shows its own content, else the icon of the theme.',
+    );
+  });
+
   it('derives the content id from the root id', () => {
     expect(collapsibleContentId('abc')).toBe('abc-content');
   });
