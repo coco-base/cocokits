@@ -128,9 +128,7 @@ export interface ComponentConfigChildren {
    * The subtree that reads the config. When not set, nothing renders.
    *
    * @example
-   * <TabsConfigProvider activationMode="manual">
-   *   <App />
-   * </TabsConfigProvider>
+   * <App />
    */
   readonly children?: ReactNode;
 }
