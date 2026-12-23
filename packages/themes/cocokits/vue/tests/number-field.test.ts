@@ -67,3 +67,12 @@ describe('theme number-field stepperLayout', () => {
     expect(root(container).getAttribute('data-size')).toBe('lg');
   });
 });
+
+describe('theme number-field aria-describedby', () => {
+  it('puts the id given on the themed root into the aria-describedby of the input', () => {
+    const { container } = render(themed(() => ui({ 'aria-describedby': 'quantity-help' })));
+    expect(container.querySelector('input.cck-number-field__input')?.getAttribute('aria-describedby')).toContain(
+      'quantity-help',
+    );
+  });
+});

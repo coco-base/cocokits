@@ -30,6 +30,7 @@ const props = withDefaults(defineProps<NumberFieldRootProps>(), {
   invalid: undefined,
   pending: undefined,
   hidden: undefined,
+  ariaDescribedby: undefined,
   touched: undefined,
   dirty: undefined,
   submitted: undefined,
@@ -126,6 +127,7 @@ provideThemeOptions('number-field', () => ({ size: size(), stepperLayout: props.
     :invalid="invalid"
     :pending="pending"
     :hidden="hidden"
+    :aria-describedby="ariaDescribedby"
     :touched="touched"
     :dirty="dirty"
     :submitted="submitted"
