@@ -2,7 +2,7 @@
 
 // Toggle rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
 // Reads only its own --cck-toggle-* tokens. The Button recipe: each variant sets a fill and an ink; hover and press
-// mix the ink into the fill (`state.layer`). A pressed Toggle takes the container of its color family as its fill.
+// mix the ink into the fill (`state.layer`). A pressed Toggle takes the solid pair of its color family, as the Button.
 @mixin rules {
   .cck-toggle {
     --_fill: transparent;
@@ -55,9 +55,12 @@
       font-size: var(--cck-toggle-icon-size);
     }
 
-    // After the variant rules, so a pressed Toggle of either variant takes the fill. The border of `outline` stays.
+    // After the variant rules, so a pressed Toggle of either variant takes the fill, with no border around it.
     &[data-pressed] {
       --_fill: var(--cck-toggle-pressed-bg);
+      --_ink: var(--cck-toggle-pressed-label-color);
+
+      border-color: transparent;
     }
 
     // After the fill rules. Disabled is excluded, so it keeps its resting fill.

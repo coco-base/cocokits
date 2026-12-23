@@ -55,13 +55,14 @@
     border-radius: max(var(--cck-toggle-group-item-radius), calc(var(--_box-radius) - var(--_inset)));
     box-shadow: none;
 
-    // The pressed fill of its color family, the main text color on it.
+    // The solid pair of its color family, as a lone pressed Toggle.
     &[data-pressed] {
       --_fill: var(--cck-toggle-pressed-bg);
-      --_ink: var(--cck-toggle-group-item-active-label-color);
+      --_ink: var(--cck-toggle-pressed-label-color);
     }
 
-    &:hover:not([data-disabled], :disabled) {
+    // A pressed Toggle keeps its ink while hovered.
+    &:hover:not([data-disabled], :disabled, [data-pressed]) {
       --_ink: var(--cck-toggle-group-item-active-label-color);
     }
 
@@ -74,6 +75,12 @@
     &:focus-visible {
       outline-offset: calc(-1 * var(--cck-toggle-focus-width));
     }
+
+    // The focus color can vanish on the pressed fill: the ring takes the ink and sits inside the fill.
+    &[data-pressed]:focus-visible {
+      outline-color: var(--_ink);
+      outline-offset: calc(-2 * var(--cck-toggle-focus-width));
+    }
   }
 
   .cck-toggle-group[data-orientation='vertical'] > .cck-toggle {
@@ -82,8 +89,8 @@
   }
 
   // `joined`: a bar of outline buttons that touch, with no box around them. After the rules above, so it wins by
-  // order in a column too. The Toggles are as high as a lone Toggle (`--_inset` is 0), read the outline Toggle's
-  // tokens in every state, and share one border line where they meet; only the outer corners are round.
+  // order in a column too. The Toggles are as high as a lone Toggle (`--_inset` is 0), look like an outline Toggle
+  // in every state, and share one border line where they meet; only the outer corners are round.
   .cck-toggle-group[data-variant='joined'] {
     --_inset: 0px;
     --_box-radius: var(--cck-toggle-radius);
@@ -106,20 +113,24 @@
     border-radius: 0;
     box-shadow: none;
 
-    // After the rule above, which would reset the pressed fill of the segmented rules.
+    // After the rule above, which would reset the pressed fill of the segmented rules. The fill covers the lines the
+    // Toggle shares with its neighbors.
     &[data-pressed] {
       --_fill: var(--cck-toggle-pressed-bg);
-      --_ink: var(--cck-toggle-label-color);
-    }
+      --_ink: var(--cck-toggle-pressed-label-color);
 
-    // Over the hover ink of the segmented rules, on hover and on pressed and hovered.
-    &:hover:not([data-disabled], :disabled) {
-      --_ink: var(--cck-toggle-label-color);
-    }
-
-    // The focused Toggle shows its whole ring over its neighbors.
-    &:focus-visible {
       z-index: 1;
+      border-color: transparent;
+    }
+
+    // Over the hover ink of the segmented rules.
+    &:hover:not([data-disabled], :disabled, [data-pressed]) {
+      --_ink: var(--cck-toggle-label-color);
+    }
+
+    // The focused Toggle shows its whole ring over its neighbors, a pressed one included.
+    &:focus-visible {
+      z-index: 2;
     }
   }
 
@@ -173,6 +184,11 @@
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
+    }
+
+    // Its fill is the highlight, so its ring is the highlight text.
+    .cck-toggle-group > .cck-toggle[data-pressed]:not([data-disabled], :disabled):focus-visible {
+      outline-color: HighlightText;
     }
 
     .cck-toggle-group[data-variant='joined'] > .cck-toggle {

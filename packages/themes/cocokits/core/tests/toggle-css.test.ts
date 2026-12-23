@@ -121,9 +121,17 @@ describe('toggle look', () => {
     expect(toggle).not.toContain('[data-variant=basic]');
   });
 
-  it('fills a pressed Toggle with the container of its color family', () => {
-    expect(declarationsOf(toggle, '.cck-toggle[data-pressed]')).toContain('--_fill: var(--cck-toggle-pressed-bg)');
-    expect(structureTokenOf('.cck-toggle', 'toggle-pressed-bg')).toBe('var(--cck-container)');
+  it('gives a pressed Toggle the solid pair of its color family and no visible border', () => {
+    const rule = declarationsOf(toggle, '.cck-toggle[data-pressed]') ?? '';
+    expect(rule).toContain('--_fill: var(--cck-toggle-pressed-bg)');
+    expect(rule).toContain('--_ink: var(--cck-toggle-pressed-label-color)');
+    expect(rule).toContain('border-color: transparent');
+    expect(structureTokenOf('.cck-toggle', 'toggle-pressed-bg')).toBe('var(--cck-color)');
+    expect(structureTokenOf('.cck-toggle', 'toggle-pressed-label-color')).toBe('var(--cck-on-color)');
+    // After the outline rule at the same specificity, so it wins the border.
+    expect(toggle.indexOf('.cck-toggle[data-pressed] {')).toBeGreaterThan(
+      toggle.indexOf('.cck-toggle[data-variant=outline] {'),
+    );
   });
 
   it('makes a Toggle with an icon alone a square of its height', () => {
@@ -198,15 +206,27 @@ describe('toggle group box', () => {
     );
   });
 
-  it('draws label text/3 at rest and text/1 on hover and pressed, on the container fill when pressed', () => {
+  it('draws label text/3 at rest and text/1 on hover while unpressed, and the pressed pair when pressed', () => {
     expect(declarationsOf(group, ITEM)).toContain('--_ink: var(--cck-toggle-group-item-label-color)');
     expect(declarationsOf(group, `${ITEM}[data-pressed]`)).toContain('--_fill: var(--cck-toggle-pressed-bg)');
-    expect(declarationsOf(group, `${ITEM}[data-pressed]`)).toContain(
+    expect(declarationsOf(group, `${ITEM}[data-pressed]`)).toContain(`--_ink: ${ref('toggle-pressed-label-color')}`);
+    expect(declarationsOf(group, `${ITEM}:hover:not([data-disabled], :disabled, [data-pressed])`)).toContain(
       '--_ink: var(--cck-toggle-group-item-active-label-color)',
     );
-    expect(declarationsOf(group, `${ITEM}:hover:not([data-disabled], :disabled)`)).toContain(
-      '--_ink: var(--cck-toggle-group-item-active-label-color)',
-    );
+  });
+
+  it('lets no hover rule change the ink of a pressed Toggle', () => {
+    const hovers = selectorsOf(toggle + group).filter((selector) => selector.includes(':hover'));
+    for (const selector of hovers) {
+      if (!declarationsOf(toggle + group, selector)?.includes('--_ink:')) continue;
+      expect(selector).toContain(':disabled, [data-pressed])');
+    }
+  });
+
+  it('draws the ring of a pressed Toggle in its ink, two focus widths inside', () => {
+    const rule = declarationsOf(group, `${ITEM}[data-pressed]:focus-visible`) ?? '';
+    expect(rule).toContain('outline-color: var(--_ink)');
+    expect(rule).toContain(`outline-offset: calc(-2 * ${ref('toggle-focus-width')})`);
   });
 
   it('draws the focus ring inside the Toggle', () => {
@@ -238,6 +258,16 @@ describe('toggle group box', () => {
     expect(forced).toContain('border-color: ButtonText');
     expect(forced).toContain('background-color: Highlight');
     expect(forced).toContain('color: HighlightText');
+  });
+
+  it('draws the ring of a focused pressed Toggle in HighlightText in forced colors, over the ink ring', () => {
+    const forced = group.slice(group.indexOf('@media (forced-colors: active)'));
+    const selector = `${ITEM}[data-pressed]:not([data-disabled], :disabled):focus-visible`;
+    expect(declarationsOf(forced, selector)).toContain('outline-color: HighlightText');
+    expect(group.indexOf(selector)).toBeGreaterThan(group.indexOf(`${ITEM}[data-pressed]:focus-visible {`));
+    // The lone Toggle and an unpressed Toggle of a group keep the highlight.
+    expect(toggle.slice(toggle.indexOf('@media (forced-colors: active)'))).toContain('outline-color: Highlight;');
+    expect(forced).not.toContain('outline-offset');
   });
 });
 
@@ -272,11 +302,13 @@ describe('toggle group joined', () => {
     expect(rule).toContain('box-shadow: none');
   });
 
-  it('keeps the pressed fill and the resting ink on pressed, hover and pressed and hovered', () => {
+  it('gives a pressed Toggle the pressed pair over the lines it shares, and keeps the resting ink on hover', () => {
     const pressed = declarationsOf(group, `${J} > .cck-toggle[data-pressed]`) ?? '';
     expect(pressed).toContain(`--_fill: ${ref('toggle-pressed-bg')}`);
-    expect(pressed).toContain(`--_ink: ${ref('toggle-label-color')}`);
-    expect(declarationsOf(group, `${J} > .cck-toggle:hover:not([data-disabled], :disabled)`)).toContain(
+    expect(pressed).toContain(`--_ink: ${ref('toggle-pressed-label-color')}`);
+    expect(pressed).toContain('border-color: transparent');
+    expect(pressed).toContain('z-index: 1');
+    expect(declarationsOf(group, `${J} > .cck-toggle:hover:not([data-disabled], :disabled, [data-pressed])`)).toContain(
       `--_ink: ${ref('toggle-label-color')}`,
     );
   });
@@ -295,8 +327,11 @@ describe('toggle group joined', () => {
     expect(declarationsOf(group, `${column} > .cck-toggle`) ?? '').not.toContain('flex: 1 1 0');
   });
 
-  it('raises the focused Toggle over its neighbors', () => {
-    expect(declarationsOf(group, `${J} > .cck-toggle:focus-visible`)).toContain('z-index: 1');
+  it('raises the focused Toggle over its neighbors, a pressed one included', () => {
+    expect(declarationsOf(group, `${J} > .cck-toggle:focus-visible`)).toContain('z-index: 2');
+    expect(group.indexOf(`${J} > .cck-toggle:focus-visible`)).toBeGreaterThan(
+      group.indexOf(`${J} > .cck-toggle[data-pressed]`),
+    );
   });
 
   it('rounds only the outer corners, with logical longhands, by Toggle not by child position', () => {

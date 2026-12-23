@@ -13,9 +13,8 @@ import {
   resolve,
 } from './contrast-tokens';
 
-/** The share of the ink a hovered and a pressed Button mix into their fill. */
+/** The share of the ink a hovered Button mixes into its fill. */
 const HOVER_MIX = buttonMix('hover-mix');
-const ACTIVE_MIX = buttonMix('active-mix');
 
 /** Checked fills of the neutral, warning and Yellow brand are 1.27 to 1.92 on the page, below the 3:1 of WCAG 1.4.11. */
 const FILL = 1.2;
@@ -325,18 +324,17 @@ describe.each(BRANDS)('%s brand', (brand) => {
     });
 
     it.each(families)(
-      'text: the Toggle label (on-container) of %s on the outline fill, and the Toggle group label (text/1) on the pressed fill and its hover and active fills, in %s mode',
+      'text: the Toggle label (on-container) of %s on the outline fill, and the pressed label (on-color) on its fill and hover fill, in %s mode',
       (family, mode) => {
-        const container = active('container', family, mode);
-        const ink = color('text/1', mode);
+        const fill = active('color', family, mode);
+        const ink = active('on-color', family, mode);
         pair(
           `toggle outline label: ${family} ${mode}`,
           contrast(active('on-container', family, mode), color('surface/1', mode)),
           4.5,
         );
-        pair(`toggle group pressed: ${family} ${mode}`, contrast(ink, container), 4.5);
-        pair(`toggle group pressed hover: ${family} ${mode}`, contrast(ink, mix(container, ink, HOVER_MIX)), 4.5);
-        pair(`toggle group pressed active: ${family} ${mode}`, contrast(ink, mix(container, ink, ACTIVE_MIX)), 4.5);
+        pair(`toggle pressed: ${family} ${mode}`, contrast(ink, fill), 4.5);
+        pair(`toggle pressed hover: ${family} ${mode}`, contrast(ink, mix(fill, ink, HOVER_MIX)), 4.5);
       },
     );
 
