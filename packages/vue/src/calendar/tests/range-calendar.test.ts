@@ -4,7 +4,7 @@ import { cleanup } from '@testing-library/vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountView } from '../../internal/tests/mount-helpers';
 import type { DateRange } from '../index';
-import { day, focusedDay, rangeExample, selectedDays } from './fixtures';
+import { day, focusedDay, query, rangeExample, selectedDays } from './fixtures';
 
 afterEach(cleanup);
 
@@ -12,6 +12,22 @@ const marks = (iso: string): string[] =>
   ['data-selected', 'data-range-start', 'data-range-end', 'data-disabled'].filter((name) =>
     day(iso).hasAttribute(name),
   );
+
+describe('data-range on the Range calendar root', () => {
+  const rootOf = (): HTMLElement => query('.cck-calendar');
+
+  it.each(['day', 'month', 'year'] as const)('is there in the %s view, also disabled and read-only', (view) => {
+    mountView(() => rangeExample({ defaultView: view, disabled: true, readonly: true }));
+    expect(rootOf().getAttribute('data-range')).toBe('');
+    expect(rootOf().getAttribute('data-view')).toBe(view);
+  });
+
+  it('keeps the range grid multiselectable', () => {
+    mountView(() => rangeExample());
+    expect(rootOf().getAttribute('data-range')).toBe('');
+    expect(query('table').getAttribute('aria-multiselectable')).toBe('true');
+  });
+});
 
 describe('Range calendar with the pointer', () => {
   it('shows the range from the first pick to the day under the pointer, then emits it once', async () => {

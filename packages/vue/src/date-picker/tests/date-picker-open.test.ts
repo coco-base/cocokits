@@ -266,3 +266,16 @@ describe('DatePicker calendar inputs', () => {
     expect(root().getAttribute('data-state')).toBe('closed');
   });
 });
+
+describe('the calendar in the popup', () => {
+  it.each([
+    ['DatePickerRoot', picker, false],
+    ['DateRangePickerRoot', rangePicker, true],
+  ])('of a %s has data-range only for a range', async (_name, make, range) => {
+    const user = userEvent.setup();
+    mountView(() => make());
+    await user.click(trigger());
+    await settle();
+    expect(document.querySelector('.cck-calendar')?.hasAttribute('data-range')).toBe(range);
+  });
+});

@@ -27,6 +27,11 @@ describe('Calendar on the server', () => {
     expect(html).toContain('aria-live="polite"');
   });
 
+  it('renders data-range on the root of a Range calendar only', async () => {
+    expect(await markup(() => h(RangeCalendarRoot, { 'aria-label': 'Trip' }))).toMatch(/<div[^>]*\sdata-range[\s>]/);
+    expect(await markup(() => h(CalendarRoot, { 'aria-label': 'Date' }))).not.toContain('data-range');
+  });
+
   it('marks no day as today before mount', async () => {
     const html = await markup(() => h(CalendarRoot, { 'aria-label': 'Date', defaultPlaceholder: '2026-12-06' }));
     expect(html).not.toContain('data-today');

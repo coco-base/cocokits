@@ -29,6 +29,11 @@ describe('Calendar rendered contract', () => {
     expect(query('.cck-calendar__view-trigger-icon', trigger).getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('has no data-range on the root', () => {
+    mountView(() => example());
+    expect(query('.cck-calendar').hasAttribute('data-range')).toBe(false);
+  });
+
   it('draws the grid with its head, body, rows and cells', () => {
     mountView(() => example());
     const grid = query('table');
