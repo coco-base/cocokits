@@ -22,6 +22,8 @@ export interface CalendarRootProps extends CalendarPartProps {
   readonly 'data-disabled'?: '' | undefined;
   /** Present while the calendar is read-only. */
   readonly 'data-readonly'?: '' | undefined;
+  /** Present while the selection is a range. */
+  readonly 'data-range'?: '' | undefined;
   /** Drops the anchor of a range on Escape and consumes the key. */
   readonly onKeyDown: (event: KeyboardEvent) => void;
 }

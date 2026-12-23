@@ -89,6 +89,7 @@ export function getCalendarProps(state: CalendarState, send: (event: CalendarEve
       'data-view': view,
       'data-disabled': dataAttr(disabled),
       'data-readonly': dataAttr(state.readonly),
+      'data-range': dataAttr(state.selection === 'range'),
       onKeyDown: (event) => {
         if (event.defaultPrevented || event.isComposing || state.anchor == null) return;
         if (findCalendarKeyBinding(view, event.key, event.shiftKey, 'root') === undefined) return;

@@ -5,7 +5,7 @@ import type { CalendarPartName } from './calendar.anatomy';
 export const calendarMeta: ComponentMeta<CalendarPartName> = {
   apg: 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/',
   dataAttrs: {
-    root: ['data-view', 'data-disabled', 'data-readonly'],
+    root: ['data-view', 'data-disabled', 'data-readonly', 'data-range'],
     header: [],
     prevTrigger: ['data-disabled'],
     nextTrigger: ['data-disabled'],
@@ -44,6 +44,7 @@ export const calendarMeta: ComponentMeta<CalendarPartName> = {
         'On the root while the calendar is disabled. On the view trigger: the calendar is disabled, or `minView` is `year`. On a previous or next button: the page is outside `min` / `max`, or the calendar is disabled. On a cell: outside `min` / `max`, an outside day, blocked while a range is picked, or the calendar is disabled.',
     },
     'data-readonly': { setWhen: 'The calendar is read-only: the user can move around but not select.' },
+    'data-range': { setWhen: 'The calendar selects a range.' },
     'data-weekend': { setWhen: 'The weekday or the day is a weekend day of the locale.' },
     'data-value': {
       setWhen:
