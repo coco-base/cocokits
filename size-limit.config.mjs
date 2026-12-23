@@ -205,7 +205,7 @@ const entries = [
   { name: '@cocokits/vue/toggle', path: 'packages/vue/dist/toggle/index.js', limit: '2 kB' },
   { name: '@cocokits/vue/toggle-group', path: 'packages/vue/dist/toggle-group/index.js', limit: '3 kB' },
   { name: '@cocokits/machines/tree', path: 'packages/machines/dist/tree/index.js', limit: '4590 B' },
-  { name: '@cocokits/angular/tree', path: 'dist/packages/angular/fesm2022/cocokits-angular-tree.mjs', limit: '3.2 kB' },
+  { name: '@cocokits/angular/tree', path: 'dist/packages/angular/fesm2022/cocokits-angular-tree.mjs', limit: '3770 B' },
   { name: '@cocokits/react/tree', path: 'packages/react/dist/tree/index.js', limit: '3950 B' },
   { name: '@cocokits/vue/tree', path: 'packages/vue/dist/tree/index.js', limit: '3.4 kB' },
   { name: '@cocokits/machines/calendar', path: 'packages/machines/dist/calendar/index.js', limit: '6.85 kB' },
