@@ -33,6 +33,7 @@ import { useFormParticipation } from '@cocokits/react-core';
 import type { ChangeDetails } from '@cocokits/shared';
 import { useFormFieldContext } from './form-field-context';
 import { FormHiddenInputs } from './form-hidden-inputs';
+import { useLeaveOnEmptyPress } from './leave-on-empty-press';
 import { mergeProps, withoutReserved } from './merge-props';
 import { useControlHandle } from './use-control-handle';
 import { useControllableState } from './use-controllable-state';
@@ -302,6 +303,12 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     node instanceof Node &&
     (rootElement.current?.contains(node) === true ||
       Array.from(inside.current).some((element) => element.contains(node)));
+
+  useLeaveOnEmptyPress(
+    rootElement,
+    segmentElements,
+    (node) => isInside(node) || field?.inputWrapper?.contains(node) === true,
+  );
 
   // The focus handlers read the latest closures, so the elements `registerInside` listens on never go stale.
   const focusIn = (event: FocusEvent<HTMLElement>): void => {
