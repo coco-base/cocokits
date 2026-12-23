@@ -108,7 +108,8 @@ const bound = computed(() => {
   const machine = ctx.parts.value.input;
   const { readOnly, ...native } = omit(toVueListeners(machine), 'onInput', 'onClick', 'onKeydown', 'onBlur');
   return mergeProps(
-    themeAttrs.value.input,
+    // A hosted input is the list's text box, so the theme record of the Autocomplete input does not reach it.
+    ctx.hostedInput.value ? {} : themeAttrs.value.input,
     omit(
       attrs,
       'id',
