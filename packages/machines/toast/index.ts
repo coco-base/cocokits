@@ -1,6 +1,6 @@
 export { toastAnatomy } from './toast.anatomy';
 export { toastMeta } from './toast.meta';
-export { getToastProps, toastDefaultHotkey, toastLabels } from './toast';
+export { getToastProps, toastDefaultHotkey, toastDefaults, toastLabels } from './toast';
 export { createToastManager, createToastStore } from './toast-store';
 export { createToastLayer } from './toast-layer';
 export { createToastAnnouncer } from './toast-announcer';

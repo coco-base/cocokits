@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
+import { toastDefaults } from '../index';
 import { openIds, setup, useStoreHooks, type Setup } from './fixtures';
 
 useStoreHooks();
@@ -184,5 +185,23 @@ describe('timer', () => {
       expect(openIds(s.store)).toEqual([]);
       finish(s);
     });
+  });
+});
+
+describe('defaults', () => {
+  it('states duration and limit once, and a store without options runs on them', () => {
+    expect(toastDefaults).toEqual({ duration: 5000, limit: 3 });
+    const { store } = setup();
+    const added = Array.from({ length: toastDefaults.limit + 1 }, (_, index) => store.add({ id: String(index) }));
+    expect(
+      store
+        .list()
+        .filter((toast) => toast.limited)
+        .map((toast) => toast.id),
+    ).toEqual([added[0]]);
+    vi.advanceTimersByTime(toastDefaults.duration - 1);
+    expect(openIds(store)).toHaveLength(added.length);
+    vi.advanceTimersByTime(1);
+    expect(openIds(store)).toEqual([added[0]]);
   });
 });

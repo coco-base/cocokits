@@ -8,10 +8,14 @@ export const toastLabels: ToastLabels = {
   viewport: (hotkey) => `Notifications (${hotkey})`,
 };
 
+/** The default `duration` (milliseconds a toast stays) and `limit` (toasts shown) of a toast stack. */
+export const toastDefaults: { readonly duration: number; readonly limit: number } = { duration: 5000, limit: 3 };
+
 /** The default `hotkey`: the keys that move focus to the viewport. */
 export const toastDefaultHotkey: readonly string[] = ['F8'];
 
-const MODIFIER_NAMES: Readonly<Record<string, string>> = {
+/** The modifier properties a hotkey can name, each with the word people read. */
+export const toastModifierNames: Readonly<Record<string, string>> = {
   altKey: 'Alt',
   ctrlKey: 'Ctrl',
   metaKey: 'Meta',
@@ -20,7 +24,7 @@ const MODIFIER_NAMES: Readonly<Record<string, string>> = {
 
 /** Writes a hotkey for people: `['altKey', 'KeyT']` becomes `Alt+T`, `['F8']` stays `F8`. */
 function formatHotkey(hotkey: readonly string[]): string {
-  return hotkey.map((key) => MODIFIER_NAMES[key] ?? key.replace(/^(Key|Digit)/, '')).join('+');
+  return hotkey.map((key) => toastModifierNames[key] ?? key.replace(/^(Key|Digit)/, '')).join('+');
 }
 
 /**

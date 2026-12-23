@@ -1,20 +1,19 @@
 import { deepActiveElement } from '@cocokits/cdk/focus';
 import { createPresence, type Presence } from '@cocokits/cdk/presence';
 import { containsDeep } from '@cocokits/utils';
+import { toastDefaultHotkey, toastDefaults, toastModifierNames } from './toast';
 import { toastAnatomy } from './toast.anatomy';
 import type { ToastLayer } from './toast-layer';
 import { watchPageActivity } from './toast-page-activity';
 import type { ToastEvent, ToastManager, ToastManagerLink, ToastObject, ToastUpdateOptions } from './toast.types';
 
-const DEFAULT_DURATION = 5000;
-const DEFAULT_LIMIT = 3;
-const MODIFIERS: ReadonlySet<string> = new Set(['altKey', 'ctrlKey', 'metaKey', 'shiftKey']);
+const MODIFIERS: ReadonlySet<string> = new Set(Object.keys(toastModifierNames));
 
 let idCounter = 0;
 /** A client-only id: nothing of a toast is rendered on the server, so it never has to match one. */
 const nextId = (): string => {
   idCounter += 1;
-  return `cck-toast-${String(idCounter)}`;
+  return `${toastAnatomy.classes.root}-${String(idCounter)}`;
 };
 const isServer = (): boolean => typeof document === 'undefined';
 
@@ -131,8 +130,8 @@ function merge(toast: ToastObject, options: ToastUpdateOptions): ToastObject {
  * store.close(id);
  */
 export function createToastStore(options: ToastStoreOptions = {}): ToastStore {
-  let duration = options.duration ?? DEFAULT_DURATION;
-  let limit = options.limit ?? DEFAULT_LIMIT;
+  let duration = options.duration ?? toastDefaults.duration;
+  let limit = options.limit ?? toastDefaults.limit;
   const getElement = options.getElement ?? ((): null => null);
   const getLayer = options.getLayer ?? ((): null => null);
   const afterRender = options.afterRender ?? ((run: () => void): void => void setTimeout(run, 0));
@@ -329,7 +328,7 @@ export function createToastStore(options: ToastStoreOptions = {}): ToastStore {
       if (event.type === 'ACTION.CLICK') entry.toast.actionProps?.onClick?.();
       closeEntry(entry);
     },
-    connectViewport(viewport, getHotkey = () => ['F8']) {
+    connectViewport(viewport, getHotkey = () => toastDefaultHotkey) {
       disconnectViewport?.();
       const doc = viewport.ownerDocument;
       viewportElement = viewport;
