@@ -4,12 +4,16 @@
 // The viewport sits in the toast layer (the top layer), so its rules set no `z-index`. It is fixed to the edges its
 // `data-placement` names (default `bottom-end`; the theme option) and stacks the toasts in a column: top placements
 // list the newest first, bottom placements show the newest nearest the screen edge. Each toast is a grid: title and
-// description in the first column, the action beside them, the close at the top end. A toast with an icon has a
-// leading auto column: the icon in its first row, the text and the action one column on, the close in its place.
+// description in the first column, the action beside them and centred on them, the close at the top end. A toast
+// with an icon has a leading auto column: the icon in its first row, the text and the action one column on, the close
+// in its place. The parts may sit in one element inside the root (the component host of own content): its box goes,
+// so the parts keep their cells. That is why the rules that reach a part from the root use the descendant combinator.
 // Motion keys off `data-state`
 // and runs only with `prefers-reduced-motion: no-preference`; the end state is right without it.
 // The action and the close are plain parts (not a Button or an IconButton): an author who renders a Button in the
 // part gets the Button look, so these rules skip a part that holds a `.cck-button` or `.cck-icon-button` class.
+$_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toast__action, .cck-toast__close';
+
 @mixin rules {
   .cck-toast__viewport {
     box-sizing: border-box;
@@ -24,6 +28,11 @@
     padding: 0;
     // The slide of a toast comes from the block edge the viewport is fixed to.
     --_slide-y: var(--cck-toast-motion-distance);
+
+    // An author rule beats the user-agent [hidden] rule, so the theme restates it.
+    &[hidden] {
+      display: none;
+    }
 
     &[data-placement='top-start'],
     &[data-placement='top-center'],
@@ -93,25 +102,30 @@
     }
 
     // A toast with no action has two columns: the text and the close.
-    &:not(:has(> .cck-toast__action)) {
+    &:not(:has(.cck-toast__action)) {
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
     // An icon adds a leading column; the text and the action move one column on, the close keeps the last one.
-    &:has(> .cck-toast__icon) {
+    &:has(.cck-toast__icon) {
       grid-template-columns: auto minmax(0, 1fr) auto auto;
 
-      &:not(:has(> .cck-toast__action)) {
+      &:not(:has(.cck-toast__action)) {
         grid-template-columns: auto minmax(0, 1fr) auto;
       }
 
-      > :is(.cck-toast__title, .cck-toast__description) {
+      :is(.cck-toast__title, .cck-toast__description) {
         grid-column: 2;
       }
 
-      > .cck-toast__action:not(.cck-button) {
+      .cck-toast__action:not(.cck-button) {
         grid-column: 3;
       }
+    }
+
+    // The element between the root and the parts gives up its box; another element in it takes its own placement.
+    > :not(#{$_parts}, [hidden]):has(> :is(#{$_parts})) {
+      display: contents;
     }
 
     &:focus-visible {
@@ -168,6 +182,7 @@
     box-sizing: border-box;
     grid-column: 1;
     grid-row: 1;
+    display: block;
     margin: 0;
     overflow-wrap: anywhere;
     color: var(--cck-toast-title-color);
@@ -176,31 +191,40 @@
     font-weight: var(--cck-toast-title-font-weight);
     line-height: var(--cck-toast-title-line-height);
     letter-spacing: var(--cck-toast-title-letter-spacing);
+
+    &[hidden] {
+      display: none;
+    }
   }
 
   .cck-toast__description {
     box-sizing: border-box;
     grid-column: 1;
     grid-row: 2;
+    display: block;
     margin: 0;
     overflow-wrap: anywhere;
     color: var(--cck-toast-description-color);
 
+    &[hidden] {
+      display: none;
+    }
+
     // A toast without a title puts the description in the first row.
-    .cck-toast:not(:has(> .cck-toast__title)) > & {
+    .cck-toast:not(:has(.cck-toast__title)) & {
       grid-row: 1;
     }
   }
 
   // A typed toast keeps the text of its look: the title and the description follow the toast color.
-  .cck-toast[data-type] > :is(.cck-toast__title, .cck-toast__description) {
+  .cck-toast[data-type] :is(.cck-toast__title, .cck-toast__description) {
     color: inherit;
   }
 
   .cck-toast__action:not(.cck-button) {
     box-sizing: border-box;
     grid-column: 2;
-    grid-row: 1 / -1;
+    grid-row: 1;
     align-self: center;
     display: inline-flex;
     align-items: center;
@@ -263,6 +287,15 @@
     &:active {
       background-color: var(--cck-toast-close-active-bg);
       color: var(--cck-toast-close-hover-color);
+    }
+  }
+
+  // With two text rows the action spans and centres on them. The close spans them too, so its size does not make the
+  // title row taller than the title.
+  .cck-toast:has(.cck-toast__title):has(.cck-toast__description) {
+    .cck-toast__action:not(.cck-button),
+    .cck-toast__close:not(.cck-button, .cck-icon-button) {
+      grid-row: 1 / span 2;
     }
   }
 

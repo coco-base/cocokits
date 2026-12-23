@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   declarationsOf,
+  declarationsOfAll,
   outsideReducedMotion,
   read,
   reducedMotionBlocks,
@@ -57,8 +58,14 @@ describe('toast output', () => {
     }
   });
 
-  it('restates [hidden] on the toast, which sets a display', () => {
-    expect(css).toMatch(/\.cck-toast\[hidden\]\s*\{\s*display: none/);
+  it.each([
+    { part: '.cck-toast', display: 'grid' },
+    { part: '.cck-toast__viewport', display: 'flex' },
+    { part: '.cck-toast__title', display: 'block' },
+    { part: '.cck-toast__description', display: 'block' },
+  ])('gives $part display $display and restates [hidden]', ({ part, display }) => {
+    expect(declarationsOf(css, part)).toContain(`display: ${display}`);
+    expect(declarationsOf(css, `${part}[hidden]`)).toContain('display: none');
   });
 
   it('aliases the icon size to Core / Size 16', () => {
@@ -79,16 +86,16 @@ describe('toast output', () => {
   });
 
   it('gives a toast with an icon a leading column, with and without an action', () => {
-    const withIcon = '.cck-toast:has(> .cck-toast__icon)';
+    const withIcon = '.cck-toast:has(.cck-toast__icon)';
     expect(declarationsOf(css, withIcon)).toContain('grid-template-columns: auto minmax(0, 1fr) auto auto');
-    expect(declarationsOf(css, `${withIcon}:not(:has(> .cck-toast__action))`)).toContain(
+    expect(declarationsOf(css, `${withIcon}:not(:has(.cck-toast__action))`)).toContain(
       'grid-template-columns: auto minmax(0, 1fr) auto',
     );
     expect(declarationsOf(css, '.cck-toast__icon')).toMatch(/grid-column: 1;\s*grid-row: 1/);
-    expect(declarationsOf(css, `${withIcon} > :is(.cck-toast__title, .cck-toast__description)`)).toContain(
+    expect(declarationsOf(css, `${withIcon} :is(.cck-toast__title, .cck-toast__description)`)).toContain(
       'grid-column: 2',
     );
-    expect(declarationsOf(css, `${withIcon} > .cck-toast__action:not(.cck-button)`)).toContain('grid-column: 3');
+    expect(declarationsOf(css, `${withIcon} .cck-toast__action:not(.cck-button)`)).toContain('grid-column: 3');
     expect(declarationsOf(css, '.cck-toast')).toContain('grid-template-columns: minmax(0, 1fr) auto auto');
   });
 
@@ -104,9 +111,35 @@ describe('toast output', () => {
   });
 
   it('puts the description in the first row when there is no title', () => {
-    expect(css).toMatch(
-      /\.cck-toast:not\(:has\(> \.cck-toast__title\)\) > \.cck-toast__description\s*\{\s*grid-row: 1/,
+    expect(css).toMatch(/\.cck-toast:not\(:has\(\.cck-toast__title\)\) \.cck-toast__description\s*\{\s*grid-row: 1/);
+  });
+
+  it('spans the action and the close over two text rows, and keeps them in the only row of one', () => {
+    const both = '.cck-toast:has(.cck-toast__title):has(.cck-toast__description)';
+    for (const part of [ACTION, CLOSE]) {
+      expect(declarationsOfAll(css, `${both} ${part}`)).toContain('grid-row: 1/span 2');
+      expect(declarationsOf(css, part)).toMatch(/grid-row: 1;/);
+    }
+    expect(declarationsOf(css, ACTION)).toContain('align-self: center');
+    expect(structureTokenOf('.cck-toast', 'toast-row-gap')).toBe('var(--cck-spacing-3)');
+  });
+
+  it('lets one element between the root and the parts give up its box', () => {
+    const parts = '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toast__action, .cck-toast__close';
+    expect(declarationsOf(css, `.cck-toast > :not(${parts}, [hidden]):has(> :is(${parts}))`)).toContain(
+      'display: contents',
     );
+  });
+
+  it.each([
+    { rule: 'the typed text color', selector: '.cck-toast[data-type] :is(.cck-toast__title, .cck-toast__description)' },
+    {
+      rule: 'the icon column',
+      selector: '.cck-toast:has(.cck-toast__icon) :is(.cck-toast__title, .cck-toast__description)',
+    },
+    { rule: 'the column count without an action', selector: '.cck-toast:not(:has(.cck-toast__action))' },
+  ])('reaches the parts of both nestings with $rule', ({ selector }) => {
+    expect(declarationsOf(css, selector)).not.toBeNull();
   });
 
   it('styles only a plain action and a plain close, 32 px and 24 px', () => {
@@ -114,7 +147,9 @@ describe('toast output', () => {
     expect(declarationsOf(css, CLOSE)).toContain('min-block-size: var(--cck-toast-close-size)');
     expect(structureTokenOf('.cck-toast', 'toast-action-height')).toBe('var(--cck-control-sm)');
     expect(structureTokenOf('.cck-toast', 'toast-close-size')).toBe('var(--cck-size-24)');
-    expect(css).not.toMatch(/__close(?!:not\(\.cck-button, \.cck-icon-button\))/);
+    // The rule of the wrapper element only names the parts; every other rule of the close skips a Button.
+    const styling = css.split('\n').filter((line) => !line.includes(':has(> :is('));
+    expect(styling.join('\n')).not.toMatch(/__close(?!:not\(\.cck-button, \.cck-icon-button\))/);
     expect(css).toMatch(/\.cck-toast__close:not\(\.cck-button, \.cck-icon-button\)\[hidden\]\s*\{\s*display: none/);
   });
 
