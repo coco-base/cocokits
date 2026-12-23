@@ -29,7 +29,7 @@ export interface BreadcrumbRootProps {
    *
    * @remarks The prop is the camel-case form of `aria-label`.
    * @cckSemantic breadcrumb.ariaLabel
-   * @defaultValue 'Breadcrumb'
+   * @defaultValue The root label of the config, "Breadcrumb"
    */
   readonly ariaLabel?: string | undefined;
   /**
@@ -45,7 +45,7 @@ export interface BreadcrumbRootProps {
    *
    * @cckSemantic breadcrumb.labels
    * @cckParity An object prop in every framework.
-   * @defaultValue { root: 'Breadcrumb' }
+   * @defaultValue The config, then { root: 'Breadcrumb' }
    */
   readonly labels?: Partial<BreadcrumbLabels> | undefined;
   /**
