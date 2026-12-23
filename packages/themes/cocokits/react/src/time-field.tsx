@@ -44,7 +44,7 @@ export interface TimeFieldRootComponent {
  * attribute. The theme needs a `ThemeProvider`.
  *
  * @example
- * <TimeField.Root size="lg" aria-label="Start" defaultValue="09:30" />
+ * <TimeField.Root size="lg" aria-label="Start" defaultValue="2026-12-05T09:30" />
  * @cckPart root
  */
 export const TimeFieldRoot: TimeFieldRootComponent = Object.assign(ThemedTimeFieldRoot, {

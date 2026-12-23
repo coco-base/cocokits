@@ -53,7 +53,7 @@ export interface TimePickerRootComponent {
  * removes the attribute. The theme needs a `ThemeProvider`.
  *
  * @example
- * <TimePicker.Root size="lg" aria-label="Start" defaultValue="09:30" />
+ * <TimePicker.Root size="lg" aria-label="Start" defaultValue="2026-12-05T09:30" />
  * @cckPart root
  */
 export const TimePickerRoot: TimePickerRootComponent = Object.assign(ThemedTimePickerRoot, {
