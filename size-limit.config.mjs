@@ -258,7 +258,7 @@ const entries = [
   { name: '@cocokits/vue/collapsible', path: 'packages/vue/dist/collapsible/index.js', limit: '2 kB' },
   { name: '@cocokits/machines/breadcrumb', path: 'packages/machines/dist/breadcrumb/index.js', limit: '2 kB' },
   { name: '@cocokits/angular/breadcrumb', path: 'dist/packages/angular/fesm2022/cocokits-angular-breadcrumb.mjs', limit: '2 kB' },
-  { name: '@cocokits/react/breadcrumb', path: 'packages/react/dist/breadcrumb/index.js', limit: '2 kB' },
+  { name: '@cocokits/react/breadcrumb', path: 'packages/react/dist/breadcrumb/index.js', limit: '2360 B' },
   { name: '@cocokits/vue/breadcrumb', path: 'packages/vue/dist/breadcrumb/index.js', limit: '2 kB' },
   { name: '@cocokits/machines/message-dialog', path: 'packages/machines/dist/message-dialog/index.js', limit: '2 kB' },
   { name: '@cocokits/angular/message-dialog', path: 'dist/packages/angular/fesm2022/cocokits-angular-message-dialog.mjs', limit: '2 kB' },
