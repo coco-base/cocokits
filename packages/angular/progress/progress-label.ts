@@ -7,7 +7,7 @@ import { injectCckProgress } from './progress';
  * The text that names the progress. The progress points at it with `aria-labelledby`, so it needs no registration.
  *
  * @example
- * <cck-progress-label>Storage</cck-progress-label>
+ * <cck-progress-label>Uploading photos</cck-progress-label>
  * @cckPart label
  * @cckSlot default - The text of the name. When not set, the label is empty, so name the progress with `aria-label`.
  */

@@ -43,7 +43,7 @@ const toEnd =
  *
  * @example
  * <cck-progress [value]="42">
- *   <cck-progress-label>Storage</cck-progress-label>
+ *   <cck-progress-label>Uploading photos</cck-progress-label>
  *   <cck-progress-value />
  * </cck-progress>
  * @cckPart root

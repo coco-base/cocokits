@@ -56,7 +56,7 @@ describe('CckProgress', () => {
   ];
   it.each(states)('writes the value attributes for %s', async (_name, binding, expected) => {
     const { container } = await render(
-      `<cck-progress aria-label="x" ${binding}><cck-progress-value /></cck-progress>`,
+      `<cck-progress aria-label="x" ${binding}><cck-progress-label>x</cck-progress-label><cck-progress-value /></cck-progress>`,
       { imports },
     );
     const root = part(container, '.cck-progress');
@@ -64,8 +64,10 @@ describe('CckProgress', () => {
     expect(root.getAttribute('aria-valuemax')).toBe('100');
     expect(root.getAttribute('aria-valuenow')).toBe(expected.now);
     expect(root.getAttribute('aria-valuetext')).toBe(expected.text);
-    expect(root.style.getPropertyValue('--progress-percent') || null).toBe(expected.percent);
-    for (const cls of ['', '__track', '__indicator', '__value']) {
+    expect(root.getAttribute('style')).toBe(
+      expected.percent === null ? null : `--progress-percent: ${expected.percent};`,
+    );
+    for (const cls of ['', '__track', '__indicator', '__label', '__value']) {
       const el = part(container, `.cck-progress${cls}`);
       expect(el.getAttribute('data-indeterminate')).toBe(expected.ind);
       expect(el.getAttribute('data-complete')).toBe(expected.done);
