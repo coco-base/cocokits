@@ -69,6 +69,34 @@ const root = useDatePickerRoot(false, props, {
     emit('blur', event);
   },
 });
+
+defineExpose({
+  /**
+   * Moves the focus to the first editable segment. Does nothing before mount.
+   *
+   * @example
+   * <DatePickerRoot ref="picker" aria-label="Birthday" />
+   * <!-- In the script: const picker = useTemplateRef('picker'); then picker.value?.focus(). -->
+   *
+   * @cckSemantic *.focus
+   */
+  focus(options?: FocusOptions): void {
+    root.focus(options);
+  },
+  /**
+   * Clears the touched, dirty and submitted state that the picker keeps itself and shows the value again. The value
+   * does not change, and no `update:modelValue` is emitted.
+   *
+   * @example
+   * <DatePickerRoot ref="picker" aria-label="Birthday" />
+   * <!-- In the script: const picker = useTemplateRef('picker'); then picker.value?.reset(). -->
+   *
+   * @cckSemantic *.reset
+   */
+  reset(): void {
+    root.reset();
+  },
+});
 </script>
 
 <template>

@@ -7,6 +7,7 @@ import {
   shallowRef,
   useAttrs,
   useId,
+  watch,
   type ComputedRef,
   type VNode,
 } from 'vue';
@@ -62,6 +63,10 @@ export interface DatePickerRoot {
   readonly onPopoverOpen: (open: boolean) => void;
   /** The hidden form inputs. */
   readonly hiddenInputs: () => VNode[];
+  /** Moves the focus to the first editable segment. Does nothing before mount. */
+  readonly focus: (options?: FocusOptions) => void;
+  /** Clears the touched, dirty and submitted facts and shows the value again. The value does not change. */
+  readonly reset: () => void;
 }
 
 /**
@@ -96,6 +101,8 @@ export function useDatePickerRoot(
   const hiddenInput = shallowRef<HTMLInputElement | null>(null);
   // A new key makes the hidden inputs again, so the browser's reset (which clears them) cannot leave one empty.
   const inputsKey = shallowRef(0);
+  // `reset()` clears the submitted fact until the form is submitted again.
+  const submittedCleared = shallowRef(false);
   const fields = shallowReactive<Partial<Record<DatePickerPosition, SegmentedFieldHandle | undefined>>>({});
   const tracked = useDatePickerTracked();
   const state = useDatePickerValue(range, props, tracked);
@@ -120,6 +127,9 @@ export function useDatePickerRoot(
       fields.start?.reset();
       fields.end?.reset();
     },
+  });
+  watch(participation.submitted, (submitted) => {
+    if (submitted) submittedCleared.value = false;
   });
   const disabled = computed(() => props.disabled === true || participation.fieldsetDisabled.value);
   const cannotOpen = computed(() => disabled.value || props.readonly === true);
@@ -153,7 +163,7 @@ export function useDatePickerRoot(
     pending: props.pending,
     touched: props.touched ?? tracked.touched.value,
     dirty: props.dirty ?? tracked.dirty.value,
-    submitted: (props.submitted ?? participation.submitted.value) || tracked.blocked.value,
+    submitted: (props.submitted ?? (participation.submitted.value && !submittedCleared.value)) || tracked.blocked.value,
     focused: tracked.focused.value,
     hidden: props.hidden,
     open: open.value,
@@ -175,19 +185,25 @@ export function useDatePickerRoot(
   );
   useUnnamedWarning(range ? 'DateRangePicker' : 'DatePicker', live.element, { fix: NAME_FIX });
 
-  function focusSegment(position: DatePickerPosition, which: 'first' | 'last'): void {
+  function focusSegment(position: DatePickerPosition, which: 'first' | 'last', options?: FocusOptions): void {
     const spinbuttons = fields[position]?.element()?.querySelectorAll<HTMLElement>('[role="spinbutton"]');
     if (spinbuttons === undefined || spinbuttons.length === 0) return;
-    spinbuttons[which === 'first' ? 0 : spinbuttons.length - 1].focus();
+    spinbuttons[which === 'first' ? 0 : spinbuttons.length - 1].focus(options);
   }
+  const focus = (options?: FocusOptions): void => {
+    focusSegment('start', 'first', options);
+  };
+  const reset = (): void => {
+    tracked.clear();
+    submittedCleared.value = true;
+    draft.value = createRangeDraft(value.value);
+    fields.start?.reset();
+    fields.end?.reset();
+  };
   onMounted(() => {
     // A press on the box of a FormField focuses the first segment.
     if (live.element.value) {
-      Object.assign(live.element.value, {
-        focus: () => {
-          focusSegment('start', 'first');
-        },
-      });
+      Object.assign(live.element.value, { focus });
     }
   });
 
@@ -322,6 +338,8 @@ export function useDatePickerRoot(
     ),
   );
   return {
+    focus,
+    reset,
     bound,
     follow: (instance) => {
       live.follow(instance as Parameters<typeof live.follow>[0]);

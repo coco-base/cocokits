@@ -108,6 +108,21 @@ describe('DatePicker in a FormField', () => {
     expect(content()?.getAttribute('data-align')).toBe('start');
   });
 
+  it('opens a standalone popup with its left edge on the left edge of the root', async () => {
+    const user = userEvent.setup();
+    const box = (left: number, width: number): DOMRect => new DOMRect(left, 100, width, 30);
+    // jsdom has no layout: give the viewport a size, the root a box and the popup its own width.
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
+    vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(300);
+    mountView(() => picker());
+    await settle();
+    vi.spyOn(root(), 'getBoundingClientRect').mockReturnValue(box(120, 200));
+    await user.click(trigger());
+    await settle();
+    expect(content()?.style.left).toBe('120px');
+  });
+
   it('lets an align on the popup win', async () => {
     const user = userEvent.setup();
     mountView(() =>
