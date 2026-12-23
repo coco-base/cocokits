@@ -82,7 +82,6 @@ export class CckTreeItem implements CckTreeItemRegistration, OnInit {
 
   /**
    * Whether the node is disabled: the keys skip it and a click does nothing. When not set, the `nodeConfig` of the tree decides.
-   * @defaultValue not set
    * @cckSemantic tree.item.disabled
    */
   readonly disabled = input<boolean | undefined, boolean | string | null | undefined>(undefined, {
@@ -93,7 +92,6 @@ export class CckTreeItem implements CckTreeItemRegistration, OnInit {
    * Whether the node can open, also while it has no children yet. A node that can open without children shows no
    * child until `getChildren` returns them: load them when the expanded keys change. When not set, a node can open
    * while it has children.
-   * @defaultValue not set
    * @cckSemantic tree.item.expandable
    */
   readonly expandable = input<boolean | undefined, boolean | string | null | undefined>(undefined, {
@@ -102,7 +100,6 @@ export class CckTreeItem implements CckTreeItemRegistration, OnInit {
 
   /**
    * The text a typed character is matched with. When not set, the text content of the node is used.
-   * @defaultValue not set
    * @cckSemantic tree.item.textValue
    */
   readonly textValue = input<string | undefined>(undefined);

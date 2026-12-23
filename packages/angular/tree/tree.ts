@@ -20,6 +20,7 @@ import {
   resolveTreeFocusTarget,
   transitionTree,
   treeAnatomy,
+  treeCascades,
   type TreeEvent,
   type TreeItemFacts,
   type TreeNode,
@@ -121,6 +122,7 @@ export class CckTree<T = unknown> {
   /**
    * The keys of the open nodes. Use `[(expandedKeys)]` to read and change them. A key no node has is kept as it is.
    * @defaultValue []
+   * @cckDefaultDiffers The model holds the start value itself.
    * @cckSemantic tree.expandedKeys
    */
   readonly expandedKeys = model<readonly string[]>([]);
@@ -128,7 +130,6 @@ export class CckTree<T = unknown> {
   /**
    * Gives one node a tone, a disabled state or a description. When not set, the Tree config gives the function.
    * @remarks A `disabled` input on the item wins over it. The `tone` is a value of the theme's `color` option for the item.
-   * @defaultValue config, else not set
    * @cckSemantic tree.nodeConfig
    */
   readonly nodeConfig = input<((node: TreeNode<T>) => TreeNodeConfig) | undefined>(undefined);
@@ -150,10 +151,6 @@ export class CckTree<T = unknown> {
    */
   readonly bubbleSelect = input(false, { transform: booleanAttribute });
 
-  private readonly cascades = computed(
-    () => this.selectionMode() === 'multiple' && (this.propagateSelect() || this.bubbleSelect()),
-  );
-
   /**
    * The visible nodes in order: each root item, and after an open node its children. Read it through a template
    * reference, `#tree="cckTree"`, in a `@for` that writes one `cck-tree-item` for each node.
@@ -172,7 +169,11 @@ export class CckTree<T = unknown> {
       getChildren: this.getChildren(),
       expandedKeys: this.expandedKeys(),
       value: this.value(),
-      cascade: this.cascades(),
+      cascade: treeCascades({
+        selectionMode: this.selectionMode(),
+        propagateSelect: this.propagateSelect(),
+        bubbleSelect: this.bubbleSelect(),
+      }),
     }),
   );
 

@@ -9,8 +9,8 @@ import type { TreeNode, TreeNodeConfig } from '@cocokits/machines/tree';
 export interface CckTreeConfig {
   /**
    * Gives one node a tone, a disabled state or a description. The Tree calls it for each visible node.
+   * When not set, no node gets a tone, a state or a description.
    * @remarks A config cannot know the item type of your data, so its node is typed `TreeNode<unknown>`.
-   * @defaultValue not set: no node gets a tone, a state or a description
    */
   readonly nodeConfig?: ((node: TreeNode) => TreeNodeConfig) | undefined;
 }

@@ -1,10 +1,56 @@
+import { Component, signal } from '@angular/core';
 import { render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { Host } from './fixtures';
+import { CckTreeImports } from '../index';
+import { Host, files, type FileNode } from './fixtures';
 import { item } from './queries';
 
+/** A tree with a button of the author inside each node. The button keeps its click from the item. */
+@Component({
+  selector: 'app-actions-host',
+  imports: [CckTreeImports],
+  template: `
+    <cck-tree
+      #tree="cckTree"
+      aria-label="Files"
+      selectionMode="multiple"
+      [items]="items"
+      [getKey]="getKey"
+      [getChildren]="getChildren"
+      [(value)]="value"
+      [expandedKeys]="['src']"
+    >
+      @for (node of tree.nodes(); track node.key) {
+        <cck-tree-item [node]="node">
+          {{ node.item.name
+          }}<button type="button" (click)="$event.preventDefault(); clicks.push(node.key)">act</button>
+        </cck-tree-item>
+      }
+    </cck-tree>
+  `,
+})
+class ActionsHost {
+  readonly items = files;
+  readonly value = signal<readonly string[]>([]);
+  readonly clicks: string[] = [];
+  readonly getKey = (file: FileNode): string => file.id;
+  readonly getChildren = (file: FileNode): readonly FileNode[] | undefined => file.children;
+}
+
 describe('Tree keyboard', () => {
+  it('leaves the keys of a button inside an item to the button', async () => {
+    const { fixture } = await render(ActionsHost);
+    const host = fixture.componentInstance;
+    const user = userEvent.setup();
+    const button = item('docs').querySelector('button');
+    button?.focus();
+    await user.keyboard(' a');
+    expect(document.activeElement).toBe(button);
+    expect(host.value()).toEqual([]);
+    expect(host.clicks).toEqual(['docs']);
+  });
+
   it('walks the nodes with the arrow keys, Home and End, and skips a disabled node', async () => {
     const { fixture } = await render(Host);
     fixture.componentInstance.expanded.set(['docs']);

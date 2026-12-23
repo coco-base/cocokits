@@ -10,12 +10,12 @@ import { injectCckTreeItem } from './tree-item';
  * decorative, so it has `aria-hidden`: the item carries the state. A click on it selects or unselects the node, with
  * the cascade of the root, and never opens or closes it.
  *
- * @remarks It is hidden unless the root is in the `multiple` mode. Leave it empty to draw the icon the theme names for it, else `check`, or put your own icon in it.
+ * @remarks It is hidden unless the root is in the `multiple` mode. Left empty, it draws the icon the theme names for it, else `check`, while the node is selected and not indeterminate. You can also put your own icon in it.
  *
  * @example
  * <cck-tree-item [node]="node"><cck-tree-item-checkbox />{{ node.item.name }}</cck-tree-item>
  * @cckPart itemCheckbox
- * @cckSlot default - The mark. When not set, the checkbox draws the icon the theme names for it, else `check`.
+ * @cckSlot default - The mark. When not set, a selected node that is not indeterminate shows the theme's icon, else `check`.
  */
 @Component({
   selector: 'cck-tree-item-checkbox',
@@ -31,7 +31,7 @@ import { injectCckTreeItem } from './tree-item';
     '(click)': 'props().onClick($event)',
   },
   template: `<ng-content>
-    @if (props()['data-selected'] !== undefined) {
+    @if (props()['data-selected'] !== undefined && props()['data-indeterminate'] === undefined) {
       <cck-svg-icon [iconName]="iconName()" />
     }
   </ng-content>`,
@@ -43,6 +43,6 @@ export class CckTreeItemCheckbox {
   protected readonly props = computed(() =>
     getTreeItemCheckboxProps(this.root._state(), this.item.node(), this.item._own(), this.root._send),
   );
-  /** The theme's icon when registered, else the default; drawn when you give no content and the node is selected. */
+  /** The theme's icon when registered, else the default; drawn when you give no content and the node is selected, not indeterminate. */
   protected readonly iconName = injectPartIconName(treeAnatomy.block, 'itemCheckbox');
 }

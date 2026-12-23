@@ -93,4 +93,15 @@ describe('Tree checkbox', () => {
     expect(checkbox('main').querySelector('cck-svg-icon')).not.toBeNull();
     expect(checkbox('util').querySelector('cck-svg-icon')).toBeNull();
   });
+
+  it('draws no default icon in an indeterminate node, also while it stays selected', async () => {
+    const { user } = await setup(true, false);
+    await user.click(checkbox('app'));
+    expect(checkbox('app').querySelector('cck-svg-icon')).not.toBeNull();
+    await user.click(checkbox('main'));
+    expect(checkbox('app').hasAttribute('data-selected')).toBe(true);
+    expect(checkbox('app').hasAttribute('data-indeterminate')).toBe(true);
+    expect(checkbox('app').querySelector('cck-svg-icon')).toBeNull();
+    expect(checkbox('util').querySelector('cck-svg-icon')).not.toBeNull();
+  });
 });
