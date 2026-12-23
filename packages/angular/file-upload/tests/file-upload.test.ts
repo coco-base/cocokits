@@ -21,6 +21,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   stub.restore();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -219,11 +220,12 @@ describe('The trigger', () => {
       { imports },
     );
     const input = inputOf(container);
+    vi.useFakeTimers();
     input.dispatchEvent(new Event('invalid'));
     const trigger = screen.getByRole('button', { name: 'Choose' });
     expect(document.activeElement).toBe(trigger);
     trigger.blur();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    vi.runAllTimers();
     expect(document.activeElement).toBe(trigger);
     expect(rootOf(container).hasAttribute('data-invalid')).toBe(true);
     expect(rootOf(container).hasAttribute('data-submitted')).toBe(true);

@@ -1,5 +1,5 @@
 import { Directive, ElementRef, computed, inject } from '@angular/core';
-import { bindAttrs } from '@cocokits/angular-core';
+import { afterReplay, bindAttrs, listenLast } from '@cocokits/angular-core';
 import { CckFileUpload } from './file-upload';
 
 /**
@@ -8,6 +8,8 @@ import { CckFileUpload } from './file-upload';
  *
  * @remarks It is natively disabled while the File upload is disabled. While the File upload is read-only it keeps the focus, has `aria-disabled="true"` and opens nothing.
  * A trigger outside a `cck-file-upload` throws. Put it anywhere inside the root; it usually stands inside a dropzone.
+ * `preventDefault()` in your `(click)` keeps the dialog closed, whatever the order of your `imports`: the trigger
+ * listens after your handlers, not through a host listener.
  *
  * @example
  * <cck-file-upload aria-label="Attachments">
@@ -26,7 +28,7 @@ import { CckFileUpload } from './file-upload';
     '[attr.aria-disabled]': 'props()["aria-disabled"] ?? null',
     '[attr.data-disabled]': 'props()["data-disabled"]',
     '[attr.data-readonly]': 'props()["data-readonly"]',
-    '(click)': 'onClick($event)',
+    '(click)': 'replayed($event)',
   },
 })
 export class CckFileUploadTrigger {
@@ -34,14 +36,18 @@ export class CckFileUploadTrigger {
   protected readonly props = computed(() => this.root._parts().trigger);
 
   constructor() {
-    bindAttrs(inject<ElementRef<Element>>(ElementRef).nativeElement, () => this.root._theme().trigger);
+    const element = inject<ElementRef<Element>>(ElementRef).nativeElement;
+    bindAttrs(element, () => this.root._theme().trigger);
+    // After the consumer's own click listeners, so their `preventDefault()` vetoes the dialog.
+    listenLast(element, 'click', this.activate);
   }
 
-  protected onClick(event: Event): void {
-    if (this.root._locked()) {
-      event.preventDefault();
-      return;
-    }
-    this.root._openDialog();
+  private readonly activate = (event: Event): void => {
+    if (!event.defaultPrevented && !this.root._locked()) this.root._openDialog();
+  };
+
+  /** A click made before hydration reaches only a `host` listener; `listenLast` does not see it. */
+  protected replayed(event: Event): void {
+    afterReplay(event, this.activate);
   }
 }

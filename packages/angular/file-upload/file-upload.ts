@@ -8,15 +8,20 @@ import {
   computed,
   inject,
   input,
-  linkedSignal,
   model,
   numberAttribute,
   output,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { injectComponentConfig, injectFormParticipation, themeAttrs } from '@cocokits/angular-core';
+import {
+  injectComponentConfig,
+  injectFormParticipation,
+  themeAttrs,
+  type FormParticipationBinding,
+} from '@cocokits/angular-core';
 import { CckFormControlBase, handleHiddenInputInvalid, reportRequiredList } from '@cocokits/angular/form-control';
 import {
   FILE_UPLOAD_CONFIG_DEFAULTS,
@@ -116,7 +121,7 @@ const optionalNumber = (value: unknown): number | undefined =>
       [attr.multiple]="parts().input.multiple ? '' : null"
       [attr.accept]="parts().input.accept ?? null"
       (change)="onChange($event)"
-      (cancel)="onChange($event)"
+      (cancel)="onCancel()"
       (invalid)="onInvalid($event)"
     />
   `,
@@ -170,6 +175,7 @@ export class CckFileUpload extends CckFormControlBase implements FormValueContro
    * @example
    * <cck-file-upload aria-label="Attachments" multiple />
    * @cckSemantic file-upload.multiple
+   * @defaultValue false
    */
   readonly multiple = input<boolean | undefined, unknown>(undefined, {
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
@@ -249,16 +255,26 @@ export class CckFileUpload extends CckFormControlBase implements FormValueContro
   /** The value as a list: `ngModel` first writes `null` and `undefined` into the model. */
   private readonly items = computed((): readonly File[] => (this.value() as readonly File[] | null | undefined) ?? []);
 
-  /** Whether a submit was blocked because the control is required and empty. The next value change clears it. */
-  private readonly blockedSubmit = linkedSignal<unknown, boolean>({ source: this.value, computation: () => false });
+  /** Whether a submit was blocked, a submit attempt that fires no `submit` event. A reset clears it. */
+  private readonly blockedSubmit = signal(false);
 
-  protected readonly participation = injectFormParticipation({
+  private readonly formBinding = injectFormParticipation({
     element: () => this.inputRef().nativeElement,
     getValue: () => this.inputRef().nativeElement.value,
     onReset: (event) => {
+      this.blockedSubmit.set(false);
       this.onNativeReset(event);
     },
   });
+
+  /** The base clears the submitted fact through this on `reset()` and on a reset of a bound forms control. */
+  protected readonly participation: FormParticipationBinding = {
+    ...this.formBinding,
+    clearSubmitted: () => {
+      this.blockedSubmit.set(false);
+      this.formBinding.clearSubmitted();
+    },
+  };
 
   private readonly state = computed<FileUploadProps>(() => {
     const { accept, multiple, maxFiles, maxSize } = this.config();
@@ -277,11 +293,9 @@ export class CckFileUpload extends CckFormControlBase implements FormValueContro
   });
 
   protected readonly parts = computed(() => {
-    const blocked = this.blockedSubmit();
-    return getFileUploadProps(
-      { ...this.state(), ...(blocked ? { invalid: true, submitted: true } : {}) },
-      this.fieldContext(),
-    );
+    const state = this.state();
+    const submitted = this.submitted() ?? (state.submitted === true || this.blockedSubmit());
+    return getFileUploadProps({ ...state, submitted }, this.fieldContext());
   });
 
   constructor() {
@@ -302,28 +316,6 @@ export class CckFileUpload extends CckFormControlBase implements FormValueContro
         console.warn(FILE_UPLOAD_NO_TRIGGER_WARNING);
       }
     });
-  }
-
-  /**
-   * Moves the focus to the first enabled trigger. Signal Forms calls it to focus the first invalid field.
-   * @example
-   * // control = viewChild.required(<your form control class>)
-   * this.control().focus();
-   * @cckSemantic file-upload.focus
-   */
-  override focus(options?: FocusOptions): void {
-    super.focus(options);
-  }
-
-  /**
-   * Clears the touched, dirty and submitted state that the control keeps itself. It does not change the value. Signal Forms calls it when the field resets.
-   * @example
-   * // control = viewChild.required(<your form control class>)
-   * this.control().reset();
-   * @cckSemantic file-upload.reset
-   */
-  override reset(): void {
-    super.reset();
   }
 
   /** The first enabled trigger, the only focusable way into the control. */
@@ -384,11 +376,15 @@ export class CckFileUpload extends CckFormControlBase implements FormValueContro
   }
 
   protected onChange(event: Event): void {
-    const input = this.inputRef().nativeElement;
-    const files = [...(input.files ?? [])];
-    // A pick that returns no file (the dialog was closed) changes nothing; the browser may have emptied the input.
-    if (files.length === 0) this.syncInput(this.items());
+    const files = [...(this.inputRef().nativeElement.files ?? [])];
+    // No file, or a dialog answered after the root got locked: nothing changes, the input shows the value again.
+    if (files.length === 0 || this._locked()) this.syncInput(this.items());
     else this._addFiles(files, 'pick', event);
+  }
+
+  /** The dialog was closed without a pick; the browser may have emptied the input. */
+  protected onCancel(): void {
+    this.syncInput(this.items());
   }
 
   protected onInvalid(event: Event): void {

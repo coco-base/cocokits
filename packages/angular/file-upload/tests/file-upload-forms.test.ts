@@ -12,7 +12,13 @@ import { CckFileUpload, CckFileUploadImports, type FileUploadChangeDetails } fro
 import { installFileInputStub, makeFile, must } from './file-input-stub';
 
 const user = userEvent.setup({ applyAccept: false });
-const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+/** Resets the form and runs the task the control reads the reset in. */
+const resetForm = (form: HTMLFormElement): void => {
+  vi.useFakeTimers();
+  form.reset();
+  vi.runAllTimers();
+  vi.useRealTimers();
+};
 const inputOf = (container: Element): HTMLInputElement =>
   must(container.querySelector<HTMLInputElement>('input[type="file"]'));
 const rootOf = (container: Element): HTMLElement => must(container.querySelector<HTMLElement>('cck-file-upload'));
@@ -24,6 +30,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   stub.restore();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -45,9 +52,10 @@ describe('File upload in a real form', () => {
     return { ...rendered, files, seen };
   };
 
-  it('puts the files into FormData under the name', async () => {
+  it('holds the picked files in the native input of the name', async () => {
     const { container } = await setup();
     await user.upload(inputOf(container), [makeFile('a.txt'), makeFile('b.txt')]);
+    expect(inputOf(container).name).toBe('docs');
     expect(namesOf(inputOf(container))).toEqual(['a.txt', 'b.txt']);
   });
 
@@ -55,15 +63,13 @@ describe('File upload in a real form', () => {
     const { container, files, seen } = await setup();
     await user.upload(inputOf(container), [makeFile('a.txt')]);
     expect(seen).toHaveLength(1);
-    must(container.querySelector('form')).reset();
-    await nextTask();
+    resetForm(must(container.querySelector('form')));
     expect(files()).toEqual([]);
     expect(seen).toHaveLength(2);
     expect(seen[1]).toMatchObject({ value: [], reason: 'form-reset' });
     expect(seen[1]?.event?.type).toBe('reset');
     expect(inputOf(container).files?.length).toBe(0);
-    must(container.querySelector('form')).reset();
-    await nextTask();
+    resetForm(must(container.querySelector('form')));
     expect(seen).toHaveLength(2);
   });
 
@@ -90,7 +96,6 @@ describe('File upload in a real form', () => {
     fireEvent.focusIn(root);
     expect(root.hasAttribute('data-focused')).toBe(true);
     fireEvent.focusOut(root, { relatedTarget: null });
-    await nextTask();
     expect(root.hasAttribute('data-touched')).toBe(true);
     expect(root.hasAttribute('data-focused')).toBe(false);
     expect(root.hasAttribute('data-dirty')).toBe(false);
