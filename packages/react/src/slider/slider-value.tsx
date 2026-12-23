@@ -3,7 +3,7 @@
 import { isValidElement, type ReactElement, type Ref } from 'react';
 import { getSliderProps, sliderAnatomy } from '@cocokits/machines/slider';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
-import { mergeProps } from '../internal/merge-props';
+import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useSliderContext } from './slider-context';
@@ -20,7 +20,7 @@ function SliderValueImpl({ render, ref, ...rest }: SliderValueProps): ReactEleme
   const elementRef = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
   const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, undefined);
   const ours = { ...themeAttrs, ...toReactProps(value), children: valueText, ref: mergedRef };
-  const props = mergeProps(ours, rest) as unknown as SliderRenderProps;
+  const props = mergeProps(ours, withoutReserved(rest, ['children'])) as unknown as SliderRenderProps;
   return renderElement<SliderRenderProps, SliderState>(render, 'output', props, context.partState);
 }
 

@@ -25,8 +25,11 @@ export interface SliderContextValue {
   readonly gesture: RefObject<SliderGesture | null>;
   /** Remembers the native input of a place, or forgets it with `null`. A Thumb calls it from its ref. */
   readonly setInput: (index: SliderThumbIndex, node: HTMLInputElement | null) => void;
-  /** Counts a Thumb; returns the function that removes it. */
-  readonly registerThumb: () => () => void;
+  /**
+   * Counts a Thumb and remembers the `id` its author wrote, so the Value and the field's Label can name that input;
+   * returns the function that removes it.
+   */
+  readonly registerThumb: (index: SliderThumbIndex, id: string | undefined) => () => void;
 }
 
 /** The context of the Root. */

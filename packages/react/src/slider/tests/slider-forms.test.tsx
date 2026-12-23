@@ -108,6 +108,27 @@ describe('Slider in a native form', () => {
     expect(onValueChange).toHaveBeenCalledWith([20, 80], expect.objectContaining({ reason: 'form-reset' }));
     for (const name of ['touched', 'dirty', 'submitted']) expect(root().hasAttribute(`data-${name}`), name).toBe(false);
   });
+
+  it('restores and reports the value shown at mount, not the raw off-grid value', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <form>
+        <One name="volume" defaultValue={33} step={10} onValueChange={onValueChange} />
+      </form>,
+    );
+    expect(inputs()[0]?.value).toBe('30');
+    const user = userEvent.setup();
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+    expect(inputs()[0]?.value).toBe('40');
+    onValueChange.mockClear();
+    act(() => {
+      form().reset();
+    });
+    await act(nextTask);
+    expect(onValueChange.mock.calls).toEqual([[30, expect.objectContaining({ reason: 'form-reset' })]]);
+    expect(inputs()[0]?.value).toBe('30');
+  });
 });
 
 function Field({ range = false, error }: { readonly range?: boolean; readonly error?: boolean }): ReactElement {
@@ -129,6 +150,22 @@ describe('Slider in a FormField', () => {
     expect(inputs()[0]?.id).toBe('f-control');
     expect(document.querySelector('.cck-label')?.getAttribute('for')).toBe('f-control');
     expect(screen.getByRole('slider', { name: 'Price', description: 'Per night.' })).toBe(inputs()[0]);
+  });
+
+  it('a thumb `id` names the input, the Value and the Label', () => {
+    render(
+      <FormField id="f" label={<Label>Price</Label>}>
+        <Slider.Root>
+          <Slider.Track>
+            <Slider.Thumb id="vol" />
+          </Slider.Track>
+          <Slider.Value />
+        </Slider.Root>
+      </FormField>,
+    );
+    expect(inputs()[0]?.id).toBe('vol');
+    expect(document.querySelector('output')?.getAttribute('for')).toBe('vol');
+    expect(document.querySelector('.cck-label')?.getAttribute('for')).toBe('vol');
   });
 
   it('a range is a group: the root is named by the Label and described by the hints, each thumb by its own label', () => {

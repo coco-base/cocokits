@@ -61,6 +61,11 @@ interface Latest {
 const NAME_FIX =
   'Add an aria-label or aria-labelledby to Slider.Root, a <label for> with text that points at the id of the input, or a Label in a FormField.';
 
+interface WrittenThumbs {
+  readonly count?: number;
+  readonly ids?: readonly (string | undefined)[];
+}
+
 /** The Root renders no handler, so the props it computes need no `send`. */
 const ignore = (): void => undefined;
 
@@ -111,8 +116,9 @@ function SliderRootImpl({
   const [focused, setFocused] = useState(false);
   const [touchedState, setTouchedState] = useState(false);
   const [dirtyState, setDirtyState] = useState(false);
-  const [thumbCount, setThumbCount] = useState<number | undefined>(undefined);
-  const thumbs = useRef(new Set<object>());
+  // What the Thumbs told the Root: how many they are and the `id` each author wrote.
+  const [written, setWritten] = useState<WrittenThumbs>({});
+  const thumbs = useRef(new Map<object, readonly [SliderThumbIndex, string | undefined]>());
   // What a form reset restores: the value at mount.
   const [mountValue] = useState<SliderValue>(() => valueProp ?? defaultValue ?? min ?? 0);
   const [value, setValue] = useControllableState<SliderValue, SliderChangeDetails>({
@@ -134,7 +140,7 @@ function SliderRootImpl({
     onReset: (event) => {
       setTouchedState(false);
       setDirtyState(false);
-      setValue(mountValue, { reason: 'form-reset', event });
+      setValue(resetValue, { reason: 'form-reset', event });
     },
   });
 
@@ -166,13 +172,16 @@ function SliderRootImpl({
     submitted: submitted ?? participation.submitted,
     focused,
     hidden,
-    thumbCount,
+    thumbs: written.ids?.map((thumbId) => ({ id: thumbId })),
+    thumbCount: written.count,
     gesture,
   };
   const fieldArg = field
     ? { ids: primary ? field.ids : undefined, state: field.own, hasLabel: field.hasLabel }
     : undefined;
   const parts = getSliderProps(machineState, ignore, fieldArg);
+  // What a form reset restores and reports: the value as the Slider showed it at mount.
+  const [resetValue] = useState<SliderValue>(() => parts.shown);
   useControlReport(field, rootRef, primary, parts.control);
   useUnnamedWarning('Slider', firstInput, { fix: NAME_FIX });
 
@@ -190,10 +199,13 @@ function SliderRootImpl({
   });
 
   // The problems the machine found, once for each text, in development only.
+  const logged = useRef(new Set<string>());
   const issueKey = parts.issues.map((issue) => `${issue.level}:${issue.message}`).join('\n');
   useEffect(() => {
     if (!isDevelopment() || issueKey === '') return;
     for (const line of issueKey.split('\n')) {
+      if (logged.current.has(line)) continue;
+      logged.current.add(line);
       const log = line.startsWith('error:') ? console.error : console.warn;
       log(line.slice(line.indexOf(':') + 1));
     }
@@ -227,13 +239,18 @@ function SliderRootImpl({
     if (place === 0) firstInput.current = node;
   }, []);
 
-  const registerThumb = useCallback((): (() => void) => {
+  const registerThumb = useCallback((index: SliderThumbIndex, thumbId: string | undefined): (() => void) => {
     const token = {};
-    thumbs.current.add(token);
-    setThumbCount(thumbs.current.size);
+    const publish = (): void => {
+      const entries = [...thumbs.current.values()];
+      const idAt = (place: SliderThumbIndex): string | undefined => entries.find(([at]) => at === place)?.[1];
+      setWritten({ count: entries.length, ids: [idAt(0), idAt(1)] });
+    };
+    thumbs.current.set(token, [index, thumbId]);
+    publish();
     return () => {
       thumbs.current.delete(token);
-      setThumbCount(thumbs.current.size);
+      publish();
     };
   }, []);
 

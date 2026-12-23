@@ -386,7 +386,6 @@ export interface SliderThumbProps extends Omit<
   | 'defaultValue'
   | 'checked'
   | 'defaultChecked'
-  | 'id'
   | 'min'
   | 'max'
   | 'step'
@@ -405,6 +404,14 @@ export interface SliderThumbProps extends Omit<
    * @cckParity The selectors of the thumb inputs name the place.
    */
   readonly index?: SliderThumbIndex | undefined;
+  /**
+   * The `id` of the input. When not set, the first input takes the `id` of the Root or of its form field, and the
+   * other gets a generated id. The `for` of the Value and of the field's Label name an `id` you set after the first
+   * client render.
+   *
+   * @cckSemantic slider.thumb.id
+   */
+  readonly id?: string | undefined;
   /**
    * The name that `FormData` sends for this thumb. It wins over the `name` of the Root. When not set, the thumb takes
    * the `name` of the Root.
@@ -451,16 +458,7 @@ export interface SliderThumbRenderProps extends Omit<SliderRenderProps, 'childre
 }
 
 /** Props of the {@link SliderValue}. Native `output` props pass through. */
-export interface SliderValueProps extends Omit<ComponentPropsWithRef<'output'>, 'color'> {
-  /**
-   * Your own text for the value. When not set, the part shows the formatted number, or for a range the text of the
-   * `range` label, such as `20 – 80`.
-   *
-   * @example
-   * <Slider.Value />
-   * @cckSemantic slider.default
-   */
-  readonly children?: ReactNode | undefined;
+export interface SliderValueProps extends Omit<ComponentPropsWithRef<'output'>, 'color' | 'children'> {
   /**
    * Replaces the element that the part renders. Pass an element, or a function of the merged props and the state
    * of the part. The function must pass all props on, `ref` included, to one element.

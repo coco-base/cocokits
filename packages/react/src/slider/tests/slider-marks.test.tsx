@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createRef, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Slider, SliderMark, SliderMarks } from '../index';
+import { boxTrack, inputs, press, release } from './fixtures';
 
 afterEach(() => {
   cleanup();
@@ -78,6 +79,66 @@ describe('Slider.Marks', () => {
     expect(marks()[1]?.style.getPropertyValue('--slider-mark-position')).toBe('25%');
     expect(marks()[1]?.hasAttribute('data-in-range')).toBe(true);
     expect(marks()[2]?.hasAttribute('data-in-range')).toBe(false);
+  });
+
+  it('gives the 50 mark data-in-range when the value moves from 49 to 50', () => {
+    render(
+      <Slider.Root aria-label="Level" defaultValue={49}>
+        <Slider.Track>
+          <Slider.Marks>
+            <Slider.Mark value={0} />
+            <Slider.Mark value={50}>Half</Slider.Mark>
+            <Slider.Mark value={100} />
+          </Slider.Marks>
+          <Slider.Thumb />
+        </Slider.Track>
+      </Slider.Root>,
+    );
+    expect(marks()).toHaveLength(3);
+    expect(marks()[1]?.textContent).toBe('Half');
+    expect(marks()[1]?.hasAttribute('data-in-range')).toBe(false);
+    fireEvent.keyDown(inputs()[0], { key: 'ArrowRight' });
+    expect(inputs()[0].value).toBe('50');
+    expect(marks()[1]?.hasAttribute('data-in-range')).toBe(true);
+  });
+
+  it('a press on the label of a mark at 75 percent sets 75 once and focuses the thumb', () => {
+    const onValueChange = vi.fn();
+    render(
+      <Slider.Root aria-label="Level" defaultValue={10} onValueChange={onValueChange}>
+        <Slider.Track>
+          <Slider.Marks>
+            <Slider.Mark value={75}>High</Slider.Mark>
+          </Slider.Marks>
+          <Slider.Thumb />
+        </Slider.Track>
+      </Slider.Root>,
+    );
+    const track = boxTrack(200);
+    press(screen.getByText('High'), { clientX: 150 });
+    release(track, { clientX: 150 });
+    expect(inputs()[0].value).toBe('75');
+    expect(onValueChange.mock.calls.map((call: unknown[]) => call[0])).toEqual([75]);
+    expect(document.activeElement).toBe(inputs()[0]);
+  });
+
+  it('logs each mark warning once per mark, also when it comes back', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const view = (value: number): ReactElement => (
+      <Slider.Root aria-label="Level">
+        <Slider.Track>
+          <Slider.Marks>
+            <Slider.Mark value={value} />
+          </Slider.Marks>
+          <Slider.Thumb />
+        </Slider.Track>
+      </Slider.Root>
+    );
+    const { rerender } = render(view(150));
+    for (const value of [50, 150, 160, 150]) rerender(view(value));
+    const texts = warn.mock.calls.map(([text]) => String(text));
+    expect(texts).toHaveLength(new Set(texts).size);
+    expect(texts.length).toBeGreaterThan(0);
   });
 
   it('follows the root facts: orientation and disabled', () => {

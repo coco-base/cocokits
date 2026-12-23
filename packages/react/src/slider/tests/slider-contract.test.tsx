@@ -173,7 +173,8 @@ describe('Slider names', () => {
     );
   });
 
-  it('warns once in development for one thumb with no name', async () => {
+  it('warns once in development for one thumb with no name', () => {
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame'] });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     render(
       <Slider.Root>
@@ -182,19 +183,52 @@ describe('Slider names', () => {
         </Slider.Track>
       </Slider.Root>,
     );
-    await new Promise<void>((resolve) =>
-      requestAnimationFrame(() => {
-        resolve();
-      }),
-    );
-    await new Promise<void>((resolve) =>
-      requestAnimationFrame(() => {
-        resolve();
-      }),
-    );
+    vi.advanceTimersToNextFrame();
+    vi.advanceTimersToNextFrame();
+    vi.useRealTimers();
     expect(
       warn.mock.calls.map(([text]) => String(text)).filter((text) => text.includes('no accessible name')),
     ).toHaveLength(1);
+  });
+});
+
+describe('Slider development messages', () => {
+  const texts = (spy: { mock: { calls: unknown[][] } }, part: string): string[] =>
+    spy.mock.calls.map(([text]) => String(text)).filter((text) => text.includes(part));
+
+  it('logs each error and warning once, also when another is added or one comes back', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { rerender } = render(
+      <StrictMode>
+        <One value={[20, 80]} />
+      </StrictMode>,
+    );
+    for (const step of [0, 1, 0]) {
+      rerender(
+        <StrictMode>
+          <One value={[20, 80]} step={step} />
+        </StrictMode>,
+      );
+    }
+    expect(texts(error, '1 thumb(s) were written')).toHaveLength(1);
+    expect(texts(warn, 'step')).toHaveLength(1);
+  });
+});
+
+describe('Slider.Value', () => {
+  it('shows the value text, and takes no children of its own', () => {
+    render(
+      <Slider.Root aria-label="Volume" defaultValue={40}>
+        <Slider.Track>
+          <Slider.Thumb />
+        </Slider.Track>
+        <Slider.Value />
+        {/* @ts-expect-error `children` is not a prop of the Value. */}
+        <Slider.Value>own text</Slider.Value>
+      </Slider.Root>,
+    );
+    expect([...document.querySelectorAll('output')].map((output) => output.textContent)).toEqual(['40', '40']);
   });
 });
 

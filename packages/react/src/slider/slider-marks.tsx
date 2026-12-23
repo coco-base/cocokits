@@ -1,6 +1,6 @@
 'use client';
 
-import { isValidElement, useEffect, type HTMLAttributes, type ReactElement, type Ref } from 'react';
+import { isValidElement, useEffect, useRef, type HTMLAttributes, type ReactElement, type Ref } from 'react';
 import {
   getSliderMarkIssues,
   getSliderMarkValues,
@@ -22,15 +22,20 @@ interface ElementProps {
 }
 
 /**
- * Logs the warnings of the marks once for each text, in development only.
+ * Logs the warnings of the marks once for each text and part instance, in development only.
  *
  * @param messages - The warning texts; empty when the marks are fine.
  */
 export function useMarkWarnings(messages: readonly string[]): void {
   const key = messages.join('\n');
+  const logged = useRef(new Set<string>());
   useEffect(() => {
     if (!isDevelopment() || key === '') return;
-    for (const line of key.split('\n')) console.warn(line);
+    for (const line of key.split('\n')) {
+      if (logged.current.has(line)) continue;
+      logged.current.add(line);
+      console.warn(line);
+    }
   }, [key]);
 }
 

@@ -32,6 +32,7 @@ const inputReserved: readonly string[] = ['aria-invalid', 'aria-readonly', 'aria
 
 function SliderThumbImpl({
   index = 0,
+  id,
   name,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
@@ -45,7 +46,7 @@ function SliderThumbImpl({
   const context = useSliderContext('Slider.Thumb');
   const themeAttrs = useThemeAttrs(sliderAnatomy);
   const place: SliderThumbIndex = index;
-  const author: SliderThumbAuthor = { name, ariaLabel, ariaLabelledBy, ariaValueText };
+  const author: SliderThumbAuthor = { id, name, ariaLabel, ariaLabelledBy, ariaValueText };
   const thumbs = place === 0 ? [author] : [undefined, author];
   const parts = getSliderProps({ ...context.state, thumbs }, context.dispatch, context.field);
   const { onKeyDown, onInput, onChange, ...inputAttrs } = parts.input(place);
@@ -72,7 +73,7 @@ function SliderThumbImpl({
     [setInput, place],
   );
   const mergedInputRef = useMergedRef<HTMLInputElement>(ref, attach, undefined);
-  useIsomorphicLayoutEffect(() => registerThumb(), [registerThumb]);
+  useIsomorphicLayoutEffect(() => registerThumb(place, id), [registerThumb, place, id]);
 
   const elementRef = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
   const thumbRef = useMergedRef<HTMLElement>(elementRef, undefined, undefined);
