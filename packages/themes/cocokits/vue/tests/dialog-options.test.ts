@@ -175,11 +175,13 @@ describe('the Dialog theme options after hydration', () => {
       }),
     );
 
-  it('has the same attributes in the server string and after hydration, with no warning', async () => {
+  it('renders no dialog in the server string, and its attributes in the first client render with no warning', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const container = document.body.appendChild(document.createElement('div'));
     container.innerHTML = await renderToString(makeApp());
+    expect(container.innerHTML).not.toContain('<dialog');
+    expect(container.innerHTML).not.toContain('data-placement');
     app = makeApp();
     app.mount(container);
     await vi.waitFor(() => {

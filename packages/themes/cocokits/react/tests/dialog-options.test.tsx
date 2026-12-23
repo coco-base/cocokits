@@ -159,11 +159,13 @@ describe('the Dialog theme options of the React theme (value table, rows 1 to 5 
 });
 
 describe('the Dialog theme options after hydration', () => {
-  it('has the same attributes in the server string and after hydration, with no warning', async () => {
+  it('renders no dialog in the server string, and its attributes in the first client render with no warning', async () => {
     const own = { placement: 'end', headerDivider: true, footerDivider: true } as const;
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const container = document.body.appendChild(document.createElement('div'));
     container.innerHTML = renderToString(<App own={own} />);
+    expect(container.innerHTML).not.toContain('<dialog');
+    expect(container.innerHTML).not.toContain('data-placement');
     render(<App own={own} />, { container, hydrate: true });
     await screen.findByRole('dialog');
     expect(read()).toEqual({ size: 'md', placement: 'end', headerDivider: '', footerDivider: '' });

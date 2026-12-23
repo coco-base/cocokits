@@ -27,6 +27,10 @@ describe('the TSDoc of the theme options', () => {
       'dialog.size',
       'A dialog opened by the `CckDialog` service takes it from `provideCckDialogThemeOptions` instead',
     ],
+    ['dialog-theme.ts', 'dialogSize', 'dialog.size', '@remarks `full` covers the whole viewport'],
+    ['dialog-theme.ts', 'dialogPlacement', 'dialog.placement', 'docked to one edge as a side panel'],
+    ['dialog-theme.ts', 'dialogHeaderDivider', 'dialog.headerDivider', 'A line below the header'],
+    ['dialog-theme.ts', 'dialogFooterDivider', 'dialog.footerDivider', 'A line above the footer'],
     ['tooltip-theme.ts', 'tooltipSize', 'tooltip.size', 'a size needs a `cck-tooltip-content`'],
   ])('documents %s: the %s description holds its limit and the @cckSemantic %s tag', (file, input, id, sentence) => {
     const source = readFileSync(`${sourceDir}${file}`, 'utf8');
