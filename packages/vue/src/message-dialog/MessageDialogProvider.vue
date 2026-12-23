@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { provide, shallowRef } from 'vue';
+import { getMessageDialogAnswer } from '@cocokits/machines/message-dialog';
 import MessageDialogCall from './internal/MessageDialogCall.vue';
 import { MESSAGE_DIALOG_KEY } from './message-dialog.context';
-import { unansweredOf } from './use-answer';
 import type { MessageDialogCall as Call } from './message-dialog-call.types';
 import type { MessageDialogViewOptions } from './message-dialog-view.types';
 import type {
@@ -44,7 +44,7 @@ const opener = ((type: MessageDialogType, options: MessageDialogViewOptions, sco
   new Promise<unknown>((resolve) => {
     // Nothing opens on the server.
     if (typeof document === 'undefined') {
-      resolve(unansweredOf(type));
+      resolve(getMessageDialogAnswer(type, 'unanswered'));
       return;
     }
     calls.value = [...calls.value, { id: nextId++, type, options, scope, resolve }];

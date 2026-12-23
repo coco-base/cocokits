@@ -4,7 +4,19 @@ import { cleanup, render, screen, waitFor } from '@testing-library/vue';
 import { defineComponent, h } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MessageDialogProvider, useMessageDialog } from '../index';
-import { api, boxAt, mountProvider, must, openDialog, part, pressOn, rootPart, stubTopLayer, track } from './fixtures';
+import {
+  api,
+  boxAt,
+  mountProvider,
+  must,
+  openDialog,
+  part,
+  pressOn,
+  rootPart,
+  stubTopLayer,
+  track,
+  flush,
+} from './fixtures';
 
 beforeEach(stubTopLayer);
 afterEach(() => {
@@ -134,7 +146,7 @@ describe('The answer of each dialog and each way of closing', () => {
       expect(results).toHaveLength(1);
     });
     expect(results[0]).toBe(expected[kind][way]);
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await flush();
     expect(results).toHaveLength(1);
   });
 
@@ -157,7 +169,7 @@ describe('The answer of each dialog and each way of closing', () => {
     const dialog = await screen.findByRole<HTMLDialogElement>('alertdialog');
     boxAt(dialog);
     pressOn(dialog, { clientX: 10, clientY: 10 });
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await flush();
     expect(dialog.open).toBe(true);
     expect(answer.settled()).toBe(false);
     expect(dialog.contains(document.activeElement)).toBe(true);

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideConfig } from '@cocokits/vue-core';
 import { providing } from '../../internal/tests/config-levels';
 import { MessageDialogProvider, provideMessageDialogConfig } from '../index';
-import { Grab, api, holder, mountProvider, must, openDialog, part, stubTopLayer } from './fixtures';
+import { Grab, api, flush, holder, mountProvider, must, openDialog, part, stubTopLayer } from './fixtures';
 
 beforeEach(stubTopLayer);
 afterEach(() => {
@@ -62,7 +62,7 @@ describe('First focus and focus return', () => {
     await screen.findByRole('alertdialog');
     await userEvent.keyboard('{Escape}');
     await closedAgain();
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await flush();
     expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'before' }));
   });
 

@@ -4,7 +4,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/vue';
 import { defineComponent, h, ref, type Component } from 'vue';
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { AlertDialog, ConfirmDialog, PromptDialog, type MessageDialogApi } from '../index';
-import { must, openDialog, stubTopLayer } from './fixtures';
+import { flush, must, openDialog, stubTopLayer } from './fixtures';
 
 beforeEach(stubTopLayer);
 afterEach(() => {
@@ -62,7 +62,7 @@ describe('The template form', () => {
       expect(onClose).toHaveBeenCalledWith(true);
     });
     expect(onUpdate).toHaveBeenCalledExactlyOnceWith(false);
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await flush();
     expect(onClose).toHaveBeenCalledOnce();
     // a second open period answers again
     await userEvent.click(screen.getByRole('button', { name: 'ask' }));
@@ -109,6 +109,26 @@ describe('The template form', () => {
     await waitFor(() => {
       expect(onClose).toHaveBeenCalledOnce();
     });
+  });
+
+  it('shows the new confirmText that arrives while the dialog is open', async () => {
+    const confirmText = ref('Delete 1 file');
+    render(
+      defineComponent({
+        setup: () => () =>
+          h(ConfirmDialog as Component, {
+            defaultOpen: true,
+            title: 'Delete?',
+            description: 'Sure?',
+            confirmText: confirmText.value,
+          }),
+      }),
+    );
+    await screen.findByRole('alertdialog');
+    expect(must('confirm').textContent.trim()).toBe('Delete 1 file');
+    confirmText.value = 'Delete 2 files';
+    await flush();
+    expect(must('confirm').textContent.trim()).toBe('Delete 2 files');
   });
 
   it('gives the value of a Prompt in close, and nothing for a Prompt that was cancelled', async () => {

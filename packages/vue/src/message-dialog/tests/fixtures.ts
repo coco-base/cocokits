@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/vue';
-import { defineComponent, h, type Component, type VNode } from 'vue';
+import { defineComponent, h, nextTick, type Component, type VNode } from 'vue';
 import { vi } from 'vitest';
 import { MessageDialogProvider, useMessageDialog, type MessageDialogApi } from '../index';
 
@@ -100,11 +100,12 @@ export function track<T>(promise: Promise<T>): {
   return { settled: () => done, value: () => value };
 }
 
-/** Lets the post-render effects and the animation frame (focus move) settle. */
-export async function settle(): Promise<void> {
-  for (let round = 0; round < 3; round += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  }
+/** Runs the queued microtasks (the answer is reported in one) and the render that follows them. */
+export async function flush(): Promise<void> {
+  await new Promise<void>((resolve) => {
+    queueMicrotask(resolve);
+  });
+  await nextTick();
 }
 
 /** The open message dialog element: an `alertdialog`, or a `dialog` for the Prompt. */

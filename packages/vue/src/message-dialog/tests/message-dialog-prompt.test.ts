@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { cleanup, screen, waitFor, within } from '@testing-library/vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PromptDialogOptions } from '../index';
-import { api, mountProvider, must, openDialog, stubTopLayer, track } from './fixtures';
+import { api, flush, mountProvider, must, openDialog, stubTopLayer, track } from './fixtures';
 
 beforeEach(stubTopLayer);
 afterEach(() => {
@@ -55,28 +55,49 @@ describe('The field of a Prompt', () => {
     );
     await run({ type: 'textarea', label: 'Reason', rows: 5 }, async () => {
       const area = screen.getByRole('textbox', { name: 'Reason' });
+      expect(area.classList.contains('cck-textarea')).toBe(true);
       expect(area.getAttribute('rows')).toBe('5');
       await userEvent.type(area, 'no');
     });
     await run({ type: 'checkbox', label: 'I agree' }, async () => {
-      await userEvent.click(screen.getByRole('checkbox', { name: 'I agree' }));
+      const box = screen.getByRole('checkbox', { name: 'I agree' });
+      expect(box.classList.contains('cck-checkbox__input')).toBe(true);
+      await userEvent.click(box);
     });
     await run({ type: 'radio', label: 'Role', options: roles }, async () => {
-      expect(screen.getByRole('radiogroup', { name: 'Role' })).toBeTruthy();
+      expect(screen.getByRole('radiogroup', { name: 'Role' }).classList.contains('cck-radio-group')).toBe(true);
       expect(screen.getByRole('radio', { name: 'Editor' }).hasAttribute('disabled')).toBe(true);
       await userEvent.click(screen.getByRole('radio', { name: 'Viewer' }));
     });
     await run({ type: 'checkbox-group', label: 'Notify', options: roles }, async () => {
+      expect(screen.getByRole('group', { name: 'Notify' }).classList.contains('cck-checkbox-group')).toBe(true);
       await userEvent.click(screen.getByRole('checkbox', { name: 'Viewer' }));
       await userEvent.click(screen.getByRole('checkbox', { name: 'Admin' }));
     });
     await run({ type: 'select', label: 'Role', options: roles, defaultValue: 'viewer' }, () => {
-      expect(screen.getByRole('combobox', { name: 'Role' })).toBeTruthy();
+      const trigger = screen.getByRole('combobox', { name: 'Role' });
+      expect(trigger.classList.contains('cck-select__trigger')).toBe(true);
     });
     await run({ type: 'select', label: 'Role', options: roles, multiple: true, defaultValue: ['admin'] }, () => {
-      expect(screen.getByRole('combobox', { name: 'Role' })).toBeTruthy();
+      const trigger = screen.getByRole('combobox', { name: 'Role' });
+      expect(trigger.classList.contains('cck-select__trigger')).toBe(true);
     });
     expect(results).toEqual(['Ada!', 'no', true, 'viewer', ['admin', 'viewer'], 'viewer', ['admin']]);
+  });
+
+  it('leaves the rows of a textarea to the element when the field sets none', async () => {
+    mountProvider();
+    void prompt({ type: 'textarea', label: 'Reason' });
+    await screen.findByRole('dialog', { name: 'Ask' });
+    expect(screen.getByRole('textbox', { name: 'Reason' }).hasAttribute('rows')).toBe(false);
+  });
+
+  it('renders no description for an empty text', async () => {
+    mountProvider();
+    void api().prompt({ title: 'Ask', description: '', field: { type: 'input', label: 'Name' } });
+    const dialog = await screen.findByRole('dialog', { name: 'Ask' });
+    expect(dialog.querySelector('.cck-dialog__description')).toBeNull();
+    expect(dialog.hasAttribute('aria-describedby')).toBe(false);
   });
 
   it('confirms an empty single choice as null, never as a cancel', async () => {
@@ -335,7 +356,7 @@ describe('The confirm press of a Prompt', () => {
       const answer = await pending(() => gate.promise);
       await userEvent.type(control(), 'y');
       gate.resolve('Stale.');
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await flush();
       expect(error()).toBeNull();
       expect(confirmPart().hasAttribute('data-pending')).toBe(false);
       expect(openDialog()?.open).toBe(true);
@@ -351,7 +372,7 @@ describe('The confirm press of a Prompt', () => {
       });
       expect(answer.value()).toBeUndefined();
       gate.resolve(null);
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await flush();
       expect(answer.value()).toBeUndefined();
     });
 
@@ -365,10 +386,11 @@ describe('The confirm press of a Prompt', () => {
       const answer = await pending(() => gate.promise);
       const failure = new Error('network');
       gate.reject(failure);
-      await gate.promise.catch(() => undefined);
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      // Node reports the rejection once the microtasks are done.
+      await waitFor(() => {
+        expect(seen).toContain(failure);
+      });
       process.off('unhandledRejection', listener);
-      expect(seen).toContain(failure);
       expect(confirmPart().hasAttribute('data-pending')).toBe(false);
       expect(error()).toBeNull();
       expect(answer.settled()).toBe(false);

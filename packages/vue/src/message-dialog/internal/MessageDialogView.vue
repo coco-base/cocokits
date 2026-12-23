@@ -2,6 +2,7 @@
 import { computed, mergeProps, useId, type Component } from 'vue';
 import { focusFirst } from '@cocokits/cdk/focus';
 import {
+  getMessageDialogAnswer,
   getMessageDialogProps,
   messageDialogAnatomy,
   messageDialogLabels,
@@ -21,7 +22,7 @@ import {
 import type { DialogCloseDetails } from '../../dialog';
 import { SvgIcon } from '../../svg-icon';
 import { useMessageDialogConfig } from '../message-dialog.config';
-import { unansweredOf, useAnswer } from '../use-answer';
+import { useAnswer } from '../use-answer';
 import { usePrompt } from '../use-prompt';
 import type { MessageDialogViewOptions } from '../message-dialog-view.types';
 
@@ -52,7 +53,10 @@ defineSlots<{
 }>();
 
 /** The first focus of an Alert and a Confirm: the least destructive action. The Prompt moves it to its control. */
-const FIRST_FOCUS = { alert: '.cck-message-dialog__confirm', confirm: '.cck-message-dialog__cancel' } as const;
+const FIRST_FOCUS = {
+  alert: `.${messageDialogAnatomy.classes.confirm}`,
+  confirm: `.${messageDialogAnatomy.classes.cancel}`,
+} as const;
 
 const config = useMessageDialogConfig(() => ({ closable: props.options.closable }));
 const labels = computed(() => ({ ...messageDialogLabels, ...config.value.labels }));
@@ -82,7 +86,7 @@ const fieldId = `${useId()}-field`;
 const parts = computed(() => getMessageDialogProps({ type: props.type, fieldId, pending: pending.value }));
 const bound = (part: 'root' | 'icon' | 'field' | 'cancel' | 'confirm') =>
   mergeProps(themeAttrs.value[part], { ...parts.value[part] });
-const cancelValue = unansweredOf(props.type);
+const cancelValue = getMessageDialogAnswer(props.type, 'cancel');
 const autoFocus = computed(
   () => props.options.autoFocus ?? (props.type === 'prompt' ? undefined : FIRST_FOCUS[props.type]),
 );
@@ -96,7 +100,7 @@ function onDialogChange(next: boolean): void {
 }
 /** The confirm press of an Alert or a Confirm; the Prompt confirms through its form. */
 function onConfirm(): void {
-  if (props.type !== 'prompt') give(props.type === 'confirm' ? true : undefined);
+  if (props.type !== 'prompt') give(getMessageDialogAnswer(props.type, 'confirm'));
 }
 function onOpenAutoFocus(event: Event): void {
   if (!prompt.value || props.options.autoFocus !== undefined || !formRef.value) return;
@@ -127,7 +131,7 @@ function onCloseAutoFocus(): void {
           <DialogClose v-if="config.closable" :aria-label="labels.close"><SvgIcon icon-name="close" /></DialogClose>
         </DialogHeader>
         <DialogBody>
-          <DialogDescription v-if="options.description !== undefined">{{ options.description }}</DialogDescription>
+          <DialogDescription v-if="options.description">{{ options.description }}</DialogDescription>
           <slot />
           <form
             v-if="options.field !== undefined && fieldView !== undefined"

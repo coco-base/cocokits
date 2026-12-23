@@ -1,8 +1,5 @@
 import { onBeforeUnmount, watch, type Ref } from 'vue';
-import type { MessageDialogType } from '@cocokits/machines/message-dialog';
-
-/** The answer of a close without an answer, and of a cancel. The Confirm answers `false`, the others nothing. */
-export const unansweredOf = (type: MessageDialogType): boolean | undefined => (type === 'confirm' ? false : undefined);
+import { getMessageDialogAnswer, type MessageDialogType } from '@cocokits/machines/message-dialog';
 
 /** What {@link useAnswer} gives the view. */
 export interface Answer {
@@ -56,7 +53,7 @@ export function useAnswer(
     if (!active || emitted) return;
     emitted = true;
     active = false;
-    onClosed(answer ? answer.value : unansweredOf(type));
+    onClosed(answer ? answer.value : getMessageDialogAnswer(type, 'unanswered'));
   }
   // A dialog that leaves the tree while open (the provider or the template form goes) closes without an answer.
   onBeforeUnmount(finish);
