@@ -8,7 +8,7 @@ export type CckAlertRole = AlertRole;
 /**
  * A static message box in the page: an optional icon, a title, a description and optional actions, all written by you. Nothing pops up, nothing closes by itself and the alert has no state. To remove it, render it or not with your own condition.
  *
- * By default the box has `role="alert"`, so a screen reader reads it at once when it is inserted or its text changes. Colour alone says nothing: say "Error" or "Saved" in the title or the text. An alert that is on the page from the start is not announced. The alert never takes focus.
+ * By default the box has `role="alert"`, so a screen reader reads it at once when it is inserted or its text changes. Color alone says nothing: say "Error" or "Saved" in the title or the text. An alert that is on the page from the start is not announced. The alert never takes focus.
  *
  * @example
  * <cck-alert role="status">
