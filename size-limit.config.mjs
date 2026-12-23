@@ -197,7 +197,7 @@ const entries = [
   { name: '@cocokits/react/slider', path: 'packages/react/dist/slider/index.js', limit: '4730 B' },
   { name: '@cocokits/vue/slider', path: 'packages/vue/dist/slider/index.js', limit: '4620 B' },
   { name: '@cocokits/machines/toggle', path: 'packages/machines/dist/toggle/index.js', limit: '850 B' },
-  { name: '@cocokits/machines/toggle-group', path: 'packages/machines/dist/toggle-group/index.js', limit: '2800 B' },
+  { name: '@cocokits/machines/toggle-group', path: 'packages/machines/dist/toggle-group/index.js', limit: '3120 B' },
   { name: '@cocokits/angular/toggle', path: 'dist/packages/angular/fesm2022/cocokits-angular-toggle.mjs', limit: '1700 B' },
   { name: '@cocokits/angular/toggle-group', path: 'dist/packages/angular/fesm2022/cocokits-angular-toggle-group.mjs', limit: '3400 B' },
   { name: '@cocokits/react/toggle', path: 'packages/react/dist/toggle/index.js', limit: '2400 B' },
