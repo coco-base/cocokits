@@ -29,7 +29,8 @@ export interface DatePickerFieldProps extends Omit<
    *
    * @example
    * <DatePicker.Field>{(segment) => <DatePicker.Segment segment={segment} />}</DatePicker.Field>
-   * @cckSemantic date-picker.segments
+   * @cckSemantic none
+   * @cckParity A function child that draws one segment; not in every framework.
    */
   readonly children?: ((segment: FieldSegment) => ReactNode) | undefined;
   /**
@@ -73,7 +74,7 @@ export interface DatePickerSeparatorProps extends DatePickerSpanProps {
    *
    * @example
    * <DateRangePicker.Separator>to</DateRangePicker.Separator>
-   * @cckSemantic date-picker.separator
+   * @cckSemantic date-picker.default
    */
   readonly children?: ReactNode | undefined;
 }
@@ -83,7 +84,19 @@ export interface DatePickerSeparatorProps extends DatePickerSpanProps {
  *
  * @cckPart trigger
  */
-export type DatePickerTriggerProps = PopoverTriggerProps;
+export interface DatePickerTriggerProps extends PopoverTriggerProps {
+  /**
+   * The content of the button. When not set, it draws the `TriggerIcon`. The picker names the button, so content
+   * with no text is enough.
+   *
+   * @example
+   * <DatePicker.Trigger>
+   *   <DatePicker.TriggerIcon />
+   * </DatePicker.Trigger>
+   * @cckSemantic date-picker.default
+   */
+  readonly children?: ReactNode | undefined;
+}
 
 /**
  * Props of the `TriggerIcon` part: the icon in the trigger. Content you give it replaces the icon.
@@ -107,7 +120,42 @@ export interface DatePickerTriggerIconProps extends DatePickerSpanProps {
  *
  * @cckPart content
  */
-export type DatePickerContentProps = PopoverContentProps;
+export interface DatePickerContentProps extends PopoverContentProps {
+  /**
+   * The content of the popup. When not set, it draws the `Calendar`.
+   *
+   * @example
+   * <DatePicker.Content>
+   *   <DatePicker.Calendar />
+   * </DatePicker.Content>
+   * @cckSemantic date-picker.default
+   */
+  readonly children?: ReactNode | undefined;
+  /**
+   * The alignment of the content along the edge of the field box. The content shifts to stay in view, and
+   * `data-align` says where it is. When not set, it is `'start'`: the `align` of a Popover config does not apply.
+   *
+   * @defaultValue 'start'
+   */
+  readonly align?: PopoverContentProps['align'];
+  /**
+   * The gap in pixels between the trigger and the content. When not set, the content takes the `--side-offset` value
+   * of the theme.
+   *
+   * @cckSemantic none
+   * @cckParity Not available in every framework.
+   */
+  readonly sideOffset?: number | undefined;
+  /**
+   * How far, in pixels, the content moves along the edge of the trigger, away from the aligned edge. It has no effect
+   * with `align="center"`. When not set, the content is not moved.
+   *
+   * @defaultValue 0
+   * @cckSemantic none
+   * @cckParity Not available in every framework.
+   */
+  readonly alignOffset?: number | undefined;
+}
 
 /** Props of the `Calendar` part: the calendar in the popup. Its children are the parts of the Calendar. */
 export interface DatePickerCalendarProps {
@@ -117,7 +165,7 @@ export interface DatePickerCalendarProps {
    *
    * @example
    * <DatePicker.Calendar><Calendar.Grid /></DatePicker.Calendar>
-   * @cckSemantic date-picker.calendarDefault
+   * @cckSemantic date-picker.default
    */
   readonly children?: ReactNode | undefined;
 }

@@ -174,7 +174,7 @@ describe('DatePicker open and close', () => {
     expect(shown()).toEqual(['12', '10', '2026']);
   });
 
-  it('closes on a press outside, and the press reaches nothing under it', async () => {
+  it('makes the page inert while open, and closes on a press outside', async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     render(

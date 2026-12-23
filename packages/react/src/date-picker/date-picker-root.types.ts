@@ -403,6 +403,7 @@ export interface DatePickerRootProps extends DatePickerBaseRootProps {
    * The `name` of the hidden form input. `FormData` then has the date as `YYYY-MM-DD`, or an empty text. When not
    * set, the input has no name and the form does not send the value.
    *
+   * @defaultValue ''
    * @cckSemantic *.name
    */
   readonly name?: string | undefined;

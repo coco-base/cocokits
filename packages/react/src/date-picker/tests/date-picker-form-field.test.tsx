@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { Hint } from '../../hint';
 import { Label } from '../../label';
+import { PopoverConfigProvider } from '../../popover';
 import { DatePicker } from '../index';
 import { content, frames, root, segment, stubTopLayer, trigger } from './fixtures';
 
@@ -90,11 +91,29 @@ describe('DatePicker in a FormField', () => {
     expect(content()?.getAttribute('data-align')).toBe('start');
   });
 
-  it('opens a standalone popup at the start edge', async () => {
-    render(<DatePicker.Root aria-label="Visit" locale="en-US" />);
+  it('keeps its own start edge inside a Popover config provider that asks for center', async () => {
+    render(
+      <PopoverConfigProvider align="center">
+        <DatePicker.Root aria-label="Visit" locale="en-US" />
+      </PopoverConfigProvider>,
+    );
     await userEvent.setup().click(trigger());
     await frames();
     expect(content()?.getAttribute('data-align')).toBe('start');
+  });
+
+  it('opens a standalone popup with its left edge on the left edge of the root', async () => {
+    const box = (left: number, width: number): DOMRect => new DOMRect(left, 100, width, 30);
+    // jsdom has no layout: give the viewport a size, the root a box and the popup its own width.
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
+    vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(300);
+    render(<DatePicker.Root aria-label="Visit" locale="en-US" />);
+    vi.spyOn(root(), 'getBoundingClientRect').mockReturnValue(box(120, 200));
+    await userEvent.setup().click(trigger());
+    await frames();
+    expect(content()?.getAttribute('data-align')).toBe('start');
+    expect(content()?.style.left).toBe('120px');
   });
 
   it('lets an align on the popup win', async () => {
