@@ -287,7 +287,8 @@ describe('chip list', () => {
   });
 
   it('leaves the chips of a faded list unfaded, so the list fades once', () => {
-    const rule = declarationsOf(listCss, '.cck-chip-list > .cck-chip[data-disabled]') ?? '';
+    const faded = '.cck-chip-list:where([data-disabled], [data-readonly], :has(> .cck-chip-list__input:disabled))';
+    const rule = declarationsOf(listCss, `${faded} > .cck-chip[data-disabled]`) ?? '';
     expect(rule).toContain('opacity: 1');
     expect(rule).toContain('cursor: inherit');
   });

@@ -109,8 +109,9 @@
 
   // The chips of a read-only or disabled list are disabled chips. The list shows the state: a disabled list fades
   // as a whole and gives its chips its cursor, and a read-only one keeps its chips readable, on a fill that stands
-  // out from the read-only box.
-  .cck-chip-list > .cck-chip[data-disabled] {
+  // out from the read-only box. A chip disabled on its own in an enabled list keeps the Chip's disabled look.
+  .cck-chip-list:where([data-disabled], [data-readonly], :has(> .cck-chip-list__input:disabled))
+    > .cck-chip[data-disabled] {
     opacity: 1;
     cursor: inherit;
   }
