@@ -320,11 +320,13 @@
       outline-offset: calc(-1 * var(--cck-#{$block}-content-focus-width));
     }
 
-    // The second selector outweighs the selected fill of a list without the indicator.
+    // The second selector outweighs the selected fill of a list without the indicator. The browser would draw its
+    // Canvas backplate behind the text, over the Highlight fill, and hide the HighlightText; the parts inherit this.
     .cck-#{$block}__option[data-highlighted],
     .cck-#{$block}__content[data-indicator='none'] .cck-#{$block}__option[data-selected][data-highlighted] {
       background-color: Highlight;
       color: HighlightText;
+      forced-color-adjust: none;
     }
 
     // The indicator sets its own color, so it does not inherit the option's HighlightText.

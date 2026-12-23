@@ -60,7 +60,12 @@ describe('time-picker theme: trigger, list and options', () => {
       ) ?? '';
     expect(hover).toContain('background-color: var(--cck-time-picker-trigger-hover-bg)');
     const focus = declarationsOf(css, '.cck-time-picker__trigger:focus-visible') ?? '';
-    expect(focus).toContain('box-shadow: 0 0 0 var(--cck-time-picker-focus-ring-width)');
+    expect(focus).toContain(
+      'outline: var(--cck-time-picker-focus-ring-width) solid var(--cck-time-picker-focus-color)',
+    );
+    expect(focus).toContain('outline-offset: 0');
+    expect(focus).not.toContain('outline: none');
+    expect(own('focus-color')).toBe(structureTokenOf('.cck-date-picker', 'date-picker-focus-color'));
     expect(css).not.toContain('.cck-time-picker__trigger-icon {\n    rotate');
   });
 
@@ -105,6 +110,20 @@ describe('time-picker theme: trigger, list and options', () => {
     expect(declarationsOf(forced, '.cck-time-picker__trigger:focus-visible')).toContain('solid Highlight');
     expect(forced).toContain('GrayText');
     expect(outsideReducedMotion(css)).not.toMatch(/animation:|transition:/);
+  });
+
+  it('draws the highlighted option and the focused segment on their Highlight fill in forced colors', () => {
+    // System colors and forced-color-adjust are only written in forced-colors blocks. Without the latter the browser
+    // draws a Canvas backplate behind the text, over the fill.
+    for (const selector of ['.cck-time-picker__option[data-highlighted]', '.cck-time-picker__segment:focus-visible']) {
+      const rules = declarationsOfAll(css, selector);
+      expect(rules, selector).toContain('forced-color-adjust: none');
+      expect(rules, selector).toContain('background-color: Highlight;');
+      expect(rules, selector).toContain('color: HighlightText;');
+    }
+    // The indicator sets its own color; it inherits forced-color-adjust from the option.
+    const indicator = '.cck-time-picker__option[data-highlighted] .cck-time-picker__option-indicator';
+    expect(declarationsOf(css, indicator)).toContain('color: HighlightText');
   });
 
   it('is borderless inside a Form field and is one of its box controls', () => {

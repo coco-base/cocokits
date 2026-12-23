@@ -8,8 +8,8 @@
 // tabular numbers of the options and the forced-colors look of the trigger. Wrapped in `@layer cocokits` by the entries
 // that include it.
 // The trigger is at least 24 by 24 CSS px, draws no border and does not turn. Its icon takes the size and the color of
-// the Select dropdown icon. The root draws the box, so the trigger keeps its own focus ring; the box takes the halo
-// while a segment has the focus (`data-focused`), as the Time field does.
+// the Select dropdown icon. The root draws the box, so the trigger keeps its own focus ring, a solid outline as the
+// Date picker's; the box takes the halo while a segment or the trigger has the focus (`data-focused`).
 @mixin rules {
   @include segmented-field.rules('time-picker');
 
@@ -52,7 +52,7 @@
     cursor: pointer;
     font: inherit;
 
-    @include state.transition(background-color, color, box-shadow);
+    @include state.transition(background-color, color);
 
     &:where(:hover:not(:disabled)),
     &:where([data-state='open']:not(:disabled)) {
@@ -61,9 +61,8 @@
     }
 
     &:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 var(--cck-time-picker-focus-ring-width)
-        state.tint(var(--cck-time-picker-focus-color), var(--cck-time-picker-focus-ring-mix));
+      outline: var(--cck-time-picker-focus-ring-width) solid var(--cck-time-picker-focus-color);
+      outline-offset: 0;
     }
 
     // An author rule beats the user-agent [hidden] rule, so the theme restates it.
@@ -116,7 +115,6 @@
     }
 
     .cck-time-picker__trigger:focus-visible {
-      box-shadow: none;
       outline: var(--cck-time-picker-focus-ring-width) solid Highlight;
     }
 
