@@ -8,6 +8,7 @@ import {
   read,
   reducedMotionBlocks,
   selectorsOf,
+  specificity,
   structureTokenOf,
   tokensCss,
 } from './css-test-helpers';
@@ -110,6 +111,7 @@ describe('message dialog output', () => {
     expect(selectors).toContain(HAS_RULE);
     for (const selector of selectors.filter((s) => s !== HAS_RULE)) {
       expect(selector, selector).toMatch(/^\.cck-message-dialog/);
+      expect(selector, selector).not.toMatch(/\.cck-(?!message-dialog)/);
     }
   });
 
@@ -119,7 +121,7 @@ describe('message dialog output', () => {
     expect(rule).toContain('padding: var(--cck-message-dialog-padding)');
   });
 
-  it('lays the root out as a stretching column with the gap token', () => {
+  it('declares a stretching column with the gap token on the root', () => {
     const rule = declarationsOf(css, '.cck-message-dialog') ?? '';
     for (const line of ['display: flex', 'flex-direction: column', 'align-self: stretch']) {
       expect(rule).toContain(line);
@@ -127,10 +129,22 @@ describe('message dialog output', () => {
     expect(rule).toContain('gap: var(--cck-message-dialog-gap)');
   });
 
+  it('takes the margin of the last section away with a rule that beats the one the Dialog gives a footer', () => {
+    const cancel = '.cck-message-dialog > :last-child:not([hidden])';
+    expect(declarationsOf(css, cancel)).toContain('margin-block: 0');
+    const dialogCss = read('dist', 'components', 'dialog.css');
+    const footerMargin = '.cck-dialog__footer:not(.cck-dialog__content > *)';
+    expect(declarationsOf(dialogCss, footerMargin)).toContain('margin-block-start');
+    // More classes, so the order in which the two stylesheets load does not matter.
+    expect(specificity(cancel)[1]).toBeGreaterThan(specificity(footerMargin)[1]);
+  });
+
   it('sizes and colors the icon from tokens', () => {
     const rule = declarationsOf(css, '.cck-message-dialog__icon') ?? '';
     expect(rule).toContain('inline-size: var(--cck-message-dialog-icon-size)');
     expect(rule).toContain('color: var(--cck-message-dialog-icon-color)');
+    // A `1em` SvgIcon inherits it, so no rule selects the SvgIcon block.
+    expect(rule).toContain('font-size: var(--cck-message-dialog-icon-size)');
     expect(rule).toContain('flex: none');
   });
 

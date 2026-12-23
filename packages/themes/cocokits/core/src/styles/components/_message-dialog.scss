@@ -13,8 +13,7 @@
     padding: var(--cck-message-dialog-padding);
   }
 
-  // A column that stretches. The gap of the root separates header, body and footer, so the footer keeps no extra
-  // space above itself.
+  // A column that stretches. The gap of the root alone separates header, body and footer.
   .cck-message-dialog {
     box-sizing: border-box;
     display: flex;
@@ -27,9 +26,10 @@
       display: none;
     }
 
-    // Beats the space the Dialog gives a footer outside the gap of its content (`:not(.cck-dialog__content > *)`).
-    > .cck-dialog__footer:not(.cck-dialog__content > *) {
-      padding-block: 0;
+    // The footer, the last section, is outside the gap of the Dialog content, so the Dialog gives it a margin. Taken
+    // away here; `:not([hidden])` ranks this rule above that one, whatever order the two stylesheets load in.
+    > :last-child:not([hidden]) {
+      margin-block: 0;
     }
   }
 
@@ -42,14 +42,11 @@
     inline-size: var(--cck-message-dialog-icon-size);
     block-size: var(--cck-message-dialog-icon-size);
     color: var(--cck-message-dialog-icon-color);
+    // An SvgIcon in it without its own `size` is `1em`, so this sizes it too.
     font-size: var(--cck-message-dialog-icon-size);
 
     &[hidden] {
       display: none;
-    }
-
-    > .cck-svg-icon:not([data-size]) {
-      font-size: var(--cck-message-dialog-icon-size);
     }
   }
 
