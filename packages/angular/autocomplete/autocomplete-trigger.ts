@@ -44,7 +44,7 @@ import { hasAccessibleName } from '@cocokits/utils';
 import type { CckAutocomplete } from './autocomplete';
 import { createAutocompleteOverlay } from './autocomplete-overlay';
 import { autocompleteTextOf, createAutocompleteStateSignals } from './autocomplete-state';
-import { CCK_AUTOCOMPLETE_HOST, attachHost, hostedChoose, hostedParts, hostedZone } from './autocomplete-host';
+import { attachHost, hostedChoose, hostedParts, hostedTheme, hostedZone, injectHost } from './autocomplete-host';
 import { chosenOption, findAutofillMatch, keepOptionsInSync, linkPanel, revealHighlighted } from './autocomplete-sync';
 import type { AutocompleteLink, CckAutocompleteItem } from './autocomplete-types';
 
@@ -196,7 +196,7 @@ export class CckAutocompleteTrigger<V = string>
     },
   });
 
-  private readonly host = inject(CCK_AUTOCOMPLETE_HOST, { optional: true });
+  private readonly host = injectHost();
   private readonly portal = inject(CckPortal);
   private readonly layer = inject(CckOverlayLayer);
   private readonly stateId = inject(IdGenerator).getId(autocompleteAnatomy.classes.root);
@@ -316,7 +316,7 @@ export class CckAutocompleteTrigger<V = string>
   constructor() {
     super();
     this.portal.useContainer(inject(ViewContainerRef));
-    bindAttrs(this.element, () => this._theme().input);
+    bindAttrs(this.element, () => hostedTheme(this._theme().input, this.host));
 
     const link: AutocompleteLink = {
       parts: this._parts,

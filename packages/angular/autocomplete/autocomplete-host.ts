@@ -1,4 +1,5 @@
 import { DestroyRef, InjectionToken, inject, type Provider, type Signal } from '@angular/core';
+import type { ThemeAttrs } from '@cocokits/shared';
 import { CCK_FIELD_ZONE } from '@cocokits/angular/form-control';
 import type { AutocompleteEvent, AutocompleteParts } from '@cocokits/machines/autocomplete';
 import { chosenRegistration } from './autocomplete-sync';
@@ -55,6 +56,16 @@ export interface CckAutocompleteHost {
 export const CCK_AUTOCOMPLETE_HOST = new InjectionToken<CckAutocompleteHost>('CCK_AUTOCOMPLETE_HOST');
 
 /**
+ * The host of the input, or `null` without one. Call it in an injection context.
+ *
+ * @returns The host.
+ * @internal
+ */
+export function injectHost(): CckAutocompleteHost | null {
+  return inject(CCK_AUTOCOMPLETE_HOST, { optional: true });
+}
+
+/**
  * Puts a hosted input in a zone of its field: it reads the state of the field, and does not claim the field, which
  * stays with the host. Outside a host the zone of the parent is kept. Provide it on the input directive.
  * @internal
@@ -98,6 +109,18 @@ export function hostedParts(
       'data-invalid': undefined,
     },
   };
+}
+
+/**
+ * The theme attributes of the input. A hosted input takes none: its look belongs to the host.
+ *
+ * @param attrs - The theme attributes of the Autocomplete input.
+ * @param host - The host, if there is one.
+ * @returns The attributes to bind.
+ * @internal
+ */
+export function hostedTheme(attrs: ThemeAttrs, host: CckAutocompleteHost | null): ThemeAttrs {
+  return host ? {} : attrs;
 }
 
 /**
