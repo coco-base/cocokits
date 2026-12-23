@@ -159,10 +159,12 @@
       outline: none;
     }
 
+    // The browser would draw its Canvas backplate behind the text, over the Highlight fill, and hide the HighlightText.
     #{$segment}:focus-visible {
       background-color: Highlight;
       color: HighlightText;
       outline-color: Highlight;
+      forced-color-adjust: none;
     }
 
     #{$segment}:where([data-placeholder]) {

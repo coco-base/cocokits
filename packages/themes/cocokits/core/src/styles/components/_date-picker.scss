@@ -13,8 +13,9 @@
   @include segmented-field.rules('date-picker', $focus-when-open: true);
 
   // A range of two dates needs more than a phone column: the second date and the trigger go to a new line instead of
-  // overflowing the box. The segments keep their 24px targets.
-  .cck-date-picker {
+  // overflowing the box. The segments keep their 24px targets. Only a range has a separator; a single picker stays on
+  // one line, so a column that takes its width from the content gives it room for the field and the trigger.
+  .cck-date-picker:has(> .cck-date-picker__separator) {
     flex-wrap: wrap;
   }
 
@@ -27,6 +28,12 @@
     &[hidden] {
       display: none;
     }
+  }
+
+  // The space before the trigger, which keeps its focus ring and fill off the last segment. The trigger's own start
+  // margin is `auto`, which is zero in a box as wide as its content, so the last field holds the space.
+  .cck-date-picker__field:not(:has(~ .cck-date-picker__field)) {
+    margin-inline-end: var(--cck-date-picker-trigger-gap);
   }
 
   .cck-date-picker__separator {

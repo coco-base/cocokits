@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { declarationsOf, declarationsOfAll, read, ref, selectorsOf, structureTokenOf } from './css-test-helpers';
+import {
+  declarationsOf,
+  declarationsOfAll,
+  read,
+  ref,
+  selectorsOf,
+  structureTokenOf,
+  tokenOf,
+  tokensCss,
+} from './css-test-helpers';
 import { describeSegmentedFieldCss } from './segmented-field-css';
 
 // The box, the segments and the states are the shared rules of a segmented field.
@@ -12,8 +21,23 @@ describe('date-picker theme: the parts of the picker', () => {
   const trigger = '.cck-date-picker__trigger';
   const token = (name: string): string | undefined => structureTokenOf('.cck-date-picker', `date-picker-${name}`);
 
-  it('wraps the second date and the trigger to a new line when the box is narrow', () => {
-    expect(declarationsOfAll(css, '.cck-date-picker')).toContain('flex-wrap: wrap');
+  it('keeps a single picker on one line and wraps only a range, told by its separator', () => {
+    expect(declarationsOfAll(css, '.cck-date-picker')).not.toContain('flex-wrap');
+    expect(declarationsOf(css, '.cck-date-picker:has(> .cck-date-picker__separator)')).toContain('flex-wrap: wrap');
+  });
+
+  it('keeps a token space between the last field and the trigger, also in a box as wide as its content', () => {
+    const rule = declarationsOf(css, '.cck-date-picker__field:not(:has(~ .cck-date-picker__field))');
+    expect(rule).toContain('margin-inline-end: var(--cck-date-picker-trigger-gap)');
+    expect(token('trigger-gap')).toBe(ref('spacing-4'));
+  });
+
+  it('draws the focused segment without the backplate in forced colors, so its text shows', () => {
+    const shared = css.split('@media (forced-colors: active)')[1] ?? '';
+    const rule = declarationsOf(shared, '.cck-date-picker__segment:focus-visible') ?? '';
+    for (const line of ['forced-color-adjust: none', 'background-color: Highlight', 'color: HighlightText']) {
+      expect(rule).toContain(line);
+    }
   });
 
   it('keeps the trigger at least 24 px, a quiet button at the end of the box', () => {
@@ -68,13 +92,30 @@ describe('date-picker theme: the parts of the picker', () => {
   it('lifts the width cap of the Popover with two classes of the content, so the order of the sheets is free', () => {
     const rule = declarationsOf(css, '.cck-date-picker__content.cck-popover__content') ?? '';
     expect(rule).toContain('max-inline-size: calc(100vw - 2 * var(--cck-date-picker-content-gutter))');
-    expect(token('content-gutter')).toBe(ref('spacing-5'));
     expect(rule).toContain('box-sizing: border-box');
     expect(rule).not.toMatch(/320/);
     // The Popover rule has one class, so the two-class rule wins whichever sheet comes last.
     const popover = read('dist', 'components', 'popover.css');
     expect(declarationsOf(popover, '.cck-popover__content')).toContain('max-inline-size: min(');
     expect(declarationsOf(css, '.cck-popover__content')).toBeUndefined();
+  });
+
+  it('resolves the viewport bound on a content element outside the root, where the popup is portaled', () => {
+    // What an element with only the two content classes, in the document body, inherits and declares.
+    const matching = [':root', '.cck-date-picker__content', '.cck-popover__content'];
+    const inherited = new Map(
+      [...tokensCss.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{([^}]*)\}/g)]
+        .filter(([, selectors]) => selectors.split(',').some((item) => matching.includes(item.trim())))
+        .flatMap(([, , body]) => [...body.matchAll(/--cck-([\w-]+):\s*([^;]+);/g)])
+        .map(([, name, value]) => [name, value] as const),
+    );
+    const resolve = (value: string): string =>
+      value.replace(/var\(--cck-([\w-]+)\)/g, (_, name: string) => resolve(inherited.get(name) ?? 'UNSET'));
+    const rule = declarationsOf(css, '.cck-date-picker__content.cck-popover__content') ?? '';
+    const bound = /max-inline-size: ([^;]+);/.exec(rule)?.[1] ?? '';
+    expect(resolve(bound)).toMatch(/^calc\(100vw - 2 \* \d+px\)$/);
+    expect(tokenOf('.cck-date-picker__content', 'date-picker-content-gutter')).toBe(ref('spacing-5'));
+    expect(token('content-gutter')).toBeUndefined();
   });
 
   it('flattens the Calendar inside the popup: no border, no padding, no fill, no radius', () => {
