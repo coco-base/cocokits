@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/vue';
-import { defineComponent, h, type Component } from 'vue';
+import { defineComponent, h, nextTick, type Component } from 'vue';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ThemeProvider } from '@cocokits/vue-core';
 import { cocokitsThemeConfig } from '@cocokits/theme-cocokits';
-import { ToastIcon, ToastProvider, ToastRoot, ToastViewport } from '../src/index';
+import { ToastIcon, type ToastObject, ToastProvider, ToastRoot, ToastViewport } from '../src/index';
 
-type Value = string | null | undefined;
+type Value = InstanceType<typeof ToastViewport>['$props']['placement'];
 const { placement } = cocokitsThemeConfig.components.toast;
 
 beforeEach(() => {
@@ -25,7 +25,7 @@ afterEach(() => {
 /** A Provider and a themed Viewport, with or without a ThemeProvider and an override. */
 function app(value: Value, override?: string, themed = true): Component {
   const inner = (): ReturnType<typeof h> =>
-    h(ToastProvider, null, { default: () => h(ToastViewport, { placement: value as never }) });
+    h(ToastProvider, null, { default: () => h(ToastViewport, { placement: value }) });
   return defineComponent({
     setup: () => () =>
       themed
@@ -44,8 +44,7 @@ const read = (): string | null | undefined =>
 describe('the Toast placement of the Vue theme (D3)', () => {
   it.each(placement.values)('shows the own prop %s', async (value) => {
     render(app(value));
-    await Promise.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
     expect(read()).toBe(value);
   });
 
@@ -59,7 +58,7 @@ describe('the Toast placement of the Vue theme (D3)', () => {
   ];
   it.each(cases)('renders %s', async (_name, value, override, themed, expected) => {
     render(app(value, override, themed));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await nextTick();
     expect(document.querySelector('.cck-toast__viewport')).not.toBeNull();
     expect(read() ?? null).toBe(expected);
   });
@@ -68,7 +67,7 @@ describe('the Toast placement of the Vue theme (D3)', () => {
 describe('the Toast icon part of the Vue theme (D17)', () => {
   it('is exported and renders the icon in a themed viewport', async () => {
     expect(ToastIcon).toBeDefined();
-    const toast = { id: 'a', open: true, limited: false, icon: 'check', title: 'One' } as never;
+    const toast: ToastObject = { id: 'a', open: true, limited: false, icon: 'check', title: 'One' };
     render(
       defineComponent({
         setup: () => () =>
@@ -92,7 +91,7 @@ describe('the Toast icon part of the Vue theme (D17)', () => {
           ),
       }),
     );
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await nextTick();
     const icon = document.querySelector('.cck-toast__viewport .cck-toast__icon');
     expect(icon?.textContent).toBe('own');
     expect(icon?.getAttribute('aria-hidden')).toBe('true');
