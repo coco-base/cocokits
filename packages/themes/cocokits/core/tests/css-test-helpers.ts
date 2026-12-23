@@ -107,3 +107,44 @@ export const outsideReducedMotion = (css: string): string =>
   reducedMotionRanges(css)
     .reverse()
     .reduce((out, [start, end]) => out.slice(0, start) + out.slice(end), css);
+
+/** The index of the `)` that closes the `(` at `open`. */
+function closingParen(text: string, open: number): number {
+  let depth = 0;
+  let at = open;
+  for (; at < text.length; at++) {
+    if (text[at] === '(') depth++;
+    if (text[at] === ')' && --depth === 0) break;
+  }
+  return at;
+}
+
+/**
+ * The Selectors 4 specificity of one selector as [ids, classes + attributes + pseudo-classes, elements +
+ * pseudo-elements]. `:where()` counts 0; `:not()`, `:is()` and `:has()` count their most specific argument.
+ */
+export function specificity(selector: string): [number, number, number] {
+  const total: [number, number, number] = [0, 0, 0];
+  const simple = /\[[^\]]*\]|::?(?:before|after|first-line|first-letter)(?![\w-])|::?[\w-]+|[#.]?[a-zA-Z_-][\w-]*/g;
+  for (let match = simple.exec(selector); match; match = simple.exec(selector)) {
+    const [token] = match;
+    let argument = '';
+    if (token.startsWith(':') && selector[simple.lastIndex] === '(') {
+      const end = closingParen(selector, simple.lastIndex);
+      argument = selector.slice(simple.lastIndex + 1, end);
+      simple.lastIndex = end + 1;
+    }
+    if (token === ':where') continue;
+    if (token === ':not' || token === ':is' || token === ':has') {
+      const [widest] = argument
+        .split(/,(?![^(]*\))/)
+        .map(specificity)
+        .sort((a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2]);
+      widest.forEach((count, place) => (total[place] += count));
+    } else if (token.startsWith('#')) total[0]++;
+    else if (token.startsWith('::') || /^:(before|after|first-line|first-letter)$/.test(token)) total[2]++;
+    else if (/^[.[:]/.test(token)) total[1]++;
+    else total[2]++;
+  }
+  return total;
+}

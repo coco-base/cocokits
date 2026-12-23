@@ -1,6 +1,7 @@
 @use '../state';
 
-// The widest viewport that counts as a phone. A media query cannot read a custom property, so it is a named value.
+// The widest viewport that counts as a phone, from the common extra-small breakpoint: widths below 600px. A media query
+// cannot read a custom property, so it is a named value.
 $phone-max-width: 599.98px;
 
 // Dialog rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
@@ -59,10 +60,6 @@ $phone-max-width: 599.98px;
     inset: 0;
     margin: auto;
     block-size: fit-content;
-
-    &::backdrop {
-      background-color: transparent;
-    }
   }
 
   // A docked panel (a side panel). Margins dock it: the content keeps the user agent's `inset: 0` and auto margins,
@@ -170,13 +167,11 @@ $phone-max-width: 599.98px;
   }
 
   // A wrapper of the author (a form around the body and the footer) stretches as the sections do and is a column that
-  // can shrink, so the body in it scrolls too. Its sections stretch and it has no gap whatever the author's form rule
-  // sets: the footer in it keeps its own space (below).
+  // can shrink, so the body in it scrolls too. The theme sets no gap on it: a gap an author rule sets on it adds to the
+  // space above the footer in it (below).
   .cck-dialog__content > :has(> .cck-dialog__body, > .cck-dialog__footer) {
     display: flex;
     flex-direction: column;
-    align-items: stretch;
-    gap: 0;
     align-self: stretch;
     flex: 1 1 auto;
     min-block-size: 0;
@@ -195,7 +190,8 @@ $phone-max-width: 599.98px;
   }
 
   // A footer inside a wrapper of the author (a form around the body and the footer) is outside the gap of the
-  // content, so it keeps the same space above itself. A margin, so the line of a divider comes after that space.
+  // content, so it keeps the same space above itself. A margin, so the line of a divider comes after that space. The
+  // theme sets no gap on the wrapper; a gap an author rule sets on it adds to this space.
   .cck-dialog__footer:not(.cck-dialog__content > *) {
     margin-block-start: var(--cck-dialog-gap);
   }
@@ -334,10 +330,6 @@ $phone-max-width: 599.98px;
     .cck-dialog__content {
       border-color: CanvasText;
       box-shadow: none;
-    }
-
-    .cck-dialog__content[data-placement] {
-      border-color: CanvasText;
     }
 
     .cck-dialog__header[data-header-divider],

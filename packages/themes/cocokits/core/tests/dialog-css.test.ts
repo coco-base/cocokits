@@ -6,6 +6,7 @@ import {
   read,
   reducedMotionBlocks,
   selectorsOf,
+  specificity,
   tokensCss,
 } from './css-test-helpers';
 
@@ -105,12 +106,11 @@ describe('dialog output', () => {
       'display: flex',
       'flex-direction: column',
       'align-self: stretch',
-      'align-items: stretch',
-      'gap: 0',
       'flex: 1 1 auto',
       'min-block-size: 0',
     ])
       expect(rule, line).toContain(line);
+    expect(rule).not.toContain('gap:');
     expect(css).toMatch(
       /\.cck-dialog__content > :has\(> \.cck-dialog__body, > \.cck-dialog__footer\)\[hidden\]\s*\{\s*display: none/,
     );
@@ -171,12 +171,6 @@ describe('dialog output', () => {
       for (const [placement] of DOCKED) expect(css.indexOf(at(placement))).toBeGreaterThan(nonModal);
     });
 
-    it('gives a non-modal dialog a transparent backdrop', () => {
-      expect(css).toMatch(
-        /\.cck-dialog__content\[open\]:not\(:modal\)::backdrop\s*\{[^}]*background-color:\s*transparent/,
-      );
-    });
-
     it('slides each docked placement from its own edge with an animation, only without a reduced-motion preference', () => {
       const motion = reducedMotionBlocks(css).join('\n');
       for (const [placement] of DOCKED) {
@@ -188,10 +182,14 @@ describe('dialog output', () => {
       expect(css).not.toMatch(/transition:[^;]*translate/);
     });
 
-    it('draws the inner edge of a docked panel in CanvasText in forced colors', () => {
+    it('takes the CanvasText edge of a docked panel from the rule of the content, with no colour of its own', () => {
+      const docked = [...css.matchAll(/([^{}@]+)\{([^}]*)\}/g)].filter(([, selector]) =>
+        selector.includes('data-placement'),
+      );
+      expect(docked.length).toBeGreaterThan(0);
+      for (const [, selector, body] of docked) expect(body, selector).not.toContain('border-color');
       const forced = css.split('@media (forced-colors: active)')[1] ?? '';
-      expect(forced).toContain('[data-placement]');
-      expect(forced).toContain('CanvasText');
+      expect(declarationsOf(forced, '.cck-dialog__content')).toContain('border-color: CanvasText');
     });
   });
 
@@ -246,11 +244,25 @@ describe('dialog output', () => {
       expect(selectors).toEqual([PHONE]);
     });
 
-    it('outranks the message dialog rule of the whole theme (0,3,0 against 0,2,0)', () => {
-      const all = read('dist', 'styles.css');
-      expect(all).toContain('.cck-dialog__content:has(> .cck-message-dialog)');
-      // [open] and :not(two attributes) count one class level each beside .cck-dialog__content: 3 against 2.
-      expect(PHONE.match(/\.|\[|:not\(/g)?.length).toBeGreaterThan(2);
+    it('outranks every message dialog rule of the content in the whole theme (0,3,0)', () => {
+      const all = selectorsOf(read('dist', 'styles.css')).flatMap((list) => list.split(/,(?![^(]*\))/));
+      const rivals = all
+        .map((selector) => selector.trim())
+        // The last compound is the element the rule styles.
+        .filter((selector) => {
+          const subject = selector
+            .replace(/\([^()]*\)/g, '')
+            .split(/[\s>+~]+/)
+            .at(-1);
+          return subject?.includes('.cck-dialog__content') && selector.includes('.cck-message-dialog');
+        });
+      expect(rivals).toContain('.cck-dialog__content:has(> .cck-message-dialog)');
+      expect(all.map((selector) => selector.trim())).toContain(PHONE);
+      expect(specificity(PHONE)).toEqual([0, 3, 0]);
+      for (const rival of rivals) {
+        const [ids, classes] = specificity(rival);
+        expect(ids === 0 && classes < 3, rival).toBe(true);
+      }
     });
   });
 
