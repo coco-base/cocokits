@@ -119,6 +119,7 @@ export interface ChipListProps<T extends ChipListEntry = string> {
    * <ChipList v-model="tags" delimiter="," aria-label="Tags" />
    *
    * @cckSemantic chip-list.delimiter
+   * @defaultValue not set
    */
   readonly delimiter?: string | RegExp | undefined;
   /**
@@ -145,6 +146,7 @@ export interface ChipListProps<T extends ChipListEntry = string> {
    * <ChipList v-model="tags" :max="3" aria-label="Tags" />
    *
    * @cckSemantic chip-list.max
+   * @defaultValue not set
    */
   readonly max?: number | undefined;
   /**
