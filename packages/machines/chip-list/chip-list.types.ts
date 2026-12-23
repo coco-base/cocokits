@@ -101,7 +101,7 @@ export interface ChipListInputProps {
   readonly type: 'text';
   /** The author's id, or the control id inside a field. */
   readonly id?: string | undefined;
-  /** Always `'off'`: the list suggests nothing. */
+  /** Always `'off'`: the browser's own suggestions stay off; a hosted Autocomplete gives the suggestions. */
   readonly autocomplete: 'off';
   /** The id of the form the text box belongs to. It has no `name`, so it submits nothing. */
   readonly form?: string | undefined;
