@@ -93,17 +93,20 @@ describe.each(modes)('Popover modal=%s', (modal) => {
     }
   });
 
-  it('closes on a press outside', async () => {
-    const { user, host } = await open(modal);
-    const page = screen.getByRole('button', { name: 'page' });
-    // jsdom does not apply `inert` to a press: what keeps the click from the page is the attribute on its ancestor.
-    expect(page.closest('[inert]') !== null).toBe(modal);
-    await user.click(page);
-    await waitFor(() => {
-      expect(host.isOpen()).toBe(false);
-    });
-    if (!modal) expect(host.clicks()).toBe(1);
-  });
+  it(
+    modal ? 'has the page inert while open, and a press outside closes' : 'passes a press outside to the page',
+    async () => {
+      const { user, host } = await open(modal);
+      const page = screen.getByRole('button', { name: 'page' });
+      // jsdom does not apply `inert` to a press, so the modal case reads the attribute and the close only.
+      expect(page.closest('[inert]') !== null).toBe(modal);
+      await user.click(page);
+      await waitFor(() => {
+        expect(host.isOpen()).toBe(false);
+      });
+      if (!modal) expect(host.clicks()).toBe(1);
+    },
+  );
 });
 
 describe('Popover modal changes', () => {

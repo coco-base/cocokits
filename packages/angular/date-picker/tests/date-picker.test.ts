@@ -206,17 +206,16 @@ describe('DatePicker open and close', () => {
     expect(shown()).toEqual(['12', '10', '2026']);
   });
 
-  it('closes on a press outside, and the press reaches nothing under it', async () => {
+  it('makes the page inert while open, and a press outside closes', async () => {
     const user = userEvent.setup();
     const onOpened = vi.fn();
-    const onPage = vi.fn();
     await render(
-      `<main><button type="button" (click)="onPage()">page</button></main><cck-date-picker aria-label="Visit" (openedChange)="onOpened($event)" />`,
-      { imports, componentProperties: { onOpened, onPage } },
+      `<main><button type="button">page</button></main><cck-date-picker aria-label="Visit" (openedChange)="onOpened($event)" />`,
+      { imports, componentProperties: { onOpened } },
     );
     await user.click(trigger());
     await frames();
-    // jsdom does not apply `inert` to a click: the page being inert at press time is what stops it in a browser.
+    // jsdom does not apply `inert` to a click, so this reads the attribute and the close only.
     expect(screen.getByText('page').closest('[inert]')).not.toBeNull();
     await user.click(screen.getByText('page'));
     await frames();

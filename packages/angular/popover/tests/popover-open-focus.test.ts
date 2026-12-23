@@ -1,12 +1,12 @@
 import { Component, ElementRef, afterNextRender, inject, viewChild } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
-import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckPopover, CckPopoverImports } from '../index';
 import { stubOverlayApis } from './overlay-stubs';
 
 beforeEach(stubOverlayApis);
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -28,20 +28,19 @@ class Grid {
 const imports = [...CckPopoverImports, Grid];
 const template = `<button [cckPopoverTriggerFor]="popover">Open</button>
   <ng-template #popover><cck-popover-content aria-label="Cal"><test-grid /></cck-popover-content></ng-template>`;
-const frames = (): Promise<void> =>
-  new Promise((resolve) => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setTimeout(resolve, 50);
-      });
-    });
+/** Opens the popover and runs the two frames after it, on fake timers. */
+async function pressOpen(): Promise<void> {
+  vi.useFakeTimers({
+    toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'],
   });
+  screen.getByRole('button', { name: 'Open' }).click();
+  await vi.advanceTimersByTimeAsync(100);
+  screen.getByRole('dialog');
+}
 
 async function open(): Promise<void> {
   await render(template, { imports });
-  await userEvent.setup().click(screen.getByRole('button', { name: 'Open' }));
-  await screen.findByRole('dialog');
-  await frames();
+  await pressOpen();
 }
 
 describe('Popover open focus', () => {
@@ -64,9 +63,7 @@ describe('Popover open focus', () => {
   <ng-template #popover><cck-popover-content aria-label="Cal"><test-grid-mount /></cck-popover-content></ng-template>`,
       { imports: [...CckPopoverImports, GridOnMount] },
     );
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Open' }));
-    await screen.findByRole('dialog');
-    await frames();
+    await pressOpen();
     expect(document.activeElement?.textContent).toBe('prev');
   });
 });
