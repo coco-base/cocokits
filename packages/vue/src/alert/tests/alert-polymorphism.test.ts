@@ -44,14 +44,14 @@ describe('Alert as, asChild and the exposed element', () => {
     expect(pick(container, 'h3.cck-alert__title')).toBeTruthy();
   });
 
-  it('exposes the root element', () => {
+  it.each(parts)('%s exposes its rendered element, plain and with asChild', (_name, part) => {
     const plain = ref<{ element: Element | null } | null>(null);
     const merged = ref<{ element: Element | null } | null>(null);
     const { container } = mountView(() => [
-      h(AlertRoot, { ref: plain, id: 'plain' }),
-      h(AlertRoot, { ref: merged, asChild: true, id: 'merged' }, () => h('section')),
+      h(part, { ref: plain, id: 'plain' }),
+      h(part, { ref: merged, asChild: true, id: 'merged' }, () => h('section')),
     ]);
     expect(plain.value?.element).toBe(pick(container, '#plain'));
-    expect(merged.value?.element).toBe(pick(container, '#merged'));
+    expect(merged.value?.element).toBe(pick(container, 'section#merged'));
   });
 });

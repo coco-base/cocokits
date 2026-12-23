@@ -17,7 +17,7 @@ export type AlertRole = MachineAlertRole;
  * never takes focus.
  *
  * Native attributes fall through to the root. The default role makes screen readers read the box at once each time it is inserted or its text changes. Use
- * `role="status"` for a message that can wait, and `role="none"` for text that never changes. Colour alone says
+ * `role="status"` for a message that can wait, and `role="none"` for text that never changes. Color alone says
  * nothing: write the meaning, such as "Error" or "Saved", in the title or the text.
  *
  * @example

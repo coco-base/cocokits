@@ -14,7 +14,7 @@ defineSlots<{
    * The title, the description and the actions. When not set, the part is empty.
    *
    * @example
-   * <AlertContent>
+   * <AlertContent><AlertTitle>Saved</AlertTitle></AlertContent>
    */
   default?(): unknown;
 }>();
