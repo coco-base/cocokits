@@ -15,12 +15,13 @@ describe('file upload theme', () => {
       'file-upload-gap': 'spacing-4',
       'file-upload-dropzone-padding-block': 'spacing-8',
       'file-upload-dropzone-padding-inline': 'spacing-9',
-      'file-upload-dropzone-gap': 'spacing-2',
+      'file-upload-dropzone-gap': 'spacing-3',
       'file-upload-dropzone-radius': 'radius-lg',
       'file-upload-dropzone-border-width': 'border-width-1',
       'file-upload-dropzone-border-color': 'border/3',
       'file-upload-dropzone-bg': 'surface/1',
       'file-upload-dropzone-text-color': 'text/2',
+      'file-upload-dropzone-invalid-border-color': 'danger/color',
       'file-upload-dropzone-dragging-border-color': 'brand/color',
       'file-upload-dropzone-dragging-mix': 'opacity-5',
       'file-upload-dropzone-reject-border-color': 'danger/color',
@@ -67,12 +68,60 @@ describe('file upload theme', () => {
     expect(disabled).toContain('cursor: not-allowed');
   });
 
-  it('keeps the state off colour alone in forced colors', () => {
+  const invalid = `${root}:where([data-invalid]):where([data-touched], [data-submitted]) ${zone}`;
+
+  it('shows the danger border of an invalid root once touched or submitted, below the drag borders', () => {
+    expect(rule(invalid)).toContain('border-color: var(--cck-file-upload-dropzone-invalid-border-color)');
+    expect(css.indexOf(invalid)).toBeLessThan(css.indexOf('[data-dragging]'));
+    // No rule reads `data-invalid` without the touched or submitted gate.
+    expect(css.match(/\[data-invalid\]/g)).toHaveLength(css.split(invalid).length - 1);
+  });
+
+  it('keeps the resting border on a disabled dropzone of an invalid root', () => {
+    expect(rule(`${zone}[data-disabled]`)).toContain('border-color: var(--cck-file-upload-dropzone-border-color)');
+  });
+
+  it('draws no outline outside forced colors', () => {
+    expect(css.slice(0, css.indexOf('@media (forced-colors: active)'))).not.toContain('outline');
+  });
+
+  describe('forced colors', () => {
     const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
-    expect(forced).toContain('CanvasText');
-    expect(forced).toContain('Highlight');
-    expect(forced).toContain('border-style: solid');
-    expect(forced).toContain('border-style: dotted');
+    const forcedRule = (selector: string): string => declarationsOfAll(forced, selector);
+    const inset = 'outline-offset: calc(-4 * var(--cck-file-upload-dropzone-border-width))';
+
+    it('draws the resting border in the text color', () => {
+      expect(forcedRule(zone)).toContain('border-color: CanvasText');
+    });
+
+    it('draws a drag as a solid highlight border', () => {
+      expect(forcedRule(`${zone}[data-dragging]`)).toContain('border-style: solid');
+      expect(forcedRule(`${zone}[data-dragging]`)).toContain('border-color: Highlight');
+    });
+
+    it('draws a refused drag as a dotted border', () => {
+      expect(forcedRule(`${zone}[data-drag-reject]`)).toContain('border-style: dotted');
+    });
+
+    it('marks read-only with a thin inner outline', () => {
+      const block = forcedRule(`${zone}[data-readonly]`);
+      expect(block).toContain('outline: var(--cck-file-upload-dropzone-border-width) solid CanvasText');
+      expect(block).toContain(inset);
+    });
+
+    it('marks invalid, once touched or submitted, with a thick inner outline', () => {
+      const block = forcedRule(invalid);
+      expect(block).toContain('outline: calc(2 * var(--cck-file-upload-dropzone-border-width)) solid CanvasText');
+      expect(block).toContain(inset);
+    });
+
+    it('draws disabled in the gray text color, not faded and with no outline', () => {
+      const block = forcedRule(`${zone}[data-disabled]`);
+      expect(block).toContain('border-color: GrayText');
+      expect(block).toContain('color: GrayText');
+      expect(block).toContain('opacity: 1');
+      expect(block).toContain('outline: none');
+    });
   });
 
   it('has no rule for the input or the trigger', () => {

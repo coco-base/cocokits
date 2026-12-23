@@ -1,8 +1,8 @@
 @use '../state';
 
 // File upload rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
-// The root is a column; the dropzone is a dashed box that shows a drag, a refused drag, read-only and disabled
-// through the `data-*` of the base. The input and the trigger (the author's Button) have no rule here.
+// The root is a column; the dropzone is a dashed box that shows a drag, a refused drag, read-only, disabled and,
+// from the root, invalid through the `data-*` of the base. The input and the trigger (the author's Button) have no rule here.
 @mixin rules {
   .cck-file-upload {
     box-sizing: border-box;
@@ -42,6 +42,11 @@
       display: none;
     }
 
+    // As the shipped controls: once touched or submitted. Before the drag rules, so their borders win.
+    .cck-file-upload:where([data-invalid]):where([data-touched], [data-submitted]) & {
+      border-color: var(--cck-file-upload-dropzone-invalid-border-color);
+    }
+
     // A drag with files: the brand border and a tint of brand over the fill.
     &[data-dragging] {
       border-color: var(--cck-file-upload-dropzone-dragging-border-color);
@@ -61,13 +66,16 @@
       background-color: var(--cck-file-upload-dropzone-readonly-bg);
     }
 
+    // After the invalid rule: a disabled box keeps its resting border and fades.
     &[data-disabled] {
+      border-color: var(--cck-file-upload-dropzone-border-color);
       opacity: var(--cck-file-upload-disabled-opacity);
       cursor: not-allowed;
     }
   }
 
-  // The state never rests on colour alone: the line style changes too.
+  // The state never rests on color alone. Read-only and invalid add an inner outline, which moves no layout; the
+  // line style of the border stays free for the drag.
   @media (forced-colors: active) {
     .cck-file-upload__dropzone {
       border-color: CanvasText;
@@ -80,6 +88,24 @@
       &[data-drag-reject] {
         border-style: dotted;
         border-color: CanvasText;
+      }
+
+      &[data-readonly] {
+        outline: var(--cck-file-upload-dropzone-border-width) solid CanvasText;
+        outline-offset: calc(-4 * var(--cck-file-upload-dropzone-border-width));
+      }
+
+      // Twice as thick as the read-only outline, and after it: a box that is both shows invalid.
+      .cck-file-upload:where([data-invalid]):where([data-touched], [data-submitted]) & {
+        outline: calc(2 * var(--cck-file-upload-dropzone-border-width)) solid CanvasText;
+        outline-offset: calc(-4 * var(--cck-file-upload-dropzone-border-width));
+      }
+
+      &[data-disabled] {
+        border-color: GrayText;
+        outline: none;
+        color: GrayText;
+        opacity: 1;
       }
     }
   }

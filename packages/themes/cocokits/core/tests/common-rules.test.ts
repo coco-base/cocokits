@@ -138,8 +138,12 @@ describe('focus', () => {
 
 describe('invalid: only the color of the existing 1px border changes', () => {
   // The Slider names its one invalid token `invalid-color`, and its range is a fill: slider-css.test.ts asserts both rules.
+  // In forced colors an inner outline marks an invalid dropzone, whose border style shows the drag (file upload test).
+  const forcedDropzone = (selector: string, body: string): boolean =>
+    selector.includes('.cck-file-upload__dropzone') && /^\s*outline:[^;]*;\s*outline-offset:[^;]*;\s*$/.test(body);
   const rules = [...styles.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{([^{}]*)\}/g)].filter(
-    (match) => match[1].includes('[data-invalid]') && !match[1].includes('.cck-slider'),
+    (match) =>
+      match[1].includes('[data-invalid]') && !match[1].includes('.cck-slider') && !forcedDropzone(match[1], match[2]),
   );
 
   it('finds the invalid rules of the form controls', () => {
