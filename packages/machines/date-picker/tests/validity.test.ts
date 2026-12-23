@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { transitionCalendar } from '../../calendar';
-import { getDatePickerFacts, getInvalidReasons, type DatePickerContext } from '../index';
+import { getInvalidReasons } from '../date-picker-validity';
+import { getDatePickerFacts, type DatePickerContext } from '../index';
 import { PickerHarness, pickerContext, ymd } from './helpers';
 
 const DAY = new Date(2026, 11, 10);

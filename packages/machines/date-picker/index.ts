@@ -15,7 +15,6 @@ export {
 } from './date-picker';
 export { createRangeDraft, getEdgeFocus, joinRangeDraft } from './date-picker-range';
 export type { EdgeFocus } from './date-picker-range';
-export { getInvalidReasons } from './date-picker-validity';
 export type {
   DatePickerConfig,
   DatePickerContentProps,

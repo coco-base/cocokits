@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createSegmentedFieldState, getFieldSegments } from '../../date-field';
 import { transitionCalendar, type CalendarState } from '../../calendar';
-import { getFieldContext, getInvalidReasons, getPeriodStart, type DatePickerContext } from '../index';
+import { getInvalidReasons } from '../date-picker-validity';
+import { getFieldContext, getPeriodStart, type DatePickerContext } from '../index';
 import { PickerHarness, pickerContext, ymd } from './helpers';
 
 const OLD = new Date(2026, 10, 20, 9, 30);
