@@ -28,7 +28,7 @@ const themeAttrs = useThemeAttrs(toastAnatomy);
 const attrs = useAttrs();
 const slots = useSlots();
 const hasContent = (): boolean => !isEmptyContent(slots.default?.());
-const shown = (): boolean => props.asChild || hasContent() || root.toast.value.description !== undefined;
+const shown = (): boolean => props.asChild || hasContent() || Boolean(root.toast.value.description);
 const bound = computed(() => mergeProps(themeAttrs.value.description, attrs, { ...root.parts.value.description }));
 const priorityAttrs = ['id'];
 useRenderedCount(root.descriptions, shown);

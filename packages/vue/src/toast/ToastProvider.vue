@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, onUnmounted, provide, shallowRef, watch } from 'vue';
 import { createToastLayer, createToastStore, type ToastLayer, type ToastManagerLink } from '@cocokits/machines/toast';
-import { useDirection, useThemeConfig } from '@cocokits/vue-core';
+import { isDevelopment, useDirection, useThemeConfig } from '@cocokits/vue-core';
 import { useToastConfig } from './toast.config';
 import { TOAST_KEY } from './toast.context';
 import type { ToastProviderProps } from './toast.types';
@@ -63,7 +63,11 @@ onMounted(() => {
   watch(
     () => props.toastManager,
     (manager, _previous, onCleanup) => {
-      if (manager && 'attach' in manager) onCleanup((manager as ToastManagerLink).attach(store));
+      if (!manager) return;
+      const link = manager as Partial<ToastManagerLink>;
+      if (typeof link.attach === 'function') onCleanup(link.attach(store));
+      else if (isDevelopment())
+        console.error('CocoKits: <ToastProvider toastManager> needs a manager made by createToastManager().');
     },
     { immediate: true },
   );

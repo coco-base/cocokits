@@ -1,5 +1,5 @@
 import { createComponentConfig } from '@cocokits/vue-core';
-import { toastDefaultHotkey, toastLabels, type ToastLabels } from '@cocokits/machines/toast';
+import { toastDefaultHotkey, toastDefaults, toastLabels, type ToastLabels } from '@cocokits/machines/toast';
 
 /**
  * The defaults of every toast below the provider. A prop of the `ToastProvider` or the `ToastViewport` wins over it,
@@ -44,7 +44,7 @@ declare module '@cocokits/vue-core' {
   }
 }
 
-const DEFAULTS: ToastConfig = { duration: 5000, limit: 3, hotkey: toastDefaultHotkey, labels: toastLabels };
+const DEFAULTS: ToastConfig = { ...toastDefaults, hotkey: toastDefaultHotkey, labels: toastLabels };
 
 const toast = createComponentConfig('toast', DEFAULTS);
 

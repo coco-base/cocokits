@@ -34,6 +34,7 @@ defineSlots<{
    * toast with an icon, a title, a description, an action and a close button.
    *
    * @example
+   * <!-- In the script of a component inside the Provider: const { toasts } = useToastManager(); -->
    * <ToastViewport>
    *   <ToastRoot v-for="toast in toasts" :key="toast.id" :toast="toast">
    *     <ToastIcon />

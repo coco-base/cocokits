@@ -33,6 +33,22 @@ describe('useToastManager and createToastManager', () => {
     error.mockRestore();
   });
 
+  it.each([
+    {
+      env: 'development',
+      logged: ['CocoKits: <ToastProvider toastManager> needs a manager made by createToastManager().'],
+    },
+    { env: 'production', logged: [] },
+  ])('reports a manager not made by createToastManager() in $env only', async ({ env, logged }) => {
+    vi.stubEnv('NODE_ENV', env);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const noop = (): void => undefined;
+    stack({} as Handle, { provider: { toastManager: { add: () => 'a', update: noop, close: noop } } });
+    await flush(20);
+    expect(error.mock.calls.map(([message]) => String(message))).toEqual(logged);
+    vi.unstubAllEnvs();
+  });
+
   it('throws a CocoKits error for a Viewport, Root or part outside its parent', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() => render(defineComponent({ render: () => h(ToastViewport) }))).toThrow(

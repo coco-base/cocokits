@@ -53,6 +53,8 @@ export interface ToastPartBaseProps {
  * </ToastProvider>
  *
  * @cckPart provider
+ * @cckSemantic none
+ * @cckParity Not available in every framework.
  */
 export interface ToastProviderProps {
   /**
@@ -85,8 +87,8 @@ export interface ToastProviderProps {
 }
 
 /**
- * The region that holds the toasts. Focus reaches it with the hotkey. Without content it draws every toast with a
- * title, a description, an action and a close button.
+ * The region that holds the toasts. Focus reaches it with the hotkey. Without content it draws every toast with an
+ * icon, a title, a description, an action and a close button.
  *
  * To draw your own, write a `ToastRoot` for each toast of `useToastManager().toasts`.
  *
@@ -125,6 +127,7 @@ export interface ToastViewportProps extends ToastPartBaseProps {
  * inside it.
  *
  * @example
+ * <!-- In the script of a component inside the Provider: const { toasts } = useToastManager(); -->
  * <ToastProvider>
  *   <ToastViewport>
  *     <ToastRoot v-for="toast in toasts" :key="toast.id" :toast="toast">

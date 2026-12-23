@@ -81,6 +81,21 @@ describe('Toast default layout', () => {
   });
 });
 
+describe('Toast empty texts', () => {
+  it.each([
+    { options: { title: '', description: 'Text' }, parts: ['cck-toast__description'], labelledBy: 'e-description' },
+    { options: { title: 'Name', description: '' }, parts: ['cck-toast__title'], labelledBy: 'e-title' },
+    { options: { title: '', description: '' }, parts: [], labelledBy: null },
+  ])('leaves a part out for an empty text: $options', async ({ options, parts, labelledBy }) => {
+    stack(handle);
+    await flush(20);
+    const root = await open({ id: 'e', ...options });
+    expect([...root.children].map((child) => child.className)).toEqual([...parts, 'cck-toast__close']);
+    expect(root.getAttribute('aria-labelledby')).toBe(labelledBy);
+    expect(root.hasAttribute('aria-describedby')).toBe(false);
+  });
+});
+
 describe('Toast icon', () => {
   it('draws the icon first, hidden from screen readers, only for a toast with an icon', async () => {
     stack(handle);
