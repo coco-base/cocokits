@@ -125,7 +125,7 @@ export class CckCollapsibleContent {
         ...this.root._state(),
         open: true,
         focusInContent: true,
-        triggerEnabled: target !== undefined && !target.disabled,
+        enabledTriggerOutside: target !== undefined && !target.disabled,
       },
       { type: 'OPEN.SET', open: false },
     );

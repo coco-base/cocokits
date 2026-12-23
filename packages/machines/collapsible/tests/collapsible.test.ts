@@ -168,16 +168,16 @@ describe('transitionCollapsible (collapsible-2 and 9)', () => {
     ['click', (): CollapsibleEvent => click(), ['notify']],
     ['bound value', (): CollapsibleEvent => ({ type: 'OPEN.SET', open: false }), []],
   ] as const)('closing by %s', (_cause, makeEvent, base) => {
-    it.each(focusRows)('focus %s', (_name, focusInContent, triggerEnabled, focus) => {
-      const result = transitionCollapsible(state({ open: true, focusInContent, triggerEnabled }), makeEvent());
+    it.each(focusRows)('focus %s', (_name, focusInContent, enabledTriggerOutside, focus) => {
+      const result = transitionCollapsible(state({ open: true, focusInContent, enabledTriggerOutside }), makeEvent());
       expect(result).toEqual({ open: false, effects: [...base, ...focus] });
     });
   });
 
   it('never moves focus when opening', () => {
-    const open = transitionCollapsible(state({ focusInContent: true, triggerEnabled: true }), click());
+    const open = transitionCollapsible(state({ focusInContent: true, enabledTriggerOutside: true }), click());
     expect(open.effects).toEqual(['notify']);
-    const set = transitionCollapsible(state({ focusInContent: true, triggerEnabled: true }), {
+    const set = transitionCollapsible(state({ focusInContent: true, enabledTriggerOutside: true }), {
       type: 'OPEN.SET',
       open: true,
     });
@@ -185,7 +185,7 @@ describe('transitionCollapsible (collapsible-2 and 9)', () => {
   });
 
   it('does not move focus when a bound write keeps the content closed', () => {
-    const result = transitionCollapsible(state({ focusInContent: true, triggerEnabled: true }), {
+    const result = transitionCollapsible(state({ focusInContent: true, enabledTriggerOutside: true }), {
       type: 'OPEN.SET',
       open: false,
     });

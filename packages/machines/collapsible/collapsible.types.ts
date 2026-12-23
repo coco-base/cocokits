@@ -30,7 +30,7 @@ export interface CollapsibleState {
   /**
    * Whether a trigger that is outside the content and enabled exists. The adapter reads it when it sends an event.
    */
-  readonly triggerEnabled?: boolean | undefined;
+  readonly enabledTriggerOutside?: boolean | undefined;
 }
 
 /** The events the adapters send. */

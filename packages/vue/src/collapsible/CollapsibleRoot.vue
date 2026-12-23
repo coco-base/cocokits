@@ -91,7 +91,7 @@ function facts(): CollapsibleState {
   return {
     ...state.value,
     focusInContent: active !== null && content.value !== null && containsDeep(content.value, active),
-    triggerEnabled: enabledTrigger() !== null,
+    enabledTriggerOutside: enabledTrigger() !== null,
   };
 }
 

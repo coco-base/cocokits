@@ -129,7 +129,7 @@ function CollapsibleRootImpl({
       [...triggers.current].flatMap((read) => read() ?? []).filter((element) => !content?.contains(element)),
     ).find(isEnabled);
     const result = transitionCollapsible(
-      { ...machineState, open: true, focusInContent, triggerEnabled: found !== undefined && !disabled },
+      { ...machineState, open: true, focusInContent, enabledTriggerOutside: found !== undefined && !disabled },
       { type: 'OPEN.SET', open: false },
     );
     if (result.effects.includes('focusTrigger')) found?.focus();

@@ -27,7 +27,9 @@ export function collapsibleContentId(rootId: string): string {
 
 /** The focus effect: closing while the content holds the focus moves it to an enabled trigger. */
 function closingEffects(state: CollapsibleState, next: boolean): readonly CollapsibleEffect[] {
-  return state.open && !next && state.focusInContent === true && state.triggerEnabled === true ? ['focusTrigger'] : [];
+  return state.open && !next && state.focusInContent === true && state.enabledTriggerOutside === true
+    ? ['focusTrigger']
+    : [];
 }
 
 /**
@@ -39,7 +41,7 @@ function closingEffects(state: CollapsibleState, next: boolean): readonly Collap
  * - When the content closes by either, while focus is inside it and an enabled trigger outside it exists, the effects
  *   hold `focusTrigger`. Opening never moves focus.
  *
- * @param state - The collapsible state; `focusInContent` and `triggerEnabled` are read from the DOM when the event is sent.
+ * @param state - The collapsible state; `focusInContent` and `enabledTriggerOutside` are read from the DOM when the event is sent.
  * @param event - The event an adapter sent.
  * @returns The new open state and the effects.
  */
