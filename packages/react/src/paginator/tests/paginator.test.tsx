@@ -60,6 +60,7 @@ describe('Paginator structure and ARIA', () => {
     );
     const local = (selector: string): string | undefined => container.querySelector(selector)?.localName;
     const expected = paginatorMeta.defaultElements;
+    if (!expected) throw new Error('The paginator meta names no default elements.');
     expect(container.firstElementChild?.localName).toBe(expected.root);
     expect(local('.cck-paginator__page-size-label')).toBe(expected.pageSizeLabel);
     expect(local('.cck-paginator__page-size')).toBe(expected.pageSize);
