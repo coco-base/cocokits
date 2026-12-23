@@ -1,9 +1,9 @@
 // @vitest-environment node
 /// <reference types="node" />
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const root = resolve(import.meta.dirname, '..');
@@ -58,5 +58,20 @@ describe('the declaration emit of the model components', () => {
       /"update:modelValue": \(\w+: (?:import\("\.\/slider\.types"\)\.)?SliderValueType\) => any/,
     );
     expect(declaration).not.toContain('unknown[]');
+  });
+});
+
+// vue-tsc can skip the declaration of a component (a prop type its file does not export) and still exit with 0.
+describe('the declaration emit of the entry points', () => {
+  it('writes a declaration for every component an index names', () => {
+    const named = readdirSync(out, { recursive: true, encoding: 'utf8' })
+      .filter((file) => basename(file) === 'index.d.ts')
+      .flatMap((index) =>
+        [...readFileSync(join(out, index), 'utf8').matchAll(/from ['"](\.{1,2}\/[^'"]*\.vue)['"]/g)].map(([, from]) =>
+          join(dirname(index), `${from}.d.ts`),
+        ),
+      );
+    expect(named.length).toBeGreaterThan(0);
+    expect(named.filter((file) => !existsSync(join(out, file)))).toEqual([]);
   });
 });

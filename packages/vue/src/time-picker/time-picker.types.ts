@@ -174,7 +174,7 @@ export interface TimePickerRootEmits extends SegmentedFieldEmits {
 }
 
 /** The props every part shares: the element it renders. */
-interface TimePickerPartProps {
+export interface TimePickerPartProps {
   /**
    * The tag or component to render in place of the element of the part. The part keeps its role, state, ids and
    * handlers. It is ignored with `asChild`.
