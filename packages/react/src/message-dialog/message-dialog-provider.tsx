@@ -1,9 +1,9 @@
 'use client';
 
+import { getMessageDialogAnswer } from '@cocokits/machines/message-dialog';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactElement } from 'react';
 import { PromptControl } from './message-dialog-field';
 import { MessageDialogView, type MessageDialogViewOptions } from './message-dialog-view';
-import { unansweredOf } from './use-answer';
 import type {
   AlertDialogOptions,
   ConfirmDialogOptions,
@@ -47,8 +47,6 @@ function CallView({ call, onDone }: { readonly call: Call; readonly onDone: (id:
   return Scope ? <Scope>{view}</Scope> : view;
 }
 
-let nextId = 0;
-
 /**
  * Lets the code below it open an Alert, a Confirm and a Prompt with `useMessageDialog()`. Place it once, near the root
  * of the app. It renders its children and the dialogs that are open, and keeps no state outside the component, so a
@@ -72,18 +70,20 @@ let nextId = 0;
  */
 export function MessageDialogProvider({ children }: MessageDialogProviderProps): ReactElement {
   const [calls, setCalls] = useState<readonly Call[]>([]);
-  const [opener] = useState<MessageDialogOpener>(
-    () =>
-      ((type: MessageDialogType, options: MessageDialogViewOptions, scope?: MessageDialogScope) =>
-        new Promise<unknown>((resolve) => {
-          // Nothing opens on the server.
-          if (typeof document === 'undefined') {
-            resolve(unansweredOf(type));
-            return;
-          }
-          setCalls((previous) => [...previous, { id: nextId++, type, options, scope, resolve }]);
-        })) as MessageDialogOpener,
-  );
+  const [opener] = useState<MessageDialogOpener>(() => {
+    // The ids of this provider's calls: the keys of its dialogs.
+    let nextId = 0;
+    return ((type: MessageDialogType, options: MessageDialogViewOptions, scope?: MessageDialogScope) =>
+      new Promise<unknown>((resolve) => {
+        // Nothing opens on the server.
+        if (typeof document === 'undefined') {
+          resolve(getMessageDialogAnswer(type, 'unanswered'));
+          return;
+        }
+        const id = nextId++;
+        setCalls((previous) => [...previous, { id, type, options, scope, resolve }]);
+      })) as MessageDialogOpener;
+  });
   const done = useCallback((id: number) => {
     setCalls((previous) => previous.filter((call) => call.id !== id));
   }, []);

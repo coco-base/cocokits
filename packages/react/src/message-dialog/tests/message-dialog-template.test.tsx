@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { StrictMode, useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AlertDialog, ConfirmDialog, PromptDialog } from '../index';
-import { must, openDialog, stubTopLayer } from './fixtures';
+import { flush, must, openDialog, stubTopLayer } from './fixtures';
 
 beforeEach(() => {
   stubTopLayer();
@@ -76,7 +76,7 @@ describe('The template form', () => {
       expect(onClose).toHaveBeenCalledWith(true);
     });
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await flush();
     expect(onClose).toHaveBeenCalledOnce();
     // a second open period answers again
     await userEvent.click(screen.getByRole('button', { name: 'ask' }));
@@ -121,6 +121,17 @@ describe('The template form', () => {
     await waitFor(() => {
       expect(onClose).toHaveBeenCalledOnce();
     });
+  });
+
+  it('shows the new confirmText that arrives while the dialog is open', async () => {
+    const confirm = (confirmText: string): ReactElement => (
+      <ConfirmDialog defaultOpen title="Delete?" description="Sure?" confirmText={confirmText} />
+    );
+    const { rerender } = render(confirm('Delete 1 file'));
+    await screen.findByRole('alertdialog');
+    expect(must('confirm').textContent).toBe('Delete 1 file');
+    rerender(confirm('Delete 2 files'));
+    expect(must('confirm').textContent).toBe('Delete 2 files');
   });
 
   it('gives the value of a Prompt in onClose, and undefined for a cancel', async () => {

@@ -1,11 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef } from 'react';
-import type { MessageDialogType } from '@cocokits/machines/message-dialog';
+import { getMessageDialogAnswer, type MessageDialogType } from '@cocokits/machines/message-dialog';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
-
-/** The answer of a close without an answer, and of a cancel. The Confirm answers `false`, the others nothing. */
-export const unansweredOf = (type: MessageDialogType): boolean | undefined => (type === 'confirm' ? false : undefined);
 
 /** What {@link useAnswer} gives the view. */
 export interface Answer {
@@ -59,7 +56,9 @@ export function useAnswer(
     if (!active.current || emitted.current) return;
     emitted.current = true;
     active.current = false;
-    latest.current.onClosed(answer.current ? answer.current.value : unansweredOf(latest.current.type));
+    latest.current.onClosed(
+      answer.current ? answer.current.value : getMessageDialogAnswer(latest.current.type, 'unanswered'),
+    );
   }, []);
   // A dialog that leaves the tree while open (the provider or the template form goes) closes without an answer.
   // StrictMode runs the cleanup and the effect again at once, so the report waits a microtask to see which one stands.

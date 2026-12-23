@@ -6,7 +6,7 @@ import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigProvider } from '@cocokits/react-core';
 import { MessageDialogConfigProvider, MessageDialogProvider, type MessageDialogApi } from '../index';
-import { Grab, api, call, holder, must, openDialog, part, stubTopLayer } from './fixtures';
+import { Grab, api, call, flush, holder, must, openDialog, part, stubTopLayer } from './fixtures';
 
 beforeEach(() => {
   stubTopLayer();
@@ -83,7 +83,7 @@ describe('First focus and focus return', () => {
     await screen.findByRole('alertdialog');
     await userEvent.keyboard('{Escape}');
     await closedAgain();
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await flush();
     expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'opener' }));
   });
 

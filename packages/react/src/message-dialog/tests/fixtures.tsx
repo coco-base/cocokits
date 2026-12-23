@@ -99,6 +99,9 @@ export function call(run: (dialogs: MessageDialogApi) => Promise<unknown>): Prom
   return promise;
 }
 
+/** Runs the queued microtasks inside `act`: the answer of a closed dialog is reported in one. */
+export const flush = (): Promise<void> => act(() => Promise.resolve());
+
 /** Collects what a Promise settles with, so a test can read "not yet" without awaiting. */
 export function track<T>(promise: Promise<T>): {
   readonly settled: () => boolean;

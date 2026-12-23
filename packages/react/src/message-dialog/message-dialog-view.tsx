@@ -2,6 +2,7 @@
 
 import { useId, type ComponentType, type ReactElement, type ReactNode } from 'react';
 import {
+  getMessageDialogAnswer,
   getMessageDialogProps,
   messageDialogAnatomy,
   messageDialogLabels,
@@ -17,7 +18,7 @@ import { useMessageDialogConfig } from './message-dialog-config';
 import { MessageDialogActions } from './message-dialog-actions';
 import type { PromptControlProps } from './message-dialog-field';
 import type { PromptDialogOptions } from './message-dialog.types';
-import { unansweredOf, useAnswer } from './use-answer';
+import { useAnswer } from './use-answer';
 import { usePrompt } from './use-prompt';
 
 /** The options the view reads: the plain data of the three calls, with the Dialog members. */
@@ -48,7 +49,10 @@ export interface MessageDialogViewProps {
 const NAVIGATION_EVENTS = new Set(['popstate', 'hashchange', 'currententrychange']);
 
 /** The first focus of an Alert and a Confirm: the least destructive action. The Prompt moves it to its control. */
-const FIRST_FOCUS = { alert: '.cck-message-dialog__confirm', confirm: '.cck-message-dialog__cancel' } as const;
+const FIRST_FOCUS = {
+  alert: `.${messageDialogAnatomy.classes.confirm}`,
+  confirm: `.${messageDialogAnatomy.classes.cancel}`,
+} as const;
 
 /**
  * One message dialog: the shipped Dialog with the header, the body and the footer the three dialogs share. It holds
@@ -81,7 +85,7 @@ export function MessageDialogView({
     answered,
   );
   const parts = getMessageDialogProps({ type, fieldId, pending });
-  const cancelValue = unansweredOf(type);
+  const cancelValue = getMessageDialogAnswer(type, 'cancel');
   const confirmText = options.confirmText ?? labels.confirm;
   const cancelText = options.cancelText ?? labels.cancel;
   const closable = config.closable;
@@ -129,7 +133,7 @@ export function MessageDialogView({
             ) : null}
           </Dialog.Header>
           <Dialog.Body>
-            {options.description === undefined ? null : <Dialog.Description>{options.description}</Dialog.Description>}
+            {options.description ? <Dialog.Description>{options.description}</Dialog.Description> : null}
             {children}
             {options.field === undefined || Control === undefined ? null : (
               <form
@@ -154,7 +158,7 @@ export function MessageDialogView({
               give(cancelValue);
             }}
             onConfirm={() => {
-              give(type === 'confirm' ? true : undefined);
+              give(getMessageDialogAnswer(type, 'confirm'));
             }}
           />
         </div>
