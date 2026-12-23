@@ -3,14 +3,9 @@
 import { useCallback, useMemo, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { getToastProps, toastAnatomy, type ToastEvent } from '@cocokits/machines/toast';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
-import { hasContent } from '../internal/has-content';
 import { mergeProps } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
-import { ToastAction } from './toast-action';
-import { ToastClose } from './toast-close';
 import { ToastRootContext, useToastContext, type ToastRootContextValue } from './toast-context';
-import { ToastDescription } from './toast-description';
-import { ToastTitle } from './toast-title';
 import { useToastPartRef } from './use-toast-part-ref';
 import type { ToastPart, ToastRenderProps, ToastRootProps, ToastState } from './toast.types';
 
@@ -52,16 +47,7 @@ function ToastRootImpl({ toast, render, children, ref, ...rest }: ToastRootProps
       onKeyDown(event.nativeEvent);
     },
     ref: mergedRef,
-    children: hasContent(children) ? (
-      children
-    ) : (
-      <>
-        <ToastTitle />
-        <ToastDescription />
-        <ToastAction />
-        <ToastClose />
-      </>
-    ),
+    children,
   };
   const withoutOwned = Object.fromEntries(Object.entries(rest).filter(([name]) => !RESERVED.includes(name)));
   const props = mergeProps(ours, withoutOwned) as unknown as ToastRenderProps;
@@ -78,15 +64,17 @@ function ToastRootImpl({ toast, render, children, ref, ...rest }: ToastRootProps
 }
 
 /**
- * One toast: a non-modal `<div role="dialog">` that never takes focus when it appears. Without content it draws an
- * icon, a title, a description, an action and a close button.
+ * One toast: a non-modal `<div role="dialog">` that never takes focus when it appears. You write its parts; without
+ * content it is empty.
  *
  * @remarks
  * It is named by its Title, or by its Description when it has no Title. Over the limit it is hidden and inert.
  * Escape on it closes that toast only; a dialog around it stays open.
  *
  * @example
- * <Toast.Provider>
+ * // Inside a component below <Toast.Provider>.
+ * const { toasts } = Toast.useToastManager();
+ * return (
  *   <Toast.Viewport>
  *     {toasts.map((toast) => (
  *       <Toast.Root key={toast.id} toast={toast}>
@@ -98,7 +86,7 @@ function ToastRootImpl({ toast, render, children, ref, ...rest }: ToastRootProps
  *       </Toast.Root>
  *     ))}
  *   </Toast.Viewport>
- * </Toast.Provider>
+ * );
  * @cckPart root
  * @cckSemantic none
  * @cckParity Not available in every framework.

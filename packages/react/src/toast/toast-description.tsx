@@ -9,9 +9,9 @@ import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useToastRootContext } from './toast-context';
 import { useToastPartRef } from './use-toast-part-ref';
-import type { ToastPart, ToastRenderProps, ToastState, ToastTextProps } from './toast.types';
+import type { ToastPart, ToastRenderProps, ToastState, ToastDescriptionProps } from './toast.types';
 
-function ToastDescriptionImpl({ render, children, ref, ...rest }: ToastTextProps): ReactElement | null {
+function ToastDescriptionImpl({ render, children, ref, ...rest }: ToastDescriptionProps): ReactElement | null {
   const { toast, countDescription } = useToastRootContext('Toast.Description');
   const themeAttrs = useThemeAttrs(toastAnatomy).description;
   const mergedRef = useToastPartRef(ref, render);
@@ -49,6 +49,6 @@ function ToastDescriptionImpl({ render, children, ref, ...rest }: ToastTextProps
  * @param props - The Description props.
  * @returns The rendered element, or nothing.
  */
-export const ToastDescription: ToastPart<ToastTextProps> = Object.assign(ToastDescriptionImpl, {
+export const ToastDescription: ToastPart<ToastDescriptionProps> = Object.assign(ToastDescriptionImpl, {
   displayName: 'Toast.Description',
 });

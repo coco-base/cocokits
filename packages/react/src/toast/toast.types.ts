@@ -131,18 +131,22 @@ export interface ToastProviderProps {
 export interface ToastViewportProps extends Omit<ComponentPropsWithRef<'div'>, 'color'> {
   /**
    * The toasts, written as `Toast.Root` parts for each toast of `useToastManager().toasts`. When not set, the
-   * viewport draws every toast with a title, a description, an action and a close button.
+   * viewport draws every toast with an icon, a title, a description, an action and a close button.
    *
    * @example
-   * <Toast.Viewport>
-   *   {toasts.map((toast) => (
-   *     <Toast.Root key={toast.id} toast={toast}>
-   *       <Toast.Title />
-   *       <Toast.Description />
-   *       <Toast.Close />
-   *     </Toast.Root>
-   *   ))}
-   * </Toast.Viewport>
+   * // Inside a component below <Toast.Provider>.
+   * const { toasts } = Toast.useToastManager();
+   * return (
+   *   <Toast.Viewport>
+   *     {toasts.map((toast) => (
+   *       <Toast.Root key={toast.id} toast={toast}>
+   *         <Toast.Title />
+   *         <Toast.Description />
+   *         <Toast.Close />
+   *       </Toast.Root>
+   *     ))}
+   *   </Toast.Viewport>
+   * );
    * @cckSemantic none
    * @cckParity Not available in every framework.
    */
@@ -195,7 +199,7 @@ export interface ToastRootProps extends Omit<ComponentPropsWithRef<'div'>, 'colo
    */
   readonly toast: ToastObject;
   /**
-   * The parts of the toast. When not set, the root draws a title, a description, an action and a close button.
+   * The parts of the toast. When not set, the root is empty.
    *
    * @example
    * <Toast.Root toast={toast}>
@@ -244,8 +248,8 @@ export interface ToastIconProps extends Omit<ComponentPropsWithRef<'span'>, 'col
   readonly render?: RenderProp<ToastRenderProps, ToastState> | undefined;
 }
 
-/** Props of the {@link ToastTitle} and the {@link ToastDescription}. */
-export interface ToastTextProps extends Omit<ComponentPropsWithRef<'div'>, 'color'> {
+/** Props of the {@link ToastTitle}; {@link ToastDescriptionProps} are the same. */
+export interface ToastTitleProps extends Omit<ComponentPropsWithRef<'div'>, 'color'> {
   /**
    * The text. When not set, the part shows the title (or the description) of the toast and renders nothing when the
    * toast has none.
@@ -268,6 +272,9 @@ export interface ToastTextProps extends Omit<ComponentPropsWithRef<'div'>, 'colo
   readonly render?: RenderProp<ToastRenderProps, ToastState> | undefined;
 }
 
+/** Props of the {@link ToastDescription}: the same as {@link ToastTitleProps}. */
+export type ToastDescriptionProps = ToastTitleProps;
+
 /** Props of the {@link ToastAction}. */
 export interface ToastActionProps extends Omit<ComponentPropsWithRef<'button'>, 'color'> {
   /**
@@ -279,6 +286,17 @@ export interface ToastActionProps extends Omit<ComponentPropsWithRef<'button'>, 
    * @cckSemantic toast.default
    */
   readonly children?: ReactNode | undefined;
+  /**
+   * Whether the rendered element is a native `<button>`. Set it to `false` when `render` gives another element.
+   *
+   * That element then gets `role="button"`, `tabindex="0"` and activation by Enter and Space, and no `type`. In
+   * development, a tag that does not match logs an error.
+   *
+   * @defaultValue true
+   * @cckSemantic none
+   * @cckParity Tells the part what element `render` produces.
+   */
+  readonly nativeButton?: boolean | undefined;
   /**
    * Replaces the element that the part renders. Pass an element, or a function of the merged props and the state
    * of the part. The function must pass all props on, `ref` included, to one element.
@@ -303,6 +321,17 @@ export interface ToastCloseProps extends Omit<ComponentPropsWithRef<'button'>, '
    * @cckSemantic toast.default
    */
   readonly children?: ReactNode | undefined;
+  /**
+   * Whether the rendered element is a native `<button>`. Set it to `false` when `render` gives another element.
+   *
+   * That element then gets `role="button"`, `tabindex="0"` and activation by Enter and Space, and no `type`. In
+   * development, a tag that does not match logs an error.
+   *
+   * @defaultValue true
+   * @cckSemantic none
+   * @cckParity Tells the part what element `render` produces.
+   */
+  readonly nativeButton?: boolean | undefined;
   /**
    * Replaces the element that the part renders. Pass an element, or a function of the merged props and the state
    * of the part. The function must pass all props on, `ref` included, to one element.

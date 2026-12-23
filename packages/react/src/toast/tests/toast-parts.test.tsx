@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { StrictMode, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Toast, createToastManager, type ToastAddOptions } from '../index';
-import { AddButton, Example, advance, stubPopover, toastElements } from './fixtures';
+import { AddButton, Example, advance, find, stubPopover, toastElements } from './fixtures';
 
 beforeEach(() => {
   stubPopover();
@@ -66,6 +66,75 @@ describe('Toast parts', () => {
     expect(root.hasAttribute('data-type')).toBe(false);
     expect(root.querySelector('.cck-toast__title')).toBeNull();
     expect(root.querySelector('.cck-toast__action')).toBeNull();
+  });
+
+  it('renders an empty root without content', async () => {
+    render(
+      <Toast.Provider>
+        <Toast.Viewport>
+          <Toast.Root toast={{ id: 'a', title: 'Saved', icon: 'check', open: true, limited: false }} />
+        </Toast.Viewport>
+      </Toast.Provider>,
+    );
+    await advance(10);
+    const [root] = toastElements();
+    expect(root.childNodes).toHaveLength(0);
+    expect(root.hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it.each([
+    ['Toast.Action', Toast.Action],
+    ['Toast.Close', Toast.Close],
+  ])(
+    'keeps %s a native button by default, and a button role on another element with nativeButton={false}',
+    async (_name, Part) => {
+      const onClick = vi.fn();
+      const toast = { id: 'a', open: true, limited: false, actionProps: { label: 'Go' } };
+      render(
+        <Toast.Provider>
+          <Toast.Viewport>
+            <Toast.Root toast={toast}>
+              <Part data-kind="native" />
+              <Part data-kind="other" nativeButton={false} render={<span />} onClick={onClick} />
+            </Toast.Root>
+          </Toast.Viewport>
+        </Toast.Provider>,
+      );
+      await advance(10);
+      const native = find('[data-kind="native"]');
+      expect(native.tagName).toBe('BUTTON');
+      expect(native.getAttribute('type')).toBe('button');
+      expect(native.hasAttribute('role')).toBe(false);
+      const other = find('[data-kind="other"]');
+      expect(other.tagName).toBe('SPAN');
+      expect(other.getAttribute('role')).toBe('button');
+      expect(other.getAttribute('tabindex')).toBe('0');
+      expect(other.hasAttribute('type')).toBe(false);
+      other.focus();
+      await userEvent.keyboard('{Enter}');
+      expect(onClick).toHaveBeenCalledTimes(1);
+      await userEvent.keyboard(' ');
+      expect(onClick).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it.each([
+    ['Toast.Action', Toast.Action],
+    ['Toast.Close', Toast.Close],
+  ])('logs a CocoKits error when the element of %s does not match nativeButton', async (name, Part) => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(
+      <Toast.Provider>
+        <Toast.Viewport>
+          <Toast.Root toast={{ id: 'a', open: true, limited: false, actionProps: { label: 'Go' } }}>
+            <Part render={<span />} />
+          </Toast.Root>
+        </Toast.Viewport>
+      </Toast.Provider>,
+    );
+    await advance(10);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining(`CocoKits: <${name}> expects a native <button>`));
+    error.mockRestore();
   });
 
   it('keeps the author aria-label of the close button and shows the author content', async () => {
@@ -250,9 +319,11 @@ describe('Toast manager', () => {
     const manager = createToastManager();
     const first = manager.add({ description: 'Before mount' });
     render(
-      <Toast.Provider toastManager={manager}>
-        <Toast.Viewport />
-      </Toast.Provider>,
+      <StrictMode>
+        <Toast.Provider toastManager={manager}>
+          <Toast.Viewport />
+        </Toast.Provider>
+      </StrictMode>,
     );
     await advance(10);
     expect(toastElements().map((element) => element.textContent)).toEqual(['Before mount']);
@@ -266,6 +337,45 @@ describe('Toast manager', () => {
     });
     await advance(10);
     expect(toastElements().map((element) => element.textContent)).toEqual(['After mount']);
+  });
+
+  it('keeps the timer of a toast added before the Provider mounted, under StrictMode', async () => {
+    const manager = createToastManager();
+    manager.add({ description: 'Before mount', duration: 1000 });
+    render(
+      <StrictMode>
+        <Toast.Provider toastManager={manager}>
+          <Toast.Viewport />
+        </Toast.Provider>
+      </StrictMode>,
+    );
+    await advance(10);
+    expect(toastElements()).toHaveLength(1);
+    await advance(1500);
+    expect(toastElements()).toHaveLength(0);
+  });
+
+  it('stops the timers, the listeners and the drawing when the Provider unmounts', async () => {
+    const manager = createToastManager();
+    const onClose = vi.fn();
+    manager.add({ description: 'Hello', duration: 1000, onClose });
+    const keydown = vi.spyOn(document, 'removeEventListener');
+    const view = render(
+      <StrictMode>
+        <Toast.Provider toastManager={manager}>
+          <Toast.Viewport />
+        </Toast.Provider>
+      </StrictMode>,
+    );
+    await advance(10);
+    keydown.mockClear();
+    view.unmount();
+    await advance(2000);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(keydown).toHaveBeenCalledWith('keydown', expect.any(Function));
+    expect(toastElements()).toHaveLength(0);
+    expect(document.querySelector('.cck-toast__viewport')).toBeNull();
+    keydown.mockRestore();
   });
 
   it('lists the toasts newest first and updates one in place by id', async () => {

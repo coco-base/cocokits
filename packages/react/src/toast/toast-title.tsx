@@ -9,9 +9,9 @@ import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useToastRootContext } from './toast-context';
 import { useToastPartRef } from './use-toast-part-ref';
-import type { ToastPart, ToastRenderProps, ToastState, ToastTextProps } from './toast.types';
+import type { ToastPart, ToastRenderProps, ToastState, ToastTitleProps } from './toast.types';
 
-function ToastTitleImpl({ render, children, ref, ...rest }: ToastTextProps): ReactElement | null {
+function ToastTitleImpl({ render, children, ref, ...rest }: ToastTitleProps): ReactElement | null {
   const { toast, countTitle } = useToastRootContext('Toast.Title');
   const themeAttrs = useThemeAttrs(toastAnatomy).title;
   const mergedRef = useToastPartRef(ref, render);
@@ -49,6 +49,6 @@ function ToastTitleImpl({ render, children, ref, ...rest }: ToastTextProps): Rea
  * @param props - The Title props.
  * @returns The rendered element, or nothing.
  */
-export const ToastTitle: ToastPart<ToastTextProps> = Object.assign(ToastTitleImpl, {
+export const ToastTitle: ToastPart<ToastTitleProps> = Object.assign(ToastTitleImpl, {
   displayName: 'Toast.Title',
 });

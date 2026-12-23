@@ -10,12 +10,13 @@ import { ToastViewport } from './toast-viewport';
 import type {
   ToastActionProps,
   ToastCloseProps,
+  ToastDescriptionProps,
   ToastIconProps,
   ToastManager,
   ToastPart,
   ToastProviderProps,
   ToastRootProps,
-  ToastTextProps,
+  ToastTitleProps,
   ToastViewportProps,
   UseToastManagerResult,
 } from './toast.types';
@@ -26,8 +27,8 @@ interface ToastNamespace {
   readonly Viewport: ToastPart<ToastViewportProps>;
   readonly Root: ToastPart<ToastRootProps>;
   readonly Icon: ToastPart<ToastIconProps>;
-  readonly Title: ToastPart<ToastTextProps>;
-  readonly Description: ToastPart<ToastTextProps>;
+  readonly Title: ToastPart<ToastTitleProps>;
+  readonly Description: ToastPart<ToastDescriptionProps>;
   readonly Action: ToastPart<ToastActionProps>;
   readonly Close: ToastPart<ToastCloseProps>;
   readonly useToastManager: () => UseToastManagerResult;

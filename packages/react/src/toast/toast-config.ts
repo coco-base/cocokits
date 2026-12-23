@@ -1,13 +1,13 @@
 'use client';
 
-import { toastDefaultHotkey, toastLabels } from '@cocokits/machines/toast';
+import { toastDefaultHotkey, toastDefaults, toastLabels } from '@cocokits/machines/toast';
 import { createComponentConfig, type ComponentConfigProvider, type ComponentConfigTools } from '@cocokits/react-core';
 import type { ToastConfig } from './toast-config.types';
 
 /** The built-in config of a Toast. */
 const TOAST_DEFAULTS = {
-  duration: 5000,
-  limit: 3,
+  duration: toastDefaults.duration,
+  limit: toastDefaults.limit,
   hotkey: toastDefaultHotkey,
   labels: toastLabels,
 } satisfies ToastConfig;

@@ -66,12 +66,18 @@ function ToastProviderImpl({
     return link.attach(store);
   }, [store, toastManager]);
 
-  useEffect(
-    () => () => {
-      store.destroy();
-    },
-    [store],
-  );
+  // StrictMode runs the cleanup and the setup again at once, so the store, with the toasts that were added before
+  // the Provider mounted, goes only when no setup followed the cleanup.
+  const unmounted = useRef(false);
+  useEffect(() => {
+    unmounted.current = false;
+    return () => {
+      unmounted.current = true;
+      queueMicrotask(() => {
+        if (unmounted.current) store.destroy();
+      });
+    };
+  }, [store]);
 
   const connect = useCallback<ToastContextValue['connect']>(
     (viewport, getHotkey) => store.connectViewport(viewport, getHotkey),
