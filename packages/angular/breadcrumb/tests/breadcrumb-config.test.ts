@@ -35,6 +35,12 @@ describe('Breadcrumb labels.root by level', () => {
       expected: 'Instance',
     },
     {
+      name: 'an unset text of the labels input keeps the built-in one',
+      providers: [],
+      attrs: `[labels]="{ root: undefined }"`,
+      expected: 'Breadcrumb',
+    },
+    {
       name: 'author aria-label over all',
       providers: [provideCckBreadcrumbConfig({ labels: { root: 'Brot' } })],
       attrs: `aria-label="Mine" [labels]="{ root: 'Instance' }"`,

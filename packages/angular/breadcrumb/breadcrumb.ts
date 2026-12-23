@@ -76,7 +76,7 @@ export class CckBreadcrumb {
     getBreadcrumbProps({
       ariaLabel: this.ariaLabel(),
       ariaLabelledBy: this.ariaLabelledBy(),
-      labels: { ...BREADCRUMB_LABELS, ...this.config().labels },
+      labels: this.config().labels,
     }),
   );
 }
