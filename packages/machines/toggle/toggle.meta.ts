@@ -16,12 +16,14 @@ export const toggleMeta: ComponentMeta<'root'> = {
     {
       key: 'Enter',
       context: 'focused Toggle',
-      action: 'Native: presses or releases it (inside a group: by the press table of the group).',
+      action:
+        'Native: presses or releases it. Inside a group a press on the pressed Toggle releases it, unless `disallowEmpty` keeps the last pressed Toggle pressed.',
     },
     {
       key: 'Space',
       context: 'focused Toggle',
-      action: 'Native: presses or releases it (inside a group: by the press table of the group).',
+      action:
+        'Native: presses or releases it. Inside a group a press on the pressed Toggle releases it, unless `disallowEmpty` keeps the last pressed Toggle pressed.',
     },
     {
       key: 'Tab / Shift+Tab',

@@ -3,6 +3,8 @@ export { toggleGroupMeta } from './toggle-group.meta';
 export {
   TOGGLE_GROUP_NAME_WARNING,
   getToggleGroupProps,
+  isSameToggleGroupItems,
+  isSameToggleGroupValue,
   isToggleGroupValueShapeValid,
   toggleGroupKeymap,
   transitionToggleGroup,

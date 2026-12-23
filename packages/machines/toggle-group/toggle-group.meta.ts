@@ -30,7 +30,8 @@ export const toggleGroupMeta: ComponentMeta<'root'> = {
     {
       key: 'Space / Enter',
       context: 'focused Toggle',
-      action: 'Native: presses or releases the Toggle by the press table. Arrow keys never press.',
+      action:
+        'Native: presses or releases the focused Toggle. In the group a press on the pressed Toggle releases it, unless `disallowEmpty` keeps the last pressed Toggle pressed. Arrow keys never press.',
     },
     {
       key: 'ArrowRight / ArrowLeft',

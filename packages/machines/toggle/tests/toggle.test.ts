@@ -87,4 +87,10 @@ describe('getToggleProps', () => {
     expect(toggleMeta.defaultElements?.root).toBe('button');
     expect(toggleMeta.keyboard.map((row) => row.key)).toEqual(expect.arrayContaining(['Space', 'Enter']));
   });
+  it.each(['Enter', 'Space'])('says in words what %s does inside a group', (key) => {
+    const row = toggleMeta.keyboard.find((entry) => entry.key === key);
+    expect(row?.action).not.toMatch(/press table/i);
+    expect(row?.action).toContain('a press on the pressed Toggle releases it');
+    expect(row?.action).toContain('`disallowEmpty` keeps the last pressed Toggle pressed');
+  });
 });

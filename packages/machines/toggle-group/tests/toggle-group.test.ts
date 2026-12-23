@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   getToggleGroupProps,
+  isSameToggleGroupItems,
+  isSameToggleGroupValue,
   isToggleGroupValueShapeValid,
   toggleGroupAnatomy,
   toggleGroupKeymap,
@@ -17,6 +19,46 @@ const press = (value: string | undefined): ToggleGroupEvent => ({
   type: 'TOGGLE.PRESS',
   value,
   event: new Event('click'),
+});
+
+describe('isSameToggleGroupValue', () => {
+  type Row = [string, ToggleGroupState['value'], ToggleGroupState['value'], boolean];
+  const rows: Row[] = [
+    ['list and equal list', ['a', 'b'], ['a', 'b'], true],
+    ['empty lists', [], [], true],
+    ['list in another order', ['a', 'b'], ['b', 'a'], false],
+    ['list of another length', ['a', 'b'], ['a'], false],
+    ['equal texts', 'a', 'a', true],
+    ['other texts', 'a', 'b', false],
+    ['null and undefined', null, undefined, true],
+    ['null and text', null, 'a', false],
+    ['text and list', 'a', ['a'], false],
+    ['null and empty list', null, [], false],
+  ];
+  it.each(rows)('%s', (_, a, b, same) => {
+    expect(isSameToggleGroupValue(a, b)).toBe(same);
+    expect(isSameToggleGroupValue(b, a)).toBe(same);
+  });
+});
+
+describe('isSameToggleGroupItems', () => {
+  type Row = [string, ToggleGroupItem[], ToggleGroupItem[], boolean];
+  const rows: Row[] = [
+    [
+      'equal lists',
+      [{ value: 'a' }, { value: 'b', disabled: true }],
+      [{ value: 'a' }, { value: 'b', disabled: true }],
+      true,
+    ],
+    ['empty lists', [], [], true],
+    ['another order', [{ value: 'a' }, { value: 'b' }], [{ value: 'b' }, { value: 'a' }], false],
+    ['another length', [{ value: 'a' }], [{ value: 'a' }, { value: 'b' }], false],
+    ['another disabled', [{ value: 'a' }], [{ value: 'a', disabled: true }], false],
+  ];
+  it.each(rows)('%s', (_, a, b, same) => {
+    expect(isSameToggleGroupItems(a, b)).toBe(same);
+    expect(isSameToggleGroupItems(b, a)).toBe(same);
+  });
 });
 
 describe('press table (criterion 2)', () => {
@@ -349,5 +391,18 @@ describe('forms and naming', () => {
     expect(parts.toggle({ value: 'a' }).disabled).toBe(true);
     expect(parts.root['aria-disabled']).toBe('true');
     expect(parts.formInput.disabled).toBe(true);
+  });
+});
+
+describe('keyboard rows (meta)', () => {
+  it.each([...toggleGroupMeta.keyboard])('$key says what it does without naming a table', (row) => {
+    expect(row.action).not.toMatch(/press table/i);
+  });
+
+  it('says the press rule of Space / Enter in words', () => {
+    const row = toggleGroupMeta.keyboard.find((entry) => entry.key === 'Space / Enter');
+    expect(row?.action).toContain('a press on the pressed Toggle releases it');
+    expect(row?.action).toContain('`disallowEmpty` keeps the last pressed Toggle pressed');
+    expect(row?.action).toContain('Arrow keys never press.');
   });
 });

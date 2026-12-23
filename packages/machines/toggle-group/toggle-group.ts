@@ -48,6 +48,30 @@ export function isToggleGroupValueShapeValid(state: Pick<ToggleGroupState, 'valu
   return state.multiple === true ? Array.isArray(state.value) : typeof state.value === 'string';
 }
 
+/**
+ * Compares two group values, so an adapter can tell whether a new value changes anything (a form reset).
+ *
+ * @param a - A group value.
+ * @param b - Another group value.
+ * @returns `true` for two lists with the same texts in the same order, or for the same text; `undefined` and `null`
+ * are the same none.
+ */
+export function isSameToggleGroupValue(a: ToggleGroupState['value'], b: ToggleGroupState['value']): boolean {
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((text, i) => text === b[i]);
+  return (a ?? null) === (b ?? null);
+}
+
+/**
+ * Compares two lists of registered Toggles, so an adapter keeps its list while nothing differs.
+ *
+ * @param a - The registered Toggles in document order.
+ * @param b - Another such list.
+ * @returns `true` for the same length and, at each place, the same `value` and `disabled`.
+ */
+export function isSameToggleGroupItems(a: readonly ToggleGroupItem[], b: readonly ToggleGroupItem[]): boolean {
+  return a.length === b.length && a.every((item, i) => item.value === b[i]?.value && item.disabled === b[i]?.disabled);
+}
+
 /** The pressed values in press order; a value of the wrong shape and, while single, `''` are none. */
 function pressedValues(state: ToggleGroupState): readonly string[] {
   if (!isToggleGroupValueShapeValid(state)) return [];
