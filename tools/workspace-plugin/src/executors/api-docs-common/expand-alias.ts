@@ -221,6 +221,44 @@ export function expandAliases(typeText: string, resolve: AliasResolver): string 
     .join('|');
 }
 
+/** The text of a member of a union that is one string literal, without its quotes, else undefined. */
+const literalIn = (member: string): string | undefined => /^\s*(['"])(.*)\1\s*$/.exec(member)?.[2];
+
+/** The names of the types a declaration names, in its type annotation or in a type argument such as `input<Size>()`. */
+function typeNamesIn(node: ts.Node): string[] {
+  const own = ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName) ? [node.typeName.text] : [];
+  const names = [...own];
+  node.forEachChild((child) => {
+    names.push(...typeNamesIn(child));
+  });
+  return names;
+}
+
+/**
+ * A type text the compiler printed, with its string literals in the order of the alias the declaration names. The
+ * printed union of an alias such as `(typeof list)[number]` has no alias name and keeps the order the checker made
+ * its literals in. Only an alias with the same literals reorders them; the other members stay where they are.
+ */
+export function inDeclaredOrder(typeText: string, declaration: ts.Node, resolve: AliasResolver): string {
+  const members = topLevelMembers(typeText);
+  const printed = new Map(
+    members.flatMap((member) => {
+      const literal = literalIn(member);
+      return literal === undefined ? [] : [[literal, member.trim()] as const];
+    }),
+  );
+  const order = typeNamesIn(declaration)
+    .map((name) => topLevelMembers(resolve(name)?.text ?? '').flatMap((member) => literalIn(member) ?? []))
+    .find((literals) => literals.length === printed.size && literals.every((literal) => printed.has(literal)));
+  if (order === undefined) return typeText;
+  let next = 0;
+  return members
+    .map((member) =>
+      literalIn(member) === undefined ? member : member.replace(member.trim(), printed.get(order[next++] ?? '') ?? ''),
+    )
+    .join('|');
+}
+
 /**
  * The `@cckValue` meanings of the aliases {@link expandAliases} replaces in a type text, in order: a member typed by a
  * documented alias takes the meanings of its literals from the alias, so they are written once.

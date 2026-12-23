@@ -9,6 +9,7 @@ import {
   aliasValuesOf,
   createTsProgram,
   expandAliases,
+  inDeclaredOrder,
   sharedTypeProblems,
 } from '../api-docs-common/expand-alias';
 import { enclosingDefaults, typeParameterDefaults, withDefaultArguments } from '../api-docs-common/generic';
@@ -123,7 +124,9 @@ function expanderOf(scope: Scope | undefined, typeName: string): Expand {
     const written = withDefaultArguments(type, enclosingDefaults(property));
     const at = property ?? declaration ?? first;
     const resolve = aliasResolverAt(program, at);
-    return { text: expandAliases(written, resolve), values: aliasValuesOf(written, resolve), at };
+    const expanded = expandAliases(written, resolve);
+    const text = property === undefined ? expanded : inDeclaredOrder(expanded, property, resolve);
+    return { text, values: aliasValuesOf(written, resolve), at };
   };
 }
 

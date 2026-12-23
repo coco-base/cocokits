@@ -1,5 +1,11 @@
 import { join } from 'node:path';
-import { aliasResolverAt, aliasValuesOf, expandAliases, sharedTypeProblems } from '../api-docs-common/expand-alias';
+import {
+  aliasResolverAt,
+  aliasValuesOf,
+  expandAliases,
+  inDeclaredOrder,
+  sharedTypeProblems,
+} from '../api-docs-common/expand-alias';
 import { exportedTypesOf, memberTypeTexts } from '../api-docs-common/exported-types';
 import { type BasePart, type ThemeRead, skipType, ownersOfSelector, withPropsOnly } from '../api-docs-common/theme';
 import { posix } from '../posix-path';
@@ -44,12 +50,17 @@ export function readAngularTheme(
     });
     const doc = withInstantiatedTypes(checker, cls, whole);
     const infos = publicMembersOf(checker, cls);
+    const symbol = cls.name ? checker.getSymbolAtLocation(cls.name) : undefined;
+    const instance = symbol ? checker.getDeclaredTypeOfSymbol(symbol) : undefined;
     owners.forEach((owner, index) => {
       // The class is read once for each owner; its problems are reported once.
       const part = withPropsOnly(partOf(owner.component, doc, infos, index === 0 ? problems : [], expand, owner.part));
       for (const info of infos.filter((item) => listOf(item.kind) === 'props')) {
         const member = part.props.find((item) => item.name === info.publicName);
-        if (member !== undefined) member.declaredIn = posix(info.declaredFile).startsWith(themeRoot) ? 'theme' : 'base';
+        if (member === undefined) continue;
+        member.declaredIn = posix(info.declaredFile).startsWith(themeRoot) ? 'theme' : 'base';
+        const declaration = instance?.getProperty(info.publicName)?.declarations?.[0];
+        if (declaration !== undefined) member.type = inDeclaredOrder(member.type, declaration, resolve);
       }
       parts.push({ component: owner.component, part });
       exports.push({ component: owner.component, name: entry.name });

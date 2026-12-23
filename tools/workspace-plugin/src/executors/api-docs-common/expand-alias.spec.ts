@@ -1,6 +1,6 @@
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { aliasResolverAt, aliasValuesOf, expandAliases, sharedTypeProblems } from './expand-alias';
+import { aliasResolverAt, aliasValuesOf, expandAliases, inDeclaredOrder, sharedTypeProblems } from './expand-alias';
 
 const FILES: Record<string, string> = {
   '/pos.ts': [
@@ -23,6 +23,18 @@ const FILES: Record<string, string> = {
     'export type Corner = Position;',
     '/** @cckValue only - The one value. */',
     'export type Sole = Single;',
+    '',
+  ].join('\n'),
+  // The literals `z` and `y` exist before the tuple, so a union of the three would read `'z' | 'y' | 'x'`.
+  '/options.ts': [
+    "type First = 'z' | 'y';",
+    "const list = ['x', 'y', 'z'] as const;",
+    'interface Option<V extends readonly string[]> { readonly values: V }',
+    'interface Config { readonly part: Option<typeof list> }',
+    "export type Item = Config['part']['values'][number];",
+    'export interface Props { readonly item?: Item | null }',
+    'export declare const input: <T>() => T;',
+    'export const field = input<Item | null>();',
     '',
   ].join('\n'),
   '/use.ts':
@@ -54,7 +66,15 @@ function programOf(): ts.Program {
     return text === undefined ? undefined : ts.createSourceFile(name, text, version, true);
   };
   return ts.createProgram({
-    rootNames: ['/use.ts', '/far.ts', '/again.ts', '/pkg/one/dup.ts', '/pkg/one/use.ts', '/pkg/two/dup.ts'],
+    rootNames: [
+      '/use.ts',
+      '/far.ts',
+      '/again.ts',
+      '/pkg/one/dup.ts',
+      '/pkg/one/use.ts',
+      '/pkg/two/dup.ts',
+      '/options.ts',
+    ],
     options,
     host,
   });
@@ -101,6 +121,10 @@ describe('expandAliases', () => {
     ]);
   });
 
+  it('keeps the list order of the items of a tuple reached through an object type', () => {
+    expect(expandAliases('Item', resolve)).toBe("'x' | 'y' | 'z'");
+  });
+
   it('expands an alias of the program that is not in scope, when only one declaration has the name', () => {
     expect(expandAliases('Far | undefined', resolve)).toBe("'up' | 'down' | undefined");
     expect(aliasValuesOf('Far', resolve)).toHaveLength(2);
@@ -126,6 +150,29 @@ describe('expandAliases', () => {
   it('leaves other types, generics, member accesses, quoted text and unknown names as written', () => {
     for (const text of ['Box<Position>', 'Mixed', 'ns.Position', "'Position'", 'string | number', 'Unknown']) {
       expect(expandAliases(text, resolve)).toBe(text);
+    }
+  });
+});
+
+describe('inDeclaredOrder', () => {
+  const program = programOf();
+  const source = program.getSourceFile('/options.ts');
+  const resolve = resolver(program, '/options.ts');
+  const declared = (start: string): ts.Statement => {
+    const found = source?.statements.find((statement) => statement.getText().startsWith(start));
+    if (found === undefined) throw new Error(`no declaration ${start}`);
+    return found;
+  };
+
+  it('puts a printed union in the order of the alias a type annotation or a type argument names', () => {
+    for (const declaration of [declared('export interface Props'), declared('export const field')]) {
+      expect(inDeclaredOrder(`'z' | 'y' | 'x' | null`, declaration, resolve)).toBe(`'x' | 'y' | 'z' | null`);
+    }
+  });
+
+  it('keeps a union whose literals no named alias has', () => {
+    for (const text of [`'z' | 'y' | null`, `'z' | 'y' | 'w'`, 'string | null']) {
+      expect(inDeclaredOrder(text, declared('export interface Props'), resolve)).toBe(text);
     }
   });
 });
