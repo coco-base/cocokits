@@ -10,7 +10,7 @@ import { CckToastTitle } from './toast-title';
 
 /**
  * One toast: a non-modal `dialog` that never takes focus when it appears. The service makes it. Without own content
- * it draws the title, the description, the action and the close button.
+ * it draws the icon (when the toast has an `icon`), the title, the description, the action and the close button.
  * @internal
  */
 @Component({
@@ -41,7 +41,7 @@ import { CckToastTitle } from './toast-title';
       @if (toast().title !== undefined) {
         <cck-toast-title>{{ toast().title }}</cck-toast-title>
       }
-      @if (toast().description !== undefined) {
+      @if (toast().description) {
         <cck-toast-description>{{ toast().description }}</cck-toast-description>
       }
       @if (toast().actionProps; as action) {

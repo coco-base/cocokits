@@ -4,9 +4,23 @@ import { provideCckConfig, provideCckTheme } from '@cocokits/angular-core';
 import { defineThemeConfig } from '@cocokits/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckToast, provideCckToast, provideCckToastConfig } from '../index';
-import { ToastHost, must, settle, setup, stubPopover, toastById, toasts, viewport } from './fixtures';
+import {
+  ToastHost,
+  flush,
+  must,
+  settle,
+  setup,
+  stubPopover,
+  toastById,
+  toasts,
+  useFakeClock,
+  viewport,
+} from './fixtures';
 
-beforeEach(stubPopover);
+beforeEach(() => {
+  stubPopover();
+  useFakeClock();
+});
 afterEach(() => {
   vi.useRealTimers();
   document.body.innerHTML = '';
@@ -36,35 +50,31 @@ describe('announcer', () => {
     });
     service.open('Disk full', undefined, { priority: 'high', duration: 0 });
     await settle();
-    await vi.waitFor(() => {
-      expect(live('polite')?.textContent).toBe('Deleted Message deleted Restore it from the bin');
-      expect(live('assertive')?.textContent).toBe('Disk full');
-    });
+    // One animation frame later the text is in the region, and it stays there for 1000 ms.
+    await vi.advanceTimersByTimeAsync(16);
+    expect(live('polite')?.textContent).toBe('Deleted Message deleted Restore it from the bin');
+    expect(live('assertive')?.textContent).toBe('Disk full');
     expect(toasts()[0]?.hasAttribute('aria-live')).toBe(false);
-    await vi.waitFor(
-      () => {
-        expect(live('polite')?.textContent).toBe('');
-      },
-      { timeout: 2500 },
-    );
+    await vi.advanceTimersByTimeAsync(999);
+    expect(live('polite')?.textContent).not.toBe('');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(live('polite')?.textContent).toBe('');
   });
 
   it('announces an update again only when the text changed', async () => {
     const { service } = await setup();
     const ref = service.open('One', undefined, { duration: 0 });
     await settle();
-    await vi.waitFor(() => {
-      expect(live('polite')?.children).toHaveLength(1);
-    });
+    await vi.advanceTimersByTimeAsync(16);
+    expect(live('polite')?.children).toHaveLength(1);
     ref.update({ type: 'info' });
     await settle();
-    await new Promise((resolve) => setTimeout(resolve, 80));
+    await vi.advanceTimersByTimeAsync(80);
     expect(live('polite')?.children).toHaveLength(1);
     ref.update({ message: 'Two' });
     await settle();
-    await vi.waitFor(() => {
-      expect(live('polite')?.children).toHaveLength(2);
-    });
+    await vi.advanceTimersByTimeAsync(16);
+    expect(live('polite')?.children).toHaveLength(2);
   });
 });
 
@@ -127,15 +137,11 @@ describe('hotkey and focus', () => {
     press({ code: 'F8' });
     toastById('new').focus();
     newer.dismiss();
-    await settle();
-    await vi.waitFor(() => {
-      expect(document.activeElement).toBe(document.querySelector('[id="old-description"]')?.closest('.cck-toast'));
-    });
+    await flush();
+    expect(document.activeElement).toBe(document.querySelector('[id="old-description"]')?.closest('.cck-toast'));
     service.getToastById('old')?.dismiss();
-    await settle();
-    await vi.waitFor(() => {
-      expect(document.activeElement).toBe(opener);
-    });
+    await flush();
+    expect(document.activeElement).toBe(opener);
   });
 });
 
@@ -161,9 +167,18 @@ describe('config', () => {
     expect(toasts().map((toast) => toast.hasAttribute('data-limited'))).toEqual([false, true]);
     expect(viewport()?.getAttribute('aria-label')).toBe('Meldungen (F8)');
     expect(document.querySelector('.cck-toast__close')?.getAttribute('aria-label')).toBe('Schliessen');
-    await vi.waitFor(() => {
-      expect(toasts().filter((toast) => !toast.hasAttribute('data-limited'))).toHaveLength(0);
-    });
+    await vi.advanceTimersByTimeAsync(49);
+    await settle();
+    expect(toasts()).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(1);
+    await flush();
+    expect(toasts().map((toast) => toast.hasAttribute('data-limited'))).toEqual([false]);
+    await vi.advanceTimersByTimeAsync(49);
+    await settle();
+    expect(toasts()).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await flush();
+    expect(toasts()).toHaveLength(0);
   });
 
   it('reads the app-wide toast key, and the config of the provider wins over it', async () => {
@@ -176,7 +191,8 @@ describe('config', () => {
     fixture.componentInstance.service.open('a');
     await settle();
     expect(document.querySelector('.cck-toast__close')?.getAttribute('aria-label')).toBe('Own');
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await vi.advanceTimersByTimeAsync(60_000);
+    await flush();
     expect(toasts()).toHaveLength(1);
   });
 
@@ -184,9 +200,12 @@ describe('config', () => {
     const { fixture } = await render(Cfg, { providers: [provideCckToastConfig({ duration: 0 })] });
     fixture.componentInstance.service.open('a', undefined, { duration: 30 });
     await settle();
-    await vi.waitFor(() => {
-      expect(toasts()).toHaveLength(0);
-    });
+    await vi.advanceTimersByTimeAsync(29);
+    await settle();
+    expect(toasts()).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await flush();
+    expect(toasts()).toHaveLength(0);
   });
 });
 
@@ -242,9 +261,24 @@ describe('theme placement', () => {
   });
 });
 
+describe('theme attributes of the root', () => {
+  const themeConfig = defineThemeConfig({
+    name: 'test',
+    components: {
+      toast: { elevation: { attrName: 'elevation', values: ['low', 'high'], default: 'high', partNames: ['root'] } },
+    },
+  });
+
+  it('renders the attribute a theme gives the root on each toast', async () => {
+    const { fixture } = await render(ToastHost, { providers: [provideCckTheme(themeConfig)] });
+    fixture.componentInstance.service.open('a', undefined, { duration: 0 });
+    await settle();
+    expect(toasts()[0]?.getAttribute('data-elevation')).toBe('high');
+  });
+});
+
 describe('window focus', () => {
   it('keeps a toast open while the window has no focus and closes it after focus', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     const { service } = await setup();
     service.open('Saved', undefined, { duration: 1000 });
     await settle();

@@ -3,10 +3,14 @@ import { render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckToastImports } from '../index';
-import { ToastBody, must, settle, setup, stubPopover, toasts } from './fixtures';
+import { ToastBody, flush, must, settle, setup, stubPopover, toasts, useFakeClock } from './fixtures';
 
-beforeEach(stubPopover);
+beforeEach(() => {
+  stubPopover();
+  useFakeClock();
+});
 afterEach(() => {
+  vi.useRealTimers();
   document.body.innerHTML = '';
 });
 
@@ -30,16 +34,15 @@ describe('CckToast.openFromComponent', () => {
   });
 
   it('presses the action of own content as the action of the toast', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
     const { service } = await setup();
     const ref = service.openFromComponent(ToastBody, { data: 'x', duration: 0 });
     const seen: boolean[] = [];
     ref.onAction().subscribe(() => seen.push(true));
     await settle();
     await user.click(must(document.querySelector<HTMLElement>('.cck-toast__action')));
-    await vi.waitFor(() => {
-      expect(toasts()).toHaveLength(0);
-    });
+    await flush();
+    expect(toasts()).toHaveLength(0);
     expect(seen).toEqual([true]);
     expect(ref.instance).toBeNull();
   });
@@ -58,10 +61,8 @@ describe('CckToast.openFromTemplate', () => {
     expect(close?.textContent).toBe('x');
     expect(close?.querySelector('svg')).toBeNull();
     ref.dismiss();
-    await settle();
-    await vi.waitFor(() => {
-      expect(toasts()).toHaveLength(0);
-    });
+    await flush();
+    expect(toasts()).toHaveLength(0);
   });
 });
 

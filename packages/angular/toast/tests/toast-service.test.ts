@@ -1,11 +1,11 @@
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CckToastDismiss } from '../index';
-import { must, setup, settle, stubPopover, toastById, toasts, viewport } from './fixtures';
+import { flush, must, setup, settle, stubPopover, toastById, toasts, useFakeClock, viewport } from './fixtures';
 
 beforeEach(() => {
   stubPopover();
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  useFakeClock();
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -99,8 +99,7 @@ describe('CckToast.open', () => {
   });
 
   it('runs onAction and closes with dismissedByAction after a press on the action', async () => {
-    vi.useRealTimers();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
     const { service } = await setup();
     const ref = service.open('Deleted', 'Undo');
     const events: string[] = [];
@@ -108,28 +107,39 @@ describe('CckToast.open', () => {
     ref.afterDismissed().subscribe((value) => events.push(`dismissed:${String(value.dismissedByAction)}`));
     await settle();
     await user.click(must(document.querySelector<HTMLElement>('.cck-toast__action')));
-    await vi.waitFor(() => {
-      expect(toasts()).toHaveLength(0);
-    });
+    await flush();
+    expect(toasts()).toHaveLength(0);
     expect(events).toEqual(['action', 'dismissed:true']);
   });
 
   it('closes on the close button and on Escape of the toast that holds focus only', async () => {
-    vi.useRealTimers();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
     const { service } = await setup();
     service.open('One', undefined, { id: 'one', duration: 0 });
     service.open('Two', undefined, { id: 'two', duration: 0 });
     await settle();
     toastById('two').focus();
     await user.keyboard('{Escape}');
-    await vi.waitFor(() => {
-      expect(toasts()).toHaveLength(1);
-    });
+    await flush();
+    expect(toasts()).toHaveLength(1);
     await user.click(must(document.querySelector<HTMLElement>('.cck-toast__close')));
-    await vi.waitFor(() => {
-      expect(toasts()).toHaveLength(0);
-    });
+    await flush();
+    expect(toasts()).toHaveLength(0);
+  });
+
+  it.each([
+    { how: 'open', title: 'Title only', message: '' },
+    { how: 'update', title: 'Title only', message: 'Gone' },
+  ])('leaves the description out for an empty message ($how)', async ({ title, message }) => {
+    const { service } = await setup();
+    const ref = service.open(message, 'Go', { title, id: 'empty', duration: 0 });
+    await settle();
+    ref.update({ message: '' });
+    await settle();
+    const [toast] = toasts();
+    expect(toast.querySelector('.cck-toast__description')).toBeNull();
+    expect(toast.hasAttribute('aria-describedby')).toBe(false);
+    expect(toast.getAttribute('aria-labelledby')).toBe('empty-title');
   });
 
   it('dismissWithAction and dismiss() of the service', async () => {
@@ -198,6 +208,33 @@ describe('CckToastRef.afterOpened', () => {
     ref.afterOpened().subscribe(() => late++);
     expect(late).toBe(1);
     expect(toasts()).toHaveLength(1);
+  });
+});
+
+describe('an id opened again while its toast is leaving', () => {
+  it('keeps the new ref: the removal of the old toast completes only the old ref', async () => {
+    const { service } = await setup();
+    const old = service.open('One', undefined, { id: 'again', duration: 0 });
+    const events: string[] = [];
+    old.afterDismissed().subscribe(() => events.push('old dismissed'));
+    await settle();
+    old.dismiss();
+    const next = service.open('Two', undefined, { id: 'again', duration: 0 });
+    next.afterOpened().subscribe(() => events.push('new opened'));
+    next.afterDismissed().subscribe(() => events.push('new dismissed'));
+    await flush();
+    expect(next).not.toBe(old);
+    expect(service.getToastById('again')).toBe(next);
+    expect(events).toEqual(['old dismissed', 'new opened']);
+
+    old.update({ message: 'Stale' });
+    old.dismiss();
+    await flush();
+    expect(toasts()[0]?.querySelector('.cck-toast__description')?.textContent).toBe('Two');
+
+    service.getToastById('again')?.dismiss();
+    await flush();
+    expect(events).toEqual(['old dismissed', 'new opened', 'new dismissed']);
   });
 });
 

@@ -1,6 +1,6 @@
 import { InjectionToken, type Provider, type Signal } from '@angular/core';
 import { provideComponentConfig } from '@cocokits/angular-core';
-import { toastDefaultHotkey, toastLabels, type ToastLabels } from '@cocokits/machines/toast';
+import { toastDefaultHotkey, toastDefaults, toastLabels, type ToastLabels } from '@cocokits/machines/toast';
 
 /**
  * The defaults of every toast of a `CckToast` service. The look, such as where the viewport sits, belongs to the theme.
@@ -15,10 +15,10 @@ import { toastDefaultHotkey, toastLabels, type ToastLabels } from '@cocokits/mac
  */
 export class CckToastConfig {
   /** How long a toast stays, in milliseconds. `0` keeps it until it is closed. A toast can set its own. */
-  duration?: number | undefined = 5000;
+  duration?: number | undefined = toastDefaults.duration;
 
   /** How many toasts are shown at once. The oldest ones over the limit are hidden and show again when a newer one goes. */
-  limit?: number | undefined = 3;
+  limit?: number | undefined = toastDefaults.limit;
 
   /**
    * The keys that move focus to the viewport while a toast is open. Every entry must hold at once: a `KeyboardEvent.code`

@@ -46,6 +46,13 @@ export class ToastBody {
   readonly ref = inject(CckToastRef);
 }
 
+/** The timers of a Toast test are fake: the announcer also waits for an animation frame. */
+export function useFakeClock(): void {
+  vi.useFakeTimers({
+    toFake: ['setTimeout', 'clearTimeout', 'Date', 'requestAnimationFrame', 'cancelAnimationFrame'],
+  });
+}
+
 /** Renders the host; the first toast needs the service, so it is created here. */
 export async function setup(): Promise<{ host: ToastHost; service: CckToast }> {
   const { fixture } = await render(ToastHost);
@@ -56,6 +63,13 @@ export async function setup(): Promise<{ host: ToastHost; service: CckToast }> {
 export async function settle(): Promise<void> {
   TestBed.inject(ApplicationRef).tick();
   await TestBed.inject(ApplicationRef).whenStable();
+}
+
+/** Renders, then runs the timers that are due now and renders what they changed, such as a removed toast. */
+export async function flush(): Promise<void> {
+  await settle();
+  await vi.advanceTimersByTimeAsync(0);
+  await settle();
 }
 
 export const toasts = (): HTMLElement[] => Array.from(document.querySelectorAll<HTMLElement>('.cck-toast'));

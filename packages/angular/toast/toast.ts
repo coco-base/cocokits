@@ -31,6 +31,7 @@ import {
 import {
   createToastLayer,
   createToastStore,
+  toastAnatomy,
   toastDefaultHotkey,
   toastLabels,
   type ToastLayer,
@@ -132,7 +133,7 @@ export class CckToast {
    * Shows a message in a toast.
    *
    * @typeParam D - The type of `data`.
-   * @param message - The text of the toast: its description.
+   * @param message - The text of the toast: its description. An empty message leaves the description out.
    * @param action - The label of the action button. When not set, the toast has no action.
    * @param options - The options of this toast.
    * @returns The ref of the toast.
@@ -248,7 +249,7 @@ export class CckToast {
     text: { readonly description?: string; readonly action?: string | undefined },
     options: CckToastOptions = {},
   ): CckToastRef {
-    const id = options.id ?? this.ids.getId('cck-toast');
+    const id = options.id ?? this.ids.getId(toastAnatomy.classes.root);
     const runtime = this.runtime;
     if (!runtime) {
       const finished = new CckToastRef(id, { dismiss: () => undefined, update: () => undefined });
@@ -272,11 +273,12 @@ export class CckToast {
       return existing;
     }
     const ref: CckToastRef = new CckToastRef(id, {
+      // The id may be open again for a newer ref while this toast leaves; an old ref must not touch that one.
       dismiss: () => {
-        runtime.store.close(id);
+        if (this.refs.get(id) === ref) runtime.store.close(id);
       },
       update: (update) => {
-        this.applyUpdate(ref, update);
+        if (this.refs.get(id) === ref) this.applyUpdate(ref, update);
       },
     });
     this.refs.set(id, ref);
@@ -293,7 +295,7 @@ export class CckToast {
       data: options.data,
       onRemove: () => {
         this.zone.inside(() => {
-          this.refs.delete(id);
+          if (this.refs.get(id) === ref) this.refs.delete(id);
           ref._dismissed();
         });
       },
