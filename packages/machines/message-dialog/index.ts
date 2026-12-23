@@ -2,6 +2,7 @@ export { messageDialogAnatomy } from './message-dialog.anatomy';
 export { messageDialogMeta } from './message-dialog.meta';
 export {
   getInitialFieldValue,
+  getMessageDialogAnswer,
   getMessageDialogProps,
   isFieldEmpty,
   messageDialogLabels,
@@ -20,6 +21,7 @@ export type {
   MessageDialogOption,
   MessageDialogOptions,
   MessageDialogParts,
+  MessageDialogPress,
   MessageDialogRootProps,
   MessageDialogState,
   MessageDialogType,

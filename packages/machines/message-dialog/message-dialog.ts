@@ -5,7 +5,9 @@ import type {
   MessageDialogFieldState,
   MessageDialogLabels,
   MessageDialogParts,
+  MessageDialogPress,
   MessageDialogState,
+  MessageDialogType,
   MessageDialogValidate,
   MessageDialogValidation,
 } from './message-dialog.types';
@@ -42,6 +44,24 @@ export function getMessageDialogProps(state: MessageDialogState): MessageDialogP
       'aria-disabled': pending ? 'true' : undefined,
     },
   };
+}
+
+/**
+ * The answer of a dialog: nothing for an Alert, `true` or `false` for a Confirm, and for a Prompt the field value on
+ * the confirm press, else `undefined`.
+ *
+ * @param type - The type of the dialog.
+ * @param press - What ends the dialog.
+ * @param value - The value the field of a Prompt holds; read only on its confirm press.
+ * @returns The answer.
+ */
+export function getMessageDialogAnswer<T = never>(
+  type: MessageDialogType,
+  press: MessageDialogPress,
+  value?: T,
+): T | boolean | undefined {
+  if (type === 'confirm') return press === 'confirm';
+  return type === 'prompt' && press === 'confirm' ? value : undefined;
 }
 
 function isMultiple(field: MessageDialogField<unknown>): boolean {

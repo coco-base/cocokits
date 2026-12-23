@@ -116,6 +116,12 @@ export interface MessageDialogOptions {
   readonly closable?: boolean;
 }
 
+/**
+ * What ends a dialog: the `confirm` press, a `cancel` (Cancel, the close button or Escape), or `unanswered`, a close
+ * without an answer.
+ */
+export type MessageDialogPress = 'confirm' | 'cancel' | 'unanswered';
+
 /** The value a field holds while the Prompt is open, whatever its `type`. */
 export type MessageDialogFieldState = string | boolean | null | readonly unknown[];
 

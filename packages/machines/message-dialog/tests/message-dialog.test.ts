@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
   getInitialFieldValue,
+  getMessageDialogAnswer,
   getMessageDialogProps,
   isFieldEmpty,
   messageDialogAnatomy,
@@ -9,6 +10,7 @@ import {
   validateField,
   type MessageDialogField,
   type MessageDialogFieldValue,
+  type MessageDialogPress,
   type MessageDialogType,
 } from '../index';
 
@@ -245,5 +247,27 @@ describe('MessageDialogFieldValue', () => {
     // @ts-expect-error multiple on radio
     const bad2: MessageDialogField = { type: 'radio', label: 'Plan', options: [], multiple: true };
     expect([bad, bad2]).toHaveLength(2);
+  });
+});
+
+describe('getMessageDialogAnswer', () => {
+  it.each<[MessageDialogType, MessageDialogPress, boolean | string | undefined]>([
+    ['alert', 'confirm', undefined],
+    ['alert', 'cancel', undefined],
+    ['alert', 'unanswered', undefined],
+    ['confirm', 'confirm', true],
+    ['confirm', 'cancel', false],
+    ['confirm', 'unanswered', false],
+    ['prompt', 'confirm', 'typed'],
+    ['prompt', 'cancel', undefined],
+    ['prompt', 'unanswered', undefined],
+  ])('answers a %s dialog on %s with %s', (type, press, answer) => {
+    // The field value is given each time: only the confirm press of a Prompt may answer with it.
+    expect(getMessageDialogAnswer(type, press, 'typed')).toBe(answer);
+  });
+
+  it('keeps an empty field value apart from a cancel', () => {
+    expect(getMessageDialogAnswer('prompt', 'confirm', null)).toBeNull();
+    expect(getMessageDialogAnswer('prompt', 'confirm', false)).toBe(false);
   });
 });
