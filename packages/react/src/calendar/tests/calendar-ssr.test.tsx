@@ -35,6 +35,12 @@ describe('Calendar on the server', () => {
     expect(range).toContain('aria-multiselectable="true"');
   });
 
+  it('renders data-range on the root of a Range calendar only', () => {
+    expect(renderToString(<RangeCalendar.Root aria-label="Trip" />)).toMatch(/<div[^>]*data-range=""[^>]*>/);
+    expect(renderToString(<Calendar.Root aria-label="Date" />)).not.toContain('data-range=""');
+    expect(renderToString(<Calendar.Root aria-label="Date" {...{ 'data-range': 'x' }} />)).not.toContain('data-range=');
+  });
+
   it('renders a disabled calendar with the native disabled buttons and no tab stop', () => {
     const html = renderToString(<Calendar.Root aria-label="Date" defaultFocusedValue="2026-12-06" disabled />);
     expect(html).toContain('data-disabled');

@@ -21,7 +21,7 @@ interface ElementProps {
 }
 
 /** The attributes that state the calendar; a consumer value can never replace them. */
-const RESERVED = ['role', 'data-view', 'data-disabled', 'data-readonly'];
+const RESERVED = ['role', 'data-view', 'data-disabled', 'data-readonly', 'data-range'];
 
 /** What both roots read: the shared props and the value props of their kind. */
 export type CalendarRootInput = Omit<CalendarRootBaseProps, 'children'> &

@@ -3,7 +3,7 @@ import { cleanup, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DateRange } from '../index';
-import { RangeExample, day, selectedDays } from './fixtures';
+import { RangeExample, day, query, selectedDays } from './fixtures';
 
 afterEach(cleanup);
 
@@ -11,6 +11,27 @@ const marks = (iso: string): string[] =>
   ['data-selected', 'data-range-start', 'data-range-end', 'data-disabled'].filter((name) =>
     day(iso).hasAttribute(name),
   );
+
+describe('data-range on the Range calendar root', () => {
+  const rootOf = (): HTMLElement => query('.cck-calendar');
+
+  it.each(['day', 'month', 'year'] as const)('is there in the %s view, also disabled and read-only', (view) => {
+    render(<RangeExample defaultView={view} disabled readOnly />);
+    expect(rootOf().getAttribute('data-range')).toBe('');
+    expect(rootOf().getAttribute('data-view')).toBe(view);
+  });
+
+  it('keeps the range grid multiselectable', () => {
+    render(<RangeExample />);
+    expect(rootOf().getAttribute('data-range')).toBe('');
+    expect(document.querySelector('table')?.getAttribute('aria-multiselectable')).toBe('true');
+  });
+
+  it.each([['x'], [undefined], [false]])('is not replaced by an author value %s', (value) => {
+    render(<RangeExample {...{ 'data-range': value }} />);
+    expect(rootOf().getAttribute('data-range')).toBe('');
+  });
+});
 
 describe('Range calendar with the pointer', () => {
   it('shows the range from the first pick to the day under the pointer, then reports it once', async () => {

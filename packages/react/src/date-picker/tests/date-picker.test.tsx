@@ -217,6 +217,18 @@ describe('DatePicker open and close', () => {
   });
 });
 
+describe('data-range on the calendar in the popup', () => {
+  it.each([
+    ['a range picker', RangePicker, ''],
+    ['a single picker', Picker, null],
+  ] as const)('reads it from the calendar root of %s', async (_name, Example, expected) => {
+    render(<Example />);
+    await userEvent.setup().click(trigger());
+    await frames();
+    expect(document.querySelector('.cck-calendar')?.getAttribute('data-range')).toBe(expected);
+  });
+});
+
 describe('DatePicker focus', () => {
   it('moves focus to the focused day on open and keeps it there two frames later', async () => {
     const user = userEvent.setup();
