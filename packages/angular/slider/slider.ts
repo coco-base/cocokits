@@ -4,11 +4,12 @@ import {
   ElementRef,
   ViewEncapsulation,
   afterNextRender,
+  afterRenderEffect,
   computed,
-  effect,
   inject,
   input,
   model,
+  numberAttribute,
   output,
   signal,
   viewChild,
@@ -48,14 +49,8 @@ import type { ChangeDetails, ValueChangeDetails } from '@cocokits/shared';
 import { hasAccessibleName } from '@cocokits/utils';
 import { CCK_SLIDER_CONFIG } from './slider-config';
 
-/**
- * Reads the `min` or `max` of the slider. It takes a number or the text of one, so the input also fits the `min` and `max`
- * that Signal Forms binds to a control whose value is a number or a pair, and a bad value is no limit.
- */
-function toLimit(value: unknown): number | undefined {
-  const limit = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
-  return typeof limit === 'number' && Number.isFinite(limit) ? limit : undefined;
-}
+/** Keeps `min`, `max` and `largeStep` unset for `null` and `undefined`; a text that is not a number is `NaN`. */
+const optionalNumber = (value: unknown): number | undefined => (value == null ? undefined : numberAttribute(value));
 
 /** The value of a Slider: a number for one thumb, or a pair `[start, end]` for a range. */
 export type { SliderValue };
@@ -196,31 +191,31 @@ export class CckSlider extends CckFormControlBase {
    * The lowest value.
    * @defaultValue 0
    */
-  readonly min = input<number | undefined, unknown>(undefined, { transform: toLimit });
+  readonly min = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
 
   /**
    * The highest value. The highest value the user can pick is the last step at or below it.
    * @defaultValue 100
    */
-  readonly max = input<number | undefined, unknown>(undefined, { transform: toLimit });
+  readonly max = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
 
   /**
    * The distance between two values the user can pick, counted from `min`.
    * @defaultValue 1
    */
-  readonly step = input(1);
+  readonly step = input<number, unknown>(1, { transform: numberAttribute });
 
   /**
    * The step of the Page Up and Page Down keys, and of an arrow key with Shift.
    * @defaultValue 10 times the step
    */
-  readonly largeStep = input<number | undefined>(undefined);
+  readonly largeStep = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
 
   /**
    * How many steps the two thumbs of a range keep between them. With `0`, they may be equal.
    * @defaultValue 0
    */
-  readonly minStepsBetweenThumbs = input(0);
+  readonly minStepsBetweenThumbs = input<number, unknown>(0, { transform: numberAttribute });
 
   /**
    * Whether the track runs from left to right or from bottom to top.
@@ -352,10 +347,10 @@ export class CckSlider extends CckFormControlBase {
     afterNextRender(() => {
       this.mountValue = this._parts().shown;
     });
-    effect(() => {
+    afterRenderEffect(() => {
       for (const issue of this._parts().issues) this.report(issue.level, issue.message);
     });
-    effect(() => {
+    afterRenderEffect(() => {
       const written = this.markList();
       const issues =
         written.length > 0

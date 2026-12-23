@@ -77,6 +77,16 @@ describe('Slider marks (criteria 25, 26, 28)', () => {
     expect(messages).toHaveLength(1);
   });
 
+  it('reads the text of a mark value as a number', async () => {
+    const { container } = await render(
+      `<cck-slider aria-label="Level"><cck-slider-mark value="50">Half</cck-slider-mark><input cckSliderThumb /></cck-slider>`,
+      { imports },
+    );
+    const mark = must(marksOf(container)[0]);
+    expect(positions([mark])).toEqual(['50%']);
+    expect(mark.hasAttribute('hidden')).toBe(false);
+  });
+
   it('hides a mark outside the scale and warns', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const { container } = await render(

@@ -5,6 +5,7 @@ import {
   type ApplicationRef,
   type EnvironmentProviders,
   type Provider,
+  type Type,
 } from '@angular/core';
 import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
@@ -36,21 +37,30 @@ class Root {
   protected readonly volume = 25;
 }
 
+@Component({
+  selector: 'app-root',
+  imports: [CckSliderImports],
+  template: `<cck-slider aria-label="Volume" step="0"><input [attr.data-step]="step" cckSliderThumb /></cck-slider>`,
+})
+class BadStepRoot {
+  protected readonly step = 0;
+}
+
 const page = '<html><head></head><body><app-root></app-root></body></html>';
 type AnyProvider = Provider | EnvironmentProviders;
 const providers = (...extra: AnyProvider[]): AnyProvider[] => [provideZonelessChangeDetection(), ...extra];
 
-async function renderOnServer(): Promise<string> {
+async function renderOnServer(root: Type<unknown> = Root, inDevMode = false): Promise<string> {
   destroyPlatform();
   const flags = globalThis as { ngDevMode?: unknown };
   const devMode = flags.ngDevMode;
   const globalsBefore = Object.getOwnPropertyDescriptors(globalThis);
-  flags.ngDevMode = false;
+  if (!inDevMode) flags.ngDevMode = false;
   try {
     return await renderApplication(
       (context) =>
         bootstrapApplication(
-          Root,
+          root,
           { providers: providers(provideClientHydration(), provideServerRendering()) },
           context,
         ),
@@ -66,9 +76,9 @@ async function renderOnServer(): Promise<string> {
   }
 }
 
-function bootstrapOnClient(hydrate: boolean): ReturnType<typeof bootstrapApplication> {
+function bootstrapOnClient(hydrate: boolean, root: Type<unknown> = Root): ReturnType<typeof bootstrapApplication> {
   destroyPlatform();
-  return bootstrapApplication(Root, { providers: providers(...(hydrate ? [provideClientHydration()] : [])) });
+  return bootstrapApplication(root, { providers: providers(...(hydrate ? [provideClientHydration()] : [])) });
 }
 
 /** Markup without the bookkeeping Angular adds; the server serializes the value property as an attribute. */
@@ -81,6 +91,19 @@ describe('Slider server render and hydration (criterion 13)', () => {
     for (const app of apps.splice(0)) app.destroy();
     document.body.innerHTML = '';
     vi.restoreAllMocks();
+  });
+
+  it('logs no dev warning on the server and logs it once in the browser', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const stepWarnings = (): unknown[] => warn.mock.calls.filter(([message]) => String(message).includes('step'));
+    await renderOnServer(BadStepRoot, true);
+    expect(stepWarnings()).toHaveLength(0);
+
+    document.body.innerHTML = '<app-root></app-root>';
+    const app = await bootstrapOnClient(false, BadStepRoot);
+    apps.push(app);
+    await app.whenStable();
+    expect(stepWarnings()).toHaveLength(1);
   });
 
   it('renders positioned HTML on the server and hydrates without a mismatch', async () => {

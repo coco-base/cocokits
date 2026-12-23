@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, ElementRef, computed, inject, input } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, computed, inject, input, numberAttribute } from '@angular/core';
 import { bindAttrs } from '@cocokits/angular-core';
 import { CckSlider, type SliderMarkRegistration } from './slider';
 
@@ -36,7 +36,7 @@ export class CckSliderMark implements SliderMarkRegistration {
    * The value the mark stands at. It need not be a step of the slider.
    * @cckSemantic slider.mark.value
    */
-  readonly value = input.required<number>();
+  readonly value = input.required<number, unknown>({ transform: numberAttribute });
 
   protected readonly props = computed(() => this.root._parts().mark(this.value()));
 
