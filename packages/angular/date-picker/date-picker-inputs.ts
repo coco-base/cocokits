@@ -1,4 +1,4 @@
-import { booleanAttribute, Directive, input, model, numberAttribute } from '@angular/core';
+import { booleanAttribute, Directive, input, model, numberAttribute, type InputSignal } from '@angular/core';
 import { CckFormControlBase } from '@cocokits/angular/form-control';
 import type { CckCalendarDay, CckCalendarDayConfig, CckCalendarView } from '@cocokits/angular/calendar';
 import { coerceDate } from '@cocokits/cdk/date';
@@ -120,7 +120,7 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
    * @cckSemantic date-picker.startView
    * @defaultValue 'day'
    */
-  readonly startView = input<CckCalendarView>('day');
+  readonly startView: InputSignal<CckCalendarView> = input<CckCalendarView>('day');
 
   /**
    * How many months the calendar shows side by side.

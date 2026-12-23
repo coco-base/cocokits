@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, forwardRef, input, model, signal } from '@angular/core';
+import { Component, ViewEncapsulation, forwardRef, input, model, signal, type InputSignal } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { CCK_CONTROL_GROUP } from '@cocokits/angular/form-control';
 import { provideCckCalendarHost, type CckCalendarView } from '@cocokits/angular/calendar';
@@ -67,7 +67,7 @@ export class CckDatePicker extends CckDatePickerBase<Date> implements FormValueC
    * @cckParity One value event reports a month or year pick; there are no separate month and year events.
    * @defaultValue 'day'
    */
-  readonly minView = input<CckCalendarView>('day');
+  readonly minView: InputSignal<CckCalendarView> = input<CckCalendarView>('day');
 
   protected override minViewValue(): CckCalendarView {
     return this.minView();
