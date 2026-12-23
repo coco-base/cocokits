@@ -63,7 +63,7 @@ describe('breadcrumb output', () => {
     expect(css).toContain('.cck-breadcrumb__list');
   });
 
-  it('names only breadcrumb classes, their own states and a direct SvgIcon child', () => {
+  it('names only breadcrumb classes, their own states and a direct SvgIcon child, and skips a Button or Icon button link', () => {
     const selectors = selectorsOf(entryCss)
       .flatMap((list) => list.split(/,\s*(?![^(]*\))/))
       .filter((s) => s.includes('.cck-breadcrumb'));
