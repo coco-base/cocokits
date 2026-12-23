@@ -8,6 +8,8 @@ export interface UnnamedWarningOptions {
   readonly level?: 'warn' | 'error';
   /** The sentence that tells how to name the element. */
   readonly fix?: string;
+  /** Whether an element with `aria-hidden="true"` needs no name, such as a spinner inside a button. */
+  readonly skipHidden?: boolean;
 }
 
 const CAPTION_FIX =
@@ -19,18 +21,20 @@ const CAPTION_FIX =
  *
  * @param componentName - The name of the component, for the text; a function is read when the warning is made.
  * @param elementRef - The template ref of the element that needs a name (any object with a `value` works).
- * @param options - The console method and the fix sentence; a warning with the caption text by default.
+ * @param options - The console method, the fix sentence and whether a hidden element is skipped; a warning with the
+ *   caption text by default.
  */
 export function useUnnamedWarning(
   componentName: string | (() => string),
   elementRef: Readonly<Pick<Ref<Element | null>, 'value'>>,
-  { level = 'warn', fix = CAPTION_FIX }: UnnamedWarningOptions = {},
+  { level = 'warn', fix = CAPTION_FIX, skipHidden = false }: UnnamedWarningOptions = {},
 ): void {
   onMounted(() => {
     if (!isDevelopment() || typeof requestAnimationFrame !== 'function') return;
     const frame = requestAnimationFrame(() => {
       const element = elementRef.value;
-      if (!element || hasAccessibleName(element)) return;
+      if (!element || (skipHidden && element.getAttribute('aria-hidden') === 'true') || hasAccessibleName(element))
+        return;
       const name = typeof componentName === 'function' ? componentName() : componentName;
       console[level](`CocoKits: ${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name} has no accessible name. ${fix}`);
     });

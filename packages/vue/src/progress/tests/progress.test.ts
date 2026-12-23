@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, screen } from '@testing-library/vue';
-import { h, nextTick, ref, type ComponentPublicInstance } from 'vue';
+import { defineComponent, h, nextTick, ref, useTemplateRef, type ComponentPublicInstance } from 'vue';
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { axe } from 'vitest-axe';
-import { progressMeta } from '@cocokits/machines/progress';
+import { PROGRESS_NAME_WARNING, progressMeta } from '@cocokits/machines/progress';
+import { useUnnamedWarning } from '../../internal/use-unnamed-warning';
 import { ProgressIndicator, ProgressLabel, ProgressRoot, ProgressTrack, ProgressValue } from '../index';
 import { example, mountView, partOf, rootOf } from './fixtures';
 
@@ -149,7 +150,27 @@ describe('Progress name', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     mountView(() => h(ProgressRoot, { value: 1 }, () => h(ProgressTrack)));
     await frame();
-    expect(nameWarnings(warn)).toBe(1);
+    expect(warn.mock.calls).toEqual([[PROGRESS_NAME_WARNING]]);
+  });
+
+  it('skips an aria-hidden element in the shared name check only with skipHidden', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const probe = (skipHidden?: boolean) =>
+      defineComponent(() => {
+        const element = useTemplateRef<HTMLSpanElement>('element');
+        useUnnamedWarning('probe', element, skipHidden === undefined ? {} : { skipHidden });
+        return () => h('span', { ref: 'element', 'aria-hidden': 'true' });
+      });
+    for (const [skipHidden, count] of [
+      [undefined, 1],
+      [false, 1],
+      [true, 0],
+    ] as const) {
+      warn.mockClear();
+      mountView(() => h(probe(skipHidden)));
+      await frame();
+      expect(nameWarnings(warn), String(skipHidden)).toBe(count);
+    }
   });
 
   it('never warns for a Label, aria-label, aria-labelledby to a heading or aria-hidden', async () => {

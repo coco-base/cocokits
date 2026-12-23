@@ -2,7 +2,6 @@
 import {
   computed,
   mergeProps,
-  onBeforeUnmount,
   onMounted,
   provide,
   useAttrs,
@@ -11,15 +10,10 @@ import {
   watch,
   type ComponentPublicInstance,
 } from 'vue';
-import {
-  PROGRESS_NAME_WARNING,
-  getProgressProps,
-  getProgressValueText,
-  progressAnatomy,
-} from '@cocokits/machines/progress';
+import { getProgressProps, getProgressValueText, progressAnatomy } from '@cocokits/machines/progress';
 import { isDevelopment, Primitive, useLocale, useThemeAttrs } from '@cocokits/vue-core';
-import { hasAccessibleName } from '@cocokits/utils';
 import { rootElementOf } from '../internal/root-element';
+import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { useProgressConfig } from './progress.config';
 import { PROGRESS_KEY } from './progress.context';
 import type { ProgressRootProps } from './progress.types';
@@ -85,8 +79,7 @@ const bound = computed(() => {
 });
 const root = useTemplateRef<ComponentPublicInstance>('root');
 
-// Development only: each warning of the machine is logged when it appears; the name is checked one frame after mount.
-let frame: number | undefined;
+// Development only: each warning of the machine is logged when it appears.
 onMounted(() => {
   if (!isDevelopment()) return;
   watch(
@@ -96,17 +89,16 @@ onMounted(() => {
     },
     { immediate: true },
   );
-  if (typeof requestAnimationFrame !== 'function') return;
-  frame = requestAnimationFrame(() => {
-    const element = rootElementOf(root.value);
-    if (element && element.getAttribute('aria-hidden') !== 'true' && !hasAccessibleName(element)) {
-      console.warn(PROGRESS_NAME_WARNING);
-    }
-  });
 });
-onBeforeUnmount(() => {
-  if (frame !== undefined) cancelAnimationFrame(frame);
-});
+useUnnamedWarning(
+  'progress',
+  {
+    get value() {
+      return rootElementOf(root.value);
+    },
+  },
+  { fix: 'Put a Label part in it, or give it aria-label or aria-labelledby.', skipHidden: true },
+);
 
 defineExpose({
   /**
