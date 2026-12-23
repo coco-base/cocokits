@@ -153,17 +153,23 @@ describe('Calendar composition', () => {
     expect(document.activeElement?.getAttribute('data-value')).toBe('2026-12-06');
   });
 
-  it('takes the same parts under the Range calendar', () => {
+  it('takes the Calendar parts under the Range calendar', () => {
     render(
       <RangeCalendar.Root aria-label="Trip" defaultFocusedValue={START}>
-        <RangeCalendar.Header>
-          <RangeCalendar.ViewTrigger />
-        </RangeCalendar.Header>
-        <RangeCalendar.Grid />
+        <Calendar.Header>
+          <Calendar.ViewTrigger />
+        </Calendar.Header>
+        <Calendar.Grid />
       </RangeCalendar.Root>,
     );
     expect(query('table').getAttribute('aria-multiselectable')).toBe('true');
     expect(heading()).toBe('December 2026');
+  });
+
+  it('exposes only Root on the Range calendar', () => {
+    expect(Object.keys(RangeCalendar)).toEqual(['Root']);
+    // @ts-expect-error The parts inside a Range calendar are the Calendar parts.
+    expect(RangeCalendar.Header).toBeUndefined();
   });
 
   it('names the part that is used outside its parent', () => {

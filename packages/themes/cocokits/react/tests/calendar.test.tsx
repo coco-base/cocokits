@@ -74,13 +74,13 @@ describe('themed Calendar and RangeCalendar day button', () => {
     render(
       themed(
         <RangeCalendar.Root defaultFocusedValue="2026-12-05" aria-label="Range">
-          <RangeCalendar.Grid>
-            <RangeCalendar.GridBody>
-              <RangeCalendar.Cell>
-                <RangeCalendar.CellTrigger dayTone="holiday" />
-              </RangeCalendar.Cell>
-            </RangeCalendar.GridBody>
-          </RangeCalendar.Grid>
+          <Calendar.Grid>
+            <Calendar.GridBody>
+              <Calendar.Cell>
+                <Calendar.CellTrigger dayTone="holiday" />
+              </Calendar.Cell>
+            </Calendar.GridBody>
+          </Calendar.Grid>
         </RangeCalendar.Root>,
       ),
     );
@@ -127,5 +127,13 @@ describe('themed Calendar and RangeCalendar day button', () => {
   it('renders the same on the server, with no day tone by default', () => {
     expect(html(composed())).not.toContain('data-day-tone');
     expect(html(composed('holiday'))).toContain('data-day-tone="holiday"');
+  });
+});
+
+describe('the themed RangeCalendar namespace', () => {
+  it('holds only Root', () => {
+    expect(Object.keys(RangeCalendar)).toEqual(['Root']);
+    // @ts-expect-error The parts inside a Range calendar are the Calendar parts.
+    expect(RangeCalendar.CellTrigger).toBeUndefined();
   });
 });

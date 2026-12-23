@@ -29,7 +29,7 @@ import type {
   CalendarViewTriggerProps,
 } from './calendar.types';
 
-/** The parts that both roots take. */
+/** The parts of the Calendar, which the Range calendar takes too. */
 interface CalendarSharedParts {
   readonly Header: CalendarPart<CalendarHeaderProps>;
   readonly PrevTrigger: CalendarPart<CalendarPrevTriggerProps>;
@@ -51,7 +51,7 @@ interface CalendarNamespace extends CalendarSharedParts {
 }
 
 /** The shape of the {@link RangeCalendar} namespace. */
-interface RangeCalendarNamespace extends CalendarSharedParts {
+interface RangeCalendarNamespace {
   readonly Root: CalendarPart<RangeCalendarRootProps>;
 }
 
@@ -77,7 +77,7 @@ const parts: CalendarSharedParts = {
 export const Calendar: CalendarNamespace = { Root: CalendarRoot, ...parts };
 
 /**
- * The Range calendar as a namespace: `RangeCalendar.Root` and the same twelve parts as the Calendar. An inline
+ * The Range calendar as a namespace: `RangeCalendar.Root` only. Write the `Calendar.*` parts inside it. An inline
  * calendar where the user picks a start and an end day.
  */
-export const RangeCalendar: RangeCalendarNamespace = { Root: RangeCalendarRoot, ...parts };
+export const RangeCalendar: RangeCalendarNamespace = { Root: RangeCalendarRoot };

@@ -15,7 +15,7 @@ function RangeCalendarRootImpl(props: RangeCalendarRootProps): ReactElement {
  *
  * The first pick sets the start; the range shows from there to the day under the pointer or the focus. The second pick
  * orders the two days and reports the range once. Escape drops the first pick. A range may not hold an unavailable
- * day unless `allowsNonContiguousRanges` is set. It takes the same parts as `Calendar.Root`.
+ * day unless `allowsNonContiguousRanges` is set. The parts inside it are the `Calendar.*` parts.
  *
  * @example
  * <RangeCalendar.Root aria-label="Trip dates" numberOfMonths={2} />

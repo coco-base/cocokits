@@ -5,10 +5,8 @@ import { CalendarCellTrigger } from './calendar-cell-trigger';
 type CalendarNamespace = Omit<typeof BaseCalendar, 'CellTrigger'> & {
   readonly CellTrigger: typeof CalendarCellTrigger;
 };
-/** The cocokits {@link RangeCalendar} parts: the themed `CellTrigger` and the base parts. */
-type RangeCalendarNamespace = Omit<typeof BaseRangeCalendar, 'CellTrigger'> & {
-  readonly CellTrigger: typeof CalendarCellTrigger;
-};
+/** The cocokits {@link RangeCalendar} namespace: the base `Root`. */
+type RangeCalendarNamespace = typeof BaseRangeCalendar;
 
 /**
  * The cocokits Calendar as a namespace: the themed `Calendar.CellTrigger` (it takes `dayTone`) and the base
@@ -32,19 +30,8 @@ export const Calendar: CalendarNamespace = {
   CellTrigger: CalendarCellTrigger,
 };
 
-/** The cocokits Range calendar as a namespace: the same parts as the {@link Calendar}, with `RangeCalendar.Root`. */
-export const RangeCalendar: RangeCalendarNamespace = {
-  Root: BaseRangeCalendar.Root,
-  Header: BaseRangeCalendar.Header,
-  PrevTrigger: BaseRangeCalendar.PrevTrigger,
-  NextTrigger: BaseRangeCalendar.NextTrigger,
-  ViewTrigger: BaseRangeCalendar.ViewTrigger,
-  ViewTriggerIcon: BaseRangeCalendar.ViewTriggerIcon,
-  Heading: BaseRangeCalendar.Heading,
-  Grid: BaseRangeCalendar.Grid,
-  GridHead: BaseRangeCalendar.GridHead,
-  GridBody: BaseRangeCalendar.GridBody,
-  HeadCell: BaseRangeCalendar.HeadCell,
-  Cell: BaseRangeCalendar.Cell,
-  CellTrigger: CalendarCellTrigger,
-};
+/**
+ * The cocokits Range calendar as a namespace: `RangeCalendar.Root`. The parts inside it are the {@link Calendar}
+ * parts, so its day button is the themed `Calendar.CellTrigger`.
+ */
+export const RangeCalendar: RangeCalendarNamespace = { Root: BaseRangeCalendar.Root };
