@@ -191,6 +191,7 @@ describe('emitted modules keep their "use client"', () => {
       'internal/dismiss-layer-context.js',
       'internal/form-field-context.js',
       'internal/form-hidden-inputs.js',
+      'internal/leave-on-empty-press.js',
       'internal/overlay-arrow.js',
       'internal/radio-group-context.js',
       'internal/segmented-field-root.js',
