@@ -1,4 +1,5 @@
 import type { ApiDocJson, ApiMemberJson, ApiPartJson, ApiSlotJson } from '../api-docs-common/types';
+import { angularViews, BY_DESIGN, withModelOutputs } from './angular-views';
 
 /** What a parity run found: `failures` fail the target, `reports` are printed only. */
 export interface ParityResult {
@@ -8,9 +9,6 @@ export interface ParityResult {
 
 type Kind = 'props' | 'events' | 'slots' | 'methods';
 const KINDS: readonly Kind[] = ['props', 'events', 'slots', 'methods'];
-/** The semantic id of a member that exists in one framework by design (`@cckSemantic none`). */
-const BY_DESIGN = 'none';
-
 type ByFramework<T> = Map<string, T>;
 
 /**
@@ -142,6 +140,14 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
 const NOT_COMPARED: ReadonlySet<string> = new Set(['accordion.type', 'tabs.trigger.value']);
 
 /**
+ * Slot scopes a framework lacks by design, by `<part id> <slot id>`. The Angular content slot of the Calendar cell trigger
+ * is `<ng-content>`, which cannot pass a context; the cell template (`calendar.cell`) already gives the cell.
+ */
+const SCOPE_LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ['calendar.cellTrigger calendar.default', new Set(['angular'])],
+]);
+
+/**
  * Whether the last segment of a semantic id is a native `aria-*` attribute (`tabs.list.aria-label`). Vue takes such an
  * attribute as a fall-through attribute and declares no member for it, so it does not need one.
  */
@@ -188,21 +194,25 @@ function membersById(parts: readonly ApiPartJson[], kind: Kind): Map<string, Par
 
 /**
  * The names of the scope fields of the slot in each framework must be the same; the types are only reported. A field
- * tagged `@cckSemantic none` (`semanticId: 'none'`) exists in one framework by design and is left out.
+ * tagged `@cckSemantic none` (`semanticId: 'none'`) exists in one framework by design and is left out, and so is a
+ * framework that lacks the whole scope by design (`lacking`).
  */
 function compareScopes(
   label: string,
   entries: readonly { framework: string; member: ApiMemberJson }[],
+  lacking: ReadonlySet<string> | undefined,
   result: ParityResult,
 ): void {
-  const names = entries.map((entry) => [
-    entry.framework,
-    ((entry.member as ApiSlotJson).scope ?? [])
-      .filter((field) => field.semanticId !== BY_DESIGN)
-      .map((field) => field.name)
-      .sort()
-      .join(', ') || 'none',
-  ]);
+  const names = entries
+    .map((entry) => [
+      entry.framework,
+      ((entry.member as ApiSlotJson).scope ?? [])
+        .filter((field) => field.semanticId !== BY_DESIGN)
+        .map((field) => field.name)
+        .sort()
+        .join(', ') || 'none',
+    ])
+    .filter(([framework, fields]) => !(fields === 'none' && lacking?.has(String(framework))));
   if (new Set(names.map(([, fields]) => fields)).size > 1) {
     result.failures.push(
       `${label} scope differs: ${names.map(([framework, fields]) => `${String(framework)} ${String(fields)}`).join('; ')}`,
@@ -272,157 +282,13 @@ function compareMembers(
     const first = entries[0];
     if (!first) continue;
     if (!NOT_COMPARED.has(id)) for (const field of FIELDS) compareField(label, id, field, entries, result);
-    if (kind === 'slots') compareScopes(label, entries, result);
+    if (kind === 'slots') compareScopes(label, entries, SCOPE_LACKING_BY_DESIGN.get(`${where} ${id}`), result);
     const types = new Map<string, string>();
     for (const entry of entries) if (!types.has(entry.framework)) types.set(entry.framework, entry.member.type);
     if (new Set(types.values()).size > 1) {
       result.reports.push(`${label} type differs: ${[...types].map(([name, type]) => `${name} ${type}`).join('; ')}`);
     }
   }
-}
-
-/**
- * The anatomy part a member belongs to: the part id in its semantic id (`tabs.trigger.disabled`), else the part it sits
- * on. A member stays with the part it sits on when the other frameworks declare its id on that part too (the item kinds
- * of a Menu share the ids `menu.item.*` and each kind lists them).
- */
-function ownerOf(
-  component: string,
-  member: ApiMemberJson,
-  own: string,
-  known: ReadonlySet<string>,
-  declared: ReadonlySet<string>,
-): string {
-  const [head, name] = member.semanticId.slice(component.length + 1).split('.', 2);
-  if (declared.has(`${own}|${member.semanticId}`)) return own;
-  return member.semanticId.startsWith(`${component}.`) && name !== undefined && head !== undefined && known.has(head)
-    ? `${component}.${head}`
-    : own;
-}
-
-/**
- * The parts an Angular part stands for, one per semantic id: its own, the parts it renders (`renders`) and the part its
- * section stands for (`section`). A member goes to the part its semantic id names (`tabs.list.aria-label` on `CckTabs`
- * belongs to the list; `tabs.trigger.disabled` on `CckTab` belongs to the trigger), so the React and Vue parts are
- * compared with the Angular members that reach them. Three members reach more than the part they sit on:
- *
- * - the slot a section feeds (`CckTab`: `header`) belongs to the part the section stands for, the trigger;
- * - the `value` of a section is the key of both of its halves, so the trigger has it as well (`tabs.trigger.value`),
- *   when the other frameworks declare it on their trigger;
- * - the default slot of a part that renders others is also the default slot of each of them (`tabs.default` of
- *   `CckTabs` is the content of the list).
- */
-function angularViews(
-  component: string,
-  doc: ApiDocJson,
-  known: ReadonlySet<string>,
-  others: ReadonlySet<string>,
-  declared: ReadonlySet<string>,
-  onPart: ReadonlySet<string>,
-): [string, ApiPartJson][] {
-  const partIds = (part: ApiPartJson): string[] => {
-    const rendered = (part.renders ?? []).filter((id) => others.has(id)).map((id) => `${component}.${id}`);
-    const sectionId = part.section === undefined ? undefined : `${component}.${part.section.partName}`;
-    return [...new Set([part.semanticId, ...rendered, ...(sectionId === undefined ? [] : [sectionId])])];
-  };
-  const views = doc.parts.flatMap((part) => {
-    // A part an Angular directive renders is a part of the component only where React and Vue have it too: the anatomy
-    // parts a Radio lists for its own markup are no parts of the API.
-    const rendered = (part.renders ?? []).filter((id) => others.has(id)).map((id) => `${component}.${id}`);
-    const sectionId = part.section === undefined ? undefined : `${component}.${part.section.partName}`;
-    const ids = [part.semanticId, ...rendered];
-    if (sectionId !== undefined) ids.push(sectionId);
-    return [...new Set(ids)].map((id): [string, ApiPartJson] => {
-      const pick = (members: ApiMemberJson[]): ApiMemberJson[] =>
-        members.filter((member) => ownerOf(component, member, part.semanticId, known, onPart) === id);
-      const pickSlots = (slots: ApiSlotJson[]): ApiSlotJson[] =>
-        slots.filter((slot) => {
-          if (slot.name === part.section?.slotName) return id === sectionId;
-          return (
-            ownerOf(component, slot, part.semanticId, known, onPart) === id ||
-            (slot.name === 'default' && rendered.includes(id))
-          );
-        });
-      const keyOfSection = (): ApiMemberJson[] =>
-        // The section `value` reaches the trigger only where the other frameworks declare it on their trigger part.
-        id === sectionId && id !== part.semanticId && declared.has(`${id}.value`)
-          ? part.props.filter((prop) => prop.name === 'value').map((prop) => ({ ...prop, semanticId: `${id}.value` }))
-          : [];
-      return [
-        id,
-        {
-          ...part,
-          semanticId: id,
-          props: [...pick(part.props), ...keyOfSection()],
-          events: pick(part.events),
-          slots: pickSlots(part.slots),
-          methods: pick(part.methods),
-        },
-      ];
-    });
-  });
-  return [...views, ...membersOfOtherParts(component, doc, known, new Set(views.map(([id]) => id)), partIds, onPart)];
-}
-
-/**
- * A member whose semantic id names a part other than the ones its class stands for, and that the Angular doc has as a
- * part of its own, belongs to that part: the `message` input of the root `CckTooltip` is `tooltip.content.aria-label`,
- * the label of the content part `CckTooltipContent`. One view per such part carries the members that reach it.
- */
-function membersOfOtherParts(
-  component: string,
-  doc: ApiDocJson,
-  known: ReadonlySet<string>,
-  viewIds: ReadonlySet<string>,
-  partIds: (part: ApiPartJson) => string[],
-  onPart: ReadonlySet<string>,
-): [string, ApiPartJson][] {
-  const extra = new Map<string, ApiPartJson>();
-  for (const part of doc.parts) {
-    const own = partIds(part);
-    for (const kind of ['props', 'events', 'methods'] as const) {
-      for (const member of part[kind]) {
-        const owner = ownerOf(component, member, part.semanticId, known, onPart);
-        if (own.includes(owner) || !viewIds.has(owner)) continue;
-        const view = extra.get(owner) ?? { ...part, semanticId: owner, props: [], events: [], slots: [], methods: [] };
-        view[kind].push(member);
-        extra.set(owner, view);
-      }
-    }
-  }
-  return [...extra];
-}
-
-/**
- * An Angular `model()` is also an output, `<name>Change`, which emits the new value. It is the change event of the model
- * (React `onOpenChange`, Vue `update:open`), so a part whose binding has no event with the id `<model>Change` has it
- * through the model output (a model tagged `@cckSemantic none` has none). A part that lists its own event for the id (`valueChangeDetails`) keeps that one.
- */
-function withModelOutputs(doc: ApiDocJson): ApiDocJson {
-  return {
-    ...doc,
-    parts: doc.parts.map((part) => {
-      const outputs = (part.bindings ?? []).flatMap((binding): ApiMemberJson[] => {
-        // A model that exists in one framework by design (`@cckSemantic none`) has no event to share.
-        if (binding.semanticId === BY_DESIGN) return [];
-        const semanticId = `${binding.semanticId}Change`;
-        const model = part.props.find((prop) => prop.semanticId === binding.semanticId);
-        const listed = part.events.some((event) => event.semanticId === semanticId);
-        return listed || model === undefined
-          ? []
-          : [
-              {
-                name: `${binding.value}Change`,
-                semanticId,
-                type: model.type,
-                required: false,
-                description: model.description,
-              },
-            ];
-      });
-      return outputs.length === 0 ? part : { ...part, events: [...part.events, ...outputs] };
-    }),
-  };
 }
 
 function compareComponent(component: string, docs: readonly ApiDocJson[], result: ParityResult): void {
