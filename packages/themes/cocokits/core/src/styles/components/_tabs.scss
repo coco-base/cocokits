@@ -324,12 +324,19 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
       background-color: Highlight;
     }
 
+    // The selected item has its own fill: the browser would draw its Canvas backplate behind the text, over the
+    // Highlight indicator, and hide the HighlightText. So the label is readable before the indicator is measured and
+    // while it slides. A disabled item is left alone and stays GrayText.
     // The ring of the selected item is inside it, over the Highlight indicator, so it takes the pair of Highlight. It
     // moves one width further in: at the edge it would merge with the Canvas around the indicator.
     #{$root}#{$filled}
       > .cck-#{$block}__list
       > .cck-#{$block}__#{$item}[#{$selected}]:not(.cck-button, .cck-icon-button) {
-      color: HighlightText;
+      &:not([data-disabled], :disabled) {
+        background-color: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
 
       &:focus-visible {
         outline-color: HighlightText;

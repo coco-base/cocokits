@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   declarationsOf,
+  declarationsOfAll,
   read,
   ref,
   selectorsOf,
@@ -460,10 +461,23 @@ describe.each([
 describe.each([
   ['tabs', 'trigger', 'data-selected', css],
   ['tab-nav', 'link', 'data-active', read('dist', 'components', 'tab-nav.css')],
-])('the focused selected plain item of a filled %s in forced colors', (block, part, selected, sheet) => {
+])('the selected plain item of a filled %s in forced colors', (block, part, selected, sheet) => {
   const filled = ':is([data-variant=border], [data-variant=fill], [data-variant=basic])';
   const item = `.cck-${block}${filled} > .cck-${block}__list > .cck-${block}__${part}[${selected}]:not(.cck-button, .cck-icon-button)`;
   const forcedColors = sheet.slice(sheet.indexOf('@media (forced-colors: active)'));
+
+  it('fills the item with Highlight behind a HighlightText label, without the text backplate', () => {
+    const fill = declarationsOf(forcedColors, `${item}:not([data-disabled], :disabled)`);
+    expect(fill).toContain('background-color: Highlight');
+    expect(fill).toContain('color: HighlightText');
+    expect(fill).toContain('forced-color-adjust: none');
+  });
+
+  it('leaves a disabled item unfilled, with a GrayText label', () => {
+    expect(declarationsOf(forcedColors, item)).toBeUndefined();
+    const plain = `.cck-${block} > .cck-${block}__list > .cck-${block}__${part}:not(.cck-button, .cck-icon-button)`;
+    expect(declarationsOfAll(forcedColors, `${plain}[data-disabled]`)).toContain('color: GrayText');
+  });
 
   it('draws its focus ring in HighlightText, over the Highlight ring of the other items', () => {
     const ring = declarationsOf(forcedColors, `${item}:focus-visible`);
