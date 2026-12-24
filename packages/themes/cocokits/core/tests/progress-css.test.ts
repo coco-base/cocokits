@@ -147,7 +147,7 @@ describe('progress circle', () => {
     expect(track).toMatch(/mask: radial-gradient\(farthest-side,/);
   });
 
-  it('masks with the opaque track token, not a literal colour', () => {
+  it('masks with the opaque track token, not a literal color', () => {
     const track = rule(`${part('track')}${ring}`);
     const mask = /mask: ([^;]*);/.exec(track)?.[1] ?? '';
     expect(mask).toContain('currentColor');
