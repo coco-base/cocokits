@@ -262,6 +262,7 @@ export interface TabsContentProps {
    * `unmountOnHide` of the root decides.
    *
    * @cckSemantic tabs.panel.forceMount
+   * @cckDefaultDiffers When not set, `unmountOnHide` of the root decides.
    * @cckParity Not available in every framework.
    */
   readonly forceMount?: boolean | undefined;

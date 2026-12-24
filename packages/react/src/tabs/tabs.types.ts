@@ -247,6 +247,7 @@ export interface TabsContentProps extends Omit<ComponentPropsWithRef<'div'>, 'co
    *
    * @defaultValue false
    * @cckSemantic tabs.panel.forceMount
+   * @cckDefaultDiffers When not set, the `tabs` config applies, then `false`.
    * @cckParity Not available in every framework.
    */
   readonly forceMount?: boolean | undefined;
