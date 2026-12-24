@@ -190,7 +190,7 @@ describe('dialog output', () => {
       expect(css).not.toMatch(/transition:[^;]*translate/);
     });
 
-    it('takes the CanvasText edge of a docked panel from the rule of the content, with no colour of its own', () => {
+    it('takes the CanvasText edge of a docked panel from the rule of the content, with no color of its own', () => {
       const docked = [...css.matchAll(/([^{}@]+)\{([^}]*)\}/g)].filter(([, selector]) =>
         selector.includes('data-placement'),
       );
