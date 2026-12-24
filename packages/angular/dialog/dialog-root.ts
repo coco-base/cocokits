@@ -18,13 +18,7 @@ import {
   untracked,
   type Signal,
 } from '@angular/core';
-import {
-  IdGenerator,
-  createOverlayOutlet,
-  injectComponentConfig,
-  injectZoneBoundary,
-  themeAttrs,
-} from '@cocokits/angular-core';
+import { IdGenerator, createOverlayOutlet, injectComponentConfig, injectZoneBoundary } from '@cocokits/angular-core';
 import { createDismissLayer, type DismissIntent, type DismissLayer } from '@cocokits/cdk/dismissal';
 import { captureFocusReturn, scheduleFocus, type FocusReturn } from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
@@ -44,6 +38,7 @@ import { CCK_DIALOG_SERVICE_ROOT, DIALOG_DEFAULTS } from './dialog-root-config';
 import { applyAutoFocus, deepActiveOrBody, restoreTarget } from './dialog-focus';
 import { DialogModal } from './dialog-modal';
 import { CckDialogOptions } from './dialog-options';
+import { dialogThemeAttrs } from './dialog-theme-options';
 import { watchNavigation } from './dialog-navigation';
 import type { DialogChangeDetails } from './dialog-types';
 
@@ -143,7 +138,7 @@ export class CckDialogRoot extends CckDialogOptions {
   readonly closed = output<DialogChangeDetails>();
 
   /** The theme attributes of every part; the parts apply their own record. @internal */
-  readonly _theme = themeAttrs(dialogAnatomy);
+  readonly _theme = dialogThemeAttrs();
 
   /** @internal */
   readonly _trigger = signal<HTMLElement | null>(null);

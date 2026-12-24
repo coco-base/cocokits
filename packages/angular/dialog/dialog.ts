@@ -31,6 +31,7 @@ import { deepActiveOrBody } from './dialog-focus';
 import { watchNavigation } from './dialog-navigation';
 import { CCK_DIALOG_DATA, CckDialogRef } from './dialog-ref';
 import { CckDialogRoot } from './dialog-root';
+import { serviceThemeOptions } from './dialog-theme-options';
 
 /**
  * Opens a component or a template in a modal dialog from code. It needs no trigger. It returns a `CckDialogRef`.
@@ -139,7 +140,7 @@ export class CckDialog {
       : [];
     const container = this.createContainer(
       merged,
-      merged.direction ? Injector.create({ providers: directionProviders, parent: outer }) : outer,
+      Injector.create({ providers: [...directionProviders, ...serviceThemeOptions(outer)], parent: outer }),
     );
     const { _root: root } = container.instance;
 

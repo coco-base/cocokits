@@ -1,4 +1,10 @@
-export { CCK_THEME, provideCckTheme, provideInnerThemeOptions, provideThemeOptions } from './theme-provider';
+export {
+  CCK_INNER_THEME_OPTIONS,
+  CCK_THEME,
+  provideCckTheme,
+  provideInnerThemeOptions,
+  provideThemeOptions,
+} from './theme-provider';
 export type { CckThemeOptions, CckThemeOverrides, CckThemeState } from './theme-provider';
 export { itemThemeAttrs, themeAttrs } from './theme-attrs';
 export type { ThemeAttrsSignal } from './theme-attrs';

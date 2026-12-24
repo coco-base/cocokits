@@ -1,8 +1,9 @@
-import { Component, Injector, inject, signal } from '@angular/core';
+import { Component, Injector, ViewContainerRef, inject, input, signal } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { provideCckIcons, provideCckTheme } from '@cocokits/angular-core';
 import { CckDialog, CckDialogImports } from '@cocokits/angular/dialog';
+import { CckMessageDialog } from '@cocokits/angular/message-dialog';
 import { cocokitsThemeConfig, cocokitsThemeIcons } from '@cocokits/theme-cocokits';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckDialogTheme, provideCckDialogThemeOptions, type CckDialogThemeOptions } from '../src/index';
@@ -89,8 +90,8 @@ const overrideProviders = (options: Options): unknown[] => [
 const has = (element: Element | null | undefined, ...names: string[]): boolean =>
   names.some((name) => element?.hasAttribute(name) === true);
 
-const read = async (): Promise<Record<OptionName, string | null>> => {
-  const content = await screen.findByRole('dialog');
+const read = async (dialog?: string): Promise<Record<OptionName, string | null>> => {
+  const content = await screen.findByRole('dialog', dialog ? { name: dialog } : {});
   const out = {} as Record<OptionName, string | null>;
   for (const name of NAMES) {
     const { part, attr } = OPTIONS[name];
@@ -343,5 +344,119 @@ describe('provideCckDialogThemeOptions for a dialog the service opens (value tab
   it('row 12: the nearest provider is the whole own level, never one further up', async () => {
     await openService(ComponentOpener, { size: 'lg' }, { placement: 'top' });
     expect(await read()).toEqual({ size: 'lg', placement: 'top', headerDivider: null, footerDivider: null });
+  });
+});
+
+type Via = 'viewContainerRef' | 'injector' | 'neither' | 'options' | 'confirm';
+
+const OPENER = `<button type="button" (click)="open()">Nested</button>`;
+
+@Component({ selector: 'cck-test-opener', template: OPENER })
+class NestedOpener {
+  private readonly service = inject(CckDialog);
+  private readonly messages = inject(CckMessageDialog);
+  private readonly viewContainerRef = inject(ViewContainerRef);
+  private readonly injector = inject(Injector);
+  readonly via = input<Via>('viewContainerRef');
+  open(): void {
+    const via = this.via();
+    const { viewContainerRef, injector } = this;
+    if (via === 'confirm') {
+      this.messages.confirm({ title: 'Delete', description: 'Sure?', viewContainerRef });
+      return;
+    }
+    const top = [provideCckDialogThemeOptions({ placement: 'top' })];
+    this.service.open(ServiceBody, {
+      ariaLabel: 'Panel',
+      ...(via === 'viewContainerRef' ? { viewContainerRef } : {}),
+      ...(via === 'injector' ? { injector } : {}),
+      ...(via === 'options' ? { injector: Injector.create({ providers: top, parent: injector }) } : {}),
+    });
+  }
+}
+
+@Component({ selector: 'cck-test-own-service-opener', providers: [CckDialog], template: OPENER })
+class OwnServiceOpener extends NestedOpener {}
+
+const OWN = 'dialogPlacement="end" dialogSize="sm" dialogHeaderDivider dialogFooterDivider';
+const panel = (name: string, content: string): string => `
+  <dialog cckDialogContent aria-label="${name}">
+    <cck-dialog-header>H</cck-dialog-header>${content}<cck-dialog-footer>F</cck-dialog-footer>
+  </dialog>`;
+const templateDialog = (name: string, content: string): string =>
+  `<ng-template cckDialog [open]="true" ${OWN}>${panel(name, content)}</ng-template>`;
+const opener = (via: Via): string => `<cck-test-opener via="${via}" />`;
+
+const OUTER = { size: 'sm', placement: 'end', headerDivider: '', footerDivider: '' };
+const DEFAULTS = { size: 'md', placement: 'center', headerDivider: null, footerDivider: null };
+
+describe('a service dialog opened from inside a template dialog takes none of its options', () => {
+  beforeEach(stubOverlayApis);
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.documentElement.removeAttribute('style');
+  });
+
+  const imports = [...CckDialogImports, CckDialogTheme, NestedOpener, OwnServiceOpener];
+  const press = (name: string): Promise<void> => userEvent.setup().click(screen.getByRole('button', { name }));
+  const openNested = async (template: string, override: Options = {}): Promise<void> => {
+    await render(template, { imports, providers: overrideProviders(override), routes: [] } as never);
+    await press('Nested');
+  };
+
+  it.each([
+    ['(1) the viewContainerRef of the opener', opener('viewContainerRef'), {}, DEFAULTS],
+    ['(2) the injector of the opener', opener('injector'), {}, DEFAULTS],
+    ['(3) a CckDialog of the opener and no injector', '<cck-test-own-service-opener via="neither" />', {}, DEFAULTS],
+    ['(4) options in the injector of the call', opener('options'), {}, { ...DEFAULTS, placement: 'top' }],
+    [
+      '(7) a theme provider override',
+      opener('viewContainerRef'),
+      { placement: 'start' },
+      { ...DEFAULTS, placement: 'start' },
+    ],
+  ])('%s', async (_case, content, override, service) => {
+    await openNested(templateDialog('Outer', content), override);
+    expect(await read('Panel')).toEqual(service);
+    expect(await read('Outer')).toEqual(OUTER);
+  });
+
+  it('(5) takes a provideCckDialogThemeOptions outside the template dialog', async () => {
+    @Component({
+      imports,
+      providers: [provideCckDialogThemeOptions({ placement: 'bottom' })],
+      template: templateDialog('Outer', opener('viewContainerRef')),
+    })
+    class Around {
+      protected readonly text = 'Around';
+    }
+    await render(Around, { providers });
+    await press('Nested');
+    expect(await read('Panel')).toEqual({ ...DEFAULTS, placement: 'bottom' });
+    expect(await read('Outer')).toEqual(OUTER);
+  });
+
+  it('(6) skips two nested template dialogs', async () => {
+    await openNested(templateDialog('Outer', templateDialog('Inner', opener('viewContainerRef'))));
+    expect(await read('Panel')).toEqual(DEFAULTS);
+    expect(await read('Inner')).toEqual(OUTER);
+    expect(await read('Outer')).toEqual(OUTER);
+  });
+
+  it('(8) a confirm dialog of CckMessageDialog is centered', async () => {
+    await openNested(templateDialog('Outer', opener('confirm')));
+    const confirm = await screen.findByRole('alertdialog');
+    expect(confirm.getAttribute('data-placement')).toBe('center');
+    expect(await read('Outer')).toEqual(OUTER);
+  });
+
+  it.each(['viewContainerRef', 'injector'] as const)('(9) a dialog of a trigger does not leak, by %s', async (via) => {
+    const template = `<button [cckDialogTriggerFor]="content" ${OWN} type="button">Open</button>
+      <ng-template #content>${panel('Outer', opener(via))}</ng-template>`;
+    await render(template, { imports, providers: overrideProviders({}) } as never);
+    await press('Open');
+    await press('Nested');
+    expect(await read('Panel')).toEqual(DEFAULTS);
+    expect(await read('Outer')).toEqual(OUTER);
   });
 });
