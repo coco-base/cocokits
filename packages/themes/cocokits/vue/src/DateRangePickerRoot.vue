@@ -120,6 +120,8 @@ provideThemeOptions('date-picker', () => ({ size: resolveInheritedValue(props.si
     :dirty="dirty"
     :submitted="submitted"
     :as="as"
+    @focus="(event: FocusEvent) => emit('focus', event)"
+    @blur="(event: FocusEvent) => emit('blur', event)"
   >
     <template #default>
       <slot />

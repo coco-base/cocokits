@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ChipList,
   DateFieldRoot,
+  DatePickerRoot,
+  DateRangePickerRoot,
   NumberFieldInput,
   NumberFieldRoot,
   Radio,
@@ -50,6 +52,8 @@ describe('blur of the themed groups', () => {
 
   it.each([
     ['date field', DateFieldRoot],
+    ['date picker', DatePickerRoot],
+    ['date range picker', DateRangePickerRoot],
     ['time field', TimeFieldRoot],
     ['time picker', TimePickerRoot],
   ] as const)('forwards the root-level focus and blur of the %s once, not between its segments', async (_, Field) => {
