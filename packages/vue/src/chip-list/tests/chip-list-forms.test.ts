@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { h, nextTick } from 'vue';
+import { h, nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountView, pick } from '../../internal/tests/mount-helpers';
 import { FieldError } from '../../field-error';
@@ -235,5 +235,25 @@ describe('ChipList blur', () => {
     await user.tab();
     expect(document.activeElement?.textContent).toBe('after');
     expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ChipList submitted again after reset()', () => {
+  it('sets data-submitted again', async () => {
+    const handle = ref<{ reset(): void } | null>(null);
+    mountView(() =>
+      h('form', { onSubmit: submitHandler() }, [list({ ref: handle, name: 'toppings', defaultValue: ['Pizza'] })]),
+    );
+    const submit = async (): Promise<void> => {
+      form().requestSubmit();
+      await nextTick();
+    };
+    await submit();
+    expect(listRoot().hasAttribute('data-submitted')).toBe(true);
+    handle.value?.reset();
+    await nextTick();
+    expect(listRoot().hasAttribute('data-submitted')).toBe(false);
+    await submit();
+    expect(listRoot().hasAttribute('data-submitted')).toBe(true);
   });
 });

@@ -389,3 +389,31 @@ describe.each(inBox)('a press inside the box of $name in a FormField', ({ ui, ta
     expect(document.activeElement).toBe(button);
   });
 });
+
+describe('a submit after reset()', () => {
+  it('counts again', async () => {
+    let handle: SegmentedFieldHandle<'option'> | undefined;
+    mountView(() =>
+      h(
+        'form',
+        {
+          onSubmit: (event: Event) => {
+            event.preventDefault();
+          },
+        },
+        [h(Probe, { options: { onHandle: (next: SegmentedFieldHandle<'option'>) => (handle = next) } })],
+      ),
+    );
+    const submit = async (): Promise<void> => {
+      document.querySelector('form')?.requestSubmit();
+      await nextTick();
+    };
+    await submit();
+    expect(root().hasAttribute('data-submitted')).toBe(true);
+    handle?.reset();
+    await nextTick();
+    expect(root().hasAttribute('data-submitted')).toBe(false);
+    await submit();
+    expect(root().hasAttribute('data-submitted')).toBe(true);
+  });
+});

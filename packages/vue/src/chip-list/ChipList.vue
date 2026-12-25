@@ -189,8 +189,8 @@ useUnnamedWarning('Chip list', input, {
   fix: 'Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text.',
 });
 
-watch(participation.submitted, (submitted) => {
-  if (submitted) submittedCleared.value = false;
+watch(participation.submits, () => {
+  submittedCleared.value = false;
 });
 
 /** Moves the focus to the text box. */

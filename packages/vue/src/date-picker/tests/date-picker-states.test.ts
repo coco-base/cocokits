@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup } from '@testing-library/vue';
-import { h } from 'vue';
+import { h, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FormField } from '../../form-field';
 import {
   content,
   hiddenInputs,
@@ -52,6 +53,51 @@ describe('DatePicker disabled and read-only', () => {
     await user.keyboard('{ArrowLeft}');
     expect(document.activeElement).toBe(segment('year', 'Start date'));
   });
+
+  it.each([
+    ['DatePicker', picker],
+    ['DateRangePicker', rangePicker],
+  ])('%s in a read-only or disabled FormField never opens and reports nothing', async (_name, control) => {
+    const user = userEvent.setup();
+    for (const [facts, props] of [
+      [{ readonly: true }, {}],
+      [{ readonly: true }, { defaultOpen: true }],
+      [{ disabled: true }, { defaultOpen: true }],
+    ] as const) {
+      const onOpen = vi.fn();
+      mountView(() => h(FormField, facts, { default: () => control({ ...props, 'onUpdate:open': onOpen }) }));
+      await settle();
+      spinbuttons()[0]?.focus();
+      await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+      await settle();
+      expect(content(), JSON.stringify([facts, props])).toBeNull();
+      expect(onOpen).not.toHaveBeenCalled();
+      cleanup();
+    }
+  });
+
+  it.each(['readonly', 'disabled'] as const)(
+    'closes an open popup without a report when the FormField becomes %s',
+    async (fact) => {
+      const on = ref(false);
+      const onOpen = vi.fn();
+      const onValue = vi.fn();
+      mountView(() =>
+        h(
+          FormField,
+          { [fact]: on.value },
+          { default: () => picker({ defaultOpen: true, 'onUpdate:open': onOpen, 'onUpdate:modelValue': onValue }) },
+        ),
+      );
+      await settle();
+      expect(content()).not.toBeNull();
+      on.value = true;
+      await settle();
+      expect(content()).toBeNull();
+      expect(onOpen).not.toHaveBeenCalled();
+      expect(onValue).not.toHaveBeenCalled();
+    },
+  );
 
   it('is disabled by a disabled fieldset: segments, trigger and inputs', async () => {
     mountView(() => h('fieldset', { disabled: true }, [picker({ name: 'visit', defaultValue: '2026-12-05' })]));

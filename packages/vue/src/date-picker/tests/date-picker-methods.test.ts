@@ -83,5 +83,8 @@ describe.each(roots)('%s methods', (_name, component, value, side) => {
     }
     expect(shown()).toEqual(before);
     expect(onValue).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await nextTick();
+    expect(root().hasAttribute('data-submitted')).toBe(true);
   });
 });

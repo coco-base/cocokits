@@ -270,8 +270,8 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       context.value,
     ).state;
   };
-  watch(participation.submitted, (submitted) => {
-    if (submitted) submittedCleared.value = false;
+  watch(participation.submits, () => {
+    submittedCleared.value = false;
   });
 
   const onBeforeInput = (event: InputEvent, segment: FieldSegment): void => {

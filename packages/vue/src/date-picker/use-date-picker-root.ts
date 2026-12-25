@@ -22,7 +22,7 @@ import {
   type DatePickerContext as DatePickerMachineContext,
   type DatePickerPosition,
 } from '@cocokits/machines/date-picker';
-import { formFieldStateAttrs } from '@cocokits/machines/form-field';
+import { formFieldStateAttrs, resolveFormFieldState } from '@cocokits/machines/form-field';
 import { useFormParticipation, useLocale, useThemeAttrs } from '@cocokits/vue-core';
 import type { DateRange } from '../calendar';
 import { useCalendarConfig } from '../internal/calendar-config';
@@ -128,11 +128,15 @@ export function useDatePickerRoot(
       fields.end?.reset();
     },
   });
-  watch(participation.submitted, (submitted) => {
-    if (submitted) submittedCleared.value = false;
+  watch(participation.submits, () => {
+    submittedCleared.value = false;
   });
   const disabled = computed(() => props.disabled === true || participation.fieldsetDisabled.value);
-  const cannotOpen = computed(() => disabled.value || props.readonly === true);
+  // By the picker itself or by its FormField. The machine reads `open`, so it cannot be asked.
+  const cannotOpen = computed(() => {
+    const state = resolveFormFieldState(field?.own.value, { disabled: disabled.value, readOnly: props.readonly });
+    return state.disabled || state.readOnly;
+  });
   const { open, setOpen } = useDatePickerOpen(props, cannotOpen);
 
   const machine = computed<DatePickerMachineContext>(() => ({
@@ -247,12 +251,17 @@ export function useDatePickerRoot(
     visiting = false;
     events.blur(event);
   };
-  const onClick = (event: MouseEvent): void => {
-    // A press on the box outside a segment, the trigger and the popup focuses the first segment.
+  // A press on the box: in the root, but not on a segment or a button. The popup is outside the root.
+  const isBoxPress = (event: MouseEvent): boolean => {
     const target = event.target as Element;
-    if (live.element.value?.contains(target) === true && target.closest('button, [role="spinbutton"]') === null) {
-      focusSegment('start', 'first');
-    }
+    return live.element.value?.contains(target) === true && target.closest('button, [role="spinbutton"]') === null;
+  };
+  // A press on the box takes no focus off a segment, so it is not leaving the picker.
+  const onMousedown = (event: MouseEvent): void => {
+    if (!disabled.value && isBoxPress(event)) event.preventDefault();
+  };
+  const onClick = (event: MouseEvent): void => {
+    if (isBoxPress(event)) focusSegment('start', 'first');
   };
   const onInvalid = (): void => {
     tracked.blocked.value = true;
@@ -333,7 +342,7 @@ export function useDatePickerRoot(
       omit(attrs, 'class', ...ROOT_RESERVED),
       themeAttrs.value.root,
       omit(getRootProps(machine.value, facts.value), 'class'),
-      { onFocusin, onFocusout, onClick },
+      { onFocusin, onFocusout, onMousedown, onClick },
       { class: [datePickerAnatomy.classes.root, attrs.class] },
     ),
   );
