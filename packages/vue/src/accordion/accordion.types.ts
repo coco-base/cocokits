@@ -270,8 +270,8 @@ export interface AccordionHeaderProps {
  * Every enabled trigger is a Tab stop. The arrow keys, Home and End move between the triggers of the accordion.
  *
  * With `as`, a tag or component other than `button` gets the button role, a Tab stop and no `type`. It toggles on
- * Enter and Space. When disabled, it gets `aria-disabled="true"` in place of `disabled`. With `asChild`, the child
- * must render a `<button>`. Its own props win, except the ARIA, the id and the state markers.
+ * Enter and Space. When disabled, it gets `aria-disabled="true"` and `tabindex="-1"` in place of `disabled`.
+ * With `asChild`, the child must render a `<button>`. Its own props win, except the ARIA, the id and the state markers.
  *
  * @example
  * <AccordionTrigger>Shipping</AccordionTrigger>

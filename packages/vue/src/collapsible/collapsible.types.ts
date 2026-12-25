@@ -104,7 +104,7 @@ export interface CollapsibleRootEmits {
  *
  * It may sit anywhere inside the root, and a root may hold several. With `as`, a tag or component other than `button`
  * gets the button role, a Tab stop and no `type`. It toggles on Enter and Space. When disabled, it gets
- * `aria-disabled="true"` in place of `disabled`.
+ * `aria-disabled="true"` and `tabindex="-1"` in place of `disabled`.
  *
  * @example
  * <CollapsibleTrigger>Details</CollapsibleTrigger>

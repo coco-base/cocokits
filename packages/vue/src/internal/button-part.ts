@@ -57,9 +57,9 @@ function onKeyup(event: KeyboardEvent): void {
 }
 
 /**
- * What a Dialog or Popover trigger or Close gets on an element that is not a native button, besides {@link NON_NATIVE_DEFAULTS}: Enter on keydown and Space on keyup, both through a click so the
- * part's click logic and a consumer `click` listener run. Bind it after the author's attrs, so their listeners
- * run first and can veto with `preventDefault()`.
+ * What a button-default part gets on an element that is not a native button, besides {@link NON_NATIVE_DEFAULTS}:
+ * Enter on keydown and Space on keyup, both through a click so the part's click logic and a consumer `click` listener
+ * run. Bind it after the author's attrs, so their listeners run first and can veto with `preventDefault()`.
  *
  * @internal
  * @returns The attrs and listeners to merge onto the part.
