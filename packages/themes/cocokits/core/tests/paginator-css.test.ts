@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  declarationsInList,
   declarationsOf,
   read,
   ref,
@@ -155,11 +156,28 @@ describe('paginator output', () => {
     );
   });
 
-  it('has the forced-colors rules: Highlight current item, GrayText disabled, Highlight focus', () => {
-    expect(forced).toMatch(/\[data-current\] \{\s*forced-color-adjust: none;[^}]*color: HighlightText/);
-    expect(forced).toMatch(/\[data-current\]:not\(\[data-disabled\], :disabled\) \{\s*background-color: Highlight/);
+  it('has the forced-colors rules: GrayText disabled, Highlight focus', () => {
     expect(forced).toMatch(/\[data-disabled\],[^{]*:disabled \{\s*border-color: GrayText;\s*color: GrayText/);
     expect(forced).toMatch(/:focus-visible \{\s*outline-color: Highlight/);
+  });
+
+  it('keeps the enabled current item HighlightText on Highlight at rest, on hover and on press', () => {
+    const item = `${ROOT}__item[data-current]:not([data-disabled], :disabled)`;
+    for (const state of ['', ':hover', ':active']) {
+      const rule = declarationsInList(forced, `${item}${state}`) ?? '';
+      expect(rule, state).toContain('forced-color-adjust: none');
+      expect(rule, state).toContain('border-color: Highlight;');
+      expect(rule, state).toContain('background-color: Highlight;');
+      expect(rule, state).toContain('color: HighlightText');
+    }
+  });
+
+  it('never opts a disabled current item out of forced colors', () => {
+    const optOuts = [...forced.matchAll(/([^{}]+)\{[^{}]*forced-color-adjust[^{}]*\}/g)].flatMap((match) =>
+      match[1].split(/,(?![^(]*\))/).map((selector) => selector.trim()),
+    );
+    expect(optOuts.length).toBeGreaterThan(0);
+    for (const selector of optOuts) expect(selector).toContain('[data-current]:not([data-disabled], :disabled)');
   });
 
   it('turns the color transition on only when motion is allowed', () => {

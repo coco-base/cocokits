@@ -161,15 +161,17 @@
     .cck-paginator__item {
       border-color: ButtonText;
 
-      // The author colors of the current item are lost in forced colors, so it sets the system highlight itself.
-      &[data-current] {
-        forced-color-adjust: none;
-        border-color: Highlight;
-        color: HighlightText;
-      }
-
+      // The author colors of the enabled current item are lost in forced colors, so it sets the system highlight
+      // itself, also under hover and press. A disabled current item takes the GrayText rule below.
       &[data-current]:not([data-disabled], :disabled) {
-        background-color: Highlight;
+        &,
+        &:hover,
+        &:active {
+          forced-color-adjust: none;
+          border-color: Highlight;
+          background-color: Highlight;
+          color: HighlightText;
+        }
       }
 
       &[data-disabled],
