@@ -136,6 +136,42 @@ describe('useTableData, local rows', () => {
     expect(host.source().query.pageIndex).toBe(2);
   });
 
+  it('keeps the clamped page after a write past the last page and a smaller page size', () => {
+    const host = mount({ data: orders, defaultQuery: { pageSize: 10, pageIndex: 2 } });
+    act(() => {
+      host.source().setPageIndex(9);
+    });
+    act(() => {
+      host.source().setPageSize(2);
+    });
+    expect([host.source().pageIndex, host.source().query.pageIndex]).toEqual([2, 2]);
+  });
+
+  it.each([
+    { start: 'with 25 rows', first: orders, expected: 2 },
+    { start: 'with no rows', first: [], expected: 0 },
+  ])('keeps the clamped start page $start when 200 rows arrive', ({ first, expected }) => {
+    const later = Array.from({ length: 200 }, (_, index) => ({
+      id: `n${String(index)}`,
+      status: 'open',
+      total: index,
+    }));
+    let latest: TableData<Order> | undefined;
+    const ui = (data: readonly Order[]): ReactElement => (
+      <OrdersHost
+        options={{ data, defaultQuery: { pageSize: 10, pageIndex: 5 } }}
+        onSource={(source) => {
+          latest = source;
+        }}
+      />
+    );
+    const view = render(ui(first));
+    expect(latest?.pageIndex).toBe(expected);
+    view.rerender(ui(later));
+    expect(latest?.length).toBe(200);
+    expect([latest?.pageIndex, latest?.query.pageIndex]).toEqual([expected, expected]);
+  });
+
   it('writes pageIndex and pageSize with their setters', () => {
     const host = mount({ data: orders, defaultQuery: { pageSize: 10 } });
     act(() => {
