@@ -197,15 +197,15 @@ export interface ChipListProps<T extends ChipListEntry = string> extends Omit<
    */
   readonly 'aria-describedby'?: string | undefined;
   /**
-   * Whether the list is disabled. The text box and every remove button are natively disabled, and nothing is
-   * added or removed. A disabled `fieldset` around it, or a disabled `FormField`, also disables it.
+   * Whether the list is disabled. The text box is natively disabled, the chips show no remove button, and
+   * nothing is added or removed. A disabled `fieldset` around it, or a disabled `FormField`, also disables it.
    *
    * @defaultValue false
    */
   readonly disabled?: boolean | undefined;
   /**
    * Whether the list is read-only. The user can focus the text box, but the list adds and removes nothing, and
-   * the remove buttons are disabled.
+   * the chips show no remove button.
    *
    * @defaultValue false
    */
