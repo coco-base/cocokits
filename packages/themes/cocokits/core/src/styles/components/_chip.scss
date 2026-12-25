@@ -237,8 +237,20 @@ $toggle: '> .cck-chip__content-wrapper[type="button"]';
       border-color: CanvasText;
 
       &:where(:has(> .cck-chip__content-wrapper[data-selected])) {
-        background-color: Highlight;
-        color: HighlightText;
+        &:not([data-disabled]) {
+          // Without `none` the browser paints its `Canvas` backplate behind the label, over the fill.
+          background-color: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+
+          > .cck-chip__remove:not(:disabled) {
+            color: HighlightText;
+
+            &:focus-visible {
+              outline-color: HighlightText;
+            }
+          }
+        }
       }
 
       // System colors tell the disabled state, so the chip does not fade.
@@ -250,6 +262,8 @@ $toggle: '> .cck-chip__content-wrapper[type="button"]';
     }
 
     .cck-chip__remove {
+      // Inherited from the pill; a selected chip would hand the button its author colors on hover and press.
+      forced-color-adjust: auto;
       color: ButtonText;
 
       &[data-disabled],
