@@ -371,3 +371,15 @@ describe('labels and diagnostics', () => {
     expect(picker({ fallbackInterval: '15m', options: [{ value: '09:00', label: 'x' }] }).diagnostics).toEqual([]);
   });
 });
+
+describe('the trigger in a Form field that is read only or disabled', () => {
+  it.each<{ by: string; extra: Partial<TimePickerProps> }>([
+    { by: 'disabled', extra: { field: { state: { disabled: true } } } },
+    { by: 'read only', extra: { field: { state: { readOnly: true } } } },
+  ])('$by: is disabled and a press sends nothing', ({ extra }) => {
+    const { parts, sent } = partsOf(picker(extra));
+    expect(parts.trigger.disabled).toBe(true);
+    parts.trigger.onClick(new Event('click', { cancelable: true }));
+    expect(sent).toEqual([]);
+  });
+});

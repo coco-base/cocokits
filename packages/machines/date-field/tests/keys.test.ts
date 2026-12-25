@@ -231,3 +231,34 @@ describe('typing rules', () => {
     expect(h.state.focused).toBe('year');
   });
 });
+
+describe('a Form field that is read only or disabled', () => {
+  const rows = [
+    { by: 'read only', state: { readOnly: true }, right: { focus: 'day' }, focused: 'month' },
+    { by: 'disabled', state: { disabled: true }, right: {}, focused: null },
+  ] as const;
+
+  it.each(rows)('$by: no key and no digit changes or emits the value', ({ state }) => {
+    const h = harness(dateContext({ value: VALUE, field: { state } }));
+    const start = h.state;
+    for (const key of ['ArrowUp', 'Home', 'Backspace', 'Delete'] as const) h.key('month', key);
+    h.type('month', '3');
+    expect(h.state).toEqual(start);
+    expect(h.emitted).toEqual([]);
+  });
+
+  it.each(rows)('$by: ArrowRight and focus', ({ state, right, focused }) => {
+    const h = harness(dateContext({ value: VALUE, field: { state } }));
+    h.focus('month');
+    expect(h.state.focused).toBe(focused);
+    expect(h.key('month', 'ArrowRight')).toEqual(right);
+  });
+
+  it.each(rows)('$by: a value written by the app or a form reset still applies', ({ state }) => {
+    const h = harness(dateContext({ value: VALUE, field: { state } }));
+    h.send({ type: 'VALUE.SYNC', value: new Date(2027, 0, 2) });
+    expect(h.text).toBe('1|/|2|/|2027');
+    h.send({ type: 'FORM.RESET', value: VALUE });
+    expect(h.text).toBe('12|/|5|/|2026');
+  });
+});

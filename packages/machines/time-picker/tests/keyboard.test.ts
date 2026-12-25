@@ -80,10 +80,14 @@ describe('the trigger, closed', () => {
   it.each<{ by: string; extra: Partial<TimePickerProps> }>([
     { by: 'disabled', extra: { disabled: true } },
     { by: 'read only', extra: { readOnly: true } },
+    { by: 'disabled by its Form field', extra: { field: { state: { disabled: true } } } },
+    { by: 'read only by its Form field', extra: { field: { state: { readOnly: true } } } },
   ])('handles no key while $by', ({ extra }) => {
-    for (const keyName of ['ArrowDown', 'Enter', ' ', 'End']) {
-      expect(press(picker({ ...props, ...extra }), keyName)).toEqual({ sent: [], prevented: false });
+    const state = picker({ ...props, ...extra });
+    for (const keyName of ['ArrowDown', 'Enter', ' ', 'ArrowUp', 'Home', 'End']) {
+      expect(press(state, keyName), keyName).toEqual({ sent: [], prevented: false });
     }
+    expect(press(state, 'ArrowDown', { altKey: true })).toEqual({ sent: [], prevented: false });
   });
 });
 
@@ -201,8 +205,17 @@ describe('the segments', () => {
     expect(result).toEqual({ taken: false, sent: [], prevented: false });
   });
 
-  it('does not open a read-only picker with Alt+ArrowDown', () => {
-    expect(hook(picker({ ...props, readOnly: true }), 'ArrowDown', { altKey: true }).taken).toBe(false);
+  it.each<{ by: string; extra: Partial<TimePickerProps> }>([
+    { by: 'read only', extra: { readOnly: true } },
+    { by: 'disabled', extra: { disabled: true } },
+    { by: 'read only by its Form field', extra: { field: { state: { readOnly: true } } } },
+    { by: 'disabled by its Form field', extra: { field: { state: { disabled: true } } } },
+  ])('does not open with Alt+ArrowDown while $by', ({ extra }) => {
+    expect(hook(picker({ ...props, ...extra }), 'ArrowDown', { altKey: true })).toEqual({
+      taken: false,
+      sent: [],
+      prevented: false,
+    });
   });
 });
 

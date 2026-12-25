@@ -9,6 +9,7 @@ import {
   usesDayPeriod,
   valueToNumbers,
 } from './segmented-field-values';
+import { getFieldAccess } from './segmented-field-view';
 import type {
   EditableUnit,
   SegmentedFieldContext,
@@ -172,7 +173,7 @@ function onKey<R extends string>(
   const { unit, key, today } = event;
   const action = segmentedFieldKeymap[key];
   if (action === 'previous' || action === 'next') return move(state, context, unit, action === 'next' ? 1 : -1);
-  if (context.readOnly === true) return { state, effects: {} };
+  if (getFieldAccess(context).readOnly) return { state, effects: {} };
   if (action === 'remove') return remove(state, context, event);
   const { min, max } = getLimits(unit, state.numbers, context);
   const current = state.numbers[unit];
@@ -271,7 +272,7 @@ function onFocus<R extends string>(
   context: SegmentedFieldContext,
   unit: EditableUnit,
 ): SegmentedFieldResult<R> {
-  if (context.disabled === true) return { state, effects: {} };
+  if (getFieldAccess(context).disabled) return { state, effects: {} };
   return { state: { ...state, focused: unit, typed: state.focused === unit ? state.typed : {} }, effects: {} };
 }
 
@@ -313,12 +314,14 @@ export function segmentedFieldReducer<R extends string = never>(
     case 'SEGMENT.FOCUS':
       return onFocus(state, context, event.unit);
     case 'SEGMENT.KEY':
-      return context.disabled === true || !context.units.includes(event.unit)
+      return getFieldAccess(context).disabled || !context.units.includes(event.unit)
         ? { state, effects: {} }
         : onKey(state, context, event);
-    case 'SEGMENT.TYPE':
-      return context.disabled === true || context.readOnly === true || !context.units.includes(event.unit)
+    case 'SEGMENT.TYPE': {
+      const { disabled, readOnly } = getFieldAccess(context);
+      return disabled || readOnly || !context.units.includes(event.unit)
         ? { state, effects: {} }
         : onType(state, context, event);
+    }
   }
 }

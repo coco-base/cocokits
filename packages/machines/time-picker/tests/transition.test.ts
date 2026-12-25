@@ -46,6 +46,8 @@ describe('opening', () => {
   it.each<{ by: string; props: Partial<TimePickerProps> }>([
     { by: 'disabled', props: { disabled: true } },
     { by: 'read only', props: { readOnly: true } },
+    { by: 'disabled by its Form field', props: { field: { state: { disabled: true } } } },
+    { by: 'read only by its Form field', props: { field: { state: { readOnly: true } } } },
     { by: 'an empty options list', props: { options: [] } },
     { by: 'options none of which is a time', props: { options: [{ value: 'x', label: 'x' }] } },
   ])('never opens while $by', ({ props }) => {
@@ -82,6 +84,8 @@ describe('the open model set from code', () => {
   it.each<{ by: string; props: Partial<TimePickerProps> }>([
     { by: 'disabled', props: { disabled: true } },
     { by: 'read only', props: { readOnly: true } },
+    { by: 'disabled by its Form field', props: { field: { state: { disabled: true } } } },
+    { by: 'read only by its Form field', props: { field: { state: { readOnly: true } } } },
     { by: 'empty', props: { options: [] } },
   ])('is turned back to closed while $by', ({ props }) => {
     expect(run(picker({ ...base, ...props }), { type: 'OPEN.SYNC', open: true })?.open).toEqual({

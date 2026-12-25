@@ -1,5 +1,11 @@
 import { dataAttr } from '@cocokits/utils';
-import { getFormFieldControlProps, groupLabelledBy, type FormFieldRootProps } from '../form-field';
+import {
+  getFormFieldControlProps,
+  groupLabelledBy,
+  resolveFormFieldState,
+  type FormFieldRootProps,
+  type FormFieldState,
+} from '../form-field';
 import {
   formatDigits,
   getDayPeriodTexts,
@@ -57,6 +63,16 @@ function unitText(unit: EditableUnit, state: SegmentedFieldState, context: Segme
  */
 function rootId(context: SegmentedFieldContext): string {
   return nonEmpty(context.id) ?? context.field?.ids?.control ?? context.generatedId;
+}
+
+/**
+ * Whether the field is disabled or read only, by its own props OR by its Form field.
+ *
+ * @param context - The field.
+ * @returns The resolved facts.
+ */
+export function getFieldAccess(context: SegmentedFieldContext): Pick<FormFieldState, 'disabled' | 'readOnly'> {
+  return resolveFormFieldState(context.field?.state, context);
 }
 
 /**

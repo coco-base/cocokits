@@ -1,5 +1,5 @@
 import { resolveSelectMoveTarget } from '../select';
-import { getListState } from './time-picker-state';
+import { getListState, isInteractive } from './time-picker-state';
 import type { TimePickerEvent, TimePickerKeyBinding, TimePickerState } from './time-picker.types';
 
 /**
@@ -31,9 +31,6 @@ export const timePickerKeymap: readonly TimePickerKeyBinding[] = [
   { keys: ['Tab'], when: 'open', alt: 'no', intent: 'tab', row: 'Tab, Shift+Tab' },
   { keys: ['Escape'], when: 'open', alt: 'no', intent: 'escape', row: 'Escape' },
 ];
-
-const interactive = (state: TimePickerState): boolean =>
-  state.context.disabled !== true && state.context.readOnly !== true;
 
 /** What a key stands for: the event to send (if any) and whether the key's default action must be stopped. */
 interface KeyResult {
@@ -86,7 +83,7 @@ export function createTimePickerKeyDown(
   send: (event: TimePickerEvent) => void,
 ): (event: KeyboardEvent) => void {
   return (event) => {
-    if (!interactive(state) || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return;
+    if (!isInteractive(state) || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return;
     if (event.shiftKey && event.key.length > 1 && event.key !== 'Tab') return;
     const binding = find(state, event);
     if (binding === undefined) return;
@@ -111,7 +108,7 @@ export function createTimePickerSegmentKeyDown(
 ): (event: KeyboardEvent) => boolean {
   return (event) => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.shiftKey) return false;
-    if (event.key === 'ArrowDown' && event.altKey && interactive(state)) {
+    if (event.key === 'ArrowDown' && event.altKey && isInteractive(state)) {
       event.preventDefault();
       send({ type: 'SEGMENT.OPEN', event });
       return true;

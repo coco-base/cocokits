@@ -1,6 +1,6 @@
 import { createTime, withTimePart, type Time } from '@cocokits/cdk/date';
 import { isSelectItemVisible } from '../select';
-import { getListState, startHighlight } from './time-picker-state';
+import { getListState, isInteractive, startHighlight } from './time-picker-state';
 import type {
   TimePickerEvent,
   TimePickerInitialHighlight,
@@ -11,9 +11,6 @@ import type {
 
 type Dismiss = Extract<TimePickerEvent, { type: 'LIST.DISMISS' }>;
 type Item = TimePickerState['items'][number];
-
-const interactive = (state: TimePickerState): boolean =>
-  state.context.disabled !== true && state.context.readOnly !== true;
 
 const findItem = (state: TimePickerState, key: string | undefined): Item | undefined =>
   state.listItems().find((candidate) => candidate.key === key);
@@ -28,7 +25,7 @@ function opened(state: TimePickerState, initial: TimePickerInitialHighlight): Ti
 
 /** Opens by a press or a key. A disabled or read-only picker never opens, nor one with no option. */
 function openList(state: TimePickerState, initial: TimePickerInitialHighlight): TimePickerTransition | null {
-  if (state.open || !interactive(state) || state.listItems().length === 0) return null;
+  if (state.open || !isInteractive(state) || state.listItems().length === 0) return null;
   return opened(state, initial);
 }
 
@@ -71,7 +68,7 @@ function chooseHighlighted(state: TimePickerState): TimePickerTransition | null 
 
 /** Alt+ArrowDown on a segment: opens the list if closed and moves focus to the trigger. */
 function openFromSegment(state: TimePickerState): TimePickerTransition | null {
-  if (!interactive(state) || state.listItems().length === 0) return null;
+  if (!isInteractive(state) || state.listItems().length === 0) return null;
   return state.open ? { focus: 'trigger' } : { ...opened(state, 'selected'), focus: 'trigger' };
 }
 
@@ -89,7 +86,7 @@ function pointerMove(state: TimePickerState, key: string): TimePickerTransition 
 /** The open model was written from outside: the highlight follows it; a picker that cannot open refuses. */
 function sync(state: TimePickerState, open: boolean): TimePickerTransition | null {
   if (!open) return state.highlighted === undefined ? null : { highlight: null };
-  if (!interactive(state) || state.listItems().length === 0) return closedBy('trigger');
+  if (!isInteractive(state) || state.listItems().length === 0) return closedBy('trigger');
   return { highlight: startHighlight(state, 'selected'), reveal: true };
 }
 

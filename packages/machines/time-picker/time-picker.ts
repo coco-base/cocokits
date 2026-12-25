@@ -2,7 +2,7 @@ import { getFieldSegments, getSegmentProps, getSegmentedFieldProps } from '../da
 import { groupLabelledBy } from '../form-field';
 import { getSelectOptionProps, selectItemId, type SelectListClasses } from '../select';
 import { createTimePickerKeyDown, createTimePickerSegmentKeyDown } from './time-picker-keyboard';
-import { getListState } from './time-picker-state';
+import { getListState, isInteractive } from './time-picker-state';
 import { timePickerAnatomy } from './time-picker.anatomy';
 import type { TimePickerEvent, TimePickerParts, TimePickerState, TimePickerTriggerProps } from './time-picker.types';
 
@@ -48,7 +48,7 @@ export function getTimePickerProps(state: TimePickerState, send: (event: TimePic
   const id = base.root.id;
   const contentId = `${id}-content`;
   const dataState = state.open ? 'open' : 'closed';
-  const interactive = base.root['data-disabled'] === undefined && base.root['data-readonly'] === undefined;
+  const interactive = isInteractive(state);
   const labelledBy = groupLabelledBy(context, context.field);
   const triggerId = `${id}-trigger`;
   const active = state.open ? state.items.find((item) => item.key === state.highlighted) : undefined;

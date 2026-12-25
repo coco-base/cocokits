@@ -1,5 +1,6 @@
 import { toTime, type Time } from '@cocokits/cdk/date';
 import { createSegmentedFieldState, type SegmentedFieldContext } from '../date-field';
+import { resolveFormFieldState } from '../form-field';
 import { resolveSelectHighlight, type SelectItem, type SelectListState } from '../select';
 import { getTimeFieldContext, type TimeFieldProps } from '../time-field';
 import {
@@ -134,6 +135,12 @@ export function createTimePickerState(props: TimePickerProps, tracked: TimePicke
     align: props.align,
     diagnostics: diagnose(props, countItems(props, context)),
   };
+}
+
+/** Whether the picker acts: neither it nor its Form field is disabled or read only. */
+export function isInteractive(state: TimePickerState): boolean {
+  const { disabled, readOnly } = resolveFormFieldState(state.context.field?.state, state.context);
+  return !disabled && !readOnly;
 }
 
 /**
