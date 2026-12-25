@@ -355,8 +355,9 @@ export interface DatePickerRootProps extends DatePickerBaseRootProps {
    * The value: a `Date`, an ISO text, or `null` for no day. Setting it makes the picker controlled.
    *
    * @remarks
-   * If you do not update it after `onValueChange`, the old value stays. A picker with some segments filled has no
-   * value yet, so it holds `null`. Picking a day keeps the time of the old value, and starts at 00:00 from `null`.
+   * If you do not update it after `onValueChange`, the old value stays. A half-filled picker keeps the last value, or
+   * holds `null` when it had none; clearing every segment gives `null`. Picking a day keeps the time of the old value,
+   * and starts at 00:00 from `null`.
    *
    * @cckSemantic *.value
    * @defaultValue null
@@ -420,8 +421,9 @@ export interface DateRangePickerRootProps extends DatePickerBaseRootProps {
    * `Date` or an ISO text.
    *
    * @remarks
-   * If you do not update it after `onValueChange`, the old value stays. The value is a range only while both fields
-   * are complete. A range whose start is after its end is kept, and the picker is invalid.
+   * If you do not update it after `onValueChange`, the old value stays. A range is reported when both fields are
+   * complete, and `null` when both are empty; a half-typed range keeps the last value. A range whose start is after
+   * its end is kept, and the picker is invalid.
    *
    * @cckSemantic *.value
    * @defaultValue null

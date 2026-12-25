@@ -140,16 +140,16 @@ export interface DatePickerContentProps extends PopoverContentProps {
    */
   readonly align?: OverlayAlign | undefined;
   /**
-   * The gap in pixels between the trigger and the content. When not set, the content takes the `--side-offset` value
-   * of the theme.
+   * The gap in pixels between the box of the picker and the content. When not set, the content takes the
+   * `--side-offset` value of the theme.
    *
    * @cckSemantic none
    * @cckParity Not available in every framework.
    */
   readonly sideOffset?: number | undefined;
   /**
-   * How far, in pixels, the content moves along the edge of the trigger, away from the aligned edge. It has no effect
-   * with `align="center"`. When not set, the content is not moved.
+   * How far, in pixels, the content moves along the edge of the box of the picker, away from the aligned edge. It has
+   * no effect with `align="center"`. When not set, the content is not moved.
    *
    * @defaultValue 0
    * @cckSemantic none

@@ -22,9 +22,10 @@ function DateRangePickerRootImpl(props: DateRangePickerRootProps): ReactElement 
  * With no children, the root draws the default layout. Write the parts out to change it: `Field`, `Segment`,
  * `Trigger`, `TriggerIcon`, `Content` and `Calendar`.
  *
- * The value is a `Date`, or `null` while a segment is empty. Picking a day changes only the date part, so a `Date`
- * that has a time keeps it. Control it with `value` and `onValueChange`, or set `defaultValue`. A `min`, a `max` or an
- * unavailable day never stops the user typing: the date is kept, and the picker is invalid.
+ * The value is a `Date` or `null`. A half-filled picker keeps the last value, or holds `null` when it had none;
+ * clearing every segment gives `null`. Picking a day changes only the date part, so a `Date` that has a time keeps
+ * it. Control it with `value` and `onValueChange`, or set `defaultValue`. A `min`, a `max` or an unavailable day
+ * never stops the user typing: the date is kept, and the picker is invalid.
  *
  * Alt and Arrow Down in a segment open the popup. The popup is modal; Escape closes it and focus returns to the
  * trigger.
