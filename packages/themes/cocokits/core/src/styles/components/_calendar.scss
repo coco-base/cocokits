@@ -3,9 +3,10 @@
 // Calendar rules, for the Calendar and the Range calendar. Wrapped in `@layer cocokits` by the entries that include
 // this mixin. Reads only its own --cck-calendar-* tokens. The root is a wrapping row: the header takes the whole
 // first line (its own width counts for nothing, so the root is as wide as its months) and each month is one table.
-// A table is seven day columns wide in every view, so the month and the year view lay their cells out four to a
-// row on the same width; in a container narrower than a month the table shrinks to it and the day columns narrow. Hover and press are a state layer (the day color mixed into nothing), so no color token
-// per state exists. The disabled root dims as a whole; its parts do not dim a second time. No motion.
+// A table takes its width from its cells: seven day columns, or four wider ones in the month and year views, the same
+// width. It has no percentage width of its own; in a container narrower than a month it shrinks to it and the day
+// columns narrow. Hover and press are a state layer (the day color mixed into nothing), so no color token per state
+// exists. The disabled root dims as a whole; its parts do not dim a second time. No motion.
 @mixin rules {
   .cck-calendar {
     box-sizing: border-box;
@@ -168,10 +169,12 @@
 
   .cck-calendar__grid {
     box-sizing: border-box;
-    flex: none;
-    table-layout: fixed;
-    // Seven day columns, or the root when that is narrower: the day columns narrow with it.
-    inline-size: min(calc(7 * var(--cck-calendar-day-size)), 100%);
+    flex: 0 1 auto;
+    table-layout: auto;
+    // As wide as its columns, at most the root: a percentage width here would make the root's own width circular.
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     border-collapse: collapse;
     border-spacing: 0;
   }
@@ -179,6 +182,8 @@
   .cck-calendar__head-cell {
     box-sizing: border-box;
     block-size: var(--cck-calendar-weekday-size);
+    // A long weekday name is clipped and widens no column.
+    max-inline-size: 0;
     padding: 0;
     color: var(--cck-calendar-weekday-color);
     font-weight: var(--cck-calendar-weekday-font-weight);
@@ -193,8 +198,14 @@
 
   .cck-calendar__cell {
     box-sizing: border-box;
+    inline-size: var(--cck-calendar-day-size);
     padding: 0;
     text-align: center;
+  }
+
+  // The month and year views lay four cells to a row over the width of seven days.
+  :where(.cck-calendar:not([data-view='day'])) .cck-calendar__cell {
+    inline-size: calc(7 * var(--cck-calendar-day-size) / 4);
   }
 
   .cck-calendar__cell-trigger {
@@ -277,7 +288,7 @@
 
     // A day inside the shown range (a Range calendar, day view): the container fill, no rounding.
     // The context and the :not() weigh nothing, so the forced-colors rules below are not outweighed.
-    :where(.cck-calendar[data-range] .cck-calendar__grid[data-view='day'])
+    :where(.cck-calendar[data-range][data-view='day'])
       &[data-selected]:where(:not([data-range-start], [data-range-end])) {
       border-radius: 0;
       background-color: var(--cck-calendar-range-bg);
@@ -340,8 +351,13 @@
 
       &[data-disabled],
       &[data-unavailable] {
-        color: GrayText;
         opacity: 1;
+      }
+
+      // A selected day keeps HighlightText, also when it is disabled or unavailable.
+      &[data-disabled]:where(:not([data-selected], [data-range-start], [data-range-end])),
+      &[data-unavailable]:where(:not([data-selected], [data-range-start], [data-range-end])) {
+        color: GrayText;
       }
 
       &:focus-visible {

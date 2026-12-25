@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import {
   declarationsOf,
@@ -55,7 +56,25 @@ describe('calendar output', () => {
   it('lets a month shrink to its container, so nothing scrolls sideways in a narrow preview', () => {
     expect(rule('.cck-calendar')).not.toContain('min-inline-size');
     expect(rule('.cck-calendar')).toContain('max-inline-size: 100%');
-    expect(rule('.cck-calendar__grid')).toContain('inline-size: min(7 * var(--cck-calendar-day-size), 100%)');
+    const grid = rule('.cck-calendar__grid');
+    expect(grid).toContain('table-layout: auto');
+    expect(grid).toContain('min-inline-size: 0');
+    expect(grid).toContain('max-inline-size: 100%');
+    expect(grid).toContain('flex: 0 1 auto');
+  });
+
+  it('gives the table no percentage width of its own, so the root is as wide as its months', () => {
+    const grid = rule('.cck-calendar__grid');
+    expect(grid).toMatch(/(?<![\w-])inline-size: auto/);
+    expect(grid).not.toMatch(/(?<![\w-])(?:inline-size|width):[^;]*%/);
+  });
+
+  it('sizes the columns from the cells: a day wide, four to a row of the same width in month and year', () => {
+    expect(rule('.cck-calendar__cell')).toContain('inline-size: var(--cck-calendar-day-size)');
+    expect(rule(':where(.cck-calendar:not([data-view=day])) .cck-calendar__cell')).toContain(
+      'inline-size: calc(7 * var(--cck-calendar-day-size) / 4)',
+    );
+    expect(rule('.cck-calendar__head-cell')).toContain('max-inline-size: 0');
   });
 
   it('uses no motion', () => {
@@ -80,7 +99,7 @@ describe('calendar look', () => {
   });
 
   it('gives each month one table of seven day columns, and the header the whole first line', () => {
-    expect(rule('.cck-calendar__grid')).toContain('min(7 * var(--cck-calendar-day-size), 100%)');
+    expect(rule('.cck-calendar__grid')).toContain('table-layout: auto');
     expect(rule('.cck-calendar__header')).toContain('flex: 0 0 100%');
     expect(rule('.cck-calendar__header')).toContain('contain: inline-size');
     expect(rule('.cck-calendar')).toContain('column-gap: var(--cck-calendar-gap)');
@@ -142,7 +161,7 @@ describe('calendar look', () => {
   it('fills a day inside a range with the container colors and no rounding', () => {
     const inside = declarationsOf(
       entryCss,
-      ':where(.cck-calendar[data-range] .cck-calendar__grid[data-view=day]) .cck-calendar__cell-trigger[data-selected]:where(:not([data-range-start], [data-range-end]))',
+      ':where(.cck-calendar[data-range][data-view=day]) .cck-calendar__cell-trigger[data-selected]:where(:not([data-range-start], [data-range-end]))',
     );
     expect(inside).toContain('background-color: var(--cck-calendar-range-bg)');
     expect(inside).toContain('border-radius: 0');
@@ -260,7 +279,7 @@ describe('calendar forced colors', () => {
   });
 
   it('puts the context of the inside-range rule in :where(), so it adds no weight', () => {
-    expect(entryCss).toContain(':where(.cck-calendar[data-range] .cck-calendar__grid[data-view=day])');
+    expect(entryCss).toContain(':where(.cck-calendar[data-range][data-view=day])');
   });
 
   it('reads a range from the data-range of the root and has no ARIA selector', () => {
@@ -273,5 +292,33 @@ describe('calendar forced colors', () => {
     expect(forced).toContain('solid CanvasText');
     expect(forced).toContain('color: GrayText');
     expect(forced).toContain('outline-color: Highlight');
+  });
+
+  const grayRules = [...forced.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{([^}]*)\}/g)]
+    .filter((match) => match[1].includes('__cell-trigger') && match[2].includes('color: GrayText'))
+    .flatMap((match) => match[1].split(/,(?![^(]*\))/).map((item) => item.trim()));
+
+  const day = (...attributes: string[]): Element => {
+    const element = document.createElement('button');
+    element.className = 'cck-calendar__cell-trigger';
+    for (const attribute of attributes) element.setAttribute(attribute, '');
+    return element;
+  };
+
+  it.each(['data-disabled', 'data-unavailable'])('keeps GrayText for a %s day that is not selected', (state) => {
+    expect(grayRules.some((selector) => day(state).matches(selector))).toBe(true);
+  });
+
+  it.each(
+    ['data-selected', 'data-range-start', 'data-range-end'].flatMap((selection) =>
+      ['data-disabled', 'data-unavailable'].map((state) => [selection, state]),
+    ),
+  )('sets no GrayText on a %s day that is %s', (selection, state) => {
+    expect(grayRules.filter((selector) => day(selection, state).matches(selector))).toEqual([]);
+  });
+
+  it('keeps a disabled or unavailable day opaque, selected or not', () => {
+    expect(declarationsOfAll(forced, '.cck-calendar__cell-trigger[data-disabled]')).toContain('opacity: 1');
+    expect(declarationsOfAll(forced, '.cck-calendar__cell-trigger[data-unavailable]')).toContain('opacity: 1');
   });
 });
