@@ -123,6 +123,23 @@ describe('coerceDate', () => {
     expect([date?.getHours(), date?.getMinutes(), date?.getSeconds()]).toEqual([0, 0, 0]);
   });
 
+  it.each([
+    // 2 April has a midnight in 2024, but had none in 2000
+    { zone: 'America/Havana', value: '2024-04-02', expected: [2024, 4, 2, 0, 0, 0, 0] },
+    // no midnight: moves forward as native Date does
+    { zone: 'America/Havana', value: '2024-03-10', expected: [2024, 3, 10, 1, 0, 0, 0] },
+    // the zone skipped this whole day
+    { zone: 'Pacific/Apia', value: '2011-12-30', expected: [2011, 12, 31, 0, 0, 0, 0] },
+  ])('$zone: $value follows the rules of its own year', ({ zone, value, expected }) => {
+    process.env['TZ'] = zone;
+    expect(parts(coerceDate(value) ?? new Date(NaN))).toEqual(expected);
+  });
+
+  it('an instant on a day the local zone skipped is that instant', () => {
+    process.env['TZ'] = 'Pacific/Apia';
+    expect(coerceDate('2011-12-30T12:00:00Z')?.toISOString()).toBe('2011-12-30T12:00:00.000Z');
+  });
+
   it('a valid Date is returned as a copy', () => {
     const date = new Date(2024, 0, 1);
     const result = coerceDate(date);

@@ -9,8 +9,7 @@ const formatters = new Map<string, NumberFormatter>();
 const parsers = new Map<string, NumberParser>();
 
 /**
- * Formats a number for a locale. The formatter is cached by locale and options, so repeated calls cost one
- * construction.
+ * Formats a number for a locale. The formatter is cached by locale and options.
  *
  * @param value - The number to format.
  * @param locale - A BCP 47 tag such as `de-DE`.
