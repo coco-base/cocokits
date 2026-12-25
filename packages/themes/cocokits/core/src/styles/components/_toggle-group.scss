@@ -99,6 +99,9 @@
     padding: 0;
     border: 0;
     box-shadow: var(--cck-toggle-shadow);
+    // A stacking context, so the `z-index` of its pressed and focused Toggles stays inside the group and never
+    // paints over content around it, such as a sticky table header.
+    isolation: isolate;
 
     &[data-disabled] {
       box-shadow: none;

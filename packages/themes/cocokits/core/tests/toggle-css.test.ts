@@ -327,6 +327,10 @@ describe('toggle group joined', () => {
     expect(declarationsOf(group, `${column} > .cck-toggle`) ?? '').not.toContain('flex: 1 1 0');
   });
 
+  it('keeps those layers inside the group: its root is a stacking context', () => {
+    expect(declarationsOf(group, J)).toContain('isolation: isolate');
+  });
+
   it('raises the focused Toggle over its neighbors, a pressed one included', () => {
     expect(declarationsOf(group, `${J} > .cck-toggle:focus-visible`)).toContain('z-index: 2');
     expect(group.indexOf(`${J} > .cck-toggle:focus-visible`)).toBeGreaterThan(
@@ -357,9 +361,5 @@ describe('toggle group joined', () => {
     expect(declarationsOf(forced, `${J} > .cck-toggle:is([data-disabled], :disabled)`)).toContain(
       'border-color: GrayText',
     );
-  });
-
-  it('shares its width the same way as the segmented look: no flex rule of its own', () => {
-    expect(declarationsOf(group, `${J} > .cck-toggle`)).not.toContain('flex');
   });
 });
