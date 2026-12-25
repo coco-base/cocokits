@@ -96,7 +96,8 @@ interface DatePickerParts {
     '[attr.name]': 'null',
     '(focusin)': 'onFocusIn($event)',
     '(focusout)': 'onFocusOut($event)',
-    '(click)': 'onClick($event)',
+    '(mousedown)': 'onPress($event)',
+    '(click)': 'onPress($event)',
   },
 })
 export abstract class CckDatePickerBase<V extends Date | DateRange>
@@ -167,7 +168,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
     computation: () => false,
   });
   private readonly generatedId = computed(() => this.idGenerator.getId(datePickerAnatomy.classes.root));
-  private readonly cannotOpen = computed(() => this.facts().disabled === true || this.facts().readOnly === true);
+  private readonly cannotOpen = computed(() => this.triggerProps().disabled === true);
 
   /** What the machine needs: the facts of the control, the author's inputs and the state. */
   protected readonly context = computed<DatePickerContext>(() => {
@@ -296,7 +297,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
       });
     });
     effect(() => {
-      if (this.cannotOpen())
+      if (this.openState() && this.cannotOpen())
         untracked(() => {
           this.openState.set(false);
         });
@@ -427,12 +428,12 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
     this.onBlur();
   }
 
-  /** A press on the box outside a segment, the trigger and the popup focuses the first segment. */
-  protected onClick(event: MouseEvent): void {
+  /** A press on the box outside a segment and the trigger takes no focus off a segment, and focuses the first one. */
+  protected onPress(event: MouseEvent): void {
     const target = event.target;
-    if (target instanceof Element && target.closest('button, [role="spinbutton"]') === null) {
-      this.focusSegment('start', 'first');
-    }
+    if (!(target instanceof Element) || target.closest('button, [role="spinbutton"]') !== null) return;
+    if (event.type === 'click') this.focusSegment('start', 'first');
+    else if (!this.parts().root['aria-disabled']) event.preventDefault();
   }
 
   private commit(value: DatePickerValue, event: Event | null): void {
