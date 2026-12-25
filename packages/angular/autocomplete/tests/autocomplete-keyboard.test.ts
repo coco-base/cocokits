@@ -45,25 +45,31 @@ describe('Autocomplete: keyboard', () => {
 
   it('ignores any key while composing: neither the list nor the highlight changes', async () => {
     const user = userEvent.setup();
-    await render(Host);
+    const { fixture } = await render(Host);
     expect(press('ArrowDown', { isComposing: true })).toBe(false);
+    await fixture.whenStable();
     expect(open()).toBe(false);
     await user.click(input());
     await screen.findByRole('listbox');
     expect(press('ArrowDown', { isComposing: true })).toBe(false);
-    expect(press('Escape', { isComposing: true })).toBe(false);
-    expect(open()).toBe(true);
+    await fixture.whenStable();
     expect(input().hasAttribute('aria-activedescendant')).toBe(false);
+    expect(press('Escape', { isComposing: true })).toBe(false);
+    await fixture.whenStable();
+    expect(open()).toBe(true);
   });
 
   it('leaves Enter to the browser while closed, and while open with no highlight', async () => {
     const user = userEvent.setup();
-    await render(Host);
+    const { fixture } = await render(Host);
     input().focus();
     expect(press('Enter')).toBe(false);
+    await fixture.whenStable();
+    expect(open()).toBe(false);
     await user.click(input());
     await screen.findByRole('listbox');
     expect(press('Enter')).toBe(false);
+    await fixture.whenStable();
     expect(open()).toBe(true);
   });
 
@@ -96,15 +102,19 @@ describe('Autocomplete: keyboard', () => {
   describe.each(['closed', 'open'])('with the list %s', (state) => {
     it.each(EDITING_KEYS)('never takes %s: text editing is left to the browser', async (key) => {
       const user = userEvent.setup();
-      await render(Host);
+      const { fixture } = await render(Host);
       if (state === 'open') {
         await user.click(input());
+        await screen.findByRole('listbox');
         await user.keyboard('{ArrowDown}');
       } else {
         input().focus();
       }
+      await fixture.whenStable();
       const before = activeName();
+      expect(before).toBe(state === 'open' ? 'Cake' : '');
       expect(press(key)).toBe(false);
+      await fixture.whenStable();
       expect(open()).toBe(state === 'open');
       expect(activeName()).toBe(before);
     });
