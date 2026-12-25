@@ -364,6 +364,22 @@ describe('Number field in a form field and config', () => {
     expect(described.split(' ')).toHaveLength(2);
   });
 
+  it('becomes dirty by the change of the value, not by typing', async () => {
+    const { container, fixture } = await render(
+      `<cck-form-field><cck-number-field><input cckNumberFieldInput aria-label="Q" /></cck-number-field></cck-form-field>`,
+      { imports },
+    );
+    const owners = ['cck-number-field', 'cck-form-field'].map((tag) => container.querySelector(tag));
+    const dirty = (): (boolean | undefined)[] => owners.map((owner) => owner?.hasAttribute('data-dirty'));
+    const user = userEvent.setup();
+    await user.type(input(), '7');
+    await settle(fixture);
+    expect(dirty()).toEqual([false, false]);
+    await user.tab();
+    await settle(fixture);
+    expect(dirty()).toEqual([true, true]);
+  });
+
   it('merges labels: the input, then the field config, then the English default', async () => {
     await render(
       `<cck-number-field [labels]="{ increment: 'Up' }"><button cckNumberFieldDecrement></button><input cckNumberFieldInput aria-label="q" /><button cckNumberFieldIncrement></button></cck-number-field>`,
