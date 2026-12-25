@@ -6,6 +6,7 @@ import {
   flattenTree,
   getTreeProps,
   resolveTreeFocusTarget,
+  resolveTreeTabStop,
   transitionTree,
   treeAnatomy,
   treeCascades,
@@ -97,8 +98,8 @@ function TreeRootImpl<T>({
   );
 
   const readText = useCallback((key: string): string => elements.get(key)?.textContent ?? '', [elements]);
-  const machineState = useMemo<MachineState>(
-    () => ({
+  const machineState = useMemo<MachineState>(() => {
+    const state: MachineState = {
       id,
       nodes,
       selectionMode,
@@ -114,25 +115,25 @@ function TreeRootImpl<T>({
       activeKey,
       readText,
       typeahead,
-    }),
-    [
-      id,
-      nodes,
-      selectionMode,
-      value,
-      propagateSelect,
-      bubbleSelect,
-      items,
-      getKey,
-      getChildren,
-      expandedKeys,
-      nodeConfig,
-      facts,
-      activeKey,
-      readText,
-      typeahead,
-    ],
-  );
+    };
+    return { ...state, tabStop: resolveTreeTabStop(state) };
+  }, [
+    id,
+    nodes,
+    selectionMode,
+    value,
+    propagateSelect,
+    bubbleSelect,
+    items,
+    getKey,
+    getChildren,
+    expandedKeys,
+    nodeConfig,
+    facts,
+    activeKey,
+    readText,
+    typeahead,
+  ]);
 
   // Read by `dispatch` and by the focus rule, which handlers and effects call.
   const latest = useRef<Latest>({ machineState, setValue, setExpanded });

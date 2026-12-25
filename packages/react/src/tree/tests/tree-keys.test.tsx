@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Tree } from '../index';
+import { Tree, type TreeItemProps } from '../index';
 import { Example, files, getChildren, getKey, indicator, item, keys, selectedKeys, type FileItem } from './fixtures';
 
 afterEach(() => {
@@ -13,6 +14,58 @@ afterEach(() => {
 const active = (): string | null => (document.activeElement as HTMLElement | null)?.dataset.testid ?? null;
 
 describe('Tree keys', () => {
+  const renderForms: readonly { readonly form: string; readonly render: TreeItemProps['render'] }[] = [
+    { form: 'element', render: <div id="own" /> },
+    { form: 'function', render: (props): ReactElement => <div {...props} id="own" /> },
+  ];
+
+  it.each(renderForms)('keeps the keys of an item with its own id, render as $form', async ({ render: own }) => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <Tree.Root<FileItem>
+        aria-label="Files"
+        selectionMode="multiple"
+        items={files}
+        getKey={getKey}
+        getChildren={getChildren}
+        onValueChange={onValueChange}
+      >
+        {(nodes) =>
+          nodes.map((node) => (
+            <Tree.Item
+              key={node.key}
+              node={node}
+              data-testid={node.key}
+              {...(node.key === 'docs' ? { render: own } : {})}
+            >
+              {node.item.name}
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.preventDefault(); // keeps the click from the item, so only the keys are under test
+                }}
+              >
+                act
+              </button>
+            </Tree.Item>
+          ))
+        }
+      </Tree.Root>,
+    );
+    expect(item('docs').id).toBe('own');
+    item('docs').focus();
+    await user.keyboard(' ');
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(['docs'], expect.anything());
+    await user.keyboard('{ArrowDown}');
+    expect(active()).toBe('lazy');
+    const button = item('docs').querySelector('button');
+    button?.focus();
+    await user.keyboard(' ');
+    expect(document.activeElement).toBe(button);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+
   it('leaves the keys of a button inside an item to the button', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

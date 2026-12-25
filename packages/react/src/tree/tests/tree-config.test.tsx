@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigProvider } from '@cocokits/react-core';
 import { TreeConfigProvider, type TreeConfig, type TreeNode, type TreeNodeConfig } from '../index';
@@ -70,6 +70,35 @@ describe('Tree nodeConfig, from each level', () => {
     const nodeConfig = vi.fn(() => ({}));
     render(<Example nodeConfig={nodeConfig} />);
     expect(nodeConfig).toHaveBeenCalledWith(expect.objectContaining({ key: 'docs', level: 1, hasChildren: true }));
+  });
+});
+
+describe('Tree tab stop, from a new nodeConfig', () => {
+  const locking =
+    (key: string | null) =>
+    (node: TreeNode): TreeNodeConfig => ({ disabled: node.key === key });
+  const tabStops = (): (string | undefined)[] =>
+    [...document.querySelectorAll<HTMLElement>('[tabindex="0"]')].map((element) => element.dataset.testid);
+
+  it.each([
+    { name: 'the first node', key: 'src', value: [], focus: null },
+    { name: 'the selected node, with no active node', key: 'docs', value: ['docs'], focus: null },
+    { name: 'the active node', key: 'zeta', value: [], focus: 'zeta' },
+  ])('returns to $name once it is unlocked', ({ key, value, focus }) => {
+    const tree = (locked: string | null) => (
+      <Example selectionMode="single" defaultValue={value} nodeConfig={locking(locked)} />
+    );
+    const { rerender } = render(tree(null));
+    if (focus !== null) {
+      act(() => {
+        item(focus).focus();
+      });
+    }
+    rerender(tree(key));
+    expect(tabStops()).toHaveLength(1);
+    expect(tabStops()).not.toContain(key);
+    rerender(tree(null));
+    expect(tabStops()).toEqual([key]);
   });
 });
 

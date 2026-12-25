@@ -99,7 +99,7 @@ function TreeItemImpl({
     },
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
       start(event.nativeEvent);
-      onKeyDown(event.nativeEvent);
+      onKeyDown(event.nativeEvent, event.currentTarget);
     },
     // A disabled node takes no focus from a press.
     ...(isDisabled
