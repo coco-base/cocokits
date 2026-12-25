@@ -10,7 +10,7 @@ import {
   validateField,
   type MessageDialogField,
   type MessageDialogFieldValue,
-  type MessageDialogPress,
+  type MessageDialogOutcome,
   type MessageDialogType,
 } from '../index';
 
@@ -251,7 +251,7 @@ describe('MessageDialogFieldValue', () => {
 });
 
 describe('getMessageDialogAnswer', () => {
-  it.each<[MessageDialogType, MessageDialogPress, boolean | string | undefined]>([
+  it.each<[MessageDialogType, MessageDialogOutcome, boolean | string | undefined]>([
     ['alert', 'confirm', undefined],
     ['alert', 'cancel', undefined],
     ['alert', 'unanswered', undefined],
@@ -261,9 +261,9 @@ describe('getMessageDialogAnswer', () => {
     ['prompt', 'confirm', 'typed'],
     ['prompt', 'cancel', undefined],
     ['prompt', 'unanswered', undefined],
-  ])('answers a %s dialog on %s with %s', (type, press, answer) => {
+  ])('answers a %s dialog that ended as %s with %s', (type, outcome, answer) => {
     // The field value is given each time: only the confirm press of a Prompt may answer with it.
-    expect(getMessageDialogAnswer(type, press, 'typed')).toBe(answer);
+    expect(getMessageDialogAnswer(type, outcome, 'typed')).toBe(answer);
   });
 
   it('keeps an empty field value apart from a cancel', () => {

@@ -5,7 +5,7 @@ import type {
   MessageDialogFieldState,
   MessageDialogLabels,
   MessageDialogParts,
-  MessageDialogPress,
+  MessageDialogOutcome,
   MessageDialogState,
   MessageDialogType,
   MessageDialogValidate,
@@ -51,17 +51,17 @@ export function getMessageDialogProps(state: MessageDialogState): MessageDialogP
  * the confirm press, else `undefined`.
  *
  * @param type - The type of the dialog.
- * @param press - What ends the dialog.
+ * @param outcome - How the dialog ended.
  * @param value - The value the field of a Prompt holds; read only on its confirm press.
  * @returns The answer.
  */
 export function getMessageDialogAnswer<T = never>(
   type: MessageDialogType,
-  press: MessageDialogPress,
+  outcome: MessageDialogOutcome,
   value?: T,
 ): T | boolean | undefined {
-  if (type === 'confirm') return press === 'confirm';
-  return type === 'prompt' && press === 'confirm' ? value : undefined;
+  if (type === 'confirm') return outcome === 'confirm';
+  return type === 'prompt' && outcome === 'confirm' ? value : undefined;
 }
 
 function isMultiple(field: MessageDialogField<unknown>): boolean {

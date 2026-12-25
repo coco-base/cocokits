@@ -21,7 +21,7 @@ export type {
   MessageDialogOption,
   MessageDialogOptions,
   MessageDialogParts,
-  MessageDialogPress,
+  MessageDialogOutcome,
   MessageDialogRootProps,
   MessageDialogState,
   MessageDialogType,
