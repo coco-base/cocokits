@@ -5,6 +5,7 @@ import {
   shallowRef,
   toValue,
   watch,
+  watchSyncEffect,
   type ComputedRef,
   type MaybeRefOrGetter,
   type Ref,
@@ -244,25 +245,16 @@ export function useTableData<Row>(options: TableDataOptions<Row> = {}): TableDat
         ),
   );
   const length = computed(() => filtered.value?.length ?? 0);
-  // Rows that shrink below the page move the page to the last one; the write below keeps a later regrow from
-  // bringing the old page back.
-  const pageIndex = computed(() =>
-    filtered.value === undefined
-      ? state.value.pageIndex
-      : clampTablePageIndex(state.value.pageIndex, length.value, state.value.pageSize),
-  );
-  watch(
-    pageIndex,
-    (clamped) => {
-      if (clamped !== state.value.pageIndex) state.value = changeTableQuery(state.value, { pageIndex: clamped });
-    },
-    { flush: 'sync' },
-  );
-  const query = computed<TableQuery>((previous) => {
-    const next =
-      pageIndex.value === state.value.pageIndex ? state.value : { ...state.value, pageIndex: pageIndex.value };
-    return previous !== undefined && isSameTableQuery(previous, next) ? previous : next;
+  // With local rows the state never holds a page past the last one, so every later change starts from the page the
+  // user saw. Sync, so the start value, a write, `reset()` and rows that shrink are clamped before anything reads them.
+  watchSyncEffect(() => {
+    if (filtered.value === undefined) return;
+    const pageIndex = clampTablePageIndex(state.value.pageIndex, length.value, state.value.pageSize);
+    if (pageIndex !== state.value.pageIndex) state.value = changeTableQuery(state.value, { pageIndex });
   });
+  const query = computed<TableQuery>((previous) =>
+    previous !== undefined && isSameTableQuery(previous, state.value) ? previous : state.value,
+  );
 
   const served = useServedPage<Row>(
     load,
@@ -274,13 +266,13 @@ export function useTableData<Row>(options: TableDataOptions<Row> = {}): TableDat
   const rows = computed(() =>
     filtered.value === undefined
       ? served.page.value.rows
-      : pageTableRows(filteredRows.value, pageIndex.value, state.value.pageSize),
+      : pageTableRows(filteredRows.value, state.value.pageIndex, state.value.pageSize),
   );
   const total = computed(() => (filtered.value === undefined ? served.page.value.length : length.value));
 
   function field<Key extends keyof TableQuery>(key: Key): WritableComputedRef<TableQuery[Key]> {
     return computed({
-      get: () => (key === 'pageIndex' ? pageIndex.value : state.value[key]) as TableQuery[Key],
+      get: () => state.value[key],
       set: (next) => {
         state.value = changeTableQuery(state.value, { [key]: next });
       },

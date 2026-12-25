@@ -129,6 +129,78 @@ describe('useTableData, local rows', () => {
     expect([source.pageIndex.value, source.query.value.pageIndex]).toEqual([2, 2]);
   });
 
+  const many: readonly Order[] = Array.from({ length: 200 }, (_, index) => ({
+    id: `m${String(index)}`,
+    status: 'open',
+    total: index,
+  }));
+
+  it.each([
+    {
+      change: 'a write past the last page, then a smaller page size',
+      start: orders,
+      pageIndex: 2,
+      before: (data: TableData<Order>) => {
+        data.pageIndex.value = 9;
+      },
+      after: (data: TableData<Order>) => {
+        data.pageSize.value = 2;
+      },
+      expected: [2, 2],
+    },
+    {
+      change: 'a start value past the last page, then more rows',
+      start: orders,
+      pageIndex: 5,
+      before: () => undefined,
+      after: (_: TableData<Order>, rows: (next: readonly Order[]) => void) => {
+        rows(many);
+      },
+      expected: [2, 2],
+    },
+    {
+      change: 'a start value with no rows, then rows',
+      start: [],
+      pageIndex: 5,
+      before: () => undefined,
+      after: (_: TableData<Order>, rows: (next: readonly Order[]) => void) => {
+        rows(many);
+      },
+      expected: [0, 0],
+    },
+    {
+      change: 'reset() to a page past the last one, then a smaller page size',
+      start: orders,
+      pageIndex: 5,
+      before: (data: TableData<Order>) => {
+        data.pageIndex.value = 0;
+        data.reset();
+      },
+      after: (data: TableData<Order>) => {
+        data.pageSize.value = 2;
+      },
+      expected: [2, 2],
+    },
+  ])('keeps the page the user saw after $change', ({ start, pageIndex, before, after, expected }) => {
+    const data = shallowRef<readonly Order[]>(start);
+    const { source } = mount({ data, defaultQuery: { pageSize: 10, pageIndex } });
+    before(source);
+    expect(source.pageIndex.value).toBe(expected[0]);
+    after(source, (next) => {
+      data.value = next;
+    });
+    expect([source.pageIndex.value, source.query.value.pageIndex]).toEqual([expected[1], expected[1]]);
+  });
+
+  it('keeps the identity of query after a write past the last page and a reset() past it', () => {
+    const { source } = mount({ data: orders, defaultQuery: { pageSize: 10, pageIndex: 5 } });
+    const before = source.query.value;
+    source.pageIndex.value = 9;
+    source.pageIndex.value = 9;
+    source.reset();
+    expect(source.query.value).toBe(before);
+  });
+
   it('writes pageIndex and pageSize through their refs', () => {
     const { source } = mount({ data: orders, defaultQuery: { pageSize: 10 } });
     source.pageIndex.value = 1;
