@@ -103,6 +103,11 @@ export interface TreeState<T = unknown> {
   readonly itemFacts?: Readonly<Record<string, TreeItemFacts | undefined>> | undefined;
   /** The key of the node that last had focus. */
   readonly activeKey?: string | undefined;
+  /**
+   * The key of the tab stop, the one node with `tabindex="0"`. The adapter takes it from `resolveTreeTabStop` each
+   * time it builds the state. When not set, no node is a tab stop.
+   */
+  readonly tabStop?: string | undefined;
   /** The text content of an item, read by the adapter when a search needs it; used when no `textValue` is set. */
   readonly readText?: ((key: string) => string) | undefined;
   /** The type-to-find buffer, from the cdk. */
@@ -298,8 +303,12 @@ export interface TreeItemProps extends TreePartProps {
   readonly onClick: (event: Event) => void;
   /** Sends `ITEM.FOCUS`. */
   readonly onFocus: (event: Event) => void;
-  /** Sends the event of a handled key. */
-  readonly onKeyDown: (event: KeyboardEvent) => void;
+  /**
+   * Sends the event of a handled key, and ignores a key whose target is not the item element. The item element is
+   * the event's `currentTarget`; an adapter whose events are delegated, so `currentTarget` is not the item, passes
+   * the item element as `item`.
+   */
+  readonly onKeyDown: (event: KeyboardEvent, item?: EventTarget) => void;
 }
 
 /** Props of one item indicator. */

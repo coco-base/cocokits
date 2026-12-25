@@ -193,14 +193,12 @@ describe('tab stop of one state', () => {
   const flat: Item[] = Array.from({ length: 50 }, (_, index) => ({ id: `n${String(index)}` }));
   const counted = (locked: ReadonlySet<string>, over: Partial<TreeState<Item>> = {}) => {
     const nodeConfig = vi.fn((node: { key: string }) => ({ disabled: locked.has(node.key) }));
-    const state = stateOf({
-      items: flat,
-      nodes: flattenTree(flat, { getKey, getChildren, expandedKeys: [], value: [] }),
-      nodeConfig,
-      ...over,
-    });
-    const stops = (): string[] =>
-      state.nodes.filter((node) => getTreeItemProps(state, node, undefined, send).tabIndex === 0).map((n) => n.key);
+    const nodes = flattenTree(flat, { getKey, getChildren, expandedKeys: [], value: [] });
+    // A new state on every call, as an adapter builds one when the data `nodeConfig` reads changes.
+    const stops = (): string[] => {
+      const state = stateOf({ items: flat, nodes, nodeConfig, ...over });
+      return nodes.filter((node) => getTreeItemProps(state, node, undefined, send).tabIndex === 0).map((n) => n.key);
+    };
     return { nodeConfig, stops };
   };
   const firstHalf = new Set(flat.slice(0, 25).map((item) => item.id));
@@ -221,7 +219,7 @@ describe('tab stop of one state', () => {
     expect(nodeConfig.mock.calls.length).toBeLessThanOrEqual(3 * flat.length);
   });
 
-  it('moves the tab stop when nodeConfig disables its node for the same state', () => {
+  it('moves the tab stop when nodeConfig disables its node', () => {
     const locked = new Set<string>();
     const { stops } = counted(locked);
     expect(stops()).toEqual(['n0']);
@@ -235,6 +233,27 @@ describe('tab stop of one state', () => {
     expect(stops()).toEqual([]);
     locked.delete('n3');
     expect(stops()).toEqual(['n3']);
+  });
+
+  it.each([
+    ['the first node', {}, 'n0', 'n1'],
+    ['a selected node', { value: ['n30'] }, 'n30', 'n0'],
+    ['the active node', { activeKey: 'n40' }, 'n40', 'n0'],
+  ] as const)('makes %s the tab stop again once nodeConfig enables it', (_name, over, stop, meanwhile) => {
+    const locked = new Set<string>([stop]);
+    const { stops } = counted(locked, over);
+    expect(stops()).toEqual([meanwhile]);
+    locked.delete(stop);
+    expect(stops()).toEqual([stop]);
+  });
+
+  it.each([
+    ['the node the state names', 'docs', ['docs']],
+    ['no node without one', undefined, []],
+  ])('gives tabindex 0 to %s, resolving no other node', (_name, tabStop, expected) => {
+    const state = { ...stateOf(), tabStop };
+    const stops = state.nodes.filter((node) => itemProps(state, node.key).tabIndex === 0).map((node) => node.key);
+    expect(stops).toEqual(expected);
   });
 });
 

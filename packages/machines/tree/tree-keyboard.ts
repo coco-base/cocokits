@@ -1,5 +1,5 @@
 import { resolveNextIndex } from '@cocokits/cdk/roving-focus';
-import { resolveTreeEntries, treeItemId } from './tree-entries';
+import { resolveTreeEntries } from './tree-entries';
 import type { TreeEntry, TreeEvent, TreeKeyBinding, TreeKeyContext, TreeState } from './tree.types';
 
 /** The handled keys, as data. The meta keyboard table has one row for each `row` and `context`. */
@@ -22,10 +22,9 @@ export const treeKeymap: readonly TreeKeyBinding[] = [
 const shouldIgnore = (event: KeyboardEvent): boolean =>
   event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey;
 
-// By id, not `currentTarget`: a framework that delegates events hands on one whose `currentTarget` is not the item.
-function fromContent(event: KeyboardEvent, itemId: string): boolean {
-  const target = event.target as { readonly id?: string } | null;
-  return target !== null && target.id !== itemId;
+/** Whether the key was pressed on an element other than the item: content inside it. */
+function fromContent(event: KeyboardEvent, item: EventTarget | null): boolean {
+  return event.target !== null && event.target !== item;
 }
 
 /** The context a key is pressed in, from the facts of the focused node. */
@@ -145,16 +144,17 @@ const actions: Partial<Record<TreeKeyBinding['intent'], KeyAction>> = {
  * @param state - The tree state, with its facts and its typeahead.
  * @param key - The key of the item the handler is for.
  * @param send - Receives the event the key stands for.
- * @returns The handler.
+ * @returns The handler. It takes the event and, optionally, the item element; without it the item is the event's
+ * `currentTarget`. An adapter whose events are delegated, so `currentTarget` is not the item, passes the element.
  */
 export function createTreeItemKeyDown<T>(
   state: TreeState<T>,
   key: string,
   send: (event: TreeEvent) => void,
-): (event: KeyboardEvent) => void {
-  return (event) => {
+): (event: KeyboardEvent, item?: EventTarget) => void {
+  return (event, item) => {
     if (shouldIgnore(event) || (event.shiftKey && event.key.length > 1)) return;
-    if (fromContent(event, treeItemId(state.id, key))) return;
+    if (fromContent(event, item ?? event.currentTarget)) return;
     const entries = resolveTreeEntries(state);
     const index = entries.findIndex((entry) => entry.node.key === key);
     const entry = entries[index];

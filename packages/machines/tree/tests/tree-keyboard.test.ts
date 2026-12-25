@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createTreeItemKeyDown, treeItemId, treeKeymap, treeMeta, type TreeEvent, type TreeState } from '../index';
+import { createTreeItemKeyDown, treeKeymap, treeMeta, type TreeEvent, type TreeState } from '../index';
 import { fakeTypeahead, key, press, stateOf, type Item } from './fixtures';
 
 describe('keymap and meta', () => {
@@ -18,23 +18,38 @@ const lockUtil = { itemFacts: { util: { disabled: true } } };
 
 type Row = [name: string, at: string, keyName: string, expected: Partial<TreeEvent> | undefined, over?: object];
 
-describe('keys pressed in author content', () => {
-  it.each(['ArrowDown', 'ArrowLeft', 'Enter', ' ', 'a', '*'])('leaves %s on a child of the item alone', (keyName) => {
+describe('the element a key belongs to', () => {
+  const item = { id: 't1-item-src' };
+  const own = { id: 'own' };
+  const child = { id: '' };
+  const other = { id: 'root' };
+
+  function pressOn(target: object, currentTarget: object, passed?: object, keyName = 'ArrowDown') {
     const sent: TreeEvent[] = [];
-    const state = open({ typeahead: fakeTypeahead(0) });
     const event = key(keyName);
-    Object.defineProperty(event, 'target', { value: { id: '' } });
-    createTreeItemKeyDown(state, 'src', (own) => sent.push(own))(event);
-    expect(sent).toEqual([]);
-    expect(event.defaultPrevented).toBe(false);
+    Object.defineProperties(event, { target: { value: target }, currentTarget: { value: currentTarget } });
+    const state = open({ typeahead: fakeTypeahead(0) });
+    createTreeItemKeyDown(state, 'src', (next) => sent.push(next))(event, passed as EventTarget | undefined);
+    return { sent, event };
+  }
+
+  it.each(['ArrowDown', 'ArrowLeft', 'Enter', ' ', 'a', '*'])('leaves %s on a child of the item alone', (keyName) => {
+    for (const passed of [undefined, item]) {
+      const { sent, event } = pressOn(child, passed ? other : item, passed, keyName);
+      expect(sent).toEqual([]);
+      expect(event.defaultPrevented).toBe(false);
+    }
   });
 
-  it('handles the key whose target is the item itself', () => {
-    const sent: TreeEvent[] = [];
-    const event = key('ArrowDown');
-    Object.defineProperty(event, 'target', { value: { id: treeItemId('t1', 'src') } });
-    createTreeItemKeyDown(open(), 'src', (own) => sent.push(own))(event);
+  it.each([
+    ['the item from currentTarget', item, item, undefined],
+    ['the item passed while currentTarget is another element', item, other, item],
+    ['an item with its own id', own, own, undefined],
+    ['an item with its own id, passed', own, other, own],
+  ] as const)('handles a key on %s', (_name, target, currentTarget, passed) => {
+    const { sent, event } = pressOn(target, currentTarget, passed);
     expect(sent).toMatchObject([{ type: 'FOCUS.MOVE', key: 'app' }]);
+    expect(event.defaultPrevented).toBe(true);
   });
 });
 

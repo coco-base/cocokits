@@ -1,13 +1,7 @@
 import { dataAttr } from '@cocokits/utils';
 import { cascadeValue, treeCascades } from './tree-cascade';
 import { createTreeItemKeyDown } from './tree-keyboard';
-import {
-  getTreeNodeConfig,
-  resolveTreeEntries,
-  resolveTreeEntry,
-  resolveTreeTabStop,
-  treeItemId,
-} from './tree-entries';
+import { getTreeNodeConfig, resolveTreeEntries, resolveTreeEntry, treeItemId } from './tree-entries';
 import { treeAnatomy } from './tree.anatomy';
 import type {
   TreeEntry,
@@ -24,29 +18,6 @@ import type {
 
 /** The clicks that reached an indicator or a checkbox first; the item's own handler skips them. */
 const partClicks = new WeakSet<Event>();
-
-/** The tab stop of each state, so the props of all its items resolve it once. */
-const tabStops = new WeakMap<TreeState, TreeNode | null>();
-
-/**
- * Whether the item of `node` is the tab stop of the state. The kept answer is checked against the config of its node
- * (and a tree without one against the asking node), so a `nodeConfig` that reads changing data moves the tab stop.
- */
-function isTabStop(state: TreeState, entry: TreeEntry): boolean {
-  let stop = tabStops.get(state);
-  const own = entry.node;
-  const stale =
-    stop === undefined ||
-    (stop === null
-      ? !entry.disabled
-      : resolveTreeEntry(state, stop, undefined, stop === own ? getTreeNodeConfig(state, own) : undefined).disabled);
-  if (stale) {
-    const key = resolveTreeTabStop(state);
-    stop = state.nodes.find((node) => node.key === key) ?? null;
-    tabStops.set(state, stop);
-  }
-  return stop?.key === own.key;
-}
 
 const toggled = (keys: readonly string[], key: string): readonly string[] =>
   keys.includes(key) ? keys.filter((own) => own !== key) : [...keys, key];
@@ -138,6 +109,7 @@ export function getTreeProps(state: { readonly selectionMode?: TreeState['select
 
 /**
  * Computes the props of one item. Pure. The handlers send events; they compute nothing while the props are computed.
+ * The item is the tab stop when its key is `state.tabStop`.
  *
  * @param state - The tree state.
  * @param node - The node the item draws.
@@ -159,7 +131,7 @@ export function getTreeItemProps<T>(
     class: treeAnatomy.classes.item,
     id: treeItemId(state.id, node.key),
     role: 'treeitem',
-    tabIndex: isTabStop(state as TreeState, entry) ? 0 : -1,
+    tabIndex: node.key === state.tabStop ? 0 : -1,
     'aria-level': node.level,
     'aria-setsize': node.setSize,
     'aria-posinset': node.posInSet,

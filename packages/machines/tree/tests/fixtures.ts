@@ -1,6 +1,13 @@
 import { vi, type Mock } from 'vitest';
 import type { Typeahead } from '@cocokits/cdk/roving-focus';
-import { createTreeItemKeyDown, flattenTree, type TreeEvent, type TreeNode, type TreeState } from '../index';
+import {
+  createTreeItemKeyDown,
+  flattenTree,
+  resolveTreeTabStop,
+  type TreeEvent,
+  type TreeNode,
+  type TreeState,
+} from '../index';
 
 export interface Item {
   id: string;
@@ -33,7 +40,7 @@ export function stateOf(over: Partial<TreeState<Item>> = {}): TreeState<Item> {
   const expandedKeys = over.expandedKeys ?? [];
   const value = over.value ?? [];
   const cascade = over.selectionMode === 'multiple' && (over.propagateSelect === true || over.bubbleSelect === true);
-  return {
+  const state: TreeState<Item> = {
     id: 't1',
     nodes: nodesOf(expandedKeys, value, cascade),
     expandedKeys,
@@ -44,6 +51,7 @@ export function stateOf(over: Partial<TreeState<Item>> = {}): TreeState<Item> {
     getChildren,
     ...over,
   };
+  return { ...state, tabStop: resolveTreeTabStop(state) };
 }
 
 export const keys = (nodes: readonly TreeNode[]): string[] => nodes.map((node) => node.key);
