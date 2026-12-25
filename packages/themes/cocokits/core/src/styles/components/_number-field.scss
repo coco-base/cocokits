@@ -20,6 +20,7 @@
     display: inline-flex;
     align-items: center;
     min-inline-size: 0;
+    max-inline-size: 100%;
     min-block-size: var(--cck-number-field-height);
     overflow: hidden;
     border: var(--cck-number-field-border-width) solid var(--cck-number-field-border-color);

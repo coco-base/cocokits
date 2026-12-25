@@ -117,6 +117,7 @@ describe('standalone number field box', () => {
       'display: inline-flex',
       'overflow: hidden',
       'min-block-size: var(--cck-number-field-height)',
+      'max-inline-size: 100%',
       'border: var(--cck-number-field-border-width) solid var(--cck-number-field-border-color)',
       'border-radius: var(--cck-number-field-radius)',
       'background-color: var(--cck-number-field-bg)',
