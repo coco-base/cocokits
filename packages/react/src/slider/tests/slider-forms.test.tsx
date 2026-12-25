@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { StrictMode, type ReactElement } from 'react';
+import { StrictMode, useState, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FieldError } from '../../field-error';
 import { FormField } from '../../form-field';
@@ -9,6 +9,7 @@ import { Hint } from '../../hint';
 import { Label } from '../../label';
 import { nextTask } from '../../internal/tests/choice-fixtures';
 import { Slider } from '../index';
+import type { SliderValue } from '../slider.types';
 import { inputs, One, Pair, root } from './fixtures';
 
 afterEach(() => {
@@ -128,6 +129,42 @@ describe('Slider in a native form', () => {
     await act(nextTask);
     expect(onValueChange.mock.calls).toEqual([[30, expect.objectContaining({ reason: 'form-reset' })]]);
     expect(inputs()[0]?.value).toBe('30');
+  });
+});
+
+function ParentRange({ onValueChange }: { readonly onValueChange: (value: SliderValue) => void }): ReactElement {
+  const [value, setValue] = useState<SliderValue>([20, 80]);
+  return (
+    <Pair
+      name="price"
+      value={value}
+      onValueChange={(next) => {
+        setValue(next);
+        onValueChange(next);
+      }}
+    />
+  );
+}
+
+describe('a reset of a range that never moved', () => {
+  it.each([
+    ['kept by the Slider', (spy: (value: SliderValue) => void) => <Pair name="price" onValueChange={spy} />],
+    ['kept by the parent', (spy: (value: SliderValue) => void) => <ParentRange onValueChange={spy} />],
+  ])('reports no change and clears touched: the value %s', async (_, range) => {
+    const onValueChange = vi.fn();
+    render(<form>{range(onValueChange)}</form>);
+    const user = userEvent.setup();
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(root().hasAttribute('data-touched')).toBe(true);
+    act(() => {
+      form().reset();
+    });
+    await act(nextTask);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(entries('price')).toEqual(['20', '80']);
+    expect(root().hasAttribute('data-touched')).toBe(false);
   });
 });
 

@@ -100,8 +100,8 @@ export interface SliderRootProps extends Omit<
    */
   readonly defaultValue?: SliderValueType | undefined;
   /**
-   * Called after the user moves a thumb, and after a reset of the form. It receives the new value and a details
-   * object with the `reason` and the `event`.
+   * Called after the user moves a thumb, and after a reset of the form that changes the value. It receives the new
+   * value and a details object with the `reason` and the `event`.
    *
    * It is never called when you change `value` yourself.
    *

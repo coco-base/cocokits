@@ -13,6 +13,7 @@ import {
 } from 'react';
 import {
   getSliderProps,
+  isSameSliderValue,
   sliderAnatomy,
   sliderValues,
   transitionSlider,
@@ -119,11 +120,11 @@ function SliderRootImpl({
   // What the Thumbs told the Root: how many they are and the `id` each author wrote.
   const [written, setWritten] = useState<WrittenThumbs>({});
   const thumbs = useRef(new Map<object, readonly [SliderThumbIndex, string | undefined]>());
-  // What a form reset restores: the value at mount.
-  const [mountValue] = useState<SliderValue>(() => valueProp ?? defaultValue ?? min ?? 0);
+  // The start value of the uncontrolled state.
+  const [startValue] = useState<SliderValue>(() => valueProp ?? defaultValue ?? min ?? 0);
   const [value, setValue] = useControllableState<SliderValue, SliderChangeDetails>({
     value: valueProp,
-    defaultValue: mountValue,
+    defaultValue: startValue,
     onChange: onValueChange,
     name: '<Slider.Root value>',
   });
@@ -140,7 +141,7 @@ function SliderRootImpl({
     onReset: (event) => {
       setTouchedState(false);
       setDirtyState(false);
-      setValue(resetValue, { reason: 'form-reset', event });
+      if (!isSameSliderValue(parts.shown, resetValue)) setValue(resetValue, { reason: 'form-reset', event });
     },
   });
 
@@ -329,8 +330,8 @@ function SliderRootImpl({
  *   <Slider.Track>
  *     <Slider.Range />
  *     <Slider.Marks>
- *       <Slider.Mark value={0}>Low</Slider.Mark>
- *       <Slider.Mark value={100}>High</Slider.Mark>
+ *       <Slider.Mark value={0}>0</Slider.Mark>
+ *       <Slider.Mark value={100}>100</Slider.Mark>
  *     </Slider.Marks>
  *     <Slider.Thumb />
  *   </Slider.Track>
