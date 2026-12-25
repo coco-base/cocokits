@@ -105,8 +105,10 @@ export interface CollapsibleTriggerProps extends Omit<ComponentPropsWithRef<'but
   /**
    * Whether the rendered element is a native `<button>`. Set it to `false` when `render` gives another element.
    *
-   * That element then gets `role="button"`, `tabindex="0"` and activation by Enter and Space. It gets no `type`,
-   * and `aria-disabled="true"` in place of `disabled`. In development, a tag that does not match logs an error.
+   * An enabled non-native element gets `role="button"`, `tabindex="0"` and activation by Enter and Space. It gets no
+   * `type`. A disabled one gets `aria-disabled="true"` and `tabindex="-1"` in place of `disabled`.
+   *
+   * In development, a tag that does not match logs an error.
    *
    * @defaultValue true
    * @cckSemantic none
