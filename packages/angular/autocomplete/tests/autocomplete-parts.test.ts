@@ -24,6 +24,7 @@ import { stubOverlayApis } from './overlay-stubs';
       <cck-autocomplete-separator />
       <cck-autocomplete-option value="Pizza" disabled>Pizza</cck-autocomplete-option>
       <cck-autocomplete-option value="Burger">Burger</cck-autocomplete-option>
+      <cck-autocomplete-empty>No dishes</cck-autocomplete-empty>
     </cck-autocomplete>
   `,
 })
@@ -98,7 +99,9 @@ describe('Autocomplete: rendered parts', () => {
         ).toEqual([]);
       }
     }
-    expect(found).toEqual(expect.arrayContaining(['input', 'clear', 'content', 'option', 'optionGroup', 'separator']));
+    expect(found).toEqual(
+      expect.arrayContaining(['input', 'clear', 'content', 'option', 'optionGroup', 'separator', 'empty']),
+    );
   });
 
   it('renders the default element of every part of the meta', async () => {
@@ -114,14 +117,21 @@ describe('Autocomplete: rendered parts', () => {
     expect(rendered.get('clear')).toEqual([defaults.get('clear')]);
     expect(rendered.get('content')).toEqual([defaults.get('content')]);
     expect(rendered.get('optionGroupLabel')).toEqual([defaults.get('optionGroupLabel')]);
-    for (const part of ['option', 'optionGroup', 'separator']) {
-      expect(rendered.get(part)?.length, part).toBeGreaterThan(0);
-    }
     for (const part of ['optionContent', 'optionIndicator']) {
       expect(new Set(rendered.get(part)), part).toEqual(new Set([defaults.get(part)]));
     }
-    // The leading and description parts own their element: the host tag stands in for the default one.
-    expect(new Set(rendered.get('optionLeading'))).toEqual(new Set(['cck-autocomplete-option-leading']));
-    expect(new Set(rendered.get('optionDescription'))).toEqual(new Set(['cck-autocomplete-option-description']));
+    // The option, group, separator, empty, leading and description parts own their element: the host tag stands in
+    // for the default one.
+    const ownElement = {
+      option: 'cck-autocomplete-option',
+      optionGroup: 'cck-autocomplete-option-group',
+      separator: 'cck-autocomplete-separator',
+      empty: 'cck-autocomplete-empty',
+      optionLeading: 'cck-autocomplete-option-leading',
+      optionDescription: 'cck-autocomplete-option-description',
+    };
+    for (const [part, tag] of Object.entries(ownElement)) {
+      expect(new Set(rendered.get(part)), part).toEqual(new Set([tag]));
+    }
   });
 });
