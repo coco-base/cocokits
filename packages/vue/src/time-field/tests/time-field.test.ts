@@ -227,24 +227,42 @@ describe('TimeField parts', () => {
 });
 
 describe('TimeField slot', () => {
-  it('renders the text and the id of each of two literals', () => {
+  const props = { 'aria-label': 'Start', locale: 'en-US', id: 't', defaultValue: new Date(2026, 11, 5, 14, 35) };
+  const markup = (): string[] => [...group().querySelectorAll('[data-type]')].map((element) => element.outerHTML);
+
+  it('renders the same segments, ids and ARIA through the slot, with exactly five keys on each item', () => {
+    mountView(() => h(TimeFieldRoot, props));
+    const own = markup();
+    cleanup();
+    const keys: string[][] = [];
     mountView(() =>
-      h(
-        TimeFieldRoot,
-        { 'aria-label': 'Start', locale: 'en-US', granularity: 'second', defaultValue: '2026-12-05T14:35:10' },
-        {
-          default: ({ segments }: { segments: readonly FieldSegment[] }) =>
-            segments
-              .filter((item) => item.type === 'literal')
-              .map((item, index) =>
-                h(TimeFieldInput, { key: item.id, segment: { ...item, text: `<${String(index)}>` } }),
-              ),
-        },
-      ),
+      h(TimeFieldRoot, props, {
+        default: ({ segments }: { segments: readonly FieldSegment[] }) =>
+          segments.map((item) => {
+            keys.push(Object.keys(item).sort());
+            return h(TimeFieldInput, { key: item.id, segment: item });
+          }),
+      }),
     );
-    const literals = [...document.querySelectorAll('[data-type="literal"]')];
-    expect(literals.length).toBeGreaterThan(1);
-    expect(literals.map((element) => element.textContent)).toEqual(literals.map((_, index) => `<${String(index)}>`));
-    expect(new Set(literals.map((element) => element.id)).size).toBe(literals.length);
+    expect(own).toHaveLength(5);
+    expect(markup()).toEqual(own);
+    expect(keys).toEqual(Array<string[]>(5).fill(['id', 'isEditable', 'isPlaceholder', 'text', 'type']));
+  });
+
+  it("shows the text of an input's own slot in place of the segment text", () => {
+    mountView(() =>
+      h(TimeFieldRoot, props, {
+        default: ({ segments }: { segments: readonly FieldSegment[] }) =>
+          segments.map((item) => h(TimeFieldInput, { key: item.id, segment: item }, () => `<${item.type}>`)),
+      }),
+    );
+    expect(markup()).toHaveLength(5);
+    expect([...group().querySelectorAll('[data-type]')].map((element) => element.textContent)).toEqual([
+      '<hour>',
+      '<literal>',
+      '<minute>',
+      '<literal>',
+      '<dayPeriod>',
+    ]);
   });
 });

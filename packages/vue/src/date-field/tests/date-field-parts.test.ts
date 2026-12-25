@@ -37,24 +37,45 @@ describe('DateField parts', () => {
     expect([...root.children].map((child) => child.id)).toContain(`${root.id}-literal-2`);
   });
 
-  it('renders the text and the id of each of two literals through the slot', () => {
+  it('renders the same segments, ids and ARIA through the slot, with exactly five keys on each item', () => {
+    const props = { 'aria-label': 'Day', locale: 'en-US', id: 'd', defaultValue: '2026-12-05' };
+    const markup = (): string[] => [...group().querySelectorAll('[data-type]')].map((element) => element.outerHTML);
+    mountView(() => h(DateFieldRoot, props));
+    const own = markup();
+    cleanup();
+    const keys: string[][] = [];
+    mountView(() =>
+      h(DateFieldRoot, props, {
+        default: ({ segments: items }: { segments: readonly FieldSegment[] }) =>
+          items.map((item) => {
+            keys.push(Object.keys(item).sort());
+            return h(DateFieldInput, { key: item.id, segment: item });
+          }),
+      }),
+    );
+    expect(own).toHaveLength(5);
+    expect(markup()).toEqual(own);
+    expect(keys).toEqual(Array<string[]>(5).fill(['id', 'isEditable', 'isPlaceholder', 'text', 'type']));
+  });
+
+  it("shows the text of an input's own slot in place of the segment text", () => {
     mountView(() =>
       h(
         DateFieldRoot,
         { 'aria-label': 'Day', locale: 'en-US', defaultValue: '2026-12-05' },
         {
           default: ({ segments: items }: { segments: readonly FieldSegment[] }) =>
-            items
-              .filter((item) => item.type === 'literal')
-              .map((item, index) =>
-                h(DateFieldInput, { key: item.id, segment: { ...item, text: `<${String(index)}>` } }),
-              ),
+            items.map((item) => h(DateFieldInput, { key: item.id, segment: item }, () => `<${item.type}>`)),
         },
       ),
     );
-    const literals = [...group().querySelectorAll('[data-type="literal"]')];
-    expect(literals.map((element) => element.textContent)).toEqual(['<0>', '<1>']);
-    expect(literals.map((element) => element.id)).toEqual([`${group().id}-literal-1`, `${group().id}-literal-2`]);
+    expect([...group().querySelectorAll('[data-type]')].map((element) => element.textContent)).toEqual([
+      '<month>',
+      '<literal>',
+      '<day>',
+      '<literal>',
+      '<year>',
+    ]);
   });
 
   it('renders its own segments when a wrapper forwards an empty slot', () => {
