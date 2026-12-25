@@ -150,14 +150,14 @@ export interface ChipListProps<T extends ChipListEntry = string> {
    */
   readonly max?: number | undefined;
   /**
-   * Whether the list is disabled. The text box and every remove button are natively disabled. A disabled `fieldset`
-   * around it and the `disabled` of the field disable it too.
+   * Whether the list is disabled. The text box is natively disabled and the chips show no remove button. A disabled
+   * `fieldset` around it and the `disabled` of the field disable it too.
    *
    * @defaultValue false
    */
   readonly disabled?: boolean | undefined;
   /**
-   * Whether the list is read-only. The text box is focusable and read-only, and the remove buttons are disabled.
+   * Whether the list is read-only. The text box is focusable and read-only, and the chips show no remove button.
    *
    * @cckSemantic chip-list.readOnly
    * @cckParity Spelled as the native `readonly` attribute.
