@@ -19,6 +19,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { IdGenerator, createOverlayOutlet, injectComponentConfig, injectZoneBoundary } from '@cocokits/angular-core';
+import type { ThemeAttrsSignal } from '@cocokits/angular-core';
 import { createDismissLayer, type DismissIntent, type DismissLayer } from '@cocokits/cdk/dismissal';
 import { captureFocusReturn, scheduleFocus, type FocusReturn } from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
@@ -138,7 +139,7 @@ export class CckDialogRoot extends CckDialogOptions {
   readonly closed = output<DialogChangeDetails>();
 
   /** The theme attributes of every part; the parts apply their own record. @internal */
-  readonly _theme = dialogThemeAttrs();
+  readonly _theme: ThemeAttrsSignal<typeof dialogAnatomy> = dialogThemeAttrs();
 
   /** @internal */
   readonly _trigger = signal<HTMLElement | null>(null);
