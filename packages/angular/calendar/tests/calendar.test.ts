@@ -130,13 +130,18 @@ describe('Range calendar', () => {
     expect(screen.getByRole('group')).toBeDefined();
   });
 
-  it.each(['cck-calendar', 'cck-range-calendar'])(
-    'renders the announcement last in %s, after the header and the grids, also with a header template',
-    async (tag) => {
-      await render(`<${tag} startAt="2026-12-05" [numberOfMonths]="2" aria-label="Date" />`, { imports });
-      const root = document.querySelector(tag);
-      expect(root?.lastElementChild?.className).toBe('cck-calendar__announcement');
-      expect([...(root?.children ?? [])].map((child) => child.localName)).toEqual(['div', 'table', 'table', 'span']);
-    },
-  );
+  it.each([
+    ['cck-calendar', 'the built-in header', ''],
+    ['cck-range-calendar', 'the built-in header', ''],
+    ['cck-calendar', 'a header template', '<ng-template cckCalendarHeader><b>Own</b></ng-template>'],
+    ['cck-range-calendar', 'a header template', '<ng-template cckCalendarHeader><b>Own</b></ng-template>'],
+  ])('renders the announcement of %s last, after the grids, with %s', async (tag, _name, template) => {
+    await render(`<${tag} startAt="2026-12-05" [numberOfMonths]="2" aria-label="Date">${template}</${tag}>`, {
+      imports,
+    });
+    const root = document.querySelector(tag);
+    expect(root?.querySelector('.cck-calendar__header > b')?.textContent).toBe(template ? 'Own' : undefined);
+    expect(root?.lastElementChild?.className).toBe('cck-calendar__announcement');
+    expect([...(root?.children ?? [])].map((child) => child.localName)).toEqual(['div', 'table', 'table', 'span']);
+  });
 });

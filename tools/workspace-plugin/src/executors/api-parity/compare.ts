@@ -77,8 +77,10 @@ const AUTOCOMPLETE_ON_THE_OTHER_PART: readonly (readonly [string, ReadonlySet<st
  * and the range itself, so the default slot of its parts is the one of the root. The Angular Paginator draws its parts
  * and takes no content, so the default slot of every part is React and Vue only. The Angular Calendar takes author markup
  * only through the `ng-template` slots of its root (`calendar.header` and `calendar.cell`, as `select.trigger`), so React
- * and Vue lack those two ids and the Angular parts have no `calendar.default`; its focus on mount is the method
- * `focusActiveCell()`, so it has no `calendar.focusOnMount` (the id stays for the playground control). The Angular Date
+ * and Vue lack those two ids. The Angular root, header, grid, grid head, grid body, head cell and cell so have no
+ * `calendar.default`, while the heading, the previous and next buttons, the view trigger, its icon and the cell trigger
+ * declare it. Its focus on mount is the method `focusActiveCell()`, so it has no `calendar.focusOnMount` (the id stays
+ * for the playground control). The Angular Date
  * picker copies its default slot onto the field, the segments and the trigger icon that it renders, and React and Vue give
  * those parts their own content, so React and Vue have no `date-picker.default`. The trigger icon is an
  * `ng-template[cckDatePickerTriggerIcon]` slot of the Angular root, the children of the trigger-icon part in React and the
