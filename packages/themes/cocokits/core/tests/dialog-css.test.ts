@@ -7,6 +7,8 @@ import {
   reducedMotionBlocks,
   selectorsOf,
   specificity,
+  splitSelectorList,
+  subjectOf,
   tokensCss,
 } from './css-test-helpers';
 
@@ -252,25 +254,31 @@ describe('dialog output', () => {
       expect(selectors).toEqual([PHONE]);
     });
 
+    /** The items of the selector lists `lists` that style the content of a message dialog. */
+    const rivalsIn = (lists: string[]): string[] =>
+      lists
+        .flatMap(splitSelectorList)
+        .filter(
+          (selector) =>
+            subjectOf(selector).includes('.cck-dialog__content') && selector.includes('.cck-message-dialog'),
+        );
+
     it('outranks every message dialog rule of the content in the whole theme (0,3,0)', () => {
-      const all = selectorsOf(read('dist', 'styles.css')).flatMap((list) => list.split(/,(?![^(]*\))/));
-      const rivals = all
-        .map((selector) => selector.trim())
-        // The last compound is the element the rule styles.
-        .filter((selector) => {
-          const subject = selector
-            .replace(/\([^()]*\)/g, '')
-            .split(/[\s>+~]+/)
-            .at(-1);
-          return subject?.includes('.cck-dialog__content') && selector.includes('.cck-message-dialog');
-        });
+      const lists = selectorsOf(read('dist', 'styles.css'));
+      const rivals = rivalsIn(lists);
       expect(rivals).toContain('.cck-dialog__content:has(> .cck-message-dialog)');
-      expect(all.map((selector) => selector.trim())).toContain(PHONE);
+      expect(lists.flatMap(splitSelectorList)).toContain(PHONE);
       expect(specificity(PHONE)).toEqual([0, 3, 0]);
       for (const rival of rivals) {
         const [ids, classes] = specificity(rival);
         expect(ids === 0 && classes < 3, rival).toBe(true);
       }
+    });
+
+    it('finds a rival and counts its specificity whatever the depth of its functions', () => {
+      const nested = '.cck-dialog__content:has(> .cck-message-dialog:not(.x))';
+      expect(rivalsIn([`.cck-dialog__body, ${nested}`])).toEqual([nested]);
+      expect(specificity('.x:not(:is(.a .b, :where(.c)) .d)')).toEqual([0, 4, 0]);
     });
   });
 

@@ -119,6 +119,28 @@ function closingParen(text: string, open: number): number {
   return at;
 }
 
+/** The items of a selector list: cut at the commas that are outside every parenthesis and bracket. */
+export function splitSelectorList(list: string): string[] {
+  const items = [''];
+  let depth = 0;
+  for (const char of list) {
+    if (char === '(' || char === '[') depth++;
+    if (char === ')' || char === ']') depth--;
+    if (char === ',' && depth === 0) items.push('');
+    else items[items.length - 1] += char;
+  }
+  return items.map((item) => item.trim());
+}
+
+/** The last compound of one selector, without the arguments of its functions: the element the selector styles. */
+export function subjectOf(selector: string): string {
+  let bare = selector;
+  for (let open = bare.indexOf('('); open !== -1; open = bare.indexOf('(')) {
+    bare = bare.slice(0, open) + bare.slice(closingParen(bare, open) + 1);
+  }
+  return bare.split(/[\s>+~]+/).at(-1) ?? '';
+}
+
 /**
  * The Selectors 4 specificity of one selector as [ids, classes + attributes + pseudo-classes, elements +
  * pseudo-elements]. `:where()` counts 0; `:not()`, `:is()` and `:has()` count their most specific argument.
@@ -136,8 +158,7 @@ export function specificity(selector: string): [number, number, number] {
     }
     if (token === ':where') continue;
     if (token === ':not' || token === ':is' || token === ':has') {
-      const [widest] = argument
-        .split(/,(?![^(]*\))/)
+      const [widest] = splitSelectorList(argument)
         .map(specificity)
         .sort((a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2]);
       widest.forEach((count, place) => (total[place] += count));
