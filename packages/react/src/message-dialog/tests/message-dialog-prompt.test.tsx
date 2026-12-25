@@ -32,10 +32,12 @@ describe('The field of a Prompt', () => {
     render(<Provider />);
     const results: unknown[] = [];
     const run = async (field: PromptDialogOptions['field'], act_: () => void | Promise<void>): Promise<void> => {
-      void prompt(field).then((result) => results.push(result));
+      const answered = prompt(field).then((result) => results.push(result));
       await screen.findByRole('dialog', { name: 'Ask' });
       await act_();
       await confirm();
+      // The answer is reported after the dialog has closed and the focus is back.
+      await act(() => answered);
       await waitFor(() => {
         expect(openDialog()).toBeNull();
       });
