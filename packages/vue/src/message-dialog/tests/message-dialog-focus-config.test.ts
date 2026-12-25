@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideConfig } from '@cocokits/vue-core';
 import { providing } from '../../internal/tests/config-levels';
 import { MessageDialogProvider, provideMessageDialogConfig } from '../index';
-import { Grab, api, flush, holder, mountProvider, must, openDialog, part, stubTopLayer } from './fixtures';
+import { Grab, api, holder, mountProvider, must, openDialog, part, stubTopLayer } from './fixtures';
 
 beforeEach(stubTopLayer);
 afterEach(() => {
@@ -58,11 +58,11 @@ describe('First focus and focus return', () => {
   it('keeps the focus where it is with restoreFocus false', async () => {
     mountProvider();
     screen.getByRole('button', { name: 'before' }).focus();
-    void open('confirm', { restoreFocus: false });
+    const answer = open('confirm', { restoreFocus: false });
     await screen.findByRole('alertdialog');
     await userEvent.keyboard('{Escape}');
-    await closedAgain();
-    await flush();
+    // The answer is reported after the close-focus step, which runs a frame after the dialog has left.
+    await answer;
     expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'before' }));
   });
 
