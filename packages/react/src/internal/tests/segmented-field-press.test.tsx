@@ -55,11 +55,12 @@ describe.each(fields)('a press on empty page area with $name', ({ ui, block }) =
     expect(document.activeElement?.getAttribute('role')).toBe('spinbutton');
   });
 
-  it('prevents the press, so the browser puts no caret back into a segment', () => {
+  it('leaves the segment and keeps the default of a press on text, so it can select it', () => {
     render(page(ui));
     first().focus();
     const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
     screen.getByText('Empty page area').dispatchEvent(press);
-    expect(press.defaultPrevented).toBe(true);
+    expect(press.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(document.body);
   });
 });
