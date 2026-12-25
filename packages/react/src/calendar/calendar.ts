@@ -29,8 +29,9 @@ import type {
   CalendarViewTriggerProps,
 } from './calendar.types';
 
-/** The parts of the Calendar, which the Range calendar takes too. */
-interface CalendarSharedParts {
+/** The shape of the {@link Calendar} namespace. */
+interface CalendarNamespace {
+  readonly Root: CalendarPart<CalendarRootProps>;
   readonly Header: CalendarPart<CalendarHeaderProps>;
   readonly PrevTrigger: CalendarPart<CalendarPrevTriggerProps>;
   readonly NextTrigger: CalendarPart<CalendarNextTriggerProps>;
@@ -45,17 +46,17 @@ interface CalendarSharedParts {
   readonly CellTrigger: CalendarPart<CalendarCellTriggerProps>;
 }
 
-/** The shape of the {@link Calendar} namespace. */
-interface CalendarNamespace extends CalendarSharedParts {
-  readonly Root: CalendarPart<CalendarRootProps>;
-}
-
 /** The shape of the {@link RangeCalendar} namespace. */
 interface RangeCalendarNamespace {
   readonly Root: CalendarPart<RangeCalendarRootProps>;
 }
 
-const parts: CalendarSharedParts = {
+/**
+ * The Calendar parts as a namespace: `Calendar.Root` and its twelve parts. An inline calendar where the user picks
+ * one day.
+ */
+export const Calendar: CalendarNamespace = {
+  Root: CalendarRoot,
   Header: CalendarHeader,
   PrevTrigger: CalendarPrevTrigger,
   NextTrigger: CalendarNextTrigger,
@@ -69,12 +70,6 @@ const parts: CalendarSharedParts = {
   Cell: CalendarCell,
   CellTrigger: CalendarCellTrigger,
 };
-
-/**
- * The Calendar parts as a namespace: `Calendar.Root` and its twelve parts. An inline calendar where the user picks
- * one day.
- */
-export const Calendar: CalendarNamespace = { Root: CalendarRoot, ...parts };
 
 /**
  * The Range calendar as a namespace: `RangeCalendar.Root` only. Write the `Calendar.*` parts inside it. An inline

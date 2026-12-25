@@ -166,6 +166,24 @@ describe('Calendar composition', () => {
     expect(heading()).toBe('December 2026');
   });
 
+  it('exposes Root and the twelve parts on the Calendar', () => {
+    expect(Object.keys(Calendar)).toEqual([
+      'Root',
+      'Header',
+      'PrevTrigger',
+      'NextTrigger',
+      'ViewTrigger',
+      'ViewTriggerIcon',
+      'Heading',
+      'Grid',
+      'GridHead',
+      'GridBody',
+      'HeadCell',
+      'Cell',
+      'CellTrigger',
+    ]);
+  });
+
   it('exposes only Root on the Range calendar', () => {
     expect(Object.keys(RangeCalendar)).toEqual(['Root']);
     // @ts-expect-error The parts inside a Range calendar are the Calendar parts.
