@@ -192,6 +192,51 @@ describe('FileUpload dropzone', () => {
     expect(calls).toEqual(['drop']);
   });
 
+  const layouts = [
+    { name: 'two dropzones in one root', nestedRoots: false, owner: 'outer' },
+    { name: 'the dropzone of a nested root', nestedRoots: true, owner: 'inner' },
+  ];
+  /** A dropzone inside a dropzone, of the same root or of a root of its own. */
+  function renderNested(nestedRoots: boolean, onInnerDrop?: (event: DragEvent) => void) {
+    const changes: [root: string, files: readonly File[], reason: string][] = [];
+    const record: (root: string) => FileUploadRootProps['onValueChange'] = (root) => (files, details) =>
+      changes.push([root, files, details.reason]);
+    const inner = <FileUpload.Dropzone data-testid="inner" onDrop={onInnerDrop} />;
+    render(
+      <StrictMode>
+        <FileUpload.Root aria-label="Outer" onValueChange={record('outer')}>
+          <FileUpload.Dropzone>
+            {nestedRoots ? (
+              <FileUpload.Root aria-label="Inner" onValueChange={record('inner')}>
+                {inner}
+              </FileUpload.Root>
+            ) : (
+              inner
+            )}
+          </FileUpload.Dropzone>
+        </FileUpload.Root>
+      </StrictMode>,
+    );
+    return changes;
+  }
+
+  it.each(layouts)('adds a drop once, through the nearest dropzone: $name', ({ nestedRoots, owner }) => {
+    const changes = renderNested(nestedRoots);
+    const dropped = file('a.txt');
+    const event = drag('drop', screen.getByTestId('inner'), { files: [dropped] });
+    expect(changes).toEqual([[owner, [dropped], 'drop']]);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it.each(layouts)('adds nothing when the inner onDrop prevents the default: $name', ({ nestedRoots }) => {
+    const onInnerDrop = vi.fn(veto);
+    const changes = renderNested(nestedRoots, onInnerDrop);
+    const event = drag('drop', screen.getByTestId('inner'), { files: [file('a')] });
+    expect(onInnerDrop).toHaveBeenCalledTimes(1);
+    expect(changes).toEqual([]);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
   it('takes no drop of a portal inside the zone', () => {
     const onValueChange = vi.fn();
     render(
