@@ -135,9 +135,13 @@ $wait: '[data-indeterminate]';
     inline-size: var(--cck-progress-circle-size);
     block-size: var(--cck-progress-circle-size);
     border-radius: 50%;
-    // A mask reads only alpha, so its opaque stop takes the track color, whatever color the page sets around.
-    color: var(--cck-progress-track-bg);
-    mask: radial-gradient(farthest-side, transparent var(--_ring), currentColor calc(var(--_ring) + 0.5px));
+    // A mask reads only alpha, so its opaque stop fixes the alpha at 1: a see-through track color must not thin the
+    // done arc, a child of the track.
+    mask: radial-gradient(
+      farthest-side,
+      transparent var(--_ring),
+      rgb(from var(--cck-progress-track-bg) r g b / 1) calc(var(--_ring) + 0.5px)
+    );
   }
 
   #{$indicator}#{$ring} {

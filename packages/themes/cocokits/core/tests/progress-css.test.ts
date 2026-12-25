@@ -147,12 +147,14 @@ describe('progress circle', () => {
     expect(track).toMatch(/mask: radial-gradient\(farthest-side,/);
   });
 
-  it('masks with the opaque track token, not a literal color', () => {
+  it('keeps the opaque stop of the mask opaque for every track color', () => {
     const track = rule(`${part('track')}${ring}`);
     const mask = /mask: ([^;]*);/.exec(track)?.[1] ?? '';
-    expect(mask).toContain('currentColor');
-    expect(mask).not.toMatch(/#|black|rgb\(/);
-    expect(track).toContain('color: var(--cck-progress-track-bg)');
+    // A relative color takes the channels of the token and fixes the alpha, so no track color thins the done arc.
+    expect(mask).toMatch(/, rgb\(from var\(--cck-progress-track-bg\) r g b ?\/ ?1\) calc\(/);
+    expect(mask).not.toMatch(/#|\brgba?\(\s*[\d.]|\b(black|white|gray|grey|red|green|blue)\b|currentColor/i);
+    // A `color` here would be inherited by the children of the indicator.
+    expect(track).not.toMatch(/(?<![-\w])color:/);
   });
 
   it('draws the done part as a conic gradient of the registered arc', () => {
