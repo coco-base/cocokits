@@ -1,4 +1,4 @@
-const TABBABLE =
+export const TABBABLE: string =
   'a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, ' +
   'audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [tabindex]';
 

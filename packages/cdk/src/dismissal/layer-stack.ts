@@ -3,7 +3,8 @@ import type { DismissIntent } from './dismiss-intent';
 import { createIosCursor } from './ios-cursor';
 import { eventTarget, isModal, orderLayers } from './layer';
 import type { Layer } from './layer';
-import { collectLayers, isScrollbarPress } from './press';
+import { isScrollbarPress } from '../scrollbar-press';
+import { collectLayers } from './press';
 import type { DismissReason } from './dismiss-reason';
 
 interface DocumentStack {

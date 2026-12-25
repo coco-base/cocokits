@@ -10,6 +10,7 @@ describe('@cocokits/cdk/focus import safety', () => {
       'deepActiveElement',
       'focusFirst',
       'getTabbables',
+      'leaveOnEmptyPress',
       'makeOutsideInert',
       'scheduleFocus',
       'trackFocusVisible',
