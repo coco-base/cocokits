@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode, type ReactElement, type ReactNode } from 'react';
 import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigProvider } from '@cocokits/react-core';
 import { MessageDialogConfigProvider, MessageDialogProvider, type MessageDialogApi } from '../index';
-import { Grab, api, call, flush, holder, must, openDialog, part, stubTopLayer } from './fixtures';
+import { Grab, api, call, holder, must, openDialog, part, stubTopLayer } from './fixtures';
 
 beforeEach(() => {
   stubTopLayer();
@@ -79,11 +79,11 @@ describe('First focus and focus return', () => {
       </Shell>,
     );
     screen.getByRole('button', { name: 'opener' }).focus();
-    void open('confirm', { restoreFocus: false });
+    const answer = open('confirm', { restoreFocus: false });
     await screen.findByRole('alertdialog');
     await userEvent.keyboard('{Escape}');
-    await closedAgain();
-    await flush();
+    // The answer is reported after the close-focus step, so a wrong focus return has happened by now.
+    await act(() => answer);
     expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'opener' }));
   });
 
