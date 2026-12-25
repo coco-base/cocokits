@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject } from 'vue';
+import { inject, useTemplateRef } from 'vue';
 import { DatePickerRoot as BaseDatePickerRoot, type DatePickerRootEmits } from '@cocokits/vue/date-picker';
 import { provideThemeOptions } from '@cocokits/vue-core';
 import { resolveInheritedValue } from '@cocokits/theme-cocokits';
@@ -76,12 +76,46 @@ const models = forwardModels(props, {
   },
 });
 
+const base = useTemplateRef<{
+  focus(options?: FocusOptions): void;
+  reset(): void;
+}>('base');
+
+defineExpose({
+  /**
+   * Moves the focus to the first editable segment. Does nothing before mount.
+   *
+   * @example
+   * <DatePickerRoot ref="picker" aria-label="Birthday" />
+   * <!-- In the script: const picker = useTemplateRef('picker'); then picker.value?.focus(). -->
+   *
+   * @cckSemantic *.focus
+   */
+  focus(options?: FocusOptions): void {
+    base.value?.focus(options);
+  },
+  /**
+   * Clears the touched, dirty and submitted state that the picker keeps itself and shows the value again. The value
+   * does not change, and no `update:modelValue` is emitted.
+   *
+   * @example
+   * <DatePickerRoot ref="picker" aria-label="Birthday" />
+   * <!-- In the script: const picker = useTemplateRef('picker'); then picker.value?.reset(). -->
+   *
+   * @cckSemantic *.reset
+   */
+  reset(): void {
+    base.value?.reset();
+  },
+});
+
 const field = inject(formFieldThemeKey, null);
 provideThemeOptions('date-picker', () => ({ size: resolveInheritedValue(props.size, field?.().size) }));
 </script>
 
 <template>
   <BaseDatePickerRoot
+    ref="base"
     v-bind="models()"
     :id="id"
     :aria-describedby="ariaDescribedby"

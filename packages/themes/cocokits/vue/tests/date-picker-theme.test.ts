@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/vue';
+import { cleanup, fireEvent, render, screen } from '@testing-library/vue';
 import { h, nextTick, ref, type Component, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -174,5 +174,40 @@ describe('minView of the themed Date picker', () => {
       ),
     );
     expect(screen.getAllByRole('spinbutton').map((element) => element.textContent)).toEqual(['12', '2026']);
+  });
+});
+
+describe.each(rows)('methods of the themed $name', ({ name, vnode }) => {
+  const value = name === 'Date picker' ? '2026-12-05' : { start: '2026-12-05', end: '2026-12-09' };
+  interface Handle {
+    focus(options?: FocusOptions): void;
+    reset(): void;
+  }
+
+  it('focus() focuses the first segment', async () => {
+    const handle = ref<Handle | null>(null);
+    render(themed(() => vnode({ ref: handle, locale: 'en-US' })));
+    await nextTick();
+    handle.value?.focus();
+    expect(document.activeElement).toBe(screen.getAllByRole('spinbutton')[0]);
+  });
+
+  it('reset() clears touched and dirty and emits nothing', async () => {
+    const handle = ref<Handle | null>(null);
+    const onValue = vi.fn();
+    render(themed(() => vnode({ ref: handle, locale: 'en-US', defaultValue: value, 'onUpdate:modelValue': onValue })));
+    const [month] = screen.getAllByRole('spinbutton');
+    month.focus();
+    await fireEvent.keyDown(month, { key: 'ArrowUp' });
+    month.blur();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(root().hasAttribute('data-touched')).toBe(true);
+    expect(root().hasAttribute('data-dirty')).toBe(true);
+    onValue.mockClear();
+    handle.value?.reset();
+    await nextTick();
+    expect(root().hasAttribute('data-touched')).toBe(false);
+    expect(root().hasAttribute('data-dirty')).toBe(false);
+    expect(onValue).not.toHaveBeenCalled();
   });
 });
