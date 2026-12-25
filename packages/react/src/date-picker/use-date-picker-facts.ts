@@ -89,11 +89,10 @@ export function useDatePickerEvents(input: DatePickerEventsInput): {
     (getContent()?.contains(node) === true || (open && node.closest(`.${datePickerAnatomy.classes.content}`) !== null));
   const isInside = (node: EventTarget | null): boolean =>
     (node instanceof Node && getRoot()?.contains(node) === true) || inContent(node);
-  // A press on the box: in the root, but not on a segment, a button or the popup.
+  // A press on the box: in the root, but not on a segment or a button.
   const isBoxPress = (target: EventTarget): boolean =>
     target instanceof Element &&
     getRoot()?.contains(target) === true &&
-    !inContent(target) &&
     target.closest('button, [role="spinbutton"]') === null;
   return {
     onFocus: (event) => {

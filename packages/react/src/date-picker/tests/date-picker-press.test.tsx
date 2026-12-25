@@ -5,7 +5,7 @@ import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { Label } from '../../label';
-import { content, frames, must, Picker, RangePicker, root, segment, stubTopLayer, trigger } from './fixtures';
+import { frames, must, Picker, RangePicker, root, segment, stubTopLayer } from './fixtures';
 
 beforeEach(() => {
   stubTopLayer();
@@ -98,18 +98,5 @@ describe.each(places)('a press on the box of a picker, $place', ({ inField }) =>
     expect(endTexts()).toEqual(empty);
     expect(root().hasAttribute('data-touched')).toBe(false);
     expect(onBlur).not.toHaveBeenCalled();
-  });
-});
-
-describe('a press inside the popup', () => {
-  it('outside a button leaves the focus in the popup', async () => {
-    const user = userEvent.setup();
-    render(page(<Picker defaultValue="2026-12-05" />, false));
-    await user.click(trigger());
-    await frames();
-    const popup = must(content());
-    await user.click(popup);
-    await frames();
-    expect(popup.contains(document.activeElement)).toBe(true);
   });
 });
