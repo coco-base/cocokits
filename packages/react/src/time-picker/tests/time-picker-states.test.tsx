@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, type ReactElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -234,5 +234,73 @@ describe('TimePicker.Trigger with nativeButton={false}', () => {
     rerender(<Custom readOnly />);
     expect(focused()).toBe(segment('hour'));
     expect(root().hasAttribute('data-readonly')).toBe(true);
+  });
+});
+
+describe.each([
+  { name: 'read only', facts: { readOnly: true } },
+  { name: 'disabled', facts: { disabled: true } },
+])('TimePicker in a $name FormField', ({ facts }) => {
+  it('reports no open from the trigger or Alt+ArrowDown', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <FormField {...facts}>
+        <Picker onOpenChange={onOpenChange} />
+      </FormField>,
+    );
+    await user.click(trigger());
+    segment('hour').focus();
+    fireEvent.keyDown(segment('hour'), { key: 'ArrowDown', altKey: true });
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('closes an open set from code with one report', () => {
+    const onOpenChange = vi.fn();
+    const picker = (open: boolean): ReactElement => (
+      <FormField {...facts}>
+        <Picker open={open} onOpenChange={onOpenChange} />
+      </FormField>
+    );
+    const { rerender } = render(picker(false));
+    rerender(picker(true));
+    expect(onOpenChange.mock.calls.map(([open]) => open as boolean)).toEqual([false]);
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('does not show the list of a defaultOpen picker when the field turns editable again', () => {
+    const onOpenChange = vi.fn();
+    const picker = (state: typeof facts | object): ReactElement => (
+      <FormField {...state}>
+        <Picker defaultOpen onOpenChange={onOpenChange} />
+      </FormField>
+    );
+    const { rerender } = render(picker(facts));
+    expect(onOpenChange.mock.calls.map(([open]) => open as boolean)).toEqual([false]);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    rerender(picker({}));
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(trigger().disabled).toBe(false);
+  });
+});
+
+describe('TimePicker.Trigger with nativeButton={false} in a disabled FormField', () => {
+  it.each([
+    { name: 'Enter', keys: '{Enter}' },
+    { name: 'Space', keys: ' ' },
+  ])('reports no open on $name', async ({ keys }) => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <FormField disabled>
+        <Custom onOpenChange={onOpenChange} />
+      </FormField>,
+    );
+    element().focus();
+    expect(focused()).toBe(element());
+    await user.keyboard(keys);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole('listbox')).toBeNull();
   });
 });
