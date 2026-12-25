@@ -1,23 +1,9 @@
 import { Component, provideZonelessChangeDetection, signal, viewChild } from '@angular/core';
 import { fireEvent, render } from '@testing-library/angular';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, vi } from 'vitest';
 import { CckTooltip, CckTooltipImports, CCK_TOOLTIP_CONFIG } from '../index';
-import { stubOverlayApis } from './overlay-stubs';
+import { placedAt, stubGeometry, stubOverlayApis } from './overlay-stubs';
 import { closed, opened } from './queries';
-
-type Options = Parameters<typeof import('@cocokits/cdk/positioning').startOverlayPosition>[0];
-
-const start = vi.hoisted(() => vi.fn());
-vi.mock('@cocokits/cdk/positioning', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cocokits/cdk/positioning')>();
-  return {
-    ...actual,
-    startOverlayPosition: (options: Options) => {
-      start(options);
-      return actual.startOverlayPosition(options);
-    },
-  };
-});
 
 @Component({
   imports: [...CckTooltipImports],
@@ -27,11 +13,6 @@ class Host {
   readonly tooltip = viewChild.required(CckTooltip);
   readonly atOrigin = signal<boolean | undefined>(true);
 }
-
-const anchor = (): ReturnType<Options['getAnchor']> => (start.mock.lastCall?.[0] as Options).getAnchor();
-
-const lastBox = (): { x: number; y: number; width: number; height: number } | undefined =>
-  anchor()?.getBoundingClientRect();
 
 function enter(element: Element, x: number, y: number): void {
   const event = new MouseEvent('pointerenter', { clientX: x, clientY: y });
@@ -47,8 +28,8 @@ const host = (): HTMLElement => {
 
 describe('Tooltip positionAtOrigin', () => {
   beforeEach(() => {
-    start.mockClear();
     stubOverlayApis();
+    stubGeometry();
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -58,15 +39,14 @@ describe('Tooltip positionAtOrigin', () => {
     await render(Host);
     enter(host(), 40, 60);
     await opened();
-    expect(lastBox()).toMatchObject({ x: 40, y: 60, width: 0, height: 0 });
-    expect((anchor() as { contextElement?: Element }).contextElement).toBe(host());
+    await placedAt(15, 40);
   });
 
   it('places a focus-opened tooltip against the trigger', async () => {
     await render(Host);
     fireEvent.focus(host());
     await opened();
-    expect(anchor()).toBe(host());
+    await placedAt(225, 280);
   });
 
   it('places show() without an origin against the trigger and show(0, point) against the point', async () => {
@@ -74,20 +54,20 @@ describe('Tooltip positionAtOrigin', () => {
     const tooltip = fixture.componentInstance.tooltip();
     tooltip.show(0);
     await opened();
-    expect(anchor()).toBe(host());
+    await placedAt(225, 280);
     tooltip.hide(0);
     await fixture.whenStable();
     await closed();
-    tooltip.show(0, { x: 7, y: 9 });
+    tooltip.show(0, { x: 70, y: 90 });
     await opened();
-    expect(lastBox()).toMatchObject({ x: 7, y: 9, width: 0, height: 0 });
+    await placedAt(45, 70);
   });
 
   it('toggle takes the point', async () => {
     const { fixture } = await render(Host);
-    fixture.componentInstance.tooltip().toggle({ x: 3, y: 4 });
+    fixture.componentInstance.tooltip().toggle({ x: 130, y: 140 });
     await opened();
-    expect(lastBox()).toMatchObject({ x: 3, y: 4 });
+    await placedAt(105, 120);
   });
 
   it('ignores the pointer when the input is off', async () => {
@@ -96,14 +76,14 @@ describe('Tooltip positionAtOrigin', () => {
     await fixture.whenStable();
     enter(host(), 40, 60);
     await opened();
-    expect(anchor()).toBe(host());
+    await placedAt(225, 280);
   });
 });
 
 describe('Tooltip positionAtOrigin default option', () => {
   beforeEach(() => {
-    start.mockClear();
     stubOverlayApis();
+    stubGeometry();
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -118,9 +98,9 @@ describe('Tooltip positionAtOrigin default option', () => {
     });
     fixture.componentInstance.atOrigin.set(undefined);
     await fixture.whenStable();
-    enter(host(), 11, 12);
+    enter(host(), 110, 120);
     await opened();
-    expect(lastBox()).toMatchObject({ x: 11, y: 12 });
+    await placedAt(85, 100);
   });
 
   it('is overridden by the input', async () => {
@@ -132,8 +112,8 @@ describe('Tooltip positionAtOrigin default option', () => {
     });
     fixture.componentInstance.atOrigin.set(false);
     await fixture.whenStable();
-    enter(host(), 11, 12);
+    enter(host(), 110, 120);
     await opened();
-    expect(anchor()).toBe(host());
+    await placedAt(225, 280);
   });
 });

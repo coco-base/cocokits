@@ -10,22 +10,8 @@ import {
   provideCckTooltipConfig,
   type CckTooltipConfig,
 } from '../index';
-import type { startOverlayPosition } from '@cocokits/cdk/positioning';
-import { stubOverlayApis } from './overlay-stubs';
+import { placedAt, stubGeometry, stubOverlayApis } from './overlay-stubs';
 import { bubble, closed, opened } from './queries';
-
-type PositionOptions = Parameters<typeof startOverlayPosition>[0];
-const start = vi.hoisted(() => vi.fn());
-vi.mock('@cocokits/cdk/positioning', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cocokits/cdk/positioning')>();
-  return {
-    ...actual,
-    startOverlayPosition: (options: PositionOptions) => {
-      start(options);
-      return actual.startOverlayPosition(options);
-    },
-  };
-});
 
 @Component({
   imports: [...CckTooltipImports],
@@ -51,7 +37,6 @@ class Host {
 }
 
 beforeEach(() => {
-  start.mockClear();
   stubOverlayApis();
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 });
@@ -269,7 +254,7 @@ describe('Tooltip disableTooltipInteractivity by level: the close after the poin
   });
 });
 
-describe('Tooltip positionAtOrigin by level: the anchor of a pointer-opened tooltip', () => {
+describe('Tooltip positionAtOrigin by level: the place of a pointer-opened tooltip', () => {
   const rows: readonly {
     readonly name: string;
     readonly providers: unknown[];
@@ -292,6 +277,7 @@ describe('Tooltip positionAtOrigin by level: the anchor of a pointer-opened tool
   ];
 
   it.each(rows)('$name', async ({ providers, instance, atPoint }) => {
+    stubGeometry();
     const { fixture } = await render(Host, { providers: providers as never[] });
     fixture.componentInstance.positionAtOrigin.set(instance);
     await fixture.whenStable();
@@ -300,8 +286,6 @@ describe('Tooltip positionAtOrigin by level: the anchor of a pointer-opened tool
     fireEvent(trigger(), event);
     await elapse(0, fixture);
     await opened();
-    const anchor = (start.mock.lastCall?.[0] as PositionOptions).getAnchor();
-    if (atPoint) expect(anchor?.getBoundingClientRect()).toMatchObject({ x: 40, y: 60, width: 0, height: 0 });
-    else expect(anchor).toBe(trigger());
+    await (atPoint ? placedAt(15, 40) : placedAt(225, 280));
   });
 });
