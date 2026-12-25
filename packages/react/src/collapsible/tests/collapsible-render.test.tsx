@@ -84,6 +84,19 @@ describe('Collapsible nativeButton={false}', () => {
     expect(screen.getByRole('button', { name: 'Details' }).getAttribute('tabindex')).toBe('3');
   });
 
+  it.each([
+    ['an enabled', false],
+    ['a disabled', true],
+  ])("keeps the author's tabIndex on %s native trigger", (_name, disabled) => {
+    render(
+      <Collapsible.Root disabled={disabled}>
+        <Collapsible.Trigger tabIndex={3}>Details</Collapsible.Trigger>
+        <Collapsible.Content>text</Collapsible.Content>
+      </Collapsible.Root>,
+    );
+    expect(screen.getByRole('button', { name: 'Details' }).getAttribute('tabindex')).toBe('3');
+  });
+
   it('toggles on Space at keyup, not at keydown', () => {
     render(link);
     const element = screen.getByRole('button', { name: 'Details' });

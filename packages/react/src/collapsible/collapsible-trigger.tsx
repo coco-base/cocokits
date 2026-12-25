@@ -32,7 +32,8 @@ function CollapsibleTriggerImpl({ nativeButton = true, render, ref, ...rest }: C
 
   // The machine props of a native or non-native trigger; the handlers are wired below.
   const { trigger } = getCollapsibleProps({ ...context.state, nativeButton }, context.dispatch);
-  const machineProps = withoutReserved(
+  // The machine gives a tab stop only to a trigger it takes out of the tab order.
+  const { tabIndex: machineTabIndex, ...machineProps } = withoutReserved(
     toReactProps(trigger),
     nativeButton ? ['onClick'] : ['onClick', 'type', 'disabled'],
   );
@@ -44,12 +45,12 @@ function CollapsibleTriggerImpl({ nativeButton = true, render, ref, ...rest }: C
   );
   const nonNative = nativeButton ? {} : nonNativeButtonProps();
   // A disabled non-native trigger has no `disabled` attribute: the machine's `aria-disabled` and the transition stop it.
-  const outOfTabOrder = !nativeButton && context.disabled;
+  const outOfTabOrder = machineTabIndex !== undefined;
   const ours = {
     ...themeAttrs,
     ...machineProps,
     ...nonNative,
-    ...(outOfTabOrder ? { tabIndex: -1 } : {}),
+    ...(outOfTabOrder ? { tabIndex: machineTabIndex } : {}),
     onClick: (event: MouseEvent<HTMLElement>) => {
       trigger.onClick(event.nativeEvent);
     },
