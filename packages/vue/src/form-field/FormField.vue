@@ -164,7 +164,8 @@ const own = computed(() => ({
 // What the registered control reported. The first control to claim is the field's control until it unmounts.
 const reported = shallowRef<FormFieldControlState | undefined>(undefined);
 let owner: object | null = null;
-let controlElement: HTMLElement | null = null;
+// The element a press on the box focuses; a function, because a control may draw it again.
+let controlElement: (() => HTMLElement) | null = null;
 // After mount every control has registered, so a Label without a control can drop its `for`.
 const settled = ref(false);
 onMounted(() => {
@@ -177,10 +178,10 @@ const context: FormFieldContextValue = {
   own,
   hasLabel: computed(() => currentSlots.value.label !== undefined),
   inputWrapper,
-  claim: (token, element) => {
+  claim: (token, element, pressTarget) => {
     if (owner === null) {
       owner = token;
-      controlElement = element;
+      controlElement = () => pressTarget?.(element) ?? element;
     }
     return owner === token;
   },
@@ -228,9 +229,10 @@ const merges = computed(() => props.asChild || props.as === 'template');
 
 /** A press on the input wrapper belongs to the control: see `shouldFocusControl`. */
 function onInputWrapperPress(event: MouseEvent): void {
-  if (!controlElement || !shouldFocusControl(event, controlElement)) return;
-  if (event.type === 'click') controlElement.focus();
-  else if (controlElement.ownerDocument.activeElement === controlElement) event.preventDefault();
+  const control = controlElement?.();
+  if (!control || !shouldFocusControl(event, control)) return;
+  if (event.type === 'click') control.focus();
+  else if (control.ownerDocument.activeElement === control) event.preventDefault();
 }
 
 /** The nodes of a slot, none when the author left it out. */

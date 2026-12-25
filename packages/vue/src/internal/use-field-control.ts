@@ -21,6 +21,10 @@ import { FORM_FIELD_KEY, type FormFieldContextValue } from './form-field-context
  */
 export const FIELD_ZONE_KEY: InjectionKey<true> = Symbol('cck-field-zone');
 
+/** The first editable segment inside the root, read at the time of use, so it follows segments drawn again. */
+export const firstSegment = (root: Element | null): HTMLElement | null =>
+  root?.querySelector<HTMLElement>('[data-type][role="spinbutton"]') ?? null;
+
 /**
  * A control's membership in its FormField: after mount it claims the field (the first control to claim is the
  * field's control), reports its state now and whenever it changes, and releases the claim when it unmounts.
@@ -33,6 +37,8 @@ export const FIELD_ZONE_KEY: InjectionKey<true> = Symbol('cck-field-zone');
  * @param elementRef - The control's native element, set by mount.
  * @param control - The state to report to the field.
  * @param consequence - The end of the warning's second sentence: what the control does not get.
+ * @param pressTarget - For a control that fills the box, such as a group of segments: gives the element inside it
+ *   that a press on its empty space focuses. It is read on each press.
  * @returns Whether the control is the field's control; `true` until mount, `false` in a zone of a field.
  */
 export function useFieldControl(
@@ -40,16 +46,17 @@ export function useFieldControl(
   elementRef: Readonly<Ref<HTMLElement | null>>,
   control: () => FormFieldControlState,
   consequence: string,
+  pressTarget?: (element: HTMLElement) => HTMLElement | null,
 ): Ref<boolean> {
   if (typeof field === 'function' || isRef(field))
-    return useFollowedFieldControl(field, elementRef, control, consequence);
+    return useFollowedFieldControl(field, elementRef, control, consequence, pressTarget);
   if (field && inject(FIELD_ZONE_KEY, false)) return ref(false);
   const primary = ref(true);
   const token = {};
   onMounted(() => {
     const element = elementRef.value;
     if (!field || !element) return;
-    primary.value = field.claim(token, element);
+    primary.value = field.claim(token, element, pressTarget);
     if (primary.value) {
       // The watcher ends with the component.
       watch(
@@ -79,6 +86,7 @@ function useFollowedFieldControl(
   elementRef: Readonly<Ref<HTMLElement | null>>,
   control: () => FormFieldControlState,
   consequence: string,
+  pressTarget: ((element: HTMLElement) => HTMLElement | null) | undefined,
 ): Ref<boolean> {
   // The zone check is about the control's own position: it applies to the field around it, not to a reported one.
   const around = inject(FORM_FIELD_KEY, undefined);
@@ -94,7 +102,7 @@ function useFollowedFieldControl(
       ([current, element], _previous, onCleanup) => {
         primary.value = !zoned(current);
         if (!current || !element || zoned(current)) return;
-        primary.value = current.claim(token, element);
+        primary.value = current.claim(token, element, pressTarget);
         if (!primary.value) {
           if (isDevelopment()) {
             console.warn(

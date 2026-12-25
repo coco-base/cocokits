@@ -215,6 +215,8 @@ onMounted(() => {
 watch(openModel, (value) => {
   const open = value === true;
   if (expectedOpen === open) return;
+  // Opened from code: the day of the choice is read now, as on an open from the picker.
+  if (open) today.value = new Date();
   send({ type: 'OPEN.SYNC', open });
 });
 

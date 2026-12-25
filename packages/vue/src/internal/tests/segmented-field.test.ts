@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { defineComponent, h, mergeProps, nextTick, ref, type PropType } from 'vue';
+import { defineComponent, h, mergeProps, nextTick, ref, type PropType, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SegmentedFieldEdge } from '@cocokits/machines/date-field';
+import { DateFieldRoot } from '../../date-field';
+import { FormField } from '../../form-field';
+import { Label } from '../../label';
+import { TimeFieldRoot } from '../../time-field';
+import { TimePickerRoot } from '../../time-picker';
 import { SegmentElement, useSegmentedField } from '../segmented-field';
 import type { SegmentedFieldArgs, SegmentedFieldHandle } from '../segmented-field.types';
 import { mountView } from './mount-helpers';
@@ -335,5 +340,52 @@ describe('a press outside the field', () => {
     Reflect.deleteProperty(document, 'caretRangeFromPoint');
     expect(document.activeElement !== first()).toBe(left);
     expect(event.defaultPrevented).toBe(prevented);
+  });
+});
+
+const inBox: readonly { readonly name: string; readonly ui: (locale: string) => VNode; readonly target: string }[] = [
+  { name: 'the Date field', ui: (locale) => h(DateFieldRoot, { locale }), target: '.cck-date-field' },
+  { name: 'the Time field', ui: (locale) => h(TimeFieldRoot, { locale }), target: '.cck-time-field' },
+  { name: 'the Time picker', ui: (locale) => h(TimePickerRoot, { locale }), target: '.cck-time-picker__field' },
+];
+
+describe.each(inBox)('a press inside the box of $name in a FormField', ({ ui, target }) => {
+  const locale = ref('en-US');
+  const mountBox = (): void => {
+    locale.value = 'en-US';
+    mountView(() =>
+      h(FormField, null, {
+        label: () => h(Label, null, () => 'Name'),
+        default: () => ui(locale.value),
+        suffix: () => h('button', { type: 'button' }, 'Help'),
+      }),
+    );
+  };
+  const first = (): HTMLElement => screen.getAllByRole('spinbutton')[0];
+  const press = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
+    const element = document.querySelector<HTMLElement>(target);
+    if (element === null) throw new Error(`No ${target}.`);
+    await user.click(element);
+    expect(document.activeElement).toBe(first());
+    await user.click(element);
+    expect(document.activeElement).toBe(first());
+  };
+
+  it('focuses the first segment, also a second time and after the segments are drawn again', async () => {
+    const user = userEvent.setup();
+    mountBox();
+    await press(user);
+    (document.activeElement as HTMLElement).blur();
+    locale.value = 'ja-JP';
+    await nextTick();
+    await press(user);
+  });
+
+  it('leaves a press on a suffix button to the button', async () => {
+    const user = userEvent.setup();
+    mountBox();
+    const button = screen.getByRole('button', { name: 'Help' });
+    await user.click(button);
+    expect(document.activeElement).toBe(button);
   });
 });

@@ -133,10 +133,29 @@ describe('TimePicker inside a FormField', () => {
     expect(focused()).toBe(trigger());
   });
 
-  it('a press on the padding of the box focuses the first segment', async () => {
+  it.each([
+    { name: 'the padding of the box', target: () => must(root().parentElement) },
+    { name: 'the field part', target: () => must(root().querySelector<HTMLElement>('.cck-time-picker__field')) },
+    { name: 'the root', target: root },
+  ])('a press on $name focuses the first segment, also a second time', async ({ target }) => {
     const host = renderPicker({ wrap: inFormField });
-    await host.user.click(must(root().parentElement));
+    await host.user.click(target());
     expect(focused()).toBe(segment('hour'));
+    await host.user.click(target());
+    expect(focused()).toBe(segment('hour'));
+  });
+});
+
+describe('TimePicker list opened from code', () => {
+  it('gives optionConfig the current day while the value is empty, also after midnight', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 5, 23, 59));
+    const optionConfig = vi.fn((option: { value: Date }) => ({ disabled: option.value.getHours() > 23 }));
+    const host = renderPicker({ props: { optionConfig } });
+    vi.setSystemTime(new Date(2026, 11, 6, 0, 1));
+    await host.setOpened(true);
+    await screen.findByRole('listbox');
+    expect(optionConfig.mock.lastCall?.[0].value.getDate()).toBe(6);
   });
 });
 

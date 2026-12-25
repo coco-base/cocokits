@@ -38,7 +38,7 @@ import { formHiddenInputs } from './form-hidden-inputs';
 import { omit } from './record';
 import { rootElementOf } from './root-element';
 import type { SegmentedFieldArgs, SegmentedFieldHandle } from './segmented-field.types';
-import { useFieldControl } from './use-field-control';
+import { firstSegment, useFieldControl } from './use-field-control';
 import { useUnnamedWarning } from './use-unnamed-warning';
 
 const NAME_FIX =
@@ -109,6 +109,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     rootElement,
     () => parts.value.control,
     'gets no generated id and no description from the field, and its state does not reach the field',
+    firstSegment,
   );
   const participation = useFormParticipation({
     elementRef: hiddenInput,
@@ -173,9 +174,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       ?.focus();
   };
   const focus = (options?: FocusOptions): void => {
-    segmentElements()
-      .find((element) => element.getAttribute('role') === 'spinbutton')
-      ?.focus(options);
+    firstSegment(rootElement.value)?.focus(options);
   };
 
   function dispatch(event: SegmentedFieldEvent<R>): void {
@@ -259,11 +258,6 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     };
   });
   onBeforeUnmount(() => stopPress?.());
-
-  // The field's own `focus()` lets a press on the box of a FormField reach the first segment.
-  onMounted(() => {
-    if (rootElement.value) Object.assign(rootElement.value, { focus });
-  });
 
   const reset = (): void => {
     touchedState.value = false;
