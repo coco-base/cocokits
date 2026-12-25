@@ -16,6 +16,7 @@ import {
   datePickerAnatomy,
   getDatePickerFacts,
   getRootProps,
+  getTriggerProps,
   type DatePickerPosition,
 } from '@cocokits/machines/date-picker';
 import { toReactProps, useFormParticipation, useLocale, useThemeAttrs } from '@cocokits/react-core';
@@ -101,19 +102,23 @@ function DatePickerRootBody({
     participation,
     field: field ? { ids: primary ? field.ids : undefined, state: field.own, hasLabel: field.hasLabel } : undefined,
   });
-  const [open, setOpen] = useDatePickerOpen(props, componentName, machine.disabled === true || props.readOnly === true);
+  // As the trigger: disabled or read-only, by the picker itself or by its FormField.
+  const cannotOpen = getTriggerProps(machine).disabled === true;
+  const [open, setOpen] = useDatePickerOpen(props, componentName, cannotOpen);
   const openMachine = { ...machine, open };
   const focusSegment = (position: DatePickerPosition, which: 'first' | 'last'): void => {
     focusFieldSegment(rootRef.current, range, position, which);
   };
   // The description of the picker reaches each segment: the field's own ids are not given to a field.
-  const describedBy = getRootProps(openMachine, getDatePickerFacts([], null, openMachine))['aria-describedby'];
+  const rootFacts = getRootProps(openMachine, getDatePickerFacts([], null, openMachine));
+  const describedBy = rootFacts['aria-describedby'];
   const fields = useDatePickerFields({
     componentName,
     range,
     machine: openMachine,
     describedBy,
     state,
+    cannotOpen,
     open,
     setOpen,
     focusSegment,
@@ -146,6 +151,7 @@ function DatePickerRootBody({
     getRoot: () => rootRef.current,
     getContent: () => contentRef.current,
     open,
+    disabled: rootFacts['aria-disabled'] === 'true',
     value,
     tracked,
     setDraft: state.setDraft,
@@ -205,6 +211,7 @@ function DatePickerRootBody({
       ...toReactProps(getRootProps(openMachine, facts)),
       onFocus: events.onFocus,
       onBlur: events.onBlur,
+      onMouseDown: events.onMouseDown,
       onClick: events.onClick,
       ref: mergedRef,
       children: (

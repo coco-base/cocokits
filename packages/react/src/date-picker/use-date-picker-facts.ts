@@ -59,6 +59,7 @@ export interface DatePickerEventsInput {
   /** The popup element, when it is mounted. */
   readonly getContent: () => HTMLElement | null;
   readonly open: boolean;
+  readonly disabled: boolean;
   readonly value: DatePickerValue;
   readonly tracked: DatePickerTrackedFacts;
   readonly setDraft: (draft: ReturnType<typeof createRangeDraft>) => void;
@@ -77,6 +78,7 @@ export interface DatePickerEventsInput {
 export function useDatePickerEvents(input: DatePickerEventsInput): {
   readonly onFocus: (event: FocusEvent<HTMLElement>) => void;
   readonly onBlur: (event: FocusEvent<HTMLElement>) => void;
+  readonly onMouseDown: (event: MouseEvent<HTMLElement>) => void;
   readonly onClick: (event: MouseEvent<HTMLElement>) => void;
 } {
   const { range, getRoot, getContent, open, value, tracked, setDraft, focusFirst } = input;
@@ -87,6 +89,12 @@ export function useDatePickerEvents(input: DatePickerEventsInput): {
     (getContent()?.contains(node) === true || (open && node.closest(`.${datePickerAnatomy.classes.content}`) !== null));
   const isInside = (node: EventTarget | null): boolean =>
     (node instanceof Node && getRoot()?.contains(node) === true) || inContent(node);
+  // A press on the box: in the root, but not on a segment, a button or the popup.
+  const isBoxPress = (target: EventTarget): boolean =>
+    target instanceof Element &&
+    getRoot()?.contains(target) === true &&
+    !inContent(target) &&
+    target.closest('button, [role="spinbutton"]') === null;
   return {
     onFocus: (event) => {
       if (!isInside(event.relatedTarget)) input.onFocus?.(event);
@@ -99,10 +107,13 @@ export function useDatePickerEvents(input: DatePickerEventsInput): {
       if (range && value !== null) setDraft(createRangeDraft(value));
       input.onBlur?.(event);
     },
+    // A press on the box takes no focus off a segment, so it is not leaving the picker.
+    onMouseDown: (event) => {
+      if (!input.disabled && isBoxPress(event.target)) event.preventDefault();
+    },
     onClick: (event) => {
-      // A press on the box outside a segment, the trigger and the popup focuses the first segment.
-      const target = event.target as Element;
-      if (getRoot()?.contains(target) === true && target.closest('button, [role="spinbutton"]') === null) focusFirst();
+      // A press on the box then focuses the first segment.
+      if (isBoxPress(event.target)) focusFirst();
     },
   };
 }

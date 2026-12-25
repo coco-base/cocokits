@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FormField } from '../../form-field';
+import { Label } from '../../label';
 import {
   content,
   frames,
   hiddenInputs,
+  must,
   Picker,
   RangePicker,
   root,
@@ -50,6 +54,60 @@ describe('DatePicker disabled and read-only', () => {
     expect(document.activeElement).toBe(segment('month', 'End date'));
     await user.keyboard('{ArrowLeft}');
     expect(document.activeElement).toBe(segment('year', 'Start date'));
+  });
+});
+
+describe.each([
+  ['DatePicker', Picker],
+  ['DateRangePicker', RangePicker],
+] as const)('%s in a read-only or disabled FormField', (_name, Root) => {
+  const inField = (facts: { readonly readOnly?: boolean; readonly disabled?: boolean }, picker: ReactElement) => (
+    <FormField {...facts}>
+      <Label>Visit</Label>
+      {picker}
+    </FormField>
+  );
+
+  it('never opens and reports nothing when read-only', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(inField({ readOnly: true }, <Root onOpenChange={onOpenChange} />));
+    must(spinbuttons()[0]).focus();
+    await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    await frames();
+    expect(content()).toBeNull();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['read-only, defaultOpen', { readOnly: true }, { defaultOpen: true }],
+    ['disabled, defaultOpen', { disabled: true }, { defaultOpen: true }],
+    ['read-only, open', { readOnly: true }, { open: true }],
+  ])('shows nothing: %s', async (_case, facts, props) => {
+    const onOpenChange = vi.fn();
+    render(inField(facts, <Root {...props} onOpenChange={onOpenChange} />));
+    await frames();
+    expect(content()).toBeNull();
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['read-only', { readOnly: true }],
+    ['disabled', { disabled: true }],
+  ])('closes an open popup without a report when the field becomes %s', async (_case, facts) => {
+    const onOpenChange = vi.fn();
+    const picker = <Root defaultOpen onOpenChange={onOpenChange} />;
+    const { rerender } = render(inField({}, picker));
+    await frames();
+    expect(content()).not.toBeNull();
+    rerender(inField(facts, picker));
+    await frames();
+    expect(content()).toBeNull();
+    rerender(inField({}, picker));
+    await frames();
+    expect(content()).toBeNull();
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 });
 

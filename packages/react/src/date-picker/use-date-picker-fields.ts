@@ -23,6 +23,8 @@ export interface DatePickerFieldsInput {
   /** The ids that describe the picker; they reach the first segment of each field. */
   readonly describedBy: string | undefined;
   readonly state: DatePickerValueState;
+  /** The picker is disabled or read-only: the popup does not open. */
+  readonly cannotOpen: boolean;
   readonly open: boolean;
   readonly setOpen: SetDatePickerOpen;
   /** Moves focus to the first or the last editable segment of a field. */
@@ -40,7 +42,8 @@ export interface DatePickerFieldsInput {
 export function useDatePickerFields(
   input: DatePickerFieldsInput,
 ): Readonly<Record<DatePickerPosition, SegmentedFieldHandle>> {
-  const { componentName, range, machine, describedBy, state, open, setOpen, focusSegment, setSegmentFocused } = input;
+  const { componentName, range, machine, describedBy, state, cannotOpen, open, setOpen } = input;
+  const { focusSegment, setSegmentFocused } = input;
   const { live, setDraft, commit } = state;
   const side = (position: DatePickerPosition): Date | null => {
     if (range) return state.draft[position];
@@ -51,7 +54,7 @@ export function useDatePickerFields(
     onKeyDown: (event: KeyboardEvent<HTMLElement>): boolean => {
       if (event.key !== 'ArrowDown' || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return false;
       event.preventDefault();
-      if (!machine.disabled && machine.readOnly !== true && !open) {
+      if (!cannotOpen && !open) {
         setOpen(true, { reason: 'field', event: event.nativeEvent });
       }
       return true;
