@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, screen } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
-import { h, nextTick, type VNode } from 'vue';
+import { h, nextTick, ref, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { mountView } from '../../internal/tests/mount-helpers';
@@ -62,6 +62,47 @@ describe('TimePicker disabled and read only', () => {
     mountView(() => ui({ ...props, open: true }));
     await nextTick();
     await nextTick();
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+});
+
+const facts = [{ fact: 'readonly' }, { fact: 'disabled' }] as const;
+
+describe.each(facts)('TimePicker in a $fact FormField', ({ fact }) => {
+  const inField = (build: () => VNode): VNode => h(FormField, { [fact]: true }, build);
+
+  it('reports no open on a trigger press and on Alt+ArrowDown', async () => {
+    const host = renderPicker({ value: at(10, 0), wrap: inField });
+    await nextTick();
+    await host.user.click(trigger());
+    segment('hour').focus();
+    await host.user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    expect(host.opens).toEqual([]);
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('reports closed once when code opens the list', async () => {
+    const host = renderPicker({ value: at(10, 0), wrap: inField });
+    await nextTick();
+    await host.setOpened(true);
+    await nextTick();
+    expect(host.opens).toEqual([false]);
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('keeps an unbound default-open list closed when the field is editable again', async () => {
+    const locked = ref(true);
+    const onOpen = vi.fn();
+    mountView(() =>
+      h(FormField, { [fact]: locked.value }, () => picker({ defaultOpen: true, 'onUpdate:open': onOpen })),
+    );
+    await nextTick();
+    await nextTick();
+    expect(screen.queryByRole('listbox')).toBeNull();
+    locked.value = false;
+    await nextTick();
+    await nextTick();
+    expect(trigger().disabled).toBe(false);
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 });
@@ -194,6 +235,21 @@ describe('TimePickerTrigger on a replaced element', () => {
   it.each(rows)('with $rendering does nothing on $way while disabled', async ({ node, keys }) => {
     mountView(() => custom(node, { disabled: true }));
     await use(keys);
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it.each([
+    { name: 'Enter', keys: '{Enter}' },
+    { name: 'Space', keys: ' ' },
+  ])('with as="div" reports no open on $name in a disabled FormField', async ({ keys }) => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    mountView(() => h(FormField, { disabled: true }, () => custom(asDiv, { 'onUpdate:open': onOpen })));
+    await nextTick();
+    element().focus();
+    expect(document.activeElement).toBe(element());
+    await user.keyboard(keys);
+    expect(onOpen).not.toHaveBeenCalled();
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
