@@ -153,6 +153,18 @@ describe('Date field in a Form field', () => {
     await userEvent.click(must(box.querySelector('.cck-form-field__input-wrapper')));
     expect(document.activeElement).toBe(segment('month'));
   });
+
+  it('leaves the value on ArrowUp and Backspace when read only', async () => {
+    const change = vi.fn();
+    await render(
+      `<cck-form-field readonly><cck-date-field aria-label="Day" locale="en-US" [value]="v" (valueChangeDetails)="change($event)" /></cck-form-field>`,
+      { imports, componentProperties: { v: start(), change } },
+    );
+    segment('day').focus();
+    await userEvent.keyboard('{ArrowUp}{Backspace}{Backspace}');
+    expect(segment('day').textContent).toBe('5');
+    expect(change).not.toHaveBeenCalled();
+  });
 });
 
 @Component({

@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { must, segment, texts } from './fixtures';
 import { describe, expect, it, vi } from 'vitest';
 import { CckTimeFieldImports, type TimeFieldChangeDetails } from '../index';
@@ -57,6 +58,18 @@ describe('Time field editing', () => {
     const rendered = await render(template, { imports, componentProperties: { value, onChange } });
     return { ...rendered, onChange };
   };
+
+  it('leaves the value on ArrowUp and Backspace in a read-only form field', async () => {
+    const onChange = vi.fn<(details: TimeFieldChangeDetails) => void>();
+    await render(`<cck-form-field readonly>${base}</cck-form-field>`, {
+      imports: [...imports, ...CckFormFieldImports],
+      componentProperties: { value: new Date(2026, 11, 5, 14, 35), onChange },
+    });
+    segment('minute').focus();
+    await userEvent.keyboard('{ArrowUp}{Backspace}{Backspace}');
+    expect(segment('minute').textContent).toBe('35');
+    expect(onChange).not.toHaveBeenCalled();
+  });
 
   it('keeps the date and the hidden seconds when the time changes', async () => {
     const { onChange } = await setup(base, new Date(2026, 11, 5, 14, 35, 20, 123));

@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { FormField, disabled as disabledRule, form, readonly as readonlyRule } from '@angular/forms/signals';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckLabelImports } from '@cocokits/angular/label';
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckTimePickerImports } from '../index';
@@ -24,19 +24,29 @@ afterEach(() => {
           aria-label="x"
           name="at"
           [(opened)]="opened"
+          (openedChange)="openedChange($event)"
           [disabled]="off() === 'disabled'"
           [readonly]="off() === 'read only'"
         />
       }
+      @case ('Signal Forms') {
+        <cck-time-picker
+          aria-label="x"
+          name="at"
+          [formField]="model.at"
+          [(opened)]="opened"
+          (openedChange)="openedChange($event)"
+        />
+      }
       @case ('form field') {
-        <cck-form-field>
+        <cck-form-field [disabled]="off() === 'disabled'" [readonly]="off() === 'read only'">
           <label cckLabel>x</label>
-          <cck-time-picker name="at" [formField]="model.at" [(opened)]="opened" />
+          <cck-time-picker name="at" [(opened)]="opened" (openedChange)="openedChange($event)" />
         </cck-form-field>
       }
       @case ('fieldset') {
         <fieldset [disabled]="off() === 'disabled'">
-          <cck-time-picker aria-label="x" name="at" [(opened)]="opened" />
+          <cck-time-picker aria-label="x" name="at" [(opened)]="opened" (openedChange)="openedChange($event)" />
         </fieldset>
       }
     }
@@ -46,6 +56,7 @@ class Host {
   source = '';
   readonly off = signal('');
   readonly opened = signal(false);
+  readonly openedChange = vi.fn();
   readonly state = signal<{ at: Date | null }>({ at: null });
   readonly model = form(this.state, (path) => {
     disabledRule(path.at, { when: () => this.off() === 'disabled' });
@@ -57,6 +68,8 @@ describe('Time picker disabled and read only', () => {
   it.each([
     { source: 'own input', off: 'disabled' },
     { source: 'own input', off: 'read only' },
+    { source: 'Signal Forms', off: 'disabled' },
+    { source: 'Signal Forms', off: 'read only' },
     { source: 'form field', off: 'disabled' },
     { source: 'form field', off: 'read only' },
     { source: 'fieldset', off: 'disabled' },
@@ -76,14 +89,32 @@ describe('Time picker disabled and read only', () => {
       disabled,
     );
     await userEvent.click(trigger());
-    segment('hour').focus();
-    await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    // Sent to the segment itself: a disabled one takes no focus.
+    fireEvent.keyDown(segment('hour'), { key: 'ArrowDown', altKey: true });
+    await fixture.whenStable();
     expect(screen.queryByRole('listbox')).toBeNull();
+    expect(host.opened()).toBe(false);
+    expect(host.openedChange).not.toHaveBeenCalled();
     host.opened.set(true);
     await fixture.whenStable();
     await vi.waitFor(() => {
       expect(host.opened()).toBe(false);
     });
+  });
+
+  it('leaves the value on ArrowUp and Backspace in a read-only form field', async () => {
+    const change = vi.fn();
+    await render(
+      `<cck-form-field readonly><cck-time-picker aria-label="x" locale="en-US" [value]="v" (valueChange)="change($event)" /></cck-form-field>`,
+      {
+        imports: [...CckTimePickerImports, ...CckFormFieldImports],
+        componentProperties: { v: new Date(2026, 11, 5, 9, 30), change },
+      },
+    );
+    segment('minute').focus();
+    await userEvent.keyboard('{ArrowUp}{Backspace}{Backspace}');
+    expect(segment('minute').textContent).toBe('30');
+    expect(change).not.toHaveBeenCalled();
   });
 
   it('moves focus from the trigger to the first segment when read only while open', async () => {

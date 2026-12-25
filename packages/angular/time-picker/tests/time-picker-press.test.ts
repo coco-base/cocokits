@@ -14,10 +14,10 @@ afterEach(() => {
 const template = `<cck-time-picker aria-label="At" locale="en-US" /><p>Text below</p>`;
 
 describe('Time picker press on empty page area', () => {
-  it('leaves no segment focused and no data-focused', async () => {
+  it('leaves no segment focused and no data-focused, and the press keeps its default', async () => {
     await render(template, { imports: [...CckTimePickerImports] });
     segment('minute').focus();
-    expect(fireEvent.mouseDown(screen.getByText('Text below'))).toBe(false);
+    expect(fireEvent.mouseDown(screen.getByText('Text below'))).toBe(true);
     await vi.waitFor(() => {
       expect(root().hasAttribute('data-focused')).toBe(false);
     });
