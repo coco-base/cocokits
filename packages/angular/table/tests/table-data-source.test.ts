@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { isWritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -79,6 +79,28 @@ describe('CckTableDataSource, local rows', () => {
     host.source.setColumnFilter('status', '');
     expect(host.source.length()).toBe(25);
     expect(host.source.columnFilters()).toEqual([]);
+  });
+
+  it('gives a read-only view of pageIndex that cannot be written', async () => {
+    const host = await setup({ data: orders, defaultQuery: { pageSize: 10 } });
+    expect(isWritableSignal(host.source.pageIndex)).toBe(true);
+    expect(isWritableSignal(host.source.pageIndex.asReadonly())).toBe(false);
+  });
+
+  it.each([
+    { name: 'a write past the end, then a smaller page size', start: 2, rows: 25, write: 9, pageSize: 2, read: 2 },
+    { name: 'a start page past the end, then more rows', start: 5, rows: 25, later: 200, read: 2 },
+    { name: 'a start page with no rows, then rows', start: 5, rows: 0, later: 200, read: 0 },
+  ])('keeps the clamped page after $name', async ({ start, rows, write, pageSize, later, read }) => {
+    const rowsOf = (count: number): Order[] =>
+      Array.from({ length: count }, (_, index) => ({ ...orders[index % orders.length], id: `r${String(index)}` }));
+    const data = signal<readonly Order[]>(rowsOf(rows));
+    const host = await setup({ data, defaultQuery: { pageSize: 10, pageIndex: start } });
+    if (write !== undefined) host.source.pageIndex.set(write);
+    expect(host.source.pageIndex()).toBe(read);
+    if (pageSize !== undefined) host.source.pageSize.set(pageSize);
+    if (later !== undefined) data.set(rowsOf(later));
+    expect(host.source.pageIndex()).toBe(read);
   });
 
   it('reads the last page when the data shrinks below the page', async () => {

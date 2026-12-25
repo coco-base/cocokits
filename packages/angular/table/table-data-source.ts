@@ -172,16 +172,16 @@ export class CckTableDataSource<Row> {
       },
     });
     // A local page index stays inside the pages, also for a value written by the app.
+    const set = page.set.bind(page);
     const setPage = (value: number): void => {
-      page.set(isLocal ? clampTablePageIndex(value, untracked(this.length), untracked(this.pageSize)) : value);
+      set(isLocal ? clampTablePageIndex(value, untracked(this.length), untracked(this.pageSize)) : value);
     };
-    this.pageIndex = Object.assign(page.asReadonly(), {
+    this.pageIndex = Object.assign(page, {
       set: setPage,
       update: (updateFn: (value: number) => number) => {
         setPage(updateFn(untracked(page)));
       },
-      asReadonly: () => page.asReadonly(),
-    }) as WritableSignal<number>;
+    });
 
     this.rows = isLocal
       ? computed(() => pageTableRows(filtered().filteredRows, this.pageIndex(), this.pageSize()))
