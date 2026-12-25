@@ -127,8 +127,23 @@ export interface ToastViewportProps extends ToastPartBaseProps {
  * inside it.
  *
  * @example
- * <!-- In the script of a component inside the Provider: const { toasts } = useToastManager(); -->
- * <ToastProvider>
+ * <!-- A component inside <ToastProvider>. -->
+ * <script setup lang="ts">
+ * import {
+ *   ToastAction,
+ *   ToastClose,
+ *   ToastDescription,
+ *   ToastIcon,
+ *   ToastRoot,
+ *   ToastTitle,
+ *   ToastViewport,
+ *   useToastManager,
+ * } from '@cocokits/vue/toast';
+ *
+ * const { toasts } = useToastManager();
+ * </script>
+ *
+ * <template>
  *   <ToastViewport>
  *     <ToastRoot v-for="toast in toasts" :key="toast.id" :toast="toast">
  *       <ToastIcon />
@@ -138,7 +153,7 @@ export interface ToastViewportProps extends ToastPartBaseProps {
  *       <ToastClose />
  *     </ToastRoot>
  *   </ToastViewport>
- * </ToastProvider>
+ * </template>
  *
  * @cckPart root
  * @cckSemantic none
