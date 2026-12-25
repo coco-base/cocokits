@@ -276,8 +276,8 @@ export interface DatePickerRootProps extends DatePickerBaseRootProps {
    * own value, which starts as `defaultValue`.
    *
    * @remarks
-   * If you listen for changes and do not accept one, the old value stays. A picker with some segments filled has no
-   * value yet, so it holds `null`. Picking a day keeps the time of the old value, and starts at 00:00 from `null`.
+   * If you listen for changes and do not accept one, the old value stays. A half-filled picker keeps the last value,
+   * or holds `null` when it had none. Clearing every segment gives `null`. Picking a day keeps the time of the old value, and starts at 00:00 from `null`.
    *
    * @cckSemantic *.value
    * @cckParity Bound with `v-model`.
@@ -335,7 +335,8 @@ export interface DatePickerRootProps extends DatePickerBaseRootProps {
  * root is a `<div role="group">`.
  *
  * Without content, the root draws the default layout. Write the parts inside it to compose your own. Bind the range
- * with `v-model`; it is `{ start, end }`, or `null`. The value is a range only while both fields are complete.
+ * with `v-model`; it is `{ start, end }`, or `null`. A range is reported when both fields are complete, and `null`
+ * when both are empty. A half-typed range keeps the last value.
  *
  * @example
  * <DateRangePickerRoot v-model="range" aria-label="Trip dates" />
