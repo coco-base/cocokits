@@ -112,6 +112,14 @@ describe('ToggleGroup form reset and fieldset', () => {
     expect(updates).toEqual(['tue', 'mon']);
   });
 
+  it('reports nothing on reset while the group still has no value', async () => {
+    const updates: unknown[] = [];
+    mountView(formView({ 'onUpdate:modelValue': (v: unknown) => updates.push(v) }));
+    form().reset();
+    await nextTask();
+    expect(updates).toEqual([]);
+  });
+
   it('restores a list and clears the touched state on reset', async () => {
     const updates: unknown[] = [];
     mountView(

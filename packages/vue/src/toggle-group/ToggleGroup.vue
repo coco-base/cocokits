@@ -189,7 +189,7 @@ function formReset(event: Event): void {
   touchedState.value = false;
   blocked.value = false;
   inputsKey.value += 1;
-  if (!isSameToggleGroupValue(model.value ?? null, mountValue ?? null)) setValue(copyOf(mountValue));
+  if (!isSameToggleGroupValue(model.value, mountValue)) setValue(copyOf(mountValue));
 }
 
 function dispatch(event: ToggleGroupEvent): void {
