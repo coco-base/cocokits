@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { declarationsOf, read, ref, sizeTokenOf, structureTokenOf, tokensCss } from './css-test-helpers';
+import { declarationsOf, read, ref, sizePx, sizeTokenOf, structureTokenOf, tokensCss } from './css-test-helpers';
 
 const inputTokens = JSON.parse(read('src', 'tokens', 'input.tokens.json')) as TokenFile;
 
@@ -94,6 +94,12 @@ export function describeSegmentedFieldCss(block: 'date-field' | 'date-picker' | 
       expect(declarationsOf(css, segment)).toContain('outline: none');
       expect(own('segment-focus-bg')).toBe(ref('brand-container'));
       expect(own('segment-focus-text-color')).toBe(ref('brand-on-container'));
+    });
+
+    it('pads a segment by the ring drawn inside it at least, so the ring covers no part of the text', () => {
+      expect(declarationsOf(css, segment)).toContain(`padding-inline: var(--cck-${block}-segment-padding-inline)`);
+      // The ring is offset inwards by its whole width (the assertion above), so all of it is inside the segment.
+      expect(sizePx(own('segment-padding-inline'))).toBeGreaterThanOrEqual(sizePx(own('focus-ring-width')));
     });
 
     it('sets the segment look: tabular numbers, a hidden caret, the small radius', () => {

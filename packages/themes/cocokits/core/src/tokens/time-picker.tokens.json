@@ -39,7 +39,7 @@
         { "name": "focus-ring-width", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-3}" } },
         { "name": "focus-ring-mix", "type": "number", "unit": "%", "valuesByMode": { "Default": "{Theme / Opacity#opacity-20}" } },
         { "name": "disabled-opacity", "type": "number", "unit": "%", "valuesByMode": { "Default": "{Theme / Opacity#opacity-50}" } },
-        { "name": "segment-padding-inline", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Spacing#spacing-1}" } },
+        { "name": "segment-padding-inline", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-3}" } },
         { "name": "segment-min-size", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-24}" } },
         { "name": "segment-radius", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Radius#radius-xs}" } },
         { "name": "segment-focus-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#brand/container}" } },

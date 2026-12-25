@@ -114,7 +114,8 @@
       color: var(#{$token}-placeholder-color);
     }
 
-    // The ring is drawn inside the segment, so the box and its neighbours do not clip it.
+    // The ring is drawn inside the segment, so the box and its neighbours do not clip it. The inline padding is as wide as
+    // the ring at least, so the ring covers no part of the text.
     &:focus-visible {
       background-color: var(#{$token}-segment-focus-bg);
       color: var(#{$token}-segment-focus-text-color);
