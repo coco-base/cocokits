@@ -10,8 +10,9 @@
 // so the parts keep their cells. That is why the rules that reach a part from the root use the descendant combinator.
 // Motion keys off `data-state`
 // and runs only with `prefers-reduced-motion: no-preference`; the end state is right without it.
-// The action and the close are plain parts (not a Button or an IconButton): an author who renders a Button in the
-// part gets the Button look, so these rules skip a part that holds a `.cck-button` or `.cck-icon-button` class.
+// The action and the close are plain parts (not a Button or an IconButton). Their placement in the grid applies to
+// every one. An author who renders a Button in the part gets the Button look, so the look rules skip a part that holds
+// a `.cck-button` or `.cck-icon-button` class.
 $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toast__action, .cck-toast__close';
 
 @mixin rules {
@@ -118,7 +119,7 @@ $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toa
         grid-column: 2;
       }
 
-      .cck-toast__action:not(.cck-button) {
+      .cck-toast__action {
         grid-column: 3;
       }
     }
@@ -221,11 +222,19 @@ $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toa
     color: inherit;
   }
 
-  .cck-toast__action:not(.cck-button) {
-    box-sizing: border-box;
+  .cck-toast__action {
     grid-column: 2;
     grid-row: 1;
     align-self: center;
+  }
+
+  .cck-toast__close {
+    grid-column: -2 / -1;
+    grid-row: 1;
+  }
+
+  .cck-toast__action:not(.cck-button) {
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -257,8 +266,6 @@ $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toa
 
   .cck-toast__close:not(.cck-button, .cck-icon-button) {
     box-sizing: border-box;
-    grid-column: -2 / -1;
-    grid-row: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -293,8 +300,8 @@ $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toa
   // With two text rows the action spans and centres on them. The close spans them too, so its size does not make the
   // title row taller than the title.
   .cck-toast:has(.cck-toast__title):has(.cck-toast__description) {
-    .cck-toast__action:not(.cck-button),
-    .cck-toast__close:not(.cck-button, .cck-icon-button) {
+    .cck-toast__action,
+    .cck-toast__close {
       grid-row: 1 / span 2;
     }
   }

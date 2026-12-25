@@ -5,6 +5,7 @@ import {
   outsideReducedMotion,
   read,
   reducedMotionBlocks,
+  selectorsOf,
   structureTokenOf,
   tokensCss,
 } from './css-test-helpers';
@@ -12,6 +13,9 @@ import {
 const css = read('dist', 'components', 'toast.css');
 const CLOSE = '.cck-toast__close:not(.cck-button, .cck-icon-button)';
 const ACTION = '.cck-toast__action:not(.cck-button)';
+// The placement in the grid applies to every action and close, a Button in the part included.
+const PLACED_CLOSE = '.cck-toast__close';
+const PLACED_ACTION = '.cck-toast__action';
 
 describe('toast output', () => {
   it('puts the rules inside @layer cocokits and into the whole theme', () => {
@@ -95,7 +99,7 @@ describe('toast output', () => {
     expect(declarationsOf(css, `${withIcon} :is(.cck-toast__title, .cck-toast__description)`)).toContain(
       'grid-column: 2',
     );
-    expect(declarationsOf(css, `${withIcon} .cck-toast__action:not(.cck-button)`)).toContain('grid-column: 3');
+    expect(declarationsOf(css, `${withIcon} ${PLACED_ACTION}`)).toContain('grid-column: 3');
     expect(declarationsOf(css, '.cck-toast')).toContain('grid-template-columns: minmax(0, 1fr) auto auto');
   });
 
@@ -116,11 +120,12 @@ describe('toast output', () => {
 
   it('spans the action and the close over two text rows, and keeps them in the only row of one', () => {
     const both = '.cck-toast:has(.cck-toast__title):has(.cck-toast__description)';
-    for (const part of [ACTION, CLOSE]) {
+    for (const part of [PLACED_ACTION, PLACED_CLOSE]) {
       expect(declarationsOfAll(css, `${both} ${part}`)).toContain('grid-row: 1/span 2');
       expect(declarationsOf(css, part)).toMatch(/grid-row: 1;/);
     }
-    expect(declarationsOf(css, ACTION)).toContain('align-self: center');
+    expect(declarationsOf(css, PLACED_ACTION)).toMatch(/grid-column: 2;[^}]*align-self: center/);
+    expect(declarationsOf(css, PLACED_CLOSE)).toContain('grid-column: -2/-1');
     expect(structureTokenOf('.cck-toast', 'toast-row-gap')).toBe('var(--cck-spacing-3)');
   });
 
@@ -147,9 +152,15 @@ describe('toast output', () => {
     expect(declarationsOf(css, CLOSE)).toContain('min-block-size: var(--cck-toast-close-size)');
     expect(structureTokenOf('.cck-toast', 'toast-action-height')).toBe('var(--cck-control-sm)');
     expect(structureTokenOf('.cck-toast', 'toast-close-size')).toBe('var(--cck-size-24)');
-    // The rule of the wrapper element only names the parts; every other rule of the close skips a Button.
-    const styling = css.split('\n').filter((line) => !line.includes(':has(> :is('));
-    expect(styling.join('\n')).not.toMatch(/__close(?!:not\(\.cck-button, \.cck-icon-button\))/);
+    // A rule of the close that does not skip a Button only places it. The wrapper rule only names the parts.
+    const unguarded = selectorsOf(css).filter(
+      (list) => !list.includes(':has(> :is(') && /__close(?!:not\(\.cck-button, \.cck-icon-button\))/.test(list),
+    );
+    expect(unguarded.length).toBeGreaterThan(0);
+    const properties = unguarded.flatMap((list) =>
+      (declarationsOf(css, list) ?? '').split(';').flatMap((line) => line.split(':')[0].trim() || []),
+    );
+    expect(properties.filter((property) => !/^(grid-column|grid-row|align-self)$/.test(property))).toEqual([]);
     expect(css).toMatch(/\.cck-toast__close:not\(\.cck-button, \.cck-icon-button\)\[hidden\]\s*\{\s*display: none/);
   });
 
