@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { provideCckConfig } from '@cocokits/angular-core';
 import { render } from '@testing-library/angular';
 import { describe, expect, it, vi } from 'vitest';
 import { CckTreeImports, provideCckTreeConfig, type TreeNode, type TreeNodeConfig } from '../index';
-import { files, type FileNode } from './fixtures';
+import { files, Host, type FileNode } from './fixtures';
 import { item } from './queries';
 
 const mark = (key: string): ((node: TreeNode) => TreeNodeConfig) => {
@@ -90,5 +90,46 @@ describe('Tree config', () => {
     expect(item('src').hasAttribute('data-color')).toBe(false);
     expect(error).not.toHaveBeenCalled();
     error.mockRestore();
+  });
+});
+
+describe('Tree tab stop with a nodeConfig that reads a signal', () => {
+  const tabStops = (): Element[] => [...document.querySelectorAll('[role="treeitem"][tabindex="0"]')];
+
+  it.each<{ name: string; key: string; whileLocked: string; setUp: (host: Host) => void }>([
+    { name: 'the first node', key: 'src', whileLocked: 'docs', setUp: () => undefined },
+    {
+      name: 'the selected node, with no active node',
+      key: 'docs',
+      whileLocked: 'src',
+      setUp: (host) => {
+        host.mode.set('single');
+        host.value.set(['docs']);
+      },
+    },
+    {
+      name: 'the active node',
+      key: 'docs',
+      whileLocked: 'src',
+      setUp: () => {
+        item('docs').focus();
+      },
+    },
+  ])('gives the tab stop back to $name once unlocked', async ({ key, whileLocked, setUp }) => {
+    const { fixture } = await render(Host);
+    const host = fixture.componentInstance;
+    const locked = signal<string | undefined>(undefined);
+    host.nodeConfig.set((node) => ({ disabled: node.key === locked() }));
+    setUp(host);
+    await fixture.whenStable();
+    expect(tabStops()).toEqual([item(key)]);
+
+    locked.set(key);
+    await fixture.whenStable();
+    expect(tabStops()).toEqual([item(whileLocked)]);
+
+    locked.set(undefined);
+    await fixture.whenStable();
+    expect(tabStops()).toEqual([item(key)]);
   });
 });

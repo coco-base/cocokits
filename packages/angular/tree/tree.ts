@@ -18,6 +18,7 @@ import {
   flattenTree,
   getTreeProps,
   resolveTreeFocusTarget,
+  resolveTreeTabStop,
   transitionTree,
   treeAnatomy,
   treeCascades,
@@ -196,23 +197,27 @@ export class CckTree<T = unknown> {
   });
 
   /** The machine state. @internal */
-  readonly _state: Signal<TreeState<T>> = computed(() => ({
-    id: this.id,
-    nodes: this.nodes(),
-    selectionMode: this.selectionMode(),
-    value: this.value(),
-    propagateSelect: this.propagateSelect(),
-    bubbleSelect: this.bubbleSelect(),
-    items: this.items(),
-    getKey: this.getKey(),
-    getChildren: this.getChildren(),
-    expandedKeys: this.expandedKeys(),
-    nodeConfig: this.config().nodeConfig,
-    itemFacts: this.itemFacts(),
-    activeKey: this.activeKey(),
-    readText: (key) => this.textOf(key),
-    typeahead: this.typeahead,
-  }));
+  readonly _state: Signal<TreeState<T>> = computed(() => {
+    const state: TreeState<T> = {
+      id: this.id,
+      nodes: this.nodes(),
+      selectionMode: this.selectionMode(),
+      value: this.value(),
+      propagateSelect: this.propagateSelect(),
+      bubbleSelect: this.bubbleSelect(),
+      items: this.items(),
+      getKey: this.getKey(),
+      getChildren: this.getChildren(),
+      expandedKeys: this.expandedKeys(),
+      nodeConfig: this.config().nodeConfig,
+      itemFacts: this.itemFacts(),
+      activeKey: this.activeKey(),
+      readText: (key) => this.textOf(key),
+      typeahead: this.typeahead,
+    };
+    // Inside the computed, so a signal that `nodeConfig` reads moves the tab stop.
+    return { ...state, tabStop: resolveTreeTabStop(state) };
+  });
 
   /** @internal */
   protected readonly props = computed(() => getTreeProps(this._state()));
