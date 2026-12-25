@@ -332,7 +332,7 @@ describe('TimePicker keyboard', () => {
     expect(log.values.map((value) => value?.getMinutes())).toEqual([30]);
   });
 
-  it('skips a disabled option and gives the function a Date on the value day', async () => {
+  it('skips a disabled option and gives the function a Date on today while the value is empty', async () => {
     const user = userEvent.setup();
     const optionConfig = vi.fn((option: { value: Date; label: string }) => ({
       disabled: option.value.getMinutes() === 30,

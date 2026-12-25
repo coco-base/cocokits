@@ -17,11 +17,16 @@ export interface FormFieldContextValue {
   /**
    * Makes `token` the field's control when none is yet, and remembers its `element` so a click on the input
    * wrapper can focus it. Call it in a layout effect; the first control to claim is the field's control for
-   * as long as it is mounted, and no later control takes over.
+   * as long as it is mounted, and no later control takes over. With `pressTarget`, the press goes to the element it
+   * gives at that moment, and a press inside `element` but outside that one counts too.
    *
    * @returns Whether `token` is the field's control.
    */
-  readonly claim: (token: object, element: HTMLElement) => boolean;
+  readonly claim: (
+    token: object,
+    element: HTMLElement,
+    pressTarget?: (element: HTMLElement) => HTMLElement | null,
+  ) => boolean;
   /** Releases the claim of `token` when it holds it, and forgets what it reported. */
   readonly release: (token: object) => void;
   /** Tells the field the `id` an author gave the Label (`undefined` again when it goes); a control names itself by it. */

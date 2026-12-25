@@ -37,7 +37,7 @@ import { useLeaveOnEmptyPress } from './leave-on-empty-press';
 import { mergeProps, withoutReserved } from './merge-props';
 import { useControlHandle } from './use-control-handle';
 import { useControllableState } from './use-controllable-state';
-import { useControlClaim, useControlReport } from './use-field-control';
+import { firstSegment, useControlClaim, useControlReport } from './use-field-control';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 import { useMergedRef } from './use-merged-ref';
 import { useUnnamedWarning } from './use-unnamed-warning';
@@ -219,6 +219,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     field,
     rootElement,
     'This field gets no generated id and no description from the field, and its state does not reach the field.',
+    firstSegment,
   );
 
   const participation = useFormParticipation({
@@ -273,9 +274,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       ?.focus();
   };
   const focusFirst = (): void => {
-    segmentElements()
-      .find((element) => element.getAttribute('role') === 'spinbutton')
-      ?.focus();
+    firstSegment(rootElement.current)?.focus();
   };
 
   function dispatch(event: SegmentedFieldEvent<R>, source: Event | null): void {

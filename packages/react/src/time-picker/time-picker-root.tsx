@@ -199,6 +199,8 @@ function TimePickerRootImpl({
       expectedOpen.current = null;
       return;
     }
+    // Opened from code: the day of the choice is read now, as on an open from the picker.
+    if (openModel) setToday(new Date());
     send({ type: 'OPEN.SYNC', open: openModel });
   }, [openModel, send]);
 

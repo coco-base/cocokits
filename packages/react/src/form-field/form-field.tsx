@@ -75,12 +75,13 @@ function FormFieldImpl({
   const [settled, setSettled] = useState(false);
   const [inputWrapper, setInputWrapper] = useState<HTMLElement | null>(null);
   const owner = useRef<object | null>(null);
-  const controlElement = useRef<HTMLElement | null>(null);
+  // The element a press on the box focuses; a function, because a control may draw it again.
+  const controlElement = useRef<(() => HTMLElement) | null>(null);
 
-  const claim = useCallback((token: object, element: HTMLElement): boolean => {
+  const claim = useCallback<FormFieldContextValue['claim']>((token, element, pressTarget) => {
     if (owner.current === null) {
       owner.current = token;
-      controlElement.current = element;
+      controlElement.current = () => pressTarget?.(element) ?? element;
     }
     return owner.current === token;
   }, []);
@@ -153,7 +154,7 @@ function FormFieldImpl({
     // React also sends the wrapper the events of a list that is portaled out of it: those are not presses on the box.
     const [target] = event.nativeEvent.composedPath();
     if (target instanceof Node && !event.currentTarget.contains(target)) return;
-    const control = controlElement.current;
+    const control = controlElement.current?.();
     if (!control || !shouldFocusControl(event as unknown as globalThis.MouseEvent, control)) return;
     if (event.type === 'click') control.focus();
     else if (control.ownerDocument.activeElement === control) event.preventDefault();

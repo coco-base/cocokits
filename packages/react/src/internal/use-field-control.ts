@@ -13,6 +13,10 @@ import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
  */
 export const FieldZoneContext: Context<boolean> = createContext(false);
 
+/** The first editable segment inside the root, read at the time of use, so it follows segments drawn again. */
+export const firstSegment = (root: Element | null): HTMLElement | null =>
+  root?.querySelector<HTMLElement>('[data-type][role="spinbutton"]') ?? null;
+
 /**
  * Makes the control the field's control when none is yet, and releases the claim on unmount. The first control
  * to claim is the field's control for as long as it is mounted; a later one warns once in development. A control
@@ -21,12 +25,15 @@ export const FieldZoneContext: Context<boolean> = createContext(false);
  * @param field - The FormField context, or `null` outside a field.
  * @param elementRef - The ref of the native control, which the field focuses on a click in its box.
  * @param consequence - The development warning's sentence about what the second control does not get.
+ * @param pressTarget - For a control that fills the box, such as a group of segments: gives the element inside it that a
+ *   press on its empty space focuses. It is read on each press; pass a stable function.
  * @returns Whether this control is the field's control (`true` outside a field, `false` in a zone of one).
  */
 export function useControlClaim(
   field: FormFieldContextValue | null,
   elementRef: RefObject<HTMLElement | null>,
   consequence: string,
+  pressTarget?: (element: HTMLElement) => HTMLElement | null,
 ): boolean {
   const inZone = useContext(FieldZoneContext) && field !== null;
   const [primary, setPrimary] = useState(true);
@@ -36,7 +43,7 @@ export function useControlClaim(
   useIsomorphicLayoutEffect(() => {
     const element = elementRef.current;
     if (!claim || !release || !element) return undefined;
-    const isControl = claim(elementRef, element);
+    const isControl = claim(elementRef, element, pressTarget);
     setPrimary(isControl);
     if (!isControl && isDevelopment()) {
       console.warn(
