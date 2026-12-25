@@ -156,6 +156,47 @@ describe('Slider forms', () => {
     expect(details.at(-1)).toEqual([30, 'form-reset']);
   });
 
+  it.each([
+    { name: 'a range', markup: '[value]="[20, 80]"', thumbs: 2, shown: ['20', '80'] },
+    { name: 'a slider with no value', markup: '', thumbs: 1, shown: ['0'] },
+    { name: 'an off-grid value', markup: 'step="10" [value]="33"', thumbs: 1, shown: ['30'] },
+  ])('emits nothing on a form reset of $name that never moved', async ({ markup, thumbs, shown }) => {
+    const changes: unknown[] = [];
+    const details: unknown[] = [];
+    const thumbMarkup =
+      thumbs === 2 ? '<input cckSliderStartThumb /><input cckSliderEndThumb />' : '<input cckSliderThumb />';
+    const { container } = await render(
+      `<form><cck-slider ${markup} aria-label="V" (valueChange)="changes.push($event)"
+         (valueChangeDetails)="details.push($event)">${thumbMarkup}</cck-slider></form>`,
+      { imports: [...CckSliderImports], componentProperties: { changes, details } },
+    );
+    must(container.querySelector('form')).reset();
+    await nextTask();
+    expect(inputs().map((input) => input.value)).toEqual(shown);
+    expect(changes).toEqual([]);
+    expect(details).toEqual([]);
+  });
+
+  it('emits each output once with form-reset for a moved range', async () => {
+    const changes: unknown[] = [];
+    const details: unknown[][] = [];
+    const { container } = await render(
+      `<form><cck-slider [value]="[20, 80]" aria-label="P" (valueChange)="changes.push($event)"
+         (valueChangeDetails)="details.push([$event.value, $event.reason])">
+         <input cckSliderStartThumb /><input cckSliderEndThumb /></cck-slider></form>`,
+      { imports: [...CckSliderImports], componentProperties: { changes, details } },
+    );
+    must(inputs()[0]).focus();
+    await userEvent.setup().keyboard('{ArrowRight}');
+    changes.length = 0;
+    details.length = 0;
+    must(container.querySelector('form')).reset();
+    await nextTask();
+    expect(inputs().map((input) => input.value)).toEqual(['20', '80']);
+    expect(changes).toEqual([[20, 80]]);
+    expect(details).toEqual([[[20, 80], 'form-reset']]);
+  });
+
   it('disables the inputs in a disabled fieldset', async () => {
     const { fixture } = await render(
       `<fieldset disabled><cck-slider aria-label="V"><input cckSliderThumb /></cck-slider></fieldset>`,

@@ -32,6 +32,7 @@ import {
   getSliderMarkValues,
   getSliderPointer,
   getSliderProps,
+  isSameSliderValue,
   resolveSliderScale,
   sliderAnatomy,
   transitionSlider,
@@ -168,7 +169,7 @@ export class CckSlider extends CckFormControlBase {
   readonly value = model<SliderValue | undefined>(undefined);
 
   /**
-   * Emits after the user changes the value, and after a form reset. It sends the new `value`, the `reason` and the `event`.
+   * Emits after the user changes the value, and after a form reset that changes the value. It sends the new `value`, the `reason` and the `event`.
    * @remarks It never emits when the parent or a forms library changes the value. During a drag it emits at every step.
    * @example
    * <cck-slider (valueChangeDetails)="onChange($event.value, $event.reason)" aria-label="Volume"><input cckSliderThumb /></cck-slider>
@@ -408,8 +409,10 @@ export class CckSlider extends CckFormControlBase {
   }
 
   protected restoreMount(event: Event): void {
-    this.value.set(this.mountValue);
-    this.valueChangeDetails.emit({ value: this.mountValue, reason: 'form-reset', event });
+    if (!isSameSliderValue(this.mountValue, this._parts().shown)) {
+      this.value.set(this.mountValue);
+      this.valueChangeDetails.emit({ value: this.mountValue, reason: 'form-reset', event });
+    }
     this.writeBackAll();
   }
 
