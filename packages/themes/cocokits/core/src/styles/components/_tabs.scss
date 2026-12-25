@@ -357,7 +357,9 @@ $boxed: ':is([data-variant="border"], [data-variant="fill"])';
       }
     }
 
-    #{$root}[data-variant='line'] > .cck-#{$block}__list > .cck-#{$block}__indicator::after {
+    // The second selector is there to outrank the rule of the neutral line.
+    #{$root}[data-variant='line'] > .cck-#{$block}__list > .cck-#{$block}__indicator::after,
+    #{$root}[data-variant='line'][data-cck-color] > .cck-#{$block}__list > .cck-#{$block}__indicator::after {
       background-color: Highlight;
     }
 

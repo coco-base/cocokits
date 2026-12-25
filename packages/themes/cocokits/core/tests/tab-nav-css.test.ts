@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { declarationsOf, read, selectorsOf, tokensCss } from './css-test-helpers';
+import { declarationsOf, read, selectorsOf, specificity, splitSelectorList, tokensCss } from './css-test-helpers';
 
 const css = read('dist', 'components', 'tab-nav.css');
 
@@ -108,5 +108,29 @@ describe('tab-nav output', () => {
     ['link', '.cck-tab-nav > .cck-tab-nav__list > .cck-tab-nav__link'],
   ])('restates [hidden] on the %s, because it sets display', (_part, selector) => {
     expect(declarationsOf(css, `${selector}[hidden]`)).toContain('display: none');
+  });
+});
+
+describe.each(['tabs', 'tab-nav'])('the line indicator of a neutral %s in forced colors', (block) => {
+  const sheet = read('dist', 'components', `${block}.css`);
+  const forced = sheet.indexOf('@media (forced-colors: active)');
+  const line = `.cck-${block}[data-variant=line]`;
+  const after = ` > .cck-${block}__list > .cck-${block}__indicator::after`;
+  // The rules of the line indicator that a neutral horizontal or vertical list matches and that set its color.
+  const painting = [...sheet.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{([^}]*)\}/g)].flatMap((rule) =>
+    splitSelectorList(rule[1])
+      .filter((selector) => selector.startsWith(line) && selector.endsWith(after))
+      .filter(() => rule[2].includes('background-color:'))
+      .map((selector) => ({ selector, body: rule[2], at: rule.index })),
+  );
+  const weight = (selector: string): number => specificity(selector).reduce((sum, count) => sum * 100 + count, 0);
+
+  it('paints it Highlight with a rule that the neutral rule does not outrank, only inside the media query', () => {
+    const neutral = painting.find(({ selector }) => selector === `${line}[data-cck-color=neutral]${after}`);
+    expect(neutral?.body).toContain('var(--cck-tabs-indicator-line-neutral-color)');
+    const highlight = painting.filter(({ body }) => body.includes('background-color: Highlight'));
+    expect(highlight.every(({ at }) => at > forced)).toBe(true);
+    const winner = [...painting].sort((a, b) => weight(a.selector) - weight(b.selector) || a.at - b.at).at(-1);
+    expect(winner?.body).toContain('background-color: Highlight');
   });
 });
