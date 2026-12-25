@@ -38,7 +38,7 @@ import { CckToastTitle } from './toast-title';
       @if (toast().icon) {
         <cck-toast-icon />
       }
-      @if (toast().title !== undefined) {
+      @if (toast().title) {
         <cck-toast-title>{{ toast().title }}</cck-toast-title>
       }
       @if (toast().description) {

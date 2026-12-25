@@ -274,6 +274,7 @@ describe('theme attributes of the root', () => {
     fixture.componentInstance.service.open('a', undefined, { duration: 0 });
     await settle();
     expect(toasts()[0]?.getAttribute('data-elevation')).toBe('high');
+    expect(viewport()?.hasAttribute('data-elevation')).toBe(false);
   });
 });
 

@@ -142,6 +142,17 @@ describe('CckToast.open', () => {
     expect(toast.getAttribute('aria-labelledby')).toBe('empty-title');
   });
 
+  it.each([{ how: 'open' }, { how: 'update' }])('leaves the title out for an empty title ($how)', async ({ how }) => {
+    const { service } = await setup();
+    const ref = service.open('Saved', undefined, { title: how === 'open' ? '' : 'Done', id: 'bare', duration: 0 });
+    await settle();
+    if (how === 'update') ref.update({ title: '' });
+    await settle();
+    const [toast] = toasts();
+    expect(toast.querySelector('.cck-toast__title')).toBeNull();
+    expect(toast.getAttribute('aria-labelledby')).toBe('bare-description');
+  });
+
   it('dismissWithAction and dismiss() of the service', async () => {
     const { service } = await setup();
     const ref = service.open('x', 'Go', { duration: 0 });

@@ -1,5 +1,5 @@
 import { Component, ElementRef, ViewEncapsulation, computed, inject } from '@angular/core';
-import { bindAttrs, themeAttrs } from '@cocokits/angular-core';
+import { bindAttrs, itemThemeAttrs } from '@cocokits/angular-core';
 import { getToastProps, toastAnatomy } from '@cocokits/machines/toast';
 import { CCK_TOAST_STACK } from './toast-context';
 
@@ -21,8 +21,6 @@ import { CCK_TOAST_STACK } from './toast-context';
 })
 export class CckToastViewport {
   private readonly stack = inject(CCK_TOAST_STACK);
-  // The record of the `root` part is empty: a toast anatomy has no option on the root that the viewport could carry.
-  private readonly theme = themeAttrs(toastAnatomy);
   protected readonly props = computed(
     () =>
       getToastProps(
@@ -36,6 +34,7 @@ export class CckToastViewport {
   );
 
   constructor() {
-    bindAttrs(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, () => this.theme().viewport);
+    const theme = itemThemeAttrs(toastAnatomy);
+    bindAttrs(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, () => theme('viewport', {}));
   }
 }

@@ -16,7 +16,7 @@ export interface CckToastDismiss {
 export interface CckToastOptions<D = unknown> {
   /** The id of the toast. An id that is open updates that toast in place and returns its ref. @defaultValue generated */
   readonly id?: string | undefined;
-  /** The short name of the message. Without it the description names the toast. */
+  /** The short name of the message. Without it the description names the toast. An empty title is left out. */
   readonly title?: string | undefined;
   /** The registered name of an icon shown before the text. It is hidden from screen readers. */
   readonly icon?: string | undefined;
@@ -40,7 +40,7 @@ export interface CckToastUpdateOptions<D = unknown> {
   readonly message?: string | undefined;
   /** The label of the action button. */
   readonly action?: string | undefined;
-  /** The short name of the message. */
+  /** The short name of the message. An empty title is left out. */
   readonly title?: string | undefined;
   /** The registered name of the icon. */
   readonly icon?: string | undefined;
