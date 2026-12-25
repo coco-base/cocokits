@@ -94,7 +94,7 @@ const Nodes = (nodeProps: { nodes: VNode[] }): VNode[] => nodeProps.nodes;
 
 let unregister: (() => void) | undefined;
 onMounted(() => {
-  unregister = ctx.registerThumb();
+  unregister = ctx.registerThumb(() => ({ index: props.index, id: props.id }));
 });
 onBeforeUnmount(() => {
   unregister?.();

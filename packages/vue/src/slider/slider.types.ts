@@ -57,12 +57,12 @@ export interface SliderPartProps {
  * <SliderRoot v-model="volume" aria-label="Volume">
  *   <SliderTrack>
  *     <SliderRange />
+ *     <SliderMarks>
+ *       <SliderMark :value="0">0</SliderMark>
+ *       <SliderMark :value="100">100</SliderMark>
+ *     </SliderMarks>
  *     <SliderThumb />
  *   </SliderTrack>
- *   <SliderMarks>
- *     <SliderMark :value="0">0</SliderMark>
- *     <SliderMark :value="100">100</SliderMark>
- *   </SliderMarks>
  *   <SliderValue />
  * </SliderRoot>
  *
@@ -279,8 +279,8 @@ export interface SliderRootProps extends SliderPartProps {
 /** The events of the SliderRoot. */
 export interface SliderRootEmits {
   /**
-   * Emits the new value for `v-model` after the user moves a thumb, and after a reset of the form. It carries the
-   * value only, no reason. A write from outside emits nothing.
+   * Emits the new value for `v-model` after the user moves a thumb, and after a reset of the form that changes
+   * the value. It carries the value only, no reason. A write from outside emits nothing.
    *
    * @example
    * <SliderRoot :model-value="volume" @update:model-value="(value) => (volume = value)">...</SliderRoot>
@@ -422,7 +422,7 @@ export interface SliderThumbProps extends SliderPartProps {
   readonly index?: SliderThumbIndex | undefined;
   /**
    * The `id` of the input. When not set, the first input takes the `id` of the slider or of its form field, and the
-   * other gets a generated id.
+   * other gets a generated id. The `for` of the Value and of the field's Label name an `id` you set after mount.
    *
    * @cckSemantic slider.thumb.id
    */

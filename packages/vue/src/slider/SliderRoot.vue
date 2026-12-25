@@ -14,6 +14,7 @@ import {
 } from 'vue';
 import {
   getSliderProps,
+  isSameSliderValue,
   sliderAnatomy,
   sliderValues,
   transitionSlider,
@@ -31,7 +32,7 @@ import { omit } from '../internal/record';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useFieldControl } from '../internal/use-field-control';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
-import { SLIDER_KEY } from './slider.context';
+import { SLIDER_KEY, type SliderThumbGetter } from './slider.context';
 import { useSliderConfig } from './slider.config';
 import type { SliderRootEmits, SliderRootProps } from './slider.types';
 import { useIssueLog } from './use-issue-log';
@@ -78,12 +79,12 @@ defineSlots<{
    * <SliderRoot v-model="volume" aria-label="Volume">
    *   <SliderTrack>
    *     <SliderRange />
+   *     <SliderMarks>
+   *       <SliderMark :value="0">0</SliderMark>
+   *       <SliderMark :value="100">100</SliderMark>
+   *     </SliderMarks>
    *     <SliderThumb />
    *   </SliderTrack>
-   *   <SliderMarks>
-   *     <SliderMark :value="0">0</SliderMark>
-   *     <SliderMark :value="100">100</SliderMark>
-   *   </SliderMarks>
    *   <SliderValue />
    * </SliderRoot>
    *
@@ -111,8 +112,8 @@ const touchedState = ref(false);
 const dirtyState = ref(false);
 // `reset()` clears the submitted fact until the form is submitted again.
 const submittedCleared = ref(false);
-const thumbCount = ref<number | undefined>(undefined);
-const thumbs = new Set<object>();
+// What the thumbs say about themselves; `undefined` until the first one mounts.
+const thumbs = shallowRef<readonly SliderThumbGetter[]>();
 
 const participation = useFormParticipation({
   elementRef: firstInput,
@@ -120,7 +121,8 @@ const participation = useFormParticipation({
   onReset: () => {
     touchedState.value = false;
     dirtyState.value = false;
-    model.value = mountValue;
+    // The mount value of a range is a new array, so the model is written only when the value differs.
+    if (!isSameSliderValue(parts.value.shown, mountValue)) model.value = mountValue;
     syncInputs();
   },
 });
@@ -164,7 +166,8 @@ const state = computed<MachineProps>(() => ({
   submitted: props.submitted ?? (participation.submitted.value && !submittedCleared.value),
   focused: focused.value,
   hidden: props.hidden,
-  thumbCount: thumbCount.value,
+  thumbs: thumbs.value && [0, 1].map((place) => ({ id: thumbs.value?.find((get) => get().index === place)?.().id })),
+  thumbCount: thumbs.value?.length,
   gesture: gesture.value,
 }));
 const fieldArg = computed(() =>
@@ -216,13 +219,10 @@ function setInput(place: SliderThumbIndex, node: HTMLInputElement | null): void 
   if (place === 0) firstInput.value = node;
 }
 
-function registerThumb(): () => void {
-  const token = {};
-  thumbs.add(token);
-  thumbCount.value = thumbs.size;
+function registerThumb(thumb: SliderThumbGetter): () => void {
+  thumbs.value = [...(thumbs.value ?? []), thumb];
   return () => {
-    thumbs.delete(token);
-    thumbCount.value = thumbs.size;
+    thumbs.value = thumbs.value?.filter((other) => other !== thumb);
   };
 }
 

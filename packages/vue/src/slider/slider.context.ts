@@ -9,6 +9,9 @@ import type {
   SliderTransition,
 } from '@cocokits/machines/slider';
 
+/** What a thumb tells its Root, read when the Root needs it, so a change follows. */
+export type SliderThumbGetter = () => { readonly index: SliderThumbIndex; readonly id: string | undefined };
+
 /** What a SliderRoot gives its parts. */
 export interface SliderContextValue {
   /** The machine state; each part computes its own props from it. */
@@ -23,8 +26,8 @@ export interface SliderContextValue {
   readonly orientation: ComputedRef<SliderOrientation>;
   /** Remembers the native input of a place, or forgets it with `null`. A thumb calls it from its ref. */
   readonly setInput: (index: SliderThumbIndex, node: HTMLInputElement | null) => void;
-  /** Counts a thumb; returns the function that removes it. */
-  readonly registerThumb: () => () => void;
+  /** Counts a thumb and learns its place and `id`; returns the function that removes it. */
+  readonly registerThumb: (thumb: SliderThumbGetter) => () => void;
 }
 
 /** Injection key of the slider context. Not exported from any entry point. */

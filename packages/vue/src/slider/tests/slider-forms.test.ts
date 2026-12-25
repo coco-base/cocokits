@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { h, nextTick } from 'vue';
+import { h, nextTick, ref, type Ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FieldError } from '../../field-error';
 import { FormField } from '../../form-field';
@@ -9,7 +9,7 @@ import { Hint } from '../../hint';
 import { Label } from '../../label';
 import { nextTask } from '../../internal/tests/choice-helpers';
 import { mountView } from '../../internal/tests/mount-helpers';
-import { SliderRoot, SliderThumb, SliderTrack } from '../index';
+import { SliderRoot, SliderThumb, SliderTrack, SliderValue } from '../index';
 import { inputs, one, pair, root } from './fixtures';
 
 afterEach(() => {
@@ -107,6 +107,26 @@ describe('Slider in a native form', () => {
     expect(inputs()[0].value).toBe('30');
   });
 
+  it('emits nothing on a reset of a bound range that never moved', async () => {
+    const change = vi.fn();
+    const value = ref<readonly [number, number]>([20, 80]);
+    mountView(() =>
+      h('form', null, [
+        pair({
+          modelValue: value.value,
+          'onUpdate:modelValue': (next: readonly [number, number]) => {
+            change(next);
+            value.value = next;
+          },
+        }),
+      ]),
+    );
+    form().reset();
+    await nextTask();
+    await nextTick();
+    expect(change).not.toHaveBeenCalled();
+  });
+
   it('puts the inputs back on a reset when the value had not moved', async () => {
     mountView(() => h('form', null, [pair({ name: 'price' })]));
     inputs()[1].value = '55';
@@ -148,6 +168,75 @@ describe('Slider in a FormField', () => {
     expect(screen.getByRole('slider', { name: 'Minimum' })).toBe(inputs()[0]);
     expect(screen.getByRole('slider', { name: 'Maximum' })).toBe(inputs()[1]);
     expect(inputs()[0].hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  const written = (range: boolean, id: Ref<string>): ReturnType<typeof h> =>
+    h(
+      FormField,
+      { id: 'f' },
+      {
+        label: () => h(Label, null, () => 'Price'),
+        default: () =>
+          h(SliderRoot, { defaultValue: range ? [20, 80] : 40 }, () => [
+            h(SliderTrack, null, () =>
+              range
+                ? [h(SliderThumb, { index: 0 }), h(SliderThumb, { index: 1, id: id.value })]
+                : [h(SliderThumb, { id: id.value })],
+            ),
+            h(SliderValue),
+          ]),
+      },
+    );
+  const targets = (): (string | null | undefined)[] => [
+    document.querySelector('output')?.getAttribute('for'),
+    document.querySelector('.cck-label')?.getAttribute('for'),
+  ];
+
+  it('names a thumb id in the input, the output and the Label, and follows a change', async () => {
+    const id = ref('vol');
+    mountView(() => written(false, id));
+    await nextTick();
+    expect(inputs()[0].id).toBe('vol');
+    expect(targets()).toEqual(['vol', 'vol']);
+    id.value = 'gain';
+    await nextTick();
+    await nextTick();
+    expect(inputs()[0].id).toBe('gain');
+    expect(targets()).toEqual(['gain', 'gain']);
+  });
+
+  it('names the id of the second thumb of a range in the output', async () => {
+    mountView(() => written(true, ref('upper')));
+    await nextTick();
+    expect(inputs()[1].id).toBe('upper');
+    expect(targets()[0]).toBe(`${inputs()[0].id} upper`);
+  });
+
+  it('moves a written id with its thumb index and drops it when the thumb unmounts', async () => {
+    const place = ref<0 | 1>(1);
+    const shown = ref(true);
+    mountView(() =>
+      h(SliderRoot, { defaultValue: [20, 80], ariaLabel: 'Price' }, () => [
+        h(SliderTrack, null, () => [
+          h(SliderThumb, { index: place.value === 1 ? 0 : 1 }),
+          shown.value ? h(SliderThumb, { index: place.value, id: 'mine' }) : null,
+        ]),
+        h(SliderValue),
+      ]),
+    );
+    const forIds = (): string[] => (document.querySelector('output')?.getAttribute('for') ?? '').split(' ');
+    await nextTick();
+    expect(forIds()[1]).toBe('mine');
+    place.value = 0;
+    await nextTick();
+    await nextTick();
+    expect(forIds()[0]).toBe('mine');
+    expect(forIds()[1]).not.toBe('mine');
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    shown.value = false;
+    await nextTick();
+    await nextTick();
+    expect(forIds()).not.toContain('mine');
   });
 
   it('shows invalid after the focus left, and sets touched only when it leaves the whole root', async () => {
