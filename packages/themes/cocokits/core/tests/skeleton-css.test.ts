@@ -36,7 +36,7 @@ describe('skeleton output', () => {
     // The compiled entry has no comments, so a word of one cannot read as a system color.
     const unforced = entryCss.replace(/@media \(forced-colors: active\) \{(?:[^{}]|\{[^{}]*\})*\}/g, '');
     expect(unforced).not.toMatch(
-      /\b(?:(?:Canvas|Link|Visited|Active|Button|Highlight|Gray|Field|Mark|SelectedItem|AccentColor)Text|Canvas|ButtonFace|ButtonBorder|Highlight|SelectedItem|AccentColor)\b/i,
+      /\b(?:(?:Canvas|Link|Visited|Active|Button|Highlight|Gray|Field|Mark|SelectedItem|AccentColor)Text|Canvas|Field|Mark|ButtonFace|ButtonBorder|Highlight|SelectedItem|AccentColor)\b/i,
     );
   });
 });
