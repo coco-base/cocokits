@@ -3,11 +3,15 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Example, stubPopover, toastElements } from './fixtures';
+import { Example, advance, stubPopover, toastElements } from './fixtures';
 
-beforeEach(stubPopover);
+beforeEach(() => {
+  stubPopover();
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+});
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
@@ -27,9 +31,8 @@ describe('Toast hydration', () => {
     expect(document.querySelectorAll('[role="status"]')).toHaveLength(2);
 
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
-    await vi.waitFor(() => {
-      expect(toastElements()).toHaveLength(1);
-    });
+    await advance(10);
+    expect(toastElements()).toHaveLength(1);
     expect(container.contains(toastElements()[0])).toBe(false);
   });
 });
