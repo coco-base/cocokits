@@ -11,7 +11,11 @@ afterEach(() => {
 });
 
 /** A dropzone on a new element inside `parent`, with what it reported. */
-function zoneIn(parent: Element, lock: { disabled?: boolean; readOnly?: boolean } = {}) {
+function zoneIn(
+  parent: Element,
+  lock: { disabled?: boolean; readOnly?: boolean } = {},
+  dropHook: (event: DragEvent) => void = () => undefined,
+) {
   const element = parent.appendChild(document.createElement('div'));
   const states: FileDropzoneDragState[] = [];
   const dropped: (readonly File[])[] = [];
@@ -22,8 +26,9 @@ function zoneIn(parent: Element, lock: { disabled?: boolean; readOnly?: boolean 
     onDragChange: (state) => {
       states.push(state);
     },
-    onDrop: (files) => {
+    onDrop: (files, event) => {
       dropped.push(files);
+      dropHook(event);
     },
   });
   const destroy = (): void => {
@@ -55,6 +60,21 @@ describe('createFileDropzone, nested dropzones', () => {
     expect(outer.dropped).toEqual([]);
   });
 
+  it('the outer one does not prevent again a drop the inner one prevented', () => {
+    // A framework that wraps the event reads a later call as the consumer's veto.
+    const again = vi.fn();
+    const outer = zoneIn(document.body);
+    const inner = zoneIn(outer.element, {}, (event) => {
+      event.preventDefault = again;
+    });
+    send(inner.element, 'dragenter');
+    const { event } = send(inner.element, 'drop');
+    expect(again).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(true);
+    expect([inner.dropped, outer.dropped]).toEqual([[[file]], []]);
+    expect([outer.dragging(), inner.dragging()]).toEqual([false, false]);
+  });
+
   it.each([
     { fact: 'disabled', lock: { disabled: true } },
     { fact: 'read-only', lock: { readOnly: true } },
@@ -62,7 +82,7 @@ describe('createFileDropzone, nested dropzones', () => {
     const outer = zoneIn(document.body);
     const inner = zoneIn(outer.element, lock);
     expect(send(inner.element, 'dragover').effect()).toBe('none');
-    send(inner.element, 'drop');
+    expect(send(inner.element, 'drop').event.defaultPrevented).toBe(true);
     expect([...inner.dropped, ...outer.dropped]).toEqual([]);
   });
 

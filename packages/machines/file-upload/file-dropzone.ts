@@ -22,11 +22,12 @@ function isCertainReject(accept: string | undefined, event: DragEvent): boolean 
  * Makes an element a dropzone: it follows a drag that carries files, reports `dragging` and `rejected`, and
  * hands the dropped files to `onDrop`. A move over a child is no leave; the drag also ends when it enters an
  * element outside the zone, or ends or drops anywhere in the document. For a drag that carries files it
- * prevents the default of every `dragover` and `drop`, enabled or not, so the browser never opens the file; a
- * disabled or read-only zone answers with drop effect `none`, reports no drag and adds nothing. Of nested
- * dropzones only the nearest one sets the drop effect and takes the files. A `drop` whose default was already
- * prevented (by a consumer handler) adds nothing. A drag without files (text, a link) is ignored. Call it
- * after mount: it touches the element and, during a drag, its document.
+ * prevents the default of every `dragover`, and of a `drop` that is not prevented yet, enabled or not, so the
+ * browser never opens the file; a disabled or read-only zone answers with drop effect `none`, reports no drag
+ * and adds nothing. Of nested dropzones only the nearest one sets the drop effect and takes the files. A
+ * `drop` whose default was already prevented (by a consumer handler or a nearer dropzone) adds nothing and is
+ * not prevented again. A drag without files (text, a link) is ignored. Call it after mount: it touches the
+ * element and, during a drag, its document.
  *
  * @param element - The dropzone element.
  * @param options - Readers of the current state and the two callbacks.
@@ -99,8 +100,9 @@ export function createFileDropzone(element: FileDropzoneTarget, options: FileDro
     const drag = event as DragEvent;
     if (!carriesFiles(drag)) return;
     // Also true under a nearer dropzone, which prevented it itself.
+    // A second call would look like a consumer's veto to a framework that wraps the event.
     const taken = drag.defaultPrevented;
-    drag.preventDefault();
+    if (!taken) drag.preventDefault();
     reset();
     if (!taken && !inactive()) options.onDrop([...(drag.dataTransfer?.files ?? [])], drag);
   };
