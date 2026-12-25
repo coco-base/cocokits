@@ -304,12 +304,21 @@ describe('a press outside the field', () => {
 
   it.each([
     { name: 'on empty page area', target: () => document.body, left: true },
-    { name: 'on a focusable element', target: () => found('#other'), left: false },
+    { name: 'on page text', target: () => found('#text'), left: true },
+    { name: 'on a button', target: () => found('#other'), left: false },
     { name: 'on a segment', target: () => first(), left: false },
-    { name: 'that the page prevented', target: () => found('#kept'), left: false },
-  ])('$name leaves the segment: $left', ({ target, left }) => {
+    { name: 'that the page prevented', target: () => found('#kept'), left: false, prevented: true },
+    {
+      name: 'whose caret would land in a segment',
+      target: () => document.body,
+      caret: true,
+      left: true,
+      prevented: true,
+    },
+  ])('$name leaves the segment: $left', ({ target, left, caret = false, prevented = false }) => {
     mountView(() => [
       h(Probe),
+      h('p', { id: 'text' }, 'Text'),
       h('button', { id: 'other', type: 'button' }, 'Other'),
       h('div', {
         id: 'kept',
@@ -318,10 +327,13 @@ describe('a press outside the field', () => {
         },
       }),
     ]);
+    // jsdom places no caret: this stands for the browser that would put it into the first segment.
+    if (caret) Object.assign(document, { caretRangeFromPoint: () => ({ startContainer: first() }) });
     first().focus();
     const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
     target().dispatchEvent(event);
+    Reflect.deleteProperty(document, 'caretRangeFromPoint');
     expect(document.activeElement !== first()).toBe(left);
-    if (left) expect(event.defaultPrevented).toBe(true);
+    expect(event.defaultPrevented).toBe(prevented);
   });
 });
