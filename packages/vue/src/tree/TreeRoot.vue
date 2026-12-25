@@ -5,6 +5,7 @@ import {
   flattenTree,
   getTreeProps,
   resolveTreeFocusTarget,
+  resolveTreeTabStop,
   transitionTree,
   treeAnatomy,
   treeCascades,
@@ -94,21 +95,25 @@ function itemOf(key: string): TreeItemRegistration | undefined {
   return registered.value.find((item) => item.node().key === key);
 }
 
-const state = computed<TreeState>(() => ({
-  id,
-  nodes: nodes.value,
-  selectionMode: props.selectionMode,
-  value: models.value.value,
-  propagateSelect: props.propagateSelect,
-  bubbleSelect: props.bubbleSelect,
-  ...toCascadeData(props),
-  expandedKeys: models.expandedKeys.value,
-  nodeConfig: config.value.nodeConfig,
-  itemFacts: itemFacts.value,
-  activeKey: activeKey.value,
-  readText: (key) => itemOf(key)?.element()?.textContent.trim() ?? '',
-  typeahead,
-}));
+const state = computed<TreeState>(() => {
+  const base: TreeState = {
+    id,
+    nodes: nodes.value,
+    selectionMode: props.selectionMode,
+    value: models.value.value,
+    propagateSelect: props.propagateSelect,
+    bubbleSelect: props.bubbleSelect,
+    ...toCascadeData(props),
+    expandedKeys: models.expandedKeys.value,
+    nodeConfig: config.value.nodeConfig,
+    itemFacts: itemFacts.value,
+    activeKey: activeKey.value,
+    readText: (key) => itemOf(key)?.element()?.textContent.trim() ?? '',
+    typeahead,
+  };
+  // Inside the computed, so a ref that `nodeConfig` reads moves the tab stop.
+  return { ...base, tabStop: resolveTreeTabStop(base) };
+});
 
 /** Runs an event of an item through the machine: the value first, then the expanded keys, then focus and click. */
 function send(event: TreeEvent): void {

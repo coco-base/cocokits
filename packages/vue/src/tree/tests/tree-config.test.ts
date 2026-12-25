@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/vue';
-import { h } from 'vue';
+import { h, nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LEVELS, setAt, withLevels } from '../../internal/tests/config-levels';
 import { provideTreeConfig, type TreeConfig, type TreeNode, type TreeNodeConfig } from '../index';
-import { item, mountView, treeFixture } from './fixtures';
+import { item, mountView, treeFixture, type TreeFixtureState } from './fixtures';
 
 afterEach(cleanup);
 
@@ -53,5 +53,45 @@ describe('Tree nodeConfig', () => {
     const { Host } = treeFixture({ nodeConfig: () => ({ disabled: false }) });
     render(Host);
     expect(item('lock').hasAttribute('data-disabled')).toBe(true);
+  });
+});
+
+describe('Tree tab stop with a nodeConfig that reads a ref', () => {
+  const tabStops = (): Element[] => [...document.querySelectorAll('[role="treeitem"][tabindex="0"]')];
+
+  it.each<{ name: string; key: string; whileLocked: string; setUp: (state: TreeFixtureState) => void }>([
+    { name: 'the first node', key: 'src', whileLocked: 'docs', setUp: () => undefined },
+    {
+      name: 'the selected node, with no active node',
+      key: 'docs',
+      whileLocked: 'src',
+      setUp: (state) => {
+        state.mode = 'single';
+        state.value = ['docs'];
+      },
+    },
+    {
+      name: 'the active node',
+      key: 'docs',
+      whileLocked: 'src',
+      setUp: () => {
+        item('docs').focus();
+      },
+    },
+  ])('gives the tab stop back to $name once unlocked', async ({ key, whileLocked, setUp }) => {
+    const locked = ref<string | undefined>(undefined);
+    const { Host, state } = treeFixture({ nodeConfig: (node) => ({ disabled: node.key === locked.value }) });
+    render(Host);
+    setUp(state);
+    await nextTick();
+    expect(tabStops()).toEqual([item(key)]);
+
+    locked.value = key;
+    await nextTick();
+    expect(tabStops()).toEqual([item(whileLocked)]);
+
+    locked.value = undefined;
+    await nextTick();
+    expect(tabStops()).toEqual([item(key)]);
   });
 });
