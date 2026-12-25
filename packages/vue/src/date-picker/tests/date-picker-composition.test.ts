@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { h, ref } from 'vue';
+import { h, ref, type Component, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CalendarGrid, CalendarHeader, CalendarHeading } from '../../calendar';
 import { PopoverClose } from '../../popover';
@@ -91,25 +91,66 @@ describe('DatePicker composition', () => {
     expect(document.querySelectorAll('.cck-date-picker__segment')).toHaveLength(5);
   });
 
-  it('renders the text and the id of each of two literals through the Field slot', () => {
-    const given: string[] = [];
+  const slotted = (position?: 'start' | 'end'): VNode =>
+    h(DatePickerField, position === undefined ? null : { position }, {
+      default: ({ segments }: { segments: readonly FieldSegment[] }) =>
+        segments.map((item) => h(DatePickerInput, { key: item.id, segment: item })),
+    });
+
+  it.each([
+    {
+      name: 'the single picker',
+      component: DatePickerRoot as Component,
+      props: { ...rootProps, id: 'one' },
+      parts: (): VNode[] => [
+        slotted(),
+        h(DatePickerTrigger, null, () => h(DatePickerTriggerIcon)),
+        h(DatePickerContent, null, () => h(DatePickerCalendar)),
+      ],
+    },
+    {
+      name: 'both sides of the range picker',
+      component: DateRangePickerRoot as Component,
+      props: {
+        'aria-label': 'Trip',
+        locale: 'en-US',
+        id: 'two',
+        defaultValue: { start: '2026-12-05', end: '2026-12-09' },
+      },
+      parts: (): VNode[] => [
+        slotted('start'),
+        h(DatePickerSeparator),
+        slotted('end'),
+        h(DatePickerTrigger),
+        h(DatePickerContent),
+      ],
+    },
+  ])('gives the same DOM with DatePickerInput over the Field slot: $name', ({ component, props, parts }) => {
+    const one = mountView(() => h(component, props));
+    const alone = markup();
+    one.unmount();
+    cleanup();
+    mountView(() => h(component, props, parts));
+    expect(markup()).toBe(alone);
+  });
+
+  it('gives each slot item exactly the five keys, and the own slot of the Input replaces the text', () => {
+    const keys: string[][] = [];
     mountView(() =>
       h(DatePickerRoot, rootProps, () =>
         h(DatePickerField, null, {
           default: ({ segments }: { segments: readonly FieldSegment[] }) =>
-            segments
-              .filter((item) => item.type === 'literal')
-              .map((item, index) => {
-                given[index] = item.id;
-                return h(DatePickerInput, { key: item.id, segment: { ...item, text: `<${String(index)}>` } });
-              }),
+            segments.map((item, index) => {
+              keys[index] = Object.keys(item).sort();
+              return h(DatePickerInput, { key: item.id, segment: item }, () => `<${String(index)}>`);
+            }),
         }),
       ),
     );
-    const literals = [...document.querySelectorAll('[data-type="literal"]')];
-    expect(literals.map((element) => element.textContent)).toEqual(['<0>', '<1>']);
-    expect(literals.map((element) => element.id)).toEqual(given);
-    expect(new Set(given).size).toBe(2);
+    expect(keys).toHaveLength(5);
+    for (const names of keys) expect(names).toEqual(['id', 'isEditable', 'isPlaceholder', 'text', 'type']);
+    const texts = [...document.querySelectorAll('.cck-date-picker__segment')].map((element) => element.textContent);
+    expect(texts).toEqual(['<0>', '<1>', '<2>', '<3>', '<4>']);
   });
 
   it('keeps the behaviour of a trigger written with asChild', async () => {
