@@ -1,6 +1,6 @@
 'use client';
 
-import { isValidElement, useCallback, useRef, type ReactElement, type Ref } from 'react';
+import { isValidElement, useRef, useState, type ReactElement, type Ref } from 'react';
 import { createStepRepeat, numberFieldAnatomy, type NumberFieldDirection } from '@cocokits/machines/number-field';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import { toReactProps } from '@cocokits/react-core';
@@ -39,21 +39,21 @@ export function useNumberFieldStepper(
   useIsomorphicLayoutEffect(() => {
     latest.current = { context, blocked };
   });
-  // A ref callback that returns its cleanup: the listeners and timers of a hold are released on removal.
-  const repeatRef = useCallback(
-    (node: HTMLElement | null) => {
-      if (node === null) return undefined;
-      return createStepRepeat(node, {
-        step: (event) => latest.current.context.step(direction, event),
-        focusInput: () => {
-          latest.current.context.focusInput();
-        },
-        isDisabled: () => latest.current.blocked,
-      });
-    },
-    [direction],
-  );
-  const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, repeatRef);
+  // The element is state, not part of the merged ref: a consumer `ref` made again on each render
+  // re-attaches the merged ref, which must not end a hold.
+  const [node, setNode] = useState<HTMLElement | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    if (node === null) return undefined;
+    // The listeners and timers of a hold are released when the element changes or is removed.
+    return createStepRepeat(node, {
+      step: (event) => latest.current.context.step(direction, event),
+      focusInput: () => {
+        latest.current.context.focusInput();
+      },
+      isDisabled: () => latest.current.blocked,
+    });
+  }, [node, direction]);
+  const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, setNode);
 
   const props = mergeProps(
     {

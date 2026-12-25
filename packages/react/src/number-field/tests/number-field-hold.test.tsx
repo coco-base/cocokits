@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from '@testing-library/react';
+import { useState, type ReactElement, type RefCallback } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NumberField, type NumberFieldStepperProps } from '../index';
 import { Field, increase, spin } from './fixtures';
 
 beforeEach(() => {
@@ -32,7 +34,46 @@ const wait = (ms: number): void => {
   });
 };
 
+/** A controlled field, so each step renders the parent and `stepper` makes the ref again. */
+function Controlled({
+  stepper,
+  seen,
+}: {
+  readonly stepper: (ref: RefCallback<HTMLElement>) => NumberFieldStepperProps;
+  readonly seen: (node: HTMLElement | null) => void;
+}): ReactElement {
+  const [value, setValue] = useState<number | null>(0);
+  return (
+    <NumberField.Root value={value} onValueChange={setValue}>
+      <NumberField.Input aria-label="Quantity" />
+      <NumberField.Increment
+        {...stepper((node) => {
+          seen(node);
+        })}
+      />
+    </NumberField.Root>
+  );
+}
+
 describe('NumberField hold to repeat', () => {
+  it.each<[string, (ref: RefCallback<HTMLElement>) => NumberFieldStepperProps]>([
+    ['the stepper', (ref) => ({ ref })],
+    ['its `render` element', (ref) => ({ render: <button ref={ref} /> })],
+  ])('goes on while the parent renders with a new inline `ref` on %s', (_name, stepper) => {
+    const seen = vi.fn<(node: HTMLElement | null) => void>();
+    render(<Controlled stepper={stepper} seen={seen} />);
+    pointer(increase(), 'pointerdown');
+    expect(spin().value).toBe('1');
+    wait(400);
+    expect(spin().value).toBe('2');
+    wait(60);
+    expect(spin().value).toBe('3');
+    pointer(document, 'pointerup');
+    wait(1000);
+    expect(spin().value).toBe('3');
+    expect(seen).toHaveBeenLastCalledWith(increase());
+  });
+
   it('steps at once for a mouse press, after 400 ms starts to repeat every 60 ms, and stops on release', () => {
     const onValueChange = vi.fn();
     render(<Field defaultValue={0} onValueChange={onValueChange} />);
