@@ -141,7 +141,9 @@ function SliderRootImpl({
     onReset: (event) => {
       setTouchedState(false);
       setDirtyState(false);
-      if (!isSameSliderValue(parts.shown, resetValue)) setValue(resetValue, { reason: 'form-reset', event });
+      // Nothing changes when the value shown, or the value held (before `min` and `max`), is already that one.
+      if ([parts.shown, value].some((current) => isSameSliderValue(current, resetValue))) return;
+      setValue(resetValue, { reason: 'form-reset', event });
     },
   });
 

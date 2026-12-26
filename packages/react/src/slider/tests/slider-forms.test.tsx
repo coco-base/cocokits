@@ -132,11 +132,18 @@ describe('Slider in a native form', () => {
   });
 });
 
-function ParentRange({ onValueChange }: { readonly onValueChange: (value: SliderValue) => void }): ReactElement {
+function ParentRange({
+  min,
+  onValueChange,
+}: {
+  readonly min?: number;
+  readonly onValueChange: (value: SliderValue) => void;
+}): ReactElement {
   const [value, setValue] = useState<SliderValue>([20, 80]);
   return (
     <Pair
       name="price"
+      min={min}
       value={value}
       onValueChange={(next) => {
         setValue(next);
@@ -146,11 +153,15 @@ function ParentRange({ onValueChange }: { readonly onValueChange: (value: Slider
   );
 }
 
+type Range = (spy: (value: SliderValue) => void, min?: number) => ReactElement;
+
+const ranges: readonly (readonly [string, Range])[] = [
+  ['kept by the Slider', (spy, min) => <Pair name="price" min={min} onValueChange={spy} />],
+  ['kept by the parent', (spy, min) => <ParentRange min={min} onValueChange={spy} />],
+];
+
 describe('a reset of a range that never moved', () => {
-  it.each([
-    ['kept by the Slider', (spy: (value: SliderValue) => void) => <Pair name="price" onValueChange={spy} />],
-    ['kept by the parent', (spy: (value: SliderValue) => void) => <ParentRange onValueChange={spy} />],
-  ])('reports no change and clears touched: the value %s', async (_, range) => {
+  it.each(ranges)('reports no change and clears touched: the value %s', async (_, range) => {
     const onValueChange = vi.fn();
     render(<form>{range(onValueChange)}</form>);
     const user = userEvent.setup();
@@ -165,6 +176,19 @@ describe('a reset of a range that never moved', () => {
     expect(onValueChange).not.toHaveBeenCalled();
     expect(entries('price')).toEqual(['20', '80']);
     expect(root().hasAttribute('data-touched')).toBe(false);
+  });
+
+  it.each(ranges)('reports no change after `min` moved the shown value: the value %s', async (_, range) => {
+    const onValueChange = vi.fn();
+    const { rerender } = render(<form>{range(onValueChange)}</form>);
+    rerender(<form>{range(onValueChange, 30)}</form>);
+    expect(entries('price')).toEqual(['30', '80']);
+    act(() => {
+      form().reset();
+    });
+    await act(nextTask);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(entries('price')).toEqual(['30', '80']);
   });
 });
 
