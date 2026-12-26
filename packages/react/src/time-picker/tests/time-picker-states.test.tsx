@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, type ReactElement, type ReactNode } from 'react';
+import { createRef, useState, type ReactElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigProvider } from '@cocokits/react-core';
 import { FormField } from '../../form-field';
@@ -27,54 +27,117 @@ afterEach(() => {
 
 interface StateRow {
   readonly name: string;
-  readonly ui: ReactElement;
+  /** The picker inside the source of the fact; `open` sets the open model from code. */
+  readonly ui: (open?: boolean) => ReactElement;
   readonly disabled: boolean;
 }
 
 describe('TimePicker disabled and read only', () => {
   it.each<StateRow>([
-    { name: 'disabled by its input', ui: <Picker disabled />, disabled: true },
-    { name: 'read only by its input', ui: <Picker readOnly />, disabled: false },
+    { name: 'disabled by its input', ui: (open) => <Picker disabled open={open} />, disabled: true },
+    { name: 'read only by its input', ui: (open) => <Picker readOnly open={open} />, disabled: false },
     {
       name: 'disabled by its FormField',
-      ui: (
+      ui: (open) => (
         <FormField disabled>
-          <Picker />
+          <Picker open={open} />
         </FormField>
       ),
       disabled: true,
     },
     {
       name: 'read only by its FormField',
-      ui: (
+      ui: (open) => (
         <FormField readOnly>
-          <Picker />
+          <Picker open={open} />
         </FormField>
       ),
       disabled: false,
     },
     {
       name: 'disabled by a fieldset',
-      ui: (
+      ui: (open) => (
         <fieldset disabled>
-          <Picker />
+          <Picker open={open} />
         </fieldset>
       ),
       disabled: true,
     },
   ])('$name', async ({ ui, disabled }) => {
     const user = userEvent.setup();
-    render(ui);
+    render(ui());
     expect(trigger().disabled).toBe(true);
     expect(segment('hour').hasAttribute('tabindex')).toBe(!disabled);
     expect(document.querySelector<HTMLInputElement>('input[aria-hidden="true"]')?.disabled).toBe(disabled);
     await user.click(trigger());
-    segment('hour').focus();
-    await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    // A disabled segment takes no focus, so the key is sent to it directly.
+    fireEvent.keyDown(segment('hour'), { key: 'ArrowDown', altKey: true });
     expect(screen.queryByRole('listbox')).toBeNull();
     cleanup();
-    render(<Picker {...(disabled ? { disabled: true } : { readOnly: true })} open />);
+    render(ui(true));
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+});
+
+interface LockRow {
+  readonly name: string;
+  readonly own: Partial<TimePickerRootProps>;
+  readonly field: { readonly disabled?: boolean; readonly readOnly?: boolean };
+}
+
+const LOCKS: readonly LockRow[] = [
+  { name: 'read only by its input', own: { readOnly: true }, field: {} },
+  { name: 'disabled by its input', own: { disabled: true }, field: {} },
+  { name: 'read only by its FormField', own: {}, field: { readOnly: true } },
+  { name: 'disabled by its FormField', own: {}, field: { disabled: true } },
+];
+
+interface ParentProps {
+  readonly asked: boolean;
+  readonly lock: LockRow | null;
+  readonly follows: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+}
+
+/** A parent that controls `open`: it takes a close over, or ignores the call. */
+function Parent({ asked, lock, follows, onOpenChange }: ParentProps): ReactElement {
+  const [closed, setClosed] = useState(false);
+  return (
+    <FormField {...lock?.field}>
+      <Picker
+        {...lock?.own}
+        open={asked && !closed}
+        onOpenChange={(open) => {
+          onOpenChange(open);
+          if (follows && !open) setClosed(true);
+        }}
+      />
+    </FormField>
+  );
+}
+
+describe.each([
+  { parent: 'a parent that follows', follows: true },
+  { parent: 'a parent that ignores the call', follows: false },
+])('TimePicker closed by a lock, with $parent', ({ follows }) => {
+  const calls = (spy: ReturnType<typeof vi.fn>): unknown[] => spy.mock.calls.map(([open]) => open as unknown);
+
+  it.each(LOCKS)('reports one close when open and $name arrive together', (lock) => {
+    const spy = vi.fn();
+    const { rerender } = render(<Parent asked={false} lock={null} follows={follows} onOpenChange={spy} />);
+    rerender(<Parent asked lock={lock} follows={follows} onOpenChange={spy} />);
+    expect(calls(spy)).toEqual([false]);
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it.each(LOCKS)('reports one close when the open list turns $name', (lock) => {
+    const spy = vi.fn();
+    const { rerender } = render(<Parent asked lock={null} follows={follows} onOpenChange={spy} />);
+    expect(screen.queryByRole('listbox')).not.toBeNull();
+    expect(spy).not.toHaveBeenCalled();
+    rerender(<Parent asked lock={lock} follows={follows} onOpenChange={spy} />);
+    expect(calls(spy)).toEqual([false]);
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
   });
 });
 

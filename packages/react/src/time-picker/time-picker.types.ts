@@ -111,8 +111,11 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
    */
   readonly defaultOpen?: boolean | undefined;
   /**
-   * Called after the list opens or closes by the user, and when a picker that cannot open is asked to. It receives
-   * the new state and a details object with the `reason` and the `event`.
+   * Called after the user opens or closes the list. It is also called when the picker becomes disabled or read only
+   * while open. A picker that cannot open calls it too when asked to open.
+   *
+   * @remarks
+   * It receives the new state and a details object with the `reason` and the `event`.
    *
    * @example
    * <TimePicker.Root aria-label="Start" onOpenChange={(open) => console.log(open)} />

@@ -163,10 +163,12 @@ function TimePickerRootImpl({
   });
 
   // Read by `send`, which the dismiss layer and the handlers call after the render that made them.
-  const latest = useRef({ state, handle, trigger });
+  const latest = useRef({ state, handle, trigger, interactive });
   useIsomorphicLayoutEffect(() => {
-    latest.current = { state, handle, trigger };
+    latest.current = { state, handle, trigger, interactive };
   });
+  // Whether the picker was interactive after the last commit: the two effects below tell a new lock by it.
+  const wasInteractive = useRef(interactive);
 
   const send = useCallback(
     (event: TimePickerEvent): void => {
@@ -199,6 +201,11 @@ function TimePickerRootImpl({
       expectedOpen.current = null;
       return;
     }
+    // A lock in the same update: the effect on `interactive` asks for the close, so it is reported once.
+    if (openModel && wasInteractive.current && !latest.current.interactive) {
+      expectedOpen.current = null;
+      return;
+    }
     // Opened from code: the day of the choice is read now, as on an open from the picker.
     if (openModel) setToday(new Date());
     send({ type: 'OPEN.SYNC', open: openModel });
@@ -211,7 +218,6 @@ function TimePickerRootImpl({
   }, [shownTime, send]);
 
   // A picker that stops being interactive closes its list; read only moves the focus off the trigger it disables.
-  const wasInteractive = useRef(interactive);
   useIsomorphicLayoutEffect(() => {
     if (wasInteractive.current === interactive) return;
     wasInteractive.current = interactive;
