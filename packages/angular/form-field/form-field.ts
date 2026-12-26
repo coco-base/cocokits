@@ -40,7 +40,7 @@ const elementOf = (part: FieldPart): HTMLElement => part.element;
  *
  * A click in the box focuses the control. This does not happen on interactive content, on a disabled control or after the user selects text.
  *
- * @remarks With a CocoKits control inside, the field links the parts for you. The control gets the id `<fieldId>-control`, and the label points at it. The control is described by the hints, then by the errors. Set `id` on the field to choose `<fieldId>`.
+ * @remarks With a CocoKits control inside, the field links the parts for you. The control gets the id `<fieldId>-control`, and the `for` of the label points at a control that is one element. A control that is a group, such as a Toggle group or a Date field, gets no `for`. It takes its name from the label through `aria-labelledby`. The control is described by the hints, then by the errors. Set `id` on the field to choose `<fieldId>`.
  *
  * The `disabled`, `readonly`, `required` and `invalid` inputs of the field reach the control. The state of the control shows on the field as `data-*` attributes.
  *

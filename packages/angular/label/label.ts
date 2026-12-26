@@ -7,7 +7,7 @@ import { getLabelProps, labelAnatomy } from '@cocokits/machines/label';
 /**
  * The visible label of a control, on a native `<label>`. It works inside a `cck-form-field` and on its own.
  *
- * Inside a form field with a CocoKits control, `for` points at that control without your help. The order of the label and the control does not matter. While the control is required, the label ends with a `*` marker. To hide the marker, set `hideRequiredMarker` on the field.
+ * Inside a form field, `for` points at a CocoKits control that is one element, without your help. A control that is a group, such as a Toggle group or a Date field, gets no `for`. It takes its name from the label through `aria-labelledby`. The order of the label and the control does not matter. While the control is required, the label ends with a `*` marker. To hide the marker, set `hideRequiredMarker` on the field.
  *
  * A control that cannot take a `<label>` names itself with `aria-labelledby` and the id of the label.
  *
@@ -41,7 +41,8 @@ export class CckLabel {
   private readonly field = inject(CckFormField, { optional: true });
 
   /**
-   * The `id` of the control that the label names. Use it for a native control or for another control. When not set, the label points at the CocoKits control of the form field, or at nothing outside a field.
+   * The `id` of the control that the label names. Use it for a native control or for another control. When not set, the label points at the CocoKits control of the form field, unless that control is a group.
+   * @remarks A control that is a group gets no `for` and takes its name from the label through `aria-labelledby`. Outside a field, the label points at nothing. A value you set always wins.
    */
   readonly forId = input<string | undefined>(undefined, { alias: 'for' });
 
