@@ -54,31 +54,6 @@ class ServiceFromSized {
   }
 }
 
-@Component({
-  imports: [...CckDialogImports, CckDialogTheme],
-  template: `
-    <button
-      [cckDialogTriggerFor]="dialog"
-      [open]="true"
-      dialogPlacement="end"
-      dialogHeaderDivider
-      dialogFooterDivider
-      type="button"
-    >
-      Open
-    </button>
-    <ng-template #dialog>
-      <dialog cckDialogContent aria-label="Panel">
-        <cck-dialog-header>Header</cck-dialog-header>
-        <cck-dialog-footer>Footer</cck-dialog-footer>
-      </dialog>
-    </ng-template>
-  `,
-})
-class PanelHost {
-  protected readonly text = 'Panel';
-}
-
 /** jsdom has no Popover API and no modal dialog: the stubs show a popover and mark a modal dialog as open. */
 beforeEach(() => {
   const matches = Object.getOwnPropertyDescriptor(Element.prototype, 'matches')?.value as (
@@ -124,7 +99,27 @@ describe('theme dialog that is open at start (the browser)', () => {
   });
 
   it('shows the placement and both dividers of the trigger in the first render', async () => {
-    await render(PanelHost, { providers });
+    await render(
+      `
+      <button
+        [cckDialogTriggerFor]="dialog"
+        [open]="true"
+        dialogPlacement="end"
+        dialogHeaderDivider
+        dialogFooterDivider
+        type="button"
+      >
+        Open
+      </button>
+      <ng-template #dialog>
+        <dialog cckDialogContent aria-label="Panel">
+          <cck-dialog-header>Header</cck-dialog-header>
+          <cck-dialog-footer>Footer</cck-dialog-footer>
+        </dialog>
+      </ng-template>
+      `,
+      { imports: [...CckDialogImports, CckDialogTheme], providers },
+    );
     const content = await screen.findByRole('dialog');
     expect(content.getAttribute('data-placement')).toBe('end');
     expect(content.querySelector('.cck-dialog__header')?.getAttribute('data-header-divider')).toBe('');

@@ -229,7 +229,9 @@ describe('the Dialog theme options in a template dialog (value table, rows 1 to 
       providers: [provideCckDialogThemeOptions({ size: 'lg', placement: 'bottom' })],
       template: `
         <button [cckDialogTriggerFor]="panel" dialogPlacement="end" dialogSize="sm" type="button">Open</button>
-        <ng-template #panel><dialog cckDialogContent aria-label="Panel">Text</dialog></ng-template>
+        <ng-template #panel
+          ><dialog cckDialogContent aria-label="Panel">{{ text }}</dialog></ng-template
+        >
       `,
     })
     class Around {
@@ -245,7 +247,7 @@ describe('the Dialog theme options in a template dialog (value table, rows 1 to 
   imports: [...CckDialogImports],
   template: `
     <cck-dialog-header><h2 cckDialogTitle>Panel</h2></cck-dialog-header>
-    <cck-dialog-body>Body</cck-dialog-body>
+    <cck-dialog-body>{{ text }}</cck-dialog-body>
     <cck-dialog-footer><button cckDialogClose type="button">Done</button></cck-dialog-footer>
   `,
 })
@@ -425,7 +427,7 @@ describe('a service dialog opened from inside a template dialog takes none of it
     @Component({
       imports,
       providers: [provideCckDialogThemeOptions({ placement: 'bottom' })],
-      template: templateDialog('Outer', opener('viewContainerRef')),
+      template: templateDialog('Outer', `${opener('viewContainerRef')}<p>{{ text }}</p>`),
     })
     class Around {
       protected readonly text = 'Around';
