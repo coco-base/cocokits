@@ -189,7 +189,7 @@ describe('disabled and expandable', () => {
   });
 });
 
-describe('tab stop of one state', () => {
+describe('tab stop of the state', () => {
   const flat: Item[] = Array.from({ length: 50 }, (_, index) => ({ id: `n${String(index)}` }));
   const counted = (locked: ReadonlySet<string>, over: Partial<TreeState<Item>> = {}) => {
     const nodeConfig = vi.fn((node: { key: string }) => ({ disabled: locked.has(node.key) }));
@@ -250,7 +250,7 @@ describe('tab stop of one state', () => {
   it.each([
     ['the node the state names', 'docs', ['docs']],
     ['no node without one', undefined, []],
-  ])('gives tabindex 0 to %s, resolving no other node', (_name, tabStop, expected) => {
+  ])('gives tabindex 0 to %s', (_name, tabStop, expected) => {
     const state = { ...stateOf(), tabStop };
     const stops = state.nodes.filter((node) => itemProps(state, node.key).tabIndex === 0).map((node) => node.key);
     expect(stops).toEqual(expected);
