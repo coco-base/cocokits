@@ -212,14 +212,6 @@ const parts: ComputedRef<TimePickerParts> = computed(() => getTimePickerProps(st
 onMounted(() => {
   if (openModel.value === true) send({ type: 'OPEN.SYNC', open: true });
 });
-watch(openModel, (value) => {
-  const open = value === true;
-  if (expectedOpen === open) return;
-  // Opened from code: the day of the choice is read now, as on an open from the picker.
-  if (open) today.value = new Date();
-  send({ type: 'OPEN.SYNC', open });
-});
-
 // The highlight follows a value that changes while the list is open: typed, stepped or written from outside.
 watch(
   () => handle.state.value.value?.getTime(),
@@ -228,9 +220,7 @@ watch(
   },
 );
 
-// A picker that stops being interactive closes its list; read only moves the focus off the trigger it disables.
-watch(interactive, (now) => {
-  if (now) return;
+function closeForLock(): void {
   if (openModel.value) openModel.value = false;
   const trigger = triggerElement.value;
   if (
@@ -240,6 +230,20 @@ watch(interactive, (now) => {
   ) {
     rootElement.value?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();
   }
+}
+
+// One watch for both, so that a change of the two in the same update reports one close. A picker that stops being
+// interactive closes its list; read only moves the focus off the trigger it disables.
+watch([openModel, interactive], ([value, now], [previous, was]) => {
+  if (was && !now) {
+    closeForLock();
+    return;
+  }
+  const open = value === true;
+  if (value === previous || expectedOpen === open) return;
+  // Opened from code: the day of the choice is read now, as on an open from the picker.
+  if (open) today.value = new Date();
+  send({ type: 'OPEN.SYNC', open });
 });
 
 const logged = new Set<string>();

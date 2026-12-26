@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, screen } from '@testing-library/vue';
+import { cleanup, fireEvent, screen } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
-import { h, nextTick, ref, type VNode } from 'vue';
+import { h, nextTick, ref, shallowRef, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { mountView } from '../../internal/tests/mount-helpers';
@@ -55,8 +55,8 @@ describe('TimePicker disabled and read only', () => {
     expect(segment('hour').hasAttribute('tabindex')).toBe(!disabled);
     expect(hiddenInput()?.disabled).toBe(disabled);
     await user.click(trigger());
-    segment('hour').focus();
-    await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    // A disabled segment takes no focus, so the key is sent to it directly.
+    await fireEvent.keyDown(segment('hour'), { key: 'ArrowDown', altKey: true });
     expect(screen.queryByRole('listbox')).toBeNull();
     cleanup();
     mountView(() => ui({ ...props, open: true }));
@@ -75,8 +75,7 @@ describe.each(facts)('TimePicker in a $fact FormField', ({ fact }) => {
     const host = renderPicker({ value: at(10, 0), wrap: inField });
     await nextTick();
     await host.user.click(trigger());
-    segment('hour').focus();
-    await host.user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    await fireEvent.keyDown(segment('hour'), { key: 'ArrowDown', altKey: true });
     expect(host.opens).toEqual([]);
     expect(screen.queryByRole('listbox')).toBeNull();
   });
@@ -104,6 +103,66 @@ describe.each(facts)('TimePicker in a $fact FormField', ({ fact }) => {
     await nextTick();
     expect(trigger().disabled).toBe(false);
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+});
+
+interface LockRow {
+  readonly name: string;
+  readonly own: { readonly readonly?: boolean; readonly disabled?: boolean };
+  readonly field: { readonly readonly?: boolean; readonly disabled?: boolean };
+}
+
+const LOCKS: readonly LockRow[] = [
+  { name: 'read only by its input', own: { readonly: true }, field: {} },
+  { name: 'disabled by its input', own: { disabled: true }, field: {} },
+  { name: 'read only by its FormField', own: {}, field: { readonly: true } },
+  { name: 'disabled by its FormField', own: {}, field: { disabled: true } },
+];
+
+describe.each([
+  { parent: 'a parent that follows', follows: true },
+  { parent: 'a parent that ignores the event', follows: false },
+])('TimePicker closed by a lock, with $parent', ({ follows }) => {
+  /** A picker in a FormField whose parent binds `open`, takes a close over or ignores it. */
+  const mountParent = () => {
+    const asked = ref(false);
+    const lock = shallowRef<LockRow | null>(null);
+    const spy = vi.fn();
+    const onOpen = (open: boolean): void => {
+      spy(open);
+      if (follows && !open) asked.value = false;
+    };
+    mountView(() =>
+      h(FormField, { ...lock.value?.field }, () =>
+        picker({ ...lock.value?.own, open: asked.value, 'onUpdate:open': onOpen }),
+      ),
+    );
+    const set = async (open: boolean, next: LockRow | null): Promise<void> => {
+      asked.value = open;
+      lock.value = next;
+      await nextTick();
+      await nextTick();
+    };
+    return { spy, set };
+  };
+
+  it.each(LOCKS)('reports one close when open and $name arrive together', async (lock) => {
+    const { spy, set } = mountParent();
+    await nextTick();
+    await set(true, lock);
+    expect(spy.mock.calls).toEqual([[false]]);
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it.each(LOCKS)('reports one close when the open list turns $name', async (lock) => {
+    const { spy, set } = mountParent();
+    await nextTick();
+    await set(true, null);
+    expect(screen.queryByRole('listbox')).not.toBeNull();
+    expect(spy).not.toHaveBeenCalled();
+    await set(true, lock);
+    expect(spy.mock.calls).toEqual([[false]]);
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
   });
 });
 
