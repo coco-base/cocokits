@@ -12,8 +12,10 @@ import type { AsTag } from '@cocokits/vue-core';
  * A click on the box, its padding, a prefix or a suffix focuses the control. That is not so when it lands on
  * interactive content or a disabled control, or after the user selects text.
  *
- * The field wires a CocoKits control (an Input or a Textarea) for you. The field has an id: your `id`, or a
- * generated one. The control gets the id `<id>-control`, and the `for` of the Label points at it.
+ * The field wires a CocoKits control for you. The field has an id: your `id`, or a generated one. The control gets
+ * the id `<id>-control`, and the `for` of the Label points at a control that is one element. A control that is a
+ * group, such as a Toggle group or a Date field, gets no `for`. It takes its name from the label through
+ * `aria-labelledby`.
  *
  * The `aria-describedby` of the control ends with the ids of its hints, then of its errors. A Hint or a FieldError
  * keeps its own `id`, or gets `<id>-hint-<n>` or `<id>-error-<n>`. An `id`, `for` or `aria-describedby` you write
