@@ -1,4 +1,4 @@
-import { booleanAttribute, Directive, input, model, numberAttribute, type InputSignal } from '@angular/core';
+import { booleanAttribute, Directive, input, numberAttribute, output, type InputSignal } from '@angular/core';
 import { CckFormControlBase } from '@cocokits/angular/form-control';
 import type { CckCalendarDay, CckCalendarDayConfig, CckCalendarView } from '@cocokits/angular/calendar';
 import { coerceDate } from '@cocokits/cdk/date';
@@ -16,8 +16,8 @@ function asBound(value: unknown): Date | undefined {
 }
 
 /**
- * The inputs and models that the Date picker and the Date range picker share: the open state, the calendar options,
- * the texts, the naming and the placement. `CckDatePickerBase` extends it and adds the value and the logic.
+ * The inputs and the open output that the Date picker and the Date range picker share: the open state, the calendar
+ * options, the texts, the naming and the placement. `CckDatePickerBase` extends it and adds the value and the logic.
  *
  * Not for direct use or extension outside CocoKits: it is exported only so that both pickers are one entry point.
  * @internal
@@ -48,14 +48,22 @@ function asBound(value: unknown): Date | undefined {
 export abstract class CckDatePickerInputs extends CckFormControlBase {
   /**
    * Whether the popup is open. Use `[(opened)]` to read and change it.
-   * @remarks `openedChange` emits when the user opens or closes the popup. It never emits when you change `opened` yourself, or call `open()` or `close()`.
+   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does.
    * @example
    * <cck-date-picker [(opened)]="isOpen" aria-label="Birthday" />
    * <!-- In the class: readonly isOpen = signal(false); -->
    * @cckSemantic date-picker.open
    * @defaultValue false
    */
-  readonly opened = model(false);
+  readonly opened = input(false);
+
+  /**
+   * Emits `true` or `false` when the user opens or closes the popup. It never emits when you change `opened` yourself, or call `open()` or `close()`.
+   * @remarks It is its own `output()`, not part of a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does.
+   * @cckSemantic date-picker.openChange
+   * @cckParity Emits a `boolean`; it carries no reason.
+   */
+  readonly openedChange = output<boolean>();
 
   /**
    * Whether picking a day closes the popup. A range closes after the second day. When not set, the nearest `provideCckDatePickerConfig()`, then the app-wide `datePicker` key applies.

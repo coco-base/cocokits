@@ -384,9 +384,9 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
 
   /** @internal */
   _onPopoverOpen(next: boolean): void {
-    if (next && this.cannotOpen()) return;
+    if (next === this.openState() || (next && this.cannotOpen())) return;
     this.openState.set(next);
-    this.opened.set(next);
+    this.openedChange.emit(next);
   }
 
   /** @internal */
