@@ -225,8 +225,9 @@ interface FormFieldComponent {
  * A click on the box, its padding, a prefix or a suffix moves the focus to the control. It does not when the click
  * lands on a link or a button, on a disabled control, or ends a text selection.
  *
- * The field links its CocoKits control for you. The control, an `Input` or a `Textarea`, gets the id
- * `<id>-control`, and the `htmlFor` of the `Label` points to it.
+ * The field links its CocoKits control for you. The control gets the id `<id>-control`, and the `htmlFor` of the
+ * `Label` points at a control that is one element. A control that is a group, such as a Toggle group or a Date field,
+ * gets no `htmlFor`. It takes its name from the label through `aria-labelledby`.
  *
  * The ids of the hints and then of the errors follow the `aria-describedby` of the control. A hint or error without
  * an `id` gets `<id>-hint-<n>` or `<id>-error-<n>`. An `id`, `htmlFor` or `aria-describedby` you write wins or comes

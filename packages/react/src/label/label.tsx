@@ -53,8 +53,9 @@ interface LabelComponent {
  * The text that names a control. It renders a native `<label>`. Native `label` props pass through, and `ref`
  * reaches the element.
  *
- * Inside a `FormField` with a CocoKits control, `htmlFor` points to the control by itself. A click on the label then
- * moves the focus to the control. An `htmlFor` you write wins.
+ * Inside a `FormField`, `htmlFor` points at a CocoKits control that is one element, without your help. A control that
+ * is a group, such as a Toggle group or a Date field, gets no `htmlFor`. It takes its name from the label through
+ * `aria-labelledby`. A click on a label with an `htmlFor` moves the focus to the control. An `htmlFor` you write wins.
  *
  * Outside a field, or for a control that is not a CocoKits control, set `htmlFor` to the `id` of the control. For a
  * control that a label cannot name, give the Label an `id` and the control `aria-labelledby`.
