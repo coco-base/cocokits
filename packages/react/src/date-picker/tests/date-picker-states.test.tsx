@@ -91,23 +91,84 @@ describe.each([
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
     expect(onOpenChange).not.toHaveBeenCalled();
   });
+});
 
-  it.each([
-    ['read-only', { readOnly: true }],
-    ['disabled', { disabled: true }],
-  ])('closes an open popup without a report when the field becomes %s', async (_case, facts) => {
-    const onOpenChange = vi.fn();
-    const picker = <Root defaultOpen onOpenChange={onOpenChange} />;
-    const { rerender } = render(inField({}, picker));
+describe.each([
+  ['DatePicker', Picker],
+  ['DateRangePicker', RangePicker],
+] as const)('%s after a lock is removed', (_name, Root) => {
+  interface Facts {
+    readonly readOnly?: boolean;
+    readonly disabled?: boolean;
+  }
+  interface OpenProps {
+    readonly open?: boolean;
+    readonly defaultOpen?: boolean;
+  }
+  const locks = [
+    ['the picker', 'read-only', { readOnly: true }],
+    ['the picker', 'disabled', { disabled: true }],
+    ['the FormField', 'read-only', { readOnly: true }],
+    ['the FormField', 'disabled', { disabled: true }],
+  ] as const;
+  const onOpenChange = vi.fn<(open: boolean) => void>();
+  const view = (source: (typeof locks)[number][0], facts: Facts, props: OpenProps = {}) => {
+    const picker = <Root {...props} {...(source === 'the picker' ? facts : {})} onOpenChange={onOpenChange} />;
+    return (
+      <FormField {...(source === 'the FormField' ? facts : {})}>
+        <Label>Visit</Label>
+        {picker}
+      </FormField>
+    );
+  };
+  const reports = () => onOpenChange.mock.calls.map(([open]) => open);
+
+  beforeEach(() => {
+    onOpenChange.mockClear();
+  });
+
+  it.each(locks)('stays closed until a press on the trigger: %s was %s', async (source, _lock, facts) => {
+    const user = userEvent.setup();
+    const { rerender } = render(view(source, {}));
+    await user.click(trigger());
     await frames();
     expect(content()).not.toBeNull();
-    rerender(inField(facts, picker));
+    onOpenChange.mockClear();
+    rerender(view(source, facts));
     await frames();
     expect(content()).toBeNull();
-    rerender(inField({}, picker));
+    rerender(view(source, {}));
     await frames();
     expect(content()).toBeNull();
-    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(reports()).toEqual([]);
+    await user.click(trigger());
+    await frames();
+    expect(content()).not.toBeNull();
+    expect(reports()).toEqual([true]);
+  });
+
+  it.each(locks)('shows a bound open again without a report: %s was %s', async (source, _lock, facts) => {
+    const { rerender } = render(view(source, {}, { open: true }));
+    await frames();
+    expect(content()).not.toBeNull();
+    rerender(view(source, facts, { open: true }));
+    await frames();
+    expect(content()).toBeNull();
+    rerender(view(source, {}, { open: true }));
+    await frames();
+    expect(content()).not.toBeNull();
+    expect(reports()).toEqual([]);
+  });
+
+  it.each(locks)('keeps a defaultOpen closed once enabled: %s was %s', async (source, _lock, facts) => {
+    const { rerender } = render(view(source, facts, { defaultOpen: true }));
+    await frames();
+    expect(content()).toBeNull();
+    rerender(view(source, {}, { defaultOpen: true }));
+    await frames();
+    expect(content()).toBeNull();
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    expect(reports()).toEqual([]);
   });
 });
 

@@ -17,7 +17,7 @@ export type SetDatePickerOpen = (open: boolean, details: PlainDetails<DatePicker
  * @param input - The open props.
  * @param name - The name of the component, for the development warning.
  * @param cannotOpen - The picker is disabled or read-only, by itself or by its FormField.
- * @returns The open state, its setter (which says whether the change was accepted) and what is open now.
+ * @returns The open state, and its setter, which says whether the change was accepted.
  */
 export function useDatePickerOpen(
   input: Pick<DatePickerRootInput, 'open' | 'defaultOpen' | 'onOpenChange'>,
