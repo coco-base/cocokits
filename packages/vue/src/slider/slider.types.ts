@@ -422,7 +422,11 @@ export interface SliderThumbProps extends SliderPartProps {
   readonly index?: SliderThumbIndex | undefined;
   /**
    * The `id` of the input. When not set, the first input takes the `id` of the slider or of its form field, and the
-   * other gets a generated id. The `for` of the Value and of the field's Label name an `id` you set after mount.
+   * other gets a generated id.
+   *
+   * @remarks
+   * After mount, the `for` of the Value names the `id` you set. With one thumb, the `for` of the field's Label
+   * names it too.
    *
    * @cckSemantic slider.thumb.id
    */

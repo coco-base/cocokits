@@ -121,8 +121,9 @@ const participation = useFormParticipation({
   onReset: () => {
     touchedState.value = false;
     dirtyState.value = false;
-    // The mount value of a range is a new array, so the model is written only when the value differs.
-    if (!isSameSliderValue(parts.value.shown, mountValue)) model.value = mountValue;
+    // Nothing changes when the value shown, or the value held (before `min` and `max`), is already the mount value.
+    const current = [parts.value.shown, model.value ?? parts.value.shown];
+    if (!current.some((value) => isSameSliderValue(value, mountValue))) model.value = mountValue;
     syncInputs();
   },
 });

@@ -127,6 +127,32 @@ describe('Slider in a native form', () => {
     expect(change).not.toHaveBeenCalled();
   });
 
+  it('emits nothing on a reset of an unmoved range that a changed min clamps', async () => {
+    const change = vi.fn();
+    const value = ref<readonly [number, number]>([20, 80]);
+    const min = ref(0);
+    mountView(() =>
+      h('form', null, [
+        pair({
+          name: 'price',
+          min: min.value,
+          modelValue: value.value,
+          'onUpdate:modelValue': (next: readonly [number, number]) => {
+            change(next);
+            value.value = next;
+          },
+        }),
+      ]),
+    );
+    min.value = 30;
+    await nextTick();
+    form().reset();
+    await nextTask();
+    await nextTick();
+    expect(change).not.toHaveBeenCalled();
+    expect(entries('price')).toEqual(['30', '80']);
+  });
+
   it('puts the inputs back on a reset when the value had not moved', async () => {
     mountView(() => h('form', null, [pair({ name: 'price' })]));
     inputs()[1].value = '55';
