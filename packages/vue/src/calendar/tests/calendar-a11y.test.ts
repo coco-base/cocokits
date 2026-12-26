@@ -11,15 +11,15 @@ import { example, next, query, rangeExample } from './fixtures';
 afterEach(cleanup);
 
 describe('Calendar accessibility (axe)', () => {
-  it.each<[string, () => VNode]>([
-    ['one month with a value', () => example({ defaultValue: new Date(2026, 11, 9) })],
-    ['two months', () => example({ numberOfMonths: 2 })],
-    ['the month view', () => example({ defaultView: 'month' })],
-    ['the year view', () => example({ defaultView: 'year' })],
-    ['a range of two months', () => rangeExample({ numberOfMonths: 2 })],
-    ['a disabled calendar', () => example({ disabled: true, modelValue: new Date(2026, 11, 9) })],
-    ['a read-only calendar', () => example({ readonly: true })],
-  ])('has no violations: %s', async (_name, ui) => {
+  it.each<{ name: string; ui: () => VNode }>([
+    { name: 'one month with a value', ui: () => example({ defaultValue: new Date(2026, 11, 9) }) },
+    { name: 'two months', ui: () => example({ numberOfMonths: 2 }) },
+    { name: 'the month view', ui: () => example({ defaultView: 'month' }) },
+    { name: 'the year view', ui: () => example({ defaultView: 'year' }) },
+    { name: 'a range of two months', ui: () => rangeExample({ numberOfMonths: 2 }) },
+    { name: 'a disabled calendar', ui: () => example({ disabled: true, modelValue: new Date(2026, 11, 9) }) },
+    { name: 'a read-only calendar', ui: () => example({ readonly: true }) },
+  ])('has no violations: $name', async ({ ui }) => {
     const { container } = mountView(ui);
     await nextTick();
     expect((await axe(container)).violations).toEqual([]);

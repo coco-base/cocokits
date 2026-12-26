@@ -46,27 +46,50 @@ const rows = (): number => document.querySelectorAll('tbody tr').length;
 const prevName = (): string => query('.cck-calendar__prev-trigger').getAttribute('aria-label') ?? '';
 
 describe('Calendar config levels', () => {
-  it.each<[string, Levels, string]>([
-    ['the locale', {}, 'Sunday'],
-    ['the app-wide key', { app: { firstDayOfWeek: 6 } }, 'Saturday'],
-    ['the outer provider', { app: { firstDayOfWeek: 6 }, outer: { firstDayOfWeek: 2 } }, 'Tuesday'],
-    [
-      'the nearest provider',
-      { app: { firstDayOfWeek: 6 }, outer: { firstDayOfWeek: 2 }, nearest: { firstDayOfWeek: 3 } },
-      'Wednesday',
-    ],
-    ['the instance', { nearest: { firstDayOfWeek: 3 }, instance: { firstDayOfWeek: 1 } }, 'Monday'],
-  ])('week start comes from %s', (_level, levels, expected) => {
+  it.each<{ name: string; levels: Levels; expected: string }>([
+    { name: 'the locale', levels: {}, expected: 'Sunday' },
+    { name: 'the app-wide key', levels: { app: { firstDayOfWeek: 6 } }, expected: 'Saturday' },
+    {
+      name: 'the outer provider',
+      levels: { app: { firstDayOfWeek: 6 }, outer: { firstDayOfWeek: 2 } },
+      expected: 'Tuesday',
+    },
+    {
+      name: 'the nearest provider',
+      levels: { app: { firstDayOfWeek: 6 }, outer: { firstDayOfWeek: 2 }, nearest: { firstDayOfWeek: 3 } },
+      expected: 'Wednesday',
+    },
+    {
+      name: 'the instance',
+      levels: { nearest: { firstDayOfWeek: 3 }, instance: { firstDayOfWeek: 1 } },
+      expected: 'Monday',
+    },
+  ])('week start comes from $name', ({ levels, expected }) => {
     mountLevels(levels);
     expect(firstWeekday()).toBe(expected);
   });
 
-  it.each<[string, Levels, string, number]>([
-    ['the defaults', {}, 'S', 5],
-    ['the app-wide key', { app: { weekdayFormat: 'short', fixedWeeks: true } }, 'Sun', 6],
-    ['the nearest provider', { nearest: { fixedWeeks: false }, app: { fixedWeeks: true } }, 'S', 5],
-    ['the instance', { app: { weekdayFormat: 'short' }, instance: { weekdayFormat: 'narrow' } }, 'S', 5],
-  ])('weekday format and fixed weeks come from %s', (_level, levels, text, count) => {
+  it.each<{ name: string; levels: Levels; text: string; count: number }>([
+    { name: 'the defaults', levels: {}, text: 'S', count: 5 },
+    {
+      name: 'the app-wide key',
+      levels: { app: { weekdayFormat: 'short', fixedWeeks: true } },
+      text: 'Sun',
+      count: 6,
+    },
+    {
+      name: 'the nearest provider',
+      levels: { nearest: { fixedWeeks: false }, app: { fixedWeeks: true } },
+      text: 'S',
+      count: 5,
+    },
+    {
+      name: 'the instance',
+      levels: { app: { weekdayFormat: 'short' }, instance: { weekdayFormat: 'narrow' } },
+      text: 'S',
+      count: 5,
+    },
+  ])('weekday format and fixed weeks come from $name', ({ levels, text, count }) => {
     mountLevels(levels);
     expect(query('th').textContent).toBe(text);
     expect(rows()).toBe(count);

@@ -8,17 +8,17 @@ import { CalendarRoot, RangeCalendarRoot } from '../index';
 const root = (props: Record<string, unknown>): VNode =>
   h(CalendarRoot, { 'aria-label': 'Date', defaultPlaceholder: '2026-12-06', ...props });
 
-const cases: readonly [string, () => VNode][] = [
-  ['a start date', () => root({})],
-  ['a value', () => root({ defaultValue: new Date(2026, 11, 9) })],
-  ['two months', () => root({ numberOfMonths: 2 })],
-  ['the year view', () => root({ defaultView: 'year' })],
-  [
-    'a range',
-    () => h(RangeCalendarRoot, { 'aria-label': 'Trip', defaultValue: { start: '2026-12-08', end: '2026-12-10' } }),
-  ],
-  ['a Persian calendar', () => root({ locale: 'fa-IR' })],
-  ['disabled', () => root({ disabled: true })],
+const cases: readonly { readonly name: string; readonly ui: () => VNode }[] = [
+  { name: 'a start date', ui: () => root({}) },
+  { name: 'a value', ui: () => root({ defaultValue: new Date(2026, 11, 9) }) },
+  { name: 'two months', ui: () => root({ numberOfMonths: 2 }) },
+  { name: 'the year view', ui: () => root({ defaultView: 'year' }) },
+  {
+    name: 'a range',
+    ui: () => h(RangeCalendarRoot, { 'aria-label': 'Trip', defaultValue: { start: '2026-12-08', end: '2026-12-10' } }),
+  },
+  { name: 'a Persian calendar', ui: () => root({ locale: 'fa-IR' }) },
+  { name: 'disabled', ui: () => root({ disabled: true }) },
 ];
 
 let app: App | undefined;
@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 describe('Calendar hydration', () => {
-  it.each(cases)('hydrates the server HTML without a mismatch: %s', async (_name, ui) => {
+  it.each(cases)('hydrates the server HTML without a mismatch: $name', async ({ ui }) => {
     const host = document.body.appendChild(document.createElement('div'));
     host.innerHTML = await renderToString(createSSRApp(view(ui)));
     const before = host.innerHTML;
