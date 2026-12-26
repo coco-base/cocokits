@@ -81,6 +81,14 @@ describe('open from code', () => {
     });
   });
 
+  it('renders no description for an empty text', async () => {
+    const host = await setup();
+    host.dialogs.prompt({ title: 'Rename', description: '', field: { type: 'input', label: 'Name' } });
+    const dialog = await dialogElement();
+    expect(dialog.hasAttribute('aria-describedby')).toBe(false);
+    expect(dialog.querySelector('.cck-dialog__description')).toBeNull();
+  });
+
   it('stacks a second call above the first', async () => {
     const host = await setup();
     alert(host);
