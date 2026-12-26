@@ -205,3 +205,19 @@ describe('Input and a Label that is clicked', () => {
     expect(document.activeElement).toBe(control());
   });
 });
+
+describe('Input reset() in the submit handler', () => {
+  it('leaves no data-submitted', async () => {
+    const input = ref<{ reset: () => void } | null>(null);
+    const onSubmit = (event: Event): void => {
+      event.preventDefault();
+      input.value?.reset();
+    };
+    mountView(() => h('form', { onSubmit }, [h(Input, { ref: input })]));
+    for (const submit of ['first', 'second']) {
+      form().requestSubmit();
+      await nextTick();
+      expect(control().hasAttribute('data-submitted'), submit).toBe(false);
+    }
+  });
+});

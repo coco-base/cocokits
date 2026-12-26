@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { h, nextTick } from 'vue';
+import { h, nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { mountView, pick } from '../../internal/tests/mount-helpers';
@@ -234,5 +234,21 @@ describe('NumberField in a native form', () => {
     await userEvent.click(screen.getByText('Reset'));
     await nextTask();
     expect(input().value).toBe('2');
+  });
+});
+
+describe('NumberField reset() in the submit handler', () => {
+  it('leaves no data-submitted', async () => {
+    const handle = ref<{ reset(): void } | null>(null);
+    const onSubmit = (event: Event): void => {
+      event.preventDefault();
+      handle.value?.reset();
+    };
+    mountView(() => h('form', { onSubmit }, [numberField({ ref: handle, name: 'q', defaultValue: 2 })]));
+    for (const submit of ['first', 'second']) {
+      form().requestSubmit();
+      await nextTick();
+      expect(root().hasAttribute('data-submitted'), submit).toBe(false);
+    }
   });
 });

@@ -87,4 +87,19 @@ describe.each(roots)('%s methods', (_name, component, value, side) => {
     await nextTick();
     expect(root().hasAttribute('data-submitted')).toBe(true);
   });
+
+  it('reset() in the submit handler leaves no data-submitted', async () => {
+    const handle = ref<PickerHandle | null>(null);
+    const onSubmit = (event: Event): void => {
+      event.preventDefault();
+      handle.value?.reset();
+    };
+    mountView(() => h('form', { onSubmit }, [h(component, { ref: handle, 'aria-label': 'Visit', ...value })]));
+    await settle();
+    for (const submit of ['first', 'second']) {
+      document.querySelector('form')?.requestSubmit();
+      await nextTick();
+      expect(root().hasAttribute('data-submitted'), submit).toBe(false);
+    }
+  });
 });

@@ -9,7 +9,6 @@ import {
   useAttrs,
   useId,
   useTemplateRef,
-  watch,
   type ComponentPublicInstance,
 } from 'vue';
 import {
@@ -110,8 +109,6 @@ const gesture = shallowRef<SliderGesture | null>(null);
 const focused = ref(false);
 const touchedState = ref(false);
 const dirtyState = ref(false);
-// `reset()` clears the submitted fact until the form is submitted again.
-const submittedCleared = ref(false);
 // What the thumbs say about themselves; `undefined` until the first one mounts.
 const thumbs = shallowRef<readonly SliderThumbGetter[]>();
 
@@ -126,9 +123,6 @@ const participation = useFormParticipation({
     if (!current.some((value) => isSameSliderValue(value, mountValue))) model.value = mountValue;
     syncInputs();
   },
-});
-watch(participation.submits, () => {
-  submittedCleared.value = false;
 });
 
 const rootElement = useTemplateRef<ComponentPublicInstance>('root');
@@ -164,7 +158,7 @@ const state = computed<MachineProps>(() => ({
   pending: props.pending,
   touched: props.touched ?? touchedState.value,
   dirty: props.dirty ?? dirtyState.value,
-  submitted: props.submitted ?? (participation.submitted.value && !submittedCleared.value),
+  submitted: props.submitted ?? participation.submitted.value,
   focused: focused.value,
   hidden: props.hidden,
   thumbs: thumbs.value && [0, 1].map((place) => ({ id: thumbs.value?.find((get) => get().index === place)?.().id })),
@@ -240,7 +234,7 @@ provide(SLIDER_KEY, {
 function reset(): void {
   touchedState.value = false;
   dirtyState.value = false;
-  submittedCleared.value = true;
+  participation.clearSubmitted();
 }
 
 // The attrs are not reactive, so the template reads them through a function. `role` is the machine's.

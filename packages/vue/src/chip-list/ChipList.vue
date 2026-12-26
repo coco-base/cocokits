@@ -126,8 +126,6 @@ const draft = ref('');
 const focused = ref(false);
 const touchedState = ref(false);
 const dirtyState = ref(false);
-// `reset()` clears the submitted fact until the form is submitted again.
-const submittedCleared = ref(false);
 // The hidden inputs' `invalid` event (a blocked submit): the list counts as invalid and submitted until the value
 // changes, so the text box shows `aria-invalid` and the field shows its error.
 const rejected = ref(false);
@@ -176,7 +174,7 @@ const parts = computed(() =>
       pending: props.pending,
       touched: props.touched ?? touchedState.value,
       dirty: props.dirty ?? dirtyState.value,
-      submitted: (props.submitted ?? (participation.submitted.value && !submittedCleared.value)) || rejected.value,
+      submitted: (props.submitted ?? participation.submitted.value) || rejected.value,
       focused: focused.value,
       hidden: props.hidden,
     },
@@ -187,10 +185,6 @@ const parts = computed(() =>
 useUnnamedWarning('Chip list', input, {
   level: 'error',
   fix: 'Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text.',
-});
-
-watch(participation.submits, () => {
-  submittedCleared.value = false;
 });
 
 /** Moves the focus to the text box. */
@@ -451,7 +445,7 @@ defineExpose({
     touchedState.value = false;
     dirtyState.value = false;
     rejected.value = false;
-    submittedCleared.value = true;
+    participation.clearSubmitted();
   },
   /**
    * The DOM element of the root: the `<div>`, or the element of the `as` component or the `asChild` child. It is

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, mergeProps, nextTick, ref, shallowRef, useAttrs, useTemplateRef, watch, type VNode } from 'vue';
+import { computed, mergeProps, nextTick, ref, shallowRef, useAttrs, useTemplateRef, type VNode } from 'vue';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import {
   formatNumberFieldValue,
@@ -97,8 +97,6 @@ const draft = ref<string | null>(null);
 const focused = ref(false);
 const touchedState = ref(false);
 const dirtyState = ref(false);
-// `reset()` clears the submitted fact until the form is submitted again.
-const submittedCleared = ref(false);
 // The hidden input's `invalid` event (a blocked submit): the field counts as invalid and submitted until the value
 // changes, so the input shows `aria-invalid` and the field shows its error.
 const blocked = ref(false);
@@ -144,7 +142,7 @@ const parts = computed(() =>
       pending: props.pending,
       touched: props.touched ?? touchedState.value,
       dirty: props.dirty ?? dirtyState.value,
-      submitted: (props.submitted ?? (participation.submitted.value && !submittedCleared.value)) || blocked.value,
+      submitted: (props.submitted ?? participation.submitted.value) || blocked.value,
       focused: focused.value,
       hidden: props.hidden,
       ariaDescribedBy: props.ariaDescribedby,
@@ -155,11 +153,6 @@ const parts = computed(() =>
 
 useUnnamedWarning('Number field', input, {
   fix: 'Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text, to the NumberFieldInput.',
-});
-
-// Every submit counts, also while `submitted` was already `true` before it.
-watch(participation.submits, () => {
-  submittedCleared.value = false;
 });
 
 /** Writes the hidden input at once: Enter must leave the number in it before the form reads it. */
@@ -269,7 +262,7 @@ defineExpose({
     touchedState.value = false;
     dirtyState.value = false;
     blocked.value = false;
-    submittedCleared.value = true;
+    participation.clearSubmitted();
   },
   /**
    * The DOM element of the root: the `<div>`, or the element of the `as` component or the `asChild` child. It is

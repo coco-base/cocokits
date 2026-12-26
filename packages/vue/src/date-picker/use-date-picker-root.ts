@@ -7,7 +7,6 @@ import {
   shallowRef,
   useAttrs,
   useId,
-  watch,
   type ComputedRef,
   type VNode,
 } from 'vue';
@@ -101,8 +100,6 @@ export function useDatePickerRoot(
   const hiddenInput = shallowRef<HTMLInputElement | null>(null);
   // A new key makes the hidden inputs again, so the browser's reset (which clears them) cannot leave one empty.
   const inputsKey = shallowRef(0);
-  // `reset()` clears the submitted fact until the form is submitted again.
-  const submittedCleared = shallowRef(false);
   const fields = shallowReactive<Partial<Record<DatePickerPosition, SegmentedFieldHandle | undefined>>>({});
   const tracked = useDatePickerTracked();
   const state = useDatePickerValue(range, props, tracked);
@@ -127,9 +124,6 @@ export function useDatePickerRoot(
       fields.start?.reset();
       fields.end?.reset();
     },
-  });
-  watch(participation.submits, () => {
-    submittedCleared.value = false;
   });
   const disabled = computed(() => props.disabled === true || participation.fieldsetDisabled.value);
   // By the picker itself or by its FormField. The machine reads `open`, so it cannot be asked.
@@ -167,7 +161,7 @@ export function useDatePickerRoot(
     pending: props.pending,
     touched: props.touched ?? tracked.touched.value,
     dirty: props.dirty ?? tracked.dirty.value,
-    submitted: (props.submitted ?? (participation.submitted.value && !submittedCleared.value)) || tracked.blocked.value,
+    submitted: (props.submitted ?? participation.submitted.value) || tracked.blocked.value,
     focused: tracked.focused.value,
     hidden: props.hidden,
     open: open.value,
@@ -199,7 +193,7 @@ export function useDatePickerRoot(
   };
   const reset = (): void => {
     tracked.clear();
-    submittedCleared.value = true;
+    participation.clearSubmitted();
     draft.value = createRangeDraft(value.value);
     fields.start?.reset();
     fields.end?.reset();

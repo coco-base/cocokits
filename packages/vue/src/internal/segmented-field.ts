@@ -97,8 +97,6 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   const focused = ref(false);
   const touchedState = ref(false);
   const dirtyState = ref(false);
-  // `reset()` clears the submitted fact until the form is submitted again.
-  const submittedCleared = ref(false);
   // A blocked submit: the browser found the hidden input invalid. The field then counts as invalid and submitted.
   const blocked = ref(false);
   // A new key makes the hidden input again, so the browser's reset (which clears it) cannot leave it empty.
@@ -131,7 +129,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       invalid: own.invalid === true || blocked.value,
       touched: own.touched ?? touchedState.value,
       dirty: own.dirty ?? dirtyState.value,
-      submitted: (own.submitted ?? (participation.submitted.value && !submittedCleared.value)) || blocked.value,
+      submitted: (own.submitted ?? participation.submitted.value) || blocked.value,
       focused: focused.value,
       value: modelDate.value,
       generatedId,
@@ -263,16 +261,13 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     touchedState.value = false;
     dirtyState.value = false;
     blocked.value = false;
-    submittedCleared.value = true;
+    participation.clearSubmitted();
     state.value = segmentedFieldReducer<R>(
       state.value,
       { type: 'VALUE.SYNC', value: modelDate.value },
       context.value,
     ).state;
   };
-  watch(participation.submits, () => {
-    submittedCleared.value = false;
-  });
 
   const onBeforeInput = (event: InputEvent, segment: FieldSegment): void => {
     if (event.isComposing) return;

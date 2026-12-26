@@ -278,3 +278,19 @@ describe('Slider in a FormField', () => {
     expect(screen.getByText('Too high.')).toBeTruthy();
   });
 });
+
+describe('Slider reset() in the submit handler', () => {
+  it('leaves no data-submitted', async () => {
+    const handle = ref<{ reset(): void } | null>(null);
+    const onSubmit = (event: Event): void => {
+      event.preventDefault();
+      handle.value?.reset();
+    };
+    mountView(() => h('form', { onSubmit }, [one({ ref: handle, name: 'volume', defaultValue: 40 })]));
+    for (const submit of ['first', 'second']) {
+      form().requestSubmit();
+      await nextTick();
+      expect(root().hasAttribute('data-submitted'), submit).toBe(false);
+    }
+  });
+});

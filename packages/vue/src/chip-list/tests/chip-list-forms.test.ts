@@ -257,3 +257,19 @@ describe('ChipList submitted again after reset()', () => {
     expect(listRoot().hasAttribute('data-submitted')).toBe(true);
   });
 });
+
+describe('ChipList reset() in the submit handler', () => {
+  it('leaves no data-submitted', async () => {
+    const handle = ref<{ reset(): void } | null>(null);
+    const onSubmit = (event: Event): void => {
+      event.preventDefault();
+      handle.value?.reset();
+    };
+    mountView(() => h('form', { onSubmit }, [list({ ref: handle, name: 'toppings', defaultValue: ['Pizza'] })]));
+    for (const submit of ['first', 'second']) {
+      form().requestSubmit();
+      await nextTick();
+      expect(listRoot().hasAttribute('data-submitted'), submit).toBe(false);
+    }
+  });
+});

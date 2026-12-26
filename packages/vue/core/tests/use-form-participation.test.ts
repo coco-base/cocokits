@@ -91,15 +91,19 @@ describe('useFormParticipation (vue)', () => {
     expect(state.submitted.value).toBe(false);
   });
 
-  it('counts every submit, also while submitted is already true', async () => {
+  it('clearSubmitted clears submitted without a reset, and the next submit sets it again', async () => {
     const { state, form } = mountProbe({ model: () => 'm' });
     await nextTick();
     form.addEventListener('submit', (event) => {
       event.preventDefault();
     });
     form.requestSubmit();
+    expect(state.submitted.value).toBe(true);
+    state.clearSubmitted();
+    expect(state.submitted.value).toBe(false);
+    expect(must(form.querySelector('input')).value).toBe('start');
     form.requestSubmit();
-    expect(state.submits.value).toBe(2);
+    expect(state.submitted.value).toBe(true);
   });
 
   it('cleans up when the input goes away, with the form staying in the document', async () => {

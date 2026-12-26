@@ -417,3 +417,23 @@ describe('a submit after reset()', () => {
     expect(root().hasAttribute('data-submitted')).toBe(true);
   });
 });
+
+describe('reset() in the submit handler', () => {
+  it('leaves no data-submitted', async () => {
+    let handle: SegmentedFieldHandle<'option'> | undefined;
+    const onSubmit = (event: Event): void => {
+      event.preventDefault();
+      handle?.reset();
+    };
+    mountView(() =>
+      h('form', { onSubmit }, [
+        h(Probe, { options: { onHandle: (next: SegmentedFieldHandle<'option'>) => (handle = next) } }),
+      ]),
+    );
+    for (const submit of ['first', 'second']) {
+      document.querySelector('form')?.requestSubmit();
+      await nextTick();
+      expect(root().hasAttribute('data-submitted'), submit).toBe(false);
+    }
+  });
+});
