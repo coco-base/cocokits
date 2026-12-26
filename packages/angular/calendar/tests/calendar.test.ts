@@ -131,11 +131,19 @@ describe('Range calendar', () => {
   });
 
   it.each([
-    ['cck-calendar', 'the built-in header', ''],
-    ['cck-range-calendar', 'the built-in header', ''],
-    ['cck-calendar', 'a header template', '<ng-template cckCalendarHeader><b>Own</b></ng-template>'],
-    ['cck-range-calendar', 'a header template', '<ng-template cckCalendarHeader><b>Own</b></ng-template>'],
-  ])('renders the announcement of %s last, after the grids, with %s', async (tag, _name, template) => {
+    { tag: 'cck-calendar', headerName: 'the built-in header', template: '' },
+    { tag: 'cck-range-calendar', headerName: 'the built-in header', template: '' },
+    {
+      tag: 'cck-calendar',
+      headerName: 'a header template',
+      template: '<ng-template cckCalendarHeader><b>Own</b></ng-template>',
+    },
+    {
+      tag: 'cck-range-calendar',
+      headerName: 'a header template',
+      template: '<ng-template cckCalendarHeader><b>Own</b></ng-template>',
+    },
+  ])('renders the announcement of $tag last, after the grids, with $headerName', async ({ tag, template }) => {
     await render(`<${tag} startAt="2026-12-05" [numberOfMonths]="2" aria-label="Date">${template}</${tag}>`, {
       imports,
     });

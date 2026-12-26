@@ -18,12 +18,15 @@ describe('Range calendar through the DOM', () => {
     `<cck-range-calendar startAt="2026-12-05" aria-label="Trip" ${attributes} (selectedChange)="ranges.push($event)" />`;
   const props = () => ({ ranges: [] as DateRange[] });
 
-  it.each([['day'], ['month'], ['year']])('has data-range on the root in the %s view, also disabled', async (view) => {
-    await render(`<cck-range-calendar view="${view}" [disabled]="true" aria-label="Trip" />`, { imports });
-    const root = document.querySelector('.cck-calendar');
-    expect(root?.getAttribute('data-view')).toBe(view);
-    expect(root?.getAttribute('data-range')).toBe('');
-  });
+  it.each([{ view: 'day' }, { view: 'month' }, { view: 'year' }])(
+    'has data-range on the root in the $view view, also disabled',
+    async ({ view }) => {
+      await render(`<cck-range-calendar view="${view}" [disabled]="true" aria-label="Trip" />`, { imports });
+      const root = document.querySelector('.cck-calendar');
+      expect(root?.getAttribute('data-view')).toBe(view);
+      expect(root?.getAttribute('data-range')).toBe('');
+    },
+  );
 
   it('shows the preview under the pointer, and the focus, after the first pick', async () => {
     const user = userEvent.setup();
