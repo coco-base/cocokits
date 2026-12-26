@@ -106,9 +106,9 @@
   }
 
   // A page outside the bounds has data-disabled and no native disabled; a disabled calendar disables its buttons
-  // natively and fades as a whole.
-  .cck-calendar__prev-trigger:not(.cck-button, .cck-icon-button)[data-disabled]:not(:disabled),
-  .cck-calendar__next-trigger:not(.cck-button, .cck-icon-button)[data-disabled]:not(:disabled) {
+  // natively and fades as a whole. :not(:disabled) weighs nothing, so the forced-colors rules below win.
+  .cck-calendar__prev-trigger:not(.cck-button, .cck-icon-button)[data-disabled]:where(:not(:disabled)),
+  .cck-calendar__next-trigger:not(.cck-button, .cck-icon-button)[data-disabled]:where(:not(:disabled)) {
     opacity: var(--cck-calendar-disabled-opacity);
   }
 
@@ -307,7 +307,8 @@
     }
 
     // A day outside the neighbouring month is only drawn: it keeps its pale text and does not fade a second time.
-    &[data-disabled]:not([data-outside-month]) {
+    // The :not() weighs nothing, so the forced-colors rules below win.
+    &[data-disabled]:where(:not([data-outside-month])) {
       opacity: var(--cck-calendar-disabled-opacity);
       cursor: not-allowed;
     }

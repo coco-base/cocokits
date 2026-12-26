@@ -7,6 +7,8 @@ import {
   read,
   ref,
   selectorsOf,
+  specificity,
+  splitSelectorList,
   structureTokenOf,
   tokensCss,
 } from './css-test-helpers';
@@ -176,7 +178,7 @@ describe('calendar look', () => {
   });
 
   it('fades a disabled day, but not an outside day, and fades a disabled root once', () => {
-    expect(rule('.cck-calendar__cell-trigger[data-disabled]:not([data-outside-month])')).toContain('opacity');
+    expect(rule('.cck-calendar__cell-trigger[data-disabled]:where(:not([data-outside-month]))')).toContain('opacity');
     expect(rule('.cck-calendar[data-disabled]')).toContain('opacity: var(--cck-calendar-disabled-opacity)');
     expect(rule('.cck-calendar[data-disabled] .cck-calendar__cell-trigger[data-disabled]')).toContain('opacity: 1');
     expect(rule('.cck-calendar__cell-trigger[data-disabled]')).toContain('cursor: not-allowed');
@@ -211,8 +213,7 @@ describe('calendar look 1', () => {
 
   it('scopes every header trigger selector except [hidden] with :not(.cck-button, .cck-icon-button)', () => {
     const compounds = selectorsOf(entryCss)
-      .flatMap((selector) => selector.split(/,(?![^(]*\))/))
-      .map((part) => part.trim())
+      .flatMap(splitSelectorList)
       .filter((part) => /__(prev|next|view)-trigger(?![\w-])/.test(part));
     expect(compounds.length).toBeGreaterThan(0);
     const unscoped = compounds.filter(
@@ -230,7 +231,7 @@ describe('calendar look 1', () => {
 
   it('fades a previous or next button out of the bounds, but not one of a disabled calendar', () => {
     for (const name of ['prev', 'next']) {
-      const faded = `.cck-calendar__${name}-trigger:not(.cck-button, .cck-icon-button)[data-disabled]:not(:disabled)`;
+      const faded = `.cck-calendar__${name}-trigger:not(.cck-button, .cck-icon-button)[data-disabled]:where(:not(:disabled))`;
       expect(rule(faded)).toContain('opacity: var(--cck-calendar-disabled-opacity)');
     }
   });
@@ -246,23 +247,15 @@ describe('calendar look 1', () => {
   });
 });
 
-/** Specificity as [ids, classes + attributes + pseudo-classes, elements]; `:where()` counts 0, `:is()`/`:not()` their widest item. */
-function specificity(selector: string): number {
-  const widest = (list: string): number => Math.max(...list.split(/,(?![^(]*\))/).map(specificity));
-  let rest = selector.replace(/:where\((?:[^()]|\([^()]*\))*\)/g, '');
-  let total = 0;
-  rest = rest.replace(/:(?:is|not)\(((?:[^()]|\([^()]*\))*)\)/g, (_, list: string) => {
-    total += widest(list);
-    return '';
-  });
-  return total + (rest.match(/\.[\w-]+|\[[^\]]*\]|(?<!:):[\w-]+/g) ?? []).length;
-}
+/** Above 0 when `a` is more specific than `b`, below 0 when it is less specific, 0 when they weigh the same. */
+const compareSpecificity = (a: string, b: string): number => {
+  const [x, y] = [specificity(a), specificity(b)];
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+};
 
 /** The selectors (one per list item) of the rules of `css` that pass `test`. */
 const cellRule = (css: string, test: (selector: string) => boolean): string[] =>
-  [...css.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{[^}]*\}/g)]
-    .flatMap((m) => m[1].split(/,(?![^(]*\))/).map((item) => item.trim()))
-    .filter(test);
+  [...css.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{[^}]*\}/g)].flatMap((m) => splitSelectorList(m[1])).filter(test);
 
 describe('calendar forced colors', () => {
   const rest = entryCss.slice(0, entryCss.indexOf('@media (forced-colors: active)'));
@@ -278,7 +271,7 @@ describe('calendar forced colors', () => {
     expect(forcedRules.length).toBeGreaterThan(0);
     for (const forcedRule of forcedRules) {
       for (const insideRule of insideRules) {
-        expect(specificity(forcedRule)).toBeGreaterThanOrEqual(specificity(insideRule));
+        expect(compareSpecificity(forcedRule, insideRule)).toBeGreaterThanOrEqual(0);
       }
     }
   });
@@ -301,7 +294,7 @@ describe('calendar forced colors', () => {
 
   const grayRules = [...forced.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{([^}]*)\}/g)]
     .filter((match) => match[1].includes('__cell-trigger') && match[2].includes('color: GrayText'))
-    .flatMap((match) => match[1].split(/,(?![^(]*\))/).map((item) => item.trim()));
+    .flatMap((match) => splitSelectorList(match[1]));
 
   const day = (...attributes: string[]): Element => {
     const element = document.createElement('button');
@@ -322,8 +315,41 @@ describe('calendar forced colors', () => {
     expect(grayRules.filter((selector) => day(selection, state).matches(selector))).toEqual([]);
   });
 
-  it('keeps a disabled or unavailable day opaque, selected or not', () => {
-    expect(declarationsOfAll(forced, '.cck-calendar__cell-trigger[data-disabled]')).toContain('opacity: 1');
-    expect(declarationsOfAll(forced, '.cck-calendar__cell-trigger[data-unavailable]')).toContain('opacity: 1');
+  /** The `opacity` that the cascade of `css` gives `element`: the most specific matching selector, then the last one. */
+  const opacityOf = (css: string, element: Element): string | undefined =>
+    [...css.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{([^}]*)\}/g)]
+      .flatMap((match) => {
+        const value = /(?<![\w-])opacity:\s*([^;]+?)\s*(?:;|$)/.exec(match[2])?.[1];
+        return value ? splitSelectorList(match[1]).map((selector) => ({ selector, value })) : [];
+      })
+      .filter(({ selector }) => element.matches(selector))
+      // A stable sort keeps the source order between selectors that weigh the same.
+      .sort((a, b) => compareSpecificity(a.selector, b.selector))
+      .at(-1)?.value;
+
+  const pageButton = (name: 'prev' | 'next'): Element => {
+    const element = document.createElement('button');
+    element.className = `cck-calendar__${name}-trigger`;
+    element.setAttribute('data-disabled', '');
+    return element;
+  };
+
+  it.each([
+    { name: 'a disabled day', element: day('data-disabled') },
+    { name: 'a disabled selected day', element: day('data-disabled', 'data-selected') },
+    { name: 'a disabled range end', element: day('data-disabled', 'data-selected', 'data-range-end') },
+    { name: 'an unavailable day', element: day('data-unavailable') },
+    { name: 'an out-of-bounds previous button', element: pageButton('prev') },
+    { name: 'an out-of-bounds next button', element: pageButton('next') },
+  ])('computes opacity 1 for $name', ({ element }) => {
+    expect(opacityOf(entryCss, element)).toBe('1');
+  });
+
+  it.each([
+    { name: 'a disabled day', element: day('data-disabled') },
+    { name: 'an out-of-bounds previous button', element: pageButton('prev') },
+    { name: 'an out-of-bounds next button', element: pageButton('next') },
+  ])('fades $name outside forced colors', ({ element }) => {
+    expect(opacityOf(rest, element)).toBe('var(--cck-calendar-disabled-opacity)');
   });
 });
