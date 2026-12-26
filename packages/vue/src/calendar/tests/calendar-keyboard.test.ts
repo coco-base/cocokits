@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { createApp, h, ref } from 'vue';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createApp, h, nextTick, ref } from 'vue';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mountView, view } from '../../internal/tests/mount-helpers';
 import { day, example, focusedDay, heading, next, prev, query, tabStop } from './fixtures';
 
@@ -249,5 +249,57 @@ describe('Calendar focus after a change', () => {
     expect(focusedDay()).toBe('2026-12-06');
     focused.unmount();
     host.remove();
+  });
+});
+
+describe('Calendar focus in a browser that sends focusout for a removed element', () => {
+  // Chromium sends `focusout` while it removes the focused element; jsdom, Firefox and WebKit send nothing.
+  beforeEach(() => {
+    const removeChild = Reflect.get(Node.prototype, 'removeChild') as (this: Node, child: Node) => Node;
+    vi.spyOn(Node.prototype, 'removeChild').mockImplementation(function <T extends Node>(this: Node, child: T): T {
+      const active = document.activeElement;
+      if (active !== document.body && child.contains(active)) {
+        active?.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+      }
+      return removeChild.call(this, child) as T;
+    });
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** Each row: a key pressed on 2026-12-26, whose week is not in the month the key moves to. */
+  const REMOVED_WEEK_KEYS: readonly KeyRow[] = [
+    { name: 'ArrowDown', keys: '{ArrowDown}', expected: '2027-01-02' },
+    { name: 'PageDown', keys: '{PageDown}', expected: '2027-01-26' },
+    { name: 'PageUp', keys: '{PageUp}', expected: '2026-11-26' },
+  ];
+
+  it.each(REMOVED_WEEK_KEYS)('$name keeps the focus on the new day in another month', async (row) => {
+    mountView(() => example({ defaultPlaceholder: new Date(2026, 11, 26) }));
+    day('2026-12-26').focus();
+    await userEvent.keyboard(row.keys);
+    expect(focusedDay()).toBe(row.expected);
+    expect(tabStop()).toBe(document.activeElement);
+  });
+
+  it('keeps the focus on the cell when the parent moves the focused date to another month', async () => {
+    const focused = ref(new Date(2026, 11, 26));
+    mountView(() => example({ placeholder: focused.value }));
+    day('2026-12-26').focus();
+    focused.value = new Date(2027, 2, 6);
+    await nextTick();
+    expect(focusedDay()).toBe('2027-03-06');
+  });
+
+  it('takes no focus back when the user left the cell before the parent moves the focused date', async () => {
+    const focused = ref(new Date(2026, 11, 26));
+    mountView(() => example({ placeholder: focused.value }));
+    day('2026-12-26').focus();
+    day('2026-12-26').blur();
+    focused.value = new Date(2027, 2, 6);
+    await nextTick();
+    expect(heading()).toBe('March 2027');
+    expect(document.activeElement).toBe(document.body);
   });
 });

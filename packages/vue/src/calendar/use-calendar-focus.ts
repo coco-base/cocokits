@@ -41,16 +41,25 @@ export function useCalendarFocus(
   initialFocus: () => boolean,
 ): CalendarFocus {
   let cellHadFocus = false;
+  let cellHadFocusBeforeRender = false;
+  // Chromium sends `focusout` while the render removes the focused cell, so the flag is read before the render.
+  watch(
+    focusKey,
+    () => {
+      cellHadFocusBeforeRender = cellHadFocus;
+    },
+    { flush: 'pre' },
+  );
   watch(
     focusKey,
     () => {
       const root = getRoot();
       if (!root) return;
       const active = deepActiveElement(root.ownerDocument);
-      // A removed cell leaves no blur event, so the flag may be stale: the focus must be in the calendar or have
-      // fallen back to the page (the body, or the shadow host that holds the calendar).
+      // Firefox and WebKit send no event for a removed cell, so the flag may be stale: the focus must be in the
+      // calendar or have fallen back to the page (the body, or the shadow host that holds the calendar).
       const onPage = active === root.ownerDocument.body || (active !== null && containsDeep(active, root));
-      if (cellHadFocus && (onPage || containsDeep(root, active))) focusTabStop(root);
+      if (cellHadFocusBeforeRender && (onPage || containsDeep(root, active))) focusTabStop(root);
     },
     { flush: 'post' },
   );
