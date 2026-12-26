@@ -118,6 +118,62 @@ describe('Tooltip disabled', () => {
     expect(tooltipContent()).not.toBeNull();
   });
 
+  it('emits true once when the user opens it again after disabled closed an opening by the user', async () => {
+    const user = userEvent.setup();
+    const onUpdate = vi.fn();
+    const disabled = ref(false);
+    mountView(view({ rootProps: () => ({ disabled: disabled.value, 'onUpdate:open': onUpdate }) }));
+    await user.tab();
+    await settle();
+    expect(tooltipContent()).not.toBeNull();
+    disabled.value = true;
+    await settle();
+    disabled.value = false;
+    await settle();
+    expect(tooltipContent()).toBeNull();
+    await user.tab();
+    onUpdate.mockClear();
+    await user.tab({ shift: true });
+    await settle();
+    expect(tooltipContent()).not.toBeNull();
+    expect(onUpdate.mock.calls).toEqual([[true]]);
+    await user.keyboard('{Escape}');
+    await settle();
+    expect(tooltipContent()).toBeNull();
+    expect(onUpdate.mock.calls).toEqual([[true], [false]]);
+  });
+
+  // Without a listener, a bound open of false is only the start value: the opening by the user is local state.
+  it('stays closed with an open of false and no listener, until the parent sets it to true', async () => {
+    const user = userEvent.setup();
+    const disabled = ref(false);
+    const open = ref(false);
+    mountView(view({ rootProps: () => ({ open: open.value, disabled: disabled.value }) }));
+    await user.tab();
+    await settle();
+    expect(tooltipContent()).not.toBeNull();
+    disabled.value = true;
+    await settle();
+    disabled.value = false;
+    await settle();
+    expect(tooltipContent()).toBeNull();
+    open.value = true;
+    await settle();
+    expect(tooltipContent()).not.toBeNull();
+  });
+
+  it('stays closed when a tooltip with defaultOpen that started disabled turns enabled', async () => {
+    const onUpdate = vi.fn();
+    const disabled = ref(true);
+    mountView(view({ rootProps: () => ({ defaultOpen: true, disabled: disabled.value, 'onUpdate:open': onUpdate }) }));
+    await settle();
+    expect(tooltipContent()).toBeNull();
+    disabled.value = false;
+    await settle();
+    expect(tooltipContent()).toBeNull();
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
   it('leaves a controlled open to the parent', async () => {
     const onUpdate = vi.fn();
     const disabled = ref(false);

@@ -1,23 +1,12 @@
 <script setup lang="ts">
-import {
-  computed,
-  getCurrentInstance,
-  inject,
-  onBeforeUnmount,
-  onMounted,
-  provide,
-  shallowRef,
-  useId,
-  watch,
-} from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, provide, shallowRef, useId, watch } from 'vue';
 import { trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus';
 import { createDescription, type Description } from '@cocokits/cdk/portal';
 import { tooltipIds, transitionTooltip, type TooltipDescription, type TooltipEvent } from '@cocokits/machines/tooltip';
-import { isPropWritten } from '@cocokits/vue-core';
 import { useTooltipConfig } from './tooltip.config';
 import { TOOLTIP_KEY, TOOLTIP_PROVIDER_KEY } from './tooltip.context';
 import { liveElementRef } from '../internal/live-element';
-import { useDefaultModel } from '../internal/use-default-model';
+import { useLockableOpen } from '../internal/use-lockable-open';
 import type { TooltipRootEmits, TooltipRootProps } from './tooltip.types';
 
 defineOptions({ name: 'CckTooltipRoot', inheritAttrs: false });
@@ -67,12 +56,7 @@ const closingTriggerOff = computed(() => props.disableClosingTrigger ?? provider
 const disabled = computed(() => props.disabled ?? provider?.disabled.value ?? false);
 const group = computed(() => provider?.group.value);
 
-const instance = getCurrentInstance();
-const model = useDefaultModel(props, 'open', props.defaultOpen);
-// An unbound tooltip that `disabled` closed stays closed when `disabled` turns off, without a write to the model:
-// that would emit `update:open`, and a prop update is no user cause.
-const closedByDisabled = shallowRef(false);
-const open = computed(() => model.value === true && !closedByDisabled.value);
+const { open, setOpen } = useLockableOpen(props, () => disabled.value);
 const shown = computed(() => open.value && !disabled.value);
 const id = useId();
 
@@ -109,9 +93,7 @@ function send(event: TooltipEvent): void {
     schedule.open && schedule.reason === 'hover' && group.value ? group.value.delayFor(schedule.delay) : schedule.delay;
   const apply = (): void => {
     timer = undefined;
-    if (open.value === schedule.open || disabled.value) return;
-    closedByDisabled.value = false;
-    model.value = schedule.open; // emits update:open
+    if (!disabled.value) setOpen(schedule.open);
   };
   if (wait > 0) timer = setTimeout(apply, wait);
   else apply();
@@ -185,11 +167,9 @@ onBeforeUnmount(() => {
   tracker?.destroy();
   tracker = null;
 });
-// Turning `disabled` on drops a pending show and closes an open tooltip without telling the parent.
+// Turning `disabled` on also drops a pending show.
 watch(disabled, (value) => {
-  if (!value) return;
-  cancel();
-  if (open.value && !isPropWritten(instance, 'open')) closedByDisabled.value = true;
+  if (value) cancel();
 });
 
 provide(TOOLTIP_KEY, {

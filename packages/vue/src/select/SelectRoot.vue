@@ -33,6 +33,7 @@ import { formHiddenEntries, formHiddenInputs } from '../internal/form-hidden-inp
 import { liveElementRef } from '../internal/live-element';
 import { omit } from '../internal/record';
 import { useFieldControl } from '../internal/use-field-control';
+import { useLockableOpen } from '../internal/use-lockable-open';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import {
   provideSelect,
@@ -121,9 +122,7 @@ const attrs = useAttrs();
 const field = useFormFieldContext();
 const themeAttrs = useThemeAttrs(selectAnatomy);
 const { config, typeahead } = useSelectTypeahead(props);
-const { model, openModel, mountValue, multiple, current, single, chosen, write, same, entries } = useSelectModel<T, M>(
-  props,
-);
+const { model, mountValue, multiple, current, single, chosen, write, same, entries } = useSelectModel<T, M>(props);
 
 const trigger = liveElementRef();
 const triggerElement = trigger.element;
@@ -165,7 +164,8 @@ const isDisabled = computed(() => props.disabled === true || participation.field
 const interactive = computed(
   () => ![isDisabled.value, props.readonly, field?.own.value.disabled, field?.own.value.readOnly].some(Boolean),
 );
-const isOpen = computed(() => openModel.value === true && interactive.value);
+const { open: openState, setOpen } = useLockableOpen(props, () => !interactive.value);
+const isOpen = computed(() => openState.value && interactive.value);
 const { registry, items, registerItem, closed, registerClosedItem } = useSelectRegistry<T>(isOpen);
 // A closed list holds no items; a Select that can select a nullish option still needs the one it shows.
 const nullableClosed = useClosedNullableItems(() => config.value.canSelectNullableOptions === true, closed, entries);
@@ -262,7 +262,7 @@ function send(event: SelectEvent): void {
     dirty.value = true;
     write(value);
   }
-  if (next.open) openModel.value = next.open.open;
+  if (next.open) setOpen(next.open.open);
   applySearch(next);
 }
 

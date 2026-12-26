@@ -6,8 +6,6 @@ import type { SelectItemData, SelectRootProps, SelectValueOf } from './select.ty
 export interface SelectModel<T, M extends boolean> {
   /** The value: bound with `v-model`, or kept by the Select when it is not bound. */
   readonly model: ModelRef<SelectValueOf<T, M> | undefined>;
-  /** The open state: bound with `v-model:open`, or kept by the Select when it is not bound. */
-  readonly openModel: ModelRef<boolean | undefined>;
   /** The value at mount, which a form reset restores: the bound or default value, else `null` or an empty list with `multiple`. */
   readonly mountValue: SelectValueOf<T, M>;
   /** Whether several items can be selected. */
@@ -27,11 +25,11 @@ export interface SelectModel<T, M extends boolean> {
 }
 
 /**
- * The value and the open state of a Select as models, and what the root reads from its props about them. It lives
- * in a `.ts` file so that the generic `T` of the component keeps its type for the compiler and the linter alike.
+ * The value of a Select as a model, and what the root reads from its props about it. It lives in a `.ts` file so
+ * that the generic `T` of the component keeps its type for the compiler and the linter alike.
  *
  * @param props - The props of the SelectRoot.
- * @returns The two models, the value at mount and the helpers around the value.
+ * @returns The model, the value at mount and the helpers around the value.
  */
 export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M>): SelectModel<T, M> {
   const model = useDefaultModel(props, 'modelValue', props.defaultValue);
@@ -55,7 +53,6 @@ export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M
   });
   return {
     model,
-    openModel: useDefaultModel(props, 'open', props.defaultOpen),
     mountValue,
     multiple: computed(() => !!props.multiple),
     current: computed(() => (model.value ?? (props.multiple ? [] : null)) as SelectValueOf<T, M>),
