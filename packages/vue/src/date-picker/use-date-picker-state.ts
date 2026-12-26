@@ -1,4 +1,5 @@
-import { computed, ref, shallowRef, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue';
+import { computed, getCurrentInstance, ref, shallowRef, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue';
+import { isPropWritten } from '@cocokits/vue-core';
 import { createRangeDraft, type DatePickerValue, type RangeDraft } from '@cocokits/machines/date-picker';
 import { useDefaultModel } from '../internal/use-default-model';
 import { coerceValue, keyOf, type DatePickerRootInput } from './date-picker-values';
@@ -106,21 +107,36 @@ export interface DatePickerOpenState {
 }
 
 /**
- * The open state of the popup, bound or not. The popup closes, without a report, while the picker is disabled or
- * read-only.
+ * The open state of the popup, bound or not. The popup closes, without an emit, while the picker is disabled or
+ * read-only. Without a bound `open` it stays closed after that until the user opens it again, and that opening emits
+ * `update:open`. A bound `open` that is still `true` opens it again.
  *
  * @param props - The open props.
  * @param cannotOpen - Whether the picker is disabled or read-only.
  * @returns The open state and its setter.
  */
 export function useDatePickerOpen(props: DatePickerRootInput, cannotOpen: ComputedRef<boolean>): DatePickerOpenState {
+  const instance = getCurrentInstance();
   const model = useDefaultModel(props, 'open', props.defaultOpen);
-  const open = computed(() => model.value === true && !cannotOpen.value);
+  // The model still holds `true`, but the lock closed the popup.
+  const closedByState = shallowRef(false);
+  const open = computed(() => model.value === true && !closedByState.value && !cannotOpen.value);
+  watch(
+    cannotOpen,
+    (blocked) => {
+      if (blocked && model.value === true && !isPropWritten(instance, 'open')) closedByState.value = true;
+    },
+    { immediate: true, flush: 'sync' },
+  );
   return {
     open,
     setOpen: (next) => {
       if ((next && cannotOpen.value) || next === open.value) return;
-      model.value = next;
+      const stale = closedByState.value && model.value === next;
+      closedByState.value = false;
+      // The model holds `next` already, so writing it would emit nothing.
+      if (stale) instance?.emit('update:open', next);
+      else model.value = next;
     },
   };
 }

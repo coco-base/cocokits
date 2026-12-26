@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen, waitFor } from '@testing-library/vue';
-import { h, nextTick, ref } from 'vue';
+import { h, nextTick, ref, shallowRef } from 'vue';
+import { FormField } from '../../form-field';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   content,
@@ -14,6 +15,7 @@ import {
   root,
   segment,
   settle,
+  spinbuttons,
   shown,
   stubTopLayer,
   trigger,
@@ -277,5 +279,108 @@ describe('the calendar in the popup', () => {
     await user.click(trigger());
     await settle();
     expect(document.querySelector('.cck-calendar')?.hasAttribute('data-range')).toBe(range);
+  });
+});
+
+interface LockRow {
+  readonly name: string;
+  readonly own: { readonly readonly?: boolean; readonly disabled?: boolean };
+  readonly field: { readonly readonly?: boolean; readonly disabled?: boolean };
+}
+
+const LOCKS: readonly LockRow[] = [
+  { name: 'read-only by itself', own: { readonly: true }, field: {} },
+  { name: 'disabled by itself', own: { disabled: true }, field: {} },
+  { name: 'read-only by its FormField', own: {}, field: { readonly: true } },
+  { name: 'disabled by its FormField', own: {}, field: { disabled: true } },
+];
+
+describe.each([
+  { kind: 'DatePickerRoot', make: picker },
+  { kind: 'DateRangePickerRoot', make: rangePicker },
+])('$kind after a close by a lock', ({ make }) => {
+  /** A picker in a FormField whose lock the test sets; `props` are read again on each render. */
+  const mountLocked = (props: () => Record<string, unknown> = () => ({}), initial: LockRow | null = null) => {
+    const lock = shallowRef<LockRow | null>(initial);
+    const onOpen = vi.fn();
+    mountView(() =>
+      h(FormField, { ...lock.value?.field }, () => make({ ...lock.value?.own, ...props(), 'onUpdate:open': onOpen })),
+    );
+    const set = async (next: LockRow | null): Promise<void> => {
+      lock.value = next;
+      await nextTick();
+      await settle();
+    };
+    return { onOpen, set };
+  };
+
+  const openByUser = [
+    {
+      way: 'a press on the trigger',
+      act: async (user: ReturnType<typeof userEvent.setup>) => {
+        await user.click(trigger());
+      },
+    },
+    {
+      way: 'Alt+ArrowDown',
+      act: async (user: ReturnType<typeof userEvent.setup>) => {
+        must(spinbuttons()[0]).focus();
+        await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+      },
+    },
+  ];
+
+  describe.each(LOCKS)('$name', (lock) => {
+    it('stays closed when the fact goes away, and emits nothing', async () => {
+      const user = userEvent.setup();
+      const { onOpen, set } = mountLocked();
+      await user.click(trigger());
+      await settle();
+      onOpen.mockClear();
+      await set(lock);
+      expect(content()).toBeNull();
+      await set(null);
+      expect(content()).toBeNull();
+      expect(trigger().getAttribute('aria-expanded')).toBe('false');
+      expect(onOpen).not.toHaveBeenCalled();
+    });
+
+    it.each(openByUser)('opens again on $way and emits true once', async ({ act }) => {
+      const user = userEvent.setup();
+      const { onOpen, set } = mountLocked();
+      await user.click(trigger());
+      await settle();
+      await set(lock);
+      await set(null);
+      onOpen.mockClear();
+      await act(user);
+      await settle();
+      expect(content()).not.toBeNull();
+      expect(onOpen.mock.calls).toEqual([[true]]);
+      await user.keyboard('{Escape}');
+      await settle();
+      expect(content()).toBeNull();
+      expect(onOpen.mock.calls).toEqual([[true], [false]]);
+    });
+
+    it('opens again for a bound open that still says true, without an emit', async () => {
+      const { onOpen, set } = mountLocked(() => ({ open: true }));
+      await settle();
+      expect(content()).not.toBeNull();
+      await set(lock);
+      expect(content()).toBeNull();
+      await set(null);
+      expect(content()).not.toBeNull();
+      expect(onOpen).not.toHaveBeenCalled();
+    });
+
+    it('shows nothing for defaultOpen and emits nothing, also after it is enabled', async () => {
+      const { onOpen, set } = mountLocked(() => ({ defaultOpen: true }), lock);
+      await settle();
+      expect(content()).toBeNull();
+      await set(null);
+      expect(content()).toBeNull();
+      expect(onOpen).not.toHaveBeenCalled();
+    });
   });
 });
