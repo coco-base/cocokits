@@ -177,6 +177,28 @@ describe('Slider forms', () => {
     expect(details).toEqual([]);
   });
 
+  it('emits nothing on a form reset after `min` clamped values that never moved', async () => {
+    const changes: unknown[] = [];
+    const details: unknown[] = [];
+    const { container, fixture } = await render(
+      `<form>
+         <cck-slider [min]="min" [value]="20" aria-label="V" (valueChange)="changes.push($event)"
+           (valueChangeDetails)="details.push($event)"><input cckSliderThumb /></cck-slider>
+         <cck-slider [min]="min" [value]="[20, 80]" aria-label="P" (valueChange)="changes.push($event)"
+           (valueChangeDetails)="details.push($event)"><input cckSliderStartThumb /><input cckSliderEndThumb /></cck-slider>
+       </form>`,
+      { imports: [...CckSliderImports], componentProperties: { min: 0, changes, details } },
+    );
+    Object.assign(fixture.componentInstance, { min: 30 });
+    fixture.changeDetectorRef.markForCheck();
+    await fixture.whenStable();
+    must(container.querySelector('form')).reset();
+    await nextTask();
+    expect(inputs().map((input) => input.value)).toEqual(['30', '30', '80']);
+    expect(changes).toEqual([]);
+    expect(details).toEqual([]);
+  });
+
   it('emits each output once with form-reset for a moved range', async () => {
     const changes: unknown[] = [];
     const details: unknown[][] = [];

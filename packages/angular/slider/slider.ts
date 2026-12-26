@@ -409,7 +409,9 @@ export class CckSlider extends CckFormControlBase {
   }
 
   protected restoreMount(event: Event): void {
-    if (!isSameSliderValue(this.mountValue, this._parts().shown)) {
+    // Nothing changes when the value shown, or the value held (before `min` and `max`), is already the mount value.
+    const shown = this._parts().shown;
+    if (![shown, this.value() ?? shown].some((current) => isSameSliderValue(current, this.mountValue))) {
       this.value.set(this.mountValue);
       this.valueChangeDetails.emit({ value: this.mountValue, reason: 'form-reset', event });
     }
