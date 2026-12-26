@@ -336,6 +336,16 @@ describe('DatePicker in a read-only or disabled form field', () => {
     expect(content()).toBeNull();
     expect(change).not.toHaveBeenCalled();
   });
+  it('leaves the value on ArrowUp and Backspace when read only', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    const picker = `<cck-date-picker aria-label="Visit" locale="en-US" [value]="v" (valueChange)="change($event)" />`;
+    await render(inField(picker, 'readonly'), { imports, componentProperties: { v: value, change } });
+    segment('day').focus();
+    await user.keyboard('{ArrowUp}{Backspace}{Backspace}');
+    expect(segment('day').textContent).toBe('5');
+    expect(change).not.toHaveBeenCalled();
+  });
 });
 
 describe('DatePicker closed by disabled or read-only', () => {
