@@ -79,7 +79,7 @@ const tones = (): { icon: string | null; confirm: string | null }[] =>
   }));
 
 describe('the themed message dialog service', () => {
-  it('criterion 16: tone danger draws data-cck-color on the icon and the confirm part only', async () => {
+  it('tone danger draws data-cck-color on the icon and the confirm part only', async () => {
     const host = await setup();
     host.themed.confirm({ title: 'Delete?', description: 'Gone.', icon: 'close', tone: 'danger' });
     await screen.findByRole('alertdialog');

@@ -94,7 +94,7 @@ const run = (fn: (api: MessageDialogApi) => Promise<unknown>): void => {
 };
 
 describe('the themed message dialog call', () => {
-  it('criterion 16: tone danger draws data-cck-color on the icon and the confirm part only', async () => {
+  it('tone danger draws data-cck-color on the icon and the confirm part only', async () => {
     render(<App />);
     run((dialogs) => dialogs.confirm({ title: 'Delete?', description: 'No undo.', icon: 'close', tone: 'danger' }));
     await screen.findByRole('alertdialog');
