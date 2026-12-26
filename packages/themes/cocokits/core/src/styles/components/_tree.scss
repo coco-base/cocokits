@@ -77,7 +77,7 @@ $level: calc((var(--tree-level, 1) - 1) * #{$indent});
 
     &:focus-visible {
       outline: var(--cck-tree-focus-width) solid var(--cck-tree-focus-color);
-      outline-offset: calc(-1 * var(--cck-tree-focus-width));
+      outline-offset: calc(-1 * var(--cck-tree-focus-offset));
     }
 
     &[data-color='danger'] {
@@ -209,7 +209,7 @@ $level: calc((var(--tree-level, 1) - 1) * #{$indent});
 
       &:focus-visible {
         outline: var(--cck-tree-focus-width) solid Highlight;
-        outline-offset: calc(-1 * var(--cck-tree-focus-width));
+        outline-offset: calc(-1 * var(--cck-tree-focus-offset));
       }
 
       &[data-color='danger'] {

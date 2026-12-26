@@ -67,6 +67,9 @@ describe('tree output', () => {
       'item-selected-highlight-bg',
     );
     expect(declarationsOf(css, `${item}:focus-visible`)).toContain('outline: var(--cck-tree-focus-width) solid');
+    expect(declarationsOf(css, `${item}:focus-visible`)).toContain(
+      'outline-offset: calc(-1 * var(--cck-tree-focus-offset))',
+    );
     expect(declarationsOf(css, `${item}[data-color=danger]`)).toContain('item-danger-color');
     expect(declarationsOf(css, `${item}[data-disabled]`)).toContain('opacity: var(--cck-tree-item-disabled-opacity)');
     expect(css).not.toMatch(/transition[^;]*background/);
@@ -96,6 +99,9 @@ describe('tree output', () => {
   it('keeps a selected node, focus, disabled and danger visible in forced colors', () => {
     expect(declarationsOf(forced, `${item}[data-selected]`)).toContain('Highlight');
     expect(declarationsOf(forced, `${item}:focus-visible`)).toContain('Highlight');
+    expect(declarationsOf(forced, `${item}:focus-visible`)).toContain(
+      'outline-offset: calc(-1 * var(--cck-tree-focus-offset))',
+    );
     expect(declarationsOf(forced, `${item}[data-color=danger]`)).toContain('CanvasText');
     expect(forced).toContain('GrayText');
     expect(forced).toContain('opacity: 1');
