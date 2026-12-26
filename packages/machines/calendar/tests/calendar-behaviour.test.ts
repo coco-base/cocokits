@@ -172,23 +172,64 @@ describe('range selection', () => {
   describe('a blocked day', () => {
     const blocked = (over: Partial<CalendarState> = {}) =>
       range({ isDateUnavailable: (date) => iso(date) === '2026-12-12', ...over });
-    const table: readonly [string, string, string, boolean, string, boolean][] = [
-      // anchor, day, allowNonContiguousRanges, expected data-disabled of the day, expected pick
-      ['before the blocked day', '2026-12-10', '2026-12-11', false, 'picked', false],
-      ['the blocked day itself', '2026-12-10', '2026-12-12', false, 'nothing', false],
-      ['beyond the blocked day', '2026-12-10', '2026-12-14', true, 'nothing', false],
-      ['beyond it, flag on', '2026-12-10', '2026-12-14', false, 'picked', true],
-      ['backwards, beyond', '2026-12-15', '2026-12-11', true, 'nothing', false],
-      ['backwards, before it', '2026-12-15', '2026-12-13', false, 'picked', false],
+    const table = [
+      {
+        name: 'before the blocked day',
+        anchor: '2026-12-10',
+        target: '2026-12-11',
+        allowNonContiguousRanges: false,
+        disabled: false,
+        picked: true,
+      },
+      {
+        name: 'the blocked day itself',
+        anchor: '2026-12-10',
+        target: '2026-12-12',
+        allowNonContiguousRanges: false,
+        disabled: false,
+        picked: false,
+      },
+      {
+        name: 'beyond the blocked day',
+        anchor: '2026-12-10',
+        target: '2026-12-14',
+        allowNonContiguousRanges: false,
+        disabled: true,
+        picked: false,
+      },
+      {
+        name: 'beyond it, flag on',
+        anchor: '2026-12-10',
+        target: '2026-12-14',
+        allowNonContiguousRanges: true,
+        disabled: false,
+        picked: true,
+      },
+      {
+        name: 'backwards, beyond',
+        anchor: '2026-12-15',
+        target: '2026-12-11',
+        allowNonContiguousRanges: false,
+        disabled: true,
+        picked: false,
+      },
+      {
+        name: 'backwards, before it',
+        anchor: '2026-12-15',
+        target: '2026-12-13',
+        allowNonContiguousRanges: false,
+        disabled: false,
+        picked: true,
+      },
     ];
 
-    it.each(table)('%s', (_name, anchor, target, disabled, pickedAs, flag) => {
-      const current = blocked({ allowNonContiguousRanges: flag });
+    it.each(table)('$name', ({ anchor, target, allowNonContiguousRanges, disabled, picked }) => {
+      const current = blocked({ allowNonContiguousRanges });
       const anchored = click(current, anchor).state;
       expect(triggerAt(anchored, target)['data-disabled'] !== undefined).toBe(disabled);
       const result = click(anchored, target);
-      expect(result.change.value !== undefined ? 'picked' : 'nothing').toBe(pickedAs);
-      if (pickedAs === 'picked') {
+      expect(result.change.value !== undefined).toBe(picked);
+      if (picked) {
         expect(result.change.value).toEqual({
           start: day(def([anchor, target].sort()[0])),
           end: day(def([anchor, target].sort()[1])),

@@ -10,66 +10,98 @@ import {
 } from '../index';
 import { click, day, focused, iso, press, run, state, def } from './helpers';
 
-type Row = readonly [name: string, start: string, key: string, shift: boolean, expected: string];
+interface Row {
+  name: string;
+  start: string;
+  key: string;
+  shift: boolean;
+  expected: string;
+  over?: Partial<CalendarState>;
+}
 
-const check = (over: Partial<CalendarState>, rows: readonly Row[]) => {
-  for (const [name, start, key, shift, expected] of rows) {
-    const result = press(state({ ...over, focusedDate: day(start) }), key, shift);
-    expect(focused(result), `${name}: ${key} from ${start}`).toBe(expected);
-  }
-};
+const title = '$name: $key from $start goes to $expected';
+const check =
+  (over: Partial<CalendarState> = {}) =>
+  (row: Row) => {
+    const result = press(state({ ...over, ...row.over, focusedDate: day(row.start) }), row.key, row.shift);
+    expect(focused(result)).toBe(row.expected);
+  };
 
 describe('keyboard in the day view', () => {
-  it('moves the focused date by the rows of the Keyboard table', () => {
-    check({}, [
-      ['previous day', '2026-12-05', 'ArrowLeft', false, '2026-12-04'],
-      ['next day', '2026-12-05', 'ArrowRight', false, '2026-12-06'],
-      ['previous week', '2026-12-05', 'ArrowUp', false, '2026-11-28'],
-      ['next week', '2026-12-05', 'ArrowDown', false, '2026-12-12'],
-      ['first of the week', '2026-12-02', 'Home', false, '2026-11-29'],
-      ['last of the week', '2026-12-02', 'End', false, '2026-12-05'],
-      ['next month', '2026-12-05', 'PageDown', false, '2027-01-05'],
-      ['previous month', '2026-12-05', 'PageUp', false, '2026-11-05'],
-      ['next year', '2026-12-05', 'PageDown', true, '2027-12-05'],
-      ['previous year', '2026-12-05', 'PageUp', true, '2025-12-05'],
-    ]);
+  describe('moves the focused date by the rows of the Keyboard table', () => {
+    it.each([
+      { name: 'previous day', start: '2026-12-05', key: 'ArrowLeft', shift: false, expected: '2026-12-04' },
+      { name: 'next day', start: '2026-12-05', key: 'ArrowRight', shift: false, expected: '2026-12-06' },
+      { name: 'previous week', start: '2026-12-05', key: 'ArrowUp', shift: false, expected: '2026-11-28' },
+      { name: 'next week', start: '2026-12-05', key: 'ArrowDown', shift: false, expected: '2026-12-12' },
+      { name: 'first of the week', start: '2026-12-02', key: 'Home', shift: false, expected: '2026-11-29' },
+      { name: 'last of the week', start: '2026-12-02', key: 'End', shift: false, expected: '2026-12-05' },
+      { name: 'next month', start: '2026-12-05', key: 'PageDown', shift: false, expected: '2027-01-05' },
+      { name: 'previous month', start: '2026-12-05', key: 'PageUp', shift: false, expected: '2026-11-05' },
+      { name: 'next year', start: '2026-12-05', key: 'PageDown', shift: true, expected: '2027-12-05' },
+      { name: 'previous year', start: '2026-12-05', key: 'PageUp', shift: true, expected: '2025-12-05' },
+    ])(title, check());
   });
 
-  it('works from the first day, the last day and across a month edge', () => {
-    check({}, [
-      ['first day goes back', '2026-12-01', 'ArrowLeft', false, '2026-11-30'],
-      ['last day goes on', '2026-12-31', 'ArrowRight', false, '2027-01-01'],
-      ['first day, up', '2026-12-01', 'ArrowUp', false, '2026-11-24'],
-      ['last day, down', '2026-12-31', 'ArrowDown', false, '2027-01-07'],
-    ]);
+  describe('works from the first day, the last day and across a month edge', () => {
+    it.each([
+      { name: 'first day goes back', start: '2026-12-01', key: 'ArrowLeft', shift: false, expected: '2026-11-30' },
+      { name: 'last day goes on', start: '2026-12-31', key: 'ArrowRight', shift: false, expected: '2027-01-01' },
+      { name: 'first day, up', start: '2026-12-01', key: 'ArrowUp', shift: false, expected: '2026-11-24' },
+      { name: 'last day, down', start: '2026-12-31', key: 'ArrowDown', shift: false, expected: '2027-01-07' },
+    ])(title, check());
   });
 
-  it('clamps the day to the length of the target month', () => {
-    check({}, [
-      ['31 January to February', '2026-01-31', 'PageDown', false, '2026-02-28'],
-      ['31 March back', '2026-03-31', 'PageUp', false, '2026-02-28'],
-      ['leap day by year', '2028-02-29', 'PageDown', true, '2029-02-28'],
-      ['leap day back', '2028-02-29', 'PageUp', true, '2027-02-28'],
-    ]);
+  describe('clamps the day to the length of the target month', () => {
+    it.each([
+      { name: '31 January to February', start: '2026-01-31', key: 'PageDown', shift: false, expected: '2026-02-28' },
+      { name: '31 March back', start: '2026-03-31', key: 'PageUp', shift: false, expected: '2026-02-28' },
+      { name: 'leap day by year', start: '2028-02-29', key: 'PageDown', shift: true, expected: '2029-02-28' },
+      { name: 'leap day back', start: '2028-02-29', key: 'PageUp', shift: true, expected: '2027-02-28' },
+    ])(title, check());
   });
 
-  it('starts the week on the config, then the locale', () => {
-    check({ firstDayOfWeek: 1 }, [['Monday start', '2026-12-05', 'Home', false, '2026-11-30']]);
-    check({ locale: 'de-DE' }, [['de-DE start', '2026-12-05', 'Home', false, '2026-11-30']]);
-    check({ locale: 'fa-IR' }, [['fa-IR start', '2026-12-05', 'End', false, '2026-12-11']]);
+  describe('starts the week on the config, then the locale', () => {
+    it.each<Row>([
+      {
+        name: 'Monday start',
+        start: '2026-12-05',
+        key: 'Home',
+        shift: false,
+        expected: '2026-11-30',
+        over: { firstDayOfWeek: 1 },
+      },
+      {
+        name: 'de-DE start',
+        start: '2026-12-05',
+        key: 'Home',
+        shift: false,
+        expected: '2026-11-30',
+        over: { locale: 'de-DE' },
+      },
+      {
+        name: 'fa-IR start',
+        start: '2026-12-05',
+        key: 'End',
+        shift: false,
+        expected: '2026-12-11',
+        over: { locale: 'fa-IR' },
+      },
+    ])(title, check());
   });
 
-  it('stops at min and max', () => {
+  describe('stops at min and max', () => {
     const bounds = { min: day('2026-12-01'), max: day('2026-12-20') };
-    check(bounds, [
-      ['at min, left', '2026-12-01', 'ArrowLeft', false, '2026-12-01'],
-      ['near min, up', '2026-12-03', 'ArrowUp', false, '2026-12-01'],
-      ['near min, page up', '2026-12-10', 'PageUp', false, '2026-12-01'],
-      ['at max, right', '2026-12-20', 'ArrowRight', false, '2026-12-20'],
-      ['near max, down', '2026-12-18', 'ArrowDown', false, '2026-12-20'],
-      ['near max, end', '2026-12-17', 'End', false, '2026-12-19'],
-      ['near max, page down', '2026-12-10', 'PageDown', false, '2026-12-20'],
-    ]);
+
+    it.each([
+      { name: 'at min, left', start: '2026-12-01', key: 'ArrowLeft', shift: false, expected: '2026-12-01' },
+      { name: 'near min, up', start: '2026-12-03', key: 'ArrowUp', shift: false, expected: '2026-12-01' },
+      { name: 'near min, page up', start: '2026-12-10', key: 'PageUp', shift: false, expected: '2026-12-01' },
+      { name: 'at max, right', start: '2026-12-20', key: 'ArrowRight', shift: false, expected: '2026-12-20' },
+      { name: 'near max, down', start: '2026-12-18', key: 'ArrowDown', shift: false, expected: '2026-12-20' },
+      { name: 'near max, end', start: '2026-12-17', key: 'End', shift: false, expected: '2026-12-19' },
+      { name: 'near max, page down', start: '2026-12-10', key: 'PageDown', shift: false, expected: '2026-12-20' },
+    ])(title, check(bounds));
   });
 
   it('reports nothing when the key cannot move the date', () => {
@@ -97,67 +129,110 @@ describe('keyboard in the day view', () => {
 });
 
 describe('keyboard in the month and year views', () => {
-  it('moves by cells and rows in the month view', () => {
-    check({ view: 'month' }, [
-      ['one back', '2026-12-05', 'ArrowLeft', false, '2026-11-05'],
-      ['one on', '2026-03-05', 'ArrowRight', false, '2026-04-05'],
-      ['one row up', '2026-12-05', 'ArrowUp', false, '2026-08-05'],
-      ['one row down', '2026-03-05', 'ArrowDown', false, '2026-07-05'],
-      ['first month', '2026-12-05', 'Home', false, '2026-01-05'],
-      ['last month', '2026-03-05', 'End', false, '2026-12-05'],
-      ['next year', '2026-12-05', 'PageDown', false, '2027-12-05'],
-      ['previous year', '2026-12-05', 'PageUp', false, '2025-12-05'],
-      ['ten years', '2026-12-05', 'PageDown', true, '2036-12-05'],
-      ['ten years back', '2026-12-05', 'PageUp', true, '2016-12-05'],
-      ['clamps 31 January', '2026-01-31', 'ArrowRight', false, '2026-02-28'],
-    ]);
+  describe('moves by cells and rows in the month view', () => {
+    it.each([
+      { name: 'one back', start: '2026-12-05', key: 'ArrowLeft', shift: false, expected: '2026-11-05' },
+      { name: 'one on', start: '2026-03-05', key: 'ArrowRight', shift: false, expected: '2026-04-05' },
+      { name: 'one row up', start: '2026-12-05', key: 'ArrowUp', shift: false, expected: '2026-08-05' },
+      { name: 'one row down', start: '2026-03-05', key: 'ArrowDown', shift: false, expected: '2026-07-05' },
+      { name: 'first month', start: '2026-12-05', key: 'Home', shift: false, expected: '2026-01-05' },
+      { name: 'last month', start: '2026-03-05', key: 'End', shift: false, expected: '2026-12-05' },
+      { name: 'next year', start: '2026-12-05', key: 'PageDown', shift: false, expected: '2027-12-05' },
+      { name: 'previous year', start: '2026-12-05', key: 'PageUp', shift: false, expected: '2025-12-05' },
+      { name: 'ten years', start: '2026-12-05', key: 'PageDown', shift: true, expected: '2036-12-05' },
+      { name: 'ten years back', start: '2026-12-05', key: 'PageUp', shift: true, expected: '2016-12-05' },
+      { name: 'clamps 31 January', start: '2026-01-31', key: 'ArrowRight', shift: false, expected: '2026-02-28' },
+    ])(title, check({ view: 'month' }));
   });
 
-  it('moves by cells, rows and pages in the year view', () => {
-    check({ view: 'year' }, [
-      ['one back', '2026-12-05', 'ArrowLeft', false, '2025-12-05'],
-      ['one on', '2026-12-05', 'ArrowRight', false, '2027-12-05'],
-      ['one row up', '2026-12-05', 'ArrowUp', false, '2022-12-05'],
-      ['one row down', '2026-12-05', 'ArrowDown', false, '2030-12-05'],
-      ['first of the page', '2026-12-05', 'Home', false, '2016-12-05'],
-      ['last of the page', '2026-12-05', 'End', false, '2039-12-05'],
-      ['next page', '2026-12-05', 'PageDown', false, '2050-12-05'],
-      ['previous page', '2026-12-05', 'PageUp', false, '2002-12-05'],
-      ['ten pages', '2026-12-05', 'PageDown', true, '2266-12-05'],
-    ]);
+  describe('moves by cells, rows and pages in the year view', () => {
+    it.each([
+      { name: 'one back', start: '2026-12-05', key: 'ArrowLeft', shift: false, expected: '2025-12-05' },
+      { name: 'one on', start: '2026-12-05', key: 'ArrowRight', shift: false, expected: '2027-12-05' },
+      { name: 'one row up', start: '2026-12-05', key: 'ArrowUp', shift: false, expected: '2022-12-05' },
+      { name: 'one row down', start: '2026-12-05', key: 'ArrowDown', shift: false, expected: '2030-12-05' },
+      { name: 'first of the page', start: '2026-12-05', key: 'Home', shift: false, expected: '2016-12-05' },
+      { name: 'last of the page', start: '2026-12-05', key: 'End', shift: false, expected: '2039-12-05' },
+      { name: 'next page', start: '2026-12-05', key: 'PageDown', shift: false, expected: '2050-12-05' },
+      { name: 'previous page', start: '2026-12-05', key: 'PageUp', shift: false, expected: '2002-12-05' },
+      { name: 'ten pages', start: '2026-12-05', key: 'PageDown', shift: true, expected: '2266-12-05' },
+    ])(title, check({ view: 'year' }));
   });
 
-  it('stops at min and max in both views', () => {
-    check({ view: 'month', min: day('2026-03-10') }, [['month min', '2026-04-20', 'ArrowLeft', false, '2026-03-20']]);
-    check({ view: 'month', min: day('2026-03-25') }, [
-      ['month min day', '2026-04-20', 'ArrowLeft', false, '2026-03-25'],
-    ]);
-    check({ view: 'year', max: day('2030-06-01') }, [['year max', '2029-12-05', 'PageDown', false, '2030-06-01']]);
+  describe('stops at min and max in both views', () => {
+    it.each<Row>([
+      {
+        name: 'month min',
+        start: '2026-04-20',
+        key: 'ArrowLeft',
+        shift: false,
+        expected: '2026-03-20',
+        over: { view: 'month', min: day('2026-03-10') },
+      },
+      {
+        name: 'month min day',
+        start: '2026-04-20',
+        key: 'ArrowLeft',
+        shift: false,
+        expected: '2026-03-25',
+        over: { view: 'month', min: day('2026-03-25') },
+      },
+      {
+        name: 'year max',
+        start: '2029-12-05',
+        key: 'PageDown',
+        shift: false,
+        expected: '2030-06-01',
+        over: { view: 'year', max: day('2030-06-01') },
+      },
+    ])(title, check());
   });
 });
 
 describe('keyboard with the Persian calendar', () => {
   const fa = { locale: 'fa-IR' };
 
-  it('clamps 30 Esfand 1403 by the length of the target month', () => {
-    check(fa, [
-      ['next month: 30 Farvardin', '2025-03-20', 'PageDown', false, '2025-04-19'],
-      ['previous month: 30 Bahman', '2025-03-20', 'PageUp', false, '2025-02-18'],
-      ['next year: 29 Esfand 1404', '2025-03-20', 'PageDown', true, '2026-03-20'],
-      ['previous year: 29 Esfand 1402', '2025-03-20', 'PageUp', true, '2024-03-19'],
-    ]);
+  describe('clamps 30 Esfand 1403 by the length of the target month', () => {
+    it.each([
+      { name: 'next month: 30 Farvardin', start: '2025-03-20', key: 'PageDown', shift: false, expected: '2025-04-19' },
+      { name: 'previous month: 30 Bahman', start: '2025-03-20', key: 'PageUp', shift: false, expected: '2025-02-18' },
+      { name: 'next year: 29 Esfand 1404', start: '2025-03-20', key: 'PageDown', shift: true, expected: '2026-03-20' },
+      {
+        name: 'previous year: 29 Esfand 1402',
+        start: '2025-03-20',
+        key: 'PageUp',
+        shift: true,
+        expected: '2024-03-19',
+      },
+    ])(title, check(fa));
   });
 
-  it('keeps the Persian month order across 31 December 2026', () => {
-    check(fa, [
-      ['Dey 10 to Bahman 10', '2026-12-31', 'PageDown', false, '2027-01-30'],
-      ['Dey 10 to Azar 10', '2026-12-31', 'PageUp', false, '2026-12-01'],
-    ]);
+  describe('keeps the Persian month order across 31 December 2026', () => {
+    it.each([
+      { name: 'Dey 10 to Bahman 10', start: '2026-12-31', key: 'PageDown', shift: false, expected: '2027-01-30' },
+      { name: 'Dey 10 to Azar 10', start: '2026-12-31', key: 'PageUp', shift: false, expected: '2026-12-01' },
+    ])(title, check(fa));
   });
 
-  it('moves by Persian months and years in the month and year views', () => {
-    check({ ...fa, view: 'month' }, [['Home is Farvardin', '2026-12-06', 'Home', false, '2026-04-04']]);
-    check({ ...fa, view: 'year' }, [['Home is 1392', '2026-12-06', 'Home', false, '2013-12-06']]);
+  describe('moves by Persian months and years in the month and year views', () => {
+    it.each<Row>([
+      {
+        name: 'Home is Farvardin',
+        start: '2026-12-06',
+        key: 'Home',
+        shift: false,
+        expected: '2026-04-04',
+        over: { ...fa, view: 'month' },
+      },
+      {
+        name: 'Home is 1392',
+        start: '2026-12-06',
+        key: 'Home',
+        shift: false,
+        expected: '2013-12-06',
+        over: { ...fa, view: 'year' },
+      },
+    ])(title, check());
   });
 });
 
