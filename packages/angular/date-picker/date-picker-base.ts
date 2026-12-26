@@ -29,6 +29,7 @@ import { injectDateFieldConfig } from '@cocokits/angular/date-field';
 import { handleHiddenInputInvalid } from '@cocokits/angular/form-control';
 import { CckPopover } from '@cocokits/angular/popover';
 import type { DateRange } from '@cocokits/cdk/date';
+import { whenFocusLeaves } from '@cocokits/cdk/focus';
 import type { SegmentedFieldContext, SegmentedFieldEdge } from '@cocokits/machines/date-field';
 import {
   createRangeDraft,
@@ -420,12 +421,18 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
 
   protected onFocusOut(event: FocusEvent): void {
     if (this.isSegment(event.target)) this.focused.set(false);
-    if (this.isInside(event.relatedTarget)) return;
-    // The popup closing removes the focused day; focus then returns to the trigger.
-    if (event.relatedTarget === null && this.inContent(event.target)) return;
-    const value = this.valueNow();
-    if (this.range && value !== null) this.draft.set(createRangeDraft(value));
-    this.onBlur();
+    // Opening makes the page inert and closing removes the focused day: both send the focus to no element.
+    if (event.relatedTarget === null && (this.openState() || this.inContent(event.target))) return;
+    // Else, with no new element named, the check waits to see where focus ends.
+    whenFocusLeaves(
+      event,
+      (node) => this.isInside(node),
+      () => {
+        const value = this.valueNow();
+        if (this.range && value !== null) this.draft.set(createRangeDraft(value));
+        this.onBlur();
+      },
+    );
   }
 
   /** A press on the box outside a segment and the trigger takes no focus off a segment, and focuses the first one. */
@@ -472,13 +479,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
     if (!(node instanceof Node)) return false;
     if (this.element.contains(node) || this.inContent(node)) return true;
     const host = this.contentElement()?.parentElement;
-    return (
-      this.openState() &&
-      host !== null &&
-      host !== undefined &&
-      host !== this.element.ownerDocument.body &&
-      host.contains(node)
-    );
+    return this.openState() && !!host && host !== this.element.ownerDocument.body && host.contains(node);
   }
 
   private isSegment(node: EventTarget | null): boolean {
