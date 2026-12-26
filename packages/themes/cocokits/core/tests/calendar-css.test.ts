@@ -146,13 +146,13 @@ describe('calendar look', () => {
   });
 
   it.each([
-    ['[data-today]', 'color: var(--cck-calendar-today-color)'],
-    ['[data-selected]', 'background-color: var(--cck-calendar-selected-bg)'],
-    ['[data-outside-month]', 'color: var(--cck-calendar-outside-color)'],
-    ['[data-weekend]', 'color: var(--cck-calendar-weekend-color)'],
-    ['[data-day-tone=holiday]', 'color: var(--cck-calendar-holiday-color)'],
-    ['[data-unavailable]', 'text-decoration: line-through'],
-  ])('styles a day with %s', (attribute, declaration) => {
+    { attribute: '[data-today]', declaration: 'color: var(--cck-calendar-today-color)' },
+    { attribute: '[data-selected]', declaration: 'background-color: var(--cck-calendar-selected-bg)' },
+    { attribute: '[data-outside-month]', declaration: 'color: var(--cck-calendar-outside-color)' },
+    { attribute: '[data-weekend]', declaration: 'color: var(--cck-calendar-weekend-color)' },
+    { attribute: '[data-day-tone=holiday]', declaration: 'color: var(--cck-calendar-holiday-color)' },
+    { attribute: '[data-unavailable]', declaration: 'text-decoration: line-through' },
+  ])('styles a day with $attribute', ({ attribute, declaration }) => {
     expect(rule(`.cck-calendar__cell-trigger${attribute}`)).toContain(declaration);
   });
 
@@ -309,9 +309,9 @@ describe('calendar forced colors', () => {
 
   it.each(
     ['data-selected', 'data-range-start', 'data-range-end'].flatMap((selection) =>
-      ['data-disabled', 'data-unavailable'].map((state) => [selection, state]),
+      ['data-disabled', 'data-unavailable'].map((state) => ({ selection, state })),
     ),
-  )('sets no GrayText on a %s day that is %s', (selection, state) => {
+  )('sets no GrayText on a $selection day that is $state', ({ selection, state }) => {
     expect(grayRules.filter((selector) => day(selection, state).matches(selector))).toEqual([]);
   });
 
