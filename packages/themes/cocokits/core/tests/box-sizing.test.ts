@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { read } from './css-test-helpers';
+import { read, splitSelectorList, subjectOf } from './css-test-helpers';
 
 /** One rule of the built sheet: its selector items and its declarations. Keyframe steps and at-rule headers are no rules. */
 interface Rule {
@@ -13,40 +13,9 @@ const css = read('dist', 'styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 function rulesOf(source: string): Rule[] {
   const withoutKeyframes = source.replace(/@(?:keyframes|property)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
   return [...withoutKeyframes.matchAll(/(?<=^|[{}])\s*([^{}@]+?)\s*\{([^{}]*)\}/g)].map((match) => ({
-    selectors: splitTopLevel(match[1], ','),
+    selectors: splitSelectorList(match[1]),
     body: match[2],
   }));
-}
-
-/** Splits at `separator` outside parentheses and brackets. */
-function splitTopLevel(text: string, separator: string): string[] {
-  const parts: string[] = [];
-  let depth = 0;
-  let current = '';
-  for (const char of text) {
-    if (char === '(' || char === '[') depth += 1;
-    if (char === ')' || char === ']') depth -= 1;
-    if (char === separator && depth === 0) {
-      parts.push(current.trim());
-      current = '';
-    } else current += char;
-  }
-  parts.push(current.trim());
-  return parts.filter(Boolean);
-}
-
-/** The subject of a selector item: its last compound, with every functional pseudo-class (`:is()`, `:not()`) removed. */
-function subjectOf(item: string): string {
-  let flat = item;
-  for (let before = ''; before !== flat;) {
-    before = flat;
-    flat = flat.replace(/:[\w-]+\([^()]*\)/g, '');
-  }
-  const compounds = flat
-    .replace(/\[[^\]]*\]/g, (attr) => attr.replace(/[\s>+~]/g, '_'))
-    .split(/\s*[>+~]\s*|\s+/)
-    .filter(Boolean);
-  return compounds[compounds.length - 1] ?? '';
 }
 
 /** `.cck-chip__remove` or `.cck-chip::after`: the part class and the pseudo-element a rule styles, or undefined. */

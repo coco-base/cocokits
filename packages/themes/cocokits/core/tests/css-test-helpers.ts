@@ -132,9 +132,12 @@ export function splitSelectorList(list: string): string[] {
   return items.map((item) => item.trim());
 }
 
-/** The last compound of one selector, without the arguments of its functions: the element the selector styles. */
+/**
+ * The last compound of one selector: the element the selector styles. The attribute selectors and the arguments of
+ * the functions are both left out of the result.
+ */
 export function subjectOf(selector: string): string {
-  let bare = selector;
+  let bare = selector.replace(/\[[^\]]*\]/g, '');
   for (let open = bare.indexOf('('); open !== -1; open = bare.indexOf('(')) {
     bare = bare.slice(0, open) + bare.slice(closingParen(bare, open) + 1);
   }

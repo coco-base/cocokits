@@ -278,6 +278,8 @@ describe('dialog output', () => {
     it('finds a rival and counts its specificity whatever the depth of its functions', () => {
       const nested = '.cck-dialog__content:has(> .cck-message-dialog:not(.x))';
       expect(rivalsIn([`.cck-dialog__body, ${nested}`])).toEqual([nested]);
+      const attribute = '.cck-dialog__content[data-x~=y]:has(> .cck-message-dialog)';
+      expect(rivalsIn([attribute])).toEqual([attribute]);
       expect(specificity('.x:not(:is(.a .b, :where(.c)) .d)')).toEqual([0, 4, 0]);
     });
   });
