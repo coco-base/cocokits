@@ -256,6 +256,20 @@ export interface NumberFieldRootEmits {
    * @cckParity The `update:modelValue` event is the only change event; it carries the value only.
    */
   'update:modelValue': [value: number | null];
+  /**
+   * Emits once when the focus leaves the input, after the typed number is committed. It carries the `blur` event of
+   * the input.
+   *
+   * @remarks Vue's own `blur` does not bubble, so `@blur` on this component would otherwise never fire. A mouse press
+   * on an increase or decrease button keeps the focus in the input, so it emits nothing.
+   *
+   * @example
+   * <NumberFieldRoot v-model="quantity" @blur="touched = true">...</NumberFieldRoot>
+   *
+   * @cckSemantic none
+   * @cckParity The native `blur` does not bubble; this event reports it once, when the focus leaves the input.
+   */
+  blur: [event: FocusEvent];
 }
 
 /**

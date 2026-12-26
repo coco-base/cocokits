@@ -52,7 +52,7 @@ const props = withDefaults(defineProps<NumberFieldRootProps>(), {
   as: 'div',
   asChild: false,
 });
-defineEmits<NumberFieldRootEmits>();
+const emit = defineEmits<NumberFieldRootEmits>();
 
 defineSlots<{
   /**
@@ -192,10 +192,12 @@ provideNumberFieldContext({
   onFocus: () => {
     focused.value = true;
   },
-  onBlur: () => {
+  onBlur: (event) => {
     actions.commit();
     focused.value = false;
     touchedState.value = true;
+    // Last, so a listener that validates reads the committed number.
+    emit('blur', event);
   },
   onKeydown: actions.onKeydown,
   step: (direction) => actions.step(direction),

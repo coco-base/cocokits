@@ -16,7 +16,7 @@ export interface NumberFieldContextValue {
   /** The input got focus. */
   readonly onFocus: () => void;
   /** The input lost focus: commit, then the field is touched. */
-  readonly onBlur: (event: Event) => void;
+  readonly onBlur: (event: FocusEvent) => void;
   /** A key in the input: arrows, Page, Home and End step; Enter commits. */
   readonly onKeydown: (event: KeyboardEvent) => void;
   /** One step of a button: commits the typed text, then adds or subtracts. Returns whether the number moved. */

@@ -84,6 +84,18 @@ describe('blur of the themed groups', () => {
     expect(onUpdate).toHaveBeenCalledWith(12);
   });
 
+  it('forwards the blur of the number field once when the focus leaves the input', () => {
+    const onBlur = vi.fn();
+    render(themed(() => h(NumberFieldRoot, { onBlur }, () => h(NumberFieldInput, { 'aria-label': 'Quantity' }))));
+    const input = screen.getByRole('spinbutton');
+    // The real focus moves, so a native listener that fell through to an element would be called too.
+    input.focus();
+    expect(onBlur).not.toHaveBeenCalled();
+    input.blur();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onBlur).toHaveBeenCalledWith(expect.any(FocusEvent));
+  });
+
   it('forwards the blur of the select once when the focus leaves it', async () => {
     const onBlur = vi.fn();
     render(themed(() => h(SelectRoot as Component, { onBlur }, () => selectParts())));

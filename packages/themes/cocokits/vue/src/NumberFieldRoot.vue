@@ -133,6 +133,7 @@ provideThemeOptions('number-field', () => ({ size: size(), stepperLayout: props.
     :submitted="submitted"
     :as="as"
     :as-child="asChild"
+    @blur="(event: FocusEvent) => emit('blur', event)"
   >
     <slot />
   </BaseNumberFieldRoot>
