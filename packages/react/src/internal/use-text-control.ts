@@ -13,6 +13,7 @@ import { hasAccessibleName } from '@cocokits/utils';
 import { isDevelopment } from './dev';
 import { useFormFieldContext } from './form-field-context';
 import { useControlClaim, useControlReport } from './use-field-control';
+import { useFocusedFact } from './use-focused-fact';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 
 /** The attributes the machine owns: a value the author passes for them is ignored. */
@@ -91,7 +92,6 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
   const [mountValue] = useState(() => value ?? defaultValue ?? '');
   // Uncontrolled: the DOM is the source, and this fact is read from it.
   const [domFilled, setDomFilled] = useState(() => defaultValue !== undefined && defaultValue !== '');
-  const [focused, setFocused] = useState(false);
   const [touchedState, setTouchedState] = useState(false);
   const [dirtyState, setDirtyState] = useState(false);
   const primary = useControlClaim(
@@ -112,13 +112,16 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
     },
   });
 
+  const isDisabled = disabled === true || participation.fieldsetDisabled;
+  const [focused, setFocused] = useFocusedFact(field, isDisabled, elementRef);
+
   const parts = getParts(
     {
       value: controlled ? value : textOf(domFilled),
       id,
       ariaDescribedBy: props['aria-describedby'],
       name,
-      disabled: disabled === true || participation.fieldsetDisabled,
+      disabled: isDisabled,
       readOnly,
       required,
       invalid: props.invalid,

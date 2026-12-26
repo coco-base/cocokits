@@ -13,6 +13,7 @@ import { useFormFieldContext } from './form-field-context';
 import { withoutReserved } from './merge-props';
 import { useControlClaim, useControlReport } from './use-field-control';
 import { machineInputProps, useCheckedState } from './use-checked-state';
+import { useFocusedFact } from './use-focused-fact';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 import { useUnnamedWarning } from './use-unnamed-warning';
 
@@ -66,7 +67,6 @@ export function useChoiceControl<P extends ChoiceMachineParts>(
   const field = useFormFieldContext();
   const generatedId = useId();
   const authorId = id === '' ? undefined : id;
-  const [focused, setFocused] = useState(false);
   const [touchedState, setTouchedState] = useState(false);
   const [dirtyState, setDirtyState] = useState(false);
   const primary = useControlClaim(
@@ -96,6 +96,9 @@ export function useChoiceControl<P extends ChoiceMachineParts>(
     },
   });
 
+  const isDisabled = disabled === true || model.participation.fieldsetDisabled;
+  const [focused, setFocused] = useFocusedFact(field, isDisabled, elementRef);
+
   const parts = getParts(
     {
       checked: model.checked,
@@ -104,7 +107,7 @@ export function useChoiceControl<P extends ChoiceMachineParts>(
       id: authorId ?? (field !== null && primary ? undefined : generatedId),
       ariaDescribedBy: props['aria-describedby'],
       name,
-      disabled: disabled === true || model.participation.fieldsetDisabled,
+      disabled: isDisabled,
       readOnly,
       required,
       invalid: props.invalid,

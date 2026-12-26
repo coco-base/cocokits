@@ -19,6 +19,7 @@ import { isDevelopment } from '../internal/dev';
 import { useFormFieldContext } from '../internal/form-field-context';
 import { FormHiddenInputs } from '../internal/form-hidden-inputs';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
+import { useFocusedFact } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useAutocompleteConfig } from './autocomplete-config';
 import { AutocompleteContext, type AutocompleteContextValue, type AutocompleteInputAria } from './autocomplete-context';
@@ -99,7 +100,6 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
   const [inputAria, setInputAriaState] = useState<AutocompleteInputAria>(NO_ARIA);
   // The browser's message after a blocked submit; the input takes the focus then, which hides its bubble.
   const [blockedMessage, setBlockedMessage] = useState<string | null>(null);
-  const [focused, setFocused] = useState(false);
   const [touchedState, setTouched] = useState(false);
   const [dirtyState, setDirty] = useState(false);
   const [empties, setEmpties] = useState(0);
@@ -137,6 +137,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
 
   const own = hostedFacts(host);
   const isDisabled = disabled === true || participation.fieldsetDisabled || own.disabled;
+  const [focused, setFocused] = useFocusedFact(field, isDisabled, inputRef);
   const isReadOnly = readOnly === true || own.readOnly;
   const interactive = ![isDisabled, isReadOnly, field?.own.disabled, field?.own.readOnly].some(Boolean);
   const isOpen = model.open && interactive;

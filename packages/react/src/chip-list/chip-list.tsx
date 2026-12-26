@@ -40,6 +40,7 @@ import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
+import { useFocusedFact } from '../internal/use-focused-fact';
 import { useControlHandle } from '../internal/use-control-handle';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
@@ -115,7 +116,6 @@ function ChipListImpl<T extends ChipListEntry = string>({
   });
   const [draft, setDraft] = useState('');
   const draftRef = useRef('');
-  const [focused, setFocused] = useState(false);
   const [touchedState, setTouchedState] = useState(false);
   const [dirtyState, setDirtyState] = useState(false);
   // A blocked submit: the browser found a hidden input invalid. The list then counts as invalid and submitted.
@@ -162,6 +162,9 @@ function ChipListImpl<T extends ChipListEntry = string>({
     useMergedRef<HTMLElement>(rootElement, handleRef, undefined),
   );
 
+  const isDisabled = disabled === true || participation.fieldsetDisabled;
+  const [focused, setFocused] = useFocusedFact(field, isDisabled, rootElement);
+
   const parts = getChipListProps(
     {
       value: list,
@@ -170,7 +173,7 @@ function ChipListImpl<T extends ChipListEntry = string>({
       id,
       ariaDescribedBy,
       name,
-      disabled: disabled === true || participation.fieldsetDisabled,
+      disabled: isDisabled,
       readOnly,
       required,
       form,

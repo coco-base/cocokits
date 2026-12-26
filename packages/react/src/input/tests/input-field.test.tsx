@@ -172,9 +172,10 @@ describe('Input in a FormField: state', () => {
     );
     const { rerender } = render(ui(false));
     await userEvent.click(control());
+    // A disabled control never has `data-focused`, so the names of both states are joined.
+    const focused = field().getAttributeNames();
     rerender(ui(true));
-    const names = field()
-      .getAttributeNames()
+    const names = [...new Set([...focused, ...field().getAttributeNames()])]
       .filter((name) => name.startsWith('data-') && name !== 'data-testid')
       .sort();
     expect(names).toEqual([...formFieldMeta.dataAttrs.root].sort());

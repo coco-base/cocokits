@@ -31,6 +31,7 @@ import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
+import { useFocusedFact } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useFileUploadConfig } from './file-upload-config';
@@ -95,7 +96,6 @@ function FileUploadRootImpl({
     onChange: onValueChange,
     name: '<FileUpload.Root value>',
   });
-  const [focused, setFocused] = useState(false);
   const [touchedState, setTouchedState] = useState(false);
   const [dirtyState, setDirtyState] = useState(false);
   // A blocked submit is a submit attempt that fires no `submit` event; only a reset clears it.
@@ -124,6 +124,9 @@ function FileUploadRootImpl({
     },
   });
 
+  const isSelfDisabled = disabled === true || participation.fieldsetDisabled;
+  const [focused, setFocused] = useFocusedFact(field, isSelfDisabled, rootElement);
+
   const machineState: FileUploadProps = {
     value: files,
     accept,
@@ -136,7 +139,7 @@ function FileUploadRootImpl({
     ariaLabel,
     ariaLabelledBy,
     ariaDescribedBy,
-    disabled: disabled === true || participation.fieldsetDisabled,
+    disabled: isSelfDisabled,
     readOnly,
     required,
     invalid,

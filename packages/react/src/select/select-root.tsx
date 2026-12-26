@@ -39,6 +39,7 @@ import { FormHiddenInputs } from '../internal/form-hidden-inputs';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
+import { useFocusedFact } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import {
@@ -170,7 +171,6 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
   const model = useSelectModel<T, M>(props);
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
   const [triggerAria, setTriggerAriaState] = useState<SelectTriggerAria>(NO_ARIA);
-  const [focused, setFocused] = useState(false);
   const [touchedState, setTouched] = useState(false);
   const [dirtyState, setDirty] = useState(false);
   // The text of the search input; the list clears it when it closes.
@@ -198,6 +198,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
   });
 
   const isDisabled = disabled === true || participation.fieldsetDisabled;
+  const [focused, setFocused] = useFocusedFact(field, isDisabled, triggerRef);
   const interactive = isInteractive(isDisabled, readOnly, field);
   const isOpen = model.open && interactive;
   const same = (a: T | null, b: T | null): boolean =>

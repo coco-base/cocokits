@@ -17,6 +17,7 @@ import { renderContainerRoot } from '../internal/render-container-root';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useControlHandle } from '../internal/use-control-handle';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
+import { useFocusedFact } from '../internal/use-focused-fact';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { NumberFieldContext, type NumberFieldContextValue } from './number-field-context';
@@ -88,7 +89,6 @@ function NumberFieldRootImpl({
 
   const [draftState, setDraftState] = useState<string | null>(null);
   const draft = useRef<string | null>(null);
-  const [focused, setFocused] = useState(false);
   const [touchedState, setTouchedState] = useState(false);
   const [dirtyState, setDirtyState] = useState(false);
   // A blocked submit: the browser found the hidden input invalid. The field then counts as invalid and submitted.
@@ -116,6 +116,9 @@ function NumberFieldRootImpl({
     },
   });
 
+  const isDisabled = disabled === true || participation.fieldsetDisabled;
+  const [focused, setFocused] = useFocusedFact(field, isDisabled, inputRef);
+
   const parts = getNumberFieldProps(
     {
       ...rules,
@@ -124,7 +127,7 @@ function NumberFieldRootImpl({
       form,
       id,
       name,
-      disabled: disabled === true || participation.fieldsetDisabled,
+      disabled: isDisabled,
       readOnly,
       required,
       invalid: invalid === true || blocked,

@@ -32,6 +32,7 @@ import { renderElement } from '../internal/render-element';
 import { useControlHandle } from '../internal/use-control-handle';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
+import { useFocusedFact } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
@@ -114,7 +115,6 @@ function SliderRootImpl({
   const firstInput = useRef<HTMLInputElement | null>(null);
   const gestureRef = useRef<SliderGesture | null>(null);
   const [gesture, setGesture] = useState<SliderGesture | null>(null);
-  const [focused, setFocused] = useState(false);
   const [touchedState, setTouchedState] = useState(false);
   const [dirtyState, setDirtyState] = useState(false);
   // What the Thumbs told the Root: how many they are and the `id` each author wrote.
@@ -147,6 +147,9 @@ function SliderRootImpl({
     },
   });
 
+  const isDisabled = disabled === true || participation.fieldsetDisabled;
+  const [focused, setFocused] = useFocusedFact(field, isDisabled, rootRef);
+
   const machineState: MachineProps = {
     baseId,
     id: id === '' ? undefined : id,
@@ -165,7 +168,7 @@ function SliderRootImpl({
     ariaLabel,
     ariaLabelledBy,
     form,
-    disabled: disabled === true || participation.fieldsetDisabled,
+    disabled: isDisabled,
     readOnly,
     required,
     invalid,

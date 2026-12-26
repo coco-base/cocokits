@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkboxMeta } from '@cocokits/machines/checkbox';
@@ -55,9 +55,14 @@ describe('Checkbox, Switch and Radio parts', () => {
     const names = (root: Element | undefined): Set<string> => new Set(dataNames(must(root)));
     const first = [names(box), names(toggle)];
     await userEvent.click(screen.getByRole('checkbox'));
-    screen.getByRole<HTMLInputElement>('checkbox').focus();
+    // Read while the control is enabled: a disabled one never has `data-focused`.
+    act(() => {
+      screen.getByRole<HTMLInputElement>('checkbox').focus();
+    });
     const focusedBox = names(box);
-    screen.getByRole<HTMLInputElement>('switch').focus();
+    act(() => {
+      screen.getByRole<HTMLInputElement>('switch').focus();
+    });
     const focused = [focusedBox, names(toggle)];
     rerender(
       <>

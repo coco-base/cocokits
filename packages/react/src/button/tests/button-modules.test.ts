@@ -205,6 +205,7 @@ describe('emitted modules keep their "use client"', () => {
       'internal/use-control-handle.js',
       'internal/use-controllable-state.js',
       'internal/use-field-control.js',
+      'internal/use-focused-fact.js',
       'internal/use-isomorphic-layout-effect.js',
       'internal/use-list-presence.js',
       'internal/use-merged-ref.js',
