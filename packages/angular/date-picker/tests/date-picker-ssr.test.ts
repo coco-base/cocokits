@@ -12,9 +12,15 @@ describe('Date picker on the server', () => {
     expect(html).toContain('cck-date-picker__segment');
     expect(html).toContain('cck-date-picker__trigger');
     expect(html).toContain('aria-label="Open calendar"');
-    expect(html).toMatch(/<input\b[^>]*name="visit"[^>]*value="2026-12-05"/);
-    expect(html).toMatch(/<input\b[^>]*name="from"[^>]*value="2026-12-05"/);
-    expect(html).toMatch(/<input\b[^>]*name="to"[^>]*value="2026-12-12"/);
+    // The order of the attributes is Angular's own, so each input is read on its own.
+    const inputs = [...html.matchAll(/<input\b[^>]*>/g)].map((match) => match[0]);
+    for (const [name, value] of [
+      ['visit', '2026-12-05'],
+      ['from', '2026-12-05'],
+      ['to', '2026-12-12'],
+    ]) {
+      expect(inputs.find((input) => input.includes(`name="${name}"`))).toContain(`value="${value}"`);
+    }
     expect(html).not.toContain('<cck-popover-content');
   });
 

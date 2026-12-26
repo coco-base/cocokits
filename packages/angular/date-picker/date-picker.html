@@ -54,6 +54,7 @@
   [attr.required]="entry.input.required ? '' : null"
   [attr.disabled]="entry.input.disabled ? '' : null"
   [attr.value]="entry.text"
+  [value]="entry.text"
   (invalid)="_onHiddenInvalid($event)"
 />
 }

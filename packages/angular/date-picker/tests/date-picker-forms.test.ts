@@ -30,6 +30,18 @@ const onSubmit = (): ReturnType<typeof vi.fn> =>
 const dataOf = (handler: ReturnType<typeof vi.fn>): FormData =>
   new FormData((handler.mock.calls[0]?.[0] as SubmitEvent).target as HTMLFormElement);
 
+/** Empties every segment of one date with Backspace, one press per digit it shows. */
+const emptyDate = async (side?: string): Promise<void> => {
+  for (const [unit, digits] of [
+    ['month', 2],
+    ['day', 2],
+    ['year', 4],
+  ] as const) {
+    segment(unit, side).focus();
+    await userEvent.keyboard('{Backspace}'.repeat(digits));
+  }
+};
+
 describe('DatePicker hidden inputs', () => {
   it('are the last element children of the root, as text, and only while a name is set', async () => {
     const { container } = await render(`<cck-date-picker aria-label="Visit" name="visit" [value]="v" />`, {
@@ -150,6 +162,90 @@ describe('DatePicker reset and fieldset', () => {
     expect(ymd((onChange.mock.calls[0]?.[0] as { value: Date }).value)).toBe('2026-12-05');
     expect(hiddenInputs()[0]?.value).toBe('2026-12-05');
   });
+
+  it('blocks a submit of a bound required field that the user emptied after a native reset', async () => {
+    const user = userEvent.setup();
+    const handler = onSubmit();
+    await render(
+      `<form (submit)="handler($event)"><cck-date-picker aria-label="Visit" locale="en-US" name="visit" required [(value)]="value" /><button type="submit">Send</button><button type="reset">Reset</button></form>`,
+      { imports, componentProperties: { handler, value: signal<Date | null>(day('2026-12-05')) } },
+    );
+    await user.click(segment('day'));
+    await user.keyboard('{ArrowUp}');
+    await user.click(screen.getByText('Reset'));
+    await waitFor(() => {
+      expect(shown()).toEqual(['12', '5', '2026']);
+    });
+    await emptyDate();
+    await waitFor(() => {
+      expect(hiddenInputs()[0]?.value).toBe('');
+    });
+    await user.click(screen.getByText('Send'));
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('blocks a submit of a bound required range that the user emptied after a native reset', async () => {
+    const user = userEvent.setup();
+    const handler = onSubmit();
+    await render(
+      `<form (submit)="handler($event)"><cck-date-range-picker aria-label="Trip" locale="en-US" startName="from" endName="to" required [(value)]="value" /><button type="submit">Send</button><button type="reset">Reset</button></form>`,
+      {
+        imports,
+        componentProperties: {
+          handler,
+          value: signal<DateRange | null>({ start: day('2026-12-05'), end: day('2026-12-12') }),
+        },
+      },
+    );
+    await user.click(segment('day', 'Start date'));
+    await user.keyboard('{ArrowUp}');
+    await user.click(segment('day', 'End date'));
+    await user.keyboard('{ArrowUp}');
+    await user.click(screen.getByText('Reset'));
+    await waitFor(() => {
+      expect(shown()).toEqual(['12', '5', '2026', '12', '12', '2026']);
+    });
+    await emptyDate('Start date');
+    await emptyDate('End date');
+    await waitFor(() => {
+      expect(hiddenInputs().map((input) => input.value)).toEqual(['', '']);
+    });
+    await user.click(screen.getByText('Send'));
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { name: 'nothing', change: false },
+    { name: 'only the start', change: true },
+  ])(
+    'keeps both dates of a required range in the form after a reset when the user changed $name',
+    async ({ change }) => {
+      const user = userEvent.setup();
+      await render(
+        `<form><cck-date-range-picker aria-label="Trip" locale="en-US" startName="from" endName="to" required [(value)]="value" /><button type="reset">Reset</button></form>`,
+        {
+          imports,
+          componentProperties: {
+            value: signal<DateRange | null>({ start: day('2026-12-05'), end: day('2026-12-12') }),
+          },
+        },
+      );
+      if (change) {
+        await user.click(segment('day', 'Start date'));
+        await user.keyboard('{ArrowUp}');
+      }
+      await user.click(screen.getByText('Reset'));
+      await waitFor(() => {
+        expect(shown()).toEqual(['12', '5', '2026', '12', '12', '2026']);
+      });
+      const form = document.forms[0];
+      expect([...new FormData(form)]).toEqual([
+        ['from', '2026-12-05'],
+        ['to', '2026-12-12'],
+      ]);
+      expect(form.checkValidity()).toBe(true);
+    },
+  );
 
   it('restores a range picker', async () => {
     const user = userEvent.setup();
