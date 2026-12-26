@@ -6,8 +6,6 @@ import type { AutocompleteRootProps, AutocompleteValueOf } from './autocomplete.
 export interface AutocompleteModel<T, M extends boolean> {
   /** The value: bound with `v-model`, or kept by the Autocomplete when it is not bound. */
   readonly model: ModelRef<AutocompleteValueOf<T, M> | undefined>;
-  /** The open state: bound with `v-model:open`, or kept by the Autocomplete when it is not bound. */
-  readonly openModel: ModelRef<boolean | undefined>;
   /** The value at mount, which a form reset restores: the bound or default value, else `null` or an empty list. */
   readonly mountValue: AutocompleteValueOf<T, M>;
   /** Whether several options can be chosen. */
@@ -23,11 +21,11 @@ export interface AutocompleteModel<T, M extends boolean> {
 }
 
 /**
- * The value and the open state of an Autocomplete as models, and what the root reads from its props about them. It
- * lives in a `.ts` file so that the generic `T` of the component keeps its type for the compiler and the linter alike.
+ * The value of an Autocomplete as a model, and what the root reads from its props about it. It lives in a `.ts` file
+ * so that the generic `T` of the component keeps its type for the compiler and the linter alike.
  *
  * @param props - The props of the AutocompleteRoot.
- * @returns The two models, the value at mount and the helpers around the value.
+ * @returns The model, the value at mount and the helpers around the value.
  */
 export function useAutocompleteModel<T, M extends boolean>(
   props: AutocompleteRootProps<T, M>,
@@ -44,7 +42,6 @@ export function useAutocompleteModel<T, M extends boolean>(
   };
   return {
     model,
-    openModel: useDefaultModel(props, 'open', props.defaultOpen),
     mountValue,
     multiple: computed(() => !!props.multiple),
     current: computed(() => (model.value ?? (props.multiple ? [] : null)) as AutocompleteValueOf<T, M>),

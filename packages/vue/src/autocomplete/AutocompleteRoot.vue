@@ -34,6 +34,7 @@ import { useFormFieldContext, type FormFieldContextValue } from '../internal/for
 import { formHiddenEntries, formHiddenInputs } from '../internal/form-hidden-inputs';
 import { liveElementRef } from '../internal/live-element';
 import { useFieldControl } from '../internal/use-field-control';
+import { useLockableOpen } from '../internal/use-lockable-open';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { useAutocompleteConfig } from './autocomplete.config';
 import {
@@ -116,7 +117,7 @@ const config = useAutocompleteConfig(() => ({
   labels: props.labels,
   optionConfig: props.optionConfig as AutocompleteOptionConfig | undefined,
 }));
-const { model, openModel, mountValue, multiple, current, single, write, same } = useAutocompleteModel<T, M>(props);
+const { model, mountValue, multiple, current, single, write, same } = useAutocompleteModel<T, M>(props);
 
 // The Chip list that hosts the input, if there is one: it gives the Root its entries, text, field facts and anchor.
 const hostSource = shallowRef<(() => AutocompleteHost) | null>(null);
@@ -187,7 +188,7 @@ const participation = useFormParticipation({
     inputsKey.value += 1;
     // The list restores its own value and text; the suggestions close.
     if (host.value) {
-      openModel.value = false;
+      setOpen(false);
       return;
     }
     userValue = { value: mountValue };
@@ -200,13 +201,30 @@ const isDisabled = computed(
   () => props.disabled === true || participation.fieldsetDisabled.value || host.value?.input.disabled === true,
 );
 const isReadOnly = computed(() => props.readonly === true || host.value?.input.readonly === true);
-const interactive = computed(
-  () =>
-    ![isDisabled.value, isReadOnly.value, field.value?.own.value.disabled, field.value?.own.value.readOnly].some(
-      Boolean,
-    ),
+const fieldLocked = computed(
+  () => field.value?.own.value.disabled === true || field.value?.own.value.readOnly === true,
 );
-const isOpen = computed(() => openModel.value === true && interactive.value);
+const interactive = computed(() => !isDisabled.value && !isReadOnly.value && !fieldLocked.value);
+// The lock of the open state is read at once, also in the setup of a part. The facts of the host read the hint slot
+// of its FormField, which must run in a render only, so the lock follows the host after the render.
+const hostLocked = shallowRef(false);
+watch(
+  () => host.value?.input.disabled === true || host.value?.input.readonly === true,
+  (locked) => {
+    hostLocked.value = locked;
+  },
+  { flush: 'post' },
+);
+const { open: openState, setOpen } = useLockableOpen(
+  props,
+  () =>
+    props.disabled === true ||
+    props.readonly === true ||
+    participation.fieldsetDisabled.value ||
+    fieldLocked.value ||
+    hostLocked.value,
+);
+const isOpen = computed(() => openState.value && interactive.value);
 const { registry, items, registerItem } = useAutocompleteRegistry<T>(isOpen);
 
 const baseState = computed<AutocompleteState<T>>(() =>
@@ -288,7 +306,7 @@ function applyChange(next: AutocompleteTransition<T>, previousText: string): voi
 function applyView(next: AutocompleteTransition<T>, event: AutocompleteEvent): void {
   if (next.open) {
     if (next.open.open && !isOpen.value) begin(event);
-    openModel.value = next.open.open;
+    setOpen(next.open.open);
   }
   if (next.highlight !== undefined) highlighted.value = next.highlight ?? undefined;
   if (next.reveal) reveal();
