@@ -32,7 +32,7 @@ function CollapsibleTriggerImpl({ nativeButton = true, render, ref, ...rest }: C
 
   // The machine props of a native or non-native trigger; the handlers are wired below.
   const { trigger } = getCollapsibleProps({ ...context.state, nativeButton }, context.dispatch);
-  // The machine gives a tab stop only to a trigger it takes out of the tab order.
+  // The machine sets `tabindex` only on a trigger it takes out of the tab order.
   const { tabIndex: machineTabIndex, ...machineProps } = withoutReserved(
     toReactProps(trigger),
     nativeButton ? ['onClick'] : ['onClick', 'type', 'disabled'],
