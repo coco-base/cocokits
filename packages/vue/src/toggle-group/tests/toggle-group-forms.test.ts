@@ -123,6 +123,30 @@ describe('ToggleGroup form reset and fieldset', () => {
     expect(updates).toEqual([]);
   });
 
+  it.each([
+    { turned: 'on', from: false, empty: [], change: ['tue'] },
+    { turned: 'off', from: true, empty: null, change: 'tue' },
+  ])(
+    'after multiple turned $turned, reports nothing on reset while untouched and still resets a real change',
+    async ({ from, empty, change }) => {
+      const multiple = ref(from);
+      const updates: unknown[] = [];
+      mountView(() => formView({ multiple: multiple.value, 'onUpdate:modelValue': (v: unknown) => updates.push(v) })());
+      multiple.value = !from;
+      await nextTick();
+      form().reset();
+      await nextTask();
+      expect(updates).toEqual([]);
+      await userEvent.click(screen.getByText('tue'));
+      expect(pressed()).toEqual(['tue']);
+      form().reset();
+      await nextTask();
+      await nextTick();
+      expect(pressed()).toEqual([]);
+      expect(updates).toEqual([change, empty]);
+    },
+  );
+
   it('restores a list and clears the touched state on reset', async () => {
     const updates: unknown[] = [];
     mountView(

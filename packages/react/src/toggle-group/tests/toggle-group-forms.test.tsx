@@ -145,6 +145,27 @@ describe('ToggleGroup form reset and fieldset', () => {
     expect(new FormData(form()).getAll('f')).toEqual(['bold']);
   });
 
+  it.each([
+    { turned: 'on', from: false, empty: [], change: ['italic'] },
+    { turned: 'off', from: true, empty: null, change: 'italic' },
+  ])(
+    'after multiple turned $turned, reports nothing on reset while untouched and still resets a real change',
+    async ({ from, empty, change }) => {
+      const onValueChange = vi.fn<(value: GroupValue, details: ToggleGroupChangeDetails) => void>();
+      const { rerender } = render(<Form multiple={from} onValueChange={onValueChange} />);
+      rerender(<Form multiple={!from} onValueChange={onValueChange} />);
+      await userEvent.click(screen.getByRole('button', { name: 'reset' }));
+      await nextTask();
+      expect(onValueChange).not.toHaveBeenCalled();
+      await userEvent.click(toggle('Italic'));
+      expect(pressedNames(root())).toEqual(['Italic']);
+      await userEvent.click(screen.getByRole('button', { name: 'reset' }));
+      await nextTask();
+      expect(pressedNames(root())).toEqual([]);
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([change, empty]);
+    },
+  );
+
   it('reports a reset of a controlled group once, and clears submitted and touched', async () => {
     const onValueChange = vi.fn();
     const { rerender } = render(<Form required value="bold" onValueChange={onValueChange} />);

@@ -80,11 +80,12 @@ const themeAttrs = useThemeAttrs(toggleGroupAnatomy);
 const config = useToggleGroupConfig(() => ({ disallowEmpty: props.disallowEmpty }));
 const model = useDefaultModel(props as Record<string, unknown>, 'modelValue', props.defaultValue) as ModelRef<Value>;
 const multiple = computed(() => (props.multiple as boolean | undefined) === true);
-const emptyValue = (): Value => (multiple.value ? [] : null);
+/** No value reads as the empty value of the current mode: `multiple` can change after mount. */
+const orEmpty = (value: Value): Value => value ?? (multiple.value ? [] : null);
 /** A list is copied, so a later press cannot change it. */
 const copyOf = (value: Value): Value => (typeof value === 'string' || value == null ? value : [...value]);
 // The value the group starts with: a form reset returns to it.
-const mountValue: Value = copyOf(model.value ?? emptyValue());
+const mountValue: Value = copyOf(model.value);
 
 const field = useFormFieldContext();
 const root = useTemplateRef<ComponentPublicInstance>('root');
@@ -189,7 +190,8 @@ function formReset(event: Event): void {
   touchedState.value = false;
   blocked.value = false;
   inputsKey.value += 1;
-  if (!isSameToggleGroupValue(model.value ?? emptyValue(), mountValue)) setValue(copyOf(mountValue));
+  const start = orEmpty(mountValue);
+  if (!isSameToggleGroupValue(orEmpty(model.value), start)) setValue(copyOf(start));
 }
 
 function dispatch(event: ToggleGroupEvent): void {

@@ -419,9 +419,12 @@ export class CckToggleGroup<
     if (this.lastReset === event) return;
     this.lastReset = event;
     this.clearState();
-    if (isSameToggleGroupValue(this.value(), this.mountValue)) return;
-    this.value.set(this.mountValue);
-    this.valueChangeDetails.emit({ value: this.mountValue, reason: 'form-reset', event });
+    // No value reads as the empty value of the current mode: `multiple` can change after mount.
+    const empty = (this.multiple() ? [] : null) as V | null;
+    const start = this.mountValue ?? empty;
+    if (isSameToggleGroupValue(this.value() ?? empty, start)) return;
+    this.value.set(start);
+    this.valueChangeDetails.emit({ value: start, reason: 'form-reset', event });
   }
 
   protected onKeyDown(event: KeyboardEvent): void {

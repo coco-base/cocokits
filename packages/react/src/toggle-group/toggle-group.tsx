@@ -58,9 +58,12 @@ interface ElementProps {
 /** What the group holds: a text or `null` while single, a list while `multiple`. */
 type Value = string | readonly string[] | null;
 
-/** The value at mount: the controlled value (`null` included), else the default, else none. */
-const startValue = (value: Value | undefined, defaultValue: Value | undefined, multiple: boolean): Value =>
-  (value !== undefined ? value : defaultValue) ?? (multiple ? [] : null);
+/** The value at mount: the controlled value (`null` included), else the default. */
+const startValue = (value: Value | undefined, defaultValue: Value | undefined): Value | undefined =>
+  value !== undefined ? value : defaultValue;
+
+/** The empty list of a `multiple` group; one list, so it is the same in every render. */
+const EMPTY_LIST: readonly string[] = [];
 
 /** The rendered props send nothing: the key handler sends through `dispatch`. */
 const ignore = (): void => undefined;
@@ -93,8 +96,11 @@ function ToggleGroupImpl<T extends string = string, M extends boolean = false>({
   const themeAttrs = useThemeAttrs(toggleGroupAnatomy).root;
   const { disallowEmpty } = useToggleGroupConfig({ disallowEmpty: disallowEmptyProp });
   const isMultiple = multiple === true;
-  // What a form reset restores: the value at mount.
-  const [mountValue] = useState<Value>(() => startValue(valueProp, defaultValue, isMultiple));
+  // No value reads as the empty value of the current mode: `multiple` can change after mount.
+  const emptyValue = isMultiple ? EMPTY_LIST : null;
+  const [mountValue] = useState(() => startValue(valueProp, defaultValue));
+  // What a form reset restores.
+  const resetValue = mountValue ?? emptyValue;
   const [value, setValue] = useControllableState<Value | undefined, ToggleGroupChangeDetails>({
     value: valueProp,
     defaultValue: mountValue,
@@ -125,7 +131,7 @@ function ToggleGroupImpl<T extends string = string, M extends boolean = false>({
     [field, primary],
   );
 
-  const current = value ?? null;
+  const current = value ?? emptyValue;
   // Read by the reset, which a timer calls after the commit it was made in.
   const latest = useRef(current);
   useIsomorphicLayoutEffect(() => {
@@ -245,9 +251,9 @@ function ToggleGroupImpl<T extends string = string, M extends boolean = false>({
       lastReset.current = event;
       setTouchedState(false);
       setSubmittedState(false);
-      if (!isSameToggleGroupValue(latest.current, mountValue)) setValue(mountValue, { reason: 'form-reset', event });
+      if (!isSameToggleGroupValue(latest.current, resetValue)) setValue(resetValue, { reason: 'form-reset', event });
     },
-    [setValue, mountValue],
+    [setValue, resetValue],
   );
 
   // The key handler only moves focus; a press changes the value through the context.

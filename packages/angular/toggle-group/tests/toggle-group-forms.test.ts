@@ -118,6 +118,56 @@ describe('Toggle group in a native form', () => {
     expect(pressedNames()).toEqual(['Bold']);
   });
 
+  it.each([
+    { turned: 'on', from: false, change: ['italic'], empty: [] },
+    { turned: 'off', from: true, change: 'italic', empty: null },
+  ])(
+    'after multiple turned $turned, reports nothing on reset while untouched and still resets a real change',
+    async ({ from, change, empty }) => {
+      const { fixture } = await render(NativeForm, {
+        componentProperties: {
+          multiple: signal(from),
+          value: signal<string | readonly string[] | null>(null),
+        },
+      });
+      const host = fixture.componentInstance;
+      await fixture.whenStable();
+      host.multiple.set(!from);
+      await fixture.whenStable();
+      formElement().reset();
+      await settle();
+      expect(host.events).toEqual([]);
+      await userEvent.setup().click(item('Italic'));
+      expect(pressedNames()).toEqual(['Italic']);
+      formElement().reset();
+      await settle();
+      fixture.detectChanges();
+      expect(pressedNames()).toEqual([]);
+      expect(host.events.map((e) => [e.value, e.reason])).toEqual([
+        [change, 'user'],
+        [empty, 'form-reset'],
+      ]);
+    },
+  );
+
+  it('reports nothing on a reset when the user pressed and released a Toggle of an empty multiple group', async () => {
+    const { fixture } = await render(NativeForm, {
+      componentProperties: { multiple: signal(true), value: signal<string | readonly string[] | null>(null) },
+    });
+    const host = fixture.componentInstance;
+    await fixture.whenStable();
+    const user = userEvent.setup();
+    await user.click(item('Italic'));
+    await user.click(item('Italic'));
+    expect(host.events.map((e) => [e.value, e.reason])).toEqual([
+      [['italic'], 'user'],
+      [[], 'user'],
+    ]);
+    formElement().reset();
+    await settle();
+    expect(host.events).toHaveLength(2);
+  });
+
   it('reports nothing on a reset when the value is none as at mount, written as undefined', async () => {
     const { fixture } = await render(NativeForm, {
       componentProperties: { value: signal<string | readonly string[] | null>(null) },
