@@ -233,7 +233,7 @@ $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toa
     grid-row: 1;
   }
 
-  .cck-toast__action:not(.cck-button) {
+  .cck-toast__action:not(.cck-button, .cck-icon-button) {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -306,7 +306,7 @@ $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toa
     }
   }
 
-  .cck-toast__action:not(.cck-button):focus-visible,
+  .cck-toast__action:not(.cck-button, .cck-icon-button):focus-visible,
   .cck-toast__close:not(.cck-button, .cck-icon-button):focus-visible {
     outline: var(--cck-toast-focus-width) solid var(--cck-toast-focus-color);
     outline-offset: var(--cck-toast-focus-offset);
@@ -336,14 +336,14 @@ $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toa
       color: CanvasText;
     }
 
-    .cck-toast__action:not(.cck-button),
+    .cck-toast__action:not(.cck-button, .cck-icon-button),
     .cck-toast__close:not(.cck-button, .cck-icon-button) {
       border: 1px solid ButtonText;
     }
 
     .cck-toast:focus-visible,
     .cck-toast__viewport:focus-visible,
-    .cck-toast__action:not(.cck-button):focus-visible,
+    .cck-toast__action:not(.cck-button, .cck-icon-button):focus-visible,
     .cck-toast__close:not(.cck-button, .cck-icon-button):focus-visible {
       outline-color: Highlight;
     }
