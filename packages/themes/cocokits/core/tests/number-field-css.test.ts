@@ -183,6 +183,8 @@ describe('number field input', () => {
     const rule = declarationsOf(css, INPUT) ?? '';
     for (const line of [
       'flex: 1',
+      // The percentage width keeps the input's own width out of the minimum width a flex parent of the field sees.
+      'inline-size: 100%',
       'min-inline-size: 0',
       'padding-inline: var(--cck-number-field-padding-inline)',
       'border: 0',

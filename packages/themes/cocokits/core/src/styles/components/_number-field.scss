@@ -90,6 +90,9 @@
     box-sizing: border-box;
     flex: 1;
     align-self: stretch;
+    // A percentage width: the input's own width is then no part of the minimum width a flex parent of the field sees,
+    // so the root's maximum holds. The steppers keep their width.
+    inline-size: 100%;
     min-inline-size: 0;
     margin: 0;
     padding-block: 0;
