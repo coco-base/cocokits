@@ -54,9 +54,9 @@ describe('Calendar minView', () => {
   });
 
   it.each([
-    ['Enter', '{Enter}'],
-    ['Space', ' '],
-  ])('%s on a month sets the value and keeps the view', async (_name, key) => {
+    { name: 'Enter', key: '{Enter}' },
+    { name: 'Space', key: ' ' },
+  ])('$name on a month sets the value and keeps the view', async ({ key }) => {
     const onValueChange = vi.fn();
     render(<Example minView="month" onValueChange={onValueChange} />);
     day('2026-12-01').focus();
@@ -68,9 +68,9 @@ describe('Calendar minView', () => {
   });
 
   it.each([
-    ['Enter', '{Enter}'],
-    ['Space', ' '],
-  ])('%s on a year sets the value and keeps the view', async (_name, key) => {
+    { name: 'Enter', key: '{Enter}' },
+    { name: 'Space', key: ' ' },
+  ])('$name on a year sets the value and keeps the view', async ({ key }) => {
     const onValueChange = vi.fn();
     render(<Example minView="year" onValueChange={onValueChange} />);
     day('2026-01-01').focus();

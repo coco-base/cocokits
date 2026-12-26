@@ -35,12 +35,12 @@ function iframeRealm(): Realm {
   return { container, doc };
 }
 
-const REALMS: readonly (readonly [string, () => Realm])[] = [
-  ['a shadow root', shadowRealm],
-  ['another document', iframeRealm],
+const REALMS = [
+  { name: 'a shadow root', createRealm: shadowRealm },
+  { name: 'another document', createRealm: iframeRealm },
 ];
 
-describe.each(REALMS)('Calendar focus in %s', (_name, createRealm) => {
+describe.each(REALMS)('Calendar focus in $name', ({ createRealm }) => {
   const setup = (): {
     find: (selector: string) => HTMLElement;
     cell: (iso: string) => HTMLElement;

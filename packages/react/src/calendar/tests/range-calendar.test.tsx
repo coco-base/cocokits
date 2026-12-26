@@ -27,10 +27,13 @@ describe('data-range on the Range calendar root', () => {
     expect(document.querySelector('table')?.getAttribute('aria-multiselectable')).toBe('true');
   });
 
-  it.each([['x'], [undefined], [false]])('is not replaced by an author value %s', (value) => {
-    render(<RangeExample {...{ 'data-range': value }} />);
-    expect(rootOf().getAttribute('data-range')).toBe('');
-  });
+  it.each([{ value: 'x' }, { value: undefined }, { value: false }])(
+    'is not replaced by an author value $value',
+    ({ value }) => {
+      render(<RangeExample {...{ 'data-range': value }} />);
+      expect(rootOf().getAttribute('data-range')).toBe('');
+    },
+  );
 });
 
 describe('Range calendar with the pointer', () => {

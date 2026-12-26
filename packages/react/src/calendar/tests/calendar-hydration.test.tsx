@@ -5,14 +5,23 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Calendar, RangeCalendar } from '../index';
 
-const cases: readonly [string, ReactElement][] = [
-  ['a start date', <Calendar.Root aria-label="Date" defaultFocusedValue="2026-12-06" />],
-  ['a value', <Calendar.Root aria-label="Date" defaultValue={new Date(2026, 11, 9)} />],
-  ['two months', <Calendar.Root aria-label="Date" defaultFocusedValue="2026-12-06" numberOfMonths={2} />],
-  ['the year view', <Calendar.Root aria-label="Date" defaultFocusedValue="2026-12-06" defaultView="year" />],
-  ['a range', <RangeCalendar.Root aria-label="Trip" defaultValue={{ start: '2026-12-08', end: '2026-12-10' }} />],
-  ['a Persian calendar', <Calendar.Root aria-label="Date" defaultFocusedValue="2026-12-06" locale="fa-IR" />],
-  ['disabled', <Calendar.Root aria-label="Date" defaultFocusedValue="2026-12-06" disabled />],
+const cases: readonly { name: string; ui: ReactElement }[] = [
+  { name: 'a start date', ui: <Calendar.Root aria-label="Date" defaultFocusedValue="2026-12-06" /> },
+  { name: 'a value', ui: <Calendar.Root aria-label="Date" defaultValue={new Date(2026, 11, 9)} /> },
+  { name: 'two months', ui: <Calendar.Root aria-label="Date" defaultFocusedValue="2026-12-06" numberOfMonths={2} /> },
+  {
+    name: 'the year view',
+    ui: <Calendar.Root aria-label="Date" defaultFocusedValue="2026-12-06" defaultView="year" />,
+  },
+  {
+    name: 'a range',
+    ui: <RangeCalendar.Root aria-label="Trip" defaultValue={{ start: '2026-12-08', end: '2026-12-10' }} />,
+  },
+  {
+    name: 'a Persian calendar',
+    ui: <Calendar.Root aria-label="Date" defaultFocusedValue="2026-12-06" locale="fa-IR" />,
+  },
+  { name: 'disabled', ui: <Calendar.Root aria-label="Date" defaultFocusedValue="2026-12-06" disabled /> },
 ];
 
 afterEach(() => {
@@ -22,7 +31,7 @@ afterEach(() => {
 });
 
 describe('Calendar hydration', () => {
-  it.each(cases)('hydrates the server HTML without a mismatch: %s', (_name, ui) => {
+  it.each(cases)('hydrates the server HTML without a mismatch: $name', ({ ui }) => {
     const host = document.body.appendChild(document.createElement('div'));
     host.innerHTML = renderToString(<StrictMode>{ui}</StrictMode>);
     const before = host.innerHTML;
