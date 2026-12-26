@@ -51,6 +51,9 @@
     min-block-size: var(--cck-calendar-header-height);
     // The header is as wide as the months, not the other way round.
     contain: inline-size;
+    // Counting 0, it still has the column gap after it in the root's width: take that back, half on each side, so the
+    // centred line keeps the header on the root's content box.
+    margin-inline: calc(-0.5 * var(--cck-calendar-gap));
 
     // An author rule beats the user-agent [hidden] rule, so the theme restates it.
     &[hidden] {

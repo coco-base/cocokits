@@ -105,6 +105,11 @@ describe('calendar look', () => {
     expect(rule('.cck-calendar')).toContain('column-gap: var(--cck-calendar-gap)');
   });
 
+  it('takes back the column gap after the zero-width header, so the root is no wider than its months', () => {
+    // The header counts 0 in the fit-content root, but the gap after it counts; half on each side keeps it in place.
+    expect(rule('.cck-calendar__header')).toContain('margin-inline: calc(-0.5 * var(--cck-calendar-gap))');
+  });
+
   it('lets a long heading wrap inside the header, so the next button stays in the root', () => {
     expect(rule('.cck-calendar__header')).toContain('min-block-size: var(--cck-calendar-header-height)');
     expect(rule('.cck-calendar__header')).not.toMatch(/(^|;|\s)block-size:/);
