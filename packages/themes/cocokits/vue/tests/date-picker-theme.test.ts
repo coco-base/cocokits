@@ -200,8 +200,9 @@ describe.each(rows)('methods of the themed $name', ({ name, vnode }) => {
     month.focus();
     await fireEvent.keyDown(month, { key: 'ArrowUp' });
     month.blur();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(root().hasAttribute('data-touched')).toBe(true);
+    await vi.waitFor(() => {
+      expect(root().hasAttribute('data-touched')).toBe(true);
+    });
     expect(root().hasAttribute('data-dirty')).toBe(true);
     onValue.mockClear();
     handle.value?.reset();
