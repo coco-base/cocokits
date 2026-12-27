@@ -327,11 +327,11 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
     });
     // Read only moves focus off the trigger it disables.
     afterRenderEffect(() => {
-      if (this.parts().trigger.disabled !== true) return;
+      if (!this.cannotOpen()) return;
       untracked(() => {
         const trigger = this.triggerRef()?.nativeElement;
         if (!trigger || deepActiveElement(trigger.ownerDocument) !== trigger) return;
-        if (this.parts().root['data-readonly'] !== undefined) this.firstSegmentElement()?.focus();
+        if (this.parts().root['data-readonly'] !== undefined) this.controlElement()?.focus();
       });
     });
     // The highlight follows a value that changes while the list is open: typed, stepped or written from outside.
@@ -422,11 +422,5 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
     this.openState.set(open);
     if (open) this.overlay.startDismissLayer();
     else this.overlay.stopDismissLayer();
-  }
-
-  private firstSegmentElement(): HTMLElement | undefined {
-    return Array.from(this.segmentHost().children).find(
-      (child): child is HTMLElement => child instanceof HTMLElement && child.getAttribute('role') === 'spinbutton',
-    );
   }
 }
