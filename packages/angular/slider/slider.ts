@@ -46,24 +46,20 @@ import {
   type SliderThumbIndex,
   type SliderValue,
 } from '@cocokits/machines/slider';
-import type { ChangeDetails, ValueChangeDetails } from '@cocokits/shared';
+import type { ValueChangeDetails } from '@cocokits/shared';
 import { hasAccessibleName } from '@cocokits/utils';
 import { CCK_SLIDER_CONFIG } from './slider-config';
 
 /** Keeps `min`, `max` and `largeStep` unset for `null` and `undefined`; a text that is not a number is `NaN`. */
 const optionalNumber = (value: unknown): number | undefined => (value == null ? undefined : numberAttribute(value));
 
-/** The value of a Slider: a number for one thumb, or a pair `[start, end]` for a range. */
-export type { SliderValue };
+export type { SliderChangeReason, SliderOrientation, SliderValue };
 
 /** The options of `format`: the options of `Intl.NumberFormat`. */
 export type { NumberFormatOptions };
 
-/** Why the value of a Slider changed. @cckValue 'user' - The user moved a thumb. @cckValue 'form-reset' - The form was reset. */
-export type CckSliderChangeReason = SliderChangeReason;
-
-/** The `reason` and the `event` of a change. The `valueChangeDetails` output sends them with the `value`. */
-export type CckSliderChangeDetails = ChangeDetails<CckSliderChangeReason>;
+/** What `valueChangeDetails` sends: the new `value`, the `reason` and the `event`. */
+export type SliderChangeDetails = ValueChangeDetails<SliderValue, SliderChangeReason>;
 
 /**
  * What the Slider knows about one thumb input, which registers itself.
@@ -173,10 +169,10 @@ export class CckSlider extends CckFormControlBase {
    * @remarks It never emits when the parent or a forms library changes the value. During a drag it emits at every step.
    * @example
    * <cck-slider (valueChangeDetails)="onChange($event.value, $event.reason)" aria-label="Volume"><input cckSliderThumb /></cck-slider>
-   * <!-- In the class: onChange(value: number | readonly [number, number], reason: CckSliderChangeReason) { console.log(value, reason); } -->
+   * <!-- In the class: onChange(value: number | readonly [number, number], reason: SliderChangeReason) { console.log(value, reason); } -->
    * @cckSemantic *.valueChange
    */
-  readonly valueChangeDetails = output<ValueChangeDetails<SliderValue, CckSliderChangeReason>>();
+  readonly valueChangeDetails = output<SliderChangeDetails>();
 
   /**
    * Emits once at the end of a user change, with the whole value. It emits only when the value differs from the one at the start.
