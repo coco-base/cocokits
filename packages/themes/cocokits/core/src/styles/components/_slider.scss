@@ -86,6 +86,11 @@ $editable: ':where(:not([data-disabled], [data-readonly], :has(#{$input}:disable
     translate: -50% 0;
   }
 
+  // `translate` has no logical form: in a right-to-left text a start edge is moved to its centre the other way.
+  #{$root}#{$vertical} #{$track}:dir(rtl)::before {
+    translate: 50% 0;
+  }
+
   .cck-slider__range {
     position: absolute;
     box-sizing: border-box;
@@ -117,6 +122,10 @@ $editable: ':where(:not([data-disabled], [data-readonly], :has(#{$input}:disable
     box-shadow: var(--cck-slider-thumb-shadow);
     // Above the marks, whatever order the author writes them in.
     z-index: 1;
+
+    &:dir(rtl) {
+      translate: 50% -50%;
+    }
   }
 
   #{$root}#{$vertical} #{$thumb} {
@@ -124,6 +133,10 @@ $editable: ':where(:not([data-disabled], [data-readonly], :has(#{$input}:disable
     inset-block-end: var(--slider-thumb-position);
     inset-inline-start: 50%;
     translate: -50% 50%;
+
+    &:dir(rtl) {
+      translate: 50% 50%;
+    }
   }
 
   // Marks (look 1). The box covers the track and keeps the pointer, so a press on a mark or a label reaches the
@@ -172,6 +185,10 @@ $editable: ':where(:not([data-disabled], [data-readonly], :has(#{$input}:disable
     translate: -50% -50%;
     border-radius: 50%;
     background-color: var(--cck-slider-mark-color);
+  }
+
+  .cck-slider__mark:dir(rtl)::before {
+    translate: 50% -50%;
   }
 
   .cck-slider__mark[data-in-range]::before {

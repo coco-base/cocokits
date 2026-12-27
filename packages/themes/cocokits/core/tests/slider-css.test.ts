@@ -75,6 +75,12 @@ describe('slider output', () => {
     );
   });
 
+  it('centres the thumb and the marks on their position in a right-to-left text too', () => {
+    expect(declarationsOf(css, '.cck-slider__thumb:dir(rtl)')).toContain('translate: 50% -50%');
+    expect(declarationsOf(css, `${vertical} ${thumb}:dir(rtl)`)).toContain('translate: 50% 50%');
+    expect(declarationsOf(css, '.cck-slider__mark:dir(rtl)::before')).toContain('translate: 50% -50%');
+  });
+
   it('keeps a minimum length on the axis of each orientation', () => {
     expect(declarationsOf(css, root)).toContain('min-inline-size: var(--cck-slider-min-length)');
     expect(declarationsOf(css, vertical)).toContain('min-block-size: var(--cck-slider-min-length)');
