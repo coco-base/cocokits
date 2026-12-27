@@ -128,7 +128,7 @@ export interface CckTimePickerSelected {
 export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   /**
    * Whether the list is open. Use `[(opened)]` to read and change it. Setting it from code moves no focus.
-   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does. A picker that becomes disabled or read-only closes its list, and a bound signal can then still say `true`. The list stays closed afterwards, and `opened` opens it again only after it was `false`. The same holds when `opened` is `true` while the list has no option.
+   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does. A picker that becomes disabled or read-only closes its list, and a bound signal can then still say `true`. The list stays closed afterwards, and `opened` opens it again only after it was `false`. The same holds for a list that has no option when `opened` becomes `true`, or that loses its last option while it is open.
    * @example
    * <cck-time-picker [(opened)]="isOpen" aria-label="Start" />
    * <!-- In the class: readonly isOpen = signal(false); -->
@@ -138,7 +138,7 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   readonly opened = input(false);
 
   /**
-   * Emits `true` or `false` when the user opens or closes the list. It never emits when you change `opened` yourself, or call `open()` or `close()`.
+   * Emits `true` or `false` when the user opens or closes the list. It never emits when you change `opened` yourself, or call `open()` or `close()`. It does not emit either when the list closes because the picker becomes disabled or read only, or because it has no option.
    * @remarks It is its own `output()`, not part of a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does.
    * @cckSemantic time-picker.openChange
    * @cckParity Emits a `boolean`; it carries no reason.
@@ -305,10 +305,11 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   constructor() {
     super();
     inject(CckPortal).useContainer(inject(ViewContainerRef));
-    // The open state set from code: the highlight follows it. A picker that cannot open closes before it renders.
+    // The open state set from code: the highlight follows it. A picker that is locked or has no
+    // option closes its list before it renders.
     effect(() => {
       const wanted = this.openState();
-      const open = wanted && !this.cannotOpen();
+      const open = wanted && !this.cannotOpen() && this.items().length > 0;
       untracked(() => {
         if (open === wanted && open === this.knownOpen) return;
         this.knownOpen = open;
