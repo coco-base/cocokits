@@ -214,8 +214,11 @@ describe('Time picker disabled and read only', () => {
     await vi.waitFor(() => {
       expect(picker.dataset.state).toBe('open');
     });
+    const focused = vi.spyOn(hour, 'focus');
     fixture.componentInstance.off.set('read only');
     await fixture.whenStable();
+    // Without the option a browser shows no focus on a read-only segment when the mouse opened the list.
+    expect(focused.mock.calls).toEqual([[{ focusVisible: true }]]);
     expect(picker.dataset.state).toBe('closed');
     expect(scope.activeElement).toBe(hour);
     expect(picker.hasAttribute('data-touched')).toBe(false);
