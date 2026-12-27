@@ -4,8 +4,9 @@
 // The viewport sits in the toast layer (the top layer), so its rules set no `z-index`. It is fixed to the edges its
 // `data-placement` names (default `bottom-end`; the theme option) and stacks the toasts in a column: top placements
 // list the newest first, bottom placements show the newest nearest the screen edge. Each toast is a grid: title and
-// description in the first column, the action beside them and centred on them, the close at the top end. A toast
-// with an icon has a leading auto column: the icon in its first row, the text and the action one column on, the close
+// description in the first column, the action beside them and centred on them, the close at the top end. The text
+// keeps a third of the toast, so a long action label wraps before the text does letter by letter. In a narrow
+// viewport the action takes a row of its own below the text. A toast with an icon has a leading auto column: the icon in its first row, the text and the action one column on, the close
 // in its place. The parts may sit in one element inside the root (the component host of own content): its box goes,
 // so the parts keep their cells. That is why the rules that reach a part from the root use the descendant combinator.
 // Motion keys off `data-state`
@@ -13,6 +14,8 @@
 // The action and the close are plain parts (not a Button or an IconButton). Their placement in the grid applies to
 // every one. An author who renders a Button in the part gets the Button look, so the look rules skip a part that holds
 // a `.cck-button` or `.cck-icon-button` class.
+// Below this width of the viewport a toast is narrower than its own size (352px and the offset at both sides).
+$_narrow-max-width: 399.98px;
 $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toast__action, .cck-toast__close';
 
 @mixin rules {
@@ -80,7 +83,7 @@ $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toa
   .cck-toast {
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(33%, 1fr) auto auto;
     column-gap: var(--cck-toast-column-gap);
     row-gap: var(--cck-toast-row-gap);
     align-items: start;
@@ -109,7 +112,7 @@ $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toa
 
     // An icon adds a leading column; the text and the action move one column on, the close keeps the last one.
     &:has(.cck-toast__icon) {
-      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      grid-template-columns: auto minmax(33%, 1fr) auto auto;
 
       &:not(:has(.cck-toast__action)) {
         grid-template-columns: auto minmax(0, 1fr) auto;
@@ -303,6 +306,31 @@ $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toa
     .cck-toast__action,
     .cck-toast__close {
       grid-row: 1 / span 2;
+    }
+  }
+
+  // The action starts two rows below the description: the empty row between them doubles the gap.
+  @media (max-width: #{$_narrow-max-width}) {
+    .cck-toast:has(.cck-toast__action) {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      &:has(.cck-toast__icon) {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+    }
+
+    .cck-toast__action {
+      grid-column: 1 / -1;
+      justify-self: start;
+
+      .cck-toast:has(.cck-toast__icon) & {
+        grid-column: 2 / -1;
+      }
+
+      &,
+      .cck-toast:has(.cck-toast__title):has(.cck-toast__description) & {
+        grid-row: 4;
+      }
     }
   }
 
