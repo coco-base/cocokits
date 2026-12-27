@@ -21,6 +21,7 @@ import { domOrderedList, injectComponentConfig, themeAttrs } from '@cocokits/ang
 import {
   CCK_CONTROL_GROUP,
   CCK_FIELD_ZONE,
+  CckControlGroupBase,
   handleHiddenInputInvalid,
   hiddenInputEntries,
   watchBoundControl,
@@ -77,7 +78,7 @@ export interface CckToggleGroupRegistration {
  *
  * A Toggle inside the group is pressed while the value of the group holds its `value`. Without `multiple`, the value is the `value` of the pressed Toggle, or `null` while none is pressed. With `multiple`, the value is a list, in the order the Toggles were pressed. A press on the pressed Toggle releases it, unless `disallowEmpty` keeps the last one pressed. The group works alone and inside a `cck-form-field`.
  *
- * Name the group. Inside a form field with a label, the label names it. Alone, write `aria-label` or `aria-labelledby` on it as plain attributes. In development the group warns while nothing names it.
+ * Name the group. Inside a form field with a label, the label names it. Alone, write `aria-label` or `aria-labelledby` on it. In development the group warns while nothing names it.
  *
  * The group is one tab stop. Tab moves the focus to the first pressed Toggle, or to the first enabled one. The arrow keys of the orientation, Home and End move the focus between the enabled Toggles; they never change the value. Space and Enter press the focused Toggle.
  *
@@ -148,9 +149,10 @@ export interface CckToggleGroupRegistration {
     }
   `,
 })
-export class CckToggleGroup<
-  V extends string | readonly string[] = string | readonly string[],
-> implements FormValueControl<V | null> {
+export class CckToggleGroup<V extends string | readonly string[] = string | readonly string[]>
+  extends CckControlGroupBase
+  implements FormValueControl<V | null>
+{
   private readonly config = injectComponentConfig(
     'toggleGroup',
     CCK_TOGGLE_GROUP_CONFIG,
@@ -243,7 +245,7 @@ export class CckToggleGroup<
 
   /**
    * Whether the user has left the group. Signal Forms sets this member. When not set, the group becomes touched after the focus left it once.
-   * @remarks A required group with no value shows `data-invalid` (and `aria-invalid` on a `radiogroup`) only once it is touched. A blocked submit of its form shows it too, and a form reset clears that.
+   * @remarks A required group with no value shows `data-invalid` (and `aria-invalid` on a `radiogroup`) only once it is touched. A submit of its form shows it too, and a form reset clears that.
    * @cckSemantic toggle-group.touched
    * @cckGroup forms
    * @defaultValue false
@@ -251,7 +253,7 @@ export class CckToggleGroup<
   readonly touched = input(false, { transform: booleanAttribute });
 
   /**
-   * Whether the user tried to submit the form that holds the group. When not set, a blocked submit of the form sets it and a form reset clears it.
+   * Whether the user tried to submit the form that holds the group. When not set, a `submit` event of the form sets it, a blocked submit too, and a form reset clears it.
    * @remarks A value you give always wins, `false` too. With controlled form state, set it to `false` on your own reset.
    * @cckSemantic toggle-group.submitted
    * @defaultValue false
@@ -274,7 +276,7 @@ export class CckToggleGroup<
 
   private readonly toggles = domOrderedList<CckToggleGroupRegistration>((toggle) => toggle.element);
   private readonly touchedState = linkedSignal(() => this.touched());
-  /** Set when a hidden input blocked a submit of the owner form; a form reset, or `touched` off, clears it. */
+  /** Set when the owner form was submitted, or a hidden input blocked its submit; a form reset, or `touched` off, clears it. */
   private readonly submittedState = linkedSignal<boolean, boolean>({
     source: this.touched,
     computation: (touched, previous) => touched && (previous?.value ?? false),
@@ -286,13 +288,6 @@ export class CckToggleGroup<
   });
   private readonly field = inject(CckFormField, { optional: true });
   private readonly control = inject(CCK_FIELD_ZONE, { optional: true }) ? undefined : this.field?._register(() => null);
-  /** The attributes the author wrote on the element; they name and describe the group. */
-  private readonly written = {
-    id: this.host.getAttribute('id') ?? undefined,
-    ariaLabel: this.host.getAttribute('aria-label') ?? undefined,
-    ariaLabelledBy: this.host.getAttribute('aria-labelledby') ?? undefined,
-    ariaDescribedBy: this.host.getAttribute('aria-describedby') ?? undefined,
-  };
   private readonly fieldContext = computed<FormFieldControlContext | undefined>(() => {
     const field = this.field;
     return field
@@ -328,7 +323,10 @@ export class CckToggleGroup<
     touched: this.touchedState(),
     submitted: this.submitted() ?? this.submittedState(),
     mounted: this.mounted(),
-    ...this.written,
+    id: this.id(),
+    ariaLabel: this.ariaLabel(),
+    ariaLabelledBy: this.ariaLabelledBy(),
+    ariaDescribedBy: this.ariaDescribedBy(),
   }));
 
   /** The root props, what the group gives each Toggle, the hidden inputs and the report for the field. @internal */
@@ -346,6 +344,7 @@ export class CckToggleGroup<
   protected readonly hiddenStyle = visuallyHiddenStyleText;
 
   constructor() {
+    super();
     this.control?.report(computed(() => this._parts().control));
     afterEveryRender({
       read: () => {
@@ -427,6 +426,15 @@ export class CckToggleGroup<
     this.valueChangeDetails.emit({ value: start, reason: 'form-reset', event });
   }
 
+  /**
+   * A Toggle heard a submit of the owner form, or blocked one: the invalid state shows. A `novalidate` form blocks nothing.
+   *
+   * @internal
+   */
+  _submitAttempted(): void {
+    this.submittedState.set(true);
+  }
+
   protected onKeyDown(event: KeyboardEvent): void {
     const current = this.toggles
       .items()
@@ -447,7 +455,7 @@ export class CckToggleGroup<
     handleHiddenInputInvalid(event, () => {
       this.tabStopElement()?.focus();
     });
-    this.submittedState.set(true);
+    this._submitAttempted();
   }
 
   /**
