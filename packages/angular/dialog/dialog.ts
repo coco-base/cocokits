@@ -120,19 +120,39 @@ export class CckDialog {
     content: Type<T> | TemplateRef<T>,
     config?: CckDialogConfig<D>,
   ): CckDialogRef<T, R> {
+    return this._open(content, config);
+  }
+
+  /**
+   * `open()` for a dialog whose every close has a result, also a navigation and a call on the server.
+   *
+   * @param emptyResult - The result of a close that gives none.
+   * @internal
+   */
+  _open<T, D, R>(
+    content: Type<T> | TemplateRef<T>,
+    config: CckDialogConfig<D> | undefined,
+    emptyResult?: R,
+  ): CckDialogRef<T, R> {
     const merged = this.merge(config);
     const id = merged.id ?? this.ids.getId('cck-dialog');
     if (typeof ngDevMode !== 'undefined' && ngDevMode && this.getDialogById(id)) {
       throw new Error(`CocoKits: a dialog with id "${id}" is already open.`);
     }
     if (!this.browser) {
-      const finished = new CckDialogRef<T, R>(id, merged.disableClose, () => undefined, true);
+      const finished = new CckDialogRef<T, R>(id, merged.disableClose, () => undefined, true, emptyResult);
       finished._finish();
       return finished;
     }
 
     const session = signal<DialogSession<R> | null>(null);
-    const ref = new CckDialogRef<T, R>(id, merged.disableClose, (result) => session()?.requestClose(result));
+    const ref = new CckDialogRef<T, R>(
+      id,
+      merged.disableClose,
+      (result) => session()?.requestClose(result),
+      false,
+      emptyResult,
+    );
     const { viewContainerRef } = merged;
     const outer = merged.injector ?? viewContainerRef?.injector ?? this.injector;
     const directionProviders: Provider[] = merged.direction

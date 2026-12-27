@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { stubOverlayApis } from './overlay-stubs';
-import { CckMessageDialogImports, type MessageDialogField } from '../index';
+import { CckMessageDialogImports, type CckConfirmDialog, type MessageDialogField } from '../index';
 import { dialogElement, maybePart, must, part, text } from './fixtures';
 
 beforeEach(stubOverlayApis);
@@ -63,6 +63,22 @@ const closedDialogs = async (host?: Host, answers = 1): Promise<void> => {
     expect(document.querySelector('cck-message-dialog')).toBeNull();
     if (host) expect(host.answers.length).toBeGreaterThanOrEqual(answers);
   });
+};
+
+/** Holds the exit animation of the dialog; the returned function ends it. */
+const holdExit = (dialog: HTMLElement): (() => void) => {
+  let end = (): void => undefined;
+  const finished = new Promise<void>((resolve) => {
+    end = resolve;
+  });
+  const effect = { getComputedTiming: () => ({ endTime: 100 }) };
+  dialog.getAnimations = () => [
+    { animationName: 'exit', playState: 'running', effect, finished } as unknown as Animation,
+  ];
+  return () => {
+    dialog.getAnimations = () => [];
+    end();
+  };
 };
 
 describe('the template dialogs', () => {
@@ -132,14 +148,14 @@ describe('the template dialogs', () => {
     expect(host.answers).toEqual(['prompt:undefined', 'alert:undefined']);
   });
 
-  it('a confirm closed from outside gives undefined', async () => {
+  it('a confirm closed from outside gives false', async () => {
     const { fixture } = await render(Host);
     const host = fixture.componentInstance;
     host.confirmOpen.set(true);
     await dialogElement();
     host.confirmOpen.set(false);
     await closedDialogs(host);
-    expect(host.answers).toEqual(['confirm:undefined']);
+    expect(host.answers).toEqual(['confirm:false']);
   });
 
   it('opens again after it closed', async () => {
@@ -207,7 +223,109 @@ describe('an open template dialog', () => {
   });
 });
 
+@Component({
+  selector: 'leaving-host',
+  imports: [CckMessageDialogImports],
+  template: `
+    @if (shown()) {
+      <ng-template
+        cckConfirmDialog
+        title="Delete?"
+        description="Gone."
+        [(open)]="open"
+        (closed)="answers.push($event)"
+      />
+    }
+  `,
+})
+class LeavingHost {
+  readonly shown = signal(true);
+  readonly open = signal(true);
+  readonly answers: (boolean | undefined)[] = [];
+}
+
+describe('a template dialog that leaves the page', () => {
+  it('reports the answer of a close without an answer once, when it leaves while open', async () => {
+    const { fixture } = await render(LeavingHost);
+    const host = fixture.componentInstance;
+    await dialogElement();
+    expect(host.answers).toEqual([]);
+    host.shown.set(false);
+    await fixture.whenStable();
+    await closedDialogs();
+    expect(host.answers).toEqual([false]);
+  });
+
+  it('reports the given answer once, when it leaves during the exit', async () => {
+    const { fixture } = await render(LeavingHost);
+    const host = fixture.componentInstance;
+    const exit = holdExit(await dialogElement());
+    await userEvent.setup().click(part('confirm'));
+    expect(host.answers).toEqual([]);
+    host.shown.set(false);
+    await fixture.whenStable();
+    exit();
+    await closedDialogs();
+    expect(host.answers).toEqual([true]);
+  });
+
+  it('reports nothing when it leaves while closed', async () => {
+    const { fixture } = await render(LeavingHost);
+    const host = fixture.componentInstance;
+    await dialogElement();
+    await userEvent.setup().click(part('cancel'));
+    await vi.waitFor(() => {
+      expect(host.answers).toEqual([false]);
+    });
+    host.shown.set(false);
+    await fixture.whenStable();
+    expect(host.answers).toEqual([false]);
+  });
+});
+
+describe('the open state during the exit', () => {
+  it('is false as soon as the close begins, and closed comes after the dialog has left', async () => {
+    const { fixture } = await render(LeavingHost);
+    const host = fixture.componentInstance;
+    const exit = holdExit(await dialogElement());
+    await userEvent.setup().click(part('confirm'));
+    expect(host.open()).toBe(false);
+    expect(document.querySelector('cck-message-dialog')).not.toBeNull();
+    expect(host.answers).toEqual([]);
+    exit();
+    await vi.waitFor(() => {
+      expect(host.answers).toEqual([true]);
+    });
+    expect(document.querySelector('cck-message-dialog')).toBeNull();
+  });
+
+  it('opens again after the exit, when the parent sets open to true during it', async () => {
+    const { fixture } = await render(LeavingHost);
+    const host = fixture.componentInstance;
+    const first = await dialogElement();
+    const exit = holdExit(first);
+    await userEvent.setup().click(part('confirm'));
+    host.open.set(true);
+    await fixture.whenStable();
+    exit();
+    await vi.waitFor(() => {
+      expect(host.answers).toEqual([true]);
+    });
+    expect(await dialogElement()).not.toBe(first);
+    expect(host.open()).toBe(true);
+    await userEvent.setup().click(part('cancel'));
+    await vi.waitFor(() => {
+      expect(host.answers).toEqual([true, false]);
+    });
+    expect(host.open()).toBe(false);
+  });
+});
+
 describe('type safety', () => {
+  it('closed of a Confirm carries a boolean, never undefined', () => {
+    expectTypeOf<Parameters<CckConfirmDialog['closed']['emit']>[0]>().toEqualTypeOf<boolean>();
+  });
+
   it('requires a description on the Alert and the Confirm, not on the Prompt', () => {
     // The checks run in `typecheck` (the spec project includes this file): see the calls below.
     const calls = {

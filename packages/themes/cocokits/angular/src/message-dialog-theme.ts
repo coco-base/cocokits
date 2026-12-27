@@ -72,7 +72,7 @@ export class CckThemedMessageDialog {
    * Opens a dialog with a question, a Cancel button and a Confirm button.
    *
    * @param options - The options of `CckMessageDialog.confirm` and `tone`.
-   * @returns The ref. `afterClosed()` emits `true`, `false`, or `undefined` for a close without an answer.
+   * @returns The ref. `afterClosed()` emits `true` for Confirm, and `false` for every other close.
    * @example
    * this.dialogs.confirm({ title: 'Delete project?', description: name, tone: 'danger' }).afterClosed().subscribe(console.log);
    */

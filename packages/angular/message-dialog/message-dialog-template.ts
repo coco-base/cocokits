@@ -1,6 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
-  DestroyRef,
   Directive,
   PLATFORM_ID,
   TemplateRef,
@@ -13,22 +12,23 @@ import {
   model,
   output,
   untracked,
+  type OnDestroy,
 } from '@angular/core';
 import type { CckDialogAutoFocus, CckDialogRestoreFocus } from '@cocokits/angular/dialog';
 import type { CckDialogRef } from '@cocokits/angular/dialog';
 import type { MessageDialogField, MessageDialogFieldValue, MessageDialogType } from '@cocokits/machines/message-dialog';
-import { CckMessageDialog, type OpenedMessageDialog } from './message-dialog';
+import { CckMessageDialog } from './message-dialog';
 import type { MessageDialogMessage } from './message-dialog-types';
 
 /**
  * The shared behaviour of the three template dialogs: `open` shows the dialog through `CckMessageDialog`, in the view
  * container of the template, and `closed` carries the answer.
  *
- * @typeParam R - The answer type.
+ * @typeParam R - What `closed` carries.
  * @internal
  */
 @Directive()
-export abstract class CckMessageDialogTemplate<R> {
+export abstract class CckMessageDialogTemplate<R> implements OnDestroy {
   /**
    * The title; it names the dialog.
    *
@@ -82,29 +82,30 @@ export abstract class CckMessageDialogTemplate<R> {
 
   /**
    * Whether the dialog is open. Use `[(open)]` to read and change it.
-   * @remarks `openChange` emits `false` when the dialog closes itself. It never emits when the parent changes `open`.
+   * @remarks `openChange` emits `false` when the dialog closes itself, as soon as the close begins. It never emits
+   * when the parent changes `open`. When the parent sets it to true during the exit animation, the dialog opens again after it.
    * @cckSemantic message-dialog.open
    * @defaultValue false
    */
   readonly open = model(false);
 
   /**
-   * Emits the answer once after the dialog has closed and the focus is back. When the parent sets `open` to false it
-   * emits `undefined`.
+   * Emits the answer once after the dialog has closed and the focus is back.
+   * @remarks A close without an answer gives `false` for a Confirm, and `undefined` for an Alert and a Prompt. This is
+   * a navigation, the parent that sets `open` to false, or the template that leaves the page.
    * @example
    * <ng-template cckConfirmDialog title="Delete?" description="Gone." [(open)]="asking" (closed)="onAnswer($event)" />
-   * <!-- In the class: onAnswer(confirmed: boolean | undefined) { if (confirmed) this.remove(); } -->
+   * <!-- In the class: onAnswer(confirmed: boolean) { if (confirmed) this.remove(); } -->
    * @cckSemantic message-dialog.closed
    * @cckParity The result of this component.
    */
-  readonly closed = output<R | undefined>();
+  readonly closed = output<R>();
 
   private readonly service = inject(CckMessageDialog);
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly content = inject<TemplateRef<unknown>>(TemplateRef);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  private opened: OpenedMessageDialog<R> | undefined;
-  private destroyed = false;
+  private opened: CckDialogRef<unknown, R> | undefined;
   /** The message of the current inputs; the open dialog shows it. */
   private readonly message = computed<MessageDialogMessage>(() => {
     const { description, cancelText } = this.messageOptions();
@@ -126,12 +127,20 @@ export abstract class CckMessageDialogTemplate<R> {
       const open = this.open();
       untracked(() => {
         if (open) this.show();
-        else this.opened?.closeUnanswered();
+        else this.opened?.close();
       });
     });
-    inject(DestroyRef).onDestroy(() => {
-      this.destroyed = true;
-      this.opened?.closeUnanswered();
+  }
+
+  /** A dialog that is still in the page closes with its directive. An output is dead after this hook, so it answers now. */
+  ngOnDestroy(): void {
+    const ref = this.opened;
+    if (!ref) return;
+    this.opened = undefined;
+    ref.close();
+    // It replays the answer of a close that had begun.
+    ref.beforeClosed().subscribe((result) => {
+      this.closed.emit(result as R);
     });
   }
 
@@ -152,7 +161,7 @@ export abstract class CckMessageDialogTemplate<R> {
   private show(): void {
     if (this.opened || !this.browser) return;
     const { options, field } = this.message();
-    const opened = this.service._open<R>(this.type, {
+    const ref = this.service._open<R>(this.type, {
       options: {
         ...options,
         ...optional('autoFocus', this.autoFocus()),
@@ -164,14 +173,17 @@ export abstract class CckMessageDialogTemplate<R> {
       content: this.content,
       live: this.message,
     });
-    this.opened = opened;
-    const ref: CckDialogRef<unknown, R> = opened.ref;
+    this.opened = ref;
+    ref.beforeClosed().subscribe(() => {
+      // The state follows the dialog; the parent's own `false` and a destroyed directive have nothing to change.
+      if (this.opened && this.open()) this.open.set(false);
+    });
     ref.afterClosed().subscribe((result) => {
+      if (!this.opened) return;
       this.opened = undefined;
-      if (this.destroyed) return;
-      // The state follows the dialog; the parent's own `false` has nothing to change.
-      if (this.open()) this.open.set(false);
-      this.closed.emit(result);
+      this.closed.emit(result as R);
+      // The parent opened it again during the exit.
+      if (this.open()) this.show();
     });
   }
 }
@@ -206,7 +218,7 @@ export class CckAlertDialog extends CckMessageDialogTemplate<void> {
 
 /**
  * A dialog with a question, a Cancel button and a Confirm button, written in a template. `closed` carries `true` for
- * Confirm and `false` for Cancel, Close and Escape.
+ * Confirm and `false` for Cancel, Close, Escape and a close without an answer.
  *
  * @example
  * <ng-template cckConfirmDialog title="Delete project?" description="This cannot be undone." [(open)]="asking" (closed)="onAnswer($event)" />
@@ -248,7 +260,7 @@ export class CckConfirmDialog extends CckMessageDialogTemplate<boolean> {
 @Directive({ selector: 'ng-template[cckPromptDialog]', exportAs: 'cckPromptDialog' })
 export class CckPromptDialog<
   F extends MessageDialogField<unknown> = MessageDialogField<unknown>,
-> extends CckMessageDialogTemplate<MessageDialogFieldValue<F>> {
+> extends CckMessageDialogTemplate<MessageDialogFieldValue<F> | undefined> {
   /**
    * What the dialog says. When not set, the dialog has no description.
    *
