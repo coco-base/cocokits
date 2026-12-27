@@ -16,7 +16,7 @@ import {
   type ComponentPublicInstance,
   type VNode,
 } from 'vue';
-import { focusOnPress } from '@cocokits/cdk/focus';
+import { focusOnPress, trackPressStart } from '@cocokits/cdk/focus';
 import {
   formFieldAnatomy,
   formFieldIds,
@@ -228,13 +228,16 @@ function boundAttrs(): Record<string, unknown> {
 /** Whether the FormField merges onto its slot child: `asChild`, or `as="template"`, which means the same. */
 const merges = computed(() => props.asChild || props.as === 'template');
 
+const beganOnFocusable = trackPressStart();
 /** A press on the input wrapper belongs to the control: see `shouldFocusControl`. */
 function onInputWrapperPress(event: MouseEvent): void {
+  // A press that began in a segment and ends beside it clicks the box, but the focus stays in the segment.
+  if (beganOnFocusable(event, event.currentTarget as Element)) return;
   const control = controlElement?.();
   if (!control || !shouldFocusControl(event, control)) return;
   if (event.type === 'mousedown') focusOnPress(event, event.currentTarget as Element);
   // A segment shows that it has the focus, also a read-only one, for which a browser shows none after a press.
-  else if (control.matches('[role="spinbutton"]')) control.focus({ focusVisible: true });
+  else if (control.matches('[data-type][role="spinbutton"]')) control.focus({ focusVisible: true });
   else control.focus();
 }
 
