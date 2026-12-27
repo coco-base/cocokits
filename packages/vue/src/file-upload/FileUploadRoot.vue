@@ -123,7 +123,7 @@ const primary = useFieldControl(
   element,
   () => parts.value.control,
   'gets no generated id and no description from the field, and its state does not reach the field',
-  firstEnabledTrigger,
+  (container) => container.querySelector<HTMLElement>(enabledTrigger),
 );
 
 const state = computed<FileUploadProps>(() => ({
@@ -185,12 +185,9 @@ function onChange(): void {
 }
 
 /** The first enabled trigger: the only focusable way into the control. A disabled one may be no native button. */
-function firstEnabledTrigger(): HTMLElement | null {
-  const selector = `.${fileUploadAnatomy.classes.trigger}:not(:disabled, [data-disabled])`;
-  return element.value?.querySelector<HTMLElement>(selector) ?? null;
-}
+const enabledTrigger = `.${fileUploadAnatomy.classes.trigger}:not(:disabled, [data-disabled])`;
 function focusTrigger(options?: FocusOptions): void {
-  firstEnabledTrigger()?.focus(options);
+  element.value?.querySelector<HTMLElement>(enabledTrigger)?.focus(options);
 }
 
 let cancelFocus: (() => void) | undefined;
