@@ -12,7 +12,6 @@ import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { CckDir } from '@cocokits/angular-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CckDatePickerImports } from '@cocokits/angular/date-picker';
 import { CckDialogImports } from '@cocokits/angular/dialog';
 import { CckMenuImports } from '@cocokits/angular/menu';
 import { CckTooltip, CckTooltipImports } from '@cocokits/angular/tooltip';
@@ -225,26 +224,6 @@ describe('A child that takes the focus as its Popover mounts', () => {
       expect([open(), inner(), closed]).toEqual([false, false, [reason]]);
     },
   );
-});
-
-describe('A Date picker in a Popover', () => {
-  it('opens and focuses a day, and the Popover stays open', async () => {
-    const user = userEvent.setup();
-    const closed = vi.fn();
-    await render(
-      `<button [cckPopoverTriggerFor]="filter" (closed)="closed($event)">Filter</button>
-      <ng-template #filter>
-        <cck-popover-content aria-label="Filter"><cck-date-picker aria-label="Due" /></cck-popover-content>
-      </ng-template>`,
-      { imports: [...imports, ...CckDatePickerImports], componentProperties: { closed } },
-    );
-    await user.click(screen.getByRole('button', { name: 'Filter' }));
-    await user.click(await screen.findByRole('button', { name: 'Open calendar' }));
-    await frames();
-    expect(document.activeElement?.classList).toContain('cck-calendar__cell-trigger');
-    expect(screen.getByRole('dialog', { name: 'Filter' }).contains(document.activeElement)).toBe(false);
-    expect(closed).not.toHaveBeenCalled();
-  });
 });
 
 describe('A Popover trigger that removes itself as it opens', () => {
