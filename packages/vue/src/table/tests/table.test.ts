@@ -108,6 +108,14 @@ describe('Table sort', () => {
     expect(sortFacts()).toEqual(['null/null', 'null/null', 'null/null']);
   });
 
+  it.each([null, 0])('sorts with a trigger whose disabled is %s', async (disabled) => {
+    mountView(tableView({ totalTrigger: { disabled } }));
+    const total = screen.getByRole('button', { name: 'Total' });
+    expect(total.hasAttribute('disabled')).toBe(false);
+    await userEvent.click(total);
+    expect(sortFacts()[1]).not.toBe('null/null');
+  });
+
   it('renders a start sort on the first render', () => {
     mountView(tableView({ root: { defaultSort: { column: 'total', direction: 'descending' } } }));
     expect(sortFacts()).toEqual(['null/null', 'descending/descending', 'null/null']);
@@ -182,6 +190,20 @@ describe('Table expansion', () => {
     expect(must('.cck-table__row').hasAttribute('data-disabled')).toBe(false);
     await userEvent.click(trigger);
     expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [null, false],
+    [0, false],
+    ['', true],
+  ])('reads disabled %j of a trigger as Vue does for a native attribute', async (disabled, isDisabled) => {
+    const onUpdate = vi.fn();
+    mountView(tableView({ expandTrigger: { disabled }, root: { 'onUpdate:expandedKeys': onUpdate } }));
+    const trigger = must('.cck-table__expand-trigger');
+    expect(trigger.hasAttribute('disabled')).toBe(isDisabled);
+    expect(trigger.hasAttribute('data-disabled')).toBe(isDisabled);
+    await userEvent.click(trigger);
+    expect(onUpdate).toHaveBeenCalledTimes(isDisabled ? 0 : 1);
   });
 
   it('disables the trigger of a disabled row and marks the row', async () => {

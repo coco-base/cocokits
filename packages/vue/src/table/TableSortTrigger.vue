@@ -10,6 +10,7 @@ import { isDevelopment, Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { Nodes } from '../internal/own-content';
 import { usePartIcon } from '../internal/use-part-icon';
 import { SvgIcon } from '../svg-icon';
+import { isDisabledAttr } from './is-disabled-attr';
 import { TABLE_HEADER_CELL_KEY, useTableContext } from './table.context';
 import type { TableSortTriggerProps } from './table.types';
 
@@ -37,7 +38,7 @@ const attrs = useAttrs();
 const slots = useSlots();
 const iconName = usePartIcon(tableAnatomy.block, 'sortIndicator');
 // The native `disabled` attribute passes through to the element; the machine reads it too.
-const disabled = computed(() => attrs.disabled !== undefined && attrs.disabled !== false);
+const disabled = computed(() => isDisabledAttr(attrs.disabled));
 const trigger = computed(() => getTableSortTriggerProps(ctx.state.value, column.value, disabled.value, ctx.send));
 // The state marker comes last, so a consumer value never replaces it.
 const bound = computed(() => mergeProps(themeAttrs.value.sortTrigger, attrs, { ...trigger.value }));

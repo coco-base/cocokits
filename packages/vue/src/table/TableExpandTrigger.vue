@@ -5,6 +5,7 @@ import { isDevelopment, Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { Nodes, partIconNodes } from '../internal/own-content';
 import { usePartIcon } from '../internal/use-part-icon';
 import { SvgIcon } from '../svg-icon';
+import { isDisabledAttr } from './is-disabled-attr';
 import { TABLE_ROW_KEY, useTableContext } from './table.context';
 import type { TableExpandTriggerProps } from './table.types';
 
@@ -40,7 +41,7 @@ const trigger = computed(() => {
       label: typeof label === 'string' ? label : undefined,
       labelledby: typeof labelledby === 'string' ? labelledby : undefined,
       // The native `disabled` attribute of the author.
-      disabled: attrs.disabled !== undefined && attrs.disabled !== false,
+      disabled: isDisabledAttr(attrs.disabled),
     },
     ctx.send,
   );
