@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CckDateFieldImports } from '../../date-field';
 import { CckFieldErrorImports } from '../../field-error';
 import { CckHintImports } from '../../hint';
 import { CckInputImports } from '../../input';
@@ -17,6 +18,7 @@ const imports = [
   ...CckFormFieldImports,
   ...CckLabelImports,
   ...CckHintImports,
+  ...CckDateFieldImports,
   ...CckFieldErrorImports,
   ...CckInputImports,
   ...CckTextareaImports,
@@ -180,6 +182,40 @@ describe('FormField container click', () => {
     const { container } = await render(box('<textarea cckTextarea readonly></textarea>'), { imports });
     await userEvent.setup().click(part(container, 'input-wrapper'));
     expect(document.activeElement).toBe(container.querySelector('textarea'));
+  });
+});
+
+describe('FormField press on the box of a control with several segments', () => {
+  const field = `<div (mousedown)="onPress($event)"><cck-form-field>
+    <label cckLabel>Day</label>
+    <cck-date-field locale="en-US" [value]="day" />
+    <div cckSuffix>suf <button type="button">Go</button></div>
+  </cck-form-field></div>`;
+  const day = new Date(2026, 11, 5);
+  const segment = (unit: string): HTMLElement =>
+    must(document.querySelector<HTMLElement>(`[role="spinbutton"][data-type="${unit}"]`));
+
+  it.each([
+    { name: 'no text selected', select: false },
+    { name: 'the text of that segment selected', select: true },
+  ])('moves the focus from the second to the first segment and is not leaving: $name', async ({ select }) => {
+    const onPress = vi.fn<(event: MouseEvent) => void>();
+    const { container, fixture } = await render(field, { imports, componentProperties: { day, onPress } });
+    segment('day').focus();
+    if (select) window.getSelection()?.selectAllChildren(segment('day'));
+    expect(window.getSelection()?.toString()).toBe(select ? '5' : '');
+    await userEvent.setup().click(part(container, 'input-wrapper'));
+    await fixture.whenStable();
+    expect(onPress.mock.calls.map(([event]) => event.defaultPrevented)).toEqual([true]);
+    expect(document.activeElement).toBe(segment('month'));
+    expect(screen.getByRole('group', { name: 'Day' }).hasAttribute('data-touched')).toBe(false);
+  });
+
+  it('leaves a press on a suffix button to the browser', async () => {
+    await render(field, { imports, componentProperties: { day, onPress: vi.fn() } });
+    segment('day').focus();
+    expect(fireEvent.mouseDown(screen.getByRole('button', { name: 'Go' }))).toBe(true);
+    expect(document.activeElement).toBe(segment('day'));
   });
 });
 

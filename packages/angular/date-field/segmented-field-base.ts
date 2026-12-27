@@ -16,7 +16,7 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import { IdGenerator, checkNameWhenAttached, injectFormParticipation, injectLocale } from '@cocokits/angular-core';
 import { coerceDate } from '@cocokits/cdk/date';
-import { leaveOnEmptyPress, whenFocusLeaves } from '@cocokits/cdk/focus';
+import { focusOnPress, leaveOnEmptyPress, whenFocusLeaves } from '@cocokits/cdk/focus';
 import { handleHiddenInputInvalid, hiddenInputEntries, CckFormControlBase } from '@cocokits/angular/form-control';
 import {
   createSegmentedFieldState,
@@ -91,6 +91,7 @@ function asBound(value: unknown): Date | undefined {
     '[attr.locale]': 'null',
     '(focusin)': 'onFocusIn($event)',
     '(focusout)': 'onFocusOut($event)',
+    '(mousedown)': 'onPress($event)',
     '(document:mousedown)': 'onDocumentPress($event)',
   },
 })
@@ -373,6 +374,10 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
         this.onBlur();
       },
     );
+  }
+
+  protected onPress(event: MouseEvent): void {
+    focusOnPress(event, this.element, this.segmentElements());
   }
 
   protected onDocumentPress(event: MouseEvent): void {

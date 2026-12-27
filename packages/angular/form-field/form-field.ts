@@ -12,6 +12,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { CckAttrs, IdGenerator, domOrderedList, themeAttrs, type DomOrderedList } from '@cocokits/angular-core';
+import { focusOnPress } from '@cocokits/cdk/focus';
 import {
   formFieldAnatomy,
   formFieldIds,
@@ -308,13 +309,12 @@ export class CckFormField {
 
   /**
    * A press on the input wrapper. Where `shouldFocusControl` says it belongs to the control, a `mousedown`
-   * keeps an already focused control focused (so it is not blurred, touched or announced) and a `click`
-   * focuses it.
+   * keeps a focus that is in the control (so it is not blurred, touched or announced) and a `click` focuses it.
    */
   protected onInputWrapperPress(event: MouseEvent): void {
     const control = this.controlElement?.();
     if (!control || !shouldFocusControl(event, control)) return;
     if (event.type === 'click') control.focus();
-    else if (control.ownerDocument.activeElement === control) event.preventDefault();
+    else focusOnPress(event, event.currentTarget as Element);
   }
 }
