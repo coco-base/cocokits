@@ -145,8 +145,8 @@ function refusePress(event: MouseEvent, view: Window, segments: readonly HTMLEle
  * A prevented press and a press that belongs to the field are left alone. Before a browser places a caret it sends a
  * cancelable `selectstart`: that event is prevented, not the press, so the focus, a drag, a resize and the next Tab work
  * as on any page. Where the caret goes elsewhere, text can be selected across the field: the segments are `inert` from
- * the start of the selection to the end of the press. A registered custom element without a visible shadow root may hide that event; there the press itself
- * is prevented, and the focus goes to the focusable element around it, or to the page.
+ * the start of the selection to the end of the press. A registered custom element without a visible shadow root may hide
+ * that event; there the press itself is prevented, and the focus goes to the focusable element around it, or to the page.
  *
  * @param event - The `mousedown` on the document.
  * @param segments - The segment elements of the field.

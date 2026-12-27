@@ -96,9 +96,9 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
    */
   readonly onValueChange?: ((value: Date | null, details: TimePickerChangeDetails) => void) | undefined;
   /**
-   * Whether the list is open. Setting it makes the open state controlled. Setting it from code moves no focus. A list
-   * with no option stays closed. When it gets an option while this is `true`, it opens.
+   * Whether the list is open. Setting it makes the open state controlled. Setting it from code moves no focus.
    *
+   * @remarks A list with no option stays closed. When it gets an option while this is `true`, it opens.
    * @cckSemantic time-picker.open
    * @defaultValue false
    */
