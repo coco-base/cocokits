@@ -4,10 +4,11 @@ import { cleanup, fireEvent, screen } from '@testing-library/vue';
 import { h } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Button } from '../../button';
+import { FormField } from '../../form-field';
 import { mountView } from '../../internal/tests/mount-helpers';
 import { FileUploadDropzone, FileUploadRoot, FileUploadTrigger } from '../index';
 import { installFileInputStub, makeFile } from './file-input-stub';
-import { bound, field, inputOf, namesOf, nextFrame, nextTask, rootOf, upload } from './fixtures';
+import { bound, field, inputOf, namesOf, nextFrame, nextTask, rootOf, upload, zoneUpload } from './fixtures';
 
 const user = userEvent.setup({ applyAccept: false, delay: null });
 
@@ -243,6 +244,23 @@ describe('File upload value and form', () => {
     expect(root.getAttribute('aria-describedby')).toContain(hint?.id ?? 'missing');
     expect(document.querySelector('.cck-form-field')?.hasAttribute('data-required')).toBe(true);
   });
+
+  it.each(['.cck-form-field__input-wrapper', '.child'])(
+    'focuses the trigger on a press on the empty space of the field (%s), and keeps its focus on the next press',
+    async (space) => {
+      const onBlur = vi.fn();
+      mountView(() => h(FormField, null, { default: () => zoneUpload({ onBlur }) }));
+      await nextFrame();
+      const click = vi.spyOn(inputOf(), 'click').mockImplementation(() => undefined);
+      const pressed = document.querySelector<HTMLElement>(space) ?? document.body;
+      await user.click(pressed);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Choose' }));
+      await user.click(pressed);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Choose' }));
+      expect(onBlur).not.toHaveBeenCalled();
+      expect(click).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe('File upload trigger', () => {

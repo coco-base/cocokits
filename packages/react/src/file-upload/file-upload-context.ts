@@ -38,10 +38,10 @@ export function withoutReservedRender<R>(render: R, reserved: readonly string[])
  * The first trigger of a root that can take the focus. `data-disabled` leaves out a disabled one that is no native button.
  *
  * @param root - The root element.
- * @returns The trigger, or nothing when every trigger is disabled.
+ * @returns The trigger, or `null` when every trigger is disabled.
  */
-export const firstEnabledTrigger = (root: Element | null): HTMLElement | null | undefined =>
-  root?.querySelector<HTMLElement>(`.${fileUploadAnatomy.classes.trigger}:not(:disabled, [data-disabled])`);
+export const firstEnabledTrigger = (root: Element | null): HTMLElement | null =>
+  root?.querySelector<HTMLElement>(`.${fileUploadAnatomy.classes.trigger}:not(:disabled, [data-disabled])`) ?? null;
 
 /** The context of the root. */
 export const FileUploadContext: Context<FileUploadContextValue | null> = createContext<FileUploadContextValue | null>(

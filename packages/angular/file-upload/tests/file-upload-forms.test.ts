@@ -131,6 +131,29 @@ describe('File upload in a Form field', () => {
     expect(described).toContain(must(container.querySelector('cck-hint')).id);
     expect(described).toContain(must(container.querySelector('cck-field-error')).id);
   });
+
+  it.each(['.cck-form-field__input-wrapper', '.child'])(
+    'focuses the trigger on a press on the empty space of the field (%s), and keeps its focus on the next press',
+    async (space) => {
+      const onTouch = vi.fn();
+      const { container } = await render(
+        `<cck-form-field>
+          <cck-file-upload aria-label="Files" (touch)="onTouch()">
+            <cck-file-upload-dropzone><span class="child">Drop here</span><button cckFileUploadTrigger>Choose</button></cck-file-upload-dropzone>
+          </cck-file-upload>
+        </cck-form-field>`,
+        { imports: [...CckFileUploadImports, ...CckFormFieldImports], componentProperties: { onTouch } },
+      );
+      const click = vi.spyOn(inputOf(container), 'click').mockImplementation(() => undefined);
+      const pressed = must(container.querySelector<HTMLElement>(space));
+      await user.click(pressed);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Choose' }));
+      await user.click(pressed);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Choose' }));
+      expect(onTouch).not.toHaveBeenCalled();
+      expect(click).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe('Validation of an empty required list', () => {

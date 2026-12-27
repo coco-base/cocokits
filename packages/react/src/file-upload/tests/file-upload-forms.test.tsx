@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { StrictMode, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FieldError } from '../../field-error';
@@ -69,6 +70,32 @@ describe('FileUpload in a FormField', () => {
     expect(fileInput().disabled).toBe(true);
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Choose' }).disabled).toBe(true);
   });
+
+  it.each(['.cck-form-field__input-wrapper', '.child'])(
+    'focuses the trigger on a press on the empty space of the field (%s), and keeps its focus on the next press',
+    async (space) => {
+      const user = userEvent.setup();
+      const onBlur = vi.fn();
+      render(
+        <FormField>
+          <FileUpload.Root aria-label="Files" onBlur={onBlur}>
+            <FileUpload.Dropzone>
+              <span className="child">Drop here</span>
+              <FileUpload.Trigger>Choose</FileUpload.Trigger>
+            </FileUpload.Dropzone>
+          </FileUpload.Root>
+        </FormField>,
+      );
+      const click = vi.spyOn(fileInput(), 'click').mockImplementation(() => undefined);
+      const pressed = document.querySelector<HTMLElement>(space) ?? document.body;
+      await user.click(pressed);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Choose' }));
+      await user.click(pressed);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Choose' }));
+      expect(onBlur).not.toHaveBeenCalled();
+      expect(click).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe('FileUpload in a form', () => {

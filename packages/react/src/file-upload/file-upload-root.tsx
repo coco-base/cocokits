@@ -114,6 +114,7 @@ function FileUploadRootImpl({
     field,
     rootElement,
     'This group gets no generated id and no description from the field, and its state does not reach the field.',
+    firstEnabledTrigger,
   );
 
   const clearFacts = (): void => {
