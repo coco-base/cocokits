@@ -27,6 +27,7 @@ afterEach(() => {
           name="at"
           [(opened)]="opened"
           (openedChange)="openedChange($event)"
+          (touch)="touch()"
           [disabled]="off() === 'disabled'"
           [readonly]="off() === 'read only'"
         />
@@ -43,7 +44,7 @@ afterEach(() => {
       @case ('form field') {
         <cck-form-field [disabled]="off() === 'disabled'" [readonly]="off() === 'read only'">
           <label cckLabel>x</label>
-          <cck-time-picker name="at" [(opened)]="opened" (openedChange)="openedChange($event)" />
+          <cck-time-picker name="at" [(opened)]="opened" (openedChange)="openedChange($event)" (touch)="touch()" />
         </cck-form-field>
       }
       @case ('fieldset') {
@@ -59,6 +60,7 @@ class Host {
   readonly off = signal('');
   readonly opened = signal(false);
   readonly openedChange = vi.fn();
+  readonly touch = vi.fn();
   readonly state = signal<{ at: Date | null }>({ at: null });
   readonly model = form(this.state, (path) => {
     disabledRule(path.at, { when: () => this.off() === 'disabled' });
@@ -189,16 +191,35 @@ describe('Time picker disabled and read only', () => {
     expect(change).not.toHaveBeenCalled();
   });
 
-  it('moves focus from the trigger to the first segment when read only while open', async () => {
-    const { fixture } = await render(Host, { componentProperties: { source: 'own input' } });
-    trigger().focus();
+  it.each(
+    ['own input', 'form field'].flatMap((source) => [
+      { source, place: 'the page' },
+      { source, place: 'an open shadow root' },
+    ]),
+  )('read only from the $source while open, in $place: focus goes to the first segment', async ({ source, place }) => {
+    const { fixture } = await render(Host, { componentProperties: { source } });
+    const [button, hour, picker] = [trigger(), segment('hour'), root()];
+    let scope: DocumentOrShadowRoot = document;
+    if (place === 'an open shadow root') {
+      const box = document.body.appendChild(document.createElement('div'));
+      onTestFinished(() => {
+        box.remove();
+      });
+      const shadow = box.attachShadow({ mode: 'open' });
+      shadow.append(must(document.querySelector('form')));
+      scope = shadow;
+    }
+    button.focus();
     await userEvent.keyboard('{ArrowDown}');
-    await screen.findByRole('listbox');
+    await vi.waitFor(() => {
+      expect(picker.dataset.state).toBe('open');
+    });
     fixture.componentInstance.off.set('read only');
     await fixture.whenStable();
-    await vi.waitFor(() => {
-      expect(document.activeElement).toBe(segment('hour'));
-    });
+    expect(picker.dataset.state).toBe('closed');
+    expect(scope.activeElement).toBe(hour);
+    expect(picker.hasAttribute('data-touched')).toBe(false);
+    expect(fixture.componentInstance.touch).not.toHaveBeenCalled();
   });
 });
 

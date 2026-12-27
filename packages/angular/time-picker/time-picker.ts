@@ -36,6 +36,7 @@ import {
   CckSegmentedFieldBase,
 } from '@cocokits/angular/date-field';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
+import { deepActiveElement } from '@cocokits/cdk/focus';
 import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
 import {
   createTimePickerState,
@@ -329,9 +330,8 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
       if (this.parts().trigger.disabled !== true) return;
       untracked(() => {
         const trigger = this.triggerRef()?.nativeElement;
-        if (trigger?.ownerDocument.activeElement === trigger && this.parts().root['data-readonly'] !== undefined) {
-          this.firstSegmentElement()?.focus();
-        }
+        if (!trigger || deepActiveElement(trigger.ownerDocument) !== trigger) return;
+        if (this.parts().root['data-readonly'] !== undefined) this.firstSegmentElement()?.focus();
       });
     });
     // The highlight follows a value that changes while the list is open: typed, stepped or written from outside.
