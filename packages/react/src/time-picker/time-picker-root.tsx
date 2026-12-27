@@ -89,7 +89,7 @@ function TimePickerRootImpl({
   const onServer = typeof document === 'undefined';
   // The clock, read when the list opens: it gives the day of a time chosen while the value is empty.
   const [today, setToday] = useState(() => (onServer ? new Date(0) : new Date()));
-  // The machine refused an open set from code: the list has no option yet, or a fieldset disables the trigger.
+  // The machine refused the open list: it has no option, or a fieldset disables the trigger.
   const [refused, setRefused] = useState(false);
   const [highlighted, setHighlighted] = useState<string | undefined>(undefined);
   const [reveal, setReveal] = useState(0);
@@ -204,12 +204,14 @@ function TimePickerRootImpl({
     partsRef.current = parts;
   });
 
-  // The open state set from code: the highlight follows it, and a list with no option closes again. The machine is asked
-  // after each render while it knows another state, so a refused list opens when its options arrive.
+  // The open state set from code: the highlight follows it. The machine is asked after each render while it knows another
+  // state, so a refused list opens when its options arrive. It is also asked when an open list has no option left, and
+  // closes it.
   useIsomorphicLayoutEffect(() => {
     const known = latest.current.open;
     latest.current = { state, handle, trigger, open: openModel };
-    if (known !== openModel) send({ type: 'OPEN.SYNC', open: openModel });
+    if (known !== openModel || (openModel && state.listItems().length === 0))
+      send({ type: 'OPEN.SYNC', open: openModel });
   });
 
   // The highlight follows a value that changes while the list is open: typed, stepped or written from outside.

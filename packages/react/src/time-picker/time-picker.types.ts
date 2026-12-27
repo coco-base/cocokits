@@ -96,7 +96,8 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
    */
   readonly onValueChange?: ((value: Date | null, details: TimePickerChangeDetails) => void) | undefined;
   /**
-   * Whether the list is open. Setting it makes the open state controlled. Setting it from code moves no focus.
+   * Whether the list is open. Setting it makes the open state controlled. Setting it from code moves no focus. A list
+   * with no option stays closed. When it gets an option while this is `true`, it opens.
    *
    * @cckSemantic time-picker.open
    * @defaultValue false
@@ -112,7 +113,8 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
   readonly defaultOpen?: boolean | undefined;
   /**
    * Called after the user opens or closes the list. It is not called when you change `open` yourself, or when the
-   * picker closes because it becomes disabled or read only, or because an `open` from code finds no option.
+   * picker closes because it becomes disabled or read only. A list that closes because it has no option, or opens
+   * because it gets one, does not call it either.
    *
    * @remarks
    * It receives the new state and a details object with the `reason` and the `event`.
