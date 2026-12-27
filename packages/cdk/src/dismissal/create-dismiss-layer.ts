@@ -78,6 +78,9 @@ export interface DismissLayer {
  * intents from the top down, and a refused intent stops the rest. A touch press is decided at `pointerdown` and raised
  * on the `click` that follows. A press on a scrollbar never counts.
  *
+ * A focus-out is raised just after the event, in a microtask, so the `composedPath()` of the event is empty by then.
+ * An overlay that opens inside this one may take the focus first and create its layer later in the same task.
+ *
  * Create the layer after the content is in the document. The document comes from the first element of
  * `getInsideElements()`, or from the native dialog. With no element, the layer is inert: nothing is registered and no
  * request is raised. Inside and outside come from the elements you return, never from DOM nesting.

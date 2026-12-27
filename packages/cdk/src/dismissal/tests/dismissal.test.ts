@@ -208,29 +208,101 @@ describe('forced native close', () => {
 });
 
 describe('focus-out', () => {
-  it('dismisses only a layer that listens for it', () => {
-    const inside = document.createElement('button');
-    const outside = document.createElement('button');
-    document.body.append(inside, outside);
+  function button(): HTMLButtonElement {
+    const element = document.createElement('button');
+    document.body.append(element);
+    return element;
+  }
+
+  it('dismisses only a layer that listens for it', async () => {
+    const inside = button();
+    const outside = button();
     const quiet = layerFor([inside]);
     outside.focus();
+    await Promise.resolve();
     expect(quiet.calls).toEqual([]);
     quiet.layer.destroy();
     const loud = layerFor([inside], { dismissOn: ['escape', 'outside-press', 'focus-out'] });
     inside.focus();
+    await Promise.resolve();
     expect(loud.calls).toEqual([]);
     outside.focus();
+    await Promise.resolve();
     expect(loud.calls).toEqual([['focus-out', 'focusin']]);
   });
 
-  it('ends at a modal', () => {
-    const outside = document.createElement('button');
-    document.body.append(outside);
+  it('ends at a modal', async () => {
+    const outside = button();
     const popover = layerFor([el('p')], { dismissOn: ['focus-out'] });
     const dialog = nativeDialog();
     layerFor([dialog], { getNativeDialog: () => dialog });
     outside.focus();
+    await Promise.resolve();
     expect(popover.calls).toEqual([]);
+  });
+
+  it.each([
+    { place: 'the document', parentOfChild: (): Node => document.body },
+    { place: 'an open shadow root', parentOfChild: (): Node => el('host').attachShadow({ mode: 'open' }) },
+  ])('raises nothing when an element in $place takes the focus before its child layer is added', async (row) => {
+    const outer = layerFor([el('outer')], { dismissOn: ['focus-out'] });
+    const child = document.createElement('button');
+    row.parentOfChild().appendChild(child);
+    child.focus();
+    const inner = layerFor([child], { dismissOn: ['focus-out'], getParent: () => outer.layer });
+    await Promise.resolve();
+    expect(outer.calls).toEqual([]);
+    expect(inner.calls).toEqual([]);
+  });
+
+  it('raises one intent just after the event, with the event that moved the focus', async () => {
+    const { calls, intents } = layerFor([el('outer')], { dismissOn: ['focus-out'] });
+    const outside = button();
+    let event: Event | undefined;
+    outside.addEventListener('focusin', (moved) => (event = moved));
+    outside.focus();
+    expect(calls).toEqual([]);
+    await Promise.resolve();
+    expect(calls).toEqual([['focus-out', 'focusin']]);
+    expect(intents[0]?.event).toBe(event);
+  });
+
+  it('raises nothing for a new layer that does not hold the focused element', async () => {
+    const outer = layerFor([el('outer')], { dismissOn: ['focus-out'] });
+    button().focus();
+    const late = layerFor([el('late')], { dismissOn: ['focus-out'], getParent: () => outer.layer });
+    await Promise.resolve();
+    expect(late.calls).toEqual([]);
+    expect(outer.calls).toEqual([['focus-out', 'focusin']]);
+  });
+
+  it('goes from the top down, and a refused intent stops the rest', async () => {
+    const order: string[] = [];
+    const layer = (name: string, refuse: boolean): void => {
+      layerFor([el(name)], {
+        dismissOn: ['focus-out'],
+        onDismiss: (intent) => {
+          order.push(name);
+          if (refuse) intent.preventDefault();
+        },
+      });
+    };
+    layer('bottom', false);
+    layer('middle', true);
+    layer('top', false);
+    button().focus();
+    await Promise.resolve();
+    expect(order).toEqual(['top', 'middle']);
+  });
+
+  it('raises nothing for a layer that was destroyed in between', async () => {
+    const lower = layerFor([el('lower')], { dismissOn: ['focus-out'] });
+    const upper = layerFor([el('upper')], { dismissOn: ['focus-out'] });
+    button().focus();
+    upper.layer.destroy();
+    await Promise.resolve();
+    expect(upper.calls).toEqual([]);
+    expect(lower.calls).toEqual([['focus-out', 'focusin']]);
   });
 });
 
