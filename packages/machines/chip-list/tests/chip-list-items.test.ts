@@ -6,6 +6,7 @@ import {
   getChipListFocusAfterRemove,
   getChipListProps,
   getChipListRemoveKey,
+  isSameChipListValue,
   removeChipListValue,
   toggleChipListItem,
   type ChipListEntry,
@@ -182,5 +183,37 @@ describe('Backspace and Delete on a focused chip (chip-list-05)', () => {
     const after = removeChipListValue(['a', 'b', 'c'], 0);
     const target = getChipListFocusAfterRemove(['a', 'b', 'c'], 0, 'Delete');
     expect(after[target as number]).toBe('b');
+  });
+});
+
+describe('isSameChipListValue', () => {
+  const item = { value: 'a', selected: true };
+
+  it.each<{ name: string; a: readonly ChipListEntry[]; b: readonly ChipListEntry[]; same: boolean }>([
+    { name: 'two empty lists', a: [], b: [], same: true },
+    { name: 'equal texts in two arrays', a: ['a', 'b'], b: ['a', 'b'], same: true },
+    { name: 'equal items in two arrays', a: [item], b: [{ ...item }], same: true },
+    {
+      name: 'an option that is undefined and one that is not set',
+      a: [{ value: 'a', disabled: undefined }],
+      b: [{ value: 'a' }],
+      same: true,
+    },
+    { name: 'another order', a: ['a', 'b'], b: ['b', 'a'], same: false },
+    { name: 'one entry more', a: ['a'], b: ['a', 'b'], same: false },
+    { name: 'another option', a: [item], b: [{ ...item, selected: false }], same: false },
+    { name: 'an option more', a: [{ value: 'a' }], b: [item], same: false },
+    { name: 'a text and an item with that text', a: ['a'], b: [{ value: 'a' }], same: false },
+  ])('compares $name', ({ a, b, same }) => {
+    expect(isSameChipListValue(a, b)).toBe(same);
+  });
+
+  it('compares the extra fields of an item too', () => {
+    const priced = (price: number): readonly ChipListEntry[] => {
+      const entry = { value: 'a', price };
+      return [entry];
+    };
+    expect(isSameChipListValue(priced(1), priced(1))).toBe(true);
+    expect(isSameChipListValue(priced(1), priced(2))).toBe(false);
   });
 });

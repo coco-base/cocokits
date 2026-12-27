@@ -6,6 +6,7 @@ import { toReactProps } from '@cocokits/react-core';
 import { useElementKind } from '../internal/button-kind';
 import { withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
+import { heardBlurProps } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useSelectContext } from './select-context';
 import type { SelectPart, SelectRenderProps, SelectTriggerProps } from './select.types';
@@ -64,6 +65,7 @@ function SelectTriggerImpl({ nativeButton = true, render, ref, ...rest }: Select
         ? {}
         : { tabIndex: trigger.disabled ? -1 : 0, 'aria-disabled': trigger.disabled ? 'true' : undefined }),
       ...(nativeButton && context.form !== undefined ? { form: context.form } : {}),
+      ...heardBlurProps,
       ...handlers,
     },
     rest,

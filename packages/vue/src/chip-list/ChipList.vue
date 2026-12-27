@@ -24,6 +24,7 @@ import {
   getChipListRemoveKey,
   isChipListAddKey,
   isChipListFull,
+  isSameChipListValue,
   removeChipListValue,
   splitChipListText,
   toggleChipListItem,
@@ -153,7 +154,7 @@ const participation = useFormParticipation({
     rejected.value = false;
     draft.value = '';
     inputsKey.value += 1;
-    model.value = [...mountValue];
+    if (!isSameChipListValue(current.value, mountValue)) model.value = [...mountValue];
   },
 });
 
@@ -260,8 +261,9 @@ function onKeydown(event: KeyboardEvent): void {
   commit();
 }
 
+// Not `chipDisabled`: a list that lost the focus because it was disabled still adds its text, as after Tab.
 function onBlur(): void {
-  if (config.value.addOnBlur && !parts.value.chipDisabled && draft.value.trim() !== '') commit();
+  if (config.value.addOnBlur && parts.value.control.readOnly !== true && draft.value.trim() !== '') commit();
 }
 
 /** Typing the delimiter adds every piece before the last one, in order; the last piece stays in the text box. */

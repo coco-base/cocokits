@@ -108,6 +108,22 @@ describe('Toggle', () => {
     expect(toggle().hasAttribute('value')).toBe(false);
   });
 
+  it('keeps the tabindex of the author outside a group, static and bound', async () => {
+    const { fixture } = await render(
+      `<button cckToggle tabindex="-1">Bold</button><button cckToggle [tabindex]="stop()">Italic</button>`,
+      { imports: [...CckToggleImports], componentProperties: { stop: signal<number | undefined>(-1) } },
+    );
+    const italic = screen.getByRole('button', { name: 'Italic' });
+    expect(toggle().getAttribute('tabindex')).toBe('-1');
+    expect(italic.getAttribute('tabindex')).toBe('-1');
+    fixture.componentInstance.stop.set(0);
+    fixture.detectChanges();
+    expect(italic.getAttribute('tabindex')).toBe('0');
+    fixture.componentInstance.stop.set(undefined);
+    fixture.detectChanges();
+    expect(italic.hasAttribute('tabindex')).toBe(false);
+  });
+
   it('logs one error in development for a Toggle with no accessible name', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await render(`<button cckToggle><svg></svg></button>`, { imports: [...CckToggleImports] });

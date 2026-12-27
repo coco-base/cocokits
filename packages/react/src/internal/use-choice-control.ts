@@ -13,7 +13,7 @@ import { useFormFieldContext } from './form-field-context';
 import { withoutReserved } from './merge-props';
 import { useControlClaim, useControlReport } from './use-field-control';
 import { machineInputProps, useCheckedState } from './use-checked-state';
-import { useFocusedFact } from './use-focused-fact';
+import { heardBlurProps, useFocusedFact } from './use-focused-fact';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 import { useUnnamedWarning } from './use-unnamed-warning';
 
@@ -140,6 +140,7 @@ export function useChoiceControl<P extends ChoiceMachineParts>(
     inputProps: {
       ...machineInputProps(parts.input),
       ...model.inputProps,
+      ...heardBlurProps,
       onFocus: () => {
         setFocused(true);
         model.readFromDom();

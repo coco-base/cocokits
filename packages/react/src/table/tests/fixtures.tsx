@@ -1,16 +1,25 @@
 import { StrictMode, type ReactElement, type ReactNode } from 'react';
-import { Table, type TableRootProps, type TableRowProps } from '../index';
+import { Table, type TableExpandTriggerProps, type TableRootProps, type TableRowProps } from '../index';
 
 /** Props of the {@link Example}: the Root props and the facts of the rows. */
 export interface ExampleProps extends Omit<TableRootProps, 'children'> {
   readonly secondRow?: TableRowProps;
+  /** Props of the expand trigger of the first row. */
+  readonly expandTrigger?: TableExpandTriggerProps;
   readonly sortDisabled?: boolean;
   readonly named?: boolean;
   readonly extra?: ReactNode;
 }
 
 /** A table with two sortable columns and two rows that expand; the second row takes the props of `secondRow`. */
-export function Example({ secondRow, sortDisabled = false, named = true, extra, ...root }: ExampleProps): ReactElement {
+export function Example({
+  secondRow,
+  expandTrigger,
+  sortDisabled = false,
+  named = true,
+  extra,
+  ...root
+}: ExampleProps): ReactElement {
   return (
     <StrictMode>
       <Table.Container>
@@ -31,7 +40,7 @@ export function Example({ secondRow, sortDisabled = false, named = true, extra, 
               <Table.RowHeaderCell>Ada</Table.RowHeaderCell>
               <Table.Cell>20</Table.Cell>
               <Table.Cell>
-                <Table.ExpandTrigger />
+                <Table.ExpandTrigger {...expandTrigger} />
               </Table.Cell>
             </Table.Row>
             <Table.DetailRow value="a">

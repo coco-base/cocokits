@@ -59,12 +59,14 @@ function PaginatorRootImpl({
     onChange: onPageIndexChange,
     name: '<Paginator.Root pageIndex>',
   });
-  const [pageSize, setPageSize] = useControllableState<number, PaginatorChangeDetails>({
+  // `undefined` until the user picks a size: the size then follows the config and the options.
+  const [ownPageSize, setPageSize] = useControllableState<number | undefined, PaginatorChangeDetails>({
     value: pageSizeProp,
-    defaultValue: resolvePageSize(defaultPageSize, config.pageSize, config.pageSizeOptions),
-    onChange: onPageSizeChange,
+    defaultValue: defaultPageSize,
+    onChange: onPageSizeChange as ((pageSize: number | undefined, details: PaginatorChangeDetails) => void) | undefined,
     name: '<Paginator.Root pageSize>',
   });
+  const pageSize = resolvePageSize(ownPageSize, config.pageSize, config.pageSizeOptions);
   const pageIndex = Math.max(rawPageIndex, 0);
   const pageCount = getPageCount(length, pageSize);
 

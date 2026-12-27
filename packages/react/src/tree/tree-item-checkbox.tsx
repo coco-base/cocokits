@@ -1,22 +1,29 @@
 'use client';
 
-import type { MouseEvent, ReactElement } from 'react';
-import { getTreeItemCheckboxProps, treeAnatomy } from '@cocokits/machines/tree';
+import { isValidElement, type MouseEvent, type ReactElement, type Ref } from 'react';
+import { getTreeItemCheckboxProps, resolveTreeEntry, treeAnatomy } from '@cocokits/machines/tree';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
+import { renderElement } from '../internal/render-element';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { usePartIcon } from '../internal/use-part-icon';
 import { SvgIcon } from '../svg-icon';
 import { useTreeContext, useTreeItemContext } from './tree-context';
-import type { TreeItemCheckboxProps, TreePart } from './tree.types';
+import { treeItemState } from './tree-item-state';
+import type { TreeItemCheckboxProps, TreeItemState, TreePart, TreeRenderProps } from './tree.types';
+
+interface ElementProps {
+  readonly ref?: Ref<HTMLElement>;
+}
 
 /** The attributes that state the checkbox; a consumer value can never replace them. */
 const RESERVED = ['aria-hidden', 'hidden', 'data-selected', 'data-indeterminate'];
 
-function TreeItemCheckboxImpl({ children, ref, ...rest }: TreeItemCheckboxProps): ReactElement {
+function TreeItemCheckboxImpl({ render, children, ref, ...rest }: TreeItemCheckboxProps): ReactElement {
   const tree = useTreeContext('Tree.ItemCheckbox');
   const item = useTreeItemContext('Tree.ItemCheckbox');
-  const mergedRef = useMergedRef<HTMLElement>(ref, undefined, undefined);
+  const elementRef = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
+  const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, undefined);
   const themeAttrs = useThemeAttrs(treeAnatomy).itemCheckbox;
   const { onClick, ...attributes } = getTreeItemCheckboxProps(tree.state, item.node, item.own, item.send);
   const checked = attributes['data-selected'] !== undefined && attributes['data-indeterminate'] === undefined;
@@ -24,14 +31,16 @@ function TreeItemCheckboxImpl({ children, ref, ...rest }: TreeItemCheckboxProps)
   const ours = {
     ...themeAttrs,
     ...toReactProps(attributes),
+    children: iconName === undefined ? children : <SvgIcon iconName={iconName} />,
     onClick: (event: MouseEvent<HTMLElement>) => {
       tree.start(event.nativeEvent);
       onClick(event.nativeEvent);
     },
     ref: mergedRef,
   };
-  const props = mergeProps(ours, withoutReserved(rest, RESERVED));
-  return <span {...props}>{iconName === undefined ? children : <SvgIcon iconName={iconName} />}</span>;
+  const props = mergeProps(ours, withoutReserved(rest, RESERVED)) as unknown as TreeRenderProps;
+  const state = treeItemState(resolveTreeEntry(tree.state, item.node, item.own));
+  return renderElement<TreeRenderProps, TreeItemState>(render, 'span', props, state);
 }
 
 /**

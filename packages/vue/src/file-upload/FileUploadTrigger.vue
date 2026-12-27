@@ -3,6 +3,7 @@ import { computed, mergeProps, useAttrs } from 'vue';
 import { fileUploadAnatomy } from '@cocokits/machines/file-upload';
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { buttonPartKind, NON_NATIVE_DEFAULTS, nonNativePress, typedForKind } from '../internal/button-part';
+import { omit } from '../internal/record';
 import { useFileUploadContext } from './file-upload.context';
 import type { FileUploadTriggerProps } from './file-upload.types';
 
@@ -24,13 +25,19 @@ const ctx = useFileUploadContext('FileUploadTrigger');
 const themeAttrs = useThemeAttrs(fileUploadAnatomy);
 const attrs = useAttrs();
 const kind = computed(() => buttonPartKind(props.as, props.asChild));
-const machine = computed(() => ctx.parts.value.trigger);
+const machine = computed(() => {
+  const { trigger } = ctx.parts.value;
+  if (kind.value !== 'non-native') return typedForKind(kind.value, trigger);
+  // Another element gets `aria-disabled` where a button gets `disabled`, and then also leaves the Tab sequence.
+  const disabled = trigger.disabled === true ? { 'aria-disabled': 'true', tabindex: -1 } : {};
+  return { ...omit(trigger, 'type', 'disabled'), ...disabled };
+});
 
 // A consumer listener runs first (`mergeProps` chains it before ours). A locked root opens nothing; a read-only
 // one keeps the focus (`aria-disabled`), so the click is only stopped.
 const bound = computed(() =>
   mergeProps(themeAttrs.value.trigger, kind.value === 'non-native' ? NON_NATIVE_DEFAULTS : {}, attrs, {
-    ...typedForKind(kind.value, machine.value),
+    ...machine.value,
     ...(kind.value === 'non-native' ? nonNativePress() : {}),
     onClick: (event: Event) => {
       if (event.defaultPrevented) return;

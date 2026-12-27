@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { createRef, StrictMode, useState, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { toggleMeta } from '@cocokits/machines/toggle';
+import { ToggleGroup } from '../../toggle-group';
 import { Toggle, type ToggleChangeDetails, type ToggleRenderProps, type ToggleState } from '../index';
 
 afterEach(() => {
@@ -164,6 +165,22 @@ describe('Toggle render and nativeButton', () => {
     );
     expect(render$.mock.calls[0]?.[1]).toEqual({ pressed: true, disabled: false });
     expect(toggle().getAttribute('data-from')).toBe('render');
+  });
+
+  it('passes the disabled state of a disabled group to the function form of render', () => {
+    const render$ = vi.fn((props: ToggleRenderProps, state: ToggleState) => (
+      <button {...props} data-state={String(state.disabled)} />
+    ));
+    render(
+      <ToggleGroup aria-label="Style" disabled>
+        <Toggle value="bold" render={render$}>
+          Bold
+        </Toggle>
+      </ToggleGroup>,
+    );
+    const root = screen.getByText('Bold');
+    expect(root.hasAttribute('data-disabled')).toBe(true);
+    expect(root.getAttribute('data-state')).toBe('true');
   });
 
   it('renders the element given to render', () => {

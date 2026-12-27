@@ -71,6 +71,7 @@ const props = withDefaults(defineProps<SelectRootProps<T, M>>(), {
   readonly: undefined,
   required: undefined,
   invalid: undefined,
+  pending: undefined,
   touched: undefined,
   dirty: undefined,
   submitted: undefined,
@@ -122,7 +123,7 @@ const attrs = useAttrs();
 const field = useFormFieldContext();
 const themeAttrs = useThemeAttrs(selectAnatomy);
 const { config, typeahead } = useSelectTypeahead(props);
-const { model, mountValue, multiple, current, single, chosen, write, same, entries } = useSelectModel<T, M>(props);
+const { model, restore, multiple, current, single, chosen, write, same, entries } = useSelectModel<T, M>(props);
 
 const trigger = liveElementRef();
 const triggerElement = trigger.element;
@@ -156,7 +157,7 @@ const participation = useFormParticipation({
     dirty.value = false;
     rejected.value = false;
     inputsKey.value += 1;
-    model.value = mountValue;
+    restore();
   },
 });
 
@@ -218,6 +219,7 @@ const baseState = computed<SelectState<T>>(() => ({
   readOnly: props.readonly,
   required: props.required,
   invalid: props.invalid,
+  pending: props.pending,
   blockedSubmit: rejected.value,
   touched: props.touched ?? touched.value,
   dirty: props.dirty ?? dirty.value,
@@ -425,9 +427,8 @@ provideSelect({
   },
   registerItem,
   registerClosedItem,
-  valueChangeMatters: (previous: T, next: T) => {
-    return !same(previous, next) && chosen().some((value) => same(value, previous) || same(value, next));
-  },
+  valueChangeMatters: (previous: T, next: T) =>
+    !same(previous, next) && chosen().some((value) => same(value, previous) || same(value, next)),
 });
 
 /** What the default slot receives. */
@@ -437,14 +438,11 @@ const formEntries = computed(() => {
   const entries = formHiddenEntries(parts.value.formInput, multiple.value);
   return !multiple.value && entries.length > 0 && isSelectEmpty(state.value) ? [props.nullableValue] : entries;
 });
-/**
- * The attrs are not reactive, so the template reads them through a function. The machine's facts win. The element
- * renders the author's `dir` only; the resolved direction drives the keys and the placement, not the markup.
- */
+/** The attrs are not reactive, so the template reads them through a function. The machine's facts win. */
 const rootBound = (): Record<string, unknown> => ({
   ...omit(attrs, 'class', ...formFieldStateAttrs, 'data-state', 'data-multiple', 'data-placeholder-shown'),
   ...themeAttrs.value.root,
-  dir: props.dir,
+  dir: props.dir, // The author's only: the resolved direction drives the keys and the placement.
   ...omit(parts.value.root, 'class'),
   class: [parts.value.root.class, attrs.class],
 });

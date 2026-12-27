@@ -33,6 +33,7 @@ import {
   getChipListRemoveKey,
   isChipListAddKey,
   isChipListFull,
+  isSameChipListValue,
   removeChipListValue,
   splitChipListText,
   toggleChipListItem,
@@ -148,8 +149,8 @@ export class CckChipList<T extends ChipListEntry = string>
   readonly value = model<ChipListValue<T>>([]);
 
   /**
-   * Emits after the user adds or removes a value, toggles a selectable chip, and after a form reset. It sends the new `value`, the `reason` (`'add'`, `'remove'`, `'toggle'` or `'form-reset'`) and the `event`.
-   * @remarks It never emits when the parent or a forms library changes the value. An added text that is empty or already in the list changes nothing and emits nothing.
+   * Emits after the user adds or removes a value, toggles a selectable chip, and after a form reset that changes the value. It sends the new `value`, the `reason` (`'add'`, `'remove'`, `'toggle'` or `'form-reset'`) and the `event`.
+   * @remarks It never emits when the parent or a forms library changes the value. An added text that is empty or already in the list changes nothing and emits nothing. With `addOnBlur`, a list that you disable while the user types adds the text, and this emits right after the disable.
    * @example
    * <cck-chip-list aria-label="Dishes" (valueChangeDetails)="onChange($event.value, $event.reason)" />
    * <!-- In the class: onChange(dishes: readonly string[], reason: ChipListChangeReason) { console.log(dishes, reason); } -->
@@ -371,6 +372,7 @@ export class CckChipList<T extends ChipListEntry = string>
 
   protected restoreMount(event: Event): void {
     const value = this.mountValue;
+    if (isSameChipListValue(this.items(), value)) return;
     this.value.set(value);
     this.valueChangeDetails.emit({ value, reason: 'form-reset', event });
   }
@@ -416,8 +418,9 @@ export class CckChipList<T extends ChipListEntry = string>
     this.add(event);
   }
 
+  /** Not `chipDisabled`: a list that lost the focus because it was disabled still adds its text, as after Tab. */
   protected onInputBlur(event: FocusEvent): void {
-    if (this.config().addOnBlur && !this.parts().chipDisabled) this.add(event);
+    if (this.config().addOnBlur && this.parts().control.readOnly !== true) this.add(event);
   }
 
   /** Focus left the list when it goes to nothing or to an element outside it; it stays while it moves inside. */

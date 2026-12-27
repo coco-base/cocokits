@@ -158,8 +158,8 @@ function NumberFieldRootImpl({
     inputRef,
   });
 
-  const focusInput = (): void => {
-    inputRef.current?.focus();
+  const focusInput = (options?: FocusOptions): void => {
+    inputRef.current?.focus(options);
   };
   // Clears the facts the field tracks. The number and the text stay, and nobody is told about a change.
   const reset = (): void => {

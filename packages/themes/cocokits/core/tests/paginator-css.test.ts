@@ -127,6 +127,15 @@ describe('paginator output', () => {
     expect(sizeTokenOf(ROOT, 'md', 'paginator-icon-size')).toBe(ref('size-20'));
   });
 
+  it('keeps text in the four controls clear of the border, and a control with only the icon square', () => {
+    const rule =
+      /\.cck-paginator__last \{([^}]*font-size: var\(--cck-paginator-icon-size\)[^}]*)\}/.exec(css)?.[1] ?? '';
+    // The padding of the page items, and never more than the room between the icon and the border.
+    expect(rule.replace(/\s+/g, ' ')).toContain(
+      'padding-inline: min(var(--cck-paginator-item-padding-inline), (var(--cck-paginator-size) - var(--cck-paginator-icon-size)) / 2 - var(--cck-paginator-border-width))',
+    );
+  });
+
   it('keeps a wrapping root with no container query: labels never break, controls and list wrap, controls keep the end edge', () => {
     expect(css).not.toContain('container-type');
     expect(css).not.toContain('@container');

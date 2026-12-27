@@ -1,4 +1,15 @@
-import { DestroyRef, Directive, ElementRef, booleanAttribute, computed, inject, input, model } from '@angular/core';
+import {
+  DestroyRef,
+  Directive,
+  ElementRef,
+  booleanAttribute,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  numberAttribute,
+} from '@angular/core';
 import {
   afterReplay,
   checkNameWhenAttached,
@@ -36,7 +47,7 @@ import { hasAccessibleName } from '@cocokits/utils';
     '[attr.aria-pressed]': 'props()["aria-pressed"] ?? null',
     '[attr.aria-checked]': 'props()["aria-checked"] ?? null',
     '[disabled]': 'props().disabled ?? false',
-    '[attr.tabindex]': 'props().tabIndex ?? null',
+    '[attr.tabindex]': 'props().tabIndex ?? tabIndex() ?? null',
     '[attr.data-pressed]': 'props()["data-pressed"] ?? null',
     '[attr.data-disabled]': 'props()["data-disabled"] ?? null',
     '[attr.value]': 'null',
@@ -70,6 +81,17 @@ export class CckToggle {
    */
   readonly value = input<string | undefined>(undefined);
 
+  /**
+   * The native `tabindex` of the button, for example `-1` in a toolbar of your own with one tab stop. When not set, the button is a tab stop.
+   * @remarks Bind it as `[tabindex]`. The Toggle does not read an `[attr.tabindex]` binding. Inside a `cck-toggle-group`, the group sets the tab stop.
+   * @cckSemantic none
+   * @cckParity Declared as an input.
+   */
+  readonly tabIndex = input<number | undefined, unknown>(undefined, {
+    alias: 'tabindex',
+    transform: (value) => (value === undefined || value === null ? undefined : numberAttribute(value)),
+  });
+
   private readonly participation = injectFormParticipation({
     getValue: () => this.host.value,
     onReset: (event) => {
@@ -100,8 +122,17 @@ export class CckToggle {
         value: this.value,
         disabled: this.ownDisabled,
         fieldsetDisabled: this.participation.fieldsetDisabled,
+        clearSubmitted: () => {
+          this.participation.clearSubmitted();
+        },
       });
       inject(DestroyRef).onDestroy(unregister);
+      effect(() => {
+        if (!this.participation.submitted()) return;
+        this.group?._submitAttempted();
+        // The group keeps the fact; cleared here, the next submit is reported again.
+        this.participation.clearSubmitted();
+      });
     }
     // After the consumer's own click listeners, so their `preventDefault()` keeps the state.
     listenLast(this.host, 'click', this.activate);

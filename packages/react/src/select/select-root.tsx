@@ -146,6 +146,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     readOnly,
     required,
     invalid,
+    pending,
     touched,
     dirty,
     submitted,
@@ -185,7 +186,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     triggerRef,
     'This Select gets no generated id and no description from the field, and its state does not reach the field.',
   );
-  const { setValue, mountValue } = model;
+  const { setValue, mountValue, setOpenQuietly } = model;
   const participation = useFormParticipation({
     elementRef: triggerRef,
     getValue: () => triggerRef.current?.value ?? '',
@@ -201,6 +202,10 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
   const [focused, setFocused] = useFocusedFact(field, isDisabled, triggerRef);
   const interactive = isInteractive(isDisabled, readOnly, field);
   const isOpen = model.open && interactive;
+  // No user caused the close by a lock, so nobody is told; the list does not open again by itself when the lock ends.
+  useIsomorphicLayoutEffect(() => {
+    if (!interactive) setOpenQuietly(false);
+  }, [interactive, setOpenQuietly]);
   const same = (a: T | null, b: T | null): boolean =>
     isItemEqualToValue && a !== null && b !== null ? isItemEqualToValue(a, b) : Object.is(a, b);
   const registry = useSelectRegistry<T | null>(isOpen, same);
@@ -241,6 +246,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     readOnly,
     required,
     invalid,
+    pending,
     touched: touched ?? touchedState,
     dirty: dirty ?? dirtyState,
     submitted: submitted ?? participation.submitted,

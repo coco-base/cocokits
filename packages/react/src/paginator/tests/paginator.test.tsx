@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { paginatorMeta } from '@cocokits/machines/paginator';
-import { Paginator } from '../index';
+import { Paginator, PaginatorConfigProvider } from '../index';
 import { Example, Full, stubTopLayer } from './fixtures';
 
 beforeEach(() => {
@@ -427,5 +427,65 @@ describe('Paginator page window', () => {
     await user.click(screen.getByRole('combobox', { name: 'Items per page' }));
     await user.click(await screen.findByRole('option', { name: '50' }));
     expect(button('Page 5').getAttribute('aria-current')).toBe('page');
+  });
+});
+
+describe('Paginator in a form', () => {
+  it('keeps the picked size, in the Select too, and reports nothing when the form resets', async () => {
+    const user = userEvent.setup();
+    const calls: string[] = [];
+    render(
+      <form>
+        <Example
+          defaultPageIndex={3}
+          onPageSizeChange={(size) => calls.push(`size:${String(size)}`)}
+          onPageIndexChange={(page) => calls.push(`page:${String(page)}`)}
+        />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    await user.click(screen.getByRole('combobox'));
+    await user.click(await screen.findByRole('option', { name: '25' }));
+    calls.length = 0;
+    await user.click(button('Reset'));
+    expect(calls).toEqual([]);
+    expect(status()).toBe('26–50 of 237');
+    expect(screen.getByRole('combobox').textContent).toBe('25');
+  });
+});
+
+describe('Paginator page size without a given size', () => {
+  it('follows the options until the user picks a size, and reports nothing for it', async () => {
+    const user = userEvent.setup();
+    const onPageSizeChange = vi.fn();
+    const view = (options?: readonly number[]): ReactElement => (
+      <Full length={500} pageSizeOptions={options} onPageSizeChange={onPageSizeChange} />
+    );
+    const { rerender } = render(view());
+    expect(status()).toBe('1–50 of 500');
+    rerender(view([10, 25]));
+    expect(status()).toBe('1–10 of 500');
+    expect(onPageSizeChange).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('combobox'));
+    expect((await screen.findAllByRole('option')).map((option) => option.textContent)).toEqual(['10', '25']);
+    await user.click(screen.getByRole('option', { name: '25' }));
+    rerender(view([5, 25]));
+    expect(status()).toBe('1–25 of 500');
+    expect(onPageSizeChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('follows the pageSize of the config, and a defaultPageSize wins over it', () => {
+    const view = (pageSize: number, start?: number): ReactElement => (
+      <PaginatorConfigProvider pageSize={pageSize}>
+        <Full length={500} defaultPageSize={start} />
+      </PaginatorConfigProvider>
+    );
+    const { rerender, unmount } = render(view(20));
+    rerender(view(30));
+    expect(status()).toBe('1–30 of 500');
+    unmount();
+    const own = render(view(20, 40));
+    own.rerender(view(30, 40));
+    expect(status()).toBe('1–40 of 500');
   });
 });

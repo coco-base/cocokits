@@ -61,7 +61,7 @@ function TreeRootImpl<T>({
   onValueChange,
   expandedKeys: expandedProp,
   defaultExpandedKeys,
-  onExpandedChange,
+  onExpandedKeysChange,
   nodeConfig: nodeConfigProp,
   render,
   ref,
@@ -81,7 +81,7 @@ function TreeRootImpl<T>({
   const [expandedKeys, setExpanded] = useControllableState<readonly string[], TreeChangeDetails>({
     value: expandedProp,
     defaultValue: defaultExpandedKeys ?? NO_KEYS,
-    onChange: onExpandedChange,
+    onChange: onExpandedKeysChange,
     name: '<Tree.Root expandedKeys>',
   });
   const [facts, setFactsState] = useState<Facts>({});
@@ -219,7 +219,7 @@ function TreeRootImpl<T>({
  * `<div role="tree">`, works out the visible nodes from `items` and gives them to its children.
  *
  * Name the tree with `aria-label` or `aria-labelledby`. Control the selection with `value` and `onValueChange`, and
- * the open nodes with `expandedKeys` and `onExpandedChange`; or set `defaultValue` and `defaultExpandedKeys`.
+ * the open nodes with `expandedKeys` and `onExpandedKeysChange`; or set `defaultValue` and `defaultExpandedKeys`.
  *
  * The arrow keys, Home and End move between the enabled nodes, and typing a character finds a node by its text.
  *

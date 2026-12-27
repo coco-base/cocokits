@@ -35,6 +35,7 @@ import {
 import { renderElement } from '../internal/render-element';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
 import { useControllableState } from '../internal/use-controllable-state';
+import { heardBlurProps, useMissedBlur } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import type {
@@ -205,6 +206,8 @@ function RadioGroupImpl({
     setMounted(true);
   });
 
+  useMissedBlur(elementRef);
+
   // `invalid` does not bubble: the group listens in the capture phase for a submit its radios blocked.
   useEffect(() => {
     const element = elementRef.current;
@@ -267,7 +270,7 @@ function RadioGroupImpl({
 
   const elementProp = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
   const mergedRef = useMergedRef<HTMLElement>(ref, elementProp, elementRef);
-  const ours = { ...themeAttrs, ...toReactProps(parts.root), ref: mergedRef };
+  const ours = { ...themeAttrs, ...toReactProps(parts.root), ref: mergedRef, ...heardBlurProps };
   // Only the author's own `dir` is rendered; keys and nested radios use the resolved one.
   const props = mergeProps(ours, {
     ...rest,

@@ -3,9 +3,9 @@ import { computed, h, inject, mergeProps, onMounted, useAttrs, useSlots, type VN
 import { getTableExpandTriggerProps, tableAnatomy, tableMessages } from '@cocokits/machines/table';
 import { isDevelopment, Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { Nodes, partIconNodes } from '../internal/own-content';
-import { omit } from '../internal/record';
 import { usePartIcon } from '../internal/use-part-icon';
 import { SvgIcon } from '../svg-icon';
+import { isDisabledAttr } from './is-disabled-attr';
 import { TABLE_ROW_KEY, useTableContext } from './table.context';
 import type { TableExpandTriggerProps } from './table.types';
 
@@ -34,17 +34,17 @@ const iconName = usePartIcon(tableAnatomy.block, 'expandTrigger');
 const trigger = computed(() => {
   const label = attrs['aria-label'];
   const labelledby = attrs['aria-labelledby'];
-  const machine = getTableExpandTriggerProps(
+  return getTableExpandTriggerProps(
     ctx.state.value,
     row.value,
     {
       label: typeof label === 'string' ? label : undefined,
       labelledby: typeof labelledby === 'string' ? labelledby : undefined,
+      // The native `disabled` attribute of the author.
+      disabled: isDisabledAttr(attrs.disabled),
     },
     ctx.send,
   );
-  // An absent `disabled` must not erase the author's own native `disabled`.
-  return machine.disabled === undefined ? omit(machine, 'disabled') : machine;
 });
 // The state markers come last, so a consumer value never replaces them.
 const bound = computed(() => mergeProps(themeAttrs.value.expandTrigger, attrs, { ...trigger.value }));

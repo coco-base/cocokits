@@ -301,6 +301,17 @@ export interface SliderRootEmits {
    * @cckParity The end-of-change event of this component.
    */
   valueCommit: [value: SliderValueType];
+  /**
+   * Emits when the focus leaves the slider, not while it moves between the thumbs. Vue's own `blur` does not bubble,
+   * so `@blur` on this component would otherwise never fire for a thumb. It carries the `focusout` event.
+   *
+   * @example
+   * <SliderRoot v-model="volume" aria-label="Volume" @blur="touched = true">...</SliderRoot>
+   *
+   * @cckSemantic none
+   * @cckParity The native `focusout` bubbles; this event reports it once, when the focus leaves.
+   */
+  blur: [event: FocusEvent];
 }
 
 /**

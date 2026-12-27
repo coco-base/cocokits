@@ -47,7 +47,7 @@ export type {
   TableDetailRowProps,
   TableEvent,
   TableExpandMode,
-  TableExpandTriggerName,
+  TableExpandTriggerInput,
   TableExpandTriggerProps,
   TableHeaderCellProps,
   TableLabels,

@@ -13,7 +13,7 @@ import { hasAccessibleName } from '@cocokits/utils';
 import { isDevelopment } from './dev';
 import { useFormFieldContext } from './form-field-context';
 import { useControlClaim, useControlReport } from './use-field-control';
-import { useFocusedFact } from './use-focused-fact';
+import { heardBlurProps, useFocusedFact } from './use-focused-fact';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 
 /** The attributes the machine owns: a value the author passes for them is ignored. */
@@ -176,6 +176,7 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
       setDomFilled(next !== '');
       onValueChange?.(next, { reason: 'user', event: event.nativeEvent });
     },
+    ...heardBlurProps,
     onFocus: (event: FocusEvent<E>) => {
       setFocused(true);
       setDomFilled(event.currentTarget.value !== '');

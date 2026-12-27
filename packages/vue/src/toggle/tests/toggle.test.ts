@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { h, nextTick, ref } from 'vue';
+import { defineComponent, h, nextTick, ref, type VNode } from 'vue';
 import { toggleMeta } from '@cocokits/machines/toggle';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountView } from '../../internal/tests/mount-helpers';
-import { nextFrame } from '../../internal/tests/choice-helpers';
+import { nextFrame, nextTask } from '../../internal/tests/choice-helpers';
+import { ToggleGroup } from '../../toggle-group';
 import { Toggle } from '../index';
 
 afterEach(() => {
@@ -124,6 +125,105 @@ describe('Toggle', () => {
     expect(link.classList.contains('cck-toggle')).toBe(true);
     expect(link.classList.contains('mine')).toBe(true);
     expect(link.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('gives an element that is not a native button the button role, a tab stop and the keys', async () => {
+    const updates: boolean[] = [];
+    mountView(() => h(Toggle, { as: 'span', 'onUpdate:modelValue': (v: boolean) => updates.push(v) }, () => 'Bold'));
+    const span = toggle();
+    expect(span.tagName).toBe('SPAN');
+    expect(span.getAttribute('tabindex')).toBe('0');
+    span.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(span.getAttribute('aria-pressed')).toBe('true');
+    await userEvent.keyboard(' ');
+    expect(span.getAttribute('aria-pressed')).toBe('false');
+    expect(updates).toEqual([true, false]);
+  });
+
+  it.each([
+    { name: 'as', props: { as: 'span' }, content: (): string => 'Bold' },
+    { name: 'asChild', props: { asChild: true }, content: (): VNode => h('span', 'Bold') },
+  ])('runs no click listener of the consumer on a disabled element of $name', async ({ props, content }) => {
+    const onClick = vi.fn();
+    mountView(() => h(Toggle, { ...props, disabled: true, onClick }, content));
+    const span = screen.getByText('Bold');
+    expect(span.getAttribute('tabindex')).toBe('-1');
+    await userEvent.click(span);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('keeps the radio role and the tab stop of a single group on another element, and presses with the keys', async () => {
+    mountView(() =>
+      h(ToggleGroup, { 'aria-label': 'Style' }, () => [
+        h(Toggle, { as: 'span', value: 'bold' }, () => 'Bold'),
+        h(Toggle, { as: 'span', value: 'italic' }, () => 'Italic'),
+      ]),
+    );
+    await nextTick();
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map((radio) => radio.getAttribute('tabindex'))).toEqual(['0', '-1']);
+    radios[0]?.focus();
+    await userEvent.keyboard(' ');
+    expect(radios[0]?.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it.each([
+    { name: 'as', props: { as: 'span' }, content: (): string => 'Bold' },
+    {
+      name: 'an asChild button',
+      props: { asChild: true },
+      content: (): VNode => h('button', { type: 'button' }, 'Bold'),
+    },
+  ])('is disabled by a disabling fieldset with $name', async ({ props, content }) => {
+    const disabled = ref(true);
+    mountView(() => h('fieldset', { disabled: disabled.value }, [h(Toggle, props, content)]));
+    await nextTick();
+    expect(screen.getByText('Bold').hasAttribute('data-disabled')).toBe(true);
+    disabled.value = false;
+    await vi.waitFor(() => {
+      expect(screen.getByText('Bold').hasAttribute('data-disabled')).toBe(false);
+    });
+  });
+
+  it('follows the button of asChild when the child swaps it', async () => {
+    const first = ref(true);
+    const Child = defineComponent({
+      setup: () => () => h('button', { key: String(first.value), type: 'button' }, 'Bold'),
+    });
+    mountView(() => h('fieldset', [h(Toggle, { asChild: true }, () => h(Child))]));
+    first.value = false;
+    await nextTick();
+    screen.getByRole<HTMLFieldSetElement>('group').disabled = true;
+    await vi.waitFor(() => {
+      expect(toggle().hasAttribute('data-disabled')).toBe(true);
+    });
+  });
+
+  it('resets its group with the form when it is an asChild button', async () => {
+    mountView(() =>
+      h('form', { 'aria-label': 'Form' }, [
+        h(ToggleGroup, { 'aria-label': 'Style', defaultValue: 'bold' }, () =>
+          h(Toggle, { asChild: true, value: 'bold' }, () => h('button', { type: 'button' }, 'Bold')),
+        ),
+      ]),
+    );
+    await nextTick();
+    const radio = screen.getByRole('radio');
+    await userEvent.click(radio);
+    expect(radio.getAttribute('aria-checked')).toBe('false');
+    screen.getByRole<HTMLFormElement>('form').reset();
+    await nextTask();
+    await nextTick();
+    expect(radio.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it.each([
+    { name: 'a native button', props: {} },
+    { name: 'another element', props: { as: 'span' } },
+  ])('keeps the tabindex of the author outside a group on $name', ({ props }) => {
+    mountView(() => h(Toggle, { ...props, tabindex: '-1' }, () => 'Bold'));
+    expect(toggle().getAttribute('tabindex')).toBe('-1');
   });
 
   it('logs one error without an accessible name in development, none with a name', async () => {

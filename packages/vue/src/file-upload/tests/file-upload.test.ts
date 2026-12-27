@@ -4,10 +4,11 @@ import { cleanup, fireEvent, screen } from '@testing-library/vue';
 import { h } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Button } from '../../button';
+import { FormField } from '../../form-field';
 import { mountView } from '../../internal/tests/mount-helpers';
 import { FileUploadDropzone, FileUploadRoot, FileUploadTrigger } from '../index';
 import { installFileInputStub, makeFile } from './file-input-stub';
-import { bound, field, inputOf, namesOf, nextFrame, nextTask, rootOf, upload } from './fixtures';
+import { bound, field, inputOf, namesOf, nextFrame, nextTask, rootOf, upload, zoneUpload } from './fixtures';
 
 const user = userEvent.setup({ applyAccept: false, delay: null });
 
@@ -243,6 +244,23 @@ describe('File upload value and form', () => {
     expect(root.getAttribute('aria-describedby')).toContain(hint?.id ?? 'missing');
     expect(document.querySelector('.cck-form-field')?.hasAttribute('data-required')).toBe(true);
   });
+
+  it.each(['.cck-form-field__input-wrapper', '.child'])(
+    'focuses the trigger on a press on the empty space of the field (%s), and keeps its focus on the next press',
+    async (space) => {
+      const onBlur = vi.fn();
+      mountView(() => h(FormField, null, { default: () => zoneUpload({ onBlur }) }));
+      await nextFrame();
+      const click = vi.spyOn(inputOf(), 'click').mockImplementation(() => undefined);
+      const pressed = document.querySelector<HTMLElement>(space) ?? document.body;
+      await user.click(pressed);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Choose' }));
+      await user.click(pressed);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Choose' }));
+      expect(onBlur).not.toHaveBeenCalled();
+      expect(click).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe('File upload trigger', () => {
@@ -280,6 +298,22 @@ describe('File upload trigger', () => {
     const [, second] = document.querySelectorAll<HTMLInputElement>('input[type="file"]');
     const click = vi.spyOn(second, 'click');
     await user.click(readonly);
+    expect(click).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { lock: 'disabled', props: { disabled: true }, tabIndex: -1 },
+    { lock: 'read-only', props: { readonly: true }, tabIndex: 0 },
+  ])('has aria-disabled as another element and opens nothing while $lock', async ({ props, tabIndex }) => {
+    mountView(() => upload(props, () => [h(FileUploadTrigger, { as: 'div' }, () => 'Choose')]));
+    const click = vi.spyOn(inputOf(), 'click').mockImplementation(() => undefined);
+    const trigger = screen.getByRole('button', { name: 'Choose' });
+    expect(trigger.getAttribute('aria-disabled')).toBe('true');
+    expect(trigger.hasAttribute('disabled')).toBe(false);
+    expect(trigger.tabIndex).toBe(tabIndex);
+    trigger.focus();
+    await user.keyboard('{Enter} ');
+    await user.click(trigger);
     expect(click).not.toHaveBeenCalled();
   });
 

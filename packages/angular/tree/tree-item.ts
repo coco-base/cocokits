@@ -58,7 +58,7 @@ const optionalBoolean = (value: boolean | string | null | undefined): boolean | 
     '[attr.aria-selected]': 'props()["aria-selected"]',
     '[attr.aria-checked]': 'props()["aria-checked"]',
     '[attr.aria-disabled]': 'props()["aria-disabled"]',
-    '[attr.aria-description]': 'props()["aria-description"]',
+    '[attr.aria-description]': 'ariaDescription() ?? props()["aria-description"]',
     '[attr.data-expandable]': 'props()["data-expandable"]',
     '[attr.data-expanded]': 'props()["data-expanded"]',
     '[attr.data-selected]': 'props()["data-selected"]',
@@ -103,6 +103,14 @@ export class CckTreeItem implements CckTreeItemRegistration, OnInit {
    * @cckSemantic tree.item.textValue
    */
   readonly textValue = input<string | undefined>(undefined);
+
+  /**
+   * The description of the node, as `aria-description`. It wins over the `description` of the `nodeConfig` of the
+   * tree. When not set, `nodeConfig` decides.
+   * @cckSemantic none
+   * @cckParity The native attribute.
+   */
+  readonly ariaDescription = input<string | undefined>(undefined, { alias: 'aria-description' });
 
   /** The host element. @internal */
   readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

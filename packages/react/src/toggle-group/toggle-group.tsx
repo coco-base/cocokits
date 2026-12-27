@@ -40,6 +40,7 @@ import {
 } from '../internal/toggle-group-context';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
 import { useControllableState } from '../internal/use-controllable-state';
+import { heardBlurProps, useMissedBlur } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useToggleGroupConfig } from './toggle-group-config';
@@ -226,6 +227,8 @@ function ToggleGroupImpl<T extends string = string, M extends boolean = false>({
     setMounted(true);
   });
 
+  useMissedBlur(elementRef);
+
   // The rendered props send nothing; the key handler sends through `dispatch`.
   const parts = getToggleGroupProps(machineState, ignore, fieldContext);
   const { named } = parts;
@@ -295,6 +298,7 @@ function ToggleGroupImpl<T extends string = string, M extends boolean = false>({
     ...themeAttrs,
     ...withoutReserved(toReactProps(parts.root), ['onKeyDown']),
     ref: mergedRef,
+    ...heardBlurProps,
     children: (
       <>
         {children}

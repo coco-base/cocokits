@@ -18,6 +18,7 @@ import { themeAttrs } from '@cocokits/angular-core';
 import {
   CCK_CONTROL_GROUP,
   CCK_FIELD_ZONE,
+  CckControlGroupBase,
   reportRequiredList,
   watchBoundControl,
 } from '@cocokits/angular/form-control';
@@ -49,7 +50,7 @@ export type CheckboxGroupChangeDetails = ValueChangeDetails<readonly string[], C
  *
  * A checkbox inside the group is checked while its `submitValue` is in the `value` of the group. It takes the `name` and `disabled` of the group. The group works alone and inside a `cck-form-field`.
  *
- * @remarks Name the group. Inside a form field with a label, the label names it. Alone, write `aria-label` or `aria-labelledby` on it as plain attributes. In development the group warns while nothing names it.
+ * @remarks Name the group. Inside a form field with a label, the label names it. Alone, write `aria-label` or `aria-labelledby` on it. In development the group warns while nothing names it.
  *
  * The value is a model. Use `[(value)]` to read and change it. The group works with Signal Forms. The checkboxes are native inputs, so `FormData`, `form` and form reset work. A form reset sets the value back to the value at the first render.
  *
@@ -87,7 +88,7 @@ export type CheckboxGroupChangeDetails = ValueChangeDetails<readonly string[], C
     '[attr.value]': 'null',
   },
 })
-export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
+export class CckCheckboxGroup extends CckControlGroupBase implements FormValueControl<readonly string[]> {
   /**
    * The `submitValue` of every checked checkbox, in the order they were checked.
    * @remarks A value that matches no checkbox is kept. Changing the value from code never emits `valueChangeDetails`.
@@ -193,13 +194,6 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   });
   private readonly field = inject(CckFormField, { optional: true });
   private readonly control = inject(CCK_FIELD_ZONE, { optional: true }) ? undefined : this.field?._register(() => null);
-  /** The attributes the author wrote on the element; they name and describe the group. */
-  private readonly written = {
-    id: this.host.getAttribute('id') ?? undefined,
-    ariaLabel: this.host.getAttribute('aria-label') ?? undefined,
-    ariaLabelledBy: this.host.getAttribute('aria-labelledby') ?? undefined,
-    ariaDescribedBy: this.host.getAttribute('aria-describedby') ?? undefined,
-  };
   private readonly fieldContext = computed<FormFieldControlContext | undefined>(() => {
     const field = this.field;
     return field
@@ -212,6 +206,8 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   });
   /** The value as a list: `ngModel` first writes `null` and `undefined` into the model. @internal */
   readonly _checked = computed((): readonly string[] => (this.value() as readonly string[] | null | undefined) ?? []);
+  /** How to drop, in each checkbox, a submit of the owner form that it has not reported yet. */
+  private readonly submitClearers = new Set<() => void>();
   private mountValue: readonly string[] = [];
   private lastReset: Event | undefined;
 
@@ -219,7 +215,7 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   readonly _parts: Signal<CheckboxGroupParts> = computed(() =>
     getCheckboxGroupProps(
       {
-        id: this.written.id,
+        id: this.id(),
         name: this.name() || undefined,
         disabled: this.disabled(),
         required: this.required(),
@@ -227,15 +223,16 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
         submitted: this.submitted() ?? this.submittedState(),
         value: this._checked(),
         orientation: this.orientation(),
-        ariaLabel: this.written.ariaLabel,
-        ariaLabelledBy: this.written.ariaLabelledBy,
-        ariaDescribedBy: this.written.ariaDescribedBy,
+        ariaLabel: this.ariaLabel(),
+        ariaLabelledBy: this.ariaLabelledBy(),
+        ariaDescribedBy: this.ariaDescribedBy(),
       },
       this.fieldContext(),
     ),
   );
 
   constructor() {
+    super();
     reportRequiredList(this.value, this.required);
     this.control?.report(computed(() => this._parts().control));
     afterEveryRender({
@@ -282,13 +279,26 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   }
 
   /**
-   * A checkbox of the group reports whether the owner form was submitted since the last reset.
+   * A checkbox joins the group.
    *
-   * @param submitted - Whether a submit was attempted.
+   * @param clearSubmitted - Drops a submit of the owner form that the checkbox has not reported yet.
+   * @returns A function that removes the checkbox.
    * @internal
    */
-  _setSubmitted(submitted: boolean): void {
-    this.submittedState.set(submitted);
+  _register(clearSubmitted: () => void): () => void {
+    this.submitClearers.add(clearSubmitted);
+    return () => {
+      this.submitClearers.delete(clearSubmitted);
+    };
+  }
+
+  /**
+   * A checkbox heard a submit of the owner form.
+   *
+   * @internal
+   */
+  _submitAttempted(): void {
+    this.submittedState.set(true);
   }
 
   protected onFocusOut(event: FocusEvent): void {
@@ -313,5 +323,7 @@ export class CckCheckboxGroup implements FormValueControl<readonly string[]> {
   private clearState(): void {
     this.touchedState.set(false);
     this.submittedState.set(false);
+    // A submit that a checkbox heard and has not reported yet would set the state again.
+    for (const clearSubmitted of this.submitClearers) clearSubmitted();
   }
 }

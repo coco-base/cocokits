@@ -52,11 +52,38 @@ const models = forwardModels(props, {
   },
 });
 
-const base = useTemplateRef<{ readonly element: Element | null; readonly inputElement: HTMLInputElement | null }>(
-  'base',
-);
+const base = useTemplateRef<{
+  focus(options?: FocusOptions): void;
+  reset(): void;
+  readonly element: Element | null;
+  readonly inputElement: HTMLInputElement | null;
+}>('base');
 
 defineExpose({
+  /**
+   * Moves the focus to the text box. Does nothing before mount.
+   *
+   * @example
+   * <ChipList ref="list" v-model="toppings" aria-label="Toppings" />
+   * <!-- In the script: const list = useTemplateRef('list'); then list.value?.focus(). -->
+   *
+   * @cckSemantic chip-list.focus
+   */
+  focus(options?: FocusOptions): void {
+    base.value?.focus(options);
+  },
+  /**
+   * Clears the touched, dirty and submitted state that the list keeps itself. The chips do not change.
+   *
+   * @example
+   * <ChipList ref="list" v-model="toppings" aria-label="Toppings" />
+   * <!-- In the script: const list = useTemplateRef('list'); then list.value?.reset(). -->
+   *
+   * @cckSemantic chip-list.reset
+   */
+  reset(): void {
+    base.value?.reset();
+  },
   /**
    * The DOM element of the root: the `<div>`, or the element of the `as` component or the `asChild` child. It is
    * `null` before mount.

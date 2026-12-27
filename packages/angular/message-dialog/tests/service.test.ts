@@ -135,10 +135,10 @@ describe('the answer', () => {
   });
 
   it.each([
-    { name: 'alert', open: alert },
-    { name: 'confirm', open: confirm },
-    { name: 'prompt', open: prompt },
-  ])('$name answers undefined when a navigation closes it', async ({ name, open }) => {
+    { name: 'alert', open: alert, expected: undefined },
+    { name: 'confirm', open: confirm, expected: false },
+    { name: 'prompt', open: prompt, expected: undefined },
+  ])('$name answers $expected when a navigation closes it', async ({ name, open, expected }) => {
     const host = await setup();
     const ref = open(host);
     const seen = answers(ref);
@@ -148,7 +148,7 @@ describe('the answer', () => {
     location.go('/now-here');
     location.back();
     await closed(ref);
-    expect(seen, name).toEqual([undefined]);
+    expect(seen, name).toEqual([expected]);
   });
 
   it('ref.close() and closeAll() answer as Cancel', async () => {

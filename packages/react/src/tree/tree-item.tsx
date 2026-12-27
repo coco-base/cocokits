@@ -10,13 +10,20 @@ import {
   type ReactElement,
   type Ref,
 } from 'react';
-import { getTreeItemProps, getTreeNodeConfig, treeAnatomy, type TreeItemOwn } from '@cocokits/machines/tree';
+import {
+  getTreeItemProps,
+  getTreeNodeConfig,
+  resolveTreeEntry,
+  treeAnatomy,
+  type TreeItemOwn,
+} from '@cocokits/machines/tree';
 import { toReactProps, useItemThemeAttrs, useThemeAttrs } from '@cocokits/react-core';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { TreeItemContext, useTreeContext, type TreeItemContextValue } from './tree-context';
+import { treeItemState } from './tree-item-state';
 import type { TreeItemProps, TreeItemState, TreePart, TreeRenderProps } from './tree.types';
 
 interface ElementProps {
@@ -117,12 +124,7 @@ function TreeItemImpl({
   }) as unknown as TreeRenderProps;
 
   const itemContext = useMemo<TreeItemContextValue>(() => ({ node, own, send }), [node, own, send]);
-  const entryState: TreeItemState = {
-    expandable: attributes['data-expandable'] !== undefined,
-    expanded: attributes['data-expanded'] !== undefined,
-    selected: attributes['data-selected'] !== undefined,
-    disabled: isDisabled,
-  };
+  const entryState = treeItemState(resolveTreeEntry(context.state, node, own));
   return (
     <TreeItemContext.Provider value={itemContext}>
       {renderElement<TreeRenderProps, TreeItemState>(render, 'div', merged, entryState)}

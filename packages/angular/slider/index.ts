@@ -4,7 +4,13 @@ import { CckSliderThumb } from './slider-thumb';
 import { CckSliderValue } from './slider-value';
 
 export { CckSlider } from './slider';
-export type { CckSliderChangeDetails, CckSliderChangeReason, NumberFormatOptions, SliderValue } from './slider';
+export type {
+  NumberFormatOptions,
+  SliderChangeDetails,
+  SliderChangeReason,
+  SliderOrientation,
+  SliderValue,
+} from './slider';
 export { CckSliderMark } from './slider-mark';
 export { CckSliderThumb } from './slider-thumb';
 export { CckSliderValue } from './slider-value';

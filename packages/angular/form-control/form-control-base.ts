@@ -218,7 +218,7 @@ export abstract class CckFormControlBase {
   protected readonly focused = signal(false);
   protected readonly touchedState = linkedSignal(() => this.touched());
   protected readonly dirtyState = linkedSignal(() => this.dirty());
-  private readonly submittedState = linkedSignal(() => this.participation.submitted());
+  protected readonly submittedState = linkedSignal(() => this.participation.submitted());
   private readonly submittedFact = computed(() => this.submitted() ?? this.submittedState());
 
   /** The facts the control gives its machine; a subclass adds its id and its model to them. */
@@ -309,6 +309,7 @@ export abstract class CckFormControlBase {
    * control itself; the control only has to show it (the participation writes the model to the DOM next).
    */
   protected onNativeReset(event: Event): void {
+    this.submittedState.set(false);
     if (this.ngControl) return;
     this.touchedState.set(false);
     this.dirtyState.set(false);
@@ -329,7 +330,7 @@ export abstract class CckFormControlBase {
     this.clearSubmitted();
   }
 
-  private clearSubmitted(): void {
+  protected clearSubmitted(): void {
     this.submittedState.set(false);
     this.participation.clearSubmitted();
   }

@@ -274,3 +274,52 @@ describe('Chip list and chip config', () => {
     expect(fixture.componentInstance.value()).toEqual(['x', 'a']);
   });
 });
+
+describe('Chip list addOnBlur of a list that is locked while it has the focus', () => {
+  it.each([
+    { source: 'its own disabled', lock: 'disabled', added: true },
+    { source: 'a disabled form field', lock: 'field-disabled', added: true },
+    { source: 'a disabled fieldset', lock: 'fieldset', added: true },
+    { source: 'its own readonly', lock: 'readonly', added: false },
+    { source: 'a read-only form field', lock: 'field-readonly', added: false },
+  ])('$source: adds the text once: $added', async ({ lock, added }) => {
+    @Component({
+      imports,
+      template: `
+        <button type="button">after</button>
+        <fieldset [disabled]="locked() === 'fieldset'">
+          <cck-form-field [disabled]="locked() === 'field-disabled'" [readonly]="locked() === 'field-readonly'">
+            <cck-chip-list
+              aria-label="Tags"
+              addOnBlur
+              [(value)]="value"
+              [disabled]="locked() === 'disabled'"
+              [readonly]="locked() === 'readonly'"
+              (valueChangeDetails)="seen.push($event)"
+            />
+          </cck-form-field>
+        </fieldset>
+      `,
+    })
+    class Locked {
+      readonly locked = signal('');
+      readonly value = signal<string[]>(['a']);
+      readonly seen: ChipListChangeDetails[] = [];
+    }
+    const { fixture } = await render(Locked);
+    const host = fixture.componentInstance;
+    textbox().focus();
+    typeText('bb', 'b');
+    host.locked.set(lock);
+    await fixture.whenStable();
+    // The list hears of its fieldset from a mutation observer.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await fixture.whenStable();
+    // jsdom ignores `blur()` on a disabled element, so the focus goes to a button.
+    screen.getByText('after').focus();
+    await fixture.whenStable();
+    expect(host.value()).toEqual(added ? ['a', 'bb'] : ['a']);
+    expect(textbox().value).toBe(added ? '' : 'bb');
+    expect(host.seen).toHaveLength(added ? 1 : 0);
+  });
+});

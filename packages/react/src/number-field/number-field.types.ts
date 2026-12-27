@@ -102,13 +102,14 @@ export interface NumberFieldRootProps
    */
   readonly defaultValue?: number | null | undefined;
   /**
-   * Called after the user commits a number (the input loses focus, Enter), steps it, and after a form reset. It
+   * Called after the user commits a number (the input loses focus, Enter), steps it, and after a form reset that changes the number. It
    * receives the new number and a details object with the `reason` (`'input-blur'`, `'keyboard'`,
    * `'increment-press'`, `'decrement-press'` or `'form-reset'`) and the `event`. A held button calls it for every
    * step.
    *
    * @remarks
-   * It is never called when you change `value` yourself, and never while the user types.
+   * It is never called when you change `value` yourself, and never while the user types. A field that you disable while
+   * the user types commits the text, and this is called right after the disable.
    *
    * @example
    * const [quantity, setQuantity] = useState<number | null>(2);

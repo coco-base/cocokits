@@ -1,8 +1,9 @@
 'use client';
 
-import { isValidElement, useRef, type MouseEvent, type ReactElement, type Ref } from 'react';
+import { isValidElement, type MouseEvent, type ReactElement, type Ref } from 'react';
 import { fileUploadAnatomy, getFileUploadProps } from '@cocokits/machines/file-upload';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
+import { nonNativeButtonProps, useElementKind } from '../internal/button-kind';
 import { composeEventHandlers } from '../internal/compose-event-handlers';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
@@ -14,19 +15,38 @@ import type { FileUploadPart, FileUploadRenderProps, FileUploadTriggerProps } fr
 /** The attributes that state the trigger; a consumer value can never replace them. */
 const RESERVED = ['type', 'disabled', 'aria-disabled', 'data-disabled', 'data-readonly'];
 
-function FileUploadTriggerImpl({ render, ref, children, ...rest }: FileUploadTriggerProps): ReactElement {
+function FileUploadTriggerImpl({
+  render,
+  nativeButton = true,
+  ref,
+  children,
+  ...rest
+}: FileUploadTriggerProps): ReactElement {
   const context = useFileUploadContext('FileUpload.Trigger');
   const themeAttrs = useThemeAttrs(fileUploadAnatomy).trigger;
-  const internalRef = useRef<HTMLElement | null>(null);
   const elementRef = isValidElement<{ ref?: Ref<HTMLElement> }>(render) ? render.props.ref : undefined;
-  const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, internalRef);
+  const mergedRef = useElementKind(
+    'FileUpload.Trigger',
+    nativeButton,
+    useMergedRef<HTMLElement>(ref, elementRef, undefined),
+  );
   const { register } = context;
   useIsomorphicLayoutEffect(() => register('trigger'), [register]);
 
+  const machineProps = toReactProps(
+    getFileUploadProps({ disabled: context.disabled, readOnly: context.readOnly }).trigger,
+  );
   const props = mergeProps(
     {
       ...themeAttrs,
-      ...toReactProps(getFileUploadProps({ disabled: context.disabled, readOnly: context.readOnly }).trigger),
+      ...(nativeButton
+        ? machineProps
+        : {
+            ...withoutReserved(machineProps, ['type', 'disabled']),
+            ...nonNativeButtonProps(),
+            // Another element has no `disabled` attribute to say it and to stop the tab stop.
+            ...(context.disabled && { 'aria-disabled': 'true', tabIndex: -1 }),
+          }),
       ref: mergedRef,
     },
     {
@@ -51,7 +71,7 @@ function FileUploadTriggerImpl({ render, ref, children, ...rest }: FileUploadTri
  *
  * @remarks
  * A disabled root makes the button natively disabled. A read-only root keeps the button focusable with
- * `aria-disabled="true"` and opens nothing.
+ * `aria-disabled="true"` and opens nothing. An element that is not a `<button>` also needs `nativeButton={false}`.
  *
  * @example
  * <FileUpload.Trigger render={<Button>Choose a file</Button>} />

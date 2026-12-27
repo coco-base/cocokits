@@ -258,11 +258,14 @@ export interface ChipListProps<T extends ChipListEntry = string> {
 export interface ChipListEmits<T extends ChipListEntry = string> {
   /**
    * Emits the new entries for `v-model` when the user adds, removes or toggles a chip, and when a reset of the form
-   * restores the default. It is the only change event, and it carries the entries only.
+   * changes them. It is the only change event, and it carries the entries only. It never fires when your code sets the
+   * values.
+   *
+   * @remarks
+   * With `addOnBlur`, a list that you disable while the user types adds the text, and this fires right after the disable.
    *
    * @example
-   * <ChipList aria-label="Toppings" :model-value="toppings" @update:model-value="(next) => (toppings = next)" /> It never fires when your code sets
-   * the values.
+   * <ChipList aria-label="Toppings" :model-value="toppings" @update:model-value="(next) => (toppings = next)" />
    *
    * @cckSemantic chip-list.valueChange
    * @cckParity The `update:modelValue` event is the only change event; it carries the value only.

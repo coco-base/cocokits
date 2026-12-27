@@ -12,7 +12,10 @@ import { Textarea, type TextareaElement } from '../../textarea';
 import { TimeField, type TimeFieldElement } from '../../time-field';
 import { TimePicker, type TimePickerElement } from '../../time-picker';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 type ResetRef = RefObject<{ reset: () => void } | null>;
 
@@ -43,6 +46,22 @@ const submittedControls: [string, (ref: ResetRef) => ReactElement][] = [
     ),
   ],
 ];
+
+/** One row per control whose `focus()` moves the focus inside its root. */
+const focusedInside = submittedControls.filter(([name]) => !['Input', 'Textarea'].includes(name));
+
+describe('focus(options) through the ref', () => {
+  it.each(focusedInside)('%s: passes the options on to the element that takes the focus', (_name, renderControl) => {
+    const ref = createRef<HTMLElement & { reset: () => void }>();
+    render(renderControl(ref));
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    act(() => {
+      ref.current?.focus({ preventScroll: true });
+    });
+    expect(document.activeElement).not.toBe(document.body);
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+  });
+});
 
 describe('focus() and reset() through the ref', () => {
   it.each(['Input', 'Textarea'] as const)(

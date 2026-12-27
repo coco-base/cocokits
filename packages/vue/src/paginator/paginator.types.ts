@@ -87,6 +87,8 @@ export interface PaginatorRootProps {
    * Items per page, bound with `v-model:page-size`. When not set, the paginator keeps its own size, which starts as
    * `defaultPageSize`, else the config `pageSize`, else the first of `pageSizeOptions`, else 50.
    *
+   * @remarks Without a `defaultPageSize` it follows the config and the options until the user picks a size.
+   *
    * @defaultValue 50
    * @cckSemantic paginator.pageSize
    * @cckParity Bound with `v-model:page-size`.
@@ -105,6 +107,8 @@ export interface PaginatorRootProps {
    * The start page size of a paginator whose `v-model:page-size` is not bound. It is read once, when the paginator
    * is created. When not set, the size comes from the config `pageSize`, else the first of `pageSizeOptions`, else
    * 50.
+   *
+   * @remarks When not set, it follows the config and the options until the user picks a size.
    *
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
@@ -210,7 +214,7 @@ export interface PaginatorRootEmits {
   'update:pageIndex': [pageIndex: number];
   /**
    * Emits the new page size for `v-model:page-size` after the user picks another size. It is not emitted when you
-   * change `pageSize` yourself.
+   * change `pageSize` yourself, and a form reset keeps the size.
    *
    * When the page changes with the size, `update:pageSize` is emitted first, then `update:pageIndex`.
    *

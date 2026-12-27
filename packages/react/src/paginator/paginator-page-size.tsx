@@ -21,7 +21,8 @@ function PaginatorPageSizeImpl({ render, ref, ...rest }: PaginatorPageSizeProps)
         items={items}
         disabled={disabled}
         onValueChange={(value, details) => {
-          if (value !== null) pickPageSize(value, details.event);
+          // The size is no form value: a form reset leaves it as it is.
+          if (value !== null && details.reason !== 'form-reset') pickPageSize(value, details.event);
         }}
       >
         <Select.Trigger aria-label={labels.pageSize}>

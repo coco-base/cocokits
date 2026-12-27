@@ -6,6 +6,7 @@ import {
   afterNextRender,
   booleanAttribute,
   computed,
+  effect,
   inject,
   input,
   model,
@@ -253,6 +254,12 @@ export class CckRadio {
   }
 
   constructor() {
+    effect(() => {
+      if (!this.group || !this.participation.submitted()) return;
+      this.group._submitAttempted();
+      // The group keeps the fact; cleared here, the next submit is reported again.
+      this.participation.clearSubmitted();
+    });
     afterNextRender(() => {
       this.mountValue = this.parts().input.checked;
       const input = this.inputRef()?.nativeElement;
@@ -263,6 +270,9 @@ export class CckRadio {
           disabled: this.ownDisabled,
           required: this.required,
           form: this.form,
+          clearSubmitted: () => {
+            this.participation.clearSubmitted();
+          },
         });
         this.destroyRef.onDestroy(unregister);
       }
@@ -299,7 +309,7 @@ export class CckRadio {
 
   /** The input blocked a submit of the owner form; inside a group, the group shows the invalid state. */
   protected onInvalid(): void {
-    this.group?._submitBlocked();
+    this.group?._submitAttempted();
   }
 
   /** Inside a group the group owns the value: this radio reports its check and fires no event of its own. */

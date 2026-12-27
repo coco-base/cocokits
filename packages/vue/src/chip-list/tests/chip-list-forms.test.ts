@@ -213,6 +213,23 @@ describe('ChipList in a native form', () => {
     expect(chipTexts()).toEqual(['A']);
   });
 
+  it('emits nothing on a reset that changes nothing, also after a chip was added and removed', async () => {
+    const onUpdate = vi.fn();
+    const parent = bound(['A'], onUpdate);
+    mountView(() => h('form', [list({ ...parent.props() })]));
+    form().reset();
+    await nextTask();
+    expect(onUpdate).not.toHaveBeenCalled();
+    await userEvent.type(box(), 'B{Enter}');
+    await userEvent.keyboard('{Backspace}{Backspace}');
+    expect(chipTexts()).toEqual(['A']);
+    onUpdate.mockClear();
+    form().reset();
+    await nextTask();
+    expect(onUpdate).not.toHaveBeenCalled();
+    expect(chipTexts()).toEqual(['A']);
+  });
+
   it('is disabled by a disabled fieldset: the text box, the buttons and the fact', async () => {
     mountView(() => h('form', [h('fieldset', { disabled: true }, [list({ name: 't', defaultValue: ['A'] })])]));
     await nextTask();

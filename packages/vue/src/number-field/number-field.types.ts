@@ -245,9 +245,12 @@ export interface NumberFieldRootProps extends NumberFieldElementOptions {
 /** The events of the NumberFieldRoot. */
 export interface NumberFieldRootEmits {
   /**
-   * Emits the new number for `v-model` after the user commits a number (the input loses focus, Enter), steps it, and
-   * after a form reset. A held button emits for every step. It never fires while the user types, and never when your
-   * code sets the number.
+   * Emits the new number for `v-model` after a commit (the input loses focus, Enter), after a step, and after a form
+   * reset that changes it. A held button emits for every step. It never fires while the user types, and never when
+   * your code sets the number.
+   *
+   * @remarks
+   * A field that you disable while the user types commits the text, and this fires right after the disable.
    *
    * @example
    * <NumberFieldRoot :model-value="quantity" @update:model-value="(next) => (quantity = next)">...</NumberFieldRoot>

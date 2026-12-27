@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   ViewEncapsulation,
   afterRenderEffect,
   booleanAttribute,
@@ -141,9 +142,19 @@ export class CckCheckbox extends CckCheckControlBase {
 
   constructor() {
     super();
-    effect(() => {
-      this.group?._setSubmitted(this.participation.submitted());
-    });
+    if (this.group) {
+      effect(() => {
+        if (!this.participation.submitted()) return;
+        this.group?._submitAttempted();
+        // Cleared here, the next submit is reported again. The checkbox keeps the fact for its own state.
+        this.participation.clearSubmitted();
+        this.submittedState.set(true);
+      });
+      const unregister = this.group._register(() => {
+        this.clearSubmitted();
+      });
+      inject(DestroyRef).onDestroy(unregister);
+    }
     afterRenderEffect(() => {
       const element = this.inputRef()?.nativeElement;
       if (element) element.indeterminate = this.indeterminate();

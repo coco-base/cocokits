@@ -30,12 +30,18 @@ import { FormFieldContext, useFormFieldContext } from '../internal/form-field-co
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
 import { useControllableState } from '../internal/use-controllable-state';
+import { useControlHandle } from '../internal/use-control-handle';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
-import { useFocusedFact } from '../internal/use-focused-fact';
+import { heardBlurProps, useFocusedFact } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useFileUploadConfig } from './file-upload-config';
-import { FileUploadContext, withoutReservedRender, type FileUploadContextValue } from './file-upload-context';
+import {
+  FileUploadContext,
+  firstEnabledTrigger,
+  withoutReservedRender,
+  type FileUploadContextValue,
+} from './file-upload-context';
 import type {
   FileUploadChangeDetails,
   FileUploadPart,
@@ -108,17 +114,21 @@ function FileUploadRootImpl({
     field,
     rootElement,
     'This group gets no generated id and no description from the field, and its state does not reach the field.',
+    firstEnabledTrigger,
   );
 
+  const clearFacts = (): void => {
+    setTouchedState(false);
+    setDirtyState(false);
+    setBlocked(false);
+  };
   const participation = useFormParticipation({
     elementRef: inputRef,
     getValue: () => inputRef.current?.value ?? '',
     onReset: (event) => {
       // The browser has emptied the input; the next commit writes the value into it again.
       written.current = undefined;
-      setTouchedState(false);
-      setDirtyState(false);
-      setBlocked(false);
+      clearFacts();
       if (files.length > 0) setFiles(NO_FILES, { reason: 'form-reset', event });
       setSyncs((count) => count + 1);
     },
@@ -240,25 +250,35 @@ function FileUploadRootImpl({
 
   const cancelFocus = useRef<(() => void) | undefined>(undefined);
   useEffect(() => () => cancelFocus.current?.(), []);
+  const focusTrigger = (options?: FocusOptions): void => {
+    firstEnabledTrigger(rootElement.current)?.focus(options);
+  };
   const onInvalid = (): void => {
     setBlocked(true);
-    const focusTrigger = (): void => {
-      rootElement.current?.querySelector<HTMLElement>(`.${fileUploadAnatomy.classes.trigger}:not(:disabled)`)?.focus();
-    };
     focusTrigger();
     // The browser focuses the invalid input right after the event, so the trigger takes the focus again after it.
     cancelFocus.current?.();
     if (rootElement.current !== null) {
-      cancelFocus.current = scheduleFocus(rootElement.current.ownerDocument, focusTrigger);
+      cancelFocus.current = scheduleFocus(rootElement.current.ownerDocument, () => {
+        focusTrigger();
+      });
     }
   };
 
-  const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, rootElement);
+  // Clears the facts the root tracks. The files stay, and nobody is told about a change.
+  const reset = (): void => {
+    clearFacts();
+    participation.clearSubmitted();
+  };
+  const handleRef = useControlHandle({ focus: focusTrigger, reset });
+  const ownRef = useMergedRef<HTMLElement>(rootElement, handleRef, undefined);
+  const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, ownRef);
   const props = mergeProps(
     {
       ...themeAttrs.root,
       ...toReactProps(parts.root),
       ref: mergedRef,
+      ...heardBlurProps,
       children: (
         // The parts belong to the root: only the root is the control of the field.
         <FormFieldContext.Provider value={null}>

@@ -111,6 +111,31 @@ describe('watchFieldsetDisabled', () => {
     observe.mockRestore();
   });
 
+  it('follows a fieldset in the shadow root of the element, through one observer per root', async () => {
+    const observe = vi.spyOn(MutationObserver.prototype, 'observe');
+    const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect');
+    host.innerHTML = '<input id="light" />';
+    const root = host.appendChild(document.createElement('div')).attachShadow({ mode: 'open' });
+    root.innerHTML = '<fieldset><input id="a" /><input id="b" /></fieldset>';
+    const onChange = vi.fn();
+    const stops = [
+      watchFieldsetDisabled(query('#light'), () => undefined),
+      watchFieldsetDisabled(must(root.querySelector('#a')), onChange),
+      watchFieldsetDisabled(must(root.querySelector('#b')), () => undefined),
+    ];
+    expect(observe).toHaveBeenCalledTimes(2);
+    must(root.querySelector('fieldset')).setAttribute('disabled', '');
+    await nextMicrotask();
+    expect(onChange.mock.calls).toEqual([[false], [true]]);
+    must(root.querySelector('fieldset')).removeAttribute('disabled');
+    await nextMicrotask();
+    expect(onChange.mock.calls).toEqual([[false], [true], [false]]);
+    for (const stop of stops) stop();
+    expect(disconnect).toHaveBeenCalledTimes(2);
+    disconnect.mockRestore();
+    observe.mockRestore();
+  });
+
   it('stops reporting after cleanup', async () => {
     host.innerHTML = '<fieldset><input /></fieldset>';
     const onChange = vi.fn();

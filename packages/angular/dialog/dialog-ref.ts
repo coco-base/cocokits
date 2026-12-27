@@ -53,19 +53,28 @@ export class CckDialogRef<T = unknown, R = unknown> {
   private readonly backdrop = new Subject<MouseEvent>();
   private readonly keydown = new Subject<KeyboardEvent>();
   private readonly request: CckDialogCloseRequest<R>;
+  private readonly emptyResult: R | undefined;
 
   /**
    * @param id - The id of the dialog.
    * @param disableClose - The starting value of `disableClose`.
    * @param request - Asks the dialog to close; it checks the predicate and begins the close.
    * @param replayClosed - Whether `afterClosed()` replays (a ref that is finished when it is returned).
+   * @param emptyResult - The result of every close that gives none.
    * @internal
    */
-  constructor(id: string, disableClose: boolean | undefined, request: CckDialogCloseRequest<R>, replayClosed = false) {
+  constructor(
+    id: string,
+    disableClose: boolean | undefined,
+    request: CckDialogCloseRequest<R>,
+    replayClosed = false,
+    emptyResult?: R,
+  ) {
     this.id = id;
     this.disableClose = disableClose;
     this.componentInstance = null as T;
     this.request = request;
+    this.emptyResult = emptyResult;
     this.closed = replayClosed ? new ReplaySubject<R | undefined>(1) : new Subject<R | undefined>();
   }
 
@@ -162,11 +171,11 @@ export class CckDialogRef<T = unknown, R = unknown> {
   /**
    * Begins an accepted close. Only the first counts.
    *
-   * @param result - The result of the close.
+   * @param result - The result of the close; `emptyResult` when it is `undefined`.
    * @returns Whether this was the first close.
    * @internal
    */
-  _begin(result: R | undefined): boolean {
+  _begin(result: R | undefined = this.emptyResult): boolean {
     if (this.state !== 'open') return false;
     this.state = 'closing';
     this.result = result;

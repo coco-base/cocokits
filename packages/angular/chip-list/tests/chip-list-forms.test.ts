@@ -147,6 +147,30 @@ describe('Chip list in a real form', () => {
     expect(hiddenInputs(container).map((input) => input.value)).toEqual(['Pizza']);
   });
 
+  it('reports nothing on a reset that changes nothing, also after a chip was added and removed', async () => {
+    const value = signal(['Pizza']);
+    const seen: ChipListChangeDetails[] = [];
+    const { container, fixture } = await render(
+      `<form><cck-chip-list aria-label="Dishes" [(value)]="value" (valueChangeDetails)="seen.push($event)" /></form>`,
+      { imports, componentProperties: { value, seen } },
+    );
+    const reset = async (): Promise<void> => {
+      must(container.querySelector('form')).reset();
+      await nextTask();
+      await fixture.whenStable();
+    };
+    await reset();
+    expect(seen).toEqual([]);
+    const user = userEvent.setup();
+    await user.type(textbox(), 'Salad{Enter}');
+    await user.keyboard('{Backspace}{Backspace}');
+    expect(value()).toEqual(['Pizza']);
+    expect(seen.map((details) => details.reason)).toEqual(['add', 'remove']);
+    await reset();
+    expect(seen).toHaveLength(2);
+    expect(value()).toEqual(['Pizza']);
+  });
+
   it('keeps the value when a listener cancels the reset', async () => {
     const value = signal(['Pizza']);
     const { container } = await render(

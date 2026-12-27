@@ -268,6 +268,45 @@ describe('createFormParticipation: submit', () => {
   });
 });
 
+describe('createFormParticipation: a form in a shadow root', () => {
+  /** A shadow root with a form that holds two inputs. The events are not composed, as the browser sends them. */
+  function mountShadow(): { root: ShadowRoot; form: HTMLFormElement; inputs: HTMLInputElement[] } {
+    const root = host.appendChild(document.createElement('div')).attachShadow({ mode: 'open' });
+    root.innerHTML = '<form><input name="a" value="start" /><input name="b" value="start" /></form>';
+    return { root, form: must(root.querySelector('form')), inputs: Array.from(root.querySelectorAll('input')) };
+  }
+
+  it('reports the submit and the reset once', async () => {
+    const { form, inputs } = mountShadow();
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+    });
+    const onSubmittedChange = vi.fn();
+    const onReset = vi.fn();
+    track(createFormParticipation({ element: must(inputs[0]), getValue: () => 'model', onReset, onSubmittedChange }));
+    form.requestSubmit();
+    expect(onSubmittedChange.mock.calls).toEqual([[true]]);
+    form.reset();
+    await nextTask();
+    expect(onSubmittedChange.mock.calls).toEqual([[true], [false]]);
+    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(inputs[0]?.value).toBe('model');
+  });
+
+  it('shares one pair of listeners per root and removes it with its last control', () => {
+    const { root, inputs } = mountShadow();
+    const add = vi.spyOn(root, 'addEventListener');
+    const remove = vi.spyOn(root, 'removeEventListener');
+    const [first, second] = inputs.map((element) => createFormParticipation({ element, getValue: () => '' }));
+    expect(add.mock.calls.map(([type]) => type)).toEqual(['reset', 'submit']);
+    first?.destroy();
+    first?.destroy();
+    expect(remove).not.toHaveBeenCalled();
+    second?.destroy();
+    expect(remove.mock.calls).toEqual(add.mock.calls);
+  });
+});
+
 describe('createFormParticipation: destroy', () => {
   it('can be called twice', () => {
     const { input } = mountForm();

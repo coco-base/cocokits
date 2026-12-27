@@ -66,6 +66,61 @@ describe('Radio group submitted', () => {
     expect(root.hasAttribute('data-invalid')).toBe(false);
   });
 
+  it('shows the invalid state after a submit of a novalidate form, again after a reset, and hides it on the reset', async () => {
+    const { fixture } = await render(
+      `<form aria-label="f" novalidate (submit)="$event.preventDefault()">
+        <cck-radio-group aria-label="x" required><cck-radio submitValue="a">A</cck-radio></cck-radio-group>
+      </form>`,
+      { imports },
+    );
+    const root = screen.getByRole('radiogroup');
+    const owner = screen.getByRole<HTMLFormElement>('form');
+    expect(root.hasAttribute('data-invalid')).toBe(false);
+    for (let round = 0; round < 2; round++) {
+      owner.requestSubmit();
+      await fixture.whenStable();
+      expect(root.hasAttribute('data-invalid')).toBe(true);
+      expect(root.getAttribute('aria-invalid')).toBe('true');
+      owner.reset();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await fixture.whenStable();
+      expect(root.hasAttribute('data-invalid')).toBe(false);
+    }
+  });
+
+  it('shows the invalid state again on the next submit after reset() cleared it', async () => {
+    const { fixture } = await render(
+      `<form aria-label="f" novalidate (submit)="$event.preventDefault()">
+        <cck-radio-group #group="cckRadioGroup" aria-label="x" required><cck-radio submitValue="a">A</cck-radio></cck-radio-group>
+        <button type="button" (click)="group.reset()">clear</button>
+      </form>`,
+      { imports },
+    );
+    const root = screen.getByRole('radiogroup');
+    const owner = screen.getByRole<HTMLFormElement>('form');
+    owner.requestSubmit();
+    await fixture.whenStable();
+    screen.getByText('clear').click();
+    await fixture.whenStable();
+    expect(root.hasAttribute('data-invalid')).toBe(false);
+    owner.requestSubmit();
+    await fixture.whenStable();
+    expect(root.hasAttribute('data-invalid')).toBe(true);
+  });
+
+  it('stays without the invalid state when the submit handler calls reset()', async () => {
+    const { fixture } = await render(
+      `<form aria-label="f" novalidate (submit)="$event.preventDefault(); group.reset()">
+        <cck-radio-group #group="cckRadioGroup" aria-label="x" required><cck-radio submitValue="a">A</cck-radio></cck-radio-group>
+      </form>`,
+      { imports },
+    );
+    const root = screen.getByRole('radiogroup');
+    screen.getByRole<HTMLFormElement>('form').requestSubmit();
+    await fixture.whenStable();
+    expect(root.hasAttribute('data-invalid')).toBe(false);
+  });
+
   it('shows the invalid state of an empty required group when submitted is set', async () => {
     await render(
       `<cck-radio-group aria-label="Plan" required submitted>

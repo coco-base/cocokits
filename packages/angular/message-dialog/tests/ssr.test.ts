@@ -56,6 +56,6 @@ describe('message dialogs on the server', () => {
     expect(html).toContain('<p>closed</p>');
     expect(html).not.toContain('<dialog');
     expect(html).not.toContain('cck-message-dialog');
-    expect(seen).toEqual(['closed:undefined']);
+    expect(seen).toEqual(['closed:false']);
   }, 120_000);
 });

@@ -300,3 +300,47 @@ describe('Paginator', () => {
     for (const icon of icons) expect(icon.querySelector('svg')).not.toBeNull();
   });
 });
+
+@Component({
+  imports: [...CckPaginatorImports],
+  template: `<form>
+    <cck-paginator
+      [length]="237"
+      [(pageIndex)]="pageIndex"
+      [(pageSize)]="pageSize"
+      [pageSizeOptions]="[5, 10, 25]"
+      (pageIndexChange)="log.push(['index', $event])"
+      (pageSizeChange)="log.push(['size', $event])"
+    />
+    <button type="reset">Reset</button>
+  </form>`,
+})
+class FormHost {
+  readonly pageIndex = signal(3);
+  readonly pageSize = signal<number | undefined>(10);
+  readonly log: [string, number | undefined][] = [];
+}
+
+describe('Paginator in a form', () => {
+  it('keeps the picked size, in the Select too, and emits nothing when the form resets', async () => {
+    const user = userEvent.setup();
+    const { fixture } = await render(FormHost);
+    const host = fixture.componentInstance;
+    await user.click(screen.getByRole('combobox'));
+    await user.click(await screen.findByRole('option', { name: '25' }));
+    host.log.length = 0;
+    await user.click(btn('Reset'));
+    await fixture.whenStable();
+    expect(host.log).toEqual([]);
+    expect(host.pageSize()).toBe(25);
+    expect(range()).toBe('26–50 of 237');
+    expect(screen.getByRole('combobox').textContent.trim()).toBe('25');
+    // The Select still offers the old size after the reset.
+    await user.click(screen.getByRole('combobox'));
+    await user.click(await screen.findByRole('option', { name: '10' }));
+    expect(host.log).toEqual([
+      ['size', 10],
+      ['index', 2],
+    ]);
+  });
+});

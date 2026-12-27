@@ -90,7 +90,7 @@ describe('toast output', () => {
 
   it('gives a toast with an icon a leading column, with and without an action', () => {
     const withIcon = '.cck-toast:has(.cck-toast__icon)';
-    expect(declarationsOf(css, withIcon)).toContain('grid-template-columns: auto minmax(0, 1fr) auto auto');
+    expect(declarationsOf(css, withIcon)).toContain('grid-template-columns: auto minmax(33%, 1fr) auto auto');
     expect(declarationsOf(css, `${withIcon}:not(:has(.cck-toast__action))`)).toContain(
       'grid-template-columns: auto minmax(0, 1fr) auto',
     );
@@ -99,7 +99,24 @@ describe('toast output', () => {
       'grid-column: 2',
     );
     expect(declarationsOf(css, `${withIcon} ${PLACED_ACTION}`)).toContain('grid-column: 3');
-    expect(declarationsOf(css, '.cck-toast')).toContain('grid-template-columns: minmax(0, 1fr) auto auto');
+    expect(declarationsOf(css, '.cck-toast')).toContain('grid-template-columns: minmax(33%, 1fr) auto auto');
+  });
+
+  it('gives the action a row of its own below the text in a viewport that makes the toast narrower than its size', () => {
+    // 352px of the toast and 24px of offset at both sides.
+    const media = '@media (max-width: 399.98px)';
+    expect(css).toContain(media);
+    const narrow = css.slice(css.indexOf(media));
+    const withAction = '.cck-toast:has(.cck-toast__action)';
+    expect(declarationsOf(narrow, withAction)).toContain('grid-template-columns: minmax(0, 1fr) auto;');
+    expect(declarationsOf(narrow, `${withAction}:has(.cck-toast__icon)`)).toContain(
+      'grid-template-columns: auto minmax(0, 1fr) auto;',
+    );
+    expect(declarationsOf(narrow, PLACED_ACTION)).toMatch(/grid-column: 1\/-1;\s*justify-self: start/);
+    expect(declarationsOf(narrow, `.cck-toast:has(.cck-toast__icon) ${PLACED_ACTION}`)).toContain('grid-column: 2/-1');
+    const both = '.cck-toast:has(.cck-toast__title):has(.cck-toast__description)';
+    for (const selector of [PLACED_ACTION, `${both} ${PLACED_ACTION}`])
+      expect(declarationsOfAll(narrow, selector), selector).toContain('grid-row: 4');
   });
 
   it('places the viewport on the edges its data-placement names', () => {
@@ -164,7 +181,7 @@ describe('toast output', () => {
         body.split(';').flatMap((line) => line.split(':')[0].trim() || []),
       );
       expect(
-        properties.filter((property) => !/^(grid-column|grid-row|align-self)$/.test(property)),
+        properties.filter((property) => !/^(grid-column|grid-row|align-self|justify-self)$/.test(property)),
         part,
       ).toEqual([]);
     }

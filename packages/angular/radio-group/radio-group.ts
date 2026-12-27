@@ -16,7 +16,12 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { CckDirection, IdGenerator, sortByDomOrderOf, themeAttrs } from '@cocokits/angular-core';
-import { CCK_CONTROL_GROUP, CCK_FIELD_ZONE, watchBoundControl } from '@cocokits/angular/form-control';
+import {
+  CCK_CONTROL_GROUP,
+  CCK_FIELD_ZONE,
+  CckControlGroupBase,
+  watchBoundControl,
+} from '@cocokits/angular/form-control';
 import { CckFormField } from '@cocokits/angular/form-field';
 import type { FormFieldControlContext } from '@cocokits/machines/form-field';
 import {
@@ -53,6 +58,8 @@ export interface CckRadioGroupRegistration {
   readonly required: Signal<boolean>;
   /** The radio's own `form`. */
   readonly form: Signal<string | undefined>;
+  /** Drops a submit of the owner form that the radio has not reported yet. */
+  readonly clearSubmitted: () => void;
 }
 
 /**
@@ -60,7 +67,7 @@ export interface CckRadioGroupRegistration {
  *
  * Each radio is checked while its `submitValue` equals the `value` of the group. Each radio takes the `name`, `disabled` and `required` of the group. The group works alone and inside a `cck-form-field`.
  *
- * Name the group. Inside a form field with a label, the label names it, and the hints and errors describe it. Alone, write `aria-labelledby` or `aria-label` on it as plain attributes.
+ * Name the group. Inside a form field with a label, the label names it, and the hints and errors describe it. Alone, write `aria-labelledby` or `aria-label` on it.
  *
  * The group is one tab stop. Tab moves the focus to the checked radio, or to the first enabled radio. The arrow keys move the focus and the check to the next enabled radio.
  *
@@ -111,7 +118,7 @@ export interface CckRadioGroupRegistration {
     '(focusout)': 'onFocusOut($event)',
   },
 })
-export class CckRadioGroup implements FormValueControl<string | null> {
+export class CckRadioGroup extends CckControlGroupBase implements FormValueControl<string | null> {
   /**
    * The `submitValue` of the checked radio. `null` checks no radio.
    * @remarks A value that matches no radio is kept, and no radio is checked. Changing the value from code never emits `valueChangeDetails`.
@@ -177,7 +184,7 @@ export class CckRadioGroup implements FormValueControl<string | null> {
 
   /**
    * Whether the user has left the group. Signal Forms sets this member. When not set, the group becomes touched after the focus left it once.
-   * @remarks A required group with no value, or an invalid one, shows `aria-invalid` and `data-invalid` only once it is touched. A blocked submit of its form shows them too, and a form reset clears that.
+   * @remarks A required group with no value, or an invalid one, shows `aria-invalid` and `data-invalid` only once it is touched. A submit of its form shows them too, and a form reset clears that.
    * @cckSemantic radio-group.touched
    * @cckGroup forms
    * @defaultValue false
@@ -185,7 +192,7 @@ export class CckRadioGroup implements FormValueControl<string | null> {
   readonly touched = input(false, { transform: booleanAttribute });
 
   /**
-   * Whether the user tried to submit the form that holds the group. When not set, a blocked submit of the form sets it and a form reset clears it.
+   * Whether the user tried to submit the form that holds the group. When not set, a `submit` event of the form sets it, a blocked submit too, and a form reset clears it.
    * @remarks A value you give always wins, `false` too. With controlled form state, set it to `false` on your own reset. Signal Forms turns `touched` off on a reset, which clears what the group keeps itself.
    * @cckSemantic radio-group.submitted
    * @defaultValue false
@@ -221,7 +228,7 @@ export class CckRadioGroup implements FormValueControl<string | null> {
   );
 
   private readonly touchedState = linkedSignal(() => this.touched());
-  /** Set when a radio blocked a submit of the owner form; a form reset, or `touched` off, clears it. */
+  /** Set when the owner form was submitted, or a radio blocked its submit; a form reset, or `touched` off, clears it. */
   private readonly submittedState = linkedSignal<boolean, boolean>({
     source: this.touched,
     computation: (touched, previous) => touched && (previous?.value ?? false),
@@ -235,13 +242,6 @@ export class CckRadioGroup implements FormValueControl<string | null> {
   });
   private readonly field = inject(CckFormField, { optional: true });
   private readonly control = inject(CCK_FIELD_ZONE, { optional: true }) ? undefined : this.field?._register(() => null);
-  /** The attributes the author wrote on the element; they name and describe the group. */
-  private readonly written = {
-    id: this.host.getAttribute('id') ?? undefined,
-    ariaLabel: this.host.getAttribute('aria-label') ?? undefined,
-    ariaLabelledBy: this.host.getAttribute('aria-labelledby') ?? undefined,
-    ariaDescribedBy: this.host.getAttribute('aria-describedby') ?? undefined,
-  };
   private readonly fieldContext = computed<FormFieldControlContext | undefined>(() => {
     const field = this.field;
     return field
@@ -274,7 +274,10 @@ export class CckRadioGroup implements FormValueControl<string | null> {
     loop: this.loop(),
     dir: this.direction.dir(),
     mounted: this.mounted(),
-    ...this.written,
+    id: this.id(),
+    ariaLabel: this.ariaLabel(),
+    ariaLabelledBy: this.ariaLabelledBy(),
+    ariaDescribedBy: this.ariaDescribedBy(),
   }));
 
   /** The root props, per radio what the group gives it, and the report for the field. @internal */
@@ -289,6 +292,7 @@ export class CckRadioGroup implements FormValueControl<string | null> {
   );
 
   constructor() {
+    super();
     this.control?.report(computed(() => this._parts().control));
     // A keyed reorder changes no signal the group tracks: read the DOM order after every render.
     afterEveryRender({
@@ -358,11 +362,11 @@ export class CckRadioGroup implements FormValueControl<string | null> {
   }
 
   /**
-   * A radio blocked a submit of the owner form: the invalid state shows.
+   * A radio heard a submit of the owner form, or blocked one: the invalid state shows. A `novalidate` form blocks nothing.
    *
    * @internal
    */
-  _submitBlocked(): void {
+  _submitAttempted(): void {
     this.submittedState.set(true);
   }
 
@@ -395,6 +399,8 @@ export class CckRadioGroup implements FormValueControl<string | null> {
   private clearState(): void {
     this.touchedState.set(false);
     this.submittedState.set(false);
+    // A submit that a radio heard and has not reported yet would set the state again.
+    for (const radio of untracked(this.ordered)) radio.clearSubmitted();
   }
 
   private send(event: RadioGroupEvent): void {

@@ -72,7 +72,8 @@ export interface ToggleProps {
    * The tag or component to render, in place of the `<button>`. The part keeps its state markers. It is ignored with
    * `asChild`.
    *
-   * @remarks A tag other than `button` is not a native button: it gets `aria-disabled` and no `type`.
+   * @remarks A tag other than `button` is not a native button. It gets `role="button"`, a tab stop, and Enter and
+   * Space press it. While disabled it gets `aria-disabled`, is no tab stop, and no click reaches your listeners.
    *
    * @cckSemantic none
    * @cckParity Replaces the rendered element with `as`.

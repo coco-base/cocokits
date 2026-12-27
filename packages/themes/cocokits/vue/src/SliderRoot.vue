@@ -55,7 +55,11 @@ const models = forwardModels(props, {
   },
 });
 
-const base = useTemplateRef<{ readonly element: Element | null; focus(): void; reset(): void }>('base');
+const base = useTemplateRef<{
+  readonly element: Element | null;
+  focus(options?: FocusOptions): void;
+  reset(): void;
+}>('base');
 
 defineExpose({
   /**
@@ -73,8 +77,8 @@ defineExpose({
    * @cckSemantic none
    * @remarks The handle of the root element.
    */
-  focus(): void {
-    base.value?.focus();
+  focus(options?: FocusOptions): void {
+    base.value?.focus(options);
   },
   /**
    * Clears the touched, dirty and submitted facts that the Slider tracks. The value stays, and nothing is emitted.
@@ -125,6 +129,7 @@ provideThemeOptions('slider', () => ({
     :as="as"
     :as-child="asChild"
     @value-commit="(value) => emit('valueCommit', value)"
+    @blur="(event: FocusEvent) => emit('blur', event)"
   >
     <slot />
   </BaseSliderRoot>

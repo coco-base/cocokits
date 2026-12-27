@@ -123,6 +123,7 @@ const primary = useFieldControl(
   element,
   () => parts.value.control,
   'gets no generated id and no description from the field, and its state does not reach the field',
+  (container) => container.querySelector<HTMLElement>(enabledTrigger),
 );
 
 const state = computed<FileUploadProps>(() => ({
@@ -183,9 +184,10 @@ function onChange(): void {
   else addFiles(files);
 }
 
-/** The first enabled trigger: the only focusable way into the control. */
-function focusTrigger(): void {
-  element.value?.querySelector<HTMLElement>(`.${fileUploadAnatomy.classes.trigger}:not(:disabled)`)?.focus();
+/** The first enabled trigger: the only focusable way into the control. A disabled one may be no native button. */
+const enabledTrigger = `.${fileUploadAnatomy.classes.trigger}:not(:disabled, [data-disabled])`;
+function focusTrigger(options?: FocusOptions): void {
+  element.value?.querySelector<HTMLElement>(enabledTrigger)?.focus(options);
 }
 
 let cancelFocus: (() => void) | undefined;
@@ -197,7 +199,10 @@ function onInvalid(): void {
   focusTrigger();
   // The browser focuses the invalid input right after the event, so the trigger takes the focus again after it.
   cancelFocus?.();
-  if (element.value) cancelFocus = scheduleFocus(element.value.ownerDocument, focusTrigger);
+  if (element.value)
+    cancelFocus = scheduleFocus(element.value.ownerDocument, () => {
+      focusTrigger();
+    });
 }
 
 // A value the parent sets reaches the native input; nothing is reported.
@@ -274,6 +279,34 @@ function inputNode(): VNode {
 const withInput = (hostChildren?: VNode[]): VNode[] => [...(hostChildren ?? []), inputNode()];
 
 defineExpose({
+  /**
+   * Moves the focus to the first enabled trigger. Does nothing before mount, or while every trigger is disabled.
+   *
+   * @example
+   * <FileUploadRoot ref="upload" v-model="files" aria-label="Photos">...</FileUploadRoot>
+   * <!-- In the script: const upload = useTemplateRef('upload'); then upload.value?.focus(). -->
+   *
+   * @cckSemantic file-upload.focus
+   */
+  focus(options?: FocusOptions): void {
+    focusTrigger(options);
+  },
+  /**
+   * Clears the touched, dirty and submitted state that the root keeps itself. The files do not change, and nothing is
+   * emitted.
+   *
+   * @example
+   * <FileUploadRoot ref="upload" v-model="files" aria-label="Photos">...</FileUploadRoot>
+   * <!-- In the script: const upload = useTemplateRef('upload'); then upload.value?.reset(). -->
+   *
+   * @cckSemantic file-upload.reset
+   */
+  reset(): void {
+    touchedState.value = false;
+    dirtyState.value = false;
+    blocked.value = false;
+    participation.clearSubmitted();
+  },
   /**
    * The DOM element of the root: the `<div>`, or the element of the `as` component or the `asChild` child. It is
    * `null` before mount.

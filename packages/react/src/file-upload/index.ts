@@ -8,6 +8,7 @@ export type {
   FileUploadChangeDetails,
   FileUploadChangeReason,
   FileUploadDropzoneProps,
+  FileUploadElement,
   FileUploadRejectReason,
   FileUploadRejection,
   FileUploadRenderProps,

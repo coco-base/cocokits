@@ -1,4 +1,40 @@
+import { isShadowRoot } from '@cocokits/utils';
 import { watchFieldsetDisabled } from './fieldset-disabled';
+
+type FormListener = (event: Event) => void;
+
+interface FormEvents {
+  readonly listeners: Set<FormListener>;
+  readonly dispatch: FormListener;
+}
+
+/** The `reset` and `submit` listeners of a document or a shadow root, removed when the last control leaves. */
+const formEvents = new WeakMap<Node, FormEvents>();
+
+/** Calls `listener` for every `reset` and `submit` event in `root`, through one pair of listeners per root. */
+function listenToForms(root: Document | ShadowRoot, listener: FormListener): () => void {
+  let events = formEvents.get(root);
+  if (events === undefined) {
+    const listeners = new Set<FormListener>();
+    const dispatch = (event: Event): void => {
+      for (const each of Array.from(listeners)) each(event);
+    };
+    events = { listeners, dispatch };
+    formEvents.set(root, events);
+    // In the capture phase: a listener that stops propagation cannot hide the event.
+    root.addEventListener('reset', dispatch, true);
+    root.addEventListener('submit', dispatch, true);
+  }
+  const { listeners, dispatch } = events;
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size > 0) return;
+    root.removeEventListener('reset', dispatch, true);
+    root.removeEventListener('submit', dispatch, true);
+    formEvents.delete(root);
+  };
+}
 
 /** Options shared by both modes of {@link createFormParticipation}. */
 export interface FormParticipationBaseOptions {
@@ -59,7 +95,11 @@ export interface FormParticipation {
  * and a disabling fieldset, and it writes your value to the element (`value` or `checked`).
  *
  * @remarks
- * The form is read when the event happens, so a change of the `form` attribute or a move needs no new setup.
+ * The form is read when the event happens, so a change of the `form` attribute needs no new setup. A move needs
+ * none either, inside the same document or shadow root.
+ *
+ * `submit` and `reset` are not composed, so it listens on the document or the shadow root that holds the element.
+ * One pair of listeners serves each of them.
  *
  * A reset is reported in a later task, after the browser has reset the element and every listener has run.
  * A canceled reset reports nothing.
@@ -87,7 +127,6 @@ export interface FormParticipation {
  */
 export function createFormParticipation(options: FormParticipationOptions): FormParticipation {
   const { element } = options;
-  const doc = element.ownerDocument;
   const timers = new Set<ReturnType<typeof setTimeout>>();
   let destroyed = false;
 
@@ -102,10 +141,12 @@ export function createFormParticipation(options: FormParticipationOptions): Form
     }
   };
 
-  const ownedBy = (event: Event): boolean => event.target !== null && event.target === element.form;
-
-  const onResetEvent = (event: Event): void => {
-    if (!ownedBy(event)) return;
+  const onFormEvent = (event: Event): void => {
+    if (destroyed || event.target === null || event.target !== element.form) return;
+    if (event.type === 'submit') {
+      options.onSubmittedChange?.(true);
+      return;
+    }
     const timer = setTimeout(() => {
       timers.delete(timer);
       if (destroyed || event.defaultPrevented) return;
@@ -116,19 +157,13 @@ export function createFormParticipation(options: FormParticipationOptions): Form
     timers.add(timer);
   };
 
-  const onSubmitEvent = (event: Event): void => {
-    if (ownedBy(event)) options.onSubmittedChange?.(true);
-  };
-
-  // Capture on the document: a listener that stops propagation cannot hide the event.
-  doc.addEventListener('reset', onResetEvent, true);
-  doc.addEventListener('submit', onSubmitEvent, true);
+  const root = element.getRootNode();
+  const stopFormEvents = listenToForms(isShadowRoot(root) ? root : element.ownerDocument, onFormEvent);
   const stopFieldsetWatch =
     options.onFieldsetDisabledChange === undefined
       ? undefined
       : watchFieldsetDisabled(element, options.onFieldsetDisabledChange);
 
-  const root = element.getRootNode();
   const onChangeEvent = (event: Event): void => {
     if (options.getChecked === undefined) return;
     const { element: radio, onUncheckedByGroup } = options;
@@ -147,8 +182,7 @@ export function createFormParticipation(options: FormParticipationOptions): Form
     destroy() {
       if (destroyed) return;
       destroyed = true;
-      doc.removeEventListener('reset', onResetEvent, true);
-      doc.removeEventListener('submit', onSubmitEvent, true);
+      stopFormEvents();
       if (watchGroup) root.removeEventListener('change', onChangeEvent, true);
       stopFieldsetWatch?.();
       for (const timer of timers) clearTimeout(timer);

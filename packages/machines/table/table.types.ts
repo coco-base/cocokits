@@ -207,12 +207,14 @@ export interface TableDetailRowProps extends TableClassProps {
   readonly hidden: true | undefined;
 }
 
-/** The names the author may give an expand trigger. */
-export interface TableExpandTriggerName {
+/** What the author sets on an expand trigger. */
+export interface TableExpandTriggerInput {
   /** The author's `aria-label`. */
   readonly label?: string | undefined;
   /** The author's `aria-labelledby`. */
   readonly labelledby?: string | undefined;
+  /** The author's `disabled`. It turns off this trigger only; the trigger of a disabled row is always disabled. */
+  readonly disabled?: boolean | undefined;
 }
 
 /** Options of {@link nextTableSort}. */

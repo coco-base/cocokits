@@ -260,8 +260,7 @@ export class CckSelect<V = string> extends CckSelectInputs<V> implements FormVal
   /**
    * Whether a check of the value is still running. Signal Forms sets this member while an asynchronous validator runs.
    * @cckGroup forms
-   * @cckSemantic none
-   * @cckParity Signal Forms bind this input.
+   * @cckSemantic select.pending
    * @defaultValue false
    */
   override readonly pending = input(false, { transform: booleanAttribute });

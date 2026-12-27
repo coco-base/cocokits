@@ -318,6 +318,28 @@ export class CckFileUpload extends CckFormControlBase implements FormValueContro
     });
   }
 
+  /**
+   * Moves the focus to the first enabled trigger. Signal Forms calls it to focus the first invalid field.
+   * @example
+   * // control = viewChild.required(<your form control class>)
+   * this.control().focus();
+   * @cckSemantic file-upload.focus
+   */
+  override focus(options?: FocusOptions): void {
+    super.focus(options);
+  }
+
+  /**
+   * Clears the touched, dirty and submitted state that the control keeps itself. It does not change the value. Signal Forms calls it when the field resets.
+   * @example
+   * // control = viewChild.required(<your form control class>)
+   * this.control().reset();
+   * @cckSemantic file-upload.reset
+   */
+  override reset(): void {
+    super.reset();
+  }
+
   /** The first enabled trigger, the only focusable way into the control. */
   protected controlElement(): HTMLElement | null {
     return this.element.querySelector<HTMLElement>(`.${fileUploadAnatomy.classes.trigger}:not(:disabled)`);
