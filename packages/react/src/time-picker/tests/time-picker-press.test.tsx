@@ -297,9 +297,12 @@ describe('a TimePicker in a shadow root', () => {
     await user.click(find('.cck-time-picker__trigger'));
     expect(deepActiveElement(document)).toBe(find('.cck-time-picker__trigger'));
     expect(find('.cck-time-picker').dataset.state).toBe('open');
+    const focus = vi.spyOn(find('[role="spinbutton"]'), 'focus');
     rerender(view(true));
     await act(nextTask);
     expect(deepActiveElement(document)).toBe(find('[role="spinbutton"]'));
+    // The segment is not editable: without the option it shows no focus after a press.
+    expect(focus.mock.calls).toEqual([[{ focusVisible: true }]]);
     expect(find('.cck-time-picker').dataset.state).toBe('closed');
     expect(onBlur).not.toHaveBeenCalled();
     expect(find('.cck-time-picker').hasAttribute('data-touched')).toBe(false);

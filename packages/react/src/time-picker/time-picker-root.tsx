@@ -231,7 +231,7 @@ function TimePickerRootImpl({
       deepActiveElement(trigger.ownerDocument) === trigger &&
       rootProps['data-readonly'] !== undefined
     ) {
-      root?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();
+      root?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus({ focusVisible: true });
     }
   }, [interactive, trigger, root, rootProps]);
 
