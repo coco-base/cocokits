@@ -41,7 +41,7 @@ function TableRootImpl({
   sortDisableClear: sortDisableClearProp,
   expandedKeys: keysProp,
   defaultExpandedKeys,
-  onExpandedChange,
+  onExpandedKeysChange,
   expandMode,
   rowConfig: rowConfigProp,
   labels: labelsProp,
@@ -66,7 +66,7 @@ function TableRootImpl({
   const [expandedKeys, setExpandedKeys] = useControllableState<readonly string[], TableChangeDetails>({
     value: keysProp,
     defaultValue: defaultExpandedKeys ?? NO_KEYS,
-    onChange: onExpandedChange,
+    onChange: onExpandedKeysChange,
     name: '<Table.Root expandedKeys>',
   });
 
@@ -105,7 +105,7 @@ function TableRootImpl({
  *
  * The table never sorts your rows. Give `useTableData` the data and bind its `sort`, or sort with `sortRows`.
  *
- * Control the sort with `sort` and `onSortChange`, and the expanded rows with `expandedKeys` and `onExpandedChange`.
+ * Control the sort with `sort` and `onSortChange`, and the expanded rows with `expandedKeys` and `onExpandedKeysChange`.
  * Or set `defaultSort` and `defaultExpandedKeys` and let the table keep them.
  *
  * @example

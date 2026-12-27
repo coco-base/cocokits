@@ -15,18 +15,18 @@ const expanded = (): (string | null)[] => triggers().map((trigger) => trigger.ge
 
 describe('Table expandMode', () => {
   it('closes the open row when another opens, with one change event of the new list', async () => {
-    const onExpandedChange = vi.fn<(keys: readonly string[], details: TableChangeDetails) => void>();
-    render(<Example expandMode="single" onExpandedChange={onExpandedChange} />);
+    const onExpandedKeysChange = vi.fn<(keys: readonly string[], details: TableChangeDetails) => void>();
+    render(<Example expandMode="single" onExpandedKeysChange={onExpandedKeysChange} />);
     await userEvent.click(triggers()[0]);
     await userEvent.click(triggers()[1]);
     expect(expanded()).toEqual(['false', 'true']);
     expect(document.getElementById(triggers()[0].getAttribute('aria-controls') ?? '')?.hasAttribute('hidden')).toBe(
       true,
     );
-    expect(onExpandedChange).toHaveBeenCalledTimes(2);
-    expect(onExpandedChange.mock.calls[1]?.[0]).toEqual(['b']);
+    expect(onExpandedKeysChange).toHaveBeenCalledTimes(2);
+    expect(onExpandedKeysChange.mock.calls[1]?.[0]).toEqual(['b']);
     await userEvent.click(triggers()[1]);
-    expect(onExpandedChange.mock.calls[2]?.[0]).toEqual([]);
+    expect(onExpandedKeysChange.mock.calls[2]?.[0]).toEqual([]);
   });
 
   it('keeps every opened row with multiple, the default', async () => {

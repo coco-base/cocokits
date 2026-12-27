@@ -48,9 +48,9 @@ describe('Table development messages', () => {
 
   it('logs one error for an expand trigger in a row without a value, and the click does nothing', async () => {
     const { error } = spies();
-    const onExpandedChange = vi.fn();
+    const onExpandedKeysChange = vi.fn();
     render(
-      <Table.Root aria-label="t" onExpandedChange={onExpandedChange}>
+      <Table.Root aria-label="t" onExpandedKeysChange={onExpandedKeysChange}>
         <Table.Body>
           <Table.Row>
             <Table.Cell>
@@ -61,7 +61,7 @@ describe('Table development messages', () => {
       </Table.Root>,
     );
     await userEvent.click(must(document.querySelector('.cck-table__expand-trigger')));
-    expect(onExpandedChange).not.toHaveBeenCalled();
+    expect(onExpandedKeysChange).not.toHaveBeenCalled();
     expect(error).toHaveBeenCalledTimes(1);
     expect(String(error.mock.calls[0]?.[0])).toMatch(/^CocoKits:/);
   });

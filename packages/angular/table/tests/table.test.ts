@@ -258,3 +258,73 @@ describe('Table row facts', () => {
     expect(must(rowB).hasAttribute('data-disabled')).toBe(true);
   });
 });
+
+@Component({
+  imports: [...CckTableImports],
+  template: `
+    <table cckTable aria-label="Orders" [(expandedKeys)]="expanded">
+      <thead cckTableHeader>
+        <tr cckTableHeaderRow>
+          <th cckTableHeaderCell [scope]="scope()">Order</th>
+          <th cckTableHeaderCell scope="colgroup">Open</th>
+        </tr>
+      </thead>
+      <tbody cckTableBody>
+        @for (key of keys; track key) {
+          <tr cckTableRow [value]="key">
+            <td cckTableCell>
+              <button cckTableExpandTrigger [disabled]="locked()" [aria-label]="'Show order ' + key"></button>
+              <button cckTableExpandTrigger disabled [aria-labelledby]="'name-' + key"></button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  `,
+})
+class BoundHost {
+  protected readonly keys = ['a', 'b'];
+  readonly expanded = signal<readonly string[]>([]);
+  readonly locked = signal(false);
+  readonly scope = signal<string | undefined>('colgroup');
+}
+
+describe('Table bound attributes', () => {
+  const trigger = (index: number): HTMLButtonElement =>
+    must(document.querySelectorAll<HTMLButtonElement>(`.${classes.expandTrigger}`)[index]);
+
+  it('names each expand trigger by its bound aria-label or aria-labelledby', async () => {
+    await render(BoundHost);
+    expect(trigger(0).getAttribute('aria-label')).toBe('Show order a');
+    expect(trigger(2).getAttribute('aria-label')).toBe('Show order b');
+    expect(trigger(1).getAttribute('aria-labelledby')).toBe('name-a');
+    expect(trigger(1).hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('disables one expand trigger with a bound disabled, without its row', async () => {
+    const user = userEvent.setup();
+    const { fixture } = await render(BoundHost);
+    const host = fixture.componentInstance;
+    expect(trigger(0).disabled).toBe(false);
+    expect(trigger(1).disabled).toBe(true);
+    host.locked.set(true);
+    await fixture.whenStable();
+    expect(trigger(0).disabled).toBe(true);
+    expect(trigger(0).hasAttribute('data-disabled')).toBe(true);
+    expect(query(classes.row).hasAttribute('data-disabled')).toBe(false);
+    await user.click(trigger(0));
+    expect(host.expanded()).toEqual([]);
+    host.locked.set(false);
+    await fixture.whenStable();
+    await user.click(trigger(0));
+    expect(host.expanded()).toEqual(['a']);
+  });
+
+  it('reads a bound and a written scope of a header cell, and falls back to col', async () => {
+    const { fixture } = await render(BoundHost);
+    expect(headerCells().map((cell) => cell.getAttribute('scope'))).toEqual(['colgroup', 'colgroup']);
+    fixture.componentInstance.scope.set(undefined);
+    await fixture.whenStable();
+    expect(headerCells().map((cell) => cell.getAttribute('scope'))).toEqual(['col', 'colgroup']);
+  });
+});

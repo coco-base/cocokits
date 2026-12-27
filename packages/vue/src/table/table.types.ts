@@ -391,7 +391,8 @@ export type TableCellProps = NoProps;
 
 /**
  * The button in a row that shows or hides its detail row. It renders a `<button type="button">` with
- * `aria-expanded` and `aria-controls`, and the native `disabled` while its row is disabled.
+ * `aria-expanded` and `aria-controls`, and the native `disabled` while its row is disabled or you write `disabled`
+ * on it.
  *
  * Its name is your `aria-label`, else `labels.expandTrigger` (`'Toggle details'`), and none when you give an
  * `aria-labelledby`. It does nothing in a row without a `value`.

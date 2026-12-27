@@ -318,6 +318,16 @@ describe('expand trigger and detail row', () => {
     expect(trigger(base({ rowConfig: () => ({ disabled: true }) }), { value: 'r' }).disabled).toBe(true);
   });
 
+  it('disables a trigger that is disabled itself, and its click sends nothing', () => {
+    const send = vi.fn();
+    const own = getTableExpandTriggerProps(base(), { value: 'r' }, { disabled: true }, send);
+    expect(own).toMatchObject({ disabled: true, 'data-disabled': '' });
+    own.onClick(event);
+    expect(send).not.toHaveBeenCalled();
+    // An own `false` does not enable the trigger of a disabled row.
+    expect(trigger(base(), { value: 'r', disabled: true }, { disabled: false }).disabled).toBe(true);
+  });
+
   it('names the trigger: default, instance labels, the author label, none for labelledby', () => {
     const name = (state: TableState, own = {}) => trigger(state, { value: 'r' }, own)['aria-label'];
     expect(defaultTableLabels.expandTrigger).toBe('Toggle details');

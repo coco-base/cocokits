@@ -21,7 +21,7 @@ export type {
   TableSortDirection,
 };
 
-/** What `onSortChange` and `onExpandedChange` receive besides the value: the `reason` and the `event`. */
+/** What `onSortChange` and `onExpandedKeysChange` receive besides the value: the `reason` and the `event`. */
 export type TableChangeDetails = ChangeDetails<TableChangeReason>;
 
 /** The state of the Container that the function form of `render` receives. The Container has no state. */
@@ -39,7 +39,7 @@ export interface TableSortTriggerState {
 export interface TableExpandTriggerState {
   /** Whether the row of the trigger is expanded. */
   readonly expanded: boolean;
-  /** Whether the row of the trigger is disabled. */
+  /** Whether the trigger is disabled, by itself or by its row. */
   readonly disabled: boolean;
 }
 
@@ -120,7 +120,7 @@ export interface TableRootProps extends Omit<ComponentPropsWithRef<'table'>, 'co
   readonly sortDisableClear?: boolean | undefined;
   /**
    * The `value` of every expanded row. Setting it makes the expansion controlled. If you do not update it after
-   * `onExpandedChange`, the old value stays.
+   * `onExpandedKeysChange`, the old value stays.
    *
    * When not set, the table keeps its own list, which starts as `defaultExpandedKeys`.
    *
@@ -146,11 +146,11 @@ export interface TableRootProps extends Omit<ComponentPropsWithRef<'table'>, 'co
    *
    * @example
    * const [keys, setKeys] = useState<readonly string[]>([]);
-   * <Table.Root expandedKeys={keys} onExpandedChange={(next) => setKeys(next)}>...</Table.Root>
+   * <Table.Root expandedKeys={keys} onExpandedKeysChange={(next) => setKeys(next)}>...</Table.Root>
    * @cckSemantic table.expandedKeysChange
    * @cckParity Not available in every framework.
    */
-  readonly onExpandedChange?: ((expandedKeys: readonly string[], details: TableChangeDetails) => void) | undefined;
+  readonly onExpandedKeysChange?: ((expandedKeys: readonly string[], details: TableChangeDetails) => void) | undefined;
   /**
    * Whether opening a row closes the others. With `'single'` one row is open at a time.
    *
@@ -295,7 +295,7 @@ export interface TableRowProps extends Omit<ComponentPropsWithRef<'tr'>, 'color'
 }
 
 /** Props of the {@link TableExpandTrigger}. Native button props pass through. */
-export interface TableExpandTriggerProps extends Omit<ComponentPropsWithRef<'button'>, 'color' | 'value' | 'disabled'> {
+export interface TableExpandTriggerProps extends Omit<ComponentPropsWithRef<'button'>, 'color' | 'value'> {
   /**
    * The content of the trigger. When not set, the trigger shows the icon of the theme, else a default chevron.
    *

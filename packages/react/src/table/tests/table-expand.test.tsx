@@ -46,7 +46,7 @@ describe('Table expansion', () => {
   });
 
   it('reports the new list with the reason user and not for a change the parent makes', async () => {
-    const onExpandedChange = vi.fn();
+    const onExpandedKeysChange = vi.fn();
     function Parent(): React.ReactElement {
       const [keys, setKeys] = useState<readonly string[]>([]);
       return (
@@ -58,17 +58,17 @@ describe('Table expansion', () => {
           >
             all
           </button>
-          <Example expandedKeys={keys} onExpandedChange={onExpandedChange} />
+          <Example expandedKeys={keys} onExpandedKeysChange={onExpandedKeysChange} />
         </>
       );
     }
     render(<Parent />);
     await userEvent.click(screen.getByRole('button', { name: 'all' }));
-    expect(onExpandedChange).not.toHaveBeenCalled();
+    expect(onExpandedKeysChange).not.toHaveBeenCalled();
     expect(detail('b').hasAttribute('hidden')).toBe(false);
     await userEvent.click(triggers()[0]);
-    expect(onExpandedChange).toHaveBeenCalledTimes(1);
-    const [keys, details] = onExpandedChange.mock.calls[0] as [string[], { reason: string }];
+    expect(onExpandedKeysChange).toHaveBeenCalledTimes(1);
+    const [keys, details] = onExpandedKeysChange.mock.calls[0] as [string[], { reason: string }];
     expect(keys).toEqual(['b']);
     expect(details.reason).toBe('user');
   });
@@ -80,16 +80,45 @@ describe('Table expansion', () => {
   });
 
   it('disables the expand trigger of a disabled row, also from rowConfig, and an own false wins over rowConfig', async () => {
-    const onExpandedChange = vi.fn();
-    const { rerender } = render(<Example onExpandedChange={onExpandedChange} secondRow={{ disabled: true }} />);
+    const onExpandedKeysChange = vi.fn();
+    const { rerender } = render(<Example onExpandedKeysChange={onExpandedKeysChange} secondRow={{ disabled: true }} />);
     expect((triggers()[1] as HTMLButtonElement).disabled).toBe(true);
     expect(triggers()[1]?.hasAttribute('data-disabled')).toBe(true);
     await userEvent.click(triggers()[1]);
-    expect(onExpandedChange).not.toHaveBeenCalled();
+    expect(onExpandedKeysChange).not.toHaveBeenCalled();
     const config = (): { disabled: boolean } => ({ disabled: true });
     rerender(<Example rowConfig={config} secondRow={{ disabled: false }} />);
     expect((triggers()[0] as HTMLButtonElement).disabled).toBe(true);
     expect((triggers()[1] as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('disables one expand trigger with its own disabled, without its row', async () => {
+    const onExpandedKeysChange = vi.fn();
+    const states: boolean[] = [];
+    const { rerender } = render(
+      <Example onExpandedKeysChange={onExpandedKeysChange} expandTrigger={{ disabled: true }} />,
+    );
+    const [first] = triggers() as HTMLButtonElement[];
+    expect(first.disabled).toBe(true);
+    expect(first.hasAttribute('data-disabled')).toBe(true);
+    expect(document.querySelector('.cck-table__row')?.hasAttribute('data-disabled')).toBe(false);
+    await userEvent.click(first);
+    expect(onExpandedKeysChange).not.toHaveBeenCalled();
+    rerender(
+      <Example
+        expandTrigger={{
+          disabled: true,
+          render: (props, state) => {
+            states.push(state.disabled);
+            return <button {...props} />;
+          },
+        }}
+      />,
+    );
+    expect(states.at(-1)).toBe(true);
+    rerender(<Example expandTrigger={{ disabled: false }} secondRow={{ disabled: true }} />);
+    expect((triggers()[0] as HTMLButtonElement).disabled).toBe(false);
+    expect((triggers()[1] as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('names the trigger by labels, then by the instance labels, then by aria-label, and not at all with aria-labelledby', () => {

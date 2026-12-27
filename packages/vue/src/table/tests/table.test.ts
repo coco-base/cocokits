@@ -173,6 +173,17 @@ describe('Table expansion', () => {
     expect(onUpdate).toHaveBeenCalledWith(['a', 'b']);
   });
 
+  it('disables one trigger with its own disabled, without its row', async () => {
+    const onUpdate = vi.fn();
+    mountView(tableView({ expandTrigger: { disabled: true }, root: { 'onUpdate:expandedKeys': onUpdate } }));
+    const trigger = must('.cck-table__expand-trigger');
+    expect(trigger.hasAttribute('disabled')).toBe(true);
+    expect(trigger.hasAttribute('data-disabled')).toBe(true);
+    expect(must('.cck-table__row').hasAttribute('data-disabled')).toBe(false);
+    await userEvent.click(trigger);
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
   it('disables the trigger of a disabled row and marks the row', async () => {
     mountView(tableView({ secondRow: { disabled: true } }));
     const trigger = must('.cck-table__expand-trigger', 1);

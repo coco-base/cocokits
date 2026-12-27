@@ -42,7 +42,8 @@ export const tableMeta: ComponentMeta<keyof typeof tableAnatomy.parts> = {
         'The row has an `index`: `even` when it is 0, 2, 4 and so on, `odd` otherwise. A row without an `index` has none.',
     },
     'data-disabled': {
-      setWhen: 'The row is disabled: its `disabled` is set, or, when it is not set, `rowConfig` returns `disabled`.',
+      setWhen:
+        'The row is disabled: its `disabled` is set, or, when it is not set, `rowConfig` returns `disabled`; on the expand trigger, its row or the trigger itself is disabled.',
     },
   },
   roles: {

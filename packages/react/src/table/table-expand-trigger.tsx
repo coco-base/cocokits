@@ -23,7 +23,7 @@ interface ElementProps {
 }
 
 /** The attributes that state the row; a consumer value can never replace them. */
-const RESERVED = ['aria-expanded', 'aria-controls', 'disabled', 'data-expanded', 'data-disabled'];
+const RESERVED = ['aria-expanded', 'aria-controls', 'data-expanded', 'data-disabled'];
 
 const NO_ROW: TableRowInput = {};
 
@@ -33,6 +33,7 @@ function TableExpandTriggerImpl({
   children,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
+  disabled: ownDisabled = false,
   ...rest
 }: TableExpandTriggerProps): ReactElement {
   const { state, send } = useTableContext('Table.ExpandTrigger');
@@ -46,8 +47,13 @@ function TableExpandTriggerImpl({
     console.error(tableMessages.expandTriggerWithoutValue);
   });
 
-  const trigger = getTableExpandTriggerProps(state, row, { label: ariaLabel, labelledby: ariaLabelledby }, send);
-  const { expanded, disabled } = resolveTableRow(state, row);
+  const trigger = getTableExpandTriggerProps(
+    state,
+    row,
+    { label: ariaLabel, labelledby: ariaLabelledby, disabled: ownDisabled },
+    send,
+  );
+  const { expanded } = resolveTableRow(state, row);
   const elementRef = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
   const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, undefined);
   const ours = {
@@ -63,13 +69,16 @@ function TableExpandTriggerImpl({
     ...own,
     children: iconName === undefined ? children : <SvgIcon iconName={iconName} />,
   }) as unknown as TableRenderProps;
-  return renderElement<TableRenderProps, TableExpandTriggerState>(render, 'button', props, { expanded, disabled });
+  return renderElement<TableRenderProps, TableExpandTriggerState>(render, 'button', props, {
+    expanded,
+    disabled: trigger.disabled === true,
+  });
 }
 
 /**
  * The button in a row that shows or hides its detail row. It renders a `<button type="button">` with
- * `aria-expanded` and `aria-controls`, and the native `disabled` while its row is disabled. Native button props
- * pass through, and `ref` reaches the element.
+ * `aria-expanded` and `aria-controls`, and the native `disabled` while its row or the trigger itself is
+ * disabled. Native button props pass through, and `ref` reaches the element.
  *
  * Its name is your `aria-label`, else `labels.expandTrigger` (`'Toggle details'`), and none when you give an
  * `aria-labelledby`. It does nothing in a row without a `value`.

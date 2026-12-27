@@ -2,7 +2,6 @@ import {
   Component,
   Directive,
   ElementRef,
-  HostAttributeToken,
   ViewEncapsulation,
   afterNextRender,
   computed,
@@ -21,7 +20,7 @@ import {
 import { injectCckTable } from './table';
 
 /**
- * A header cell, on a native `th`. It has `scope="col"` unless you write another `scope`.
+ * A header cell, on a native `th`. It has `scope="col"` unless you set another `scope`.
  *
  * Give it a `column` to make a sort trigger inside it sort that column. While its column is the sorted one, the cell has `aria-sort` and `data-sort-direction`.
  *
@@ -49,11 +48,18 @@ export class CckTableHeaderCell {
    */
   readonly column = input<string | undefined>(undefined);
 
+  /**
+   * The cells this header names, as the native `scope`. When not set, it is `col`.
+   * @defaultValue 'col'
+   * @cckSemantic none
+   * @cckParity The native attribute.
+   */
+  readonly scope = input<string | undefined>(undefined);
+
   private readonly table = injectCckTable('th[cckTableHeaderCell]');
-  private readonly scope = inject(new HostAttributeToken('scope'), { optional: true }) ?? undefined;
 
   /** The props of the header cell. */
-  protected readonly props = computed(() => getTableHeaderCellProps(this.table._state(), this.column(), this.scope));
+  protected readonly props = computed(() => getTableHeaderCellProps(this.table._state(), this.column(), this.scope()));
 
   constructor() {
     bindAttrs(inject<ElementRef<Element>>(ElementRef).nativeElement, () => this.table._theme().headerCell);

@@ -2,7 +2,6 @@ import {
   Component,
   Directive,
   ElementRef,
-  HostAttributeToken,
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
@@ -111,8 +110,8 @@ export class CckTableRow {
 /**
  * The button in a row that shows or hides the detail row with the same `value`. It sets `aria-expanded` and `aria-controls`.
  *
- * Without content it shows an icon that your theme names. Its name is `labels.expandTrigger` unless you write `aria-label` or `aria-labelledby`.
- * A disabled row disables it. It needs a row with a `value`; in development it logs an error without one.
+ * Without content it shows an icon that your theme names. Its name is `labels.expandTrigger` unless you set `aria-label` or `aria-labelledby`.
+ * A disabled row disables it, and `disabled` turns off this button only. It needs a row with a `value`; in development it logs an error without one.
  *
  * @example
  * <button cckTableExpandTrigger aria-label="Show order 1042"></button>
@@ -130,7 +129,8 @@ export class CckTableRow {
     '[attr.aria-expanded]': 'props()["aria-expanded"]',
     '[attr.aria-controls]': 'props()["aria-controls"] ?? null',
     '[attr.aria-label]': 'props()["aria-label"] ?? null',
-    '[attr.disabled]': 'props().disabled || authorDisabled ? "" : null',
+    '[attr.aria-labelledby]': 'ariaLabelledBy() ?? null',
+    '[attr.disabled]': 'props().disabled ? "" : null',
     '[attr.data-expanded]': 'props()["data-expanded"] ?? null',
     '[attr.data-disabled]': 'props()["data-disabled"] ?? null',
     '(click)': 'props().onClick($event)',
@@ -142,13 +142,33 @@ export class CckTableRow {
   `,
 })
 export class CckTableExpandTrigger {
+  /**
+   * The accessible name of the button, as `aria-label`. When not set, the `labels.expandTrigger` of the table names it.
+   * @example
+   * <button cckTableExpandTrigger [aria-label]="'Show order ' + order.id"></button>
+   * @cckSemantic none
+   * @cckParity The native attribute.
+   */
+  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+
+  /**
+   * The ids of the elements that name the button, as `aria-labelledby`. It replaces the default name. When not set,
+   * `aria-label` or the `labels.expandTrigger` of the table names it.
+   * @cckSemantic none
+   * @cckParity The native attribute.
+   */
+  readonly ariaLabelledBy = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
+
+  /**
+   * Whether this button is disabled. Its row stays enabled. The button of a disabled row is always disabled.
+   * @defaultValue false
+   * @cckSemantic none
+   * @cckParity The native attribute.
+   */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   private readonly table = injectCckTable('button[cckTableExpandTrigger]');
   private readonly row = inject(CckTableRow, { optional: true });
-  private readonly label = inject(new HostAttributeToken('aria-label'), { optional: true }) ?? undefined;
-  private readonly labelledby = inject(new HostAttributeToken('aria-labelledby'), { optional: true }) ?? undefined;
-
-  /** Whether the author wrote `disabled` on the button. */
-  protected readonly authorDisabled = inject(new HostAttributeToken('disabled'), { optional: true }) !== null;
 
   /** The theme's icon when registered, else the default. */
   protected readonly iconName = injectPartIconName(tableAnatomy.block, 'expandTrigger');
@@ -158,7 +178,7 @@ export class CckTableExpandTrigger {
     getTableExpandTriggerProps(
       this.table._state(),
       this.row?._input() ?? {},
-      { label: this.label, labelledby: this.labelledby },
+      { label: this.ariaLabel(), labelledby: this.ariaLabelledBy(), disabled: this.disabled() },
       (event) => {
         this.table._send(event);
       },

@@ -6,7 +6,7 @@ import type {
   TableDetailRowProps,
   TableEvent,
   TableExpandMode,
-  TableExpandTriggerName,
+  TableExpandTriggerInput,
   TableExpandTriggerProps,
   TableHeaderCellProps,
   TableLabels,
@@ -224,7 +224,7 @@ export function getTableRowProps(state: TableState, row: TableRowInput): TableRo
   };
 }
 
-function expandTriggerLabel(state: TableState, name: TableExpandTriggerName): string | undefined {
+function expandTriggerLabel(state: TableState, name: TableExpandTriggerInput): string | undefined {
   if (name.label !== undefined) return name.label;
   if (name.labelledby !== undefined) return undefined;
   return state.labels?.expandTrigger ?? defaultTableLabels.expandTrigger;
@@ -232,27 +232,28 @@ function expandTriggerLabel(state: TableState, name: TableExpandTriggerName): st
 
 /**
  * Computes the props of an expand trigger. Pure. The click handler sends nothing for a row without a `value`, a
- * disabled row, or a click that was already handled.
+ * disabled row or trigger, or a click that was already handled.
  *
  * @param state - The table state.
  * @param row - What the author set on the row around the trigger.
- * @param name - The name the author gave the trigger.
+ * @param own - What the author set on the trigger.
  * @param send - Receives the click event; pass it to {@link transitionTable}.
  * @returns The expand trigger props.
  */
 export function getTableExpandTriggerProps(
   state: TableState,
   row: TableRowInput,
-  name: TableExpandTriggerName,
+  own: TableExpandTriggerInput,
   send: (event: TableEvent) => void,
 ): TableExpandTriggerProps {
-  const { value, expanded, disabled } = resolveTableRow(state, row);
+  const { value, expanded, disabled: rowDisabled } = resolveTableRow(state, row);
+  const disabled = rowDisabled || own.disabled === true;
   return {
     class: classes.expandTrigger,
     type: 'button',
     'aria-expanded': expanded ? 'true' : 'false',
     'aria-controls': value === undefined ? undefined : tableDetailRowId(state.id, value),
-    'aria-label': expandTriggerLabel(state, name),
+    'aria-label': expandTriggerLabel(state, own),
     disabled: disabled ? true : undefined,
     'data-expanded': dataAttr(expanded),
     'data-disabled': dataAttr(disabled),
