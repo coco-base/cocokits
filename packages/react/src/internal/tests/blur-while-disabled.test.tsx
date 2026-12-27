@@ -5,8 +5,16 @@ import { useLayoutEffect, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Autocomplete } from '../../autocomplete';
 import { stubTopLayer } from '../../autocomplete/tests/fixtures';
+import { Checkbox } from '../../checkbox';
+import { CheckboxGroup } from '../../checkbox-group';
 import { ChipList } from '../../chip-list';
+import { FormField } from '../../form-field';
+import { Label } from '../../label';
 import { NumberField } from '../../number-field';
+import { Radio } from '../../radio';
+import { RadioGroup } from '../../radio-group';
+import { Toggle } from '../../toggle';
+import { ToggleGroup } from '../../toggle-group';
 import { must, nextTask } from './choice-fixtures';
 import { rows, tree } from './disabled-while-focused-fixtures';
 
@@ -165,5 +173,88 @@ describe('the blur work of a control that a fieldset disables while it has the f
     await settle();
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenCalledWith(['a', 'bb'], expect.objectContaining({ reason: 'add' }));
+  });
+});
+
+describe('the blur work of a group whose focused item a fieldset disables', () => {
+  interface GroupRow {
+    readonly name: string;
+    readonly target: string;
+    readonly group: (onBlur: () => void, onItemBlur: () => void) => ReactElement;
+  }
+  const groups: readonly GroupRow[] = [
+    {
+      name: 'RadioGroup',
+      target: 'input',
+      group: (onBlur, onItemBlur) => (
+        <RadioGroup onBlur={onBlur}>
+          <Radio value="a" onBlur={onItemBlur}>
+            A
+          </Radio>
+          <Radio value="b">B</Radio>
+        </RadioGroup>
+      ),
+    },
+    {
+      name: 'CheckboxGroup',
+      target: 'input',
+      group: (onBlur, onItemBlur) => (
+        <CheckboxGroup onBlur={onBlur}>
+          <Checkbox value="a" onBlur={onItemBlur}>
+            A
+          </Checkbox>
+          <Checkbox value="b">B</Checkbox>
+        </CheckboxGroup>
+      ),
+    },
+    {
+      name: 'ToggleGroup',
+      target: 'button',
+      group: (onBlur, onItemBlur) => (
+        <ToggleGroup onBlur={onBlur}>
+          <Toggle value="a" onBlur={onItemBlur}>
+            A
+          </Toggle>
+          <Toggle value="b">B</Toggle>
+        </ToggleGroup>
+      ),
+    },
+  ];
+  const inField = (group: ReactElement, disabled: boolean): ReactElement => (
+    <fieldset disabled={disabled}>
+      <FormField data-testid="field" label={<Label>Name</Label>}>
+        {group}
+      </FormField>
+    </fieldset>
+  );
+
+  it.each(groups)('$name: runs once, after the commit, when React ignored the blur', async ({ target, group }) => {
+    const onBlur = vi.fn();
+    const onItemBlur = vi.fn();
+    const setDisabled = setup((disabled) => inField(group(onBlur, onItemBlur), disabled), target);
+    const field = screen.getByTestId('field');
+    setDisabled(true);
+    await settle();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onItemBlur).toHaveBeenCalledTimes(1);
+    expect(field.hasAttribute('data-touched')).toBe(true);
+    setDisabled(false);
+    await settle();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onItemBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(groups)('$name: runs once for a blur that React heard', async ({ target, group }) => {
+    const onBlur = vi.fn();
+    const onItemBlur = vi.fn();
+    render(inField(group(onBlur, onItemBlur), false));
+    const item = must(screen.getByTestId('field').querySelector<HTMLElement>(target));
+    act(() => {
+      item.focus();
+      item.blur();
+    });
+    await settle();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onItemBlur).toHaveBeenCalledTimes(1);
   });
 });
