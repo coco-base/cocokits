@@ -142,12 +142,12 @@ describe('Tree keys', () => {
 
   it('opens an expandable node with no children and renders no child', async () => {
     const user = userEvent.setup();
-    const onExpandedChange = vi.fn();
-    render(<Example onExpandedChange={onExpandedChange} />);
+    const onExpandedKeysChange = vi.fn();
+    render(<Example onExpandedKeysChange={onExpandedKeysChange} />);
     item('lazy').focus();
     await user.keyboard('{ArrowRight}');
     expect(item('lazy').getAttribute('aria-expanded')).toBe('true');
-    expect(onExpandedChange).toHaveBeenCalledTimes(1);
+    expect(onExpandedKeysChange).toHaveBeenCalledTimes(1);
     expect(keys()).toEqual(['src', 'docs', 'lazy', 'locked', 'zeta']);
   });
 
@@ -189,11 +189,11 @@ describe('Tree keys', () => {
 
   it('opens every enabled expandable sibling with the star key', async () => {
     const user = userEvent.setup();
-    const onExpandedChange = vi.fn();
-    render(<Example onExpandedChange={onExpandedChange} />);
+    const onExpandedKeysChange = vi.fn();
+    render(<Example onExpandedKeysChange={onExpandedKeysChange} />);
     item('src').focus();
     await user.keyboard('*');
-    expect(onExpandedChange).toHaveBeenCalledTimes(1);
+    expect(onExpandedKeysChange).toHaveBeenCalledTimes(1);
     expect(item('src').getAttribute('aria-expanded')).toBe('true');
     expect(item('docs').getAttribute('aria-expanded')).toBe('true');
     expect(item('lazy').getAttribute('aria-expanded')).toBe('true');
@@ -237,12 +237,12 @@ describe('Tree keys', () => {
   it('never focuses a disabled node from a key, and ignores clicks on it and on its indicator', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    const onExpandedChange = vi.fn();
+    const onExpandedKeysChange = vi.fn();
     render(
       <Example
         selectionMode="multiple"
         onValueChange={onValueChange}
-        onExpandedChange={onExpandedChange}
+        onExpandedKeysChange={onExpandedKeysChange}
         defaultExpandedKeys={[]}
       />,
     );
@@ -251,7 +251,7 @@ describe('Tree keys', () => {
     await user.click(indicator('locked'));
     expect(active()).toBe('docs');
     expect(onValueChange).not.toHaveBeenCalled();
-    expect(onExpandedChange).not.toHaveBeenCalled();
+    expect(onExpandedKeysChange).not.toHaveBeenCalled();
     expect(selectedKeys()).toEqual([]);
   });
 

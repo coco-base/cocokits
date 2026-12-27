@@ -3,8 +3,17 @@ import { cleanup, render } from '@testing-library/vue';
 import { h, nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LEVELS, setAt, withLevels } from '../../internal/tests/config-levels';
-import { provideTreeConfig, type TreeConfig, type TreeNode, type TreeNodeConfig } from '../index';
-import { item, mountView, treeFixture, type TreeFixtureState } from './fixtures';
+import { provideTreeConfig, TreeItem, TreeRoot, type TreeConfig, type TreeNode, type TreeNodeConfig } from '../index';
+import {
+  files,
+  getChildren,
+  getKey,
+  item,
+  mountView,
+  treeFixture,
+  type FileNode,
+  type TreeFixtureState,
+} from './fixtures';
 
 afterEach(cleanup);
 
@@ -47,6 +56,23 @@ describe('Tree nodeConfig', () => {
     render(Host);
     expect(item('docs').getAttribute('aria-description')).toBe('marked docs');
     expect(item('src').hasAttribute('aria-description')).toBe(false);
+  });
+
+  it('lets the own aria-description of an item win over nodeConfig', () => {
+    mountView(() =>
+      h(
+        TreeRoot<FileNode>,
+        { 'aria-label': 'Files', items: files, getKey, getChildren, nodeConfig: () => ({ description: 'config' }) },
+        {
+          default: ({ nodes }: { nodes: readonly TreeNode<FileNode>[] }) =>
+            nodes.map((node) =>
+              h(TreeItem, { key: node.key, node, 'aria-description': node.key === 'docs' ? 'own' : undefined }),
+            ),
+        },
+      ),
+    );
+    expect(item('docs').getAttribute('aria-description')).toBe('own');
+    expect(item('src').getAttribute('aria-description')).toBe('config');
   });
 
   it('lets the item disabled prop win over nodeConfig', () => {

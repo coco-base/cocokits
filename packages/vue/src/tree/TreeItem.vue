@@ -45,7 +45,11 @@ const own = (): Pick<TreeItemFacts, 'disabled' | 'expandable'> => ({
   expandable: props.expandable,
 });
 const entry = computed(() => resolveTreeEntry(ctx.state.value, props.node, own()));
-const machine = computed(() => toTreeDomProps(getTreeItemProps(ctx.state.value, props.node, own(), ctx.send)));
+const machine = computed(() => {
+  const dom = toTreeDomProps(getTreeItemProps(ctx.state.value, props.node, own(), ctx.send));
+  // The author's own description wins over the one of `nodeConfig`.
+  return { ...dom, 'aria-description': attrs['aria-description'] ?? dom['aria-description'] };
+});
 const tone = computed(() => getTreeNodeConfig(ctx.state.value, props.node).tone);
 
 const registration: TreeItemRegistration = {

@@ -2,8 +2,8 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigProvider } from '@cocokits/react-core';
-import { TreeConfigProvider, type TreeConfig, type TreeNode, type TreeNodeConfig } from '../index';
-import { Example, item } from './fixtures';
+import { Tree, TreeConfigProvider, type TreeConfig, type TreeNode, type TreeNodeConfig } from '../index';
+import { Example, files, getChildren, getKey, item } from './fixtures';
 
 afterEach(cleanup);
 
@@ -64,6 +64,31 @@ describe('Tree nodeConfig, from each level', () => {
     render(<Example nodeConfig={(node) => ({ disabled: node.key === 'locked' || node.key === 'zeta' })} />);
     expect(item('locked').hasAttribute('data-disabled')).toBe(true);
     expect(item('zeta').hasAttribute('data-disabled')).toBe(true);
+  });
+
+  it('lets the own aria-description of an item win over nodeConfig', () => {
+    render(
+      <Tree.Root
+        aria-label="Files"
+        items={files}
+        getKey={getKey}
+        getChildren={getChildren}
+        nodeConfig={() => ({ description: 'config' })}
+      >
+        {(nodes) =>
+          nodes.map((node) => (
+            <Tree.Item
+              key={node.key}
+              node={node}
+              data-testid={node.key}
+              aria-description={node.key === 'docs' ? 'own' : undefined}
+            />
+          ))
+        }
+      </Tree.Root>,
+    );
+    expect(item('docs').getAttribute('aria-description')).toBe('own');
+    expect(item('src').getAttribute('aria-description')).toBe('config');
   });
 
   it('hands the node to nodeConfig', () => {

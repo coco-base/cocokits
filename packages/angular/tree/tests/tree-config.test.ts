@@ -51,7 +51,46 @@ class OwnDisabled {
   readonly getChildren = (file: FileNode): readonly FileNode[] | undefined => file.children;
 }
 
+@Component({
+  imports: [CckTreeImports],
+  template: `
+    <cck-tree
+      #tree="cckTree"
+      aria-label="Files"
+      [items]="items"
+      [getKey]="getKey"
+      [getChildren]="getChildren"
+      [nodeConfig]="config"
+    >
+      @for (node of tree.nodes(); track node.key) {
+        @if (node.key === 'lock') {
+          <cck-tree-item [node]="node" aria-description="written" />
+        } @else {
+          <cck-tree-item [node]="node" [aria-description]="node.key === 'docs' ? own() : undefined" />
+        }
+      }
+    </cck-tree>
+  `,
+})
+class OwnDescription {
+  readonly items = files;
+  readonly own = signal<string | undefined>('own');
+  readonly config = (): TreeNodeConfig => ({ description: 'config' });
+  readonly getKey = (file: FileNode): string => file.id;
+  readonly getChildren = (file: FileNode): readonly FileNode[] | undefined => file.children;
+}
+
 describe('Tree config', () => {
+  it('lets the own aria-description of an item win over nodeConfig, written or bound', async () => {
+    const { fixture } = await render(OwnDescription);
+    expect(item('lock').getAttribute('aria-description')).toBe('written');
+    expect(item('docs').getAttribute('aria-description')).toBe('own');
+    expect(item('src').getAttribute('aria-description')).toBe('config');
+    fixture.componentInstance.own.set(undefined);
+    await fixture.whenStable();
+    expect(item('docs').getAttribute('aria-description')).toBe('config');
+  });
+
   it('uses the instance function first', async () => {
     await render(Configured, { providers: [provideCckTreeConfig({ nodeConfig: mark('docs') })] });
     expect(item('src').hasAttribute('data-disabled')).toBe(true);

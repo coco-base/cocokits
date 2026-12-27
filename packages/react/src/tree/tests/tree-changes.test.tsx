@@ -31,7 +31,7 @@ function Bound({ onChange }: { readonly onChange: (keys: readonly string[]) => v
           onChange(next);
           setValue(next);
         }}
-        onExpandedChange={(next) => {
+        onExpandedKeysChange={(next) => {
           setOpen(next);
         }}
       />
@@ -46,21 +46,23 @@ describe('Tree events and binding', () => {
     const onValueChange = vi.fn<(keys: readonly string[]) => void>(() => {
       order.push('value');
     });
-    const onExpandedChange = vi.fn<(keys: readonly string[]) => void>(() => {
+    const onExpandedKeysChange = vi.fn<(keys: readonly string[]) => void>(() => {
       order.push('expanded');
     });
-    render(<Example selectionMode="single" onValueChange={onValueChange} onExpandedChange={onExpandedChange} />);
+    render(
+      <Example selectionMode="single" onValueChange={onValueChange} onExpandedKeysChange={onExpandedKeysChange} />,
+    );
     await user.click(item('src'));
     expect(order).toEqual(['value', 'expanded']);
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange.mock.calls[0]).toEqual([['src'], expect.objectContaining({ reason: 'user' })]);
-    expect(onExpandedChange.mock.calls[0]).toEqual([['src'], expect.objectContaining({ reason: 'user' })]);
+    expect(onExpandedKeysChange.mock.calls[0]).toEqual([['src'], expect.objectContaining({ reason: 'user' })]);
     const details = (onValueChange.mock.calls[0] as unknown as [unknown, { event: Event | null }])[1];
     expect(details.event).toBeInstanceOf(Event);
     await user.click(item('src'));
     expect(onValueChange).toHaveBeenCalledTimes(1);
-    expect(onExpandedChange).toHaveBeenCalledTimes(2);
-    expect(onExpandedChange.mock.calls[1]?.[0]).toEqual([]);
+    expect(onExpandedKeysChange).toHaveBeenCalledTimes(2);
+    expect(onExpandedKeysChange.mock.calls[1]?.[0]).toEqual([]);
   });
 
   it('adds a key at the end in multiple mode and removes it again', async () => {

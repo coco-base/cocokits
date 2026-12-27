@@ -5,7 +5,7 @@ import type { RenderProp } from '../internal/render-element';
 
 export type { TreeChangeReason, TreeNode, TreeNodeConfig, TreeSelectionMode };
 
-/** What `onValueChange` and `onExpandedChange` receive besides the new keys: the `reason` and the `event`. */
+/** What `onValueChange` and `onExpandedKeysChange` receive besides the new keys: the `reason` and the `event`. */
 export type TreeChangeDetails = ChangeDetails<TreeChangeReason>;
 
 /** The state of the Root that the function form of `render` receives. */
@@ -14,7 +14,7 @@ export interface TreeState {
   readonly selectionMode: TreeSelectionMode;
 }
 
-/** The state of one Item that the function form of `render` receives. */
+/** The state of one node that the function form of `render` receives, on the Item, its indicator and its checkbox. */
 export interface TreeItemState {
   /** Whether the node can open. */
   readonly expandable: boolean;
@@ -24,6 +24,8 @@ export interface TreeItemState {
   readonly selected: boolean;
   /** Whether the node is disabled. */
   readonly disabled: boolean;
+  /** Whether some of the nodes below it are selected, but not all. Only a tree that cascades sets it. */
+  readonly indeterminate: boolean;
 }
 
 /**
@@ -139,7 +141,7 @@ export interface TreeRootProps<T = unknown> extends Omit<
   readonly bubbleSelect?: boolean | undefined;
   /**
    * The keys of the open nodes. Setting it makes the open state controlled. If you do not update it after
-   * `onExpandedChange`, the nodes stay as they are.
+   * `onExpandedKeysChange`, the nodes stay as they are.
    *
    * When not set, the tree keeps its own open nodes, which start as `defaultExpandedKeys`.
    *
@@ -164,11 +166,11 @@ export interface TreeRootProps<T = unknown> extends Omit<
    * `items`.
    *
    * @example
-   * <Tree.Root expandedKeys={open} onExpandedChange={(next) => setOpen(next)} ...>...</Tree.Root>
+   * <Tree.Root expandedKeys={open} onExpandedKeysChange={(next) => setOpen(next)} ...>...</Tree.Root>
    * @cckSemantic tree.expandedKeysChange
    * @cckParity The change callback of this component.
    */
-  readonly onExpandedChange?: ((expandedKeys: readonly string[], details: TreeChangeDetails) => void) | undefined;
+  readonly onExpandedKeysChange?: ((expandedKeys: readonly string[], details: TreeChangeDetails) => void) | undefined;
   /**
    * Gives one node a tone, a disabled state or a description. The tree calls it for each visible node.
    *
@@ -256,6 +258,16 @@ export interface TreeItemIndicatorProps extends Omit<ComponentPropsWithRef<'span
    * @cckSemantic tree.default
    */
   readonly children?: ReactNode | undefined;
+  /**
+   * Replaces the element that the part renders. Pass an element, or a function of the merged props and the state
+   * of the node. The function must pass all props on, `ref` included, to one element.
+   *
+   * When not set, the part renders its own element.
+   *
+   * @cckSemantic none
+   * @cckParity Replaces the rendered element with the `render` prop.
+   */
+  readonly render?: RenderProp<TreeRenderProps, TreeItemState> | undefined;
 }
 
 /** Props of the {@link TreeItemCheckbox}. Native `span` props pass through. */
@@ -269,6 +281,16 @@ export interface TreeItemCheckboxProps extends Omit<ComponentPropsWithRef<'span'
    * @cckSemantic tree.default
    */
   readonly children?: ReactNode | undefined;
+  /**
+   * Replaces the element that the part renders. Pass an element, or a function of the merged props and the state
+   * of the node. The function must pass all props on, `ref` included, to one element.
+   *
+   * When not set, the part renders its own element.
+   *
+   * @cckSemantic none
+   * @cckParity Replaces the rendered element with the `render` prop.
+   */
+  readonly render?: RenderProp<TreeRenderProps, TreeItemState> | undefined;
 }
 
 /** A Tree part that is not generic: a function component with its `displayName`. */

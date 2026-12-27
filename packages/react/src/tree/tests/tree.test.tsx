@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createRef, type ReactElement, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Tree } from '../index';
-import { Example, indicator, item, keys } from './fixtures';
+import { Tree, type TreeItemState, type TreeNode, type TreeRenderProps } from '../index';
+import { Example, files, getChildren, getKey, indicator, item, keys } from './fixtures';
 
 afterEach(() => {
   cleanup();
@@ -136,5 +137,76 @@ describe('Tree parts', () => {
   it('throws a clear error for an item outside a root', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() => render(<Tree.Item node={{ key: 'a' } as never} />)).toThrow('<Tree.Item> must be placed within');
+  });
+});
+
+describe('Tree item parts with render', () => {
+  const cascading = (row: (node: TreeNode) => ReactNode): ReactElement => (
+    <Tree.Root
+      aria-label="Files"
+      items={files}
+      getKey={getKey}
+      getChildren={getChildren}
+      selectionMode="multiple"
+      propagateSelect
+      bubbleSelect
+      defaultValue={['main']}
+      defaultExpandedKeys={['src']}
+    >
+      {(nodes) => nodes.map((node) => row(node))}
+    </Tree.Root>
+  );
+
+  it('renders another element for the indicator and the checkbox, with the props, the icon and both refs', () => {
+    const partRef = createRef<HTMLSpanElement>();
+    const elementRef = createRef<HTMLElement>();
+    render(
+      cascading((node) => (
+        <Tree.Item key={node.key} node={node} data-testid={node.key}>
+          <Tree.ItemIndicator
+            className="own"
+            ref={node.key === 'src' ? partRef : undefined}
+            render={<i ref={node.key === 'src' ? elementRef : undefined} />}
+          />
+          <Tree.ItemCheckbox render={(props) => <b {...props} />}>x</Tree.ItemCheckbox>
+        </Tree.Item>
+      )),
+    );
+    const sign = item('src').querySelector('.cck-tree__item-indicator') ?? item('src');
+    expect(sign.tagName).toBe('I');
+    expect(sign.classList.contains('own')).toBe(true);
+    expect(sign.getAttribute('aria-hidden')).toBe('true');
+    expect(sign.querySelector('svg')).not.toBeNull();
+    expect(partRef.current).toBe(sign);
+    expect(elementRef.current).toBe(sign);
+    const box = item('src').querySelector('.cck-tree__item-checkbox');
+    expect(box?.tagName).toBe('B');
+    expect(box?.textContent).toBe('x');
+    fireEvent.click(sign);
+    expect(item('src').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('gives render of the item, the indicator and the checkbox the state of the node, indeterminate too', () => {
+    const seen: Record<string, TreeItemState> = {};
+    const saw =
+      (part: string, key: string, Tag: 'div' | 'span') =>
+      (props: TreeRenderProps, state: TreeItemState): ReactElement => {
+        seen[`${part} ${key}`] = state;
+        return <Tag {...props} />;
+      };
+    render(
+      cascading((node) => (
+        <Tree.Item key={node.key} node={node} render={saw('item', node.key, 'div')}>
+          <Tree.ItemIndicator render={saw('indicator', node.key, 'span')} />
+          <Tree.ItemCheckbox render={saw('checkbox', node.key, 'span')} />
+        </Tree.Item>
+      )),
+    );
+    const src = { expandable: true, expanded: true, selected: false, disabled: false, indeterminate: true };
+    const docs = { ...src, expanded: false, indeterminate: false };
+    for (const part of ['item', 'indicator', 'checkbox']) {
+      expect(seen[`${part} src`]).toEqual(src);
+      expect(seen[`${part} docs`]).toEqual(docs);
+    }
   });
 });
