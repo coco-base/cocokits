@@ -1,9 +1,11 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { useRef, type ReactElement } from 'react';
 import { datePickerAnatomy, getContentProps } from '@cocokits/machines/date-picker';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
+import { focusTabStop } from '../internal/calendar-tab-stop';
 import { hasContent } from '../internal/has-content';
+import { useMergedRef } from '../internal/use-merged-ref';
 import { PopoverContent } from '../popover';
 import { DatePickerCalendar } from './date-picker-calendar';
 import { useDatePickerContext } from './date-picker-context';
@@ -13,12 +15,15 @@ function DatePickerContentImpl({
   children,
   className,
   align = 'start',
+  ref,
   onOpenAutoFocus,
   onCloseAutoFocus,
   ...rest
 }: DatePickerContentProps): ReactElement {
   const { machine, onClosed } = useDatePickerContext('DatePicker.Content');
   const themeAttrs = useThemeAttrs(datePickerAnatomy).content;
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRef(ref, contentRef, undefined);
   // The popup adds its class and its name to the Popover content, which brings the role, `aria-modal` and `data-*`.
   const { className: ownClass, 'aria-label': ariaLabel } = toReactProps(getContentProps(machine));
   return (
@@ -28,10 +33,11 @@ function DatePickerContentImpl({
       aria-label={ariaLabel}
       align={align}
       {...rest}
+      ref={mergedRef}
       onOpenAutoFocus={(event) => {
         onOpenAutoFocus?.(event);
-        // The calendar focuses its focused day itself, in place of the first control of the popup.
-        event.preventDefault();
+        // The focused day, in place of the first control of the popup. A content with no calendar keeps the first control.
+        if (!event.defaultPrevented && focusTabStop(contentRef.current)) event.preventDefault();
       }}
       onCloseAutoFocus={(event) => {
         onCloseAutoFocus?.(event);
@@ -52,7 +58,8 @@ function DatePickerContentImpl({
  * button that closes with `Popover.Close`.
  *
  * The popup is modal: the page outside is inert and does not scroll, and Tab stays inside. On open, focus goes to the
- * focused day of the calendar. On close, it returns to the trigger.
+ * focused day of the calendar, or to the first control of a content with no calendar. To move the focus elsewhere,
+ * call `event.preventDefault()` in `onOpenAutoFocus` and focus your own element. On close, it returns to the trigger.
  *
  * @example
  * <DatePicker.Content side="top" />

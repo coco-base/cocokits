@@ -17,8 +17,6 @@ function DatePickerCalendarImpl({ children }: DatePickerCalendarProps): ReactEle
     numberOfMonths: calendar.numberOfMonths,
     pagedNavigation: calendar.pagedNavigation,
     locale: calendar.locale,
-    // The calendar opens with the popup: focus goes to its focused day, in place of the popup's first control.
-    autoFocus: true,
   };
   if (range) {
     return (
