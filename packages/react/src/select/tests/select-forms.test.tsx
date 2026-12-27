@@ -275,6 +275,21 @@ describe('Select in a FormField', () => {
     expect(screen.getByRole('combobox', { name: /Dish/ })).toBe(trigger());
   });
 
+  it('reports pending to the field, and passes no attribute of it to the root', () => {
+    const view = (pending: boolean): ReactElement => (
+      <FormField data-testid="field" label={<Label>Dish</Label>}>
+        <Dishes label={null} data-testid="select" pending={pending}>
+          {options}
+        </Dishes>
+      </FormField>
+    );
+    const { rerender } = render(view(true));
+    expect(screen.getByTestId('field').hasAttribute('data-pending')).toBe(true);
+    expect(screen.getByTestId('select').hasAttribute('pending')).toBe(false);
+    rerender(view(false));
+    expect(screen.getByTestId('field').hasAttribute('data-pending')).toBe(false);
+  });
+
   it('merges an author aria-describedby with the field description ids, and keeps both after updates', async () => {
     const user = userEvent.setup();
     function Described(): ReactElement {

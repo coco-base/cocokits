@@ -23,6 +23,8 @@ export interface SelectModel<T> {
   readonly open: boolean;
   /** Changes the open state and reports it through `onOpenChange`; `false` when `onOpenChange` canceled it. */
   readonly setOpen: (next: boolean, details: { reason: SelectOpenReason; event: Event | null }) => boolean;
+  /** Changes the open state the Select keeps itself, without a call of `onOpenChange`; a controlled `open` stays. */
+  readonly setOpenQuietly: (next: boolean) => void;
 }
 
 /** Details whose `cancel()` has no effect: a focus-out close cannot be refused. */
@@ -57,7 +59,7 @@ export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M
     name: '<Select.Root value>',
     cancelable: true,
   });
-  const [open, setOpen] = useControllableState<boolean, SelectOpenChangeDetails>({
+  const [open, setOpen, setOpenQuietly] = useControllableState<boolean, SelectOpenChangeDetails>({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: onOpenChange
@@ -68,5 +70,5 @@ export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M
     name: '<Select.Root open>',
     cancelable: true,
   });
-  return { value, setValue, mountValue, open, setOpen };
+  return { value, setValue, mountValue, open, setOpen, setOpenQuietly };
 }
