@@ -122,8 +122,8 @@ export type DatePickerTriggerIconProps = DatePickerElementProps;
  * Write the `DatePickerCalendar` first, then your own content, such as a `PopoverClose` button.
  *
  * The popup is modal: the page outside is inert and does not scroll, and Tab stays inside. On open, focus goes to the
- * focused day of the calendar, or to the first control when the content has no `DatePickerCalendar`. To move it yourself,
- * call `preventDefault()` on the event of `open-auto-focus`. On close, focus returns to the trigger.
+ * focused day of the calendar, or to the first control when the content shows no day. To move it yourself, call
+ * `preventDefault()` on the event of `open-auto-focus`. On close, focus returns to the trigger.
  *
  * @example
  * <DatePickerContent side="top" />

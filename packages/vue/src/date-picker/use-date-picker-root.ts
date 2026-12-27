@@ -312,7 +312,6 @@ export function useDatePickerRoot(
     onContentClosed: () => {
       if (live.element.value) visit.settle(live.element.value, isInside);
     },
-    calendarElement: shallowRef(null),
     calendar: computed(() => {
       const start = value.value === null || value.value instanceof Date ? value.value : value.value.start;
       return {

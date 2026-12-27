@@ -5,6 +5,7 @@ import { useThemeAttrs } from '@cocokits/vue-core';
 import { focusTabStop } from '../internal/calendar-focus-stop';
 import { omit } from '../internal/record';
 import { PopoverContent } from '../popover';
+import { usePopoverContext } from '../popover/popover.context';
 import DatePickerCalendar from './DatePickerCalendar.vue';
 import { useDatePickerContext } from './date-picker.context';
 import type { DatePickerContentEmits, DatePickerContentProps } from './date-picker-parts.types';
@@ -51,6 +52,7 @@ defineSlots<{
 
 const attrs = useAttrs();
 const ctx = useDatePickerContext('DatePickerContent');
+const popover = usePopoverContext('DatePickerContent');
 const themeAttrs = useThemeAttrs(datePickerAnatomy);
 // The popup adds its class and its name to the Popover content, which brings the role, `aria-modal` and `data-*`.
 const bound = computed(() => {
@@ -65,11 +67,8 @@ const reference = computed(() => props.reference ?? ctx.anchor.value);
 
 function onOpenAutoFocus(event: Event): void {
   emit('openAutoFocus', event);
-  const calendar = ctx.calendarElement.value;
-  // Without a calendar the Popover focuses the first control.
-  if (event.defaultPrevented || calendar === null) return;
-  event.preventDefault();
-  focusTabStop(calendar);
+  // The focused day, in place of the first control of the popup. A content with no day keeps the first control.
+  if (!event.defaultPrevented && focusTabStop(popover.contentElement.value)) event.preventDefault();
 }
 function onCloseAutoFocus(event: Event): void {
   emit('closeAutoFocus', event);

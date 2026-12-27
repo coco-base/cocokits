@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
 import { h, ref, type Component, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CalendarGrid, CalendarHeader, CalendarHeading } from '../../calendar';
+import { CalendarGrid, CalendarHeader, CalendarHeading, CalendarRoot } from '../../calendar';
 import { PopoverClose, PopoverContent, PopoverRoot, PopoverTrigger } from '../../popover';
 import { TimeFieldRoot } from '../../time-field';
 import {
@@ -372,6 +372,22 @@ describe.each(pickers)('the open focus of $kind', ({ make, value, side }) => {
     await settle();
     expect(content()).not.toBeNull();
     expect(document.activeElement).toBe(trigger());
+  });
+
+  it('goes to the day of a calendar that the author writes in the content', async () => {
+    const user = userEvent.setup();
+    mountContent({}, () => [h('button', null, 'First'), h(CalendarRoot, { defaultValue: '2026-12-10' })]);
+    await user.click(trigger());
+    await settle();
+    expect(document.activeElement).toBe(dayButton('2026-12-10'));
+  });
+
+  it('goes to the first control when the calendar has no grid', async () => {
+    const user = userEvent.setup();
+    mountContent({}, () => [h(DatePickerCalendar, null, () => h('button', null, 'First')), h('button', null, 'Last')]);
+    await user.click(trigger());
+    await settle();
+    expect(document.activeElement).toBe(screen.getByText('First'));
   });
 
   it('goes to the first control when the content has no calendar', async () => {
