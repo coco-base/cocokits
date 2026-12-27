@@ -12,7 +12,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { CckAttrs, IdGenerator, domOrderedList, themeAttrs, type DomOrderedList } from '@cocokits/angular-core';
-import { focusOnPress } from '@cocokits/cdk/focus';
+import { focusOnPress, trackPressStart } from '@cocokits/cdk/focus';
 import {
   formFieldAnatomy,
   formFieldIds,
@@ -307,16 +307,20 @@ export class CckFormField {
     };
   }
 
+  private readonly beganOnFocusable = trackPressStart();
+
   /**
    * A press on the input wrapper. Where `shouldFocusControl` says it belongs to the control, a `mousedown`
    * keeps a focus that is in the control (so it is not blurred, touched or announced) and a `click` focuses it.
    */
   protected onInputWrapperPress(event: MouseEvent): void {
+    // A press that began in a segment and ends beside it clicks the box, but the focus stays in the segment.
+    if (this.beganOnFocusable(event, event.currentTarget as Element)) return;
     const control = this.controlElement?.();
     if (!control || !shouldFocusControl(event, control)) return;
     if (event.type === 'mousedown') focusOnPress(event, event.currentTarget as Element);
     // A segment shows that it has the focus, also a read-only one, for which a browser shows none after a press.
-    else if (control.matches('[role="spinbutton"]')) control.focus({ focusVisible: true });
+    else if (control.matches('[data-type][role="spinbutton"]')) control.focus({ focusVisible: true });
     else control.focus();
   }
 }
