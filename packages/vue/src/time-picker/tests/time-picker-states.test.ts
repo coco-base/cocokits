@@ -80,12 +80,12 @@ describe.each(facts)('TimePicker in a $fact FormField', ({ fact }) => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
-  it('reports closed once when code opens the list', async () => {
+  it('reports nothing when code opens the list', async () => {
     const host = renderPicker({ value: at(10, 0), wrap: inField });
     await nextTick();
     await host.setOpened(true);
     await nextTick();
-    expect(host.opens).toEqual([false]);
+    expect(host.opens).toEqual([]);
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
@@ -146,24 +146,34 @@ describe.each([
     return { spy, set };
   };
 
-  it.each(LOCKS)('reports one close when open and $name arrive together', async (lock) => {
+  it.each(LOCKS)('reports nothing when open and $name arrive together', async (lock) => {
     const { spy, set } = mountParent();
     await nextTick();
     await set(true, lock);
-    expect(spy.mock.calls).toEqual([[false]]);
     expect(screen.queryByRole('listbox')).toBeNull();
-  });
-
-  it.each(LOCKS)('reports one close when the open list turns $name', async (lock) => {
-    const { spy, set } = mountParent();
-    await nextTick();
+    // Both parents still say `true`: no close was reported.
     await set(true, null);
     expect(screen.queryByRole('listbox')).not.toBeNull();
     expect(spy).not.toHaveBeenCalled();
-    await set(true, lock);
-    expect(spy.mock.calls).toEqual([[false]]);
-    expect(trigger().getAttribute('aria-expanded')).toBe('false');
   });
+
+  it.each(LOCKS)(
+    'reports nothing when the open list turns $name, and the next close by the user once',
+    async (lock) => {
+      const { spy, set } = mountParent();
+      await nextTick();
+      await set(true, null);
+      expect(screen.queryByRole('listbox')).not.toBeNull();
+      expect(spy).not.toHaveBeenCalled();
+      await set(true, lock);
+      expect(trigger().getAttribute('aria-expanded')).toBe('false');
+      await set(true, null);
+      expect(spy).not.toHaveBeenCalled();
+      trigger().focus();
+      await userEvent.keyboard('{Escape}');
+      expect(spy.mock.calls).toEqual([[false]]);
+    },
+  );
 });
 
 const noon: TimePickerOptionConfig = ({ value }) => ({ disabled: value.getHours() === 9 && value.getMinutes() === 0 });
@@ -312,11 +322,14 @@ describe('TimePickerTrigger on a replaced element', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
-  it('moves focus off the trigger when it turns read only', async () => {
-    const host = renderPicker();
+  it('moves focus off the trigger when it turns read only, without a report', async () => {
+    const onBlur = vi.fn();
+    const host = renderPicker({ props: { onBlur } });
     await openFromTrigger(host);
     trigger().focus();
-    await host.setProps({ readonly: true });
+    await host.setProps({ readonly: true, onBlur });
     expect(focused()).toBe(segment('hour'));
+    expect(host.opens).toEqual([true]);
+    expect(onBlur).not.toHaveBeenCalled();
   });
 });

@@ -11,8 +11,16 @@ interface OpenProps {
 export interface LockableOpen {
   /** The open state after a close by a lock. A bound `open` of `true` stays `true` here also while locked. */
   readonly open: ComputedRef<boolean>;
-  /** Opens or closes for the user and emits `update:open`. It does nothing without a change, or for an opening while locked. */
-  readonly setOpen: (next: boolean) => void;
+  /**
+   * Opens or closes for the user and emits `update:open`. It does nothing without a change, or for an opening while
+   * locked. `shown` is the state the user sees, when a request before the next render already changed it.
+   */
+  readonly setOpen: (next: boolean, shown?: boolean) => void;
+  /**
+   * Closes without an emit, also a bound `open` of `true`, for an overlay that cannot open now for another reason than
+   * the lock. It stays closed until the user opens it, the lock ends or `open` changes.
+   */
+  readonly refuse: () => void;
 }
 
 /**
@@ -30,23 +38,39 @@ export function useLockableOpen(props: OpenProps, locked: () => boolean): Lockab
   const model = useDefaultModel(props, 'open', props.defaultOpen);
   // The model still holds `true`, but the lock closed the overlay: a write to the model would emit.
   const closedByLock = shallowRef(false);
-  const open = computed(() => model.value === true && (props.open === true || !closedByLock.value));
+  const refused = shallowRef(false);
+  const open = computed(() => model.value === true && !refused.value && (props.open === true || !closedByLock.value));
   watch(
     locked,
     (isLocked) => {
+      refused.value = false;
       if (isLocked && model.value === true) closedByLock.value = true;
     },
     { immediate: true, flush: 'sync' },
   );
+  watch(
+    model,
+    () => {
+      refused.value = false;
+    },
+    { flush: 'sync' },
+  );
   return {
     open,
-    setOpen: (next) => {
-      if ((next && locked()) || next === open.value) return;
-      const stale = closedByLock.value && model.value === next;
+    setOpen: (next, shown = open.value) => {
+      if ((next && locked()) || next === shown) return;
+      const stale = (closedByLock.value || refused.value) && model.value === next;
       closedByLock.value = false;
+      refused.value = false;
       // The model holds `next` already, so a write to it would emit nothing.
       if (stale) instance?.emit('update:open', next);
       else model.value = next;
+    },
+    refuse: () => {
+      // Without a bound `open` it stays closed like after a lock.
+      if (model.value !== true) return;
+      closedByLock.value = true;
+      refused.value = true;
     },
   };
 }

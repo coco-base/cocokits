@@ -358,6 +358,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     registerInside,
     state,
     context,
+    fieldsetDisabled: participation.fieldsetDisabled,
     anchor: computed(() => (primary.value ? (field?.inputWrapper.value ?? null) : null)),
     focus,
     reset,

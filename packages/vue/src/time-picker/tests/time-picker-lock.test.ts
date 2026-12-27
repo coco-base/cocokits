@@ -26,6 +26,14 @@ interface LockRow {
   readonly fieldset?: boolean;
 }
 
+interface BoundRow {
+  readonly name: string;
+  readonly listens: boolean;
+  /** The bound `open` before, during and after the lock; `'again'` is `false` and then `true`. */
+  readonly opens: readonly [boolean | undefined, boolean | 'again' | undefined, boolean | undefined];
+  readonly result: boolean;
+}
+
 const LOCKS: readonly LockRow[] = [
   { name: 'read-only by itself', own: { readonly: true } },
   { name: 'disabled by itself', own: { disabled: true } },
@@ -78,7 +86,7 @@ const openByUser: readonly { readonly way: string; readonly act: (user: UserEven
 ];
 
 describe.each(LOCKS)('TimePicker after a close by a lock: $name', (lock) => {
-  it('reports the close once, stays closed when the lock goes away, and reports nothing more', async () => {
+  it('reports no close, and stays closed when the lock goes away', async () => {
     const user = userEvent.setup();
     const onOpen = vi.fn();
     const set = mountLocked(() => ({ 'onUpdate:open': onOpen }));
@@ -89,12 +97,12 @@ describe.each(LOCKS)('TimePicker after a close by a lock: $name', (lock) => {
     onOpen.mockClear();
     await set(lock);
     expect(list()).toBeNull();
-    expect(onOpen.mock.calls).toEqual([[false]]);
+    expect(onOpen).not.toHaveBeenCalled();
     await set(null);
     expect(list()).toBeNull();
     expect(root().getAttribute('data-state')).toBe('closed');
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
-    expect(onOpen.mock.calls).toEqual([[false]]);
+    expect(onOpen).not.toHaveBeenCalled();
   });
 
   it.each(openByUser)('opens again on $way and emits true once', async ({ act }) => {
@@ -119,49 +127,140 @@ describe.each(LOCKS)('TimePicker after a close by a lock: $name', (lock) => {
     expect(onOpen.mock.calls).toEqual([[true], [false]]);
   });
 
-  it('opens again for a bound open that still says true, with no emit but the close', async () => {
-    const onOpen = vi.fn();
-    // The parent ignores the reported close, so its `open` stays true.
-    const set = mountLocked(() => ({ open: true, 'onUpdate:open': onOpen }));
-    await settle();
-    expect(list()).not.toBeNull();
-    expect(onOpen).not.toHaveBeenCalled();
-    await set(lock);
-    expect(list()).toBeNull();
-    expect(onOpen.mock.calls).toEqual([[false]]);
-    await set(null);
-    expect(list()).not.toBeNull();
-    expect(activeText()).toBe('10:00 AM');
-    expect(onOpen.mock.calls).toEqual([[false]]);
-  });
-
-  it('stays closed with v-model:open, whose parent took the close over, until the user opens it', async () => {
+  // The bound `open` that counts is the one at the end of the lock.
+  it.each<BoundRow>([
+    { name: ':open="undefined"', listens: false, opens: [undefined, undefined, undefined], result: false },
+    { name: ':open="false"', listens: false, opens: [false, false, false], result: false },
+    { name: ':open="true"', listens: false, opens: [true, true, true], result: true },
+    { name: 'an open that stays true', listens: true, opens: [true, true, true], result: true },
+    { name: 'an open that goes to false during the lock', listens: true, opens: [true, false, false], result: false },
+    { name: 'an open that goes to false after the lock', listens: true, opens: [true, true, false], result: false },
+    { name: 'an open that comes back during the lock', listens: true, opens: [true, 'again', true], result: true },
+    { name: 'an open that comes back after the lock', listens: true, opens: [true, false, true], result: true },
+  ])('with $name is open afterwards: $result, and the next change by the user works', async (row) => {
     const user = userEvent.setup();
-    const open = shallowRef(true);
-    const onOpen = vi.fn((next: boolean) => {
-      open.value = next;
-    });
-    const set = mountLocked(() => ({ open: open.value, 'onUpdate:open': onOpen }));
+    const [before, during, after] = row.opens;
+    const open = shallowRef<unknown>(before);
+    const onOpen = vi.fn();
+    const listener = row.listens ? { 'onUpdate:open': onOpen } : {};
+    const set = mountLocked(() => ({ open: open.value, ...listener }));
+    await settle();
+    if (before !== true) await user.click(trigger());
     await settle();
     expect(list()).not.toBeNull();
     await set(lock);
-    expect(open.value).toBe(false);
-    await set(null);
     expect(list()).toBeNull();
-    await user.click(trigger());
+    open.value = during === 'again' ? false : during;
     await settle();
-    expect(list()).not.toBeNull();
-    expect(onOpen.mock.calls).toEqual([[false], [true]]);
+    if (during === 'again') open.value = true;
+    await settle();
+    expect(list()).toBeNull();
+    await set(null);
+    open.value = after;
+    await settle();
+    expect(list() !== null).toBe(row.result);
+    if (row.result) expect(activeText()).toBe('10:00 AM');
+    expect(onOpen).not.toHaveBeenCalled();
+    trigger().focus();
+    await user.keyboard(row.result ? '{Escape}' : '{ArrowDown}');
+    await settle();
+    if (row.listens) expect(onOpen.mock.calls).toEqual([[!row.result]]);
+    else expect(list() !== null).toBe(!row.result);
   });
 
-  it('reports one close for a defaultOpen that starts locked, and stays closed after the lock', async () => {
+  it('reports nothing for a defaultOpen that starts locked, and stays closed after the lock', async () => {
     const onOpen = vi.fn();
     const set = mountLocked(() => ({ defaultOpen: true, 'onUpdate:open': onOpen }), lock);
     await settle();
     expect(list()).toBeNull();
-    expect(onOpen.mock.calls).toEqual([[false]]);
     await set(null);
     expect(list()).toBeNull();
-    expect(onOpen.mock.calls).toEqual([[false]]);
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('reports nothing for an open from code while locked, and never shows the list', async () => {
+    const open = shallowRef(false);
+    const onOpen = vi.fn();
+    const set = mountLocked(() => ({ open: open.value, 'onUpdate:open': onOpen }), lock);
+    await settle();
+    open.value = true;
+    await settle();
+    expect(list()).toBeNull();
+    expect(root().getAttribute('data-state')).toBe('closed');
+    expect(onOpen).not.toHaveBeenCalled();
+    await set(null);
+    expect(list()).not.toBeNull();
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+});
+
+describe('TimePicker without an option', () => {
+  /** A picker with no option until the test gives it one. */
+  const mountEmpty = (open: Record<string, unknown>) => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const props = shallowRef<Record<string, unknown>>({ options: [], ...open });
+    const onOpen = vi.fn();
+    mountView(() => picker({ ...props.value, 'onUpdate:open': onOpen }));
+    const set = async (next: Record<string, unknown>): Promise<void> => {
+      props.value = { ...props.value, ...next };
+      await settle();
+    };
+    return { onOpen, set };
+  };
+
+  it.each([
+    { name: 'open', start: { open: false }, next: { open: true } },
+    { name: 'open from the start', start: { open: true }, next: {} },
+    { name: 'defaultOpen', start: { defaultOpen: true }, next: {} },
+  ])('closes for $name with no report, until the user opens it', async ({ start, next }) => {
+    const user = userEvent.setup();
+    const { onOpen, set } = mountEmpty(start);
+    await set(next);
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    expect(root().getAttribute('data-state')).toBe('closed');
+    await set({ options: [{ value: '14:00', label: 'Afternoon' }] });
+    expect(list()).toBeNull();
+    expect(onOpen).not.toHaveBeenCalled();
+    await user.click(trigger());
+    await settle();
+    expect(list()).not.toBeNull();
+    expect(onOpen.mock.calls).toEqual([[true]]);
+  });
+
+  it('opens when the bound open goes to false and back to true after it has an option', async () => {
+    const { onOpen, set } = mountEmpty({ open: true });
+    await set({ options: [{ value: '14:00', label: 'Afternoon' }] });
+    await set({ open: false });
+    await set({ open: true });
+    expect(list()).not.toBeNull();
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('opens at the end of a lock when the bound open is true and it has an option by then', async () => {
+    const { onOpen, set } = mountEmpty({ open: true });
+    await set({ options: [{ value: '14:00', label: 'Afternoon' }], readonly: true });
+    expect(list()).toBeNull();
+    await set({ readonly: false });
+    expect(list()).not.toBeNull();
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+});
+
+describe('TimePicker reports of the user', () => {
+  it('reports a close that comes before the parent has rendered the opening', async () => {
+    const open = shallowRef(false);
+    const onOpen = vi.fn((next: boolean) => {
+      open.value = next;
+    });
+    mountView(() => picker({ min: '09:00', max: '11:00', open: open.value, 'onUpdate:open': onOpen }));
+    await settle();
+    const press = (init: KeyboardEventInit): void => {
+      segment('hour').dispatchEvent(new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true }));
+    };
+    press({ key: 'ArrowDown', altKey: true });
+    press({ key: 'Escape' });
+    await settle();
+    expect(onOpen.mock.calls).toEqual([[true], [false]]);
+    expect(list()).toBeNull();
   });
 });

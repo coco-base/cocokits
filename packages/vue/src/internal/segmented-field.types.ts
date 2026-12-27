@@ -271,6 +271,8 @@ export interface SegmentedFieldHandle<R extends string = never> {
   readonly state: Readonly<ShallowRef<SegmentedFieldState>>;
   /** The engine context: the facts, the value, the ids and the field context. */
   readonly context: ComputedRef<SegmentedFieldContext>;
+  /** Whether an ancestor `fieldset` disables the field; `false` until mount. */
+  readonly fieldsetDisabled: Readonly<Ref<boolean>>;
   /** The element a list lines up with: the Form field's input wrapper while this control is its primary one. */
   readonly anchor: ComputedRef<HTMLElement | null>;
   /** Moves the focus to the first editable segment. */
