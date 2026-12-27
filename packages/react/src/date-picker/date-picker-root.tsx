@@ -19,6 +19,7 @@ import { SEGMENTED_FIELD_RESERVED } from '../internal/segmented-field';
 import { useControlHandle } from '../internal/use-control-handle';
 import { FieldZoneContext, useControlClaim, useControlReport } from '../internal/use-field-control';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useLockableOpen } from '../internal/use-lockable-open';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { PopoverAnchor, PopoverRoot } from '../popover';
@@ -36,7 +37,6 @@ import type { DatePickerRenderProps } from './date-picker-root.types';
 import { factsOf, type DatePickerRootInput } from './date-picker-values';
 import { useDatePickerFields } from './use-date-picker-fields';
 import { useDatePickerEvents, useDatePickerFocused, useDatePickerTrackedFacts } from './use-date-picker-facts';
-import { useDatePickerOpen } from './use-date-picker-open';
 import { useDatePickerValue } from './use-date-picker-value';
 
 const NAME_FIX =
@@ -99,7 +99,7 @@ function DatePickerRootBody({
   });
   // As the trigger: disabled or read-only, by the picker itself or by its FormField.
   const cannotOpen = getTriggerProps(machine).disabled === true;
-  const [open, setOpen] = useDatePickerOpen(props, componentName, cannotOpen);
+  const [open, setOpen] = useLockableOpen(props, { name: componentName, locked: cannotOpen, cancelable: true });
   const openMachine = { ...machine, open };
   const focusSegment = (position: DatePickerPosition, which: 'first' | 'last'): void => {
     focusFieldSegment(rootRef.current, range, position, which);

@@ -12,7 +12,8 @@ import {
 } from '@cocokits/machines/date-picker';
 import { toCalendarDate, toLocaleCalendar } from '@cocokits/cdk/date';
 import { useSegmentedField, type SegmentedFieldHandle } from '../internal/segmented-field';
-import type { SetDatePickerOpen } from './use-date-picker-open';
+import type { SetLockableOpen } from '../internal/use-lockable-open';
+import type { DatePickerOpenDetails } from './date-picker-root.types';
 import type { DatePickerValueState } from './use-date-picker-value';
 
 /** What {@link useDatePickerFields} needs from the root. */
@@ -26,7 +27,7 @@ export interface DatePickerFieldsInput {
   /** The picker is disabled or read-only: the popup does not open. */
   readonly cannotOpen: boolean;
   readonly open: boolean;
-  readonly setOpen: SetDatePickerOpen;
+  readonly setOpen: SetLockableOpen<DatePickerOpenDetails>;
   /** Moves focus to the first or the last editable segment of a field. */
   readonly focusSegment: (position: DatePickerPosition, which: 'first' | 'last') => void;
   readonly setSegmentFocused: (focused: boolean) => void;

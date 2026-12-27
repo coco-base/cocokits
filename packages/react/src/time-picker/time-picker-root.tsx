@@ -18,8 +18,8 @@ import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
 import { SEGMENTED_FIELD_RESERVED, useSegmentedField } from '../internal/segmented-field';
 import { useTimeFieldConfig } from '../internal/time-field-config';
-import { useControllableState } from '../internal/use-controllable-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useLockableOpen } from '../internal/use-lockable-open';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { TimePickerContent } from './time-picker-content';
 import { TimePickerContext, type TimePickerContextValue } from './time-picker-context';
@@ -88,12 +88,8 @@ function TimePickerRootImpl({
   const onServer = typeof document === 'undefined';
   // The clock, read when the list opens: it gives the day of a time chosen while the value is empty.
   const [today, setToday] = useState(() => (onServer ? new Date(0) : new Date()));
-  const [openModel, setOpenModel] = useControllableState<boolean, TimePickerOpenChangeDetails>({
-    value: open,
-    defaultValue: defaultOpen ?? false,
-    onChange: onOpenChange,
-    name: 'TimePicker open',
-  });
+  // An open set from code that the machine refused: the list has no option.
+  const [refused, setRefused] = useState(false);
   const [highlighted, setHighlighted] = useState<string | undefined>(undefined);
   const [reveal, setReveal] = useState(0);
   const [root, setRoot] = useState<HTMLElement | null>(null);
@@ -140,7 +136,11 @@ function TimePickerRootImpl({
 
   const { rootProps } = handle;
   const interactive = rootProps['data-disabled'] === undefined && rootProps['data-readonly'] === undefined;
-  const isOpen = openModel && interactive;
+  const [openModel, setOpenModel, setOpenQuiet] = useLockableOpen<TimePickerOpenChangeDetails>(
+    { open, defaultOpen, onOpenChange },
+    { name: 'TimePicker', locked: !interactive },
+  );
+  const isOpen = openModel && !refused;
   const presence = useTimePickerPresence(isOpen);
 
   const props: TimePickerProps = {
@@ -163,12 +163,10 @@ function TimePickerRootImpl({
   });
 
   // Read by `send`, which the dismiss layer and the handlers call after the render that made them.
-  const latest = useRef({ state, handle, trigger, interactive });
+  const latest = useRef({ state, handle, trigger });
   useIsomorphicLayoutEffect(() => {
-    latest.current = { state, handle, trigger, interactive };
+    latest.current = { state, handle, trigger };
   });
-  // Whether the picker was interactive after the last commit: the two effects below tell a new lock by it.
-  const wasInteractive = useRef(interactive);
 
   const send = useCallback(
     (event: TimePickerEvent): void => {
@@ -182,32 +180,35 @@ function TimePickerRootImpl({
       if (next.open) {
         // A second request before the next render (Escape reaches the layer and the key handler) sees the new state.
         latest.current = { ...current, state: { ...current.state, open: next.open.open } };
-        expectedOpen.current = next.open.open;
-        if (next.open.open) setToday(now);
-        setOpenModel(next.open.open, { reason: next.open.reason, event: eventOf(event) });
+        if (event.type === 'OPEN.SYNC') {
+          // The user did not ask for this close, so it is not reported.
+          setRefused(true);
+          setOpenQuiet(false);
+        } else {
+          expectedOpen.current = next.open.open;
+          if (next.open.open) setToday(now);
+          setRefused(false);
+          setOpenModel(next.open.open, { reason: next.open.reason, event: eventOf(event) });
+        }
       }
       if (next.focus === 'trigger') current.trigger?.focus();
     },
-    [setOpenModel],
+    [setOpenModel, setOpenQuiet],
   );
   const parts = useTimePickerParts(state, send);
   useIsomorphicLayoutEffect(() => {
     partsRef.current = parts;
   });
 
-  // The open model set from code: the highlight follows it, and a picker that cannot open closes it again.
+  // The open state set from code: the highlight follows it, and a list with no option closes again.
   useIsomorphicLayoutEffect(() => {
     if (expectedOpen.current === openModel) {
       expectedOpen.current = null;
       return;
     }
-    // A lock in the same update: the effect on `interactive` asks for the close, so it is reported once.
-    if (openModel && wasInteractive.current && !latest.current.interactive) {
-      expectedOpen.current = null;
-      return;
-    }
     // Opened from code: the day of the choice is read now, as on an open from the picker.
     if (openModel) setToday(new Date());
+    else setRefused(false);
     send({ type: 'OPEN.SYNC', open: openModel });
   }, [openModel, send]);
 
@@ -217,20 +218,20 @@ function TimePickerRootImpl({
     send({ type: 'VALUE.SYNC' });
   }, [shownTime, send]);
 
-  // A picker that stops being interactive closes its list; read only moves the focus off the trigger it disables.
+  // A picker that becomes read only moves the focus off the trigger it disables.
+  const wasInteractive = useRef(interactive);
   useIsomorphicLayoutEffect(() => {
     if (wasInteractive.current === interactive) return;
     wasInteractive.current = interactive;
-    if (interactive) return;
-    if (openModel) setOpenModel(false, { reason: 'blur', event: null });
     if (
+      !interactive &&
       trigger !== null &&
       trigger.ownerDocument.activeElement === trigger &&
       rootProps['data-readonly'] !== undefined
     ) {
       root?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();
     }
-  }, [interactive, openModel, setOpenModel, trigger, root, rootProps]);
+  }, [interactive, trigger, root, rootProps]);
 
   // The highlighted option scrolls into view at the nearest edge after a key move or an open.
   const { mounted, contentRef } = presence;
