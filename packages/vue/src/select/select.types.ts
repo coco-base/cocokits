@@ -260,6 +260,11 @@ export interface SelectRootProps<T = string, M extends boolean = false> {
    * @defaultValue false
    */
   readonly invalid?: boolean | undefined;
+  /**
+   * Whether an async check of the value is running. The FormField around the Select shows it.
+   * @defaultValue false
+   */
+  readonly pending?: boolean | undefined;
   /** Whether the user left the Select. A value you pass wins. When not set, the Select sets it after the first blur. */
   readonly touched?: boolean | undefined;
   /** Whether the user chose a value. A value you pass wins. When not set, the Select sets it after the first change. */

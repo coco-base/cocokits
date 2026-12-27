@@ -256,6 +256,28 @@ describe('Select native participation', () => {
 });
 
 describe('Select in a FormField', () => {
+  it('reports pending to the field, and passes no attribute of it to the root', async () => {
+    const pending = ref(true);
+    mountView(() =>
+      h(
+        FormField,
+        { 'data-testid': 'field' },
+        {
+          label: () => h(Label, null, () => 'Dish'),
+          default: () =>
+            selectRoot({ pending: pending.value, 'data-testid': 'select' }, { items: options, unnamed: true }),
+        },
+      ),
+    );
+    await nextTick();
+    expect(screen.getByTestId('field').hasAttribute('data-pending')).toBe(true);
+    expect(screen.getByTestId('select').hasAttribute('pending')).toBe(false);
+    pending.value = false;
+    await nextTick();
+    await nextTick();
+    expect(screen.getByTestId('field').hasAttribute('data-pending')).toBe(false);
+  });
+
   function field(props: Record<string, unknown> = {}) {
     return () =>
       h(
