@@ -1,6 +1,7 @@
 'use client';
 
 import { isValidElement, useCallback, useEffect, useRef, useState, type ReactElement, type Ref } from 'react';
+import { deepActiveElement } from '@cocokits/cdk/focus';
 import { TIME_FIELD_DEFAULT_LABELS, getTimeFieldUnits } from '@cocokits/machines/time-field';
 import {
   createTimePickerState,
@@ -226,7 +227,7 @@ function TimePickerRootImpl({
     if (
       !interactive &&
       trigger !== null &&
-      trigger.ownerDocument.activeElement === trigger &&
+      deepActiveElement(trigger.ownerDocument) === trigger &&
       rootProps['data-readonly'] !== undefined
     ) {
       root?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();

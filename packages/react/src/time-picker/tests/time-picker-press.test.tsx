@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import type { MouseEvent, ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { deepActiveElement } from '@cocokits/cdk/focus';
 import { FormField } from '../../form-field';
 import { nextTask, strict } from '../../internal/tests/choice-fixtures';
 import { loseFocusUnheard, withUnheardBlur } from '../../internal/tests/focus-fixtures';
@@ -265,4 +266,34 @@ describe('data-focused of a TimePicker when the focus goes without an event', ()
       expect(onBlur).not.toHaveBeenCalled();
     },
   );
+});
+
+// The document names the host of the shadow root as its focused element, not the trigger.
+describe('a TimePicker in a shadow root that becomes read only while its list is open', () => {
+  it.each(['own prop', 'FormField'] as const)('by its %s: the focus goes to the first segment', async (source) => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    const host = document.createElement('div');
+    document.body.append(host);
+    const container = document.createElement('div');
+    host.attachShadow({ mode: 'open' }).append(container);
+    const view = (readOnly: boolean): ReactElement =>
+      strict(
+        <FormField label={<Label>Start</Label>} readOnly={source === 'FormField' && readOnly}>
+          <Picker readOnly={source === 'own prop' && readOnly} onBlur={onBlur} />
+        </FormField>,
+      );
+    const find = (selector: string): HTMLElement => must(container.querySelector<HTMLElement>(selector));
+    const { rerender } = render(view(false), { container });
+    await user.click(find('.cck-time-picker__trigger'));
+    expect(deepActiveElement(document)).toBe(find('.cck-time-picker__trigger'));
+    expect(find('.cck-time-picker').dataset.state).toBe('open');
+    rerender(view(true));
+    await act(nextTask);
+    expect(deepActiveElement(document)).toBe(find('[role="spinbutton"]'));
+    expect(find('.cck-time-picker').dataset.state).toBe('closed');
+    expect(onBlur).not.toHaveBeenCalled();
+    expect(find('.cck-time-picker').hasAttribute('data-touched')).toBe(false);
+    host.remove();
+  });
 });
