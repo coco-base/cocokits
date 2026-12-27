@@ -116,7 +116,7 @@ function ToggleImpl({
   const props = mergeProps(ours, withoutReserved(rest, RESERVED)) as unknown as ToggleRenderProps;
   return renderElement<ToggleRenderProps, ToggleState>(render, 'button', props, {
     pressed: isPressed,
-    disabled: isDisabled,
+    disabled: blocked,
   });
 }
 
