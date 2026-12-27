@@ -16,14 +16,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** A field with a label, a hint and an error; `own` goes on the FormField. */
-function field(own: Record<string, unknown> = {}): VNode {
+/** A field with a label, a hint and an error; `own` goes on the FormField, `control` on the DateField. */
+function field(own: Record<string, unknown> = {}, control: Record<string, unknown> = {}): VNode {
   return h(
     FormField,
     { id: 'birth', 'data-testid': 'field', ...own },
     {
       label: () => h(Label, null, () => 'Birthday'),
-      default: () => h(DateFieldRoot, { locale: 'en-US' }),
+      default: () => h(DateFieldRoot, { locale: 'en-US', ...control }),
       hint: () => h(Hint, null, () => 'Day, month and year.'),
       error: () => h(FieldError, null, () => 'Pick a date.'),
     },
@@ -64,6 +64,30 @@ describe('DateField in a FormField', () => {
     await user.click(pick(document.body, '.cck-form-field__input-wrapper'));
     expect(document.activeElement).toBe(segment('month'));
   });
+
+  it.each([{ selected: false }, { selected: true }])(
+    'stays in the field on a press on the box from the second segment, its text selected: $selected',
+    async ({ selected }) => {
+      const user = userEvent.setup();
+      const events = { onFocus: vi.fn(), onBlur: vi.fn() };
+      const prevented: boolean[] = [];
+      const onMousedown = (event: Event): void => {
+        prevented.push(event.defaultPrevented);
+      };
+      mountView(() => h('div', { onMousedown }, [field({}, events)]));
+      await nextTick();
+      segment('day').focus();
+      if (selected) document.getSelection()?.selectAllChildren(segment('day'));
+      await user.click(pick(document.body, '.cck-form-field__input-wrapper'));
+      await nextTick();
+      expect(prevented).toEqual([true]);
+      expect(document.activeElement).toBe(segment('month'));
+      expect(group().hasAttribute('data-touched')).toBe(false);
+      expect(events.onFocus).toHaveBeenCalledTimes(1);
+      expect(events.onBlur).not.toHaveBeenCalled();
+      document.getSelection()?.removeAllRanges();
+    },
+  );
 
   it('keeps the focus on the segment that is pressed', async () => {
     const user = userEvent.setup();

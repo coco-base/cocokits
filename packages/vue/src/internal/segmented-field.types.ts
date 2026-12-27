@@ -26,7 +26,8 @@ export interface SegmentedFieldEmits {
    */
   'update:modelValue': [value: Date | null];
   /**
-   * Emits when focus enters the field from outside. It does not fire while focus moves between the segments.
+   * Emits when focus enters the field from outside. It does not fire while focus moves between the segments. It fires
+   * once per visit, also when the browser window loses the focus in between.
    *
    * @example
    * <DateFieldRoot v-model="day" aria-label="Birthday" @focus="onFocus" />
@@ -36,7 +37,8 @@ export interface SegmentedFieldEmits {
   focus: [event: FocusEvent];
   /**
    * Emits when focus leaves the field. It does not fire while focus moves between the segments, so a form library
-   * can mark the field touched from it.
+   * can mark the field touched from it. It fires once per visit, also when the browser window loses the focus in
+   * between.
    *
    * @example
    * <DateFieldRoot v-model="day" aria-label="Birthday" @blur="touched = true" />
@@ -252,7 +254,7 @@ export interface SegmentedFieldHandle<R extends string = never> {
   readonly parts: ComputedRef<SegmentedFieldParts>;
   /** The function ref of the root part: it receives the component instance of the `Primitive`. */
   readonly setRoot: (instance: Element | ComponentPublicInstance | null) => void;
-  /** The attributes of the root: the author's attrs under the theme, then the machine's facts and the focus listeners. */
+  /** The attributes of the root: the author's attrs under the theme, then the machine's facts and its listeners. */
   readonly rootBound: (attrs: Record<string, unknown>, themeAttrs: Record<string, unknown>) => Record<string, unknown>;
   /** The hidden form input; it follows the last segment. */
   readonly hiddenInputs: () => VNode[];

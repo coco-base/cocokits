@@ -16,6 +16,7 @@ import {
   type ComponentPublicInstance,
   type VNode,
 } from 'vue';
+import { focusOnPress } from '@cocokits/cdk/focus';
 import {
   formFieldAnatomy,
   formFieldIds,
@@ -232,7 +233,7 @@ function onInputWrapperPress(event: MouseEvent): void {
   const control = controlElement?.();
   if (!control || !shouldFocusControl(event, control)) return;
   if (event.type === 'click') control.focus();
-  else if (control.ownerDocument.activeElement === control) event.preventDefault();
+  else focusOnPress(event, event.currentTarget as Element);
 }
 
 /** The nodes of a slot, none when the author left it out. */

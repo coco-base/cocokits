@@ -11,7 +11,7 @@ import { TimeFieldRoot } from '../../time-field';
 import { TimePickerRoot } from '../../time-picker';
 import { SegmentElement, useSegmentedField } from '../segmented-field';
 import type { SegmentedFieldArgs, SegmentedFieldHandle } from '../segmented-field.types';
-import { mountView } from './mount-helpers';
+import { mountView, pick } from './mount-helpers';
 
 afterEach(() => {
   cleanup();
@@ -299,6 +299,29 @@ describe('the focus boundary', () => {
   });
 });
 
+describe('the visits of the focus', () => {
+  it('reports no second focus after a focusout that keeps the focus, and one blur on leaving', async () => {
+    const events = { onFocus: vi.fn(), onBlur: vi.fn() };
+    mountProbe(events);
+    unit('month').focus();
+    unit('month').dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await nextTick();
+    unit('month').dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await nextTick();
+    expect(events.onFocus).toHaveBeenCalledTimes(1);
+    expect(events.onBlur).not.toHaveBeenCalled();
+    expect(root().hasAttribute('data-touched')).toBe(false);
+    unit('month').blur();
+    // One tick settles where the focus went, the next one renders the fact.
+    await nextTick();
+    await nextTick();
+    expect(events.onBlur).toHaveBeenCalledTimes(1);
+    expect(root().hasAttribute('data-touched')).toBe(true);
+    unit('day').focus();
+    expect(events.onFocus).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('a press outside the field', () => {
   const first = (): HTMLElement => screen.getAllByRole('spinbutton')[0];
   const found = (selector: string): Element => {
@@ -308,46 +331,76 @@ describe('a press outside the field', () => {
   };
 
   it.each([
-    { name: 'on empty page area', target: () => document.body, left: true },
-    { name: 'on page text', target: () => found('#text'), left: true },
-    { name: 'on a button', target: () => found('#other'), left: false },
-    { name: 'on a segment', target: () => first(), left: false },
-    { name: 'that the page prevented', target: () => found('#kept'), left: false, prevented: true },
-    {
-      name: 'whose caret would land in a segment',
-      target: () => document.body,
-      caret: true,
-      left: true,
-      prevented: true,
+    { name: 'on empty page area', target: () => document.body },
+    { name: 'on page text', target: () => found('#text') },
+    { name: 'on a button', target: () => found('#other') },
+    { name: 'on a segment', target: () => first(), caret: true },
+    { name: 'that the page prevented', target: () => found('#kept'), caret: true, prevented: true },
+    { name: 'whose caret would land in a segment', target: () => document.body, caret: true, refused: true },
+  ])(
+    '$name keeps its default, and only the caret can be refused',
+    ({ target, caret = false, prevented = false, refused = false }) => {
+      mountView(() => [
+        h(Probe),
+        h('p', { id: 'text' }, 'Text'),
+        h('button', { id: 'other', type: 'button' }, 'Other'),
+        h('div', {
+          id: 'kept',
+          onMousedown: (event: Event) => {
+            event.preventDefault();
+          },
+        }),
+      ]);
+      // jsdom places no caret: this stands for the browser that would put it into the first segment.
+      if (caret) Object.assign(document, { caretRangeFromPoint: () => ({ startContainer: first() }) });
+      const [press, start] = ['mousedown', 'selectstart'].map((type) => {
+        const event = new MouseEvent(type, { bubbles: true, cancelable: true });
+        target().dispatchEvent(event);
+        return event;
+      });
+      Reflect.deleteProperty(document, 'caretRangeFromPoint');
+      expect(press.defaultPrevented).toBe(prevented);
+      expect(start.defaultPrevented).toBe(refused);
     },
-  ])('$name leaves the segment: $left', ({ target, left, caret = false, prevented = false }) => {
-    mountView(() => [
-      h(Probe),
-      h('p', { id: 'text' }, 'Text'),
-      h('button', { id: 'other', type: 'button' }, 'Other'),
-      h('div', {
-        id: 'kept',
-        onMousedown: (event: Event) => {
-          event.preventDefault();
-        },
-      }),
-    ]);
-    // jsdom places no caret: this stands for the browser that would put it into the first segment.
-    if (caret) Object.assign(document, { caretRangeFromPoint: () => ({ startContainer: first() }) });
-    first().focus();
-    const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
-    target().dispatchEvent(event);
-    Reflect.deleteProperty(document, 'caretRangeFromPoint');
-    expect(document.activeElement !== first()).toBe(left);
-    expect(event.defaultPrevented).toBe(prevented);
-  });
+  );
 });
 
-const inBox: readonly { readonly name: string; readonly ui: (locale: string) => VNode; readonly target: string }[] = [
-  { name: 'the Date field', ui: (locale) => h(DateFieldRoot, { locale }), target: '.cck-date-field' },
-  { name: 'the Time field', ui: (locale) => h(TimeFieldRoot, { locale }), target: '.cck-time-field' },
-  { name: 'the Time picker', ui: (locale) => h(TimePickerRoot, { locale }), target: '.cck-time-picker__field' },
+interface Block {
+  readonly name: string;
+  readonly ui: (locale: string, props?: Record<string, unknown>) => VNode;
+  readonly target: string;
+}
+const inBox: readonly Block[] = [
+  { name: 'the Date field', ui: (locale, props) => h(DateFieldRoot, { locale, ...props }), target: '.cck-date-field' },
+  { name: 'the Time field', ui: (locale, props) => h(TimeFieldRoot, { locale, ...props }), target: '.cck-time-field' },
+  {
+    name: 'the Time picker',
+    ui: (locale, props) => h(TimePickerRoot, { locale, ...props }),
+    target: '.cck-time-picker__field',
+  },
 ];
+
+describe.each(inBox)('a press inside $name without a FormField', ({ ui, target }) => {
+  it.each(
+    [target, `${target} [data-type="literal"]`].flatMap((selector) =>
+      [undefined, 1].flatMap((from) => [false, true].map((stopped) => ({ selector, from, stopped }))),
+    ),
+  )('focuses the first segment: $selector, from segment $from, stopped by a parent $stopped', async (row) => {
+    const user = userEvent.setup();
+    const events = { onFocus: vi.fn(), onBlur: vi.fn(), 'aria-label': 'Start' };
+    const stop = (event: Event): void => {
+      event.stopPropagation();
+    };
+    mountView(() => h('div', row.stopped ? { onMousedown: stop } : {}, [ui('en-US', events)]));
+    const segments = screen.getAllByRole('spinbutton');
+    if (row.from !== undefined) segments[row.from].focus();
+    await user.click(pick(document.body, row.selector));
+    expect(document.activeElement).toBe(segments[0]);
+    expect(document.querySelector('[data-touched]')).toBeNull();
+    expect(events.onFocus).toHaveBeenCalledTimes(1);
+    expect(events.onBlur).not.toHaveBeenCalled();
+  });
+});
 
 describe.each(inBox)('a press inside the box of $name in a FormField', ({ ui, target }) => {
   const locale = ref('en-US');
