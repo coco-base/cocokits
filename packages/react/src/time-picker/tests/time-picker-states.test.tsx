@@ -217,18 +217,51 @@ describe('TimePicker closed by a lock', () => {
     expect(reports()).toEqual([]);
   });
 
+  const NINE = [{ value: '09:00', label: 'Nine' }];
+
   it.each([
-    { how: 'bound', props: { open: true } },
-    { how: 'as a default', props: { defaultOpen: true } },
-  ])('closes an open set from code without a report when the list has no option: $how', ({ props }) => {
+    { how: 'opens a bound open when its options arrive', props: { open: true }, opens: true, reported: [false] },
+    {
+      how: 'keeps a defaultOpen closed until the user opens it',
+      props: { defaultOpen: true },
+      opens: false,
+      reported: [true],
+    },
+  ])('closes a list without options and reports nothing, then $how', async ({ props, opens, reported }) => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const user = userEvent.setup();
     const { rerender } = render(view(null, { options: [], ...props }));
     expect(list()).toBeNull();
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
-    rerender(view(null, { options: [], open: props.open === undefined ? undefined : false }));
-    rerender(view(null, { options: [{ value: '09:00', label: 'Nine' }], open: props.open }));
-    expect(list() !== null).toBe(props.open === true);
+    rerender(view(null, { options: NINE, ...props }));
+    expect(list() !== null).toBe(opens);
+    expect(document.querySelector('[role="option"][data-highlighted]') !== null).toBe(opens);
     expect(reports()).toEqual([]);
+    await user.click(trigger());
+    expect(reports()).toEqual(reported);
+  });
+
+  it('opens no list without options after the parent ignored an opening', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const user = userEvent.setup();
+    const { rerender } = render(view(null, { options: NINE, open: false }));
+    await user.click(trigger());
+    expect(list()).toBeNull();
+    expect(reports()).toEqual([true]);
+    rerender(view(null, { options: [], open: false }));
+    rerender(view(null, { options: [], open: true }));
+    expect(list()).toBeNull();
+    expect(reports()).toEqual([true]);
+  });
+
+  it('reports each close that the parent ignores, also with no option to highlight', async () => {
+    const user = userEvent.setup();
+    render(view(null, { options: NINE, optionConfig: () => ({ disabled: true }), open: true }));
+    trigger().focus();
+    await user.keyboard('{Escape}');
+    await user.keyboard('{Escape}');
+    expect(list()).not.toBeNull();
+    expect(reports()).toEqual([false, false]);
   });
 });
 

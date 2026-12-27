@@ -268,22 +268,31 @@ describe('data-focused of a TimePicker when the focus goes without an event', ()
   );
 });
 
-// The document names the host of the shadow root as its focused element, not the trigger.
-describe('a TimePicker in a shadow root that becomes read only while its list is open', () => {
-  it.each(['own prop', 'FormField'] as const)('by its %s: the focus goes to the first segment', async (source) => {
+describe('a TimePicker in a shadow root', () => {
+  let host: HTMLElement;
+  let container: HTMLElement;
+  const find = (selector: string): HTMLElement => must(container.querySelector<HTMLElement>(selector));
+
+  beforeEach(() => {
+    host = document.createElement('div');
+    document.body.append(host);
+    container = document.createElement('div');
+    host.attachShadow({ mode: 'open' }).append(container);
+  });
+  afterEach(() => {
+    host.remove();
+  });
+
+  // The document names the host of the shadow root as its focused element, not the trigger.
+  it.each(['own prop', 'FormField'] as const)('moves the focus when its %s makes it read only', async (source) => {
     const user = userEvent.setup();
     const onBlur = vi.fn();
-    const host = document.createElement('div');
-    document.body.append(host);
-    const container = document.createElement('div');
-    host.attachShadow({ mode: 'open' }).append(container);
     const view = (readOnly: boolean): ReactElement =>
       strict(
         <FormField label={<Label>Start</Label>} readOnly={source === 'FormField' && readOnly}>
           <Picker readOnly={source === 'own prop' && readOnly} onBlur={onBlur} />
         </FormField>,
       );
-    const find = (selector: string): HTMLElement => must(container.querySelector<HTMLElement>(selector));
     const { rerender } = render(view(false), { container });
     await user.click(find('.cck-time-picker__trigger'));
     expect(deepActiveElement(document)).toBe(find('.cck-time-picker__trigger'));
@@ -294,6 +303,25 @@ describe('a TimePicker in a shadow root that becomes read only while its list is
     expect(find('.cck-time-picker').dataset.state).toBe('closed');
     expect(onBlur).not.toHaveBeenCalled();
     expect(find('.cck-time-picker').hasAttribute('data-touched')).toBe(false);
-    host.remove();
+  });
+
+  // The picker does not hear of the fieldset there, only the blur of its trigger tells it.
+  it('keeps a bound open closed after the blur of a fieldset that becomes disabled', async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <fieldset>
+        <Picker open onOpenChange={onOpenChange} />
+      </fieldset>,
+      { container },
+    );
+    focusOn(find('.cck-time-picker__trigger'));
+    await act(async () => {
+      (find('fieldset') as HTMLFieldSetElement).disabled = true;
+      loseFocusUnheard();
+      fireEvent.focusOut(find('.cck-time-picker__trigger'));
+      await nextTask();
+    });
+    expect(find('.cck-time-picker').dataset.state).toBe('closed');
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 });

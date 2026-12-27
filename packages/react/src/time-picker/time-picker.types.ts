@@ -112,7 +112,7 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
   readonly defaultOpen?: boolean | undefined;
   /**
    * Called after the user opens or closes the list. It is not called when you change `open` yourself, or when the
-   * picker closes because it becomes disabled or read only.
+   * picker closes because it becomes disabled or read only, or because an `open` from code finds no option.
    *
    * @remarks
    * It receives the new state and a details object with the `reason` and the `event`.

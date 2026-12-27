@@ -89,14 +89,13 @@ function TimePickerRootImpl({
   const onServer = typeof document === 'undefined';
   // The clock, read when the list opens: it gives the day of a time chosen while the value is empty.
   const [today, setToday] = useState(() => (onServer ? new Date(0) : new Date()));
-  // An open set from code that the machine refused: the list has no option.
+  // The machine refused an open set from code: the list has no option yet, or a fieldset disables the trigger.
   const [refused, setRefused] = useState(false);
   const [highlighted, setHighlighted] = useState<string | undefined>(undefined);
   const [reveal, setReveal] = useState(0);
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
   const partsRef = useRef<TimePickerParts | null>(null);
-  const expectedOpen = useRef<boolean | null>(null);
 
   const handle = useSegmentedField<'option'>({
     componentName: 'TimePicker',
@@ -163,35 +162,38 @@ function TimePickerRootImpl({
     highlighted: isOpen ? highlighted : undefined,
   });
 
-  // Read by `send`, which the dismiss layer and the handlers call after the render that made them.
-  const latest = useRef({ state, handle, trigger });
-  useIsomorphicLayoutEffect(() => {
-    latest.current = { state, handle, trigger };
-  });
+  // Read by `send`, which the dismiss layer and the handlers call after the render that made them. `open` is what the
+  // machine knows: a second request before the next render (Escape reaches the layer and the key handler) sees it.
+  const latest = useRef({ state, handle, trigger, open: false });
 
   const send = useCallback(
     (event: TimePickerEvent): void => {
       const current = latest.current;
       const now = new Date();
-      const next = transitionTimePicker({ ...current.state, today: now }, event);
+      // A fieldset disables the trigger before the picker hears of it, and Firefox and WebKit blur the trigger then.
+      const locked = current.trigger?.matches(':disabled') === true;
+      const context = locked ? { ...current.state.context, disabled: true } : current.state.context;
+      const next = transitionTimePicker({ ...current.state, context, open: current.open, today: now }, event);
       if (next === null) return;
       if (next.highlight !== undefined) setHighlighted(next.highlight ?? undefined);
       if (next.reveal === true) setReveal((tick) => tick + 1);
       if (next.value !== undefined) current.handle.setValue(next.value, 'option');
       if (next.open) {
-        // A second request before the next render (Escape reaches the layer and the key handler) sees the new state.
-        latest.current = { ...current, state: { ...current.state, open: next.open.open } };
-        // Firefox and WebKit blur the trigger of a fieldset that becomes disabled before the picker hears of the lock.
-        if (event.type === 'OPEN.SYNC' || current.trigger?.matches(':disabled') === true) {
+        latest.current = { ...current, open: next.open.open };
+        if (event.type === 'OPEN.SYNC' || locked) {
           // The user did not ask for this close, so it is not reported.
           setRefused(true);
           setOpenQuiet(false);
         } else {
-          expectedOpen.current = next.open.open;
-          if (next.open.open) setToday(now);
+          // The new date also causes a render when the parent ignores the request: the model then decides again.
+          setToday(now);
           setRefused(false);
           setOpenModel(next.open.open, { reason: next.open.reason, event: eventOf(event) });
         }
+      } else if (event.type === 'OPEN.SYNC' && event.open) {
+        // Opened from code: the day of the choice is read now, as on an open from the picker.
+        setToday(now);
+        setRefused(false);
       }
       if (next.focus === 'trigger') current.trigger?.focus();
     },
@@ -202,17 +204,13 @@ function TimePickerRootImpl({
     partsRef.current = parts;
   });
 
-  // The open state set from code: the highlight follows it, and a list with no option closes again.
+  // The open state set from code: the highlight follows it, and a list with no option closes again. The machine is asked
+  // after each render while it knows another state, so a refused list opens when its options arrive.
   useIsomorphicLayoutEffect(() => {
-    if (expectedOpen.current === openModel) {
-      expectedOpen.current = null;
-      return;
-    }
-    // Opened from code: the day of the choice is read now, as on an open from the picker.
-    if (openModel) setToday(new Date());
-    else setRefused(false);
-    send({ type: 'OPEN.SYNC', open: openModel });
-  }, [openModel, send]);
+    const known = latest.current.open;
+    latest.current = { state, handle, trigger, open: openModel };
+    if (known !== openModel) send({ type: 'OPEN.SYNC', open: openModel });
+  });
 
   // The highlight follows a value that changes while the list is open: typed, stepped or written from outside.
   const shownTime = handle.state.value?.getTime();
