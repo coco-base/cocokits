@@ -4,7 +4,7 @@ import { useEffect, useState, type FocusEvent as ReactFocusEvent, type RefObject
 import type { FormFieldContextValue } from './form-field-context';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 
-/** The native `focusout` events that need no repeat: React heard them, or they are being repeated. */
+/** The native `focusout` events that need no repeat: React heard them, or they are repeated already. */
 const settledBlurs = new WeakSet<Event>();
 
 /**
@@ -32,11 +32,13 @@ export function useMissedBlur(elementRef: RefObject<HTMLElement | null>, onRepea
     const onFocusOut = (event: FocusEvent): void => {
       const target = event.target as Element;
       if (settledBlurs.has(event) || !target.matches(':disabled')) return;
-      settledBlurs.add(event);
       queueMicrotask(() => {
-        const repeated = new FocusEvent('focusout', event);
-        settledBlurs.add(repeated);
-        target.dispatchEvent(repeated);
+        // The hooks of a group and of a control in it both see the event: the first one repeats it for all.
+        if (!settledBlurs.has(event)) {
+          const repeated = new FocusEvent('focusout', event);
+          settledBlurs.add(event).add(repeated);
+          target.dispatchEvent(repeated);
+        }
         onRepeated?.();
       });
     };

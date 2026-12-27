@@ -26,6 +26,7 @@ import { mergeProps } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
 import { useControllableState } from '../internal/use-controllable-state';
+import { heardBlurProps, useMissedBlur } from '../internal/use-focused-fact';
 import { useMergedRef } from '../internal/use-merged-ref';
 import type {
   CheckboxGroupChangeDetails,
@@ -101,6 +102,8 @@ function CheckboxGroupImpl({
   );
   useControlReport(field, elementRef, primary, parts.control);
 
+  useMissedBlur(elementRef);
+
   const named = parts.named;
   useEffect(() => {
     if (!isDevelopment() || named) return undefined;
@@ -139,7 +142,7 @@ function CheckboxGroupImpl({
   const elementProp = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
   const mergedRef = useMergedRef<HTMLElement>(ref, elementProp, elementRef);
   const props = mergeProps(
-    { ...themeAttrs, ...toReactProps(parts.root), ref: mergedRef },
+    { ...themeAttrs, ...toReactProps(parts.root), ref: mergedRef, ...heardBlurProps },
     {
       ...rest,
       onBlur: composeEventHandlers(rest.onBlur, (event: FocusEvent<HTMLElement>) => {

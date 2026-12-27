@@ -9,6 +9,7 @@ import { Checkbox } from '../../checkbox';
 import { CheckboxGroup } from '../../checkbox-group';
 import { ChipList } from '../../chip-list';
 import { FormField } from '../../form-field';
+import { Input } from '../../input';
 import { Label } from '../../label';
 import { NumberField } from '../../number-field';
 import { Radio } from '../../radio';
@@ -256,5 +257,58 @@ describe('the blur work of a group whose focused item a fieldset disables', () =
     await settle();
     expect(onBlur).toHaveBeenCalledTimes(1);
     expect(onItemBlur).toHaveBeenCalledTimes(1);
+  });
+
+  const parents = [
+    { name: 'RadioGroup', Group: RadioGroup },
+    { name: 'CheckboxGroup', Group: CheckboxGroup },
+    { name: 'ToggleGroup', Group: ToggleGroup },
+  ] as const;
+
+  it.each(parents)('$name: a control inside keeps data-focused when the focus is back at once', async ({ Group }) => {
+    const onBlur = vi.fn();
+    const onInputBlur = vi.fn();
+    const setDisabled = setup(
+      (disabled) =>
+        inField(
+          <Group onBlur={onBlur}>
+            <Input aria-label="Other" data-testid="other" onBlur={onInputBlur} />
+          </Group>,
+          disabled,
+        ),
+      '[data-testid="other"]',
+    );
+    const other = screen.getByTestId('other');
+    expect(other.hasAttribute('data-focused')).toBe(true);
+    setDisabled(true);
+    setDisabled(false);
+    act(() => {
+      other.focus();
+    });
+    await settle();
+    expect(document.activeElement).toBe(other);
+    expect(other.hasAttribute('data-focused')).toBe(true);
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onInputBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(parents)('$name: runs once when the focus was on a native button inside', async ({ Group }) => {
+    const onBlur = vi.fn();
+    const setDisabled = setup(
+      (disabled) =>
+        inField(
+          <Group onBlur={onBlur}>
+            <button type="button" data-testid="all">
+              Select all
+            </button>
+          </Group>,
+          disabled,
+        ),
+      '[data-testid="all"]',
+    );
+    setDisabled(true);
+    await settle();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('field').hasAttribute('data-touched')).toBe(true);
   });
 });
