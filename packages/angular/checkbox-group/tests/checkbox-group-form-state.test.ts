@@ -172,3 +172,64 @@ describe('Checkbox group with a checkbox added after a submit', () => {
     expect(container.querySelector('cck-form-field')?.hasAttribute('data-submitted')).toBe(true);
   });
 });
+
+describe('Checkbox group whose touched goes off after a submit', () => {
+  const setup = async (): Promise<{
+    field: Element | null;
+    checkbox: Element | null;
+    form: HTMLFormElement;
+    setTouched: (touched: boolean) => Promise<void>;
+    settle: () => Promise<unknown>;
+  }> => {
+    const { container, fixture, rerender } = await render(
+      `<form aria-label="f" novalidate (submit)="$event.preventDefault()">
+        <cck-form-field>
+          <cck-checkbox-group aria-label="Toppings" [touched]="touched">
+            <cck-checkbox submitValue="ham">Ham</cck-checkbox>
+          </cck-checkbox-group>
+        </cck-form-field>
+      </form>`,
+      {
+        imports: [...CckCheckboxGroupImports, ...CckCheckboxImports, ...CckFormFieldImports],
+        componentProperties: { touched: true },
+      },
+    );
+    return {
+      field: container.querySelector('cck-form-field'),
+      checkbox: container.querySelector('cck-checkbox'),
+      form: screen.getByRole<HTMLFormElement>('form'),
+      setTouched: async (touched) => {
+        await rerender({ componentProperties: { touched } });
+        await fixture.whenStable();
+      },
+      settle: () => fixture.whenStable(),
+    };
+  };
+
+  it('drops the submitted state, and shows it again on the next submit', async () => {
+    const { field, form, setTouched, settle } = await setup();
+    form.requestSubmit();
+    await settle();
+    expect(field?.hasAttribute('data-submitted')).toBe(true);
+    await setTouched(false);
+    expect(field?.hasAttribute('data-submitted')).toBe(false);
+    form.requestSubmit();
+    await settle();
+    expect(field?.hasAttribute('data-submitted')).toBe(true);
+  });
+
+  it('keeps the submitted state that each checkbox shows, until the form is reset', async () => {
+    const { field, checkbox, form, settle } = await setup();
+    for (let round = 0; round < 2; round++) {
+      form.requestSubmit();
+      await settle();
+      expect(checkbox?.hasAttribute('data-submitted')).toBe(true);
+      expect(field?.hasAttribute('data-submitted')).toBe(true);
+      form.reset();
+      await new Promise((resolve) => setTimeout(resolve, 0)); // the reset is answered in the next task
+      await settle();
+      expect(checkbox?.hasAttribute('data-submitted')).toBe(false);
+      expect(field?.hasAttribute('data-submitted')).toBe(false);
+    }
+  });
+});

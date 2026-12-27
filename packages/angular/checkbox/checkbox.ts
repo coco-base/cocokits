@@ -144,10 +144,14 @@ export class CckCheckbox extends CckCheckControlBase {
     super();
     if (this.group) {
       effect(() => {
-        if (this.participation.submitted()) this.group?._submitAttempted();
+        if (!this.participation.submitted()) return;
+        this.group?._submitAttempted();
+        // Cleared here, the next submit is reported again. The checkbox keeps the fact for its own state.
+        this.participation.clearSubmitted();
+        this.submittedState.set(true);
       });
       const unregister = this.group._register(() => {
-        this.participation.clearSubmitted();
+        this.clearSubmitted();
       });
       inject(DestroyRef).onDestroy(unregister);
     }
