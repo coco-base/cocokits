@@ -6,8 +6,9 @@ import { CckLabelImports } from '@cocokits/angular/label';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { CckTimePickerImports } from '../index';
+import { CckTimePickerImports, type CckTimePicker, type TimePickerOption } from '../index';
 import { must, optionTexts, root, segment, stubOverlay, trigger } from './fixtures';
+import { listGone } from './harness';
 
 beforeEach(() => {
   stubOverlay();
@@ -65,16 +66,18 @@ class Host {
   });
 }
 
+const locks = [
+  { source: 'own input', off: 'disabled' },
+  { source: 'own input', off: 'read only' },
+  { source: 'Signal Forms', off: 'disabled' },
+  { source: 'Signal Forms', off: 'read only' },
+  { source: 'form field', off: 'disabled' },
+  { source: 'form field', off: 'read only' },
+  { source: 'fieldset', off: 'disabled' },
+];
+
 describe('Time picker disabled and read only', () => {
-  it.each([
-    { source: 'own input', off: 'disabled' },
-    { source: 'own input', off: 'read only' },
-    { source: 'Signal Forms', off: 'disabled' },
-    { source: 'Signal Forms', off: 'read only' },
-    { source: 'form field', off: 'disabled' },
-    { source: 'form field', off: 'read only' },
-    { source: 'fieldset', off: 'disabled' },
-  ])('$off from the $source', async ({ source, off }) => {
+  it.each(locks)('$off from the $source', async ({ source, off }) => {
     const { fixture } = await render(Host, {
       componentProperties: { source },
     });
@@ -94,14 +97,82 @@ describe('Time picker disabled and read only', () => {
     fireEvent.keyDown(segment('hour'), { key: 'ArrowDown', altKey: true });
     await fixture.whenStable();
     expect(screen.queryByRole('listbox')).toBeNull();
-    expect(host.opened()).toBe(false);
+    expect(root().dataset.state).toBe('closed');
     expect(host.openedChange).not.toHaveBeenCalled();
-    host.opened.set(true);
-    await fixture.whenStable();
-    await vi.waitFor(() => {
-      expect(host.opened()).toBe(false);
-    });
   });
+
+  it.each(
+    locks.flatMap((lock) => [
+      { ...lock, order: 'after the user opened it' },
+      { ...lock, order: 'after `opened` opened it' },
+      { ...lock, order: 'before `opened` becomes true' },
+      { ...lock, order: 'in one update with `opened`' },
+      { ...lock, order: 'from the start, with `opened`' },
+    ]),
+  )('$off from the $source, $order: closed with no report', async ({ source, off, order }) => {
+    const user = userEvent.setup();
+    const byUser = order === 'after the user opened it';
+    const openFirst = byUser || order === 'after `opened` opened it';
+    const fromStart = order === 'from the start, with `opened`';
+    const shown = vi.spyOn(HTMLElement.prototype, 'showPopover');
+    const { fixture } = await render(Host, {
+      componentProperties: { source, off: signal(fromStart ? off : ''), opened: signal(fromStart) },
+    });
+    const host = fixture.componentInstance;
+    if (byUser) await user.click(trigger());
+    else if (openFirst) host.opened.set(true);
+    if (openFirst) await screen.findByRole('listbox');
+    const reports = byUser ? [[true]] : [];
+    expect(host.openedChange.mock.calls).toEqual(reports);
+
+    host.off.set(off);
+    if (order.startsWith('before')) await fixture.whenStable();
+    host.opened.set(true);
+    await vi.waitFor(() => {
+      expect(trigger().disabled).toBe(true);
+    });
+    await fixture.whenStable();
+    await listGone();
+    expect(shown).toHaveBeenCalledTimes(openFirst ? 1 : 0);
+
+    host.off.set('');
+    await vi.waitFor(() => {
+      expect(trigger().disabled).toBe(false);
+    });
+    await fixture.whenStable();
+    expect(root().dataset.state).toBe('closed');
+    expect(host.openedChange.mock.calls).toEqual(reports);
+
+    await user.click(trigger());
+    await screen.findByRole('listbox');
+    expect(host.openedChange.mock.calls).toEqual([...reports, [true]]);
+    await user.keyboard('{Escape}');
+    await listGone();
+    expect(host.openedChange.mock.calls).toEqual([...reports, [true], [false]]);
+    expect(host.opened()).toBe(false);
+  });
+
+  it.each([{ source: 'own input' }, { source: 'form field' }, { source: 'fieldset' }])(
+    'disabled from the $source: the blur it causes reports nothing',
+    async ({ source }) => {
+      const user = userEvent.setup();
+      const { fixture } = await render(Host, { componentProperties: { source } });
+      const host = fixture.componentInstance;
+      await user.click(trigger());
+      await screen.findByRole('listbox');
+      host.off.set('disabled');
+      fixture.detectChanges();
+      // The picker hears of its fieldset in a microtask, and renders later than that.
+      await Promise.resolve();
+      // The browser takes the focus off a disabled trigger by itself. jsdom does not, so another element takes it.
+      const other = document.body.appendChild(document.createElement('button'));
+      other.focus();
+      other.remove();
+      await listGone();
+      await fixture.whenStable();
+      expect(host.openedChange.mock.calls).toEqual([[true]]);
+    },
+  );
 
   it('leaves the value on ArrowUp and Backspace in a read-only form field', async () => {
     const change = vi.fn();
@@ -139,6 +210,97 @@ function stopFocusOut(fixture: ComponentFixture<unknown>): void {
   };
   onTestFinished(renderer.listen('window', 'focusout', stop, { capture: true }));
 }
+
+describe('Time picker openedChange', () => {
+  /** A picker with the reports of the user, and its two methods. */
+  const setup = async (attributes = '', properties: Record<string, unknown> = {}) => {
+    const onOpened = vi.fn();
+    const { fixture } = await render(
+      `<cck-time-picker #picker aria-label="x" ${attributes} (openedChange)="onOpened($event)" />`,
+      { imports: [...CckTimePickerImports], componentProperties: { onOpened, ...properties } },
+    );
+    const picker = fixture.debugElement.children[0]?.references.picker as CckTimePicker;
+    return { picker, fixture, onOpened, user: userEvent.setup() };
+  };
+
+  it('reports the Escape that closes a list opened by open(), and nothing before', async () => {
+    const { picker, onOpened, user } = await setup();
+    picker.open();
+    await screen.findByRole('listbox');
+    expect(onOpened).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
+    await listGone();
+    expect(onOpened.mock.calls).toEqual([[false]]);
+  });
+
+  it('reports nothing for open() and close()', async () => {
+    const { picker, onOpened } = await setup();
+    picker.open();
+    await screen.findByRole('listbox');
+    picker.close();
+    await listGone();
+    expect(onOpened).not.toHaveBeenCalled();
+  });
+
+  it('reports the opening by the user after close()', async () => {
+    const { picker, onOpened, user } = await setup();
+    await user.click(trigger());
+    await screen.findByRole('listbox');
+    picker.close();
+    await listGone();
+    await user.click(trigger());
+    await screen.findByRole('listbox');
+    expect(onOpened.mock.calls).toEqual([[true], [true]]);
+  });
+
+  it.each(['disabled', 'readonly'])('open() does nothing while %s, also later', async (fact) => {
+    const locked = signal(true);
+    const { picker, fixture, onOpened } = await setup(`[${fact}]="locked()"`, { locked });
+    // Unlocked in the same turn: an opening that only waits would show now.
+    picker.open();
+    locked.set(false);
+    await fixture.whenStable();
+    expect(trigger().disabled).toBe(false);
+    expect(root().dataset.state).toBe('closed');
+    expect(onOpened).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    {
+      name: 'open(), also when an option comes in the same turn',
+      attributes: '',
+      options: [{ value: '09:00', label: '9' }],
+    },
+    { name: '`opened`', attributes: '[opened]="true"', options: [] },
+  ])('stays closed without an option, with no report: $name', async ({ attributes, options }) => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const given = signal<TimePickerOption[]>([]);
+    const { picker, fixture, onOpened } = await setup(`[options]="given()" ${attributes}`, { given });
+    if (options.length > 0) picker.open();
+    given.set(options);
+    await fixture.whenStable();
+    expect(root().dataset.state).toBe('closed');
+    expect(onOpened).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledOnce();
+  });
+
+  it('keeps a two-way bound signal and the list in step', async () => {
+    const isOpen = signal(false);
+    const { fixture, user } = await setup('[(opened)]="isOpen"', { isOpen });
+    isOpen.set(true);
+    await fixture.whenStable();
+    await screen.findByRole('listbox');
+    isOpen.set(false);
+    await fixture.whenStable();
+    await listGone();
+    await user.click(trigger());
+    await screen.findByRole('listbox');
+    expect(isOpen()).toBe(true);
+    await user.keyboard('{Escape}');
+    await listGone();
+    expect(isOpen()).toBe(false);
+  });
+});
 
 describe('Time picker data-focused when the layout changes', () => {
   it.each([

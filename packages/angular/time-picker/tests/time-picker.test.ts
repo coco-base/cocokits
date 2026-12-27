@@ -257,9 +257,7 @@ describe('Time picker states', () => {
     expect(segment('hour').getAttribute('tabindex')).toBe('0');
     host.opened.set(true);
     await fixture.whenStable();
-    await waitFor(() => {
-      expect(host.opened()).toBe(false);
-    });
+    expect(screen.queryByRole('listbox')).toBeNull();
     host.readonly.set(false);
     host.disabled.set(true);
     await fixture.whenStable();

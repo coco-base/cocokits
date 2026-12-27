@@ -1,7 +1,17 @@
 import { screen } from '@testing-library/angular';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { activeText, root, segment, stubOverlay, trigger } from './fixtures';
-import { at, listShown, openFromTrigger, outside, parts, renderPicker, type Picker, type PickerHost } from './harness';
+import {
+  at,
+  listGone,
+  listShown,
+  openFromTrigger,
+  outside,
+  parts,
+  renderPicker,
+  type Picker,
+  type PickerHost,
+} from './harness';
 
 beforeEach(() => {
   stubOverlay();
@@ -89,8 +99,8 @@ describe('Time picker closes without a choice', () => {
     });
     await openFromTrigger(picker);
     set(picker.host);
-    await picker.fixture.whenStable();
-    expect(picker.host.opened()).toBe(false);
+    await listGone();
+    expect(picker.host.opens).toEqual([true]);
     expect(picker.host.value()).toEqual(at(10, 0));
   });
 });
