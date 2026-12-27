@@ -33,9 +33,9 @@ export function useMissedBlur(elementRef: RefObject<HTMLElement | null>, onRepea
       const target = event.target as Element;
       if (settledBlurs.has(event) || !target.matches(':disabled')) return;
       queueMicrotask(() => {
+        const repeated = new FocusEvent('focusout', event);
         // The hooks of a group and of a control in it both see the event: the first one repeats it for all.
         if (!settledBlurs.has(event)) {
-          const repeated = new FocusEvent('focusout', event);
           settledBlurs.add(event).add(repeated);
           target.dispatchEvent(repeated);
         }
