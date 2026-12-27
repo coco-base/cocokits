@@ -10,6 +10,7 @@ import {
   type ComponentPublicInstance,
   type ComputedRef,
 } from 'vue';
+import { deepActiveElement } from '@cocokits/cdk/focus';
 import { TIME_FIELD_DEFAULT_LABELS, getTimeFieldUnits } from '@cocokits/machines/time-field';
 import { resolveFormFieldState } from '@cocokits/machines/form-field';
 import {
@@ -234,7 +235,7 @@ function leaveTrigger(): void {
   const trigger = triggerElement.value;
   if (
     trigger !== null &&
-    trigger.ownerDocument.activeElement === trigger &&
+    deepActiveElement(trigger.ownerDocument) === trigger &&
     handle.parts.value.root['data-readonly'] !== undefined
   ) {
     rootElement.value?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();

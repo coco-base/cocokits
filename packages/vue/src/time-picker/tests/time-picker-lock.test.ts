@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import { cleanup, screen } from '@testing-library/vue';
+import { cleanup, render, screen } from '@testing-library/vue';
 import { h, nextTick, shallowRef } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { deepActiveElement } from '@cocokits/cdk/focus';
 import { FormField } from '../../form-field';
-import { mountView } from '../../internal/tests/mount-helpers';
+import { mountView, pick, view } from '../../internal/tests/mount-helpers';
 import { activeText, picker, root, segment, stubTopLayer, trigger } from './fixtures';
 import { at } from './harness';
 
@@ -41,6 +42,8 @@ const LOCKS: readonly LockRow[] = [
   { name: 'disabled by its FormField', field: { disabled: true } },
   { name: 'disabled by its fieldset', fieldset: true },
 ];
+
+const READ_ONLY = LOCKS.filter(({ name }) => name.startsWith('read-only'));
 
 const list = (): HTMLElement | null => screen.queryByRole('listbox');
 
@@ -191,6 +194,32 @@ describe.each(LOCKS)('TimePicker after a close by a lock: $name', (lock) => {
     await set(null);
     expect(list()).not.toBeNull();
     expect(onOpen).not.toHaveBeenCalled();
+  });
+});
+
+describe('TimePicker in a shadow root', () => {
+  it.each(READ_ONLY)('keeps the focus when it becomes $name while open', async (row) => {
+    const host = document.createElement('div');
+    const container = document.createElement('div');
+    document.body.append(host);
+    host.attachShadow({ mode: 'open' }).append(container);
+    const lock = shallowRef<LockRow>({ name: 'none' });
+    const onBlur = vi.fn();
+    render(
+      view(() => h(FormField, { ...lock.value.field }, () => picker({ ...lock.value.own, onBlur }))),
+      { container },
+    );
+    const button = pick(container, '.cck-time-picker__trigger');
+    button.focus();
+    button.click();
+    await settle();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    lock.value = row;
+    await settle();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(deepActiveElement(document)).toBe(pick(container, '[data-type="hour"]'));
+    expect(onBlur).not.toHaveBeenCalled();
+    expect(pick(container, '.cck-time-picker').hasAttribute('data-touched')).toBe(false);
   });
 });
 
