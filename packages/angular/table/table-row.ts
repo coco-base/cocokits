@@ -2,6 +2,7 @@ import {
   Component,
   Directive,
   ElementRef,
+  HostAttributeToken,
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
@@ -27,6 +28,8 @@ import { injectCckTable, optionalBoolean } from './table';
  *
  * Give it a `value` to let an expand trigger in the row show the detail row with the same `value`. The table never changes `selected`; you set it, usually from a checkbox in the row.
  *
+ * A static `aria-description` on the row wins over the description of `rowConfig`. A bound one does not: return it from `rowConfig`.
+ *
  * @example
  * <tr cckTableRow value="1042" [selected]="isSelected">
  *   <th cckTableRowHeaderCell>Order 1042</th>
@@ -44,7 +47,7 @@ import { injectCckTable, optionalBoolean } from './table';
     '[attr.data-expanded]': 'props()["data-expanded"] ?? null',
     '[attr.data-disabled]': 'props()["data-disabled"] ?? null',
     '[attr.data-parity]': 'props()["data-parity"] ?? null',
-    '[attr.aria-description]': 'props()["aria-description"] ?? null',
+    '[attr.aria-description]': 'ownDescription ?? props()["aria-description"] ?? null',
     '[attr.value]': 'null',
     '[attr.selected]': 'null',
     '[attr.disabled]': 'null',
@@ -92,6 +95,9 @@ export class CckTableRow {
     disabled: this.disabled(),
     index: this.index(),
   }));
+
+  /** The `aria-description` written on the row. It wins over the one of `rowConfig`. */
+  protected readonly ownDescription = inject(new HostAttributeToken('aria-description'), { optional: true });
 
   /** The props of the row. */
   protected readonly props = computed(() => getTableRowProps(this._table._state(), this._input()));

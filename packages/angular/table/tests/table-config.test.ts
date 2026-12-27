@@ -122,4 +122,23 @@ describe('Table config precedence', () => {
     });
     expect(row().getAttribute('aria-description')).toBe('provider');
   });
+
+  it.each([
+    { name: 'over the description of rowConfig', description: 'config', plain: 'config' },
+    { name: 'without a description of rowConfig', description: undefined, plain: null },
+  ])('shows the written aria-description of a row $name', async ({ description, plain }) => {
+    await render(
+      `<table cckTable aria-label="T">
+        <tbody cckTableBody>
+          <tr cckTableRow aria-description="written"></tr>
+          <tr cckTableRow></tr>
+        </tbody>
+      </table>`,
+      { imports: [...CckTableImports], providers: [provideCckTableConfig({ rowConfig: () => ({ description }) })] },
+    );
+    const described = [...document.querySelectorAll(`.${classes.row}`)].map((element) =>
+      element.getAttribute('aria-description'),
+    );
+    expect(described).toEqual(['written', plain]);
+  });
 });

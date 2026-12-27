@@ -37,11 +37,14 @@ const row = computed<TableRowInput>(() => ({
 }));
 provide(TABLE_ROW_KEY, { row });
 // The state markers come last, so a consumer value never replaces them.
-const bound = computed(() =>
-  mergeProps(itemThemeAttrs('row', { color: resolveTableRow(ctx.state.value, row.value).tone }), attrs, {
-    ...getTableRowProps(ctx.state.value, row.value),
-  }),
-);
+const bound = computed(() => {
+  const machine = getTableRowProps(ctx.state.value, row.value);
+  return mergeProps(itemThemeAttrs('row', { color: resolveTableRow(ctx.state.value, row.value).tone }), attrs, {
+    ...machine,
+    // The author's own description wins over the one of `rowConfig`.
+    'aria-description': attrs['aria-description'] ?? machine['aria-description'],
+  });
+});
 </script>
 
 <template>

@@ -8,7 +8,7 @@ import { TableRowContext, useTableContext } from './table-context';
 import type { TablePart, TableRowProps } from './table.types';
 
 /** The attributes that state the row; a consumer value can never replace them. */
-const RESERVED = ['data-selected', 'data-expanded', 'data-disabled', 'data-parity', 'aria-description'];
+const RESERVED = ['data-selected', 'data-expanded', 'data-disabled', 'data-parity'];
 
 function TableRowImpl({ value, selected, disabled, index, children, ...rest }: TableRowProps): ReactElement {
   const { state } = useTableContext('Table.Row');
@@ -28,8 +28,8 @@ function TableRowImpl({ value, selected, disabled, index, children, ...rest }: T
 /**
  * A row of the body. It renders a `<tr>`. Its `data-selected`, `data-expanded` and `data-disabled` show its facts.
  *
- * `index` sets `data-parity`. `aria-description` shows the description of `rowConfig`. Native `tr` props pass through, and `ref` reaches the
- * element.
+ * `index` sets `data-parity`. `aria-description` shows the description of `rowConfig`, unless you set your own. Native `tr` props
+ * pass through, and `ref` reaches the element.
  *
  * The `value` is the key of the row in the expanded values, and it is given to `rowConfig`. The row has no
  * `aria-selected`: your app keeps the selection, for example with a checkbox in each row.
