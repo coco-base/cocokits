@@ -70,6 +70,8 @@ export interface CckToggleGroupRegistration {
   readonly disabled: Signal<boolean>;
   /** Whether a disabling `fieldset` disables the Toggle. */
   readonly fieldsetDisabled: Signal<boolean>;
+  /** Drops a submit of the owner form that the Toggle has not reported yet. */
+  readonly clearSubmitted: () => void;
 }
 
 /**
@@ -473,6 +475,8 @@ export class CckToggleGroup<V extends string | readonly string[] = string | read
   private clearState(): void {
     this.touchedState.set(false);
     this.submittedState.set(false);
+    // A submit that a Toggle heard and has not reported yet would set the state again.
+    for (const toggle of untracked(this.toggles.items)) toggle.clearSubmitted();
   }
 
   private send(event: ToggleGroupEvent): void {

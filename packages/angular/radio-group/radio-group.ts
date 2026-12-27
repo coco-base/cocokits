@@ -58,6 +58,8 @@ export interface CckRadioGroupRegistration {
   readonly required: Signal<boolean>;
   /** The radio's own `form`. */
   readonly form: Signal<string | undefined>;
+  /** Drops a submit of the owner form that the radio has not reported yet. */
+  readonly clearSubmitted: () => void;
 }
 
 /**
@@ -397,6 +399,8 @@ export class CckRadioGroup extends CckControlGroupBase implements FormValueContr
   private clearState(): void {
     this.touchedState.set(false);
     this.submittedState.set(false);
+    // A submit that a radio heard and has not reported yet would set the state again.
+    for (const radio of untracked(this.ordered)) radio.clearSubmitted();
   }
 
   private send(event: RadioGroupEvent): void {

@@ -270,6 +270,9 @@ export class CckRadio {
           disabled: this.ownDisabled,
           required: this.required,
           form: this.form,
+          clearSubmitted: () => {
+            this.participation.clearSubmitted();
+          },
         });
         this.destroyRef.onDestroy(unregister);
       }

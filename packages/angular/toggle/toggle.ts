@@ -122,6 +122,9 @@ export class CckToggle {
         value: this.value,
         disabled: this.ownDisabled,
         fieldsetDisabled: this.participation.fieldsetDisabled,
+        clearSubmitted: () => {
+          this.participation.clearSubmitted();
+        },
       });
       inject(DestroyRef).onDestroy(unregister);
       effect(() => {

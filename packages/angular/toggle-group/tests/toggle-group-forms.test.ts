@@ -125,6 +125,19 @@ describe('Toggle group in a native form', () => {
     expect(root.hasAttribute('data-invalid')).toBe(true);
   });
 
+  it('stays without the invalid state when the submit handler calls reset()', async () => {
+    const { fixture } = await render(
+      `<form aria-label="f" novalidate (submit)="$event.preventDefault(); group.reset()">
+        <cck-toggle-group #group="cckToggleGroup" aria-label="x" required><button cckToggle value="a">A</button></cck-toggle-group>
+      </form>`,
+      { imports },
+    );
+    const root = screen.getByRole('radiogroup');
+    screen.getByRole<HTMLFormElement>('form').requestSubmit();
+    await fixture.whenStable();
+    expect(root.hasAttribute('data-invalid')).toBe(false);
+  });
+
   it('ties the hidden inputs to a form elsewhere with form', async () => {
     await render(
       `<form id="other" aria-label="Other"></form>
