@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, RefCallback } from 'react';
+import type { ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, Ref, RefCallback } from 'react';
 import type {
   FileUploadChangeReason,
   FileUploadRejectReason,
@@ -23,14 +23,43 @@ export interface FileUploadRenderProps extends Omit<HTMLAttributes<HTMLElement>,
   readonly ref: RefCallback<HTMLElement>;
 }
 
+/** The element that `ref` reaches, with the two methods of the File upload: `focus()` and `reset()`. */
+export interface FileUploadElement extends HTMLElement {
+  /**
+   * Moves the focus to the first enabled trigger. Does nothing while every trigger is disabled.
+   *
+   * @example
+   * ref.current?.focus();
+   * @cckSemantic file-upload.focus
+   */
+  focus(options?: FocusOptions): void;
+  /**
+   * Clears the touched, dirty and submitted facts of the root. The files do not change, and `onValueChange` is not
+   * called.
+   *
+   * @example
+   * ref.current?.reset();
+   * @cckSemantic file-upload.reset
+   */
+  reset(): void;
+}
+
 /**
  * Props of the {@link FileUploadRoot}. Native `div` props pass through to the root, and `ref` reaches it. Name the
  * group with a `Label` inside a `FormField`, or with `aria-label` or `aria-labelledby`.
  */
 export interface FileUploadRootProps extends Omit<
   ComponentPropsWithRef<'div'>,
-  'color' | 'defaultValue' | 'hidden' | 'onChange'
+  'ref' | 'color' | 'defaultValue' | 'hidden' | 'onChange'
 > {
+  /**
+   * The ref of the File upload. It reaches the root element, with the methods `focus()` and `reset()` added. When not
+   * set, the root gives its element to nobody.
+   *
+   * @cckSemantic none
+   * @cckParity A native attribute of the element.
+   */
+  readonly ref?: Ref<FileUploadElement> | Ref<HTMLDivElement> | undefined;
   /**
    * The parts of the group: your `FileUpload.Trigger` and `FileUpload.Dropzone`, and any text. The native input
    * follows them. When not set, the group holds only the file input.
@@ -242,11 +271,23 @@ export interface FileUploadTriggerProps extends Omit<ComponentPropsWithRef<'butt
    */
   readonly children?: ReactNode | undefined;
   /**
+   * Whether the rendered element is a native `<button>`. Set it to `false` when `render` gives another element.
+   *
+   * That element then gets `role="button"`, `tabindex="0"` and activation by Enter and Space, and no `type`. While the
+   * root is disabled, it has `aria-disabled="true"` and is no tab stop. In development, a tag that does not match logs
+   * an error.
+   *
+   * @defaultValue true
+   * @cckSemantic none
+   * @cckParity Tells the part what element `render` produces.
+   */
+  readonly nativeButton?: boolean | undefined;
+  /**
    * Replaces the button, usually with the author's `Button`. Pass an element, or a function of the trigger props
    * that returns an element. When not set, the trigger is a `<button type="button">`.
    *
    * @remarks
-   * Render a native button: a click, Enter or Space must open the dialog. The function form does not work from a
+   * An element that is not a `<button>` also needs `nativeButton={false}`. The function form does not work from a
    * Server Component.
    * @cckSemantic none
    * @cckParity Replaces the rendered element with the `render` prop.

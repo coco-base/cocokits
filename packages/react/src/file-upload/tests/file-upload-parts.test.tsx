@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { useState, type ReactElement } from 'react';
+import userEvent from '@testing-library/user-event';
+import { createRef, StrictMode, useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useFileUploadContext, type FileUploadContextValue } from '../file-upload-context';
-import { FileUpload } from '../index';
+import { FileUpload, type FileUploadElement } from '../index';
 import { installFileInputStub, type FileInputStub } from './file-input-stub';
-import { fileInput, rootElement } from './fixtures';
+import { file, fileInput, inputFiles, pick, rootElement } from './fixtures';
 
 let stub: FileInputStub;
 beforeEach(() => {
@@ -127,5 +128,148 @@ describe('FileUpload deferred focus', () => {
     await vi.advanceTimersByTimeAsync(40);
     expect(cancel).toHaveBeenCalled();
     expect(focus).not.toHaveBeenCalled();
+  });
+});
+
+describe('FileUpload handle', () => {
+  it('focuses the first enabled trigger with focus() and its options, on the root element', () => {
+    const ref = createRef<FileUploadElement>();
+    render(
+      <StrictMode>
+        <FileUpload.Root ref={ref} aria-label="Files">
+          <fieldset disabled>
+            <FileUpload.Trigger>Off</FileUpload.Trigger>
+          </fieldset>
+          <FileUpload.Trigger>First</FileUpload.Trigger>
+          <FileUpload.Trigger>Second</FileUpload.Trigger>
+        </FileUpload.Root>
+      </StrictMode>,
+    );
+    expect(ref.current).toBe(rootElement());
+    const first = screen.getByRole('button', { name: 'First' });
+    const focus = vi.spyOn(first, 'focus');
+    act(() => {
+      ref.current?.focus({ preventScroll: true });
+    });
+    expect(document.activeElement).toBe(first);
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+  });
+
+  it('focuses nothing while the root is disabled, also with a trigger that is no native button', () => {
+    const ref = createRef<FileUploadElement>();
+    render(
+      <FileUpload.Root ref={ref} aria-label="Files" disabled>
+        <FileUpload.Trigger>Native</FileUpload.Trigger>
+        <FileUpload.Trigger nativeButton={false} render={<div />}>
+          Other
+        </FileUpload.Trigger>
+      </FileUpload.Root>,
+    );
+    act(() => {
+      ref.current?.focus();
+    });
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('clears touched, dirty, submitted and a blocked submit with reset(), and keeps the files', async () => {
+    const user = userEvent.setup();
+    const ref = createRef<FileUploadElement>();
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+        }}
+      >
+        <FileUpload.Root ref={ref} aria-label="Files" onValueChange={onValueChange}>
+          <FileUpload.Trigger>Choose</FileUpload.Trigger>
+        </FileUpload.Root>
+        <button type="button">Outside</button>
+      </form>,
+    );
+    const facts = (): string[] =>
+      ['data-touched', 'data-dirty', 'data-submitted'].filter((name) => rootElement().hasAttribute(name));
+    const chosen = file('a');
+    pick([chosen]);
+    act(() => {
+      ref.current?.focus();
+    });
+    await user.click(screen.getByRole('button', { name: 'Outside' }));
+    act(() => {
+      container.querySelector('form')?.requestSubmit();
+    });
+    expect(facts()).toEqual(['data-touched', 'data-dirty', 'data-submitted']);
+    onValueChange.mockClear();
+    act(() => {
+      ref.current?.reset();
+    });
+    expect(facts()).toEqual([]);
+    expect(inputFiles()).toEqual([chosen]);
+    expect(onValueChange).not.toHaveBeenCalled();
+    act(() => {
+      fileInput().dispatchEvent(new Event('invalid'));
+    });
+    expect(facts()).toEqual(['data-submitted']);
+    act(() => {
+      ref.current?.reset();
+    });
+    expect(facts()).toEqual([]);
+  });
+});
+
+describe('FileUpload trigger with nativeButton={false}', () => {
+  const view = (root: { disabled?: boolean; readOnly?: boolean } = {}): ReactElement => (
+    <StrictMode>
+      <FileUpload.Root aria-label="Files" {...root}>
+        <FileUpload.Trigger nativeButton={false} render={<div />}>
+          Choose
+        </FileUpload.Trigger>
+      </FileUpload.Root>
+    </StrictMode>
+  );
+  const trigger = (): HTMLElement => screen.getByRole('button', { name: 'Choose' });
+
+  it('gets the button role and a tab stop, and opens on a click, Enter and Space', async () => {
+    const user = userEvent.setup();
+    render(view());
+    const open = vi.spyOn(fileInput(), 'click').mockImplementation(() => undefined);
+    expect(trigger().tagName).toBe('DIV');
+    expect(trigger().hasAttribute('type')).toBe(false);
+    await user.tab();
+    expect(document.activeElement).toBe(trigger());
+    await user.keyboard('{Enter}');
+    expect(open).toHaveBeenCalledTimes(1);
+    await user.keyboard(' ');
+    expect(open).toHaveBeenCalledTimes(2);
+    await user.click(trigger());
+    expect(open).toHaveBeenCalledTimes(3);
+  });
+
+  it.each([
+    { lock: 'disabled', root: { disabled: true }, tabIndex: -1 },
+    { lock: 'read-only', root: { readOnly: true }, tabIndex: 0 },
+  ])('has aria-disabled and opens nothing while $lock', async ({ root, tabIndex }) => {
+    const user = userEvent.setup();
+    render(view(root));
+    const open = vi.spyOn(fileInput(), 'click').mockImplementation(() => undefined);
+    expect(trigger().getAttribute('aria-disabled')).toBe('true');
+    expect(trigger().hasAttribute('disabled')).toBe(false);
+    expect(trigger().tabIndex).toBe(tabIndex);
+    act(() => {
+      trigger().focus();
+    });
+    await user.keyboard('{Enter} ');
+    await user.click(trigger());
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('logs an error in development when the element does not match nativeButton', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(
+      <FileUpload.Root aria-label="Files">
+        <FileUpload.Trigger render={<div />}>Choose</FileUpload.Trigger>
+      </FileUpload.Root>,
+    );
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('<FileUpload.Trigger> expects a native <button>'));
   });
 });

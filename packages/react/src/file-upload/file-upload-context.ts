@@ -1,7 +1,7 @@
 'use client';
 
 import { cloneElement, createContext, isValidElement, useContext, type Context } from 'react';
-import type { FileUploadChangeReason } from '@cocokits/machines/file-upload';
+import { fileUploadAnatomy, type FileUploadChangeReason } from '@cocokits/machines/file-upload';
 
 /** What the root gives its triggers and dropzones. Internal. */
 export interface FileUploadContextValue {
@@ -33,6 +33,15 @@ export function withoutReservedRender<R>(render: R, reserved: readonly string[])
   // The merge of the render helper skips an `undefined` value of the element, so the part's value wins.
   return cloneElement(render, Object.fromEntries(reserved.map((name) => [name, undefined]))) as R;
 }
+
+/**
+ * The first trigger of a root that can take the focus. `data-disabled` leaves out a disabled one that is no native button.
+ *
+ * @param root - The root element.
+ * @returns The trigger, or nothing when every trigger is disabled.
+ */
+export const firstEnabledTrigger = (root: Element | null): HTMLElement | null | undefined =>
+  root?.querySelector<HTMLElement>(`.${fileUploadAnatomy.classes.trigger}:not(:disabled, [data-disabled])`);
 
 /** The context of the root. */
 export const FileUploadContext: Context<FileUploadContextValue | null> = createContext<FileUploadContextValue | null>(
