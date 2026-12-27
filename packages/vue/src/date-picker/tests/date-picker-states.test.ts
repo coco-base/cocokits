@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
-import { cleanup } from '@testing-library/vue';
-import { h, ref } from 'vue';
+import { cleanup, screen } from '@testing-library/vue';
+import { h, ref, type Ref, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
+import { DatePickerContent, DatePickerField, DatePickerTrigger } from '../index';
 import {
   content,
+  dayButton,
   hiddenInputs,
   mountView,
   picker,
@@ -158,6 +160,224 @@ describe('DatePicker touched and focused', () => {
     await user.tab();
     await user.tab();
     expect(root().hasAttribute('data-focused')).toBe(false);
+  });
+});
+
+const emptyEnd = ['mm', 'dd', 'yyyy'];
+const range = { start: '2026-12-05', end: '2026-12-09' };
+const endTexts = (): string[] => ['month', 'day', 'year'].map((unit) => segment(unit, 'End date').textContent);
+
+const kinds = [
+  { kind: 'a Date picker', control: picker, value: '2026-12-05', side: undefined },
+  { kind: 'a range picker', control: rangePicker, value: range, side: 'Start date' },
+];
+
+describe.each(kinds)('the focus visit of $kind', ({ control, value, side }) => {
+  /** What the blur handler reads. The event is read inside it: `currentTarget` is gone later. */
+  interface BlurRead {
+    readonly currentTarget: EventTarget | null;
+    readonly target: EventTarget | null;
+    readonly relatedTarget: EventTarget | null;
+  }
+  interface Page {
+    readonly user: ReturnType<typeof userEvent.setup>;
+    readonly onFocus: ReturnType<typeof vi.fn>;
+    readonly blurs: BlurRead[];
+    readonly props: Ref<Record<string, unknown>>;
+    /** The report so far: focus events, blur events, touched. */
+    readonly report: () => readonly [number, number, boolean];
+  }
+  const other = (): HTMLElement => screen.getByRole('textbox', { name: 'Other' });
+
+  const mountPage = async (start: Record<string, unknown> = {}, slot?: () => VNode[]): Promise<Page> => {
+    const props = ref(start);
+    const blurs: BlurRead[] = [];
+    const onFocus = vi.fn();
+    const onBlur = ({ currentTarget, target, relatedTarget }: FocusEvent): void => {
+      blurs.push({ currentTarget, target, relatedTarget });
+    };
+    mountView(() => [
+      control({ defaultValue: value, onFocus, onBlur, ...props.value }, slot),
+      h('input', { 'aria-label': 'Other' }),
+    ]);
+    await settle();
+    return {
+      user: userEvent.setup(),
+      onFocus,
+      blurs,
+      props,
+      report: () => [onFocus.mock.calls.length, blurs.length, root().hasAttribute('data-touched')],
+    };
+  };
+  /** After every row the next visit reports one focus and one blur. */
+  const expectNextVisit = async ({ report, user }: Page): Promise<void> => {
+    const [focus, blur] = report();
+    segment('day', side).focus();
+    await user.click(other());
+    await settle();
+    expect(report()).toEqual([focus + 1, blur + 1, true]);
+  };
+
+  it.each<{ readonly way: string; readonly open: (shown: Page) => Promise<void> }>([
+    {
+      way: 'a press on the trigger',
+      open: async ({ user }: Page) => {
+        segment('day', side).focus();
+        await user.click(trigger());
+      },
+    },
+    {
+      way: 'Enter on the trigger',
+      open: async ({ user }: Page) => {
+        trigger().focus();
+        await user.keyboard('{Enter}');
+      },
+    },
+    {
+      way: 'Alt+ArrowDown in a segment',
+      open: async ({ user }: Page) => {
+        segment('day', side).focus();
+        await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+      },
+    },
+    {
+      way: 'the parent',
+      open: ({ props }: Page) => {
+        props.value = { open: true, 'onUpdate:open': (open: boolean) => (props.value = { ...props.value, open }) };
+        return Promise.resolve();
+      },
+    },
+  ])('goes on through the popup, opened by $way', async ({ open }) => {
+    const shown = await mountPage();
+    await open(shown);
+    await settle();
+    expect(content()).not.toBeNull();
+    // What the browser sends when the page becomes inert.
+    root().dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await settle();
+    expect(shown.report()).toEqual([1, 0, false]);
+    for (const shift of [false, false, true, true, true]) await shown.user.tab({ shift });
+    await settle();
+    expect(shown.report()).toEqual([1, 0, false]);
+    await shown.user.keyboard('{Escape}');
+    await settle();
+    expect(content()).toBeNull();
+    expect(document.activeElement).toBe(trigger());
+    expect(shown.report()).toEqual([1, 0, false]);
+    await shown.user.click(other());
+    await settle();
+    expect(shown.report()).toEqual([1, 1, true]);
+    await expectNextVisit(shown);
+  });
+
+  it('shows no invalid look when a required empty picker opens', async () => {
+    const shown = await mountPage({ required: true, invalid: true, defaultValue: undefined });
+    segment('day', side).focus();
+    await shown.user.click(trigger());
+    root().dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await settle();
+    expect(root().hasAttribute('data-invalid')).toBe(false);
+  });
+
+  it('goes on after a focusout that keeps the focus', async () => {
+    const shown = await mountPage();
+    segment('day', side).focus();
+    segment('day', side).dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await settle();
+    segment('day', side).dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await settle();
+    expect(shown.report()).toEqual([1, 0, false]);
+    await shown.user.click(other());
+    await settle();
+    expect(shown.report()).toEqual([1, 1, true]);
+  });
+
+  it.each(['disabled', 'readonly'])('ends once when the picker becomes %s while the popup is open', async (fact) => {
+    const shown = await mountPage();
+    segment('day', side).focus();
+    await shown.user.click(trigger());
+    await settle();
+    shown.props.value = { [fact]: true };
+    await settle();
+    expect(content()).toBeNull();
+    expect(shown.report()).toEqual([1, 1, true]);
+    expect(shown.blurs[0]?.target).toBe(root());
+    expect(shown.blurs[0]?.relatedTarget).toBeNull();
+    shown.props.value = {};
+    await settle();
+    expect(shown.report()).toEqual([1, 1, true]);
+    await expectNextVisit(shown);
+  });
+
+  it('ends once when the app prevents the close focus and focuses another input', async () => {
+    const onCloseAutoFocus = (event: Event): void => {
+      event.preventDefault();
+      other().focus();
+    };
+    const shown = await mountPage({}, () => [
+      h(DatePickerField),
+      ...(side === undefined ? [] : [h(DatePickerField, { position: 'end' })]),
+      h(DatePickerTrigger),
+      h(DatePickerContent, { onCloseAutoFocus }),
+    ]);
+    await shown.user.click(trigger());
+    await settle();
+    await shown.user.click(dayButton('2026-12-10'));
+    // The second day of a range.
+    if (side !== undefined) await shown.user.click(dayButton('2026-12-11'));
+    await settle();
+    expect(content()).toBeNull();
+    expect(document.activeElement).toBe(other());
+    expect(shown.report()).toEqual([1, 1, true]);
+    expect(shown.blurs[0]?.target).toBe(root());
+    expect(shown.blurs[0]?.relatedTarget).toBe(other());
+    await expectNextVisit(shown);
+  });
+
+  it('names the root in the blur event when a new element has the focus, and no currentTarget without one', async () => {
+    const shown = await mountPage();
+    segment('day', side).focus();
+    other().focus();
+    segment('day', side).focus();
+    segment('day', side).blur();
+    await settle();
+    expect(shown.blurs.map((read) => [read.currentTarget, read.relatedTarget])).toEqual([
+      [root(), other()],
+      [null, null],
+    ]);
+  });
+});
+
+describe('a half-typed side of a range picker', () => {
+  it('stays through the popup and a focusout that keeps the focus, and goes on leaving', async () => {
+    const user = userEvent.setup();
+    mountView(() => [rangePicker({ defaultValue: range }), h('button', null, 'after')]);
+    await settle();
+    // One press per digit of 12/9/2026: one more would move to the segment before.
+    for (const [unit, digits] of [
+      ['month', 2],
+      ['day', 1],
+      ['year', 4],
+    ] as const) {
+      await user.click(segment(unit, 'End date'));
+      await user.keyboard('{Backspace}'.repeat(digits));
+    }
+    expect(endTexts()).toEqual(emptyEnd);
+    segment('year', 'End date').dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await settle();
+    expect(endTexts()).toEqual(emptyEnd);
+    expect(root().hasAttribute('data-touched')).toBe(false);
+    await user.click(trigger());
+    root().dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await settle();
+    await user.keyboard('{Escape}');
+    await settle();
+    expect(document.activeElement).toBe(trigger());
+    expect(endTexts()).toEqual(emptyEnd);
+    await user.click(screen.getByText('after'));
+    await settle();
+    // The value again: the first Backspace made it January.
+    expect(endTexts()).toEqual(['1', '9', '2026']);
   });
 });
 

@@ -56,6 +56,7 @@ const bound = computed(() => {
   const { class: own, 'aria-label': label } = getContentProps(ctx.machine.value);
   return mergeProps(themeAttrs.value.content, { 'aria-label': label }, omit(attrs, 'class'), {
     class: [own, attrs.class],
+    onFocusin: ctx.onContentFocusin,
     onFocusout: ctx.onContentFocusout,
   });
 });
@@ -65,6 +66,11 @@ function onOpenAutoFocus(event: Event): void {
   emit('openAutoFocus', event);
   // The calendar focuses its focused day itself, in place of the first control of the popup.
   event.preventDefault();
+}
+function onCloseAutoFocus(event: Event): void {
+  emit('closeAutoFocus', event);
+  // The Popover returns the focus right after this event.
+  queueMicrotask(ctx.onContentClosed);
 }
 </script>
 
@@ -76,7 +82,7 @@ function onOpenAutoFocus(event: Event): void {
     @focus-outside="emit('focusOutside', $event)"
     @interact-outside="emit('interactOutside', $event)"
     @open-auto-focus="onOpenAutoFocus"
-    @close-auto-focus="emit('closeAutoFocus', $event)"
+    @close-auto-focus="onCloseAutoFocus"
   >
     <slot><DatePickerCalendar /></slot>
   </PopoverContent>

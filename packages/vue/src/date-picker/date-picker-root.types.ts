@@ -430,8 +430,8 @@ export interface DatePickerRootEmits {
    */
   'update:open': [open: boolean];
   /**
-   * Emits when focus enters the picker from outside. It does not fire while focus moves between the segments, the
-   * trigger and the popup.
+   * Emits when focus enters the picker from outside, once per visit. It does not fire while focus moves between the
+   * segments, the trigger and the popup, or when the popup closes. A popup that your code opens starts the visit.
    *
    * @example
    * <DatePickerRoot v-model="day" aria-label="Birthday" @focus="onFocus" />
@@ -440,8 +440,14 @@ export interface DatePickerRootEmits {
    */
   focus: [event: FocusEvent];
   /**
-   * Emits when focus leaves the picker. It does not fire while focus moves inside the picker, so a form library can
-   * mark the picker touched from it.
+   * Emits when focus leaves the picker, once per visit. It does not fire while focus moves inside the picker, so a
+   * form library can mark the picker touched from it. Nothing fires while the popup is open or on its close.
+   *
+   * @remarks
+   * Two cases end the visit as the popup closes, and it fires. The picker became disabled or read-only while the popup
+   * was open, or your code moved the focus elsewhere after a choice. `event.target` can then be the root, and
+   * `event.relatedTarget` the element that has the focus now, or `null` when none has it. In every case
+   * `event.currentTarget` can be `null` in the handler.
    *
    * @example
    * <DatePickerRoot v-model="day" aria-label="Birthday" @blur="touched = true" />

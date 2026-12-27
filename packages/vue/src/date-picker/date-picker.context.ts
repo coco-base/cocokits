@@ -47,8 +47,12 @@ export interface DatePickerContextValue {
   readonly registerField: (position: DatePickerPosition, handle: SegmentedFieldHandle) => () => void;
   /** The element the popup lines up with: the box of the Form field, else the root. */
   readonly anchor: ComputedRef<Element | undefined>;
+  /** The focus entering the popup. */
+  readonly onContentFocusin: (event: FocusEvent) => void;
   /** The focus leaving the popup. */
   readonly onContentFocusout: (event: FocusEvent) => void;
+  /** The popup has closed and has returned the focus: the root looks whether the user left the picker. */
+  readonly onContentClosed: () => void;
   /** What the Calendar part needs. */
   readonly calendar: ComputedRef<DatePickerCalendarModel>;
   /** A day (a range: the second day) was picked in the calendar. */
