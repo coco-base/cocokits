@@ -35,7 +35,7 @@ import {
 import type { DatePickerRenderProps } from './date-picker-root.types';
 import { factsOf, type DatePickerRootInput } from './date-picker-values';
 import { useDatePickerFields } from './use-date-picker-fields';
-import { useDatePickerEvents, useDatePickerTrackedFacts } from './use-date-picker-facts';
+import { useDatePickerEvents, useDatePickerFocused, useDatePickerTrackedFacts } from './use-date-picker-facts';
 import { useDatePickerOpen } from './use-date-picker-open';
 import { useDatePickerValue } from './use-date-picker-value';
 
@@ -80,6 +80,11 @@ function DatePickerRootBody({
       resetFields(rootRef.current);
     },
   });
+  const [focused, setFocused] = useDatePickerFocused(rootRef, {
+    field,
+    selfDisabled: props.disabled === true || participation.fieldsetDisabled,
+    layout: `${locale}|${props.minView ?? ''}`,
+  });
   const machine = useDatePickerMachine({
     range,
     props,
@@ -88,6 +93,7 @@ function DatePickerRootBody({
     generatedId,
     state,
     tracked,
+    focused,
     participation,
     field: field ? { ids: primary ? field.ids : undefined, state: field.own, hasLabel: field.hasLabel } : undefined,
   });
@@ -111,7 +117,7 @@ function DatePickerRootBody({
     open,
     setOpen,
     focusSegment,
-    setSegmentFocused: tracked.setFocused,
+    setSegmentFocused: setFocused,
   });
   const facts = getDatePickerFacts(
     range ? [factsOf(fields.start.segments), factsOf(fields.end.segments)] : [factsOf(fields.start.segments)],
