@@ -8,7 +8,7 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { bindAttrs } from '@cocokits/angular-core';
+import { bindAttrs, listenLast } from '@cocokits/angular-core';
 import type { SliderThumbAuthor } from '@cocokits/machines/slider';
 import { CckSlider, type SliderThumbRegistration } from './slider';
 
@@ -45,7 +45,6 @@ import { CckSlider, type SliderThumbRegistration } from './slider';
     '[attr.aria-labelledby]': 'props()["aria-labelledby"] ?? null',
     '[attr.aria-invalid]': 'props()["aria-invalid"] ?? null',
     '[attr.aria-describedby]': 'props()["aria-describedby"] ?? null',
-    '(keydown)': 'props().onKeyDown($event)',
     '(input)': 'props().onInput($event)',
     '(change)': 'props().onChange($event)',
   },
@@ -103,6 +102,11 @@ export class CckSliderThumb implements SliderThumbRegistration {
     const unregister = this.root._registerThumb(this);
     inject(DestroyRef).onDestroy(unregister);
     bindAttrs(this._element, () => this.root._theme().input);
+    // After the consumer's own keydown listeners, so their `preventDefault()` vetoes the step. A key pressed before
+    // hydration needs no replay: the browser moved the native input, and its replayed `input` event sets the value.
+    listenLast(this._element, 'keydown', (event) => {
+      this.props().onKeyDown(event as KeyboardEvent);
+    });
     // The value property is written after the `min` and `max` attributes: the browser clamps it to the old limits otherwise.
     afterRenderEffect(() => {
       const shown = String(this.props().value);

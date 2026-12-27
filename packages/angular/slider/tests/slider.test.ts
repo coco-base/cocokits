@@ -127,6 +127,30 @@ describe('Slider', () => {
     expect(commits).toEqual([41, 51, 41, 100, 0]);
   });
 
+  it('leaves a key to a (keydown) listener on the thumb that prevents the default', async () => {
+    const changes: unknown[] = [];
+    await render(
+      `<cck-slider aria-label="V" [value]="40" (valueChangeDetails)="changes.push($event.value)"><input cckSliderThumb (keydown)="onKey($event)" /></cck-slider>`,
+      {
+        imports,
+        componentProperties: {
+          changes,
+          onKey: (event: KeyboardEvent) => {
+            if (event.key === 'ArrowRight') event.preventDefault();
+          },
+        },
+      },
+    );
+    const input = must(sliders()[0]);
+    input.focus();
+    const user = userEvent.setup();
+    await user.keyboard('{ArrowRight}');
+    expect(changes).toEqual([]);
+    expect(input.value).toBe('40');
+    await user.keyboard('{ArrowLeft}');
+    expect(changes).toEqual([39]);
+  });
+
   it('follows the pointer: one commit per drag, none for a press without change (criterion 5)', async () => {
     const changes: unknown[] = [];
     const commits: unknown[] = [];
