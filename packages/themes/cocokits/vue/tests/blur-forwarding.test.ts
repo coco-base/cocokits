@@ -14,6 +14,9 @@ import {
   SelectHeader,
   SelectRoot,
   SelectSearch,
+  SliderRoot,
+  SliderThumb,
+  SliderTrack,
   TimeFieldRoot,
   TimePickerRoot,
 } from '../src/index';
@@ -47,6 +50,21 @@ describe('blur of the themed groups', () => {
     const input = screen.getByRole('textbox');
     await fireEvent.focusIn(input);
     await fireEvent.focusOut(input, { relatedTarget: null });
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it('forwards the blur of the slider once when the focus leaves both thumbs', async () => {
+    const onBlur = vi.fn();
+    render(() =>
+      h(SliderRoot, { ariaLabel: 'Price', defaultValue: [20, 80], onBlur }, () =>
+        h(SliderTrack, null, () => [h(SliderThumb, { index: 0 }), h(SliderThumb, { index: 1 })]),
+      ),
+    );
+    const [start, end] = screen.getAllByRole('slider');
+    await fireEvent.focusIn(start);
+    await fireEvent.focusOut(start, { relatedTarget: end });
+    expect(onBlur).not.toHaveBeenCalled();
+    await fireEvent.focusOut(end, { relatedTarget: null });
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
 
