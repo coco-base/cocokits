@@ -1,10 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, Renderer2, signal } from '@angular/core';
+import type { ComponentFixture } from '@angular/core/testing';
 import { FormField, disabled as disabledRule, form, readonly as readonlyRule } from '@angular/forms/signals';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckLabelImports } from '@cocokits/angular/label';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { CckTimePickerImports } from '../index';
 import { must, optionTexts, root, segment, stubOverlay, trigger } from './fixtures';
 
@@ -127,6 +128,37 @@ describe('Time picker disabled and read only', () => {
     await vi.waitFor(() => {
       expect(document.activeElement).toBe(segment('hour'));
     });
+  });
+});
+
+/** Stops each `focusout` before the page hears it: Firefox and WebKit send none for a removed element. */
+function stopFocusOut(fixture: ComponentFixture<unknown>): void {
+  const renderer = fixture.debugElement.injector.get(Renderer2);
+  const stop = (event: Event): void => {
+    event.stopImmediatePropagation();
+  };
+  onTestFinished(renderer.listen('window', 'focusout', stop, { capture: true }));
+}
+
+describe('Time picker data-focused when the layout changes', () => {
+  it.each([
+    { name: 'goes with the removed segment', focused: (): HTMLElement => segment('second'), after: false },
+    { name: 'stays when the trigger has the focus', focused: trigger, after: true },
+  ])('$name', async ({ focused, after }) => {
+    const picker = `<cck-time-picker aria-label="x" locale="en-US" [granularity]="granularity" />`;
+    const { rerender, fixture } = await render(picker, {
+      imports: [...CckTimePickerImports],
+      componentProperties: { granularity: 'second' },
+    });
+    focused().focus();
+    await fixture.whenStable();
+    expect(root().hasAttribute('data-focused')).toBe(true);
+    stopFocusOut(fixture);
+    await rerender({ componentProperties: { granularity: 'minute' } });
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(after ? trigger() : document.body);
+    expect(root().hasAttribute('data-focused')).toBe(after);
+    expect(root().hasAttribute('data-touched')).toBe(false);
   });
 });
 

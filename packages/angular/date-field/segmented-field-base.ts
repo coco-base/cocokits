@@ -3,6 +3,7 @@ import {
   ElementRef,
   Renderer2,
   afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   input,
@@ -16,7 +17,7 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import { IdGenerator, checkNameWhenAttached, injectFormParticipation, injectLocale } from '@cocokits/angular-core';
 import { coerceDate } from '@cocokits/cdk/date';
-import { focusOnPress, leaveOnEmptyPress, whenFocusLeaves } from '@cocokits/cdk/focus';
+import { deepActiveElement, focusOnPress, leaveOnEmptyPress, whenFocusLeaves } from '@cocokits/cdk/focus';
 import { handleHiddenInputInvalid, hiddenInputEntries, CckFormControlBase } from '@cocokits/angular/form-control';
 import {
   createSegmentedFieldState,
@@ -271,6 +272,15 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
     super();
     afterNextRender(() => {
       this.mountValue = this.coercedValue();
+    });
+    // A new layout can remove the segment that has the focus, and a browser may send no `focusout` for it.
+    afterRenderEffect(() => {
+      this.layoutKey();
+      untracked(() => {
+        if (!this.focused() || this.isInside(deepActiveElement(this.element.ownerDocument))) return;
+        this.focused.set(false);
+        this.dispatch({ type: 'FIELD.BLUR', today: new Date() }, null);
+      });
     });
     checkNameWhenAttached(
       () => this.element,

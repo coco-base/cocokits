@@ -1,8 +1,8 @@
 import { vi } from 'vitest';
 
 /**
- * jsdom has no Popover API and rejects the `:modal` selector the portal asks. Stubs both (and the visible state of an open popover) for one test;
- * call it in `beforeEach` and `vi.restoreAllMocks()` in `afterEach`. Nothing else is faked.
+ * jsdom has no Popover API, a `dialog` without `show()` and `close()`, and rejects the `:modal` selector the portal
+ * asks. Stubs all three (and the visible state of an open popover) for one test; call it in `beforeEach` and `vi.restoreAllMocks()` in `afterEach`. Nothing else is faked.
  */
 export function stubOverlayApis(): void {
   const matches = Object.getOwnPropertyDescriptor(Element.prototype, 'matches')?.value as (
@@ -17,4 +17,12 @@ export function stubOverlayApis(): void {
     this.style.display = 'block';
   };
   HTMLElement.prototype.hidePopover = vi.fn();
+  HTMLDialogElement.prototype.show = function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    if (!this.hasAttribute('open')) return;
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  };
 }

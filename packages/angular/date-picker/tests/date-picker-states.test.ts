@@ -1,7 +1,9 @@
+import { Renderer2 } from '@angular/core';
+import type { ComponentFixture } from '@angular/core/testing';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckDatePickerImports } from '../index';
 import {
@@ -92,6 +94,37 @@ describe('DatePicker touched and focused', () => {
     await user.tab();
     await user.tab();
     expect(root().hasAttribute('data-focused')).toBe(false);
+  });
+});
+
+/** Stops each `focusout` before the page hears it: Firefox and WebKit send none for a removed element. */
+function stopFocusOut(fixture: ComponentFixture<unknown>): void {
+  const renderer = fixture.debugElement.injector.get(Renderer2);
+  const stop = (event: Event): void => {
+    event.stopImmediatePropagation();
+  };
+  onTestFinished(renderer.listen('window', 'focusout', stop, { capture: true }));
+}
+
+describe('DatePicker data-focused when minView removes a segment', () => {
+  it.each([
+    { name: 'goes with the removed segment', focused: 'day', after: false },
+    { name: 'stays when another segment has the focus', focused: 'month', after: true },
+  ])('$name', async ({ focused, after }) => {
+    const picker = `<cck-date-picker aria-label="Visit" locale="en-US" [minView]="minView" (touch)="touch()" />`;
+    const touch = vi.fn();
+    const { rerender, fixture } = await render(picker, { imports, componentProperties: { minView: 'day', touch } });
+    segment(focused).focus();
+    await fixture.whenStable();
+    expect(root().hasAttribute('data-focused')).toBe(true);
+    stopFocusOut(fixture);
+    await rerender({ componentProperties: { minView: 'month', touch } });
+    await fixture.whenStable();
+    expect(spinbuttons()).toHaveLength(2);
+    expect(document.activeElement).toBe(after ? segment(focused) : document.body);
+    expect(root().hasAttribute('data-focused')).toBe(after);
+    expect(root().hasAttribute('data-touched')).toBe(false);
+    expect(touch).not.toHaveBeenCalled();
   });
 });
 

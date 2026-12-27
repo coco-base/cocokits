@@ -3,6 +3,7 @@ import {
   Directive,
   ElementRef,
   afterNextRender,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -305,6 +306,13 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
         untracked(() => {
           this.openState.set(false);
         });
+    });
+    // A coarser `minView` can remove the segment that has the focus, and a browser may send no `focusout` for it.
+    afterRenderEffect(() => {
+      this.minViewValue();
+      untracked(() => {
+        if (this.focused() && !this.isInside(deepActiveElement(this.element.ownerDocument))) this.focused.set(false);
+      });
     });
     inject(DestroyRef).onDestroy(() => {
       this._triggerIconTemplate.set(null);
