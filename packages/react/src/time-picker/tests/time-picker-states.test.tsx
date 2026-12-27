@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigProvider } from '@cocokits/react-core';
 import { FormField } from '../../form-field';
 import { nextTask } from '../../internal/tests/choice-fixtures';
+import { loseFocusUnheard } from '../../internal/tests/focus-fixtures';
 import {
   TimePicker,
   TimePickerConfigProvider,
@@ -114,6 +115,12 @@ describe('TimePicker closed by a lock', () => {
     await act(nextTask);
   };
 
+  const focusOn = (target: HTMLElement): void => {
+    act(() => {
+      target.focus();
+    });
+  };
+
   beforeEach(() => {
     onOpenChange.mockClear();
   });
@@ -139,6 +146,30 @@ describe('TimePicker closed by a lock', () => {
     await user.keyboard('{Escape}');
     expect(list()).toBeNull();
     expect(reports()).toEqual([true, false]);
+  });
+
+  // Firefox and WebKit take the focus from the disabled trigger before the picker hears of its fieldset.
+  it.each([
+    { how: 'opened by the user', props: {} },
+    { how: 'a bound open', props: { open: true } },
+  ])('reports nothing for the blur of a fieldset that becomes disabled: $how', async ({ props }) => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    render(view(null, { ...props, onBlur }));
+    if (props.open === undefined) await user.click(trigger());
+    else focusOn(trigger());
+    expect(list()).not.toBeNull();
+    onOpenChange.mockClear();
+    await act(async () => {
+      must(document.querySelector('fieldset')).disabled = true;
+      loseFocusUnheard();
+      fireEvent.focusOut(trigger());
+      await nextTask();
+    });
+    expect(list()).toBeNull();
+    expect(reports()).toEqual([]);
+    expect(onBlur).toHaveBeenCalledOnce();
+    expect(root().hasAttribute('data-touched')).toBe(true);
   });
 
   it.each(LOCKS)('hides a bound open without a report, and shows it again after: $lock by $by', async (row) => {

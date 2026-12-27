@@ -181,7 +181,8 @@ function TimePickerRootImpl({
       if (next.open) {
         // A second request before the next render (Escape reaches the layer and the key handler) sees the new state.
         latest.current = { ...current, state: { ...current.state, open: next.open.open } };
-        if (event.type === 'OPEN.SYNC') {
+        // Firefox and WebKit blur the trigger of a fieldset that becomes disabled before the picker hears of the lock.
+        if (event.type === 'OPEN.SYNC' || current.trigger?.matches(':disabled') === true) {
           // The user did not ask for this close, so it is not reported.
           setRefused(true);
           setOpenQuiet(false);
