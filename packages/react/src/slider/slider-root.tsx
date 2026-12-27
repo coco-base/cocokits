@@ -32,7 +32,7 @@ import { renderElement } from '../internal/render-element';
 import { useControlHandle } from '../internal/use-control-handle';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
-import { useFocusedFact } from '../internal/use-focused-fact';
+import { heardBlurProps, useFocusedFact } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
@@ -295,6 +295,7 @@ function SliderRootImpl({
     ...themeAttrs.root,
     ...toReactProps(parts.root),
     ref: withHandle,
+    ...heardBlurProps,
   };
   const props = mergeProps(ours, {
     ...withoutReserved(rest, ['role']),

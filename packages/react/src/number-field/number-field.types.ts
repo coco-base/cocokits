@@ -108,7 +108,8 @@ export interface NumberFieldRootProps
    * step.
    *
    * @remarks
-   * It is never called when you change `value` yourself, and never while the user types.
+   * It is never called when you change `value` yourself, and never while the user types. A field that you disable while
+   * the user types commits the text, and this is called right after the disable.
    *
    * @example
    * const [quantity, setQuantity] = useState<number | null>(2);

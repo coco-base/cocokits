@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
-import { cleanup, createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ChipConfigProvider } from '../../chip';
 import { ConfigProvider } from '@cocokits/react-core';
-import { ChipListConfigProvider } from '../index';
-import { Controlled, chipTexts, textbox } from './fixtures';
+import { FormField } from '../../form-field';
+import { Label } from '../../label';
+import { ChipList, ChipListConfigProvider } from '../index';
+import { Controlled, chipTexts, nextTask, textbox } from './fixtures';
 
 afterEach(() => {
   cleanup();
@@ -325,5 +327,49 @@ describe('ChipList config', () => {
       </ChipConfigProvider>,
     );
     expect(screen.getByRole('button', { name: 'Delete a' })).toBeDefined();
+  });
+});
+
+describe('ChipList addOnBlur of a list that is locked while it has the focus', () => {
+  it.each([
+    { source: 'its own disabled', lock: 'disabled', added: true },
+    { source: 'a disabled FormField', lock: 'field-disabled', added: true },
+    { source: 'a disabled fieldset', lock: 'fieldset', added: true },
+    { source: 'its own readOnly', lock: 'readOnly', added: false },
+    { source: 'a read-only FormField', lock: 'field-readOnly', added: false },
+  ])('$source: adds the text once: $added', async ({ lock, added }) => {
+    const onValueChange = vi.fn();
+    const ui = (locked: string): ReactElement => (
+      <fieldset disabled={locked === 'fieldset'}>
+        <legend>
+          <button type="button">after</button>
+        </legend>
+        <FormField
+          label={<Label>Tags</Label>}
+          disabled={locked === 'field-disabled'}
+          readOnly={locked === 'field-readOnly'}
+        >
+          <ChipList
+            addOnBlur
+            defaultValue={['a']}
+            disabled={locked === 'disabled'}
+            readOnly={locked === 'readOnly'}
+            onValueChange={onValueChange}
+          />
+        </FormField>
+      </fieldset>
+    );
+    const { rerender } = render(ui(''));
+    await userEvent.setup().type(textbox(), 'bb');
+    rerender(ui(lock));
+    // The control hears of its fieldset from a mutation observer.
+    await act(nextTask);
+    // jsdom ignores `blur()` on a disabled element, so the focus goes to a button.
+    act(() => {
+      screen.getByText('after').focus();
+    });
+    expect(chipTexts()).toEqual(added ? ['a', 'bb'] : ['a']);
+    expect(textbox().value).toBe(added ? '' : 'bb');
+    expect(onValueChange).toHaveBeenCalledTimes(added ? 1 : 0);
   });
 });

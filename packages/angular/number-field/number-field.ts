@@ -132,7 +132,7 @@ export class CckNumberField extends CckFormControlBase implements FormValueContr
 
   /**
    * Emits after the user commits a number (the input loses focus, Enter), steps it, and after a form reset that changes the value. It sends the new `value`, the `reason` (`'input-blur'`, `'keyboard'`, `'increment-press'`, `'decrement-press'` or `'form-reset'`) and the `event`. A held button emits for every step.
-   * @remarks It never emits when the parent or a forms library changes the value, and never while the user types.
+   * @remarks It never emits when the parent or a forms library changes the value, and never while the user types. A field that you disable while the user types commits the text, and this emits right after the disable.
    * @example
    * <cck-number-field (valueChangeDetails)="onChange($event.value, $event.reason)" />
    * <!-- In the class: onChange(value: number | null, reason: NumberFieldChangeReason) { console.log(value, reason); } -->

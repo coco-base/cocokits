@@ -249,6 +249,9 @@ export interface NumberFieldRootEmits {
    * reset that changes it. A held button emits for every step. It never fires while the user types, and never when
    * your code sets the number.
    *
+   * @remarks
+   * A field that you disable while the user types commits the text, and this fires right after the disable.
+   *
    * @example
    * <NumberFieldRoot :model-value="quantity" @update:model-value="(next) => (quantity = next)">...</NumberFieldRoot>
    *

@@ -102,6 +102,10 @@ export interface ChipListProps<T extends ChipListEntry = string> extends Omit<
    * object with the `reason` and the `event`. It is never called when you change `value` yourself, and not when
    * the user adds a text that is empty or already in the list.
    *
+   * @remarks
+   * With `addOnBlur`, a list that you disable while the user types adds the text, and this is called right after
+   * the disable.
+   *
    * @example
    * const [tags, setTags] = useState<readonly string[]>([]);
    * <ChipList aria-label="Tags" value={tags} onValueChange={(next) => setTags(next)} />

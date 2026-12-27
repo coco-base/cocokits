@@ -17,6 +17,7 @@ import { useFormFieldContext } from '../internal/form-field-context';
 import { FieldZoneContext } from '../internal/use-field-control';
 import { withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
+import { heardBlurProps } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useAutocompleteContext } from './autocomplete-context';
 import type { AutocompleteInputProps } from './autocomplete-parts.types';
@@ -117,6 +118,7 @@ function AutocompleteInputImpl({ render, ref, ...rest }: AutocompleteInputProps)
         if (event.key === 'Escape' && state.open && layerActiveRef.current) return;
         input.onKeyDown(event.nativeEvent);
       },
+      ...heardBlurProps,
       onFocus: () => {
         setFocused(true);
       },

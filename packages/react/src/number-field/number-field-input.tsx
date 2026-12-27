@@ -15,6 +15,7 @@ import { applyNumberFieldEdit } from '@cocokits/machines/number-field';
 import { toReactProps } from '@cocokits/react-core';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
+import { heardBlurProps } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useNumberFieldContext } from './number-field-context';
@@ -88,6 +89,7 @@ function NumberFieldInputImpl({
       value: context.text,
       'aria-describedby': described === '' ? undefined : described,
       ref: mergedRef,
+      ...heardBlurProps,
       onChange: (event: ChangeEvent<HTMLInputElement>) => {
         context.onType(event.currentTarget.value);
       },

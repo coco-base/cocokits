@@ -41,7 +41,7 @@ import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
-import { useFocusedFact } from '../internal/use-focused-fact';
+import { heardBlurProps, useFocusedFact } from '../internal/use-focused-fact';
 import { useControlHandle } from '../internal/use-control-handle';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
@@ -299,7 +299,8 @@ function ChipListImpl<T extends ChipListEntry = string>({
 
   const onInputBlur = (event: FocusEvent<HTMLInputElement>): void => {
     const text = event.currentTarget.value;
-    if (addOnBlur && !parts.chipDisabled && text.trim() !== '') add(text, event.nativeEvent);
+    // Not `chipDisabled`: a list that lost the focus because it was disabled still adds its text, as after Tab.
+    if (addOnBlur && parts.control.readOnly !== true && text.trim() !== '') add(text, event.nativeEvent);
   };
 
   // Development only, after the render has settled: written chips must match the values in number.
@@ -326,6 +327,7 @@ function ChipListImpl<T extends ChipListEntry = string>({
       ...themeAttrs.root,
       ...toReactProps(parts.root),
       ref: rootRef,
+      ...heardBlurProps,
       onClickCapture: (event: { nativeEvent: Event }) => {
         focus.rememberActivation(event.nativeEvent);
       },

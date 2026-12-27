@@ -7,7 +7,7 @@ import { provideConfig } from '@cocokits/vue-core';
 import { Chip, provideChipConfig } from '../../chip';
 import { mountView } from '../../internal/tests/mount-helpers';
 import { ChipList, provideChipListConfig, type ChipListEntry } from '../index';
-import { box, chipTexts } from './fixtures';
+import { box, chipTexts, field, nextTask } from './fixtures';
 
 afterEach(() => {
   cleanup();
@@ -316,5 +316,43 @@ describe('ChipList config', () => {
     mountView(() => h(App));
     expect(screen.getByRole('button', { name: 'Delete a' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Weg b' })).toBeDefined();
+  });
+});
+
+describe('ChipList addOnBlur of a list that is locked while it has the focus', () => {
+  it.each([
+    { source: 'its own disabled', lock: 'disabled', added: true },
+    { source: 'a disabled FormField', lock: 'field-disabled', added: true },
+    { source: 'a disabled fieldset', lock: 'fieldset', added: true },
+    { source: 'its own readonly', lock: 'readonly', added: false },
+    { source: 'a read-only FormField', lock: 'field-readonly', added: false },
+  ])('$source: adds the text once: $added', async ({ lock, added }) => {
+    const locked = ref('');
+    const onUpdate = vi.fn();
+    mountView(() =>
+      h('fieldset', { disabled: locked.value === 'fieldset' }, [
+        h('legend', null, h('button', { type: 'button' }, 'after')),
+        field(
+          { disabled: locked.value === 'field-disabled', readonly: locked.value === 'field-readonly' },
+          {
+            addOnBlur: true,
+            defaultValue: ['a'],
+            disabled: locked.value === 'disabled',
+            readonly: locked.value === 'readonly',
+            'onUpdate:modelValue': onUpdate,
+          },
+        ),
+      ]),
+    );
+    await userEvent.setup().type(box(), 'bb');
+    locked.value = lock;
+    // The list hears of its fieldset from a mutation observer.
+    await nextTask();
+    // jsdom ignores `blur()` on a disabled element, so the focus goes to a button.
+    screen.getByText('after').focus();
+    await nextTick();
+    expect(chipTexts()).toEqual(added ? ['a', 'bb'] : ['a']);
+    expect(box().value).toBe(added ? '' : 'bb');
+    expect(onUpdate).toHaveBeenCalledTimes(added ? 1 : 0);
   });
 });

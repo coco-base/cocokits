@@ -32,7 +32,7 @@ import { renderContainerRoot } from '../internal/render-container-root';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useControlHandle } from '../internal/use-control-handle';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
-import { useFocusedFact } from '../internal/use-focused-fact';
+import { heardBlurProps, useFocusedFact } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useFileUploadConfig } from './file-upload-config';
@@ -276,6 +276,7 @@ function FileUploadRootImpl({
       ...themeAttrs.root,
       ...toReactProps(parts.root),
       ref: mergedRef,
+      ...heardBlurProps,
       children: (
         // The parts belong to the root: only the root is the control of the field.
         <FormFieldContext.Provider value={null}>
