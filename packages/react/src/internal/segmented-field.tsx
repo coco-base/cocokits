@@ -12,7 +12,6 @@ import {
   type Ref,
 } from 'react';
 import { coerceDate } from '@cocokits/cdk/date';
-import { createFocusVisit } from '@cocokits/cdk/focus';
 import {
   createSegmentedFieldState,
   getFieldSegments,
@@ -37,8 +36,10 @@ import { mergeProps, withoutReserved } from './merge-props';
 import { useControlHandle } from './use-control-handle';
 import { useControllableState } from './use-controllable-state';
 import { firstSegment, useControlClaim, useControlReport } from './use-field-control';
+import { useFocusedFact } from './use-focused-fact';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 import { useMergedRef } from './use-merged-ref';
+import { useLostFocus, useSegmentVisits } from './use-segment-focus';
 import { useSegmentPress } from './use-segment-press';
 import { useUnnamedWarning } from './use-unnamed-warning';
 
@@ -201,7 +202,6 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   const generatedId = useId();
   const rootElement = useRef<HTMLElement | null>(null);
   const hiddenInput = useRef<HTMLInputElement | null>(null);
-  const inside = useRef(new Set<Element>());
   const controlledValue = valueProp === undefined ? undefined : coerceDate(valueProp);
   const [mountValue] = useState<Date | null>(() => controlledValue ?? coerceDate(defaultValue ?? null));
   const [value, setValue] = useControllableState<Date | null, ChangeDetails<'user' | 'form-reset' | R>>({
@@ -210,7 +210,6 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     onChange: onValueChange,
     name: `${componentName} value`,
   });
-  const [focused, setFocused] = useState(false);
   const [touchedState, setTouchedState] = useState(false);
   const [dirtyState, setDirtyState] = useState(false);
   // A blocked submit: the browser found the hidden input invalid. The field then counts as invalid and submitted.
@@ -233,9 +232,12 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     },
   });
 
+  const disabled = engine.disabled === true || participation.fieldsetDisabled;
+  const [focused, setFocused] = useFocusedFact(field, disabled, rootElement);
+
   const context: SegmentedFieldContext = {
     ...engine,
-    disabled: engine.disabled === true || participation.fieldsetDisabled,
+    disabled,
     invalid: engine.invalid === true || blocked,
     touched: engine.touched ?? touchedState,
     dirty: engine.dirty ?? dirtyState,
@@ -298,55 +300,30 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     dispatch({ type: 'SEGMENT.KEY', unit: segment.type as EditableUnit, key, today: new Date() }, event);
   };
 
-  const isInside = (node: EventTarget | null): boolean =>
-    node instanceof Node &&
-    (rootElement.current?.contains(node) === true ||
-      Array.from(inside.current).some((element) => element.contains(node)));
-
+  const clearFocus = (source: Event | null): void => {
+    dispatch({ type: 'FIELD.BLUR', today: new Date() }, source);
+    setFocused(false);
+  };
+  const { isInside, focusIn, focusOut, registerInside } = useSegmentVisits(
+    rootElement,
+    (event) => {
+      setFocused(true);
+      getLatest().hooks.onFocus?.(event);
+    },
+    (event) => {
+      clearFocus(event.nativeEvent);
+      setTouchedState(true);
+      getLatest().hooks.onBlur?.(event);
+    },
+  );
+  useLostFocus(rootElement, { focused, disabled: parts.root['data-disabled'] !== undefined, layout }, isInside, () => {
+    clearFocus(null);
+  });
   const press = useSegmentPress(
     rootElement,
     segmentElements,
     (node) => isInside(node) || field?.inputWrapper?.contains(node) === true,
   );
-
-  const visit = useRef(createFocusVisit());
-  // The focus handlers read the latest closures, so the elements `registerInside` listens on never go stale.
-  const focusIn = (event: FocusEvent<HTMLElement>): void => {
-    visit.current.enter(event, isInside, () => {
-      setFocused(true);
-      getLatest().hooks.onFocus?.(event);
-    });
-  };
-  const focusOut = (event: FocusEvent<HTMLElement>): void => {
-    visit.current.leave(event.nativeEvent, isInside, () => {
-      dispatch({ type: 'FIELD.BLUR', today: new Date() }, event.nativeEvent);
-      setFocused(false);
-      setTouchedState(true);
-      getLatest().hooks.onBlur?.(event);
-    });
-  };
-  const focusApi = useRef({ focusIn, focusOut });
-  useIsomorphicLayoutEffect(() => {
-    focusApi.current = { focusIn, focusOut };
-  });
-
-  const registerInside = useCallback((element: Element): (() => void) => {
-    inside.current.add(element);
-    // The registered element is outside the field's DOM, so it reports native events; the handlers read the same fields.
-    const onIn = (event: Event): void => {
-      focusApi.current.focusIn(event as unknown as FocusEvent<HTMLElement>);
-    };
-    const onOut = (event: Event): void => {
-      focusApi.current.focusOut(Object.assign(event, { nativeEvent: event }) as unknown as FocusEvent<HTMLElement>);
-    };
-    element.addEventListener('focusin', onIn);
-    element.addEventListener('focusout', onOut);
-    return () => {
-      inside.current.delete(element);
-      element.removeEventListener('focusin', onIn);
-      element.removeEventListener('focusout', onOut);
-    };
-  }, []);
 
   const handleRef = useControlHandle({
     focus: focusFirst,

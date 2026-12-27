@@ -212,6 +212,7 @@ describe('emitted modules keep their "use client"', () => {
       'internal/use-part-icon.js',
       'internal/use-part-props.js',
       'internal/use-positioning-options.js',
+      'internal/use-segment-focus.js',
       'internal/use-segment-press.js',
       'internal/use-text-control.js',
       'internal/use-trigger-warning.js',
