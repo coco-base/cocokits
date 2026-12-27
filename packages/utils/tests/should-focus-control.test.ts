@@ -99,6 +99,12 @@ describe('shouldFocusControl', () => {
       select(control);
       expect(decide(control, byId('prefix'))).toBe(true);
     });
+
+    it('for a selection inside an editable element beside the control', () => {
+      const control = mount();
+      select(byId('editable'));
+      expect(decide(control, byId('prefix'))).toBe(true);
+    });
   });
 
   describe('returns false', () => {
@@ -181,6 +187,12 @@ describe('shouldFocusControl', () => {
       const control = mount();
       select(byId('prefix'));
       expect(decide(control, byId('suffix'))).toBe(false);
+    });
+
+    it('for a selection inside an element with contenteditable="false" beside the control', () => {
+      const control = mount();
+      select(byId('notEditable'));
+      expect(decide(control, byId('prefix'))).toBe(false);
     });
   });
 });
