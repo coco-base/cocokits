@@ -9,6 +9,10 @@
       "inputs": [
         "default",
         "^production",
+        "{workspaceRoot}/packages/**/*.{ts,tsx,vue,html,json}",
+        "{workspaceRoot}/tsconfig.strict.json",
+        "{workspaceRoot}/.dependency-cruiser.cjs",
+        "{workspaceRoot}/tools/scripts/check-utf8.mjs",
         "{workspaceRoot}/tools/scripts/package-manifest.mjs",
         "{workspaceRoot}/tools/eslint/**/*"
       ]
