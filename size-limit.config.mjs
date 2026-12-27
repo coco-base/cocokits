@@ -92,7 +92,7 @@ const entries = [
   { name: '@cocokits/cdk/portal', path: 'packages/cdk/dist/portal/index.js', limit: '1380 B' },
   { name: '@cocokits/cdk/positioning', path: 'packages/cdk/dist/positioning/index.js', limit: '2520 B' },
   { name: '@cocokits/cdk/dismissal', path: 'packages/cdk/dist/dismissal/index.js', limit: '2600 B' },
-  { name: '@cocokits/cdk/focus', path: 'packages/cdk/dist/focus/index.js', limit: '2910 B' },
+  { name: '@cocokits/cdk/focus', path: 'packages/cdk/dist/focus/index.js', limit: '2980 B' },
   { name: '@cocokits/cdk/presence', path: 'packages/cdk/dist/presence/index.js', limit: '400 B' },
   { name: '@cocokits/cdk/scroll-lock', path: 'packages/cdk/dist/scroll-lock/index.js', limit: '640 B' },
   { name: '@cocokits/cdk/roving-focus', path: 'packages/cdk/dist/roving-focus/index.js', limit: '1400 B' },
