@@ -282,17 +282,73 @@ describe('TimePicker without an option', () => {
     expect(onOpen.mock.calls).toEqual([[true]]);
   });
 
-  it('closes a list the user opened, with no report, when its options go away', async () => {
+  const EMPTIED = [
+    { how: 'an empty array', options: [] },
+    { how: 'options without a time', options: NO_TIME },
+  ];
+
+  it.each(EMPTIED)('closes an open list for $how, and a bound open opens it again, with no report', async (row) => {
     const user = userEvent.setup();
-    const { onOpen, set } = mountEmpty({ options: AFTERNOON });
-    await user.click(trigger());
+    const { onOpen, set } = mountEmpty({ options: AFTERNOON, open: true });
     await settle();
     expect(list()).not.toBeNull();
-    await set({ options: [] });
+    await set({ options: row.options });
+    expect(list()).toBeNull();
+    expect(root().getAttribute('data-state')).toBe('closed');
+    await set({ options: AFTERNOON });
+    expect(list()).not.toBeNull();
+    expect(activeText()).toBe('Afternoon');
+    expect(onOpen).not.toHaveBeenCalled();
+    trigger().focus();
+    await user.keyboard('{Escape}');
+    expect(onOpen.mock.calls).toEqual([[false]]);
+  });
+
+  it.each(
+    EMPTIED.flatMap((row) => [
+      { ...row, name: 'a list the user opened', open: {} },
+      { ...row, name: 'a defaultOpen list', open: { defaultOpen: true } },
+    ]),
+  )('closes $name for $how with no report, until the user opens it', async ({ options, open }) => {
+    const user = userEvent.setup();
+    const { onOpen, set } = mountEmpty({ options: AFTERNOON, ...open });
+    await settle();
+    if (list() === null) await user.click(trigger());
+    await settle();
+    expect(list()).not.toBeNull();
+    onOpen.mockClear();
+    await set({ options });
     expect(list()).toBeNull();
     await set({ options: AFTERNOON });
     expect(list()).toBeNull();
+    expect(onOpen).not.toHaveBeenCalled();
+    await user.click(trigger());
+    await settle();
+    expect(list()).not.toBeNull();
     expect(onOpen.mock.calls).toEqual([[true]]);
+  });
+
+  it.each([
+    { name: 'the trigger', focused: trigger },
+    { name: 'a segment', focused: () => segment('hour') },
+  ])('keeps the focus on $name and the visit when an open list loses its options', async ({ focused }) => {
+    const user = userEvent.setup();
+    const onFocus = vi.fn();
+    const onBlur = vi.fn();
+    const { set } = mountEmpty({ options: AFTERNOON, open: true, onFocus, onBlur });
+    await settle();
+    focused().focus();
+    await set({ options: [] });
+    expect(list()).toBeNull();
+    expect(document.activeElement).toBe(focused());
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(onBlur).not.toHaveBeenCalled();
+    expect(root().hasAttribute('data-touched')).toBe(false);
+    await user.click(document.body);
+    await settle();
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(root().hasAttribute('data-touched')).toBe(true);
   });
 
   it('opens when the bound open goes to false and back to true after it has an option', async () => {
