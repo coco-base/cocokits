@@ -62,9 +62,9 @@ export type {
 export interface TimePickerRootProps extends SegmentedFieldBaseProps {
   /**
    * Whether the list is open, bound with `v-model:open`. When not set, the picker keeps its own state, which starts
-   * as `defaultOpen`. Setting it from code moves no focus. A list with no option stays closed. When it gets an option
-   * while this is `true`, it opens.
+   * as `defaultOpen`. Setting it from code moves no focus.
    *
+   * @remarks A list with no option stays closed. When it gets an option while this is `true`, it opens.
    * @cckSemantic time-picker.open
    * @cckParity Bound with `v-model:open`.
    * @defaultValue false
