@@ -2,6 +2,7 @@
 import { computed, mergeProps, useAttrs } from 'vue';
 import { datePickerAnatomy, getContentProps } from '@cocokits/machines/date-picker';
 import { useThemeAttrs } from '@cocokits/vue-core';
+import { focusTabStop } from '../internal/calendar-focus-stop';
 import { omit } from '../internal/record';
 import { PopoverContent } from '../popover';
 import DatePickerCalendar from './DatePickerCalendar.vue';
@@ -64,8 +65,11 @@ const reference = computed(() => props.reference ?? ctx.anchor.value);
 
 function onOpenAutoFocus(event: Event): void {
   emit('openAutoFocus', event);
-  // The calendar focuses its focused day itself, in place of the first control of the popup.
+  const calendar = ctx.calendarElement.value;
+  // Without a calendar the Popover focuses the first control.
+  if (event.defaultPrevented || calendar === null) return;
   event.preventDefault();
+  focusTabStop(calendar);
 }
 function onCloseAutoFocus(event: Event): void {
   emit('closeAutoFocus', event);

@@ -1,4 +1,4 @@
-import { inject, type ComputedRef, type InjectionKey, type WritableComputedRef } from 'vue';
+import { inject, type ComputedRef, type InjectionKey, type ShallowRef, type WritableComputedRef } from 'vue';
 import type {
   DatePickerContext as DatePickerMachineContext,
   DatePickerFacts,
@@ -53,6 +53,8 @@ export interface DatePickerContextValue {
   readonly onContentFocusout: (event: FocusEvent) => void;
   /** The popup has closed and has returned the focus: the root looks whether the user left the picker. */
   readonly onContentClosed: () => void;
+  /** The root element of the calendar in the popup; `null` while there is none. */
+  readonly calendarElement: ShallowRef<Element | null>;
   /** What the Calendar part needs. */
   readonly calendar: ComputedRef<DatePickerCalendarModel>;
   /** A day (a range: the second day) was picked in the calendar. */

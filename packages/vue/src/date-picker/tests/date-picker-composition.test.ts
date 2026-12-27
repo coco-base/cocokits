@@ -4,7 +4,7 @@ import { cleanup, screen } from '@testing-library/vue';
 import { h, ref, type Component, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CalendarGrid, CalendarHeader, CalendarHeading } from '../../calendar';
-import { PopoverClose } from '../../popover';
+import { PopoverClose, PopoverContent, PopoverRoot, PopoverTrigger } from '../../popover';
 import { TimeFieldRoot } from '../../time-field';
 import {
   DatePickerCalendar,
@@ -18,7 +18,19 @@ import {
   DateRangePickerRoot,
   type FieldSegment,
 } from '../index';
-import { content, dayButton, mountView, root, settle, stubTopLayer, trigger, ymd } from './fixtures';
+import {
+  content,
+  dayButton,
+  mountView,
+  picker,
+  rangePicker,
+  root,
+  segment,
+  settle,
+  stubTopLayer,
+  trigger,
+  ymd,
+} from './fixtures';
 
 beforeEach(stubTopLayer);
 afterEach(() => {
@@ -237,5 +249,136 @@ describe('DatePicker composition', () => {
     screen.getByRole('spinbutton', { name: /^hour/i }).focus();
     await user.keyboard('{ArrowUp}');
     expect(text()).toBe('2026-12-10 15:35');
+  });
+});
+
+const pickers = [
+  { kind: 'a Date picker', make: picker, value: '2026-12-05', side: undefined },
+  { kind: 'a range picker', make: rangePicker, value: { start: '2026-12-05', end: '2026-12-09' }, side: 'Start date' },
+];
+type User = ReturnType<typeof userEvent.setup>;
+
+describe.each(pickers)('$kind inside a Popover', ({ make, value, side }) => {
+  const outer = (): HTMLElement | null => document.querySelector<HTMLElement>('[aria-label="Filters"]');
+
+  it.each([
+    {
+      way: 'a press on the trigger',
+      open: async (user: User) => {
+        await user.click(trigger());
+      },
+    },
+    {
+      way: 'Enter on the trigger',
+      open: async (user: User) => {
+        trigger().focus();
+        await user.keyboard('{Enter}');
+      },
+    },
+    {
+      way: 'Alt+ArrowDown in a segment',
+      open: async (user: User) => {
+        segment('day', side).focus();
+        await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+      },
+    },
+  ])('opens by $way with the focus on a day, and the outer Popover stays open', async ({ open }) => {
+    const user = userEvent.setup();
+    const onOuter = vi.fn();
+    mountView(() =>
+      h(PopoverRoot, { 'onUpdate:open': onOuter }, () => [
+        h(PopoverTrigger, null, () => 'Filter'),
+        h(PopoverContent, { 'aria-label': 'Filters' }, () => make({ defaultValue: value })),
+      ]),
+    );
+    await user.click(screen.getByText('Filter'));
+    await settle();
+    expect(outer()).not.toBeNull();
+    onOuter.mockClear();
+    await open(user);
+    await settle();
+    expect(content()).not.toBeNull();
+    expect(outer()).not.toBeNull();
+    expect(document.activeElement).toBe(dayButton('2026-12-05'));
+    await user.keyboard('{Escape}');
+    await settle();
+    expect(content()).toBeNull();
+    expect(outer()).not.toBeNull();
+    expect(onOuter).not.toHaveBeenCalled();
+    // A pick closes the calendar only.
+    await open(user);
+    await settle();
+    await user.click(dayButton('2026-12-10'));
+    if (side !== undefined) await user.click(dayButton('2026-12-11'));
+    await settle();
+    expect(content()).toBeNull();
+    expect(outer()).not.toBeNull();
+    expect(onOuter).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
+    await settle();
+    expect(outer()).toBeNull();
+    expect(onOuter.mock.calls).toEqual([[false]]);
+  });
+});
+
+describe.each(pickers)('the open focus of $kind', ({ make, value, side }) => {
+  const mountContent = (props: Record<string, unknown>, inner?: () => VNode[]): void => {
+    mountView(() =>
+      make({ defaultValue: value }, () => [
+        h(DatePickerField),
+        ...(side === undefined ? [] : [h(DatePickerField, { position: 'end' })]),
+        h(DatePickerTrigger),
+        h(DatePickerContent, props, inner),
+      ]),
+    );
+  };
+
+  it('goes to the day at each opening with forceMount, and not when the page loads', async () => {
+    const user = userEvent.setup();
+    mountContent({ forceMount: true });
+    await settle();
+    expect(content()).not.toBeNull();
+    expect(document.activeElement).toBe(document.body);
+    for (const opening of ['first', 'second']) {
+      await user.click(trigger());
+      await settle();
+      expect(document.activeElement, opening).toBe(dayButton('2026-12-05'));
+      await user.keyboard('{Escape}');
+      await settle();
+      expect(document.activeElement, opening).toBe(trigger());
+    }
+  });
+
+  it('stays where an author who prevents openAutoFocus puts it', async () => {
+    const user = userEvent.setup();
+    const onOpenAutoFocus = (event: Event): void => {
+      event.preventDefault();
+      screen.getByText('Mine').focus();
+    };
+    mountContent({ onOpenAutoFocus }, () => [h(DatePickerCalendar), h('button', null, 'Mine')]);
+    await user.click(trigger());
+    await settle();
+    expect(document.activeElement).toBe(screen.getByText('Mine'));
+  });
+
+  it('does not move to a day when an author prevents openAutoFocus and moves nothing', async () => {
+    const user = userEvent.setup();
+    mountContent({
+      onOpenAutoFocus: (event: Event) => {
+        event.preventDefault();
+      },
+    });
+    await user.click(trigger());
+    await settle();
+    expect(content()).not.toBeNull();
+    expect(document.activeElement).toBe(trigger());
+  });
+
+  it('goes to the first control when the content has no calendar', async () => {
+    const user = userEvent.setup();
+    mountContent({}, () => [h('button', null, 'First'), h('button', null, 'Last')]);
+    await user.click(trigger());
+    await settle();
+    expect(document.activeElement).toBe(screen.getByText('First'));
   });
 });

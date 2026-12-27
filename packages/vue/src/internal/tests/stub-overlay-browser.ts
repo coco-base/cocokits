@@ -19,6 +19,9 @@ export function stubOverlayBrowser(): ReturnType<typeof vi.fn> {
     this.setAttribute('open', '');
     this.setAttribute('data-modal', '');
   };
+  HTMLDialogElement.prototype.show = function show(this: HTMLDialogElement): void {
+    this.setAttribute('open', '');
+  };
   HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement): void {
     if (!this.hasAttribute('open')) return;
     this.removeAttribute('open');
