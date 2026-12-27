@@ -283,6 +283,22 @@ describe('File upload trigger', () => {
     expect(click).not.toHaveBeenCalled();
   });
 
+  it.each([
+    { lock: 'disabled', props: { disabled: true }, tabIndex: -1 },
+    { lock: 'read-only', props: { readonly: true }, tabIndex: 0 },
+  ])('has aria-disabled as another element and opens nothing while $lock', async ({ props, tabIndex }) => {
+    mountView(() => upload(props, () => [h(FileUploadTrigger, { as: 'div' }, () => 'Choose')]));
+    const click = vi.spyOn(inputOf(), 'click').mockImplementation(() => undefined);
+    const trigger = screen.getByRole('button', { name: 'Choose' });
+    expect(trigger.getAttribute('aria-disabled')).toBe('true');
+    expect(trigger.hasAttribute('disabled')).toBe(false);
+    expect(trigger.tabIndex).toBe(tabIndex);
+    trigger.focus();
+    await user.keyboard('{Enter} ');
+    await user.click(trigger);
+    expect(click).not.toHaveBeenCalled();
+  });
+
   it('shows data-invalid and moves the focus to the first enabled trigger when native validation fails', async () => {
     mountView(() => upload({ required: true }));
     const trigger = screen.getByRole('button', { name: 'Choose' });

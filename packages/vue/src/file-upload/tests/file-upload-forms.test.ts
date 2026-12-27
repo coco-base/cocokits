@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, fireEvent, screen } from '@testing-library/vue';
-import { h, ref } from 'vue';
+import { h, nextTick, ref, type VNodeRef } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mountView } from '../../internal/tests/mount-helpers';
+import { FileUploadTrigger } from '../index';
 import { fileList, installFileInputStub, makeFile } from './file-input-stub';
 import { bound, inputOf, namesOf, nextFrame, nextTask, rootOf, upload } from './fixtures';
 
@@ -159,5 +160,86 @@ describe('File upload native form', () => {
     await nextTask();
     expect(namesOf(files.value)).toEqual([]);
     expect(namesOf(inputOf().files)).toEqual([]);
+  });
+});
+
+interface Handle {
+  readonly focus: (options?: FocusOptions) => void;
+  readonly reset: () => void;
+}
+
+const preventDefault = (event: Event): void => {
+  event.preventDefault();
+};
+
+describe('File upload methods', () => {
+  /** An upload whose component ref the returned function reads. */
+  function withRef(): { ref: VNodeRef; handle: () => Handle } {
+    let current: unknown = null;
+    return {
+      ref: (instance) => {
+        current = instance;
+      },
+      handle: () => current as Handle,
+    };
+  }
+
+  it('focuses the first enabled trigger with focus() and its options', () => {
+    const { ref: rootRef, handle } = withRef();
+    mountView(() =>
+      upload({ ref: rootRef }, () => [
+        h('fieldset', { disabled: true }, [h(FileUploadTrigger, null, () => 'Off')]),
+        h(FileUploadTrigger, null, () => 'First'),
+        h(FileUploadTrigger, null, () => 'Second'),
+      ]),
+    );
+    const first = screen.getByRole('button', { name: 'First' });
+    const focus = vi.spyOn(first, 'focus');
+    handle().focus({ preventScroll: true });
+    expect(document.activeElement).toBe(first);
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+  });
+
+  it('focuses nothing while the root is disabled, also with a trigger that is no native button', () => {
+    const { ref: rootRef, handle } = withRef();
+    mountView(() =>
+      upload({ ref: rootRef, disabled: true }, () => [
+        h(FileUploadTrigger, null, () => 'Native'),
+        h(FileUploadTrigger, { as: 'div' }, () => 'Other'),
+      ]),
+    );
+    handle().focus();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('clears touched, dirty, submitted and a blocked submit with reset(), and keeps the files', async () => {
+    const { ref: rootRef, handle } = withRef();
+    const { emitted, listeners } = recorder();
+    const { container } = mountView(() =>
+      h('form', { onSubmit: preventDefault }, [
+        upload({ ref: rootRef, ...listeners }),
+        h('button', { type: 'button' }, 'Outside'),
+      ]),
+    );
+    const facts = (): string[] =>
+      ['data-touched', 'data-dirty', 'data-submitted'].filter((name) => rootOf().hasAttribute(name));
+    await user.upload(inputOf(), makeFile('a.txt'));
+    handle().focus();
+    await user.click(screen.getByRole('button', { name: 'Outside' }));
+    container.querySelector('form')?.requestSubmit();
+    await nextTick();
+    expect(facts()).toEqual(['data-touched', 'data-dirty', 'data-submitted']);
+    emitted.length = 0;
+    handle().reset();
+    await nextTick();
+    expect(facts()).toEqual([]);
+    expect(namesOf(inputOf().files)).toEqual(['a.txt']);
+    expect(emitted).toEqual([]);
+    failValidation();
+    await nextTick();
+    expect(facts()).toEqual(['data-submitted']);
+    handle().reset();
+    await nextTick();
+    expect(facts()).toEqual([]);
   });
 });
