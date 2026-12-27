@@ -104,4 +104,29 @@ describe('an open TimePicker list that loses its last option', () => {
     expect(onBlur).not.toHaveBeenCalled();
     expect(reports()).toEqual([]);
   });
+
+  it('leaves the focus where the user went when a bound open opens it again', async () => {
+    const user = userEvent.setup();
+    const page = (options: TimePickerRootProps['options']): ReactElement => (
+      <>
+        {view(options, { open: true })}
+        <button type="button">Next</button>
+      </>
+    );
+    const { rerender } = render(page(NINE));
+    act(() => {
+      trigger().focus();
+    });
+    rerender(page([]));
+    const next = screen.getByRole('button', { name: 'Next' });
+    await user.click(next);
+    await act(nextTask);
+    expect(onBlur).toHaveBeenCalledOnce();
+    rerender(page(NINE));
+    await act(nextTask);
+    expect(list()).not.toBeNull();
+    expect(document.activeElement).toBe(next);
+    expect(onFocus).toHaveBeenCalledOnce();
+    expect(reports()).toEqual([]);
+  });
 });
