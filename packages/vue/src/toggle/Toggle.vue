@@ -6,14 +6,15 @@ import {
   onMounted,
   onUpdated,
   useAttrs,
-  useTemplateRef,
   watch,
   type ComponentPublicInstance,
+  type Ref,
 } from 'vue';
 import { getToggleProps, toggleAnatomy } from '@cocokits/machines/toggle';
 import { isDevelopment, Primitive, useFormParticipation, useThemeAttrs } from '@cocokits/vue-core';
+import { buttonPartKind, NON_NATIVE_DEFAULTS, nonNativePress } from '../internal/button-part';
+import { liveElementRef } from '../internal/live-element';
 import { omit } from '../internal/record';
-import { rootElementOf } from '../internal/root-element';
 import { useToggleGroupContext } from '../internal/toggle-group-context';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
@@ -47,18 +48,17 @@ const themeAttrs = useThemeAttrs(toggleAnatomy);
 const model = useDefaultModel(props, 'modelValue', props.defaultPressed);
 // Inside a ToggleGroup the group owns the pressed state, the disabled state and the tab stop.
 const group = useToggleGroupContext();
-const root = useTemplateRef<ComponentPublicInstance>('root');
-const element = (): HTMLElement | null => rootElementOf(root.value) as HTMLElement | null;
-// Only the native `button` is a button; any other tag or component is not.
-const native = computed(() => !props.asChild && props.as === 'button');
-const button = computed(() => {
-  const rendered = element();
-  return native.value && rendered?.tagName === 'BUTTON' ? (rendered as HTMLButtonElement) : null;
-});
+// Live, because an `asChild` child can swap its own root.
+const { element, follow } = liveElementRef();
+const setRoot = (instance: unknown): void => {
+  follow(instance as ComponentPublicInstance | null);
+};
+const kind = computed(() => buttonPartKind(props.as, props.asChild));
 
 const participation = useFormParticipation({
-  elementRef: button,
-  getValue: () => button.value?.value ?? '',
+  // Any element hears a disabling fieldset; a `<button>`, also one of a child, hears the form too.
+  elementRef: element as Readonly<Ref<HTMLButtonElement | null>>,
+  getValue: () => (element.value as HTMLButtonElement | null)?.value ?? '',
   // Every Toggle of a group hears the reset; the group answers once.
   onReset: (event) => group?.formReset(event),
 });
@@ -66,7 +66,7 @@ const participation = useFormParticipation({
 const ownDisabled = (): boolean => props.disabled === true || participation.fieldsetDisabled.value;
 const parts = computed(() =>
   getToggleProps({
-    element: native.value ? 'button' : 'other',
+    element: kind.value === 'native' ? 'button' : 'other',
     pressed: model.value === true,
     disabled: ownDisabled(),
     group: group?.facts({ value: props.value, disabled: ownDisabled() }),
@@ -80,7 +80,7 @@ onMounted(() => {
     value: () => props.value,
     disabled: ownDisabled,
     fieldsetDisabled: () => participation.fieldsetDisabled.value,
-    element: () => element() ?? button.value,
+    element: () => element.value,
   });
   if (isDevelopment() && group && !props.value) {
     console.error('CocoKits: a Toggle in a ToggleGroup has no value, so it can never be pressed. Give it a value.');
@@ -95,18 +95,10 @@ onBeforeUnmount(() => {
   unregister?.();
   unregister = undefined;
 });
-useUnnamedWarning(
-  'Toggle',
-  {
-    get value() {
-      return element();
-    },
-  },
-  {
-    level: 'error',
-    fix: 'Put the label text inside it, or add an aria-label or an aria-labelledby that points to an element with text.',
-  },
-);
+useUnnamedWarning('Toggle', element, {
+  level: 'error',
+  fix: 'Put the label text inside it, or add an aria-label or an aria-labelledby that points to an element with text.',
+});
 
 /** A consumer `@click` runs first (it is earlier in the merge) and may veto with `preventDefault()`. */
 function onClick(event: MouseEvent): void {
@@ -115,20 +107,37 @@ function onClick(event: MouseEvent): void {
   else model.value = !model.value; // emits update:modelValue
 }
 
-/** `tabIndex` is a DOM property name; the attribute is what the server renders. */
-const machineAttrs = (): Record<string, unknown> => ({
-  ...omit(parts.value, 'class', 'tabIndex'),
-  tabindex: parts.value.tabIndex,
+/** A disabled element that is not a native button gets no click, whoever listens. */
+function guard(event: MouseEvent): void {
+  if (!isDisabled.value || event.defaultPrevented) return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+/**
+ * `tabIndex` is a DOM property name; the attribute is what the server renders. An unset `role` or `tabindex` would
+ * erase the author's one and the default of another element, so its key is left out.
+ */
+const machineAttrs = computed((): Record<string, unknown> => {
+  const { role, tabIndex } = parts.value;
+  return {
+    ...omit(parts.value, 'class', 'role', 'tabIndex'),
+    ...(role && { role }),
+    ...(tabIndex !== undefined && { tabindex: tabIndex }),
+  };
 });
-const priorityAttrs = computed(() => Object.keys(machineAttrs()));
+const priorityAttrs = computed(() => Object.keys(machineAttrs.value));
 // The attrs are not reactive, so the template reads them through a function. The machine's facts win.
 const bound = (): Record<string, unknown> =>
   mergeProps(
+    kind.value === 'non-native' ? NON_NATIVE_DEFAULTS : {},
     omit(attrs, 'class'),
     themeAttrs.value.root,
-    { type: native.value ? (attrs.type ?? 'button') : undefined },
-    machineAttrs(),
+    { type: kind.value === 'native' ? (attrs.type ?? 'button') : undefined },
+    machineAttrs.value,
     { class: [parts.value.class, attrs.class] },
+    kind.value === 'non-native' ? nonNativePress() : {},
+    kind.value === 'native' ? {} : { onClickCapture: guard },
     { onClick },
   );
 
@@ -145,13 +154,13 @@ defineExpose({
    * @cckParity Templates reach the DOM node through the component ref.
    */
   get element(): Element | null {
-    return element();
+    return element.value;
   },
 });
 </script>
 
 <template>
-  <Primitive ref="root" v-bind="bound()" :as="as" :as-child="asChild" :priority-attrs="priorityAttrs">
+  <Primitive :ref="setRoot" v-bind="bound()" :as="as" :as-child="asChild" :priority-attrs="priorityAttrs">
     <slot />
   </Primitive>
 </template>
