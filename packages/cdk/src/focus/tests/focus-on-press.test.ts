@@ -72,8 +72,8 @@ describe('focusOnPress on the box', () => {
 
     expect(press(byId(id))).toBe(true);
     expect(document.activeElement).toBe(byId('one'));
-    // The browser decides about the focus look, so a segment shows that it has the focus.
-    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+    // Without the option a browser shows no focus on a read-only segment after a press.
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true, focusVisible: true }]]);
   });
 
   it('leaves a press alone when no segment can take the focus', () => {
@@ -100,9 +100,50 @@ describe('focusOnPress on the box', () => {
   });
 });
 
+describe('focusOnPress on a segment that is not editable', () => {
+  it.each([
+    [
+      'without contenteditable',
+      (segment: Element): void => {
+        segment.removeAttribute('contenteditable');
+      },
+    ],
+    [
+      'with contenteditable="false"',
+      (segment: Element): void => {
+        segment.setAttribute('contenteditable', 'false');
+      },
+    ],
+    [
+      'in a draggable element',
+      (segment: Element): void => {
+        segment.removeAttribute('contenteditable');
+        must(segment.parentElement).setAttribute('draggable', 'true');
+      },
+    ],
+  ])('shows the focus and leaves the press, so its text can be selected: %s', (_name, lock) => {
+    const { byId, press } = setup();
+    lock(byId('two'));
+    const focus = vi.spyOn(byId('two'), 'focus');
+
+    expect(press(byId('two'))).toBe(false);
+    expect(document.activeElement).toBe(byId('two'));
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true, focusVisible: true }]]);
+  });
+
+  it('leaves a prevented press alone', () => {
+    const { byId, press } = setup();
+    byId('two').removeAttribute('contenteditable');
+
+    press(byId('two'), { prevented: true });
+
+    expect(document.activeElement).toBe(document.body);
+  });
+});
+
 describe('focusOnPress leaves the press to the browser', () => {
   it.each([
-    ['a segment', '', 'two'],
+    ['an editable segment', '', 'two'],
     ['a disabled button', '<button id="a" disabled>Open</button>', 'a'],
     ['a link', '<a id="a" href="#x">Help</a>', 'a'],
     ['an input', '<input id="a" />', 'a'],

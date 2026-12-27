@@ -33,7 +33,7 @@ import { formHiddenInputs } from '../internal/form-hidden-inputs';
 import { liveElementRef } from '../internal/live-element';
 import { omit } from '../internal/record';
 import type { SegmentedFieldHandle } from '../internal/segmented-field.types';
-import { FIELD_ZONE_KEY, useFieldControl } from '../internal/use-field-control';
+import { FIELD_ZONE_KEY, firstSegment, useFieldControl } from '../internal/use-field-control';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { useDatePickerConfig } from './date-picker.config';
 import { DATE_PICKER_KEY, type DatePickerContextValue } from './date-picker.context';
@@ -112,6 +112,7 @@ export function useDatePickerRoot(
     live.element,
     () => facts.value.control,
     'gets no generated id and no description from the field, and its state does not reach the field',
+    firstSegment,
   );
   // The two fields of the picker are parts of it: they claim nothing and report nothing to the FormField.
   provide(FIELD_ZONE_KEY, true);
@@ -201,7 +202,7 @@ export function useDatePickerRoot(
     fields.end?.reset();
   };
   onMounted(() => {
-    // A press on the box of a FormField focuses the first segment.
+    // `focus()` on the root element focuses the first segment, as the exposed method does.
     if (live.element.value) {
       Object.assign(live.element.value, { focus });
     }

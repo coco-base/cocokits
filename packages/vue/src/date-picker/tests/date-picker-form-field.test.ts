@@ -58,6 +58,18 @@ describe('DatePicker in a FormField', () => {
     expect(document.activeElement).toBe(segment('month'));
   });
 
+  it('shows the focus of a read-only segment after a press on the box', async () => {
+    const user = userEvent.setup();
+    mountView(() =>
+      h(FormField, { readonly: true }, () => h(DatePickerRoot, { 'aria-label': 'Visit', locale: 'en-US' })),
+    );
+    await settle();
+    const focus = vi.spyOn(segment('month'), 'focus');
+    await user.click(must(document.querySelector<HTMLElement>('.cck-form-field__input-wrapper')));
+    expect(document.activeElement).toBe(segment('month'));
+    expect(focus.mock.calls).toEqual([[{ focusVisible: true }]]);
+  });
+
   it('registers one control: no warning about a second control', async () => {
     const warn = vi.spyOn(console, 'warn');
     mountView(inField);

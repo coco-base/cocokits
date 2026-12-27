@@ -157,8 +157,10 @@ function FormFieldImpl({
     if (target instanceof Node && !containsDeep(event.currentTarget, target)) return;
     const control = controlElement.current?.();
     if (!control || !shouldFocusControl(event as unknown as globalThis.MouseEvent, control)) return;
-    if (event.type === 'click') control.focus();
-    else focusOnPress(event.nativeEvent, event.currentTarget);
+    if (event.type === 'mousedown') focusOnPress(event.nativeEvent, event.currentTarget);
+    // A segment shows that it has the focus, also a read-only one, for which a browser shows none after a press.
+    else if (control.matches('[role="spinbutton"]')) control.focus({ focusVisible: true });
+    else control.focus();
   };
 
   const parts = getFormFieldProps({ state, fieldId });

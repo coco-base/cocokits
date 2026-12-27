@@ -65,6 +65,16 @@ describe('DateField in a FormField', () => {
     expect(document.activeElement).toBe(segment('month'));
   });
 
+  it('shows the focus of a read-only segment after a press on the box', async () => {
+    const user = userEvent.setup();
+    mountView(() => field({ readonly: true }));
+    await nextTick();
+    const focus = vi.spyOn(segment('month'), 'focus');
+    await user.click(pick(document.body, '.cck-form-field__input-wrapper'));
+    expect(document.activeElement).toBe(segment('month'));
+    expect(focus.mock.calls).toEqual([[{ focusVisible: true }]]);
+  });
+
   it.each([{ selected: false }, { selected: true }])(
     'stays in the field on a press on the box from the second segment, its text selected: $selected',
     async ({ selected }) => {

@@ -17,7 +17,7 @@ import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
 import { SEGMENTED_FIELD_RESERVED } from '../internal/segmented-field';
 import { useControlHandle } from '../internal/use-control-handle';
-import { FieldZoneContext, useControlClaim, useControlReport } from '../internal/use-field-control';
+import { FieldZoneContext, firstSegment, useControlClaim, useControlReport } from '../internal/use-field-control';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useLockableOpen } from '../internal/use-lockable-open';
 import { useMergedRef } from '../internal/use-merged-ref';
@@ -250,6 +250,7 @@ export function DatePickerRootShell({
     field,
     rootRef,
     'This picker gets no generated id and no description from the field, and its state does not reach the field.',
+    firstSegment,
   );
   // The two fields of the picker are parts of it: they claim nothing and report nothing to the FormField.
   return (

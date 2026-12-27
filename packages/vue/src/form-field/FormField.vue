@@ -232,8 +232,10 @@ const merges = computed(() => props.asChild || props.as === 'template');
 function onInputWrapperPress(event: MouseEvent): void {
   const control = controlElement?.();
   if (!control || !shouldFocusControl(event, control)) return;
-  if (event.type === 'click') control.focus();
-  else focusOnPress(event, event.currentTarget as Element);
+  if (event.type === 'mousedown') focusOnPress(event, event.currentTarget as Element);
+  // A segment shows that it has the focus, also a read-only one, for which a browser shows none after a press.
+  else if (control.matches('[role="spinbutton"]')) control.focus({ focusVisible: true });
+  else control.focus();
 }
 
 /** The nodes of a slot, none when the author left it out. */
