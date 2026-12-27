@@ -3,7 +3,10 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import type { MouseEvent, ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { strict } from '../../internal/tests/choice-fixtures';
+import { FormField } from '../../form-field';
+import { nextTask, strict } from '../../internal/tests/choice-fixtures';
+import { loseFocusUnheard, withUnheardBlur } from '../../internal/tests/focus-fixtures';
+import { Label } from '../../label';
 import type { TimePickerRootProps } from '../index';
 import { must, Picker, root, segment, stubTopLayer, trigger } from './fixtures';
 
@@ -174,4 +177,92 @@ describe('the focus visits of a TimePicker', () => {
     expect(onBlur).toHaveBeenCalledTimes(blur);
     expect(root().hasAttribute('data-touched')).toBe(blur > 0);
   });
+});
+
+// The browser tells React nothing here. A later change (X5 of the parity work) replaces the "no onBlur, not touched" part.
+describe('data-focused of a TimePicker when the focus goes without an event', () => {
+  type Source = 'own prop' | 'FormField' | 'fieldset';
+  type Lock = 'disabled' | 'readOnly';
+  const onFocus = vi.fn();
+  const onBlur = vi.fn();
+  const targets = [
+    { target: 'a segment', find: () => segment('minute') },
+    { target: 'the trigger', find: trigger },
+  ];
+  const view = (source: Source, lock: Lock, locked: boolean): ReactElement =>
+    strict(
+      <fieldset disabled={source === 'fieldset' && locked}>
+        <FormField label={<Label>Start</Label>} {...(source === 'FormField' && { [lock]: locked })}>
+          <Picker
+            defaultValue="2026-12-05T14:35"
+            onFocus={onFocus}
+            onBlur={onBlur}
+            {...(source === 'own prop' && { [lock]: locked })}
+          />
+        </FormField>
+      </fieldset>,
+    );
+  const focusedMarks = (): number => document.querySelectorAll('[data-focused]').length;
+  const expectOnlyTheFactGone = (): void => {
+    expect(focusedMarks()).toBe(0);
+    expect(onBlur).not.toHaveBeenCalled();
+    expect(root().hasAttribute('data-touched')).toBe(false);
+    expect(onFocus).toHaveBeenCalledOnce();
+  };
+
+  beforeEach(() => {
+    onFocus.mockClear();
+    onBlur.mockClear();
+  });
+
+  it.each(
+    targets.flatMap((row) => (['own prop', 'FormField', 'fieldset'] as const).map((source) => ({ ...row, source }))),
+  )(
+    'goes from $target with a lock by the $source, and comes back with the next focus only',
+    async ({ find, source }) => {
+      const { rerender } = render(view(source, 'disabled', false));
+      const lock = async (locked: boolean): Promise<void> => {
+        rerender(view(source, 'disabled', locked));
+        // The picker hears of its fieldset from a mutation observer.
+        await act(nextTask);
+      };
+      focusOn(find());
+      expect(focusedMarks()).toBeGreaterThan(0);
+      await lock(true);
+      loseFocusUnheard();
+      expect(document.activeElement).toBe(document.body);
+      expectOnlyTheFactGone();
+      await lock(false);
+      expectOnlyTheFactGone();
+      focusOn(find());
+      expect(onFocus).toHaveBeenCalledTimes(2);
+      expect(focusedMarks()).toBeGreaterThan(0);
+    },
+  );
+
+  it('goes when the focused segment is removed', () => {
+    const { rerender } = render(page({ granularity: 'second', onFocus, onBlur }));
+    focusOn(segment('second'));
+    expect(root().hasAttribute('data-focused')).toBe(true);
+    withUnheardBlur(() => {
+      rerender(page({ granularity: 'minute', onFocus, onBlur }));
+    });
+    expect(document.activeElement).toBe(document.body);
+    expectOnlyTheFactGone();
+  });
+
+  it.each(targets.flatMap((row) => (['own prop', 'FormField'] as const).map((source) => ({ ...row, source }))))(
+    'stays with a read-only lock by the $source, from $target',
+    async ({ target, find, source }) => {
+      const { rerender } = render(view(source, 'readOnly', false));
+      focusOn(find());
+      rerender(view(source, 'readOnly', true));
+      await act(nextTask);
+      // Read only disables the trigger: its focus goes to the first segment.
+      expect(document.activeElement).toBe(segment(target === 'the trigger' ? 'hour' : 'minute'));
+      expect(root().hasAttribute('data-focused')).toBe(true);
+      expect(onFocus).toHaveBeenCalledOnce();
+      expect(onBlur).not.toHaveBeenCalled();
+    },
+  );
 });
