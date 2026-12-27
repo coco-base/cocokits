@@ -5,7 +5,7 @@ import { useThemeAttrs } from '@cocokits/vue-core';
 import { focusTabStop } from '../internal/calendar-focus-stop';
 import { omit } from '../internal/record';
 import { PopoverContent } from '../popover';
-import { usePopoverContext } from '../popover/popover.context';
+import { usePopoverContext } from '../internal/popover-context';
 import DatePickerCalendar from './DatePickerCalendar.vue';
 import { useDatePickerContext } from './date-picker.context';
 import type { DatePickerContentEmits, DatePickerContentProps } from './date-picker-parts.types';

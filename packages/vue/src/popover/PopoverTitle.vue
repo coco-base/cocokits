@@ -2,7 +2,7 @@
 import { computed, mergeProps, onBeforeUnmount, onMounted, useAttrs } from 'vue';
 import { getPopoverProps, popoverAnatomy } from '@cocokits/machines/popover';
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
-import { usePopoverContext } from './popover.context';
+import { usePopoverContext } from '../internal/popover-context';
 import type { PopoverTitleProps } from './popover.types';
 
 defineOptions({ name: 'CckPopoverTitle', inheritAttrs: false });

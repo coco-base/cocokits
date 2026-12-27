@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, provide, shallowRef, useId } from 'vue';
 import { transitionPopover, type PopoverEvent } from '@cocokits/machines/popover';
-import { POPOVER_KEY } from './popover.context';
+import { POPOVER_KEY } from '../internal/popover-context';
 import { liveElementRef } from '../internal/live-element';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { PopoverRootEmits, PopoverRootProps } from './popover.types';
