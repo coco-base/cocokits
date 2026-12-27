@@ -12,7 +12,7 @@ import {
   type Ref,
 } from 'react';
 import { coerceDate } from '@cocokits/cdk/date';
-import { whenFocusLeaves } from '@cocokits/cdk/focus';
+import { createFocusVisit } from '@cocokits/cdk/focus';
 import {
   createSegmentedFieldState,
   getFieldSegments,
@@ -33,13 +33,13 @@ import { useFormParticipation } from '@cocokits/react-core';
 import type { ChangeDetails } from '@cocokits/shared';
 import { useFormFieldContext } from './form-field-context';
 import { FormHiddenInputs } from './form-hidden-inputs';
-import { useLeaveOnEmptyPress } from './leave-on-empty-press';
 import { mergeProps, withoutReserved } from './merge-props';
 import { useControlHandle } from './use-control-handle';
 import { useControllableState } from './use-controllable-state';
 import { firstSegment, useControlClaim, useControlReport } from './use-field-control';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 import { useMergedRef } from './use-merged-ref';
+import { useSegmentPress } from './use-segment-press';
 import { useUnnamedWarning } from './use-unnamed-warning';
 
 const NAME_FIX =
@@ -303,21 +303,22 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     (rootElement.current?.contains(node) === true ||
       Array.from(inside.current).some((element) => element.contains(node)));
 
-  useLeaveOnEmptyPress(
+  const press = useSegmentPress(
     rootElement,
     segmentElements,
     (node) => isInside(node) || field?.inputWrapper?.contains(node) === true,
   );
 
+  const visit = useRef(createFocusVisit());
   // The focus handlers read the latest closures, so the elements `registerInside` listens on never go stale.
   const focusIn = (event: FocusEvent<HTMLElement>): void => {
-    if (isInside(event.relatedTarget)) return;
-    setFocused(true);
-    getLatest().hooks.onFocus?.(event);
+    visit.current.enter(event, isInside, () => {
+      setFocused(true);
+      getLatest().hooks.onFocus?.(event);
+    });
   };
   const focusOut = (event: FocusEvent<HTMLElement>): void => {
-    // A `focus()` call gives no related target: the check waits to see where focus ends.
-    whenFocusLeaves(event.nativeEvent, isInside, () => {
+    visit.current.leave(event.nativeEvent, isInside, () => {
       dispatch({ type: 'FIELD.BLUR', today: new Date() }, event.nativeEvent);
       setFocused(false);
       setTouchedState(true);
@@ -406,6 +407,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       ...Object.fromEntries(Object.entries(parts.root).map(([name, entry]) => [REACT_NAMES[name] ?? name, entry])),
       onFocus: focusIn,
       onBlur: focusOut,
+      ...press,
     },
     hiddenInput: (
       <FormHiddenInputs

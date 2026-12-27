@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactElement } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { DateField } from '../../date-field';
+import type { MouseEvent, ReactElement } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DateField, type DateFieldRootProps } from '../../date-field';
 import { DatePicker } from '../../date-picker';
 import { FormField } from '../../form-field';
 import { Label } from '../../label';
@@ -55,13 +55,10 @@ describe.each(fields)('a press on empty page area with $name', ({ ui, block }) =
     expect(document.activeElement).toBe(first());
   });
 
-  it('leaves the segment and keeps the default of a press on text, so it can select it', () => {
+  it('keeps the default of a press on text, so it can select it', () => {
     render(page(ui));
     first().focus();
-    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
-    screen.getByText('Empty page area').dispatchEvent(press);
-    expect(press.defaultPrevented).toBe(false);
-    expect(document.activeElement).toBe(document.body);
+    expect(fireEvent.mouseDown(screen.getByText('Empty page area'))).toBe(true);
   });
 });
 
@@ -116,5 +113,57 @@ describe.each(inBox)('a press inside the box of $name in a FormField', ({ ui, ro
     const button = screen.getByRole('button', { name: 'Help' });
     await user.click(button);
     expect(document.activeElement).toBe(button);
+  });
+});
+
+const alone: readonly {
+  readonly name: string;
+  readonly ui: (props: Pick<DateFieldRootProps, 'onFocus' | 'onBlur' | 'onMouseDown'>) => ReactElement;
+}[] = [
+  { name: 'the Date field', ui: (props) => <DateField.Root aria-label="Day" locale="en-US" {...props} /> },
+  { name: 'the Time field', ui: (props) => <TimeField.Root aria-label="Time" locale="en-US" {...props} /> },
+];
+const literal = (): HTMLElement => must(document.querySelector<HTMLElement>('[data-type="literal"]'));
+const stop = (event: MouseEvent): void => {
+  event.stopPropagation();
+};
+
+describe.each(alone)('a press on the box of $name', ({ ui }) => {
+  it.each([
+    { target: 'the padding', from: 'nothing', stopped: false },
+    { target: 'the padding', from: 'the second segment', stopped: false },
+    { target: 'a literal', from: 'nothing', stopped: false },
+    { target: 'a literal', from: 'the second segment', stopped: false },
+    { target: 'the padding', from: 'nothing', stopped: true },
+    { target: 'the padding', from: 'the second segment', stopped: true },
+    { target: 'a literal', from: 'nothing', stopped: true },
+    { target: 'a literal', from: 'the second segment', stopped: true },
+  ])(
+    'on $target, from $from, focuses the first segment (a parent stops the press: $stopped)',
+    async ({ target, from, stopped }) => {
+      const user = userEvent.setup();
+      const onFocus = vi.fn();
+      const onBlur = vi.fn();
+      render(<div onMouseDown={stopped ? stop : undefined}>{ui({ onFocus, onBlur })}</div>);
+      const group = screen.getByRole('group');
+      if (from === 'the second segment') await user.click(screen.getAllByRole('spinbutton')[1]);
+      await user.click(target === 'a literal' ? literal() : group);
+      expect(document.activeElement).toBe(first());
+      expect(group.hasAttribute('data-touched')).toBe(false);
+      expect(onFocus).toHaveBeenCalledOnce();
+      expect(onBlur).not.toHaveBeenCalled();
+    },
+  );
+
+  it('leaves a press alone that the author prevented', () => {
+    render(
+      ui({
+        onMouseDown: (event) => {
+          event.preventDefault();
+        },
+      }),
+    );
+    fireEvent.mouseDown(screen.getByRole('group'));
+    expect(document.activeElement).toBe(document.body);
   });
 });

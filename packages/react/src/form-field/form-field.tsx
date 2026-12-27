@@ -13,8 +13,9 @@ import {
   type ReactElement,
   type Ref,
 } from 'react';
+import { focusOnPress } from '@cocokits/cdk/focus';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
-import { shouldFocusControl } from '@cocokits/utils';
+import { containsDeep, shouldFocusControl } from '@cocokits/utils';
 import {
   formFieldAnatomy,
   formFieldStateAttrs,
@@ -153,11 +154,11 @@ function FormFieldImpl({
   const onInputWrapperPress = (event: MouseEvent<HTMLElement>): void => {
     // React also sends the wrapper the events of a list that is portaled out of it: those are not presses on the box.
     const [target] = event.nativeEvent.composedPath();
-    if (target instanceof Node && !event.currentTarget.contains(target)) return;
+    if (target instanceof Node && !containsDeep(event.currentTarget, target)) return;
     const control = controlElement.current?.();
     if (!control || !shouldFocusControl(event as unknown as globalThis.MouseEvent, control)) return;
     if (event.type === 'click') control.focus();
-    else if (control.ownerDocument.activeElement === control) event.preventDefault();
+    else focusOnPress(event.nativeEvent, event.currentTarget);
   };
 
   const parts = getFormFieldProps({ state, fieldId });
