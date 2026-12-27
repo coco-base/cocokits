@@ -51,8 +51,7 @@ export function useFocusedFact(
       if (settledBlurs.has(event) || !target.matches(':disabled')) return;
       settledBlurs.add(event);
       queueMicrotask(() => {
-        const { bubbles, composed, relatedTarget } = event;
-        const repeated = new FocusEvent('focusout', { bubbles, composed, relatedTarget });
+        const repeated = new FocusEvent('focusout', event);
         settledBlurs.add(repeated);
         target.dispatchEvent(repeated);
         // The focus may be back already, when the control was enabled again at once.

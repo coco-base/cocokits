@@ -41,9 +41,12 @@ function FileUploadTriggerImpl({
       ...themeAttrs,
       ...(nativeButton
         ? machineProps
-        : { ...withoutReserved(machineProps, ['type', 'disabled']), ...nonNativeButtonProps() }),
-      // Another element has no `disabled` attribute to say it and to stop the tab stop.
-      ...(!nativeButton && context.disabled ? { 'aria-disabled': 'true', tabIndex: -1 } : {}),
+        : {
+            ...withoutReserved(machineProps, ['type', 'disabled']),
+            ...nonNativeButtonProps(),
+            // Another element has no `disabled` attribute to say it and to stop the tab stop.
+            ...(context.disabled && { 'aria-disabled': 'true', tabIndex: -1 }),
+          }),
       ref: mergedRef,
     },
     {

@@ -116,15 +116,18 @@ function FileUploadRootImpl({
     'This group gets no generated id and no description from the field, and its state does not reach the field.',
   );
 
+  const clearFacts = (): void => {
+    setTouchedState(false);
+    setDirtyState(false);
+    setBlocked(false);
+  };
   const participation = useFormParticipation({
     elementRef: inputRef,
     getValue: () => inputRef.current?.value ?? '',
     onReset: (event) => {
       // The browser has emptied the input; the next commit writes the value into it again.
       written.current = undefined;
-      setTouchedState(false);
-      setDirtyState(false);
-      setBlocked(false);
+      clearFacts();
       if (files.length > 0) setFiles(NO_FILES, { reason: 'form-reset', event });
       setSyncs((count) => count + 1);
     },
@@ -263,9 +266,7 @@ function FileUploadRootImpl({
 
   // Clears the facts the root tracks. The files stay, and nobody is told about a change.
   const reset = (): void => {
-    setTouchedState(false);
-    setDirtyState(false);
-    setBlocked(false);
+    clearFacts();
     participation.clearSubmitted();
   };
   const handleRef = useControlHandle({ focus: focusTrigger, reset });
