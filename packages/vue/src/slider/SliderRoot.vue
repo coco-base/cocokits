@@ -253,6 +253,7 @@ const bound = (): Record<string, unknown> =>
         }
         focused.value = false;
         touchedState.value = true;
+        emit('blur', event);
       },
     },
     { ...parts.value.root },
@@ -282,8 +283,8 @@ defineExpose({
    * @cckSemantic none
    * @cckParity The handle of the root element.
    */
-  focus(): void {
-    inputs[0]?.focus();
+  focus(options?: FocusOptions): void {
+    inputs[0]?.focus(options);
   },
   /**
    * Clears the touched, dirty and submitted facts that the Slider tracks. The value stays, and nothing is emitted.

@@ -279,6 +279,32 @@ describe('Slider in a FormField', () => {
   });
 });
 
+describe('Slider blur', () => {
+  it('emits blur once when the focus leaves the slider, not while it moves between the thumbs', async () => {
+    const onBlur = vi.fn();
+    mountView(() => [pair({ onBlur }), h('button', { type: 'button' }, 'after')]);
+    const user = userEvent.setup();
+    await user.tab();
+    await user.tab();
+    expect(document.activeElement).toBe(inputs()[1]);
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.tab();
+    expect(document.activeElement?.textContent).toBe('after');
+    expect(onBlur).toHaveBeenCalledExactlyOnceWith(expect.any(FocusEvent));
+  });
+});
+
+describe('Slider focus(options)', () => {
+  it('passes the options on to the first thumb', () => {
+    const handle = ref<{ focus(options?: FocusOptions): void } | null>(null);
+    mountView(() => pair({ ref: handle }));
+    const focus = vi.spyOn(inputs()[0], 'focus');
+    handle.value?.focus({ preventScroll: true });
+    expect(document.activeElement).toBe(inputs()[0]);
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+  });
+});
+
 describe('Slider reset() in the submit handler', () => {
   it('leaves no data-submitted', async () => {
     const handle = ref<{ reset(): void } | null>(null);
