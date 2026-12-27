@@ -89,7 +89,7 @@ function TimePickerRootImpl({
   const onServer = typeof document === 'undefined';
   // The clock, read when the list opens: it gives the day of a time chosen while the value is empty.
   const [today, setToday] = useState(() => (onServer ? new Date(0) : new Date()));
-  // The machine refused the open list: it has no option, or a fieldset disables the trigger.
+  // A fieldset disables the trigger. The picker hears of it later, and not at all from a shadow root.
   const [refused, setRefused] = useState(false);
   const [highlighted, setHighlighted] = useState<string | undefined>(undefined);
   const [reveal, setReveal] = useState(0);
@@ -136,13 +136,6 @@ function TimePickerRootImpl({
 
   const { rootProps } = handle;
   const interactive = rootProps['data-disabled'] === undefined && rootProps['data-readonly'] === undefined;
-  const [openModel, setOpenModel, setOpenQuiet] = useLockableOpen<TimePickerOpenChangeDetails>(
-    { open, defaultOpen, onOpenChange },
-    { name: 'TimePicker', locked: !interactive },
-  );
-  const isOpen = openModel && !refused;
-  const presence = useTimePickerPresence(isOpen);
-
   const props: TimePickerProps = {
     ...handle.context,
     segmentLabels: timeConfig.labels,
@@ -155,6 +148,18 @@ function TimePickerRootImpl({
     optionConfig: onServer ? undefined : config.optionConfig,
     today,
   };
+  // The machine lists the options, because it drops one whose value is no time. A generated list is never empty.
+  // `optionConfig` removes no option, so it is not asked.
+  const noOption =
+    options !== undefined && createTimePickerState({ ...props, optionConfig: undefined }).listItems().length === 0;
+  // A list without an option closes like a locked one: nothing is reported, and a bound `open` opens it once it has one.
+  const [openModel, setOpenModel, setOpenQuiet] = useLockableOpen<TimePickerOpenChangeDetails>(
+    { open, defaultOpen, onOpenChange },
+    { name: 'TimePicker', locked: !interactive || noOption },
+  );
+  const isOpen = openModel && !refused;
+  const presence = useTimePickerPresence(isOpen);
+
   const state = createTimePickerState(props, {
     segments: handle.state,
     open: isOpen,
@@ -180,7 +185,7 @@ function TimePickerRootImpl({
       if (next.value !== undefined) current.handle.setValue(next.value, 'option');
       if (next.open) {
         latest.current = { ...current, open: next.open.open };
-        if (event.type === 'OPEN.SYNC' || locked) {
+        if (locked) {
           // The user did not ask for this close, so it is not reported.
           setRefused(true);
           setOpenQuiet(false);
@@ -204,14 +209,12 @@ function TimePickerRootImpl({
     partsRef.current = parts;
   });
 
-  // The open state set from code: the highlight follows it. The machine is asked after each render while it knows another
-  // state, so a refused list opens when its options arrive. It is also asked when an open list has no option left, and
-  // closes it.
+  // The open state set from code or kept by the parent: the highlight follows it. The machine is asked after each
+  // render while it knows another state, so a list that a fieldset refused opens again.
   useIsomorphicLayoutEffect(() => {
     const known = latest.current.open;
     latest.current = { state, handle, trigger, open: openModel };
-    if (known !== openModel || (openModel && state.listItems().length === 0))
-      send({ type: 'OPEN.SYNC', open: openModel });
+    if (known !== openModel) send({ type: 'OPEN.SYNC', open: openModel });
   });
 
   // The highlight follows a value that changes while the list is open: typed, stepped or written from outside.

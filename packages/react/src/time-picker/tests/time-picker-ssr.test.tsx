@@ -48,4 +48,24 @@ describe('TimePicker on the server', () => {
     expect(html).not.toContain('role="listbox"');
     expect(html).not.toContain('role="option"');
   });
+
+  it.each([
+    { name: 'a bound open and an empty array', props: { open: true, options: [] } },
+    { name: 'defaultOpen and an empty array', props: { defaultOpen: true, options: [] } },
+    { name: 'only an option without a time', props: { open: true, options: [{ value: 'noon', label: 'Noon' }] } },
+  ])('renders a picker that has no option as closed: $name', ({ props }) => {
+    const optionConfig = vi.fn(() => ({ disabled: false }));
+    const html = renderToString(<TimePicker.Root aria-label="Start" {...props} optionConfig={optionConfig} />);
+    expect(html).toContain('data-state="closed"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).not.toContain('data-state="open"');
+    expect(optionConfig).not.toHaveBeenCalled();
+  });
+
+  it('renders an open picker that has an option as open', () => {
+    const options = [{ value: '09:00', label: 'Nine' }];
+    const html = renderToString(<TimePicker.Root aria-label="Start" open options={options} />);
+    expect(html).toContain('data-state="open"');
+    expect(html).toContain('aria-expanded="true"');
+  });
 });
