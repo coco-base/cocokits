@@ -282,6 +282,14 @@ describe('the calendar in the popup', () => {
   });
 });
 
+interface BoundRow {
+  readonly name: string;
+  readonly listens: boolean;
+  /** The bound `open` before, during and after the lock; `'again'` is `false` and then `true`. */
+  readonly opens: readonly [boolean | undefined, boolean | 'again' | undefined, boolean | undefined];
+  readonly result: boolean;
+}
+
 interface LockRow {
   readonly name: string;
   readonly own: { readonly readonly?: boolean; readonly disabled?: boolean };
@@ -299,19 +307,20 @@ describe.each([
   { kind: 'DatePickerRoot', make: picker },
   { kind: 'DateRangePickerRoot', make: rangePicker },
 ])('$kind after a close by a lock', ({ make }) => {
-  /** A picker in a FormField whose lock the test sets; `props` are read again on each render. */
-  const mountLocked = (props: () => Record<string, unknown> = () => ({}), initial: LockRow | null = null) => {
+  /** A picker in a FormField; returns what sets its lock. `props` are read again on each render. */
+  const mountOpen = (props: () => Record<string, unknown>, initial: LockRow | null = null) => {
     const lock = shallowRef<LockRow | null>(initial);
-    const onOpen = vi.fn();
-    mountView(() =>
-      h(FormField, { ...lock.value?.field }, () => make({ ...lock.value?.own, ...props(), 'onUpdate:open': onOpen })),
-    );
-    const set = async (next: LockRow | null): Promise<void> => {
+    mountView(() => h(FormField, { ...lock.value?.field }, () => make({ ...lock.value?.own, ...props() })));
+    return async (next: LockRow | null): Promise<void> => {
       lock.value = next;
       await nextTick();
       await settle();
     };
-    return { onOpen, set };
+  };
+  /** The same with a listener for `update:open`. */
+  const mountLocked = (props: () => Record<string, unknown> = () => ({}), initial: LockRow | null = null) => {
+    const onOpen = vi.fn();
+    return { onOpen, set: mountOpen(() => ({ ...props(), 'onUpdate:open': onOpen }), initial) };
   };
 
   const openByUser = [
@@ -381,6 +390,46 @@ describe.each([
       await set(null);
       expect(content()).toBeNull();
       expect(onOpen).not.toHaveBeenCalled();
+    });
+
+    // The bound `open` that counts is the one at the end of the lock. `open: undefined` and `false` are what an app that
+    // does not listen leaves on the picker.
+    it.each<BoundRow>([
+      { name: ':open="undefined"', listens: false, opens: [undefined, undefined, undefined], result: false },
+      { name: ':open="false"', listens: false, opens: [false, false, false], result: false },
+      { name: ':open="true"', listens: false, opens: [true, true, true], result: true },
+      { name: 'an open that goes to false during the lock', listens: true, opens: [true, false, false], result: false },
+      { name: 'an open that goes to false after the lock', listens: true, opens: [true, true, false], result: false },
+      { name: 'an open that comes back during the lock', listens: true, opens: [true, 'again', true], result: true },
+      { name: 'an open that comes back after the lock', listens: true, opens: [true, false, true], result: true },
+    ])('with $name is open afterwards: $result, and the next change by the user works', async (row) => {
+      const user = userEvent.setup();
+      const [before, during, after] = row.opens;
+      const open = ref<unknown>(before);
+      const onOpen = vi.fn();
+      const listener = row.listens ? { 'onUpdate:open': onOpen } : {};
+      const set = mountOpen(() => ({ open: open.value, ...listener }));
+      await settle();
+      if (before !== true) await user.click(trigger());
+      await settle();
+      expect(content()).not.toBeNull();
+      await set(lock);
+      expect(content()).toBeNull();
+      open.value = during === 'again' ? false : during;
+      await settle();
+      if (during === 'again') open.value = true;
+      await settle();
+      expect(content()).toBeNull();
+      await set(null);
+      open.value = after;
+      await settle();
+      expect(content() !== null).toBe(row.result);
+      expect(onOpen).not.toHaveBeenCalled();
+      if (row.result) await user.keyboard('{Escape}');
+      else await user.click(trigger());
+      await settle();
+      if (row.listens) expect(onOpen.mock.calls).toEqual([[!row.result]]);
+      else expect(content() !== null).toBe(!row.result);
     });
   });
 });
