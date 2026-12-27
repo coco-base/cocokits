@@ -128,7 +128,7 @@ export interface CckTimePickerSelected {
 export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   /**
    * Whether the list is open. Use `[(opened)]` to read and change it. Setting it from code moves no focus.
-   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does.
+   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does. A picker that becomes disabled or read-only closes its list, and a bound signal can then still say `true`. The list stays closed afterwards, and `opened` opens it again only after it was `false`. The same holds when `opened` is `true` while the list has no option.
    * @example
    * <cck-time-picker [(opened)]="isOpen" aria-label="Start" />
    * <!-- In the class: readonly isOpen = signal(false); -->

@@ -48,7 +48,7 @@ function asBound(value: unknown): Date | undefined {
 export abstract class CckDatePickerInputs extends CckFormControlBase {
   /**
    * Whether the popup is open. Use `[(opened)]` to read and change it.
-   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does.
+   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does. A picker that becomes disabled or read-only closes its popup, and a bound signal can then still say `true`. The popup stays closed afterwards, and `opened` opens it again only after it was `false`.
    * @example
    * <cck-date-picker [(opened)]="isOpen" aria-label="Birthday" />
    * <!-- In the class: readonly isOpen = signal(false); -->

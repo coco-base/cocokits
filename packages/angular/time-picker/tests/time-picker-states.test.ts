@@ -305,6 +305,41 @@ describe('Time picker openedChange', () => {
     expect(error).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    { name: 'a time of disabled', attributes: '[disabled]="held()"' },
+    { name: 'a time of read only', attributes: '[readonly]="held()"' },
+    { name: 'a time without an option', attributes: '[options]="held() ? [] : given"' },
+  ])('after $name, a bound `opened` opens the list only once it was false', async ({ attributes }) => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const [held, isOpen] = [signal(true), signal(true)];
+    const given: TimePickerOption[] = [{ value: '09:00', label: '9' }];
+    const { fixture, onOpened, user } = await setup(`[(opened)]="isOpen" ${attributes}`, { held, isOpen, given });
+    const write = async (value: boolean): Promise<string | undefined> => {
+      isOpen.set(value);
+      await fixture.whenStable();
+      return root().dataset.state;
+    };
+    expect(root().dataset.state).toBe('closed');
+    held.set(false);
+    await fixture.whenStable();
+    expect(root().dataset.state).toBe('closed');
+    expect(isOpen()).toBe(true);
+    expect(await write(true)).toBe('closed');
+    expect(await write(false)).toBe('closed');
+    expect(await write(true)).toBe('open');
+    expect(onOpened).not.toHaveBeenCalled();
+
+    held.set(true);
+    await write(false);
+    await write(true);
+    held.set(false);
+    await fixture.whenStable();
+    expect(root().dataset.state).toBe('closed');
+    await user.click(trigger());
+    expect(root().dataset.state).toBe('open');
+    expect(onOpened.mock.calls).toEqual([[true]]);
+  });
+
   it('keeps a two-way bound signal and the list in step', async () => {
     const isOpen = signal(false);
     const { fixture, user } = await setup('[(opened)]="isOpen"', { isOpen });
