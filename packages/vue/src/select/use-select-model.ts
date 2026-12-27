@@ -1,4 +1,5 @@
-import { computed, type ComputedRef, type ModelRef } from 'vue';
+import { computed, inject, type ComputedRef, type ModelRef } from 'vue';
+import { KEEP_ON_RESET_KEY } from '../internal/keep-on-reset';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { SelectItemData, SelectRootProps, SelectValueOf } from './select.types';
 
@@ -6,8 +7,8 @@ import type { SelectItemData, SelectRootProps, SelectValueOf } from './select.ty
 export interface SelectModel<T, M extends boolean> {
   /** The value: bound with `v-model`, or kept by the Select when it is not bound. */
   readonly model: ModelRef<SelectValueOf<T, M> | undefined>;
-  /** The value at mount, which a form reset restores: the bound or default value, else `null` or an empty list with `multiple`. */
-  readonly mountValue: SelectValueOf<T, M>;
+  /** Restores the value at mount for a form reset: the bound or default value, else `null` or an empty list with `multiple`. */
+  readonly restore: () => void;
   /** Whether several items can be selected. */
   readonly multiple: ComputedRef<boolean>;
   /** The value as a part gets it: never `undefined`, an unbound Select is `null` or an empty list. */
@@ -29,12 +30,13 @@ export interface SelectModel<T, M extends boolean> {
  * that the generic `T` of the component keeps its type for the compiler and the linter alike.
  *
  * @param props - The props of the SelectRoot.
- * @returns The model, the value at mount and the helpers around the value.
+ * @returns The model, the reset and the helpers around the value.
  */
 export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M>): SelectModel<T, M> {
   const model = useDefaultModel(props, 'modelValue', props.defaultValue);
   // The model reads `defaultValue` only while the prop is unbound, so a bound `null` stays `null`.
   const mountValue = (model.value ?? (props.multiple ? [] : null)) as SelectValueOf<T, M>;
+  const keepsOnReset = inject(KEEP_ON_RESET_KEY, false);
   const same = (a: T, b: T): boolean => {
     const { by } = props;
     if (by === undefined) return Object.is(a, b);
@@ -53,7 +55,9 @@ export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M
   });
   return {
     model,
-    mountValue,
+    restore: () => {
+      if (!keepsOnReset) model.value = mountValue;
+    },
     multiple: computed(() => !!props.multiple),
     current: computed(() => (model.value ?? (props.multiple ? [] : null)) as SelectValueOf<T, M>),
     single: () => (model.value ?? null) as T | null,

@@ -1,4 +1,5 @@
-import { computed, defineComponent, h } from 'vue';
+import { computed, defineComponent, h, provide } from 'vue';
+import { KEEP_ON_RESET_KEY } from '../internal/keep-on-reset';
 import {
   SelectContent,
   SelectIcon,
@@ -19,6 +20,8 @@ export const PaginatorPageSizeSelect = defineComponent({
   name: 'CckPaginatorPageSizeSelect',
   setup() {
     const { view, pickPageSize } = usePaginatorContext('PaginatorPageSize');
+    // The size is no form value: a form reset leaves it as it is.
+    provide(KEEP_ON_RESET_KEY, true);
     const items = computed(() =>
       view.value.pageSizeOptions.map((value) => ({ value, label: view.value.format(value) })),
     );

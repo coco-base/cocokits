@@ -122,7 +122,7 @@ const attrs = useAttrs();
 const field = useFormFieldContext();
 const themeAttrs = useThemeAttrs(selectAnatomy);
 const { config, typeahead } = useSelectTypeahead(props);
-const { model, mountValue, multiple, current, single, chosen, write, same, entries } = useSelectModel<T, M>(props);
+const { model, restore, multiple, current, single, chosen, write, same, entries } = useSelectModel<T, M>(props);
 
 const trigger = liveElementRef();
 const triggerElement = trigger.element;
@@ -156,7 +156,7 @@ const participation = useFormParticipation({
     dirty.value = false;
     rejected.value = false;
     inputsKey.value += 1;
-    model.value = mountValue;
+    restore();
   },
 });
 

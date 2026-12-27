@@ -70,11 +70,8 @@ const locale = useLocale();
 const format = (value: number): string => formatNumber(value, locale.value);
 
 const pageIndexModel = useDefaultModel(props, 'pageIndex', props.defaultPageIndex);
-const pageSizeModel = useDefaultModel(
-  props,
-  'pageSize',
-  resolvePageSize(props.defaultPageSize, config.value.pageSize, config.value.pageSizeOptions),
-);
+// `undefined` until the user picks a size: the size then follows the config and the options.
+const pageSizeModel = useDefaultModel(props, 'pageSize', props.defaultPageSize);
 
 // The window of the last press, written only by presses (never during render), so the server and the first client
 // draw agree. Each draw keeps it while it draws the current page.
@@ -87,9 +84,9 @@ function drawnStart(pageIndex: number, pageCount: number): number {
 }
 
 const view = computed((): PaginatorView => {
-  const { pageSizeOptions, siblingCount, showEdges, labels: configLabels } = config.value;
+  const { pageSize: configPageSize, pageSizeOptions, siblingCount, showEdges, labels: configLabels } = config.value;
   const pageIndex = Math.max(pageIndexModel.value ?? 0, 0);
-  const pageSize = pageSizeModel.value ?? 0;
+  const pageSize = resolvePageSize(pageSizeModel.value, configPageSize, pageSizeOptions);
   const pageCount = getPageCount(props.length, pageSize);
   const labels = { ...PAGINATOR_DEFAULT_LABELS, ...configLabels };
   return {
