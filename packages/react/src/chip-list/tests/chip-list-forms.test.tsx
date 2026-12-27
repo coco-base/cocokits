@@ -157,6 +157,30 @@ describe('ChipList reset', () => {
     expect(listRoot().hasAttribute('data-dirty')).toBe(false);
   });
 
+  it.each([
+    ['its own list', false],
+    ['a list the parent writes inline', true],
+  ])('reports nothing on a reset that changes nothing: %s', async (_name, controlled) => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const list = (): ReactElement =>
+      controlled ? (
+        <ChipList aria-label="Toppings" value={['A']} onValueChange={onValueChange} />
+      ) : (
+        <ChipList aria-label="Toppings" defaultValue={['A']} onValueChange={onValueChange} />
+      );
+    const { container, rerender } = render(<form>{list()}</form>);
+    rerender(<form>{list()}</form>);
+    await user.type(textbox(), 'B{Enter}');
+    if (!controlled) await user.keyboard('{Backspace}{Backspace}');
+    expect(chipTexts()).toEqual(['A']);
+    onValueChange.mockClear();
+    must(container.querySelector('form')).reset();
+    await act(nextTask);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(chipTexts()).toEqual(['A']);
+  });
+
   it('keeps the value when the reset is canceled', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

@@ -9,6 +9,7 @@ export {
   getChipListRemoveKey,
   isChipListAddKey,
   isChipListFull,
+  isSameChipListValue,
   removeChipListValue,
   splitChipListText,
   toggleChipListChoice,

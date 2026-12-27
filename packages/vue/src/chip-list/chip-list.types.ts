@@ -258,7 +258,7 @@ export interface ChipListProps<T extends ChipListEntry = string> {
 export interface ChipListEmits<T extends ChipListEntry = string> {
   /**
    * Emits the new entries for `v-model` when the user adds, removes or toggles a chip, and when a reset of the form
-   * restores the default. It is the only change event, and it carries the entries only.
+   * changes them. It is the only change event, and it carries the entries only.
    *
    * @example
    * <ChipList aria-label="Toppings" :model-value="toppings" @update:model-value="(next) => (toppings = next)" /> It never fires when your code sets

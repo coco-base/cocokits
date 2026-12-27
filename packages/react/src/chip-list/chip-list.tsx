@@ -21,6 +21,7 @@ import {
   getChipListRemoveKey,
   isChipListAddKey,
   isChipListFull,
+  isSameChipListValue,
   removeChipListValue,
   splitChipListText,
   toggleChipListItem,
@@ -139,7 +140,7 @@ function ChipListImpl<T extends ChipListEntry = string>({
       setTouchedState(false);
       setDirtyState(false);
       setBlocked(false);
-      setList(mountValue, { reason: 'form-reset', event });
+      if (!isSameChipListValue(list, mountValue)) setList(mountValue, { reason: 'form-reset', event });
     },
   });
 

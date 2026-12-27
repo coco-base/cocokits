@@ -102,7 +102,7 @@ export interface NumberFieldRootProps
    */
   readonly defaultValue?: number | null | undefined;
   /**
-   * Called after the user commits a number (the input loses focus, Enter), steps it, and after a form reset. It
+   * Called after the user commits a number (the input loses focus, Enter), steps it, and after a form reset that changes the number. It
    * receives the new number and a details object with the `reason` (`'input-blur'`, `'keyboard'`,
    * `'increment-press'`, `'decrement-press'` or `'form-reset'`) and the `event`. A held button calls it for every
    * step.

@@ -24,6 +24,7 @@ import {
   getChipListRemoveKey,
   isChipListAddKey,
   isChipListFull,
+  isSameChipListValue,
   removeChipListValue,
   splitChipListText,
   toggleChipListItem,
@@ -153,7 +154,7 @@ const participation = useFormParticipation({
     rejected.value = false;
     draft.value = '';
     inputsKey.value += 1;
-    model.value = [...mountValue];
+    if (!isSameChipListValue(current.value, mountValue)) model.value = [...mountValue];
   },
 });
 

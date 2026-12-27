@@ -60,6 +60,24 @@ export function isChipListFull(value: readonly ChipListEntry[], max: number | un
   return max !== undefined && value.length >= max;
 }
 
+/** Whether two entries are the same: equal texts, or items with equal fields, the extra ones too. */
+function isSameEntry(a: ChipListEntry, b: ChipListEntry): boolean {
+  if (typeof a === 'string' || typeof b === 'string') return a === b;
+  const [left, right] = [new Map(Object.entries(a)), new Map(Object.entries(b))];
+  return [...left.keys(), ...right.keys()].every((key) => Object.is(left.get(key), right.get(key)));
+}
+
+/**
+ * Whether two lists hold the same entries in the same order, also when the arrays or the items are copies.
+ *
+ * @param a - One list.
+ * @param b - The other list.
+ * @returns `true` when both have the same length and every entry is the same, field by field.
+ */
+export function isSameChipListValue(a: readonly ChipListEntry[], b: readonly ChipListEntry[]): boolean {
+  return a.length === b.length && a.every((entry, index) => isSameEntry(entry, b[index]));
+}
+
 /**
  * Adds a typed text to a list of entries. Pure: it never changes the list it gets.
  *

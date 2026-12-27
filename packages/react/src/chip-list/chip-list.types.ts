@@ -98,7 +98,7 @@ export interface ChipListProps<T extends ChipListEntry = string> extends Omit<
    */
   readonly defaultValue?: ChipListValue<T> | undefined;
   /**
-   * Called after the user adds or removes a value, toggles a selectable chip, and after a form reset. It receives the new list and a details
+   * Called after the user adds or removes a value, toggles a selectable chip, and after a form reset that changes the list. It receives the new list and a details
    * object with the `reason` and the `event`. It is never called when you change `value` yourself, and not when
    * the user adds a text that is empty or already in the list.
    *

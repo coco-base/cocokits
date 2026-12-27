@@ -109,6 +109,23 @@ describe('Number field in a real form', () => {
     expect(hidden(container)[0]?.value).toBe('5');
   });
 
+  it('reports nothing on a reset that changes nothing, and still puts the text back', async () => {
+    const value = signal<number | null>(5);
+    const seen: NumberFieldChangeDetails[] = [];
+    const { container, fixture } = await render(
+      `<form><cck-number-field [(value)]="value" (valueChangeDetails)="seen.push($event)">${part}</cck-number-field></form>`,
+      { imports, componentProperties: { value, seen } },
+    );
+    await userEvent.setup().type(input(), '1');
+    expect(input().value).toBe('51');
+    must(container.querySelector('form')).reset();
+    await nextTask();
+    await fixture.whenStable();
+    expect(seen).toEqual([]);
+    expect(value()).toBe(5);
+    expect(input().value).toBe('5');
+  });
+
   it('resets a field without a name', async () => {
     const value = signal<number | null>(5);
     const { container, fixture } = await render(

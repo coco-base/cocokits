@@ -33,6 +33,7 @@ import {
   getChipListRemoveKey,
   isChipListAddKey,
   isChipListFull,
+  isSameChipListValue,
   removeChipListValue,
   splitChipListText,
   toggleChipListItem,
@@ -148,7 +149,7 @@ export class CckChipList<T extends ChipListEntry = string>
   readonly value = model<ChipListValue<T>>([]);
 
   /**
-   * Emits after the user adds or removes a value, toggles a selectable chip, and after a form reset. It sends the new `value`, the `reason` (`'add'`, `'remove'`, `'toggle'` or `'form-reset'`) and the `event`.
+   * Emits after the user adds or removes a value, toggles a selectable chip, and after a form reset that changes the value. It sends the new `value`, the `reason` (`'add'`, `'remove'`, `'toggle'` or `'form-reset'`) and the `event`.
    * @remarks It never emits when the parent or a forms library changes the value. An added text that is empty or already in the list changes nothing and emits nothing.
    * @example
    * <cck-chip-list aria-label="Dishes" (valueChangeDetails)="onChange($event.value, $event.reason)" />
@@ -371,6 +372,7 @@ export class CckChipList<T extends ChipListEntry = string>
 
   protected restoreMount(event: Event): void {
     const value = this.mountValue;
+    if (isSameChipListValue(this.items(), value)) return;
     this.value.set(value);
     this.valueChangeDetails.emit({ value, reason: 'form-reset', event });
   }

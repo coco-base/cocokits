@@ -246,8 +246,8 @@ export interface NumberFieldRootProps extends NumberFieldElementOptions {
 export interface NumberFieldRootEmits {
   /**
    * Emits the new number for `v-model` after the user commits a number (the input loses focus, Enter), steps it, and
-   * after a form reset. A held button emits for every step. It never fires while the user types, and never when your
-   * code sets the number.
+   * after a form reset that changes the number. A held button emits for every step. It never fires while the user
+   * types, and never when your code sets the number.
    *
    * @example
    * <NumberFieldRoot :model-value="quantity" @update:model-value="(next) => (quantity = next)">...</NumberFieldRoot>
