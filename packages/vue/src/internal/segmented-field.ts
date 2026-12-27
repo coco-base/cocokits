@@ -17,7 +17,7 @@ import {
   type PropType,
 } from 'vue';
 import { coerceDate } from '@cocokits/cdk/date';
-import { createFocusVisit, focusOnPress, leaveOnEmptyPress } from '@cocokits/cdk/focus';
+import { createFocusVisit, deepActiveElement, focusOnPress, leaveOnEmptyPress } from '@cocokits/cdk/focus';
 import {
   createSegmentedFieldState,
   getFieldSegments,
@@ -214,6 +214,18 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       args.onBlur?.(event);
     });
   };
+
+  // A new layout can remove the segment that has the focus, and a browser may send no `focusout` for it. The visit and
+  // the touched fact stay as they are.
+  watch(
+    layout,
+    () => {
+      if (!focused.value || isInside(deepActiveElement(rootElement.value?.ownerDocument ?? document))) return;
+      focused.value = false;
+      dispatch({ type: 'FIELD.BLUR', today: new Date() });
+    },
+    { flush: 'post' },
+  );
 
   const unregister = new Set<() => void>();
   const registerInside = (element: Element): (() => void) => {

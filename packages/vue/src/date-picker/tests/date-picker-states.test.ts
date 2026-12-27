@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { h, ref, type Ref, type VNode } from 'vue';
+import { h, nextTick, ref, type Ref, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { DatePickerContent, DatePickerField, DatePickerTrigger } from '../index';
@@ -160,6 +160,38 @@ describe('DatePicker touched and focused', () => {
     await user.tab();
     await user.tab();
     expect(root().hasAttribute('data-focused')).toBe(false);
+  });
+});
+
+describe('data-focused after a change of the segments', () => {
+  const stop = (event: Event): void => {
+    event.stopImmediatePropagation();
+  };
+  // A browser may send no focusout for a removed element.
+  beforeEach(() => {
+    window.addEventListener('focusout', stop, true);
+  });
+  afterEach(() => {
+    window.removeEventListener('focusout', stop, true);
+  });
+
+  it.each([
+    { name: 'goes when minView removes the focused day', unit: 'day', next: { minView: 'month' }, focused: false },
+    { name: 'stays when minView removes another segment', unit: 'year', next: { minView: 'month' }, focused: true },
+    { name: 'goes when the locale moves the focused segment', unit: 'day', next: { locale: 'en-GB' }, focused: false },
+  ])('$name, without a blur or touched', async ({ unit, next, focused }) => {
+    const props = ref<Record<string, unknown>>({});
+    const onBlur = vi.fn();
+    mountView(() => picker({ defaultValue: '2026-12-05', onBlur, ...props.value }));
+    segment(unit).focus();
+    await nextTick();
+    expect(root().hasAttribute('data-focused')).toBe(true);
+    props.value = next;
+    await settle();
+    expect(document.activeElement === document.body).toBe(!focused);
+    expect(root().hasAttribute('data-focused')).toBe(focused);
+    expect(root().hasAttribute('data-touched')).toBe(false);
+    expect(onBlur).not.toHaveBeenCalled();
   });
 });
 

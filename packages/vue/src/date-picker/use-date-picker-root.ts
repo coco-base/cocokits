@@ -7,10 +7,11 @@ import {
   shallowRef,
   useAttrs,
   useId,
+  watch,
   type ComputedRef,
   type VNode,
 } from 'vue';
-import { createFocusVisit, focusOnPress } from '@cocokits/cdk/focus';
+import { createFocusVisit, deepActiveElement, focusOnPress } from '@cocokits/cdk/focus';
 import {
   createRangeDraft,
   datePickerAnatomy,
@@ -244,6 +245,15 @@ export function useDatePickerRoot(
       events.blur(event);
     });
   };
+  // Another `minView` or locale can remove or move the segment that has the focus, and a browser may send no `focusout`.
+  watch(
+    [() => props.minView, locale],
+    () => {
+      const active = deepActiveElement(live.element.value?.ownerDocument ?? document);
+      if (tracked.focused.value && !isInside(active)) tracked.focused.value = false;
+    },
+    { flush: 'post' },
+  );
   const onMousedown = (event: MouseEvent): void => {
     const root = live.element.value;
     if (root) focusOnPress(event, root, Array.from(root.querySelectorAll<HTMLElement>('[role="spinbutton"]')));
