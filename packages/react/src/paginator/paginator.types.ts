@@ -120,6 +120,8 @@ export interface PaginatorRootProps extends Omit<
    * Items per page. Setting it makes the size controlled. When not set, the size comes from the config
    * `pageSize`, else the first of `pageSizeOptions`, else 50.
    *
+   * @remarks When not set, it follows the config and the options until the user picks a size.
+   *
    * @defaultValue 50
    * @cckSemantic paginator.pageSize
    */
@@ -128,13 +130,15 @@ export interface PaginatorRootProps extends Omit<
    * The start page size of a paginator that you do not control with `pageSize`. When not set, the size comes from
    * the config `pageSize`, else the first of `pageSizeOptions`, else 50.
    *
+   * @remarks When not set, it follows the config and the options until the user picks a size.
+   *
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
    */
   readonly defaultPageSize?: number | undefined;
   /**
    * Called when the user picks another page size, with the new size and a details object with the `reason` and
-   * the `event`. It is never called when you change `pageSize` yourself.
+   * the `event`. It is never called when you change `pageSize` yourself, and a form reset keeps the size.
    *
    * @remarks
    * When the page changes with the size, `onPageSizeChange` is called first, then `onPageIndexChange`.

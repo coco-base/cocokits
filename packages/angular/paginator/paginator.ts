@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { CckAttrs, injectComponentConfig, injectLocale, injectPartIconName, themeAttrs } from '@cocokits/angular-core';
-import { CckSelect, CckSelectOption } from '@cocokits/angular/select';
+import { CckSelect, CckSelectOption, type CckSelectChange } from '@cocokits/angular/select';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
 import { formatNumber } from '@cocokits/cdk/i18n';
 import {
@@ -104,7 +104,7 @@ const optionalNumber = (value: unknown): number | undefined => (value == null ? 
             [aria-label]="_labels().pageSize"
             [value]="_size()"
             [disabled]="disabled()"
-            (selectionChange)="_onSizeChange($event.value, $event.reason)"
+            (selectionChange)="_onSizeChange($event)"
           >
             @for (option of _sizeOptions(); track option) {
               <cck-select-option [value]="option">{{ _format()(option) }}</cck-select-option>
@@ -226,6 +226,7 @@ export class CckPaginator {
 
   /**
    * The items per page. Use `[(pageSize)]` to read and change it. It changes only when the user picks a size.
+   * @remarks A form reset keeps the size. When not set, the size follows the config and `pageSizeOptions` until the user picks one.
    * @cckSemantic paginator.pageSize
    * @cckDefaultDiffers The default comes from the Paginator config, then the first of `pageSizeOptions`, else 50.
    * @defaultValue 50
@@ -428,7 +429,9 @@ export class CckPaginator {
   }
 
   /** The user picked a size: emit `pageSize`, then `pageIndex` when it moved. @internal */
-  _onSizeChange(value: number | null, reason: string): void {
+  _onSizeChange({ source, value, reason }: CckSelectChange<number>): void {
+    // A form reset wrote the mount value to the Select; the size is no form value, so the Select shows it again.
+    if (reason === 'form-reset') source.value.set(this._size());
     if (reason !== 'user' || value === null || value === this._size()) return;
     const previous = this._size();
     const index = getPageIndexAfterPageSizeChange(this.index(), previous, value);
