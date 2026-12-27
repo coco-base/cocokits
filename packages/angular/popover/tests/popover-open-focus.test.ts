@@ -1,4 +1,6 @@
-import { Component, ElementRef, afterNextRender, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, NgZone, afterNextRender, inject, viewChild } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { render, screen } from '@testing-library/angular';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckPopover, CckPopoverImports } from '../index';
@@ -65,6 +67,62 @@ describe('Popover open focus', () => {
     );
     await pressOpen();
     expect(document.activeElement?.textContent).toBe('prev');
+  });
+});
+
+describe('Popover after close', () => {
+  const button = (): HTMLElement => screen.getByRole('button', { name: 'Open' });
+
+  /** Opens the popover with a function that records what has the focus when it runs, and whether it runs in the zone. */
+  async function setup() {
+    Grid.useHook = false;
+    const { fixture, debugElement } = await render(template, { imports });
+    const afterClose = vi.fn<(focused: string | undefined, inZone: boolean) => void>();
+    let depth = 0;
+    vi.spyOn(TestBed.inject(NgZone), 'run').mockImplementation((fn) => {
+      depth += 1;
+      try {
+        return fn();
+      } finally {
+        depth -= 1;
+      }
+    });
+    const popover = debugElement.query(By.directive(CckPopover)).injector.get(CckPopover);
+    popover._afterClose.set(() => {
+      afterClose(document.activeElement?.textContent, depth > 0);
+    });
+    await pressOpen();
+    return { fixture, afterClose };
+  }
+
+  it('runs the function once, in the zone, after the focus is back on the trigger', async () => {
+    const { fixture, afterClose } = await setup();
+    button().click();
+    fixture.detectChanges();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(afterClose).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(afterClose.mock.calls).toEqual([['Open', true]]);
+  });
+
+  it('does not run it when the popover is destroyed before the focus is back', async () => {
+    const { fixture, afterClose } = await setup();
+    button().click();
+    fixture.detectChanges();
+    fixture.destroy();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(afterClose).not.toHaveBeenCalled();
+  });
+
+  it('does not run it when the popover is open again', async () => {
+    const { fixture, afterClose } = await setup();
+    button().click();
+    fixture.detectChanges();
+    button().click();
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(100);
+    screen.getByRole('dialog');
+    expect(afterClose).not.toHaveBeenCalled();
   });
 });
 

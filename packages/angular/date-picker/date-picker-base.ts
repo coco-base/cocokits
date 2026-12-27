@@ -29,7 +29,7 @@ import { injectDateFieldConfig } from '@cocokits/angular/date-field';
 import { handleHiddenInputInvalid } from '@cocokits/angular/form-control';
 import { CckPopover } from '@cocokits/angular/popover';
 import type { DateRange } from '@cocokits/cdk/date';
-import { whenFocusLeaves } from '@cocokits/cdk/focus';
+import { deepActiveElement, focusOnPress, whenFocusLeaves } from '@cocokits/cdk/focus';
 import type { SegmentedFieldContext, SegmentedFieldEdge } from '@cocokits/machines/date-field';
 import {
   createRangeDraft,
@@ -98,7 +98,6 @@ interface DatePickerParts {
     '(focusin)': 'onFocusIn($event)',
     '(focusout)': 'onFocusOut($event)',
     '(mousedown)': 'onPress($event)',
-    '(click)': 'onPress($event)',
   },
 })
 export abstract class CckDatePickerBase<V extends Date | DateRange>
@@ -296,6 +295,10 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
       popover._openFocus.set(() => {
         this.calendar()?.focusActiveCell();
       });
+      // The focus did not come back to the picker, and no event told it: the user left.
+      popover._afterClose.set(() => {
+        if (!this.isInside(deepActiveElement(this.element.ownerDocument))) this.onLeave();
+      });
     });
     effect(() => {
       if (this.openState() && this.cannotOpen())
@@ -421,26 +424,26 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
 
   protected onFocusOut(event: FocusEvent): void {
     if (this.isSegment(event.target)) this.focused.set(false);
-    // Opening makes the page inert and closing removes the focused day: both send the focus to no element.
-    if (event.relatedTarget === null && (this.openState() || this.inContent(event.target))) return;
-    // Else, with no new element named, the check waits to see where focus ends.
+    // The popup is modal: while it is open the focus is the picker's, and closing decides. A closed popup may still send
+    // the focus of its removed day to no element.
+    if (this.openState() || (event.relatedTarget === null && !this.isInside(event.target))) return;
     whenFocusLeaves(
       event,
       (node) => this.isInside(node),
       () => {
-        const value = this.valueNow();
-        if (this.range && value !== null) this.draft.set(createRangeDraft(value));
-        this.onBlur();
+        this.onLeave();
       },
     );
   }
 
-  /** A press on the box outside a segment and the trigger takes no focus off a segment, and focuses the first one. */
   protected onPress(event: MouseEvent): void {
-    const target = event.target;
-    if (!(target instanceof Element) || target.closest('button, [role="spinbutton"]') !== null) return;
-    if (event.type === 'click') this.focusSegment('start', 'first');
-    else if (!this.parts().root['aria-disabled']) event.preventDefault();
+    focusOnPress(event, this.element, Array.from(this.element.querySelectorAll<HTMLElement>('[role="spinbutton"]')));
+  }
+
+  private onLeave(): void {
+    const value = this.valueNow();
+    if (this.range && value !== null) this.draft.set(createRangeDraft(value));
+    this.onBlur();
   }
 
   private commit(value: DatePickerValue, event: Event | null): void {
@@ -466,20 +469,8 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
     segments[which === 'first' ? 0 : segments.length - 1].focus();
   }
 
-  private contentElement(): HTMLElement | null {
-    return this.popover()?._content()?.element ?? null;
-  }
-
-  private inContent(node: EventTarget | null): boolean {
-    return node instanceof Node && this.contentElement()?.contains(node) === true;
-  }
-
-  /** Inside: the picker, the popup, or the focus guards the modal popup puts around it. */
   private isInside(node: EventTarget | null): boolean {
-    if (!(node instanceof Node)) return false;
-    if (this.element.contains(node) || this.inContent(node)) return true;
-    const host = this.contentElement()?.parentElement;
-    return this.openState() && !!host && host !== this.element.ownerDocument.body && host.contains(node);
+    return node instanceof Node && this.element.contains(node);
   }
 
   private isSegment(node: EventTarget | null): boolean {
