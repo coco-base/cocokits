@@ -2,7 +2,7 @@
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { cleanup, render, screen } from '@testing-library/vue';
 import { h, nextTick, shallowRef } from 'vue';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { deepActiveElement } from '@cocokits/cdk/focus';
 import { FormField } from '../../form-field';
 import { mountView, pick, view } from '../../internal/tests/mount-helpers';
@@ -349,6 +349,27 @@ describe('TimePicker without an option', () => {
     expect(onFocus).toHaveBeenCalledTimes(1);
     expect(onBlur).toHaveBeenCalledTimes(1);
     expect(root().hasAttribute('data-touched')).toBe(true);
+  });
+
+  it('leaves the focus where the user went when a bound open opens it again', async () => {
+    const user = userEvent.setup();
+    const onFocus = vi.fn();
+    const { onOpen, set } = mountEmpty({ options: AFTERNOON, open: true, onFocus });
+    await settle();
+    trigger().focus();
+    await set({ options: [] });
+    const next = document.body.appendChild(document.createElement('button'));
+    onTestFinished(() => {
+      next.remove();
+    });
+    await user.click(next);
+    await settle();
+    await set({ options: AFTERNOON });
+    await settle();
+    expect(list()).not.toBeNull();
+    expect(document.activeElement).toBe(next);
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
   });
 
   it('opens when the bound open goes to false and back to true after it has an option', async () => {
