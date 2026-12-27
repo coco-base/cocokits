@@ -1,10 +1,12 @@
+import { isShadowRoot } from '@cocokits/utils';
+
 interface Registry {
   readonly observer: MutationObserver;
   readonly subscribers: Set<() => void>;
 }
 
-/** One observer per document, torn down when its last subscriber leaves. */
-const registries = new WeakMap<Document, Registry>();
+/** One observer per document and per shadow root, torn down when its last subscriber leaves. */
+const registries = new WeakMap<Node, Registry>();
 
 /** Whether `fieldset` disables `element`: it has `disabled` and `element` is outside its first `legend`. */
 function fieldsetDisables(fieldset: Element, element: Element): boolean {
@@ -32,8 +34,8 @@ export function isDisabledByFieldset(element: Element): boolean {
   return false;
 }
 
-function acquire(doc: Document): Registry | null {
-  const existing = registries.get(doc);
+function acquire(root: Document | ShadowRoot, doc: Document): Registry | null {
+  const existing = registries.get(root);
   if (existing !== undefined) return existing;
   const Observer = doc.defaultView?.MutationObserver;
   if (Observer === undefined) return null;
@@ -42,9 +44,9 @@ function acquire(doc: Document): Registry | null {
     if (!records.some((record) => (record.target as Element).localName === 'fieldset')) return;
     for (const subscriber of Array.from(subscribers)) subscriber();
   });
-  observer.observe(doc, { attributes: true, attributeFilter: ['disabled'], subtree: true });
+  observer.observe(root, { attributes: true, attributeFilter: ['disabled'], subtree: true });
   const registry = { observer, subscribers };
-  registries.set(doc, registry);
+  registries.set(root, registry);
   return registry;
 }
 
@@ -53,7 +55,8 @@ function acquire(doc: Document): Registry | null {
  * `disabled` attribute of a fieldset changes and the answer is different.
  *
  * @remarks
- * A move into a disabled fieldset is seen on the next change. One observer serves each document.
+ * A move into a disabled fieldset is seen on the next change. One observer serves each document and each shadow
+ * root. An element in a shadow root follows the fieldsets of that shadow root.
  *
  * @param element - The control to watch.
  * @param onChange - Called with the current answer, then with each different answer.
@@ -69,8 +72,10 @@ function acquire(doc: Document): Registry | null {
 export function watchFieldsetDisabled(element: Element, onChange: (disabled: boolean) => void): () => void {
   let last = isDisabledByFieldset(element);
   onChange(last);
-  const doc = element.ownerDocument;
-  const registry = acquire(doc);
+  // A mutation observer does not see into a shadow root, so it watches the one that holds the element.
+  const treeRoot = element.getRootNode();
+  const root = isShadowRoot(treeRoot) ? treeRoot : element.ownerDocument;
+  const registry = acquire(root, element.ownerDocument);
   if (registry === null) return () => undefined;
   const subscriber = (): void => {
     const next = isDisabledByFieldset(element);
@@ -83,6 +88,6 @@ export function watchFieldsetDisabled(element: Element, onChange: (disabled: boo
     if (!registry.subscribers.delete(subscriber)) return;
     if (registry.subscribers.size > 0) return;
     registry.observer.disconnect();
-    registries.delete(doc);
+    registries.delete(root);
   };
 }
