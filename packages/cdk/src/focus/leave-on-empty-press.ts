@@ -50,6 +50,18 @@ function clearSelection(event: MouseEvent, view: Window, segments: readonly HTML
   if (event.button === 0 || segments.some((segment) => segment.contains(start))) selection?.removeAllRanges();
 }
 
+const MODIFIER_KEYS = ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta'];
+
+/** Whether the press can go on after the event: a mouse button is still down, or the key is one that is held in a drag. */
+function pressGoesOn(event: Event): boolean {
+  if (event.type === 'keydown') {
+    const { key, repeat } = event as KeyboardEvent;
+    return repeat || MODIFIER_KEYS.includes(key);
+  }
+  // A mouse sends `pointerdown` only when no button was down before, so its button belongs to a new press.
+  return event.type !== 'pointerdown' && (event as MouseEvent).buttons > 0;
+}
+
 /** Runs `start` each time this press begins to select text, and `end` when the press has ended. */
 function onSelect(view: Window, roots: readonly Node[], start: (event: Event) => void, end?: () => void): void {
   const ended = new AbortController();
@@ -57,10 +69,11 @@ function onSelect(view: Window, roots: readonly Node[], start: (event: Event) =>
   // The event does not leave a shadow root, so each root is listened to.
   for (const root of roots) root.addEventListener('selectstart', start, options);
   // A drag of the mouse asks again. Not every press ends with a `mouseup`, so whatever the user does next ends it too.
-  for (const type of ['mouseup', 'dragend', 'contextmenu', 'pointerdown', 'keydown']) {
+  for (const type of ['mouseup', 'dragend', 'contextmenu', 'mousemove', 'pointerdown', 'keydown']) {
     view.addEventListener(
       type,
-      () => {
+      (event) => {
+        if (pressGoesOn(event)) return;
         ended.abort();
         end?.();
       },

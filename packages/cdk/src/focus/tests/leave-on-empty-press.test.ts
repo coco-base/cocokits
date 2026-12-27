@@ -254,8 +254,10 @@ describe('leaveOnEmptyPress', () => {
     ['mouseup', (): Event => new MouseEvent('mouseup', { bubbles: true })],
     ['dragend', (): Event => new Event('dragend', { bubbles: true })],
     ['contextmenu', (): Event => new MouseEvent('contextmenu', { bubbles: true })],
-    ['pointerdown', (): Event => new Event('pointerdown', { bubbles: true })],
-    ['keydown', (): Event => new KeyboardEvent('keydown', { bubbles: true })],
+    // After a lost `mouseup`: a new press, whose button is down, or a move with no button down.
+    ['pointerdown', (): Event => new MouseEvent('pointerdown', { bubbles: true, buttons: 1 })],
+    ['mousemove', (): Event => new MouseEvent('mousemove', { bubbles: true })],
+    ['keydown', (): Event => new KeyboardEvent('keydown', { bubbles: true, key: 'a' })],
   ])('refuses every caret of the press until %s', (_name, create) => {
     const { byId, segment, press } = setup();
     const empty = byId('empty');
@@ -265,6 +267,31 @@ describe('leaveOnEmptyPress', () => {
     expect([caretRefused(empty), caretRefused(empty)]).toEqual([true, true]);
     empty.dispatchEvent(create());
     expect(caretRefused(empty)).toBe(false);
+  });
+
+  // `buttons` tells which buttons are still down.
+  it.each([
+    ['a modifier key', (): Event => new KeyboardEvent('keydown', { key: 'Shift' })],
+    ['a key that repeats', (): Event => new KeyboardEvent('keydown', { key: 'a', repeat: true })],
+    ['the release of another button', (): Event => new MouseEvent('mouseup', { button: 2, buttons: 1 })],
+    ['the menu of another button', (): Event => new MouseEvent('contextmenu', { button: 2, buttons: 1 })],
+    ['a move of the drag', (): Event => new MouseEvent('mousemove', { buttons: 1 })],
+  ])('goes on after %s while the button of the press is down', (_name, create) => {
+    const { byId, segment, press } = setup();
+    const empty = byId('empty');
+    caretAt(segment.firstChild);
+    press(empty, { buttons: 1 });
+    window.dispatchEvent(create());
+    expect(caretRefused(empty)).toBe(true);
+    window.dispatchEvent(new MouseEvent('mouseup'));
+
+    caretAt(byId('text').firstChild);
+    press(empty, { buttons: 1 });
+    caretRefused(empty);
+    window.dispatchEvent(create());
+    expect(segment.hasAttribute('inert')).toBe(true);
+    window.dispatchEvent(new MouseEvent('mouseup'));
+    expect(segment.hasAttribute('inert')).toBe(false);
   });
 
   it.each([
