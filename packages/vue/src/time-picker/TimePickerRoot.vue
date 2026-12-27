@@ -166,8 +166,22 @@ const locked = computed(() => {
   });
   return disabled || readOnly;
 });
-const { open: openState, setOpen, refuse } = useLockableOpen(props, () => locked.value);
-const isOpen = computed(() => !locked.value && (forcedOpen.value ?? openState.value));
+// The machine lists the options, because it drops one whose value is no time. A generated list is never empty.
+const noOption = computed(
+  () =>
+    props.options !== undefined &&
+    createTimePickerState({
+      locale: locale.value,
+      value: null,
+      generatedId: '',
+      options: props.options,
+      today: today.value,
+    }).listItems().length === 0,
+);
+// A list without an option closes like a locked one: nothing is reported, and a bound `open` opens it once it has one.
+const cannotOpen = computed(() => locked.value || noOption.value);
+const { open: openState, setOpen } = useLockableOpen(props, () => cannotOpen.value);
+const isOpen = computed(() => !cannotOpen.value && (forcedOpen.value ?? openState.value));
 
 const state: ComputedRef<TimePickerState> = computed(() =>
   createTimePickerState(
@@ -199,9 +213,7 @@ function send(event: TimePickerEvent): void {
   if (next.highlight !== undefined) highlighted.value = next.highlight ?? undefined;
   if (next.reveal === true) reveal.value += 1;
   if (next.value !== undefined) handle.setValue(next.value, 'option');
-  // Code opened a list that has no option. The user did not close it, so nothing is reported.
-  if (next.open && event.type === 'OPEN.SYNC') refuse();
-  else if (next.open) {
+  if (next.open) {
     const { open } = next.open;
     if (open) today.value = now;
     expectedOpen = open;
@@ -218,7 +230,7 @@ function send(event: TimePickerEvent): void {
 
 const parts: ComputedRef<TimePickerParts> = computed(() => getTimePickerProps(state.value, send));
 
-// Open from the start: the highlight follows it, and a list without an option closes again.
+// Open from the start: the highlight follows it.
 onMounted(() => {
   if (isOpen.value) send({ type: 'OPEN.SYNC', open: true });
 });
@@ -242,9 +254,9 @@ function leaveTrigger(): void {
   }
 }
 
-// Opened or closed by code, by a lock or by the end of a lock, which reports nothing. A locked picker is never open here,
-// so the machine is not asked to open it.
-watch([() => openState.value && !locked.value, locked], ([open, isLocked], [wasOpen]) => {
+// Opened or closed by code, by a lock or by the end of a lock, which reports nothing. A picker that cannot open is never
+// open here, so the machine is not asked to open it.
+watch([() => openState.value && !cannotOpen.value, locked], ([open, isLocked], [wasOpen]) => {
   if (isLocked) leaveTrigger();
   if (open === wasOpen || expectedOpen === open) return;
   // Opened from code: the day of the choice is read now, as on an open from the picker.

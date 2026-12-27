@@ -224,6 +224,10 @@ describe('TimePicker in a shadow root', () => {
 });
 
 describe('TimePicker without an option', () => {
+  const AFTERNOON = [{ value: '14:00', label: 'Afternoon' }];
+  /** An option whose value is no time is dropped. */
+  const NO_TIME = [{ value: 'noon', label: 'Noon' }];
+
   /** A picker with no option until the test gives it one. */
   const mountEmpty = (open: Record<string, unknown>) => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -238,16 +242,38 @@ describe('TimePicker without an option', () => {
   };
 
   it.each([
-    { name: 'open', start: { open: false }, next: { open: true } },
-    { name: 'open from the start', start: { open: true }, next: {} },
-    { name: 'defaultOpen', start: { defaultOpen: true }, next: {} },
-  ])('closes for $name with no report, until the user opens it', async ({ start, next }) => {
+    { name: 'a bound open', start: { open: false }, next: { open: true } },
+    { name: 'a bound open from the start', start: { open: true }, next: {} },
+    { name: 'a bound open and options without a time', start: { open: true, options: NO_TIME }, next: {} },
+  ])('stays closed for $name, and opens with no report as soon as it has an option', async ({ start, next }) => {
     const user = userEvent.setup();
     const { onOpen, set } = mountEmpty(start);
     await set(next);
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
     expect(root().getAttribute('data-state')).toBe('closed');
-    await set({ options: [{ value: '14:00', label: 'Afternoon' }] });
+    await set({ options: AFTERNOON });
+    expect(list()).not.toBeNull();
+    expect(activeText()).toBe('Afternoon');
+    expect(onOpen).not.toHaveBeenCalled();
+    trigger().focus();
+    await user.keyboard('{Escape}');
+    expect(onOpen.mock.calls).toEqual([[false]]);
+  });
+
+  it('stays closed when the bound open is false again before it has an option', async () => {
+    const { onOpen, set } = mountEmpty({ open: true });
+    await set({ open: false });
+    await set({ options: AFTERNOON });
+    expect(list()).toBeNull();
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('stays closed for defaultOpen with no report, until the user opens it', async () => {
+    const user = userEvent.setup();
+    const { onOpen, set } = mountEmpty({ defaultOpen: true });
+    await set({});
+    expect(root().getAttribute('data-state')).toBe('closed');
+    await set({ options: AFTERNOON });
     expect(list()).toBeNull();
     expect(onOpen).not.toHaveBeenCalled();
     await user.click(trigger());
@@ -256,9 +282,22 @@ describe('TimePicker without an option', () => {
     expect(onOpen.mock.calls).toEqual([[true]]);
   });
 
+  it('closes a list the user opened, with no report, when its options go away', async () => {
+    const user = userEvent.setup();
+    const { onOpen, set } = mountEmpty({ options: AFTERNOON });
+    await user.click(trigger());
+    await settle();
+    expect(list()).not.toBeNull();
+    await set({ options: [] });
+    expect(list()).toBeNull();
+    await set({ options: AFTERNOON });
+    expect(list()).toBeNull();
+    expect(onOpen.mock.calls).toEqual([[true]]);
+  });
+
   it('opens when the bound open goes to false and back to true after it has an option', async () => {
     const { onOpen, set } = mountEmpty({ open: true });
-    await set({ options: [{ value: '14:00', label: 'Afternoon' }] });
+    await set({ options: AFTERNOON });
     await set({ open: false });
     await set({ open: true });
     expect(list()).not.toBeNull();
@@ -267,7 +306,7 @@ describe('TimePicker without an option', () => {
 
   it('opens at the end of a lock when the bound open is true and it has an option by then', async () => {
     const { onOpen, set } = mountEmpty({ open: true });
-    await set({ options: [{ value: '14:00', label: 'Afternoon' }], readonly: true });
+    await set({ options: AFTERNOON, readonly: true });
     expect(list()).toBeNull();
     await set({ readonly: false });
     expect(list()).not.toBeNull();
