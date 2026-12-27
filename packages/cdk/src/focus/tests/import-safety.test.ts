@@ -16,6 +16,7 @@ describe('@cocokits/cdk/focus import safety', () => {
       'makeOutsideInert',
       'scheduleFocus',
       'trackFocusVisible',
+      'trackPressStart',
       'whenFocusLeaves',
     ]);
   });

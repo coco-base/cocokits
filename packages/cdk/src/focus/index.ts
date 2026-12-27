@@ -11,5 +11,6 @@ export { deepActiveElement } from '../deep-active-element';
 export { whenFocusLeaves } from './focus-leave';
 export { leaveOnEmptyPress } from './leave-on-empty-press';
 export { focusOnPress } from './focus-on-press';
+export { trackPressStart } from './press-start';
 export { createFocusVisit } from './focus-visit';
 export type { FocusVisit } from './focus-visit';
