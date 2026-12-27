@@ -1,16 +1,6 @@
 'use client';
 
-import {
-  isValidElement,
-  useCallback,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ReactElement,
-  type Ref,
-  type RefObject,
-} from 'react';
+import { isValidElement, useId, useMemo, useRef, useState, type ReactElement, type Ref, type RefObject } from 'react';
 import {
   createRangeDraft,
   datePickerAnatomy,
@@ -76,7 +66,6 @@ function DatePickerRootBody({
   const generatedId = useId();
   const firstInput = useRef<HTMLInputElement | null>(null);
   const hiddenText = useRef('');
-  const contentRef = useRef<HTMLElement | null>(null);
   const tracked = useDatePickerTrackedFacts();
 
   const state = useDatePickerValue(range, props, componentName, tracked.markDirty);
@@ -142,22 +131,14 @@ function DatePickerRootBody({
   const [rootElement, setRootElement] = useState<HTMLElement | null>(null);
   const anchorElement = field?.inputWrapper ?? rootElement;
   const anchorRef = useMemo(() => ({ current: anchorElement }), [anchorElement]);
-  const setContent = useCallback((node: HTMLElement | null) => {
-    contentRef.current = node;
-  }, []);
 
   const events = useDatePickerEvents({
     range,
     getRoot: () => rootRef.current,
-    getContent: () => contentRef.current,
     open,
-    disabled: rootFacts['aria-disabled'] === 'true',
     value,
     tracked,
     setDraft: state.setDraft,
-    focusFirst: () => {
-      focusSegment('start', 'first');
-    },
     onFocus,
     onBlur,
   });
@@ -193,7 +174,7 @@ function DatePickerRootBody({
     fields,
     machine: openMachine,
     facts,
-    setContent,
+    onClosed: events.onClosed,
     calendar: getCalendarModel({
       props,
       value,
@@ -211,8 +192,7 @@ function DatePickerRootBody({
       ...toReactProps(getRootProps(openMachine, facts)),
       onFocus: events.onFocus,
       onBlur: events.onBlur,
-      onMouseDown: events.onMouseDown,
-      onClick: events.onClick,
+      ...events.press,
       ref: mergedRef,
       children: (
         <DatePickerContext value={context}>

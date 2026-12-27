@@ -317,6 +317,9 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
   /**
    * Called when focus enters the picker from outside. It is not called when focus moves between its parts.
    *
+   * @remarks
+   * It is called once per visit. The popup is part of the visit: nothing is called while it is open or when it closes.
+   *
    * @example
    * <DatePicker.Root aria-label="Visit" onFocus={(event) => console.log(event.type)} />
    * @cckSemantic none
@@ -325,6 +328,14 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
   readonly onFocus?: ((event: FocusEvent<HTMLElement>) => void) | undefined;
   /**
    * Called when focus leaves the picker. It is not called when focus moves between its parts.
+   *
+   * @remarks
+   * It is called once per visit, and not while the popup is open or when it closes. Two cases end the visit after the
+   * popup has closed. The picker became disabled or read-only while it was open, or your app moved the focus elsewhere
+   * after a choice.
+   *
+   * `event.currentTarget` can be `null`, because the picker first waits to see where the focus ends. In the two cases
+   * `event.target` can be the root; `event.relatedTarget` is then the element that has the focus, or `null`.
    *
    * @example
    * <DatePicker.Root aria-label="Visit" onBlur={(event) => console.log(event.type)} />

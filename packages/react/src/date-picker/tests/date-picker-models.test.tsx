@@ -144,8 +144,10 @@ describe('DatePicker value', () => {
     await user.tab({ shift: true });
     await user.tab();
     document.body.focus();
-    act(() => {
+    // A blur that names no new element is settled in a microtask.
+    await act(async () => {
       segment('day').blur();
+      await Promise.resolve();
     });
     expect(document.querySelector('.cck-date-picker')?.hasAttribute('data-invalid')).toBe(true);
   });
@@ -261,8 +263,9 @@ describe('DateRangePicker value', () => {
     render(<RangePicker defaultValue={{ start: '2026-12-05', end: '2026-12-12' }} onValueChange={onValueChange} />);
     for (const unit of ['month', 'day', 'year']) await empty(user, unit, 'End date');
     expect(shown().slice(3)).toEqual(['mm', 'dd', 'yyyy']);
-    act(() => {
+    await act(async () => {
       segment('year', 'End date').blur();
+      await Promise.resolve();
     });
     // Each digit removed on the way was reported, so the value is the last one reported while a side held a date.
     const reported = onValueChange.mock.calls

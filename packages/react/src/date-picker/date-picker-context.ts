@@ -47,8 +47,8 @@ export interface DatePickerContextValue {
   readonly machine: DatePickerMachineContext;
   /** The facts of the picker. */
   readonly facts: DatePickerFacts;
-  /** Gives the popup element to the root, for the touched fact. */
-  readonly setContent: (node: HTMLElement | null) => void;
+  /** The popup has closed and has returned the focus: the root looks whether the user left the picker. */
+  readonly onClosed: () => void;
   /** What the calendar needs. */
   readonly calendar: DatePickerCalendarModel;
 }

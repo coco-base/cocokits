@@ -4,7 +4,6 @@ import type { ReactElement } from 'react';
 import { datePickerAnatomy, getContentProps } from '@cocokits/machines/date-picker';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { hasContent } from '../internal/has-content';
-import { useMergedRef } from '../internal/use-merged-ref';
 import { PopoverContent } from '../popover';
 import { DatePickerCalendar } from './date-picker-calendar';
 import { useDatePickerContext } from './date-picker-context';
@@ -15,12 +14,11 @@ function DatePickerContentImpl({
   className,
   align = 'start',
   onOpenAutoFocus,
-  ref,
+  onCloseAutoFocus,
   ...rest
 }: DatePickerContentProps): ReactElement {
-  const { machine, setContent } = useDatePickerContext('DatePicker.Content');
+  const { machine, onClosed } = useDatePickerContext('DatePicker.Content');
   const themeAttrs = useThemeAttrs(datePickerAnatomy).content;
-  const mergedRef = useMergedRef<HTMLElement>(ref, setContent, undefined);
   // The popup adds its class and its name to the Popover content, which brings the role, `aria-modal` and `data-*`.
   const { className: ownClass, 'aria-label': ariaLabel } = toReactProps(getContentProps(machine));
   return (
@@ -30,11 +28,15 @@ function DatePickerContentImpl({
       aria-label={ariaLabel}
       align={align}
       {...rest}
-      ref={mergedRef}
       onOpenAutoFocus={(event) => {
         onOpenAutoFocus?.(event);
         // The calendar focuses its focused day itself, in place of the first control of the popup.
         event.preventDefault();
+      }}
+      onCloseAutoFocus={(event) => {
+        onCloseAutoFocus?.(event);
+        // The Popover returns the focus right after this event.
+        queueMicrotask(onClosed);
       }}
     >
       {hasContent(children) ? children : <DatePickerCalendar />}
