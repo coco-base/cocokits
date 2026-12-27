@@ -209,7 +209,11 @@ describe('isSameChipListValue', () => {
   });
 
   it('compares the extra fields of an item too', () => {
-    const [cheap, dear] = [1, 2].map((price) => [{ value: 'a', price }]);
-    expect(isSameChipListValue(cheap, dear)).toBe(false);
+    const priced = (price: number): readonly ChipListEntry[] => {
+      const entry = { value: 'a', price };
+      return [entry];
+    };
+    expect(isSameChipListValue(priced(1), priced(1))).toBe(true);
+    expect(isSameChipListValue(priced(1), priced(2))).toBe(false);
   });
 });

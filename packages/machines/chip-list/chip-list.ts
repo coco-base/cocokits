@@ -75,7 +75,11 @@ function isSameEntry(a: ChipListEntry, b: ChipListEntry): boolean {
  * @returns `true` when both have the same length and every entry is the same, field by field.
  */
 export function isSameChipListValue(a: readonly ChipListEntry[], b: readonly ChipListEntry[]): boolean {
-  return a.length === b.length && a.every((entry, index) => isSameEntry(entry, b[index]));
+  if (a.length !== b.length) return false;
+  return a.every((entry, index) => {
+    const other = b[index];
+    return other !== undefined && isSameEntry(entry, other);
+  });
 }
 
 /**
