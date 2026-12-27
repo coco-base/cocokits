@@ -206,6 +206,8 @@ export class CckCheckboxGroup extends CckControlGroupBase implements FormValueCo
   });
   /** The value as a list: `ngModel` first writes `null` and `undefined` into the model. @internal */
   readonly _checked = computed((): readonly string[] => (this.value() as readonly string[] | null | undefined) ?? []);
+  /** How to drop, in each checkbox, a submit of the owner form that it has not reported yet. */
+  private readonly submitClearers = new Set<() => void>();
   private mountValue: readonly string[] = [];
   private lastReset: Event | undefined;
 
@@ -277,13 +279,26 @@ export class CckCheckboxGroup extends CckControlGroupBase implements FormValueCo
   }
 
   /**
-   * A checkbox of the group reports whether the owner form was submitted since the last reset.
+   * A checkbox joins the group.
    *
-   * @param submitted - Whether a submit was attempted.
+   * @param clearSubmitted - Drops a submit of the owner form that the checkbox has not reported yet.
+   * @returns A function that removes the checkbox.
    * @internal
    */
-  _setSubmitted(submitted: boolean): void {
-    this.submittedState.set(submitted);
+  _register(clearSubmitted: () => void): () => void {
+    this.submitClearers.add(clearSubmitted);
+    return () => {
+      this.submitClearers.delete(clearSubmitted);
+    };
+  }
+
+  /**
+   * A checkbox heard a submit of the owner form.
+   *
+   * @internal
+   */
+  _submitAttempted(): void {
+    this.submittedState.set(true);
   }
 
   protected onFocusOut(event: FocusEvent): void {
@@ -308,5 +323,7 @@ export class CckCheckboxGroup extends CckControlGroupBase implements FormValueCo
   private clearState(): void {
     this.touchedState.set(false);
     this.submittedState.set(false);
+    // A submit that a checkbox heard and has not reported yet would set the state again.
+    for (const clearSubmitted of this.submitClearers) clearSubmitted();
   }
 }

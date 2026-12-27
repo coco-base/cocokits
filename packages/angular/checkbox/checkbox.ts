@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   ViewEncapsulation,
   afterRenderEffect,
   booleanAttribute,
@@ -141,9 +142,15 @@ export class CckCheckbox extends CckCheckControlBase {
 
   constructor() {
     super();
-    effect(() => {
-      this.group?._setSubmitted(this.participation.submitted());
-    });
+    if (this.group) {
+      effect(() => {
+        if (this.participation.submitted()) this.group?._submitAttempted();
+      });
+      const unregister = this.group._register(() => {
+        this.participation.clearSubmitted();
+      });
+      inject(DestroyRef).onDestroy(unregister);
+    }
     afterRenderEffect(() => {
       const element = this.inputRef()?.nativeElement;
       if (element) element.indeterminate = this.indeterminate();
