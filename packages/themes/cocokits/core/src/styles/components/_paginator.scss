@@ -125,6 +125,13 @@
   .cck-paginator__next,
   .cck-paginator__last {
     font-size: var(--cck-paginator-icon-size);
+
+    // Text in a control keeps clear of its border. The padding is never more than the room beside the icon, so a
+    // control with only the icon stays square.
+    padding-inline: min(
+      var(--cck-paginator-item-padding-inline),
+      (var(--cck-paginator-size) - var(--cck-paginator-icon-size)) / 2 - var(--cck-paginator-border-width)
+    );
   }
 
   .cck-paginator__item {
