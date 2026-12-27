@@ -152,8 +152,8 @@ function ChipListImpl<T extends ChipListEntry = string>({
   };
   const handleRef = useControlHandle({
     reset,
-    focus: () => {
-      inputRef.current?.focus();
+    focus: (options) => {
+      inputRef.current?.focus(options);
     },
   });
   const rootRef = useMergedRef<HTMLElement>(

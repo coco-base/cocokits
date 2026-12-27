@@ -273,8 +273,8 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       .find((element) => element.dataset.type === unit)
       ?.focus();
   };
-  const focusFirst = (): void => {
-    firstSegment(rootElement.current)?.focus();
+  const focusFirst = (options?: FocusOptions): void => {
+    firstSegment(rootElement.current)?.focus(options);
   };
 
   function dispatch(event: SegmentedFieldEvent<R>, source: Event | null): void {

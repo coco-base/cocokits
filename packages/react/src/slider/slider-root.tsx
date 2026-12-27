@@ -266,8 +266,8 @@ function SliderRootImpl({
     participation.clearSubmitted();
   };
   const handleRef = useControlHandle<HTMLElement>({
-    focus: () => {
-      inputs.current[0]?.focus();
+    focus: (options) => {
+      inputs.current[0]?.focus(options);
     },
     reset,
   });
