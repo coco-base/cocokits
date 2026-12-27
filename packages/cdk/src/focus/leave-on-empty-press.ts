@@ -29,7 +29,7 @@ function caretGoesInto(doc: Document, event: MouseEvent, elements: readonly HTML
   return !!node && elements.some((element) => element.contains(node));
 }
 
-/** Shift and a press extend a text selection of the page. The browser then puts no focus into a segment. */
+/** Whether Shift and a press extend a text selection of the page, so that the caret of the press starts nothing. */
 function extendsSelection(doc: Document, event: MouseEvent, segments: readonly HTMLElement[]): boolean {
   const active = deepActiveElement(doc);
   const start = doc.getSelection()?.anchorNode ?? null;
@@ -50,26 +50,53 @@ function clearSelection(event: MouseEvent, view: Window, segments: readonly HTML
   if (event.button === 0 || segments.some((segment) => segment.contains(start))) selection?.removeAllRanges();
 }
 
-/** Lets the press run its course, but place no caret: the browser asks with `selectstart` before it does. */
-function refuseCaret(event: MouseEvent, view: Window, segments: readonly HTMLElement[], roots: readonly Node[]): void {
+/** Runs `start` each time this press begins to select text, and `end` when the press has ended. */
+function onSelect(view: Window, roots: readonly Node[], start: (event: Event) => void, end?: () => void): void {
   const ended = new AbortController();
   const options = { capture: true, signal: ended.signal };
-  const refuse = (start: Event): void => {
-    start.preventDefault();
-    clearSelection(event, view, segments);
-  };
   // The event does not leave a shadow root, so each root is listened to.
-  for (const root of roots) root.addEventListener('selectstart', refuse, options);
+  for (const root of roots) root.addEventListener('selectstart', start, options);
   // A drag of the mouse asks again. Not every press ends with a `mouseup`, so whatever the user does next ends it too.
   for (const type of ['mouseup', 'dragend', 'contextmenu', 'pointerdown', 'keydown']) {
     view.addEventListener(
       type,
       () => {
         ended.abort();
+        end?.();
       },
       options,
     );
   }
+}
+
+/** Lets the press run its course, but place no caret: the browser asks with `selectstart` before it does. */
+function refuseCaret(event: MouseEvent, view: Window, segments: readonly HTMLElement[], roots: readonly Node[]): void {
+  onSelect(view, roots, (start) => {
+    start.preventDefault();
+    clearSelection(event, view, segments);
+  });
+}
+
+/**
+ * Lets the press select text across the segments. Chromium gives the focus to an editable element that such a selection
+ * reaches backwards, but not to an inert one. Not before the selection starts: a focused segment would lose the focus
+ * also to a press that moves none.
+ */
+function refuseSelectionFocus(view: Window, segments: readonly HTMLElement[], roots: readonly Node[]): void {
+  const own = segments.filter((segment) => !segment.hasAttribute('inert'));
+  const setInert = (inert: boolean): void => {
+    for (const segment of own) segment.toggleAttribute('inert', inert);
+  };
+  onSelect(
+    view,
+    roots,
+    () => {
+      setInert(true);
+    },
+    () => {
+      setInert(false);
+    },
+  );
 }
 
 /** Whether text cannot be selected at the element. The browser then places no caret and keeps the selection. */
@@ -104,7 +131,8 @@ function refusePress(event: MouseEvent, view: Window, segments: readonly HTMLEle
  * @remarks
  * A prevented press and a press that belongs to the field are left alone. Before a browser places a caret it sends a
  * cancelable `selectstart`: that event is prevented, not the press, so the focus, a drag, a resize and the next Tab work
- * as on any page. A registered custom element without a visible shadow root may hide that event; there the press itself
+ * as on any page. Where the caret goes elsewhere, text can be selected across the field: the segments are `inert` from
+ * the start of the selection to the end of the press. A registered custom element without a visible shadow root may hide that event; there the press itself
  * is prevented, and the focus goes to the focusable element around it, or to the page.
  *
  * @param event - The `mousedown` on the document.
@@ -133,7 +161,10 @@ export function leaveOnEmptyPress(
   if (pressed && belongs(pressed)) return;
   const doc = target.ownerDocument;
   const view = doc.defaultView;
-  if (!view || !caretGoesInto(doc, event, editable) || extendsSelection(doc, event, segments)) return;
-  if (pressed === target && mayHideCaret(path, target, view)) refusePress(event, view, editable);
-  else refuseCaret(event, view, editable, [doc, target.getRootNode(), first.getRootNode()]);
+  if (!view) return;
+  const roots = [doc, target.getRootNode(), first.getRootNode()];
+  if (!caretGoesInto(doc, event, editable) || extendsSelection(doc, event, segments)) {
+    refuseSelectionFocus(view, editable, roots);
+  } else if (pressed === target && mayHideCaret(path, target, view)) refusePress(event, view, editable);
+  else refuseCaret(event, view, editable, roots);
 }

@@ -151,6 +151,44 @@ describe('leaveOnEmptyPress', () => {
     expect(document.activeElement).toBe(segment);
   });
 
+  it('keeps the segments inert from the start of a text selection until the end of the press', () => {
+    const { byId, segment, press } = setup();
+    caretAt(byId('text').firstChild);
+
+    expect(press(byId('text'))).toBe(false);
+    // The focus of the press is not decided yet, and an inert segment would lose it.
+    expect(segment.hasAttribute('inert')).toBe(false);
+    expect(caretRefused(byId('text'))).toBe(false);
+    expect(segment.hasAttribute('inert')).toBe(true);
+    // Asked again: the release still knows that the attribute is its own.
+    caretRefused(byId('text'));
+    window.dispatchEvent(new MouseEvent('mouseup'));
+    expect(segment.hasAttribute('inert')).toBe(false);
+    caretRefused(byId('text'));
+    expect(segment.hasAttribute('inert')).toBe(false);
+  });
+
+  it('keeps the segments inert while Shift and a press extend a selection over them', () => {
+    const { byId, segment, press } = setup();
+    select(byId('text'));
+    caretAt(segment.firstChild);
+    press(byId('empty'), { shiftKey: true });
+
+    expect(caretRefused(byId('empty'))).toBe(false);
+    expect(segment.hasAttribute('inert')).toBe(true);
+  });
+
+  it('leaves a segment inert that was inert before the press', () => {
+    const { byId, segment, press } = setup();
+    segment.setAttribute('inert', '');
+    caretAt(byId('text').firstChild);
+    press(byId('text'));
+    caretRefused(byId('text'));
+    window.dispatchEvent(new MouseEvent('mouseup'));
+
+    expect(segment.hasAttribute('inert')).toBe(true);
+  });
+
   it('allows a caret in a segment that is not editable', () => {
     const { byId, segment, press } = setup();
     segment.setAttribute('contenteditable', 'false');
@@ -291,6 +329,7 @@ describe('leaveOnEmptyPress', () => {
 
     expect(press(target)).toBe(false);
     expect(caretRefused(target)).toBe(false);
+    expect(segment.hasAttribute('inert')).toBe(false);
     expect(document.activeElement).toBe(segment);
   });
 
