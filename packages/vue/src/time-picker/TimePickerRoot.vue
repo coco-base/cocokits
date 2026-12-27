@@ -223,9 +223,18 @@ function send(event: TimePickerEvent): void {
     void nextTick(() => {
       forcedOpen.value = null;
       expectedOpen = null;
+      // The close took the highlight away, so a list that stays open gets one again.
+      if (!open && isOpen.value) syncOpen(true);
     });
   }
   if (next.focus === 'trigger') triggerElement.value?.focus();
+}
+
+/** The open state that no request of the user made: the highlight follows it. */
+function syncOpen(open: boolean): void {
+  // The day of a choice is read now, as on an open from the picker.
+  if (open) today.value = new Date();
+  send({ type: 'OPEN.SYNC', open });
 }
 
 const parts: ComputedRef<TimePickerParts> = computed(() => getTimePickerProps(state.value, send));
@@ -259,9 +268,7 @@ function leaveTrigger(): void {
 watch([() => openState.value && !cannotOpen.value, locked], ([open, isLocked], [wasOpen]) => {
   if (isLocked) leaveTrigger();
   if (open === wasOpen || expectedOpen === open) return;
-  // Opened from code: the day of the choice is read now, as on an open from the picker.
-  if (open) today.value = new Date();
-  send({ type: 'OPEN.SYNC', open });
+  syncOpen(open);
 });
 
 const logged = new Set<string>();
