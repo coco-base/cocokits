@@ -298,6 +298,42 @@ describe.each([
     expect(document.activeElement).toBe(trigger());
   });
 
+  it('goes to the day of a calendar that the author writes in the content', async () => {
+    const user = userEvent.setup();
+    render(
+      picker({
+        children: (
+          <>
+            <button type="button">First</button>
+            <Calendar.Root defaultValue="2026-12-10" />
+          </>
+        ),
+      }),
+    );
+    await user.click(trigger());
+    await frames();
+    expect(document.activeElement).toBe(dayButton('2026-12-10'));
+  });
+
+  it('goes to the first control when the calendar has no grid', async () => {
+    const user = userEvent.setup();
+    render(
+      picker({
+        children: (
+          <>
+            <DatePicker.Calendar>
+              <button type="button">First</button>
+            </DatePicker.Calendar>
+            <button type="button">Last</button>
+          </>
+        ),
+      }),
+    );
+    await user.click(trigger());
+    await frames();
+    expect(document.activeElement).toBe(screen.getByText('First'));
+  });
+
   it('goes to the first control of a content with no calendar', async () => {
     const user = userEvent.setup();
     const ref = createRef<HTMLDivElement>();
