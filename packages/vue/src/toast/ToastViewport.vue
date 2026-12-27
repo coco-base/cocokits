@@ -62,11 +62,14 @@ const slots = useSlots();
 const hasContent = (): boolean => !isEmptyContent(slots.default?.());
 // The viewport props do not depend on a toast.
 const NO_TOAST: ToastObject = { id: '', open: false, limited: false };
-const bound = computed(() =>
-  mergeProps(themeAttrs.value.viewport, attrs, {
-    ...getToastProps({ toast: NO_TOAST, hotkey: hotkey.value, labels: labels.value }, () => undefined).viewport,
-  }),
-);
+const bound = computed(() => {
+  const { viewport } = getToastProps({ toast: NO_TOAST, hotkey: hotkey.value, labels: labels.value }, () => undefined);
+  // The author's own name wins over `labels.viewport`.
+  return mergeProps(themeAttrs.value.viewport, attrs, {
+    ...viewport,
+    'aria-label': attrs['aria-label'] ?? viewport['aria-label'],
+  });
+});
 
 // The pointer, focus and the hotkey work once the viewport is in the layer.
 const element = shallowRef<HTMLElement | null>(null);

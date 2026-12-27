@@ -124,6 +124,13 @@ describe('Calendar composition', () => {
     expect(query('.cck-calendar__announcement').textContent).toBe('December 2026');
   });
 
+  it('keeps the own aria-label of the child of a header button with `asChild`', () => {
+    mountView(() =>
+      example({}, () => h(CalendarPrev, { asChild: true }, () => h('a', { href: '#', 'aria-label': 'Back' }, '<'))),
+    );
+    expect(query('a').getAttribute('aria-label')).toBe('Back');
+  });
+
   it('gives the default content to an asChild part without children', () => {
     mountView(() =>
       example({}, () =>

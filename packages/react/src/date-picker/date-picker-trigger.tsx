@@ -19,9 +19,9 @@ function DatePickerTriggerImpl({ children, className, ...rest }: DatePickerTrigg
     <PopoverTrigger
       {...themeAttrs}
       className={[ownClass, className].filter(Boolean).join(' ')}
-      aria-label={ariaLabel}
       disabled={disabled}
       {...rest}
+      aria-label={rest['aria-label'] ?? ariaLabel}
     >
       {hasContent(children) ? children : <DatePickerTriggerIcon />}
     </PopoverTrigger>

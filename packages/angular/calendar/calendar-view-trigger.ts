@@ -1,4 +1,4 @@
-import { Directive, ElementRef, computed, inject } from '@angular/core';
+import { Directive, ElementRef, HostAttributeToken, computed, inject } from '@angular/core';
 import { afterReplay, bindAttrs, listenLast } from '@cocokits/angular-core';
 import { injectCckCalendar } from './calendar-base';
 
@@ -7,6 +7,7 @@ import { injectCckCalendar } from './calendar-base';
  * view from the other views.
  *
  * @remarks Its name is the heading with "choose month and year" or "choose date", so the visible text is in the name.
+ * A static `aria-label` replaces it.
  * With `minView` `year` on the calendar the button does nothing and is `aria-disabled`.
  * @example
  * <button cckCalendarViewTrigger>
@@ -22,7 +23,7 @@ import { injectCckCalendar } from './calendar-base';
   host: {
     '[class]': 'props().class',
     '[attr.type]': 'props().type',
-    '[attr.aria-label]': 'props()["aria-label"]',
+    '[attr.aria-label]': 'ownLabel ?? props()["aria-label"]',
     '[attr.aria-disabled]': 'props()["aria-disabled"]',
     '[attr.disabled]': 'props().disabled ? "" : null',
     '[attr.data-disabled]': 'props()["data-disabled"]',
@@ -31,6 +32,9 @@ import { injectCckCalendar } from './calendar-base';
 })
 export class CckCalendarViewTrigger {
   private readonly calendar = injectCckCalendar('cckCalendarViewTrigger');
+
+  /** The `aria-label` written on the button. It wins over the `labels` of the calendar. @internal */
+  protected readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
 
   /** @internal */
   protected readonly props = computed(() => this.calendar.parts().viewTrigger);

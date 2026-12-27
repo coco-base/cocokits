@@ -27,9 +27,9 @@ function DatePickerContentImpl({
     <PopoverContent
       {...themeAttrs}
       className={[ownClass, className].filter(Boolean).join(' ')}
-      aria-label={ariaLabel}
       align={align}
       {...rest}
+      aria-label={rest['aria-label'] ?? ariaLabel}
       ref={mergedRef}
       onOpenAutoFocus={(event) => {
         onOpenAutoFocus?.(event);

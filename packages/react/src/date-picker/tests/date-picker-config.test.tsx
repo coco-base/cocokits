@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigProvider } from '@cocokits/react-core';
 import { CalendarConfigProvider } from '../../calendar';
 import { DateFieldConfigProvider } from '../../date-field';
-import { DatePickerConfigProvider, type DatePickerConfig } from '../index';
+import { DatePicker, DatePickerConfigProvider, type DatePickerConfig } from '../index';
 import { content, dayButton, frames, Picker, shown, stubTopLayer, trigger } from './fixtures';
 
 beforeEach(() => {
@@ -120,5 +120,26 @@ describe('DatePicker config', () => {
       dayButton(iso).hasAttribute('data-unavailable') || dayButton(iso).closest('[data-unavailable]') !== null;
     expect(unavailable('2026-12-11')).toBe(true);
     expect(unavailable('2026-12-09')).toBe(false);
+  });
+
+  it('lets the own aria-label of the trigger and the popup win over labels, and takes labels again without it', async () => {
+    const user = userEvent.setup();
+    const view = (own: string | undefined): ReactElement => (
+      <Picker labels={{ openCalendar: 'Open it', calendar: 'Days' }}>
+        <DatePicker.Trigger aria-label={own} />
+        <DatePicker.Content aria-label={own} />
+      </Picker>
+    );
+    const names = (): (string | null | undefined)[] =>
+      [document.querySelector('.cck-date-picker__trigger'), content()].map((element) =>
+        element?.getAttribute('aria-label'),
+      );
+    const { rerender } = render(view('own'));
+    await user.click(screen.getByRole('button', { name: 'own' }));
+    expect(names()).toEqual(['own', 'own']);
+    rerender(view('changed'));
+    expect(names()).toEqual(['changed', 'changed']);
+    rerender(view(undefined));
+    expect(names()).toEqual(['Open it', 'Days']);
   });
 });

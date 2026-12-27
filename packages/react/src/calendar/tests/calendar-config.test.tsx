@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ConfigProvider } from '@cocokits/react-core';
-import { CalendarConfigProvider, type CalendarConfig, type CalendarRootProps } from '../index';
+import { Calendar, CalendarConfigProvider, type CalendarConfig, type CalendarRootProps } from '../index';
 import { Example, day, query } from './fixtures';
 
 afterEach(cleanup);
@@ -118,5 +118,22 @@ describe('Calendar config levels', () => {
     expect(query('.cck-calendar__heading').textContent).toMatch(/۱۴۰۵/);
     expect(firstWeekday()).toBe('شنبه');
     expect(day('2026-12-06').textContent).toBe('۱۵');
+  });
+
+  it('lets the own aria-label of a header button win over labels, and takes labels again without it', () => {
+    const names = (own: string | undefined): (string | null)[] => {
+      view.rerender(
+        <Calendar.Root aria-label="Date" defaultFocusedValue="2026-12-06" labels={{ previousMonth: 'Config' }}>
+          <Calendar.PrevTrigger aria-label={own} />
+          <Calendar.NextTrigger aria-label={own} />
+          <Calendar.ViewTrigger aria-label={own} />
+        </Calendar.Root>,
+      );
+      return [...document.querySelectorAll('button')].map((button) => button.getAttribute('aria-label'));
+    };
+    const view = render(<Example />);
+    expect(names('own')).toEqual(['own', 'own', 'own']);
+    expect(names('changed')).toEqual(['changed', 'changed', 'changed']);
+    expect(names(undefined)).toEqual(['Config', 'Next month', 'December 2026, choose month and year']);
   });
 });

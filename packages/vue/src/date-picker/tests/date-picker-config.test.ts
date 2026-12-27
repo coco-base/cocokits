@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import type { VNode } from 'vue';
+import { h, nextTick, ref, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideConfig } from '@cocokits/vue-core';
 import { provideCalendarConfig } from '../../calendar';
 import { provideDateFieldConfig } from '../../date-field';
 import { providing } from '../../internal/tests/config-levels';
-import { provideDatePickerConfig, type DatePickerConfig } from '../index';
+import { DatePickerContent, DatePickerTrigger, provideDatePickerConfig, type DatePickerConfig } from '../index';
 import { content, dayButton, mountView, picker, settle, shown, stubTopLayer, trigger } from './fixtures';
 
 beforeEach(stubTopLayer);
@@ -125,5 +125,29 @@ describe('DatePicker config', () => {
     await settle();
     expect(dayButton('2026-12-11').hasAttribute('data-unavailable')).toBe(true);
     expect(dayButton('2026-12-09').hasAttribute('data-unavailable')).toBe(false);
+  });
+
+  it('lets the own aria-label of the trigger and the popup win over labels, and takes labels again without it', async () => {
+    const user = userEvent.setup();
+    const own = ref<string | undefined>('own');
+    mountView(() =>
+      picker({ labels: { openCalendar: 'Open it', calendar: 'Days' } }, () => [
+        h(DatePickerTrigger, { 'aria-label': own.value }),
+        h(DatePickerContent, { 'aria-label': own.value }),
+      ]),
+    );
+    const names = (): (string | null | undefined)[] =>
+      [document.querySelector('.cck-date-picker__trigger'), content()].map((element) =>
+        element?.getAttribute('aria-label'),
+      );
+    await user.click(screen.getByRole('button', { name: 'own' }));
+    await settle();
+    expect(names()).toEqual(['own', 'own']);
+    own.value = 'changed';
+    await nextTick();
+    expect(names()).toEqual(['changed', 'changed']);
+    own.value = undefined;
+    await nextTick();
+    expect(names()).toEqual(['Open it', 'Days']);
   });
 });

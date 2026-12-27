@@ -71,6 +71,24 @@ describe('Calendar config by level', () => {
     expect(firstColumn()).toBe('Saturday');
   });
 
+  it('lets the written aria-label of a header button win over labels', async () => {
+    const own = 'aria-label="own"';
+    await render(
+      `<cck-calendar ${START} [labels]="{ previousMonth: 'Config' }">
+        <ng-template cckCalendarHeader>
+          <button cckCalendarPrevTrigger ${own}></button>
+          <button cckCalendarNextTrigger ${own}></button>
+          <button cckCalendarViewTrigger ${own}></button>
+        </ng-template>
+      </cck-calendar>`,
+      { imports },
+    );
+    const names = [header('prev-trigger'), header('next-trigger'), header('view-trigger')].map((button) =>
+      button.getAttribute('aria-label'),
+    );
+    expect(names).toEqual(['own', 'own', 'own']);
+  });
+
   it('merges the labels of the levels one text at a time', async () => {
     await render(`<cck-calendar ${START} [labels]="{ previousMonth: 'Back' }" />`, {
       imports,

@@ -28,8 +28,9 @@ const themeAttrs = useThemeAttrs(datePickerAnatomy);
 // class, its name and the native `disabled`.
 const bound = computed(() => {
   const { class: own, 'aria-label': label, disabled } = getTriggerProps(ctx.machine.value);
-  return mergeProps(themeAttrs.value.trigger, { 'aria-label': label, disabled }, omit(attrs, 'class'), {
+  return mergeProps(themeAttrs.value.trigger, { disabled }, omit(attrs, 'class'), {
     class: [own, attrs.class],
+    'aria-label': attrs['aria-label'] ?? label,
   });
 });
 </script>

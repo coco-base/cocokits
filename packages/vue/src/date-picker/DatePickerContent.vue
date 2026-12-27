@@ -54,8 +54,9 @@ const themeAttrs = useThemeAttrs(datePickerAnatomy);
 // The popup adds its class and its name to the Popover content, which brings the role, `aria-modal` and `data-*`.
 const bound = computed(() => {
   const { class: own, 'aria-label': label } = getContentProps(ctx.machine.value);
-  return mergeProps(themeAttrs.value.content, { 'aria-label': label }, omit(attrs, 'class'), {
+  return mergeProps(themeAttrs.value.content, omit(attrs, 'class'), {
     class: [own, attrs.class],
+    'aria-label': attrs['aria-label'] ?? label,
     onFocusout: ctx.onContentFocusout,
   });
 });

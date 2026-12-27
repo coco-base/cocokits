@@ -1,4 +1,12 @@
-import { Component, Directive, ElementRef, ViewEncapsulation, computed, inject } from '@angular/core';
+import {
+  Component,
+  Directive,
+  ElementRef,
+  HostAttributeToken,
+  ViewEncapsulation,
+  computed,
+  inject,
+} from '@angular/core';
 import { afterReplay, bindAttrs, injectPartIconName, listenLast } from '@cocokits/angular-core';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
 import { calendarAnatomy } from '@cocokits/machines/calendar';
@@ -13,7 +21,7 @@ import { injectCckCalendar } from './calendar-base';
   host: {
     '[class]': 'props().class',
     '[attr.type]': 'props().type',
-    '[attr.aria-label]': 'props()["aria-label"]',
+    '[attr.aria-label]': 'ownLabel ?? props()["aria-label"]',
     '[attr.aria-disabled]': 'props()["aria-disabled"]',
     '[attr.disabled]': 'props().disabled ? "" : null',
     '[attr.data-disabled]': 'props()["data-disabled"]',
@@ -22,6 +30,9 @@ import { injectCckCalendar } from './calendar-base';
 })
 export abstract class CckCalendarPager {
   protected readonly calendar = injectCckCalendar('the calendar buttons');
+
+  /** The `aria-label` written on the button. It wins over the `labels` of the calendar. @internal */
+  protected readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
 
   /** The part this button is. @internal */
   protected abstract readonly part: 'prevTrigger' | 'nextTrigger';
@@ -50,7 +61,7 @@ export abstract class CckCalendarPager {
  * The button that shows the previous month, year or page of years. It draws the icon of the theme when it has no
  * content.
  *
- * @remarks Its name depends on the view. At the first allowed page it keeps its focus and does nothing.
+ * @remarks Its name depends on the view, unless you write a static `aria-label`. At the first allowed page it keeps its focus and does nothing.
  *
  * @example
  * <button cckCalendarPrevTrigger></button>
@@ -73,7 +84,7 @@ export class CckCalendarPrevTrigger extends CckCalendarPager {
  * The button that shows the next month, year or page of years. It draws the icon of the theme when it has no
  * content.
  *
- * @remarks Its name depends on the view. At the last allowed page it keeps its focus and does nothing.
+ * @remarks Its name depends on the view, unless you write a static `aria-label`. At the last allowed page it keeps its focus and does nothing.
  *
  * @example
  * <button cckCalendarNextTrigger></button>

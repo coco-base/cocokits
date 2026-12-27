@@ -137,6 +137,19 @@ describe('Toast parts', () => {
     error.mockRestore();
   });
 
+  it('lets the own aria-label of the viewport win over labels, and takes labels again without it', async () => {
+    const view = (own: string | undefined): ReactElement => (
+      <Toast.Provider>
+        <Toast.Viewport labels={{ viewport: () => 'Messages' }} aria-label={own} />
+      </Toast.Provider>
+    );
+    const { rerender } = render(view('own'));
+    await advance(20);
+    expect(find('.cck-toast__viewport').getAttribute('aria-label')).toBe('own');
+    rerender(view(undefined));
+    expect(find('.cck-toast__viewport').getAttribute('aria-label')).toBe('Messages');
+  });
+
   it('keeps the author aria-label of the close button and shows the author content', async () => {
     render(
       <Toast.Provider>
