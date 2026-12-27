@@ -171,6 +171,8 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   private readonly generatedId = computed(() => this.idGenerator.getId(datePickerAnatomy.classes.root));
   private readonly cannotOpen = computed(() => this.triggerProps().disabled === true);
 
+  private readonly localeNow = computed(() => this.locale() ?? this.appLocale());
+
   /** What the machine needs: the facts of the control, the author's inputs and the state. */
   protected readonly context = computed<DatePickerContext>(() => {
     const filter = this.dateFilter();
@@ -181,7 +183,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
       minView: this.minViewValue(),
       id: this.id(),
       range: this.range,
-      locale: this.locale() ?? this.appLocale(),
+      locale: this.localeNow(),
       value: this.valueNow(),
       draft: this.range ? this.draft() : undefined,
       labels: this.config().labels,
@@ -307,9 +309,10 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
           this.openState.set(false);
         });
     });
-    // A coarser `minView` can remove the segment that has the focus, and a browser may send no `focusout` for it.
+    // A coarser `minView` or a new locale can take the focus off a segment, and a browser may send no `focusout` for it.
     afterRenderEffect(() => {
       this.minViewValue();
+      this.localeNow();
       untracked(() => {
         if (this.focused() && !this.isInside(deepActiveElement(this.element.ownerDocument))) this.focused.set(false);
       });
