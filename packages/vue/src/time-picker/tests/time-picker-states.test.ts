@@ -322,13 +322,15 @@ describe('TimePickerTrigger on a replaced element', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
-  it('moves focus off the trigger when it turns read only, without a report', async () => {
+  it('moves focus off the trigger when it turns read only and shows it, without a report', async () => {
     const onBlur = vi.fn();
     const host = renderPicker({ props: { onBlur } });
     await openFromTrigger(host);
     trigger().focus();
+    const focus = vi.spyOn(segment('hour'), 'focus');
     await host.setProps({ readonly: true, onBlur });
     expect(focused()).toBe(segment('hour'));
+    expect(focus.mock.calls).toEqual([[{ focusVisible: true }]]);
     expect(host.opens).toEqual([true]);
     expect(onBlur).not.toHaveBeenCalled();
   });

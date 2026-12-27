@@ -242,7 +242,7 @@ watch(
   },
 );
 
-/** Read only moves the focus off the trigger it disables. */
+/** Read only moves the focus off the trigger it disables. A read-only segment shows it only when asked to. */
 function leaveTrigger(): void {
   const trigger = triggerElement.value;
   if (
@@ -250,7 +250,7 @@ function leaveTrigger(): void {
     deepActiveElement(trigger.ownerDocument) === trigger &&
     handle.parts.value.root['data-readonly'] !== undefined
   ) {
-    rootElement.value?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();
+    rootElement.value?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus({ focusVisible: true });
   }
 }
 
