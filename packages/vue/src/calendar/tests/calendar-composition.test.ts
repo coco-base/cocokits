@@ -131,6 +131,23 @@ describe('Calendar composition', () => {
     expect(query('a').getAttribute('aria-label')).toBe('Back');
   });
 
+  it('keeps the computed name when the child of a button with `asChild` has an undefined aria-label', () => {
+    mountView(() =>
+      example({}, () => [
+        h(CalendarPrev, { asChild: true }, () => h('button', { 'aria-label': undefined }, '<')),
+        h(CalendarGrid, null, () =>
+          h(CalendarGridBody, null, () =>
+            h(CalendarCell, null, () =>
+              h(CalendarCellTrigger, { asChild: true }, () => h('button', { 'aria-label': undefined }, 'x')),
+            ),
+          ),
+        ),
+      ]),
+    );
+    expect(query('.cck-calendar__prev-trigger').getAttribute('aria-label')).toBe('Previous month');
+    expect(query('[data-value="2026-12-07"]').getAttribute('aria-label')).toBe('Monday, December 7, 2026');
+  });
+
   it('gives the default content to an asChild part without children', () => {
     mountView(() =>
       example({}, () =>
@@ -245,5 +262,30 @@ describe('Calendar composition', () => {
     own.value = undefined;
     await nextTick();
     expect(labelledBy()).toBe(query('.cck-calendar__heading').id);
+  });
+
+  it.each([
+    ['an empty', ''],
+    ['a null', null],
+  ])('keeps the computed names with %s aria-label or aria-labelledby', (_name, own) => {
+    const named = { 'aria-label': own };
+    mountView(() =>
+      example({}, () => [
+        h(CalendarPrev, named),
+        h(CalendarHeading),
+        h(CalendarNext, named),
+        h(CalendarViewTrigger, named),
+        h(CalendarGrid, { ...named, 'aria-labelledby': own }, () =>
+          h(CalendarGridBody, null, () => h(CalendarCell, null, () => h(CalendarCellTrigger, named))),
+        ),
+      ]),
+    );
+    const name = (selector: string): string | null => query(selector).getAttribute('aria-label');
+    expect(name('.cck-calendar__prev-trigger')).toBe('Previous month');
+    expect(name('.cck-calendar__next-trigger')).toBe('Next month');
+    expect(name('.cck-calendar__view-trigger')).toBe('December 2026, choose month and year');
+    expect(name('[data-value="2026-12-07"]')).toBe('Monday, December 7, 2026');
+    expect(name('table')).toBeNull();
+    expect(query('table').getAttribute('aria-labelledby')).toBe(query('.cck-calendar__heading').id);
   });
 });

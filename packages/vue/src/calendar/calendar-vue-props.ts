@@ -51,7 +51,7 @@ export function priorityOf(props: object): string[] {
 
 /**
  * The Vue props of a part without the computed name when the author names the part: an `aria-label` replaces both
- * naming attributes, an `aria-labelledby` replaces its own.
+ * naming attributes, an `aria-labelledby` replaces its own. An empty one counts as not given.
  *
  * @internal
  * @param props - The Vue props of the part.
@@ -62,6 +62,6 @@ export function withAuthorName(
   props: Record<string, unknown>,
   attrs: Record<string, unknown>,
 ): Record<string, unknown> {
-  if (attrs['aria-label'] !== undefined) return omit(props, 'aria-label', 'aria-labelledby');
-  return attrs['aria-labelledby'] === undefined ? props : omit(props, 'aria-labelledby');
+  if (attrs['aria-label']) return omit(props, 'aria-label', 'aria-labelledby');
+  return attrs['aria-labelledby'] ? omit(props, 'aria-labelledby') : props;
 }

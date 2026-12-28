@@ -186,7 +186,7 @@ describe('Toast parts with content', () => {
   });
 
   it('lets the own aria-label of the viewport and the close button win over labels, and takes labels again without it', async () => {
-    const own = ref<string | undefined>('own');
+    const own = ref<string | null | undefined>('own');
     const labels = { viewport: () => 'Messages', close: 'Shut' };
     const OwnClose = defineComponent({
       setup() {
@@ -216,6 +216,11 @@ describe('Toast parts with content', () => {
     own.value = undefined;
     await nextTick();
     expect(names()).toEqual(['Messages', 'Shut']);
+    for (const none of ['', null]) {
+      own.value = none;
+      await nextTick();
+      expect(names()).toEqual(['Messages', 'Shut']);
+    }
   });
 
   it('shows the text a part is given instead of the text of the toast', async () => {

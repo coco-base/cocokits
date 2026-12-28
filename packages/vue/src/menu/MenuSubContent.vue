@@ -67,7 +67,7 @@ const scopeAttrs = useScopeAttrs();
 
 // The side and alignment after flip and shift; the requested ones until the first measure.
 const placement = shallowRef<{ side: OverlaySide; align: OverlayAlign } | null>(null);
-const named = computed(() => attrs['aria-label'] !== undefined || attrs['aria-labelledby'] !== undefined);
+const named = computed(() => Boolean(attrs['aria-label']) || Boolean(attrs['aria-labelledby']));
 
 function setContent(instance: unknown): void {
   menu.contentElement.value = rootElementOf(instance as ComponentPublicInstance | null) as HTMLElement | null;

@@ -2,7 +2,7 @@
 import { computed, mergeProps, useAttrs } from 'vue';
 import { datePickerAnatomy, getTriggerProps } from '@cocokits/machines/date-picker';
 import { useThemeAttrs } from '@cocokits/vue-core';
-import { omit } from '../internal/record';
+import { omit, withoutEmptyName } from '../internal/record';
 import { PopoverTrigger } from '../popover';
 import DatePickerTriggerIcon from './DatePickerTriggerIcon.vue';
 import { useDatePickerContext } from './date-picker.context';
@@ -30,7 +30,7 @@ const bound = computed(() => {
   const { class: own, 'aria-label': label, disabled } = getTriggerProps(ctx.machine.value);
   return mergeProps(themeAttrs.value.trigger, { disabled }, omit(attrs, 'class'), {
     class: [own, attrs.class],
-    'aria-label': attrs['aria-label'] ?? label,
+    'aria-label': withoutEmptyName(attrs)['aria-label'] ?? label,
   });
 });
 </script>

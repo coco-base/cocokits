@@ -9,6 +9,7 @@ import {
 } from '@cocokits/machines/toast';
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { isEmptyContent } from '../internal/own-content';
+import { withoutEmptyName } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import ToastAction from './ToastAction.vue';
 import ToastClose from './ToastClose.vue';
@@ -67,7 +68,7 @@ const bound = computed(() => {
   // The author's own name wins over `labels.viewport`.
   return mergeProps(themeAttrs.value.viewport, attrs, {
     ...viewport,
-    'aria-label': attrs['aria-label'] ?? viewport['aria-label'],
+    'aria-label': withoutEmptyName(attrs)['aria-label'] ?? viewport['aria-label'],
   });
 });
 

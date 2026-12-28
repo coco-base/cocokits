@@ -36,7 +36,7 @@ const kind = computed(() => buttonPartKind(props.as, props.asChild));
 /** Whether the part merges onto its slot child: `asChild`, or `as="template"`, which means the same. */
 const merges = computed(() => props.asChild || props.as === 'template');
 // The author's own name wins over `labels.close`.
-const named = computed(() => attrs['aria-label'] !== undefined || attrs['aria-labelledby'] !== undefined);
+const named = computed(() => Boolean(attrs['aria-label']) || Boolean(attrs['aria-labelledby']));
 const machine = computed(() => {
   const close = typedForKind(kind.value, root.parts.value.close);
   return toVueListeners(named.value ? omit(close, 'aria-label') : close);

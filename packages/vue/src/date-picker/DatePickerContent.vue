@@ -2,7 +2,7 @@
 import { computed, mergeProps, useAttrs } from 'vue';
 import { datePickerAnatomy, getContentProps } from '@cocokits/machines/date-picker';
 import { useThemeAttrs } from '@cocokits/vue-core';
-import { omit } from '../internal/record';
+import { omit, withoutEmptyName } from '../internal/record';
 import { PopoverContent } from '../popover';
 import DatePickerCalendar from './DatePickerCalendar.vue';
 import { useDatePickerContext } from './date-picker.context';
@@ -56,7 +56,7 @@ const bound = computed(() => {
   const { class: own, 'aria-label': label } = getContentProps(ctx.machine.value);
   return mergeProps(themeAttrs.value.content, omit(attrs, 'class'), {
     class: [own, attrs.class],
-    'aria-label': attrs['aria-label'] ?? label,
+    'aria-label': withoutEmptyName(attrs)['aria-label'] ?? label,
     onFocusout: ctx.onContentFocusout,
   });
 });

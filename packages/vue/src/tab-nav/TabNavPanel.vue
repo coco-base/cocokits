@@ -29,7 +29,7 @@ const bound = computed(() => {
     themeAttrs.value.panel,
     attrs,
     { ...machine.value },
-    labelledBy === undefined ? {} : { 'aria-labelledby': labelledBy },
+    labelledBy ? { 'aria-labelledby': labelledBy } : {},
   );
 });
 const priorityAttrs = ['id', 'role', 'tabindex', 'tabIndex'];

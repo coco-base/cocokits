@@ -58,7 +58,7 @@ const bound = computed(() => {
     ),
     omit(toVueListeners(machine), 'onKeydown'),
     {
-      'aria-label': props.ariaLabel,
+      'aria-label': props.ariaLabel || machine['aria-label'],
       placeholder: props.placeholder,
       onKeydown,
       onMousedown: (event: MouseEvent) => {

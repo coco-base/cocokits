@@ -2,6 +2,7 @@
 import { mergeProps, useAttrs } from 'vue';
 import { calendarAnatomy, type CalendarGridState } from '@cocokits/machines/calendar';
 import { useThemeAttrs } from '@cocokits/vue-core';
+import { withoutEmptyName } from '../internal/record';
 import CalendarGridBody from './CalendarGridBody.vue';
 import CalendarGridHead from './CalendarGridHead.vue';
 import CalendarScope from './internal/CalendarScope.vue';
@@ -29,7 +30,11 @@ const ctx = useCalendarContext('CalendarGrid');
 const themeAttrs = useThemeAttrs(calendarAnatomy);
 const attrs = useAttrs();
 const bound = (grid: CalendarGridState): Record<string, unknown> =>
-  mergeProps(themeAttrs.value.grid, attrs, withAuthorName(toCalendarVueProps(ctx.parts.value.grid(grid)), attrs));
+  mergeProps(
+    themeAttrs.value.grid,
+    withoutEmptyName(attrs),
+    withAuthorName(toCalendarVueProps(ctx.parts.value.grid(grid)), attrs),
+  );
 </script>
 
 <template>

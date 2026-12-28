@@ -129,7 +129,7 @@ describe('DatePicker config', () => {
 
   it('lets the own aria-label of the trigger and the popup win over labels, and takes labels again without it', async () => {
     const user = userEvent.setup();
-    const own = ref<string | undefined>('own');
+    const own = ref<string | null | undefined>('own');
     mountView(() =>
       picker({ labels: { openCalendar: 'Open it', calendar: 'Days' } }, () => [
         h(DatePickerTrigger, { 'aria-label': own.value }),
@@ -149,5 +149,10 @@ describe('DatePicker config', () => {
     own.value = undefined;
     await nextTick();
     expect(names()).toEqual(['Open it', 'Days']);
+    for (const none of ['', null]) {
+      own.value = none;
+      await nextTick();
+      expect(names()).toEqual(['Open it', 'Days']);
+    }
   });
 });

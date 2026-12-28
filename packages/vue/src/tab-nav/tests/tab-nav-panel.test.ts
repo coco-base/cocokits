@@ -128,4 +128,10 @@ describe('TabNav panel mode', () => {
     expect(screen.getByRole('tablist').tagName).toBe('UL');
     expect(screen.getByRole('tabpanel').tagName).toBe('SECTION');
   });
+
+  it.each(['', null])('keeps the label of the active link with the aria-labelledby %o', (none) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    mountView(() => [h(TabNavPanel, { id: 'p', hasActiveLink: true, 'aria-labelledby': none }, () => 'x')]);
+    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('p-tab');
+  });
 });
