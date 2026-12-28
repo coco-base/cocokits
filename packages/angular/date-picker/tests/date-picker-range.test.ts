@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckDatePickerImports, type DateRange } from '../index';
-import { content, dayButton, frames, segment, shown, stubOverlayApis, trigger, ymd } from './fixtures';
+import { content, dayButton, frames, root, segment, shown, stubOverlayApis, trigger, ymd } from './fixtures';
 
 const imports = [...CckDatePickerImports];
 const day = (iso: string) => new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8)));
@@ -237,5 +237,39 @@ describe('DatePicker locale', () => {
     await user.click(cell ?? cells[20]);
     const { value } = onChange.mock.calls[0]?.[0] as { value: Date };
     expect(value.getFullYear()).toBe(2026);
+  });
+});
+
+describe('DateRangePicker with a blocked day in the range', () => {
+  it.each([
+    { name: 'refuses the range', attribute: '', reported: [], invalid: true },
+    {
+      name: 'takes the range with allowNonContiguousRanges',
+      attribute: 'allowNonContiguousRanges',
+      reported: [['2026-12-09', '2026-12-13']],
+      invalid: false,
+    },
+  ])('$name', async ({ attribute, reported, invalid }) => {
+    const user = userEvent.setup();
+    const ranges: (string | null)[][] = [];
+    const { fixture } = await render(
+      `<cck-date-range-picker aria-label="Trip" locale="en-US" touched [value]="v" [isDateUnavailable]="isEleventh" ${attribute}
+        (valueChange)="onChange($event)" />`,
+      {
+        imports,
+        componentProperties: {
+          v: { start: day('2026-12-10'), end: day('2026-12-12') },
+          isEleventh: (date: Date) => date.getDate() === 11,
+          onChange: (range: DateRange | null) => ranges.push([ymd(range?.start), ymd(range?.end)]),
+        },
+      },
+    );
+    await fixture.whenStable();
+    expect(root().hasAttribute('data-invalid')).toBe(invalid);
+    await user.click(trigger());
+    await frames();
+    await user.click(dayButton('2026-12-09'));
+    await user.click(dayButton('2026-12-13'));
+    expect(ranges).toEqual(reported);
   });
 });
