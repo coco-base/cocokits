@@ -1,7 +1,7 @@
 'use client';
 
 import { isValidElement, useContext, useRef, useState, type KeyboardEvent, type ReactElement, type Ref } from 'react';
-import { createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
+import { childKeepsFocus, createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
 import { captureFocusReturn, connectFocusGuards, scheduleFocus } from '@cocokits/cdk/focus';
 import { startOverlayPosition } from '@cocokits/cdk/positioning';
 import {
@@ -130,7 +130,7 @@ function MenuContentLayer({
     const cancelFocus = scheduleFocus(doc, () => {
       const initial = takeInitialFocus();
       // A pointer opened the submenu: the focus stays where it is.
-      if (initial === 'none') return;
+      if (initial === 'none' || childKeepsFocus(layer)) return;
       const entries = getEntries();
       const target = initial === 'last' ? entries.at(-1) : entries[0];
       (target ? getItem(target.key) : contentRef.current)?.focus();

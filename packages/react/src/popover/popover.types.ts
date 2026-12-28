@@ -296,7 +296,8 @@ export interface PopoverContentProps
   readonly onInteractOutside?: ((event: PointerDownOutsideEvent | FocusOutsideEvent) => void) | undefined;
   /**
    * Called when the popover opens and the focus is about to move into it. Call `event.preventDefault()` to keep
-   * the focus where it is, or to move it yourself.
+   * the focus where it is, or to move it yourself. It is not called when an inner popover is already open: that one
+   * keeps the focus.
    *
    * @example
    * <Popover.Content onOpenAutoFocus={(event) => { event.preventDefault(); nameInput.current?.focus(); }}>...</Popover.Content>

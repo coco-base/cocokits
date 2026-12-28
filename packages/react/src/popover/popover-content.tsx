@@ -1,7 +1,7 @@
 'use client';
 
 import { isValidElement, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type Ref } from 'react';
-import { createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
+import { childKeepsFocus, createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
 import {
   captureFocusReturn,
   connectFocusGuards,
@@ -172,6 +172,7 @@ function PopoverContentLayer({
       : undefined;
     const unlockScroll = modal ? lockScroll(doc) : undefined;
     const cancelFocus = scheduleFocus(doc, () => {
+      if (childKeepsFocus(layer)) return;
       if (contentRef.current && allowsAutoFocus('focus-open', handlers.current.onOpenAutoFocus)) {
         focusFirst(contentRef.current);
       }
