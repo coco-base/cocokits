@@ -197,7 +197,8 @@ export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>
    */
   readonly readOnly?: boolean | undefined;
   /**
-   * Whether the focus moves to the day with the focus stop after the first render.
+   * Whether the focus moves to the day with the focus stop after the first render. It works at mount only: a later
+   * change does nothing.
    *
    * @defaultValue false
    * @cckSemantic calendar.focusOnMount

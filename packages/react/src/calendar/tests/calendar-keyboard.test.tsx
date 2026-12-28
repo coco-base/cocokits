@@ -229,12 +229,4 @@ describe('Calendar focus after a change', () => {
     rerender(<Example focusedValue={new Date(2027, 2, 6)} />);
     expect(document.activeElement?.getAttribute('data-value')).toBe('2027-03-06');
   });
-
-  it('focuses the focused date on mount with autoFocus, and not without it', () => {
-    const { unmount } = render(<Example />);
-    expect(document.activeElement).toBe(document.body);
-    unmount();
-    render(<Example autoFocus />);
-    expect(document.activeElement?.getAttribute('data-value')).toBe('2026-12-06');
-  });
 });

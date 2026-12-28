@@ -25,7 +25,8 @@ export interface CalendarFocus {
 /**
  * Keeps the DOM focus on the focused date: when a cell had the focus and the focused date, the view or the visible
  * month changes (by the user or by the parent), the focus moves to the cell that now holds the focus stop. A focus
- * on a button or outside the calendar stays where it is. `autoFocus` moves the focus there after the first render.
+ * on a button or outside the calendar stays where it is. `autoFocus` moves the focus there once, after the first
+ * render; a later change of it does nothing.
  *
  * @param focusKey - A value that changes when the focused date, the view or the visible month changes.
  * @param autoFocus - Whether to focus the cell after the first render.
@@ -34,6 +35,7 @@ export function useCalendarFocus(focusKey: string, autoFocus: boolean): Calendar
   const rootRef = useRef<HTMLElement | null>(null);
   const cellHadFocus = useRef(false);
   const lastKey = useRef(focusKey);
+  const focusOnMount = useRef(autoFocus);
 
   useIsomorphicLayoutEffect(() => {
     if (lastKey.current === focusKey) return;
@@ -50,8 +52,8 @@ export function useCalendarFocus(focusKey: string, autoFocus: boolean): Calendar
   });
 
   useIsomorphicLayoutEffect(() => {
-    if (autoFocus) focusTabStop(rootRef.current);
-  }, [autoFocus]);
+    if (focusOnMount.current) focusTabStop(rootRef.current);
+  }, []);
 
   return {
     rootRef,
