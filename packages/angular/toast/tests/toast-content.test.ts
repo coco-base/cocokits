@@ -67,6 +67,27 @@ describe('cckToastClose with a bound name', () => {
     await settle();
     expect(name()).toBe('Close');
   });
+
+  it('follows a bound aria-labelledby, and takes the label of the config again when it goes away', async () => {
+    @Component({ imports: [CckToastImports], template: `<button cckToastClose [aria-labelledby]="own()"></button>` })
+    class LabelledClose {
+      readonly own = signal<string | undefined>('own');
+    }
+    const { service } = await setup();
+    const ref = service.openFromComponent(LabelledClose, { duration: 0 });
+    await settle();
+    const names = (): (string | null | undefined)[] => {
+      const close = document.querySelector('.cck-toast__close');
+      return [close?.getAttribute('aria-labelledby'), close?.getAttribute('aria-label')];
+    };
+    expect(names()).toEqual(['own', null]);
+    must(ref.instance).own.set('changed');
+    await settle();
+    expect(names()).toEqual(['changed', null]);
+    must(ref.instance).own.set(undefined);
+    await settle();
+    expect(names()).toEqual([null, 'Close']);
+  });
 });
 
 describe('CckToast.openFromTemplate', () => {
