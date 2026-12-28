@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 describe('Dialog nesting', () => {
-  it('opens a dialog from a dialog inside the outer one; Escape closes the inner only, focus goes back to its trigger and the lock stays', async () => {
+  it('opens a dialog from a dialog next to the outer one; Escape closes the inner only, focus goes back to its trigger and the lock stays', async () => {
     mountView(() => [
       h(DialogRoot, null, () => [
         h(DialogTrigger, null, () => 'Outer'),
@@ -35,7 +35,8 @@ describe('Dialog nesting', () => {
     await userEvent.click(button('Inner'));
     await settle();
     const inner = screen.getByRole('dialog', { name: 'Inner dialog' });
-    expect(outer.contains(inner)).toBe(true);
+    expect(outer.contains(inner)).toBe(false);
+    expect(inner.closest('[popover]')?.parentElement).toBe(document.body);
     await userEvent.keyboard('{Escape}');
     await settle();
     expect(screen.queryByRole('dialog', { name: 'Inner dialog' })).toBeNull();

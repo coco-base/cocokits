@@ -106,7 +106,7 @@ function onClose(event: Event): void {
   if (!dialog) return;
   scheduleFocus(dialog.ownerDocument, () => {
     if (!ctx.open.value || !dialog.isConnected || dialog.open) return;
-    if (openedModal) showModalDialog(dialog);
+    if (openedModal) showModalDialog(dialog, { keepOrder: true });
     else dialog.show();
   });
 }
@@ -349,7 +349,11 @@ watch(
 </script>
 
 <template>
-  <Portal :open="ctx.mounted.value" :get-trigger="() => ctx.triggerElement.value ?? opener">
+  <Portal
+    :open="ctx.mounted.value"
+    :get-trigger="() => ctx.triggerElement.value ?? opener"
+    :dialog="ctx.modal.value ? 'modal' : 'non-modal'"
+  >
     <Primitive :ref="setContent" v-bind="bound" as="dialog" :priority-attrs="priorityAttrs">
       <slot />
     </Primitive>
