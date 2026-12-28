@@ -1,6 +1,7 @@
 import { containsDeep } from '@cocokits/utils';
 import { deepActiveElement } from '../deep-active-element';
 import { dropWaitingMove, moveFocusInFrame } from './frame-focus';
+import { focusFirst } from './tabbables';
 
 /** Options of {@link captureFocusReturn}. */
 export interface FocusReturnOptions {
@@ -38,6 +39,7 @@ export interface FocusReturn {
    * @remarks
    * Such an overlay is the menu whose item opened a dialog, or the dialog that this one replaced. The newest one that
    * still has its element counts. When there is none, focus goes to the body of its document.
+   * When a dialog opened after this one and nothing has the focus, focus goes into that dialog.
    * It does nothing when the user already moved focus to another element outside the overlay, such as a button they clicked.
    *
    * In a frame it never takes focus out of the page around the frame. The return then waits, also after `destroy()`.
@@ -92,6 +94,22 @@ function standForLater(self: Pending, doc: Document): void {
 function resolveTarget(self: Pending): HTMLElement | null {
   const newestFirst = [...self.standIns].sort((a, b) => b.order - a.order);
   return [self, ...newestFirst].reduce<HTMLElement | null>((found, pending) => found ?? pending.getTarget(), null);
+}
+
+/** The newest open `<dialog>` that opened after this overlay and does not go away with it. */
+function laterDialog(self: Pending, doc: Document): HTMLElement | undefined {
+  const own = self.getContent();
+  return [...pendingIn(doc)]
+    .filter((other) => other.order > self.order)
+    .map((other) => other.getContent() as HTMLElement | null)
+    .findLast((content): content is HTMLDialogElement =>
+      Boolean(
+        content?.isConnected &&
+        content.matches('dialog[open]') &&
+        content.dataset['state'] !== 'closed' &&
+        !(own && containsDeep(own, content)),
+      ),
+    );
 }
 
 /** Whether the user moved focus to a focusable element outside the overlay content. */
@@ -154,8 +172,12 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
       standForLater(self, doc);
       if (movedAway(doc, deepActiveElement(doc), self.getContent())) return;
       moveFocusInFrame(doc.body, () => {
+        // A dialog that is not modal cannot take the focus while this one still blocks the page, and it closes when
+        // the focus goes to an element outside it.
+        const later = laterDialog(self, doc);
         const target = resolveTarget(self);
-        if (target) target.focus();
+        if (later) focusFirst(later);
+        else if (target) target.focus();
         else {
           // The body is not focusable by itself: blur what still has focus so the document falls back to it.
           (deepActiveElement(doc) as HTMLElement | null)?.blur();

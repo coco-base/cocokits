@@ -279,4 +279,65 @@ describe('captureFocusReturn when an overlay opened another one', () => {
     dialogBack.restore();
     expect(document.activeElement).toBe(document.body);
   });
+
+  /** A closing dialog and a `<dialog>` that opened while it was still shown, so it could not take the focus. */
+  function replaced(next: string): { restoreFirst: () => void; restoreNext: () => void } {
+    const { byId } = mount(
+      `<button id="page">p</button><dialog id="first" open><button id="in">i</button></dialog>${next}`,
+    );
+    byId('page').focus();
+    const capture = (id: string): ReturnType<typeof captureFocusReturn> => {
+      const content = byId(id);
+      return captureFocusReturn({ getTrigger: () => null, getContent: () => content, restoreTo: 'opener' });
+    };
+    const first = capture('first');
+    byId('in').focus();
+    const second = capture('next');
+    byId('first').remove();
+    return {
+      restoreFirst: () => {
+        first.restore();
+      },
+      restoreNext: () => {
+        second.restore();
+      },
+    };
+  }
+
+  it.each([
+    ['its first control', '<dialog id="next" open><button id="n1">1</button><button id="n2">2</button></dialog>', 'n1'],
+    [
+      'its `autofocus` element',
+      '<dialog id="next" open><button id="n1">1</button><button id="n2" autofocus>2</button></dialog>',
+      'n2',
+    ],
+  ])('moves the focus into a dialog that replaced this one and has no focus yet: to %s', (_name, next, expected) => {
+    const { restoreFirst, restoreNext } = replaced(next);
+    restoreFirst();
+    expect(document.activeElement?.id).toBe(expected);
+    restoreNext();
+    expect(document.activeElement?.id).toBe('page');
+  });
+
+  it.each([
+    ['closed', '<dialog id="next"><button>1</button></dialog>'],
+    ['closing', '<dialog id="next" open data-state="closed"><button>1</button></dialog>'],
+    ['not a dialog', '<div id="next"><button>1</button></div>'],
+  ])('returns the focus when the overlay opened later is %s', (_name, next) => {
+    replaced(next).restoreFirst();
+    expect(document.activeElement?.id).toBe('page');
+  });
+
+  it('returns the focus when the dialog opened later is inside this one', () => {
+    const { byId } = mount(
+      '<button id="page">p</button><dialog id="first" open><dialog id="next" open><button>1</button></dialog></dialog>',
+    );
+    byId('page').focus();
+    const [first] = ['first', 'next'].map((id) =>
+      captureFocusReturn({ getTrigger: () => null, getContent: () => byId(id), restoreTo: 'opener' }),
+    );
+    byId('page').blur();
+    first?.restore();
+    expect(document.activeElement?.id).toBe('page');
+  });
 });
