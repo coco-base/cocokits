@@ -1,23 +1,18 @@
-import { isShadowRoot } from '@cocokits/utils';
+import { containsDeep } from '@cocokits/utils';
+import { deepActiveElement } from '../deep-active-element';
+import { modalsAbove, openModals, rememberModal } from '../modal-dialog';
+import { rememberDialogTrigger } from '../overlay-triggers';
+import { closeNativeDialog } from './frame-focus';
 
-/** The dialogs this module opened, per document: a page cannot search the shadow roots it does not know. */
-const opened = new WeakMap<Document, readonly WeakRef<HTMLDialogElement>[]>();
-
-/**
- * The other open modal dialogs: those this module opened, and those of other code in the roots around the dialog.
- */
-export function otherModals(dialog: HTMLDialogElement): Set<HTMLDialogElement> {
-  const found = new Set<HTMLDialogElement>();
-  const add = (other: HTMLDialogElement | undefined): void => {
-    if (other && other !== dialog && other.isConnected && other.matches(':modal')) found.add(other);
-  };
-  opened.get(dialog.ownerDocument)?.forEach((ref) => {
-    add(ref.deref());
-  });
-  for (let root: Node | null = dialog.getRootNode(); root; root = isShadowRoot(root) ? root.host.getRootNode() : null) {
-    (root as ParentNode).querySelectorAll<HTMLDialogElement>('dialog[open]').forEach(add);
-  }
-  return found;
+/** Options of {@link showModalDialog}. */
+export interface ShowModalDialogOptions {
+  /**
+   * Whether the dialog goes back to the place it had, below the dialogs that opened after it. Set it to show a dialog
+   * again after a close that was refused.
+   * @defaultValue false
+   * @internal
+   */
+  readonly keepOrder?: boolean | undefined;
 }
 
 /**
@@ -31,6 +26,91 @@ function refreshBlocked(dialog: HTMLDialogElement): void {
   dialog.removeAttribute('inert');
 }
 
+const FOCUS_EVENTS = ['focus', 'focusin', 'blur', 'focusout'] as const;
+
+const stopEvent = (event: Event): void => {
+  event.stopImmediatePropagation();
+};
+
+/** Keeps the one `close` event of a dialog that is shown again at once away from the page. */
+function swallowClose(dialog: HTMLDialogElement): void {
+  // The event does not leave a shadow tree, and it reaches only the dialog when that left the document.
+  const targets = [dialog.ownerDocument.defaultView, dialog.getRootNode(), dialog];
+  const onClose = (event: Event): void => {
+    if (event.composedPath()[0] !== dialog) return;
+    event.stopImmediatePropagation();
+    targets.forEach((target) => target?.removeEventListener('close', onClose, true));
+  };
+  targets.forEach((target) => target?.addEventListener('close', onClose, true));
+}
+
+/** Puts one dialog on top without moving it in the document, with the popovers that are open in it. */
+function putOnTop(dialog: HTMLDialogElement): void {
+  const popovers = [...dialog.querySelectorAll<HTMLElement>('[popover]')].filter((popover) =>
+    popover.matches(':popover-open'),
+  );
+  if (dialog.open) {
+    swallowClose(dialog);
+    closeNativeDialog(dialog);
+  }
+  dialog.showModal();
+  popovers.forEach((popover) => {
+    popover.hidePopover();
+    popover.showPopover();
+  });
+}
+
+/**
+ * Shows modal dialogs again on top, in the given order. They stay where they are in the document: a move would load an
+ * iframe again and lose scroll positions. The page sees no `close` and no focus event, and the focus stays where it was.
+ */
+function showOnTop(dialogs: readonly HTMLDialogElement[]): void {
+  const doc = dialogs[0]?.ownerDocument;
+  if (!doc) return;
+  const active = deepActiveElement(doc) as HTMLElement | null;
+  const view = doc.defaultView;
+  // An overlay that closes when the focus leaves it must not see the focus move through the dialogs.
+  FOCUS_EVENTS.forEach((name) => view?.addEventListener(name, stopEvent, true));
+  try {
+    dialogs.forEach(putOnTop);
+    openModals(doc).slice(0, -1).forEach(refreshBlocked);
+    if (dialogs.some((dialog) => containsDeep(dialog, active))) active?.focus({ preventScroll: true });
+  } finally {
+    FOCUS_EVENTS.forEach((name) => view?.removeEventListener(name, stopEvent, true));
+  }
+}
+
+/** The fullscreen element, looking through open shadow roots: the document names only the host of a shadow tree. */
+function deepFullscreenElement(doc: Document): Element | null {
+  let element = doc.fullscreenElement;
+  while (element?.shadowRoot?.fullscreenElement) element = element.shadowRoot.fullscreenElement;
+  return element;
+}
+
+/** The documents that are followed. One listener stays for each document: it does nothing while no dialog is open. */
+const followed = new WeakSet<Document>();
+
+/**
+ * Shows the open modal dialogs again when an element goes fullscreen, because a browser may draw it over them. The
+ * dialog that holds the element, and the dialogs below that one, stay as they are.
+ */
+function followFullscreen(doc: Document): void {
+  if (followed.has(doc)) return;
+  followed.add(doc);
+  let last = deepFullscreenElement(doc);
+  const onChange = (): void => {
+    const fullscreen = deepFullscreenElement(doc);
+    // Older Safari fires both events for one change.
+    if (fullscreen && fullscreen !== last) {
+      const dialogs = openModals(fullscreen);
+      showOnTop(dialogs.slice(dialogs.findLastIndex((dialog) => containsDeep(dialog, fullscreen)) + 1));
+    }
+    last = fullscreen;
+  };
+  // Capture: before the overlay hosts move into the fullscreen element, so they are drawn above the dialogs.
+  for (const name of ['fullscreenchange', 'webkitfullscreenchange']) doc.addEventListener(name, onChange, true);
+}
+
 /**
  * Opens a `<dialog>` with `showModal()` and makes sure that the modal dialogs below it are blocked. Use it instead of
  * `showModal()` when a dialog can open from another one.
@@ -42,19 +122,26 @@ function refreshBlocked(dialog: HTMLDialogElement): void {
  * It knows every dialog it opened, and it finds the other open modal dialogs in the document and in the shadow roots
  * around the dialog. A dialog that other code opened in another shadow root is not found.
  *
- * The function leaves no attribute behind, and in other browsers it has no effect beyond `showModal()`.
+ * When an element goes fullscreen, a browser may draw it over the open modal dialogs. They are then shown again on top,
+ * in their order and without an event. The dialog that holds the element stays below it.
+ *
+ * The function leaves no attribute behind.
  *
  * @param dialog - The dialog to open. It must be in the document and closed, as for `showModal()`.
+ * @param options - The place of the dialog among the open ones.
  * @example
  * const dialog = document.querySelector<HTMLDialogElement>('#confirm')!;
  * showModalDialog(dialog);
  */
-export function showModalDialog(dialog: HTMLDialogElement): void {
+export function showModalDialog(dialog: HTMLDialogElement, options: ShowModalDialogOptions = {}): void {
+  rememberDialogTrigger(dialog);
+  followFullscreen(dialog.ownerDocument);
+  const above = options.keepOrder ? modalsAbove(dialog) : [];
+  if (above.length > 0) {
+    showOnTop([dialog, ...above]);
+    return;
+  }
   dialog.showModal();
-  const others = otherModals(dialog);
-  opened.set(
-    dialog.ownerDocument,
-    [...others, dialog].map((known) => new WeakRef(known)),
-  );
-  others.forEach(refreshBlocked);
+  rememberModal(dialog);
+  openModals(dialog).slice(0, -1).forEach(refreshBlocked);
 }

@@ -32,11 +32,12 @@ export interface FocusReturnOptions {
 /** Returns focus to the trigger when an overlay closes. */
 export interface FocusReturn {
   /**
-   * Focuses the trigger or the opener. When it is gone, focus goes to the trigger of the overlay that had focus when
-   * this one opened.
+   * Focuses the trigger or the opener. When it is gone, focus goes to the trigger or the opener of an overlay that
+   * opened before this one and closed while this one was open.
    *
    * @remarks
-   * Such an overlay is the menu whose item opened a dialog. When there is none, focus goes to the body of its document.
+   * Such an overlay is the menu whose item opened a dialog, or the dialog that this one replaced. The newest one that
+   * still has its element counts. When there is none, focus goes to the body of its document.
    * It does nothing when the user already moved focus to another element outside the overlay, such as a button they clicked.
    *
    * In a frame it never takes focus out of the page around the frame. The return then waits, also after `destroy()`.
@@ -59,8 +60,10 @@ interface Pending {
   /** The order of the capture; an overlay opened from this one has a higher one. */
   readonly order: number;
   readonly getContent: () => Element | null;
-  /** Gives it the element that stands for its own target when that is gone. */
-  readonly standIn: (target: () => HTMLElement | null) => void;
+  /** Its own target, or `null` when that is not in the document. */
+  readonly getTarget: () => HTMLElement | null;
+  /** The overlays that opened before this one and closed while it was open: their targets stand for its own. */
+  readonly standIns: Set<Pending>;
 }
 
 const pendingReturns = new WeakMap<Document, Set<Pending>>();
@@ -73,18 +76,22 @@ function pendingIn(doc: Document): Set<Pending> {
 }
 
 /**
- * The overlay that has focus now and was opened while this one was open, such as a dialog that an item of this menu
- * opened. Pending returns whose content left the document are dropped: they can never hold focus again.
+ * Lets the target of a closing overlay stand for the targets of the overlays opened after it, such as a dialog that an
+ * item of this menu opened. Pending returns whose content left the document are dropped: they can never hold focus again.
  */
-function openedFrom(self: Pending, doc: Document, active: Element): Pending | undefined {
+function standForLater(self: Pending, doc: Document): void {
   const set = pendingIn(doc);
-  let found: Pending | undefined;
   for (const other of set) {
     const content = other.getContent();
     if (content && !content.isConnected) set.delete(other);
-    else if (other.order > self.order && content && containsDeep(content, active)) found = other;
+    else if (other.order > self.order) [self, ...self.standIns].forEach((standIn) => other.standIns.add(standIn));
   }
-  return found;
+}
+
+/** The own target, else the newest target that is still in the document among the stand-ins. */
+function resolveTarget(self: Pending): HTMLElement | null {
+  const newestFirst = [...self.standIns].sort((a, b) => b.order - a.order);
+  return [self, ...newestFirst].reduce<HTMLElement | null>((found, pending) => found ?? pending.getTarget(), null);
 }
 
 /** Whether the user moved focus to a focusable element outside the overlay content. */
@@ -122,18 +129,14 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
   const remembered = options.document ?? first?.ownerDocument ?? options.getContent?.()?.ownerDocument ?? null;
   const opener = options.restoreTo === 'opener' ? captureOpener(remembered) : null;
   let destroyed = false;
-  let standIn: () => HTMLElement | null = () => null;
-  /** The target when it is still in the document, else the element that stands for it. */
-  const resolve = (): HTMLElement | null => {
-    const target = opener ?? options.getTrigger();
-    return target?.isConnected ? target : standIn();
-  };
   const self: Pending = {
     order: (captures += 1),
     getContent: () => options.getContent?.() ?? null,
-    standIn: (target) => {
-      standIn = target;
+    getTarget: () => {
+      const target = opener ?? options.getTrigger();
+      return target?.isConnected ? target : null;
     },
+    standIns: new Set(),
   };
   if (remembered) {
     dropWaitingMove(remembered);
@@ -148,14 +151,10 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
       settle();
       const doc = (opener ?? options.getTrigger())?.ownerDocument ?? remembered;
       if (!doc) return;
-      const active = deepActiveElement(doc);
-      if (movedAway(doc, active, self.getContent())) {
-        // The focus is in an overlay opened from this one: when its own target goes, this target stands for it.
-        if (active) openedFrom(self, doc, active)?.standIn(resolve);
-        return;
-      }
+      standForLater(self, doc);
+      if (movedAway(doc, deepActiveElement(doc), self.getContent())) return;
       moveFocusInFrame(doc.body, () => {
-        const target = resolve();
+        const target = resolveTarget(self);
         if (target) target.focus();
         else {
           // The body is not focusable by itself: blur what still has focus so the document falls back to it.

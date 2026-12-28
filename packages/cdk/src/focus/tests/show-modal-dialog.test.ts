@@ -90,4 +90,73 @@ describe('showModalDialog', () => {
     outer.remove();
     expect(refreshedBy(byId('e'), outer)).toEqual([]);
   });
+
+  describe('with keepOrder, after a refused close', () => {
+    const dialogs = (): HTMLDialogElement[] => {
+      const { byId } = mount(
+        '<dialog id="a"><button id="a1">a</button></dialog><dialog id="b"><button id="b1">b</button><input id="b2" /></dialog><dialog id="c"></dialog>',
+      );
+      return ['a', 'b', 'c'].map((id) => byId(id) as HTMLDialogElement);
+    };
+    let shown: string[] = [];
+    beforeEach(() => {
+      shown = [];
+      HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+        this.setAttribute('open', '');
+        this.setAttribute('data-modal', '');
+        shown.push(this.id);
+        this.querySelector('button')?.focus();
+      };
+      HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+        this.removeAttribute('open');
+        this.removeAttribute('data-modal');
+      };
+    });
+    afterEach(() => {
+      Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
+    });
+
+    it('puts the dialog below those that opened after it, also when they opened while it was closed', () => {
+      const [a, b, c] = dialogs().map(must) as [HTMLDialogElement, HTMLDialogElement, HTMLDialogElement];
+      showModalDialog(a);
+      showModalDialog(b);
+      a.close();
+      showModalDialog(c);
+      shown = [];
+      showModalDialog(a, { keepOrder: true });
+      expect(shown).toEqual(['a', 'b', 'c']);
+      b.close();
+      shown = [];
+      showModalDialog(b, { keepOrder: true });
+      expect(shown).toEqual(['b', 'c']);
+    });
+
+    it('keeps the focus in the newest dialog and lets the page see no focus event', () => {
+      const [a, b] = dialogs().map(must) as [HTMLDialogElement, HTMLDialogElement];
+      showModalDialog(a);
+      showModalDialog(b);
+      const input = must(b.querySelector('input'));
+      input.focus();
+      a.close();
+      const seen = vi.fn();
+      document.addEventListener('focusin', seen, true);
+      showModalDialog(a, { keepOrder: true });
+      expect(document.activeElement).toBe(input);
+      expect(seen).not.toHaveBeenCalled();
+      a.querySelector('button')?.focus();
+      expect(seen).toHaveBeenCalledTimes(1);
+      document.removeEventListener('focusin', seen, true);
+    });
+
+    it('just opens the dialog when none opened after it', () => {
+      const [a, b] = dialogs().map(must) as [HTMLDialogElement, HTMLDialogElement];
+      showModalDialog(a);
+      showModalDialog(b);
+      b.close();
+      shown = [];
+      showModalDialog(b, { keepOrder: true });
+      expect(shown).toEqual(['b']);
+      expect(document.activeElement).toBe(b.querySelector('button'));
+    });
+  });
 });

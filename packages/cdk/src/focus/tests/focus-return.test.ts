@@ -228,4 +228,55 @@ describe('captureFocusReturn when an overlay opened another one', () => {
     expect(reads).toBe(0);
     expect(document.activeElement).toBe(byId('close'));
   });
+
+  /** Every order of the items. */
+  const orders = (items: string[]): string[][] =>
+    items.length < 2
+      ? [items]
+      : items.flatMap((item) => orders(items.filter((other) => other !== item)).map((rest) => [item, ...rest]));
+
+  it.each([...orders(['a', 'b', 'c']), ...orders(['a', 'b', 'c', 'd'])].map((order) => [order.join(' '), order]))(
+    'returns step by step to what is still there when dialogs opened from each other close in the order %s',
+    (_name, order) => {
+      mount('<button id="page">page</button>');
+      const ids = [...order].sort();
+      const find = (id: string): HTMLElement | null => document.getElementById(id);
+      find('page')?.focus();
+      const returns = new Map<string, ReturnType<typeof captureFocusReturn>>();
+      for (const id of ids) {
+        returns.set(
+          id,
+          captureFocusReturn({ getTrigger: () => null, getContent: () => find(id), restoreTo: 'opener', document }),
+        );
+        mount(`<div id="${id}"><button id="${id}1">x</button></div>`);
+        find(`${id}1`)?.focus();
+      }
+      for (const id of order) {
+        const back = returns.get(id);
+        const hadFocus = find(id)?.contains(document.activeElement);
+        find(id)?.remove();
+        back?.restore();
+        back?.destroy();
+        const below = ids.filter((other) => other < id && find(other)).at(-1);
+        if (hadFocus) expect(document.activeElement?.id).toBe(below ? `${below}1` : 'page');
+      }
+      expect(document.activeElement?.id).toBe('page');
+    },
+  );
+
+  it('gives no stand-in for an overlay whose return was destroyed', () => {
+    const { byId } = mount(
+      '<button id="t">t</button><div id="menu"><button id="item">i</button></div><div id="dialog"><button id="close">x</button></div>',
+    );
+    const menuBack = captureFocusReturn({ getTrigger: () => byId('t'), getContent: () => byId('menu') });
+    byId('item').focus();
+    const dialog = byId('dialog');
+    const dialogBack = captureFocusReturn({ getTrigger: () => null, getContent: () => dialog, restoreTo: 'opener' });
+    byId('close').focus();
+    menuBack.destroy();
+    menuBack.restore();
+    byId('menu').remove();
+    dialogBack.restore();
+    expect(document.activeElement).toBe(document.body);
+  });
 });

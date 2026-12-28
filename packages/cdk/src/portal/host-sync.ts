@@ -1,5 +1,6 @@
 import type { Direction } from '@cocokits/shared';
 import { composedParent, isShadowRoot } from '@cocokits/utils';
+import { liveTrigger } from '../overlay-triggers';
 
 /** @internal One live host and what it mirrors. */
 export interface HostEntry {
@@ -45,7 +46,7 @@ function setAttributeIfChanged(host: HTMLElement, name: string, value: string | 
 /** @internal Copies the direction and the modes of the trigger onto the host. */
 export function syncHost(entry: HostEntry): void {
   setAttributeIfChanged(entry.host, 'dir', entry.getDirection());
-  const trigger = entry.getTrigger();
+  const trigger = liveTrigger(entry.getTrigger());
   if (!trigger) return;
   for (const name of entry.modeAttrNames) {
     setAttributeIfChanged(entry.host, `data-${name}`, resolveMode(trigger, name));
@@ -58,7 +59,7 @@ function observe(doc: Document, sync: DocumentSync): void {
   const targets = new Set<Node>([doc]);
   for (const entry of sync.entries) {
     entry.modeAttrNames.forEach((name) => attributeFilter.add(`data-${name}`));
-    const root = entry.getTrigger()?.getRootNode();
+    const root = liveTrigger(entry.getTrigger())?.getRootNode();
     if (root && isShadowRoot(root)) targets.add(root);
   }
   for (const target of targets) {
