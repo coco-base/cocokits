@@ -2,7 +2,13 @@ import { CckTimePicker } from './time-picker';
 import { CckTimePickerTriggerIcon } from './time-picker-trigger-icon';
 
 export { CckTimePicker } from './time-picker';
-export type { TimePickerChangeDetails, TimePickerChangeReason, TimePickerOptionSelectedDetails } from './time-picker';
+export type {
+  TimePickerChangeDetails,
+  TimePickerChangeReason,
+  TimePickerOpenChangeDetails,
+  TimePickerOpenChangeReason,
+  TimePickerOptionSelectedDetails,
+} from './time-picker';
 export type {
   TimePickerInterval,
   TimePickerLabels,

@@ -340,7 +340,7 @@ const rows: readonly HostRow[] = [
     host: 'cck-time-picker',
     imports: CckTimePickerImports,
     markup:
-      '<cck-time-picker aria-label="x" name="n" form="f" locale="en-US" labels="l" min="09:00" max="17:00" granularity="second" hourCycle="12" interval="15m" side="bottom" align="start" opened value="v" disabled readonly required invalid />',
+      '<cck-time-picker aria-label="x" name="n" form="f" locale="en-US" labels="l" min="09:00" max="17:00" granularity="second" hourCycle="12" interval="15m" side="bottom" align="start" opened disableClose closePredicate="p" value="v" disabled readonly required invalid />',
     check: [
       'name',
       'form',
@@ -354,6 +354,8 @@ const rows: readonly HostRow[] = [
       'side',
       'align',
       'opened',
+      'disableclose',
+      'closepredicate',
       'value',
       'disabled',
       'readonly',

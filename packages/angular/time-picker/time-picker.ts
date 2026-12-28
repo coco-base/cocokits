@@ -5,6 +5,7 @@ import {
   ViewContainerRef,
   ViewEncapsulation,
   afterRenderEffect,
+  booleanAttribute,
   computed,
   contentChild,
   effect,
@@ -46,9 +47,11 @@ import {
   type TimePickerEvent,
   type TimePickerInterval,
   type TimePickerLabels,
+  type TimePickerOpenReason,
   type TimePickerOption,
   type TimePickerOptionConfig,
   type TimePickerProps,
+  type TimePickerTransition,
   type TimePickerValueReason,
 } from '@cocokits/machines/time-picker';
 import type { TimeFieldProps } from '@cocokits/machines/time-field';
@@ -73,6 +76,19 @@ export type TimePickerChangeDetails = ChangeDetails<TimePickerChangeReason> & {
   /** The new value: a new Date, or null when every segment was cleared. */
   readonly value: Date | null;
 };
+
+/**
+ * Why the list of a Time picker opened or closed.
+ * @cckValue 'trigger' - The user opened or closed the list with the trigger, or opened it with a key on a segment.
+ * @cckValue 'escape' - The user pressed Escape.
+ * @cckValue 'outside-press' - The user pressed outside the picker and the list.
+ * @cckValue 'select' - The user chose a time.
+ * @cckValue 'blur' - The list closed without a choice, as Tab does, or Enter with nothing highlighted.
+ */
+export type TimePickerOpenChangeReason = TimePickerOpenReason;
+
+/** What `closePredicate` receives: an object with the `reason` why the list is about to close, and the `event` behind it. */
+export type TimePickerOpenChangeDetails = ChangeDetails<TimePickerOpenChangeReason>;
 
 /** What the `optionSelected` output sends: the time that the user chose in the list. */
 export interface TimePickerOptionSelectedDetails {
@@ -120,6 +136,8 @@ export interface TimePickerOptionSelectedDetails {
     '[attr.side]': 'null',
     '[attr.align]': 'null',
     '[attr.opened]': 'null',
+    '[attr.disableclose]': 'null',
+    '[attr.closepredicate]': 'null',
   },
   templateUrl: './time-picker.html',
 })
@@ -142,6 +160,28 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
    * @cckParity Emits a `boolean`; it carries no reason.
    */
   readonly openedChange = output<boolean>();
+
+  /**
+   * Whether Escape and a press outside keep the list open. The trigger, a choice, `close()` and a focus leave still close it. When not set, they close the list.
+   * @remarks It runs before `closePredicate`. A list that Escape cannot close is harder to leave with the keyboard, so use this input with care.
+   * @example
+   * <cck-time-picker disableClose aria-label="Start" />
+   * @cckParity Only this framework has this member.
+   * @cckSemantic none
+   * @defaultValue false
+   */
+  readonly disableClose = input(false, { transform: booleanAttribute });
+
+  /**
+   * A function that decides whether a close that the user starts happens. Return `false` to keep the list open. When not set, every close happens.
+   * @remarks It runs after `disableClose`, for the trigger, Escape, a press outside and a choice (`'select'`). A refused choice keeps the list open, but its value is written and reported. It does not run for `close()`, for a change of `opened`, when the picker becomes disabled or read-only, or for a close without a choice that the focus or Tab causes (`'blur'`).
+   * @example
+   * <cck-time-picker [closePredicate]="canClose" aria-label="Start" />
+   * <!-- In the class: canClose = (details: TimePickerOpenChangeDetails) => details.reason !== 'select'; -->
+   * @cckParity Only this framework has this member.
+   * @cckSemantic none
+   */
+  readonly closePredicate = input<((details: TimePickerOpenChangeDetails) => boolean) | undefined>(undefined);
 
   /**
    * Emits when the user chooses a time in the list with a click, Enter or Space, also when it is the time the value already has. It sends the new `value`, after `valueChange` and `openedChange`. It also emits when the list stays open.
@@ -387,7 +427,8 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   /** Focus left the segments and the trigger: an open list closes without a choice. */
   protected override onBlur(): void {
     super.onBlur();
-    this.send({ type: 'LIST.DISMISS', reason: 'blur', event: null });
+    // A press outside is being decided: the focus move it causes must not close the list on its own.
+    if (!this.overlay.focusOutHeld()) this.send({ type: 'LIST.DISMISS', reason: 'blur', event: null });
   }
 
   protected override handleKey(event: KeyboardEvent): boolean {
@@ -398,23 +439,40 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
     return this.fieldRef()?.nativeElement ?? this.rootElement;
   }
 
+  /** Applies an event; `false` when it has no effect or when its close is refused. */
   private readonly send = (event: TimePickerEvent): boolean => {
     this.today.set(new Date());
     const next = transitionTimePicker(this.state(), event);
     if (next === null) return false;
-    if (next.highlight !== undefined) this.highlighted.set(next.highlight ?? undefined);
+    const refused = this.isRefused(next, event);
+    if (!refused && next.highlight !== undefined) this.highlighted.set(next.highlight ?? undefined);
+    // A choice counts also when its close is refused.
     if (next.value !== undefined) this.setValue(next.value, 'option');
-    if (next.open) {
-      // Neither the answer to a write from code nor a close that comes with a lock is a change by the user.
-      const byUser = event.type !== 'OPEN.SYNC' && !this.cannotOpen();
-      this.setOpen(next.open.open);
-      if (byUser) this.openedChange.emit(next.open.open);
-    }
+    if (!refused && next.open) this.applyOpen(next.open.open, event);
     if (next.reveal) this.revealTick.update((tick) => tick + 1);
     if (next.chosen !== undefined) this.optionSelected.emit({ value: new Date(next.chosen) });
     if (next.focus === 'trigger') this.triggerRef()?.nativeElement.focus();
-    return true;
+    return !refused;
   };
+
+  /** Whether the event is an action of the user: neither the answer to a write from code nor what comes with a lock. */
+  private isByUser(event: TimePickerEvent): boolean {
+    return event.type !== 'OPEN.SYNC' && !this.cannotOpen();
+  }
+
+  /** Whether `disableClose` or `closePredicate` refuses the close. A `blur` is never refused. */
+  private isRefused({ open }: TimePickerTransition, event: TimePickerEvent): boolean {
+    if (!open || open.open || open.reason === 'blur' || !this.isByUser(event)) return false;
+    const { reason } = open;
+    if (this.disableClose() && (reason === 'escape' || reason === 'outside-press')) return true;
+    return this.closePredicate()?.({ reason, event: 'event' in event ? event.event : null }) === false;
+  }
+
+  private applyOpen(open: boolean, event: TimePickerEvent): void {
+    const byUser = this.isByUser(event);
+    this.setOpen(open);
+    if (byUser) this.openedChange.emit(open);
+  }
 
   private setOpen(open: boolean): void {
     this.knownOpen = open;

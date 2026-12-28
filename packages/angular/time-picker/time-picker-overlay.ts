@@ -35,7 +35,7 @@ export interface TimePickerOverlayOptions {
   readonly align: Signal<OverlayAlign>;
   /** Tells the picker the side and align the positioning module settled on. */
   readonly setPlacement: (placement: { side: OverlaySide; align: OverlayAlign } | null) => void;
-  /** Applies a machine event; false when it took no effect. */
+  /** Applies a machine event; false when it took no effect or was refused, so that the layers below stay open. */
   readonly send: (event: TimePickerEvent) => boolean;
   readonly portal: CckPortal;
   readonly zone: ZoneBoundary;
@@ -50,6 +50,8 @@ export interface TimePickerOverlay {
   readonly startDismissLayer: () => void;
   /** Removes the dismiss layer; safe to call when there is none. */
   readonly stopDismissLayer: () => void;
+  /** Whether a press outside is being decided: a blur must not close the list meanwhile. */
+  readonly focusOutHeld: () => boolean;
   /** Stops the presence. */
   readonly destroy: () => void;
 }
@@ -64,6 +66,7 @@ export interface TimePickerOverlay {
  */
 export function createTimePickerOverlay(o: TimePickerOverlayOptions): TimePickerOverlay {
   let dismissal: { readonly layer: DismissLayer; readonly stop: () => void } | null = null;
+  let focusOutHeld = false;
   const injector = inject(Injector);
 
   const presence = createPresence({
@@ -84,7 +87,9 @@ export function createTimePickerOverlay(o: TimePickerOverlayOptions): TimePicker
           o.zone.inside(() => o.send({ type: 'LIST.DISMISS', reason: 'escape', event: intent.event })),
         press: (intent) =>
           o.zone.inside(() => o.send({ type: 'LIST.DISMISS', reason: 'outside-press', event: intent.event })),
-        holdFocusOut: () => undefined,
+        holdFocusOut: (held) => {
+          focusOutHeld = held;
+        },
       }),
     );
     dismissal = created;
@@ -175,6 +180,7 @@ export function createTimePickerOverlay(o: TimePickerOverlayOptions): TimePicker
   return {
     startDismissLayer,
     stopDismissLayer,
+    focusOutHeld: () => focusOutHeld,
     destroy: () => {
       presence.destroy();
     },
