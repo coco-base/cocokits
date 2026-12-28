@@ -12,8 +12,9 @@ import {
   type Ref,
 } from 'react';
 import { coerceDate } from '@cocokits/cdk/date';
-import { createFocusVisit } from '@cocokits/cdk/focus';
+import { connectSegmentInput, createFocusVisit } from '@cocokits/cdk/focus';
 import {
+  completesSegment,
   createSegmentedFieldState,
   getFieldSegments,
   getSegmentProps,
@@ -34,7 +35,6 @@ import type { ChangeDetails } from '@cocokits/shared';
 import { useFormFieldContext } from './form-field-context';
 import { FormHiddenInputs } from './form-hidden-inputs';
 import { mergeProps, withoutReserved } from './merge-props';
-import { takesInput } from './takes-input';
 import { useControlHandle } from './use-control-handle';
 import { useControllableState } from './use-controllable-state';
 import { firstSegment, useControlClaim, useControlReport } from './use-field-control';
@@ -132,8 +132,8 @@ export interface SegmentedFieldHandle<R extends string = never> {
   readonly hiddenInput: ReactElement;
   /** The props of one segment, in React names. Give them to {@link SegmentElement}. */
   readonly getSegmentProps: (segment: FieldSegment) => Readonly<Record<string, unknown>>;
-  /** Handles a native `beforeinput` of a segment: the typed text goes to the engine and the edit is canceled. */
-  readonly onBeforeInput: (event: InputEvent, segment: FieldSegment) => void;
+  /** Sends the text input of an editable segment to the engine. Returns the function that stops it. */
+  readonly connectInput: (element: HTMLElement, getSegment: () => FieldSegment) => () => void;
   /** Sets the value with a reason of the block: the segments show it and one change is emitted. */
   readonly setValue: (value: Date | null, reason: R) => void;
   /**
@@ -365,23 +365,30 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   });
   const attachRoot = useMergedRef<HTMLElement>(rootElement, handleRef, undefined);
 
-  // The callback stays stable and reads the latest handlers, so the `beforeinput` listeners never go stale.
-  const inputApi = useRef({ dispatch, dispatchKey });
+  // The callback stays stable and reads the latest handlers: a new connection would drop a running composition.
+  const inputApi = useRef({ dispatch, dispatchKey, context });
   useIsomorphicLayoutEffect(() => {
-    inputApi.current = { dispatch, dispatchKey };
+    inputApi.current = { dispatch, dispatchKey, context };
   });
-  const onBeforeInput = useCallback((event: InputEvent, segment: FieldSegment): void => {
-    if (!takesInput(event)) return;
-    const { inputType, data } = event;
-    const api = inputApi.current;
-    if (inputType === 'deleteContentBackward') api.dispatchKey(event, segment, 'Backspace');
-    else if (inputType === 'deleteContentForward') api.dispatchKey(event, segment, 'Delete');
-    else if (inputType === 'insertText' && data) {
-      api.dispatch({ type: 'SEGMENT.TYPE', unit: segment.type as EditableUnit, text: data, today: new Date() }, event);
-    }
-  }, []);
+  const connectInput = useCallback(
+    (element: HTMLElement, getSegment: () => FieldSegment) =>
+      connectSegmentInput(element, {
+        text: () => getSegment().text,
+        type: (text, event) => {
+          const unit = getSegment().type as EditableUnit;
+          inputApi.current.dispatch({ type: 'SEGMENT.TYPE', unit, text, today: new Date() }, event);
+        },
+        isComplete: (text) => completesSegment(getSegment(), text, inputApi.current.context),
+        remove: (key, event) => {
+          inputApi.current.dispatchKey(event, getSegment(), key);
+        },
+      }),
+    [],
+  );
 
   const onSegmentKeyDown = (event: KeyboardEvent<HTMLElement>, segment: FieldSegment): void => {
+    // A key of an input method belongs to its text, also in a picker. Safari marks the last one by its key code only.
+    if (event.nativeEvent.isComposing || Reflect.get(event, 'keyCode') === 229) return;
     if (event.defaultPrevented || onKeyDown?.(event, segment) === true) return;
     if (event.key === 'Enter') event.preventDefault();
     const key = getSegmentedFieldKey(event.nativeEvent);
@@ -432,7 +439,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
         if (segment.isEditable) dispatch({ type: 'SEGMENT.FOCUS', unit: segment.type as EditableUnit }, null);
       },
     }),
-    onBeforeInput,
+    connectInput,
     setValue: (next, reason) => {
       dispatch({ type: 'VALUE.SET', value: next, reason }, null);
     },
@@ -459,7 +466,7 @@ export interface SegmentElementProps<R extends string = never> {
 
 /**
  * One segment of a segmented field: a `<span>` with the id, class, role, ARIA and `data-*` of the engine, and the
- * keys, the `beforeinput` and the focus of the field. Internal: exported for the blocks that are separate entry
+ * keys, the text input and the focus of the field. Internal: exported for the blocks that are separate entry
  * points; not for direct use outside CocoKits.
  *
  * @param props - The handle, the segment and the author's props.
@@ -474,21 +481,14 @@ export function SegmentElement<R extends string = never>({
 }: SegmentElementProps<R>): ReactElement {
   const node = useRef<HTMLElement | null>(null);
   const merged = useMergedRef<HTMLElement>(ref, undefined, node);
-  const { onBeforeInput } = handle;
+  const { connectInput } = handle;
   const { type, isEditable } = segment;
-  // React has no native `beforeinput` prop: its `onBeforeInput` is built from other events and cannot cancel the edit.
+  const [getSegment] = useLatest(segment);
+  // Native listeners: React builds its `onBeforeInput` from other events, and it cannot cancel the edit.
   useIsomorphicLayoutEffect(() => {
     const element = node.current;
-    if (element === null || !isEditable) return undefined;
-    const listener = (event: Event): void => {
-      onBeforeInput(event as InputEvent, segment);
-    };
-    element.addEventListener('beforeinput', listener);
-    return () => {
-      element.removeEventListener('beforeinput', listener);
-    };
-    // The handler needs the unit only.
-  }, [onBeforeInput, type, isEditable]);
+    return element !== null && isEditable ? connectInput(element, getSegment) : undefined;
+  }, [connectInput, getSegment, type, isEditable]);
 
   const props = mergeProps(
     { ...themeAttrs, ...handle.getSegmentProps(segment), ref: merged, children: segment.text },
