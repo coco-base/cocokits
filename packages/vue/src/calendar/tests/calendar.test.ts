@@ -143,6 +143,12 @@ describe('Calendar rendered contract', () => {
     expect(tabStop()).toBe(day('2026-12-09'));
   });
 
+  it('blocks no day without the function', () => {
+    mountView(() => example());
+    expect(document.querySelectorAll('.cck-calendar__cell-trigger').length).toBeGreaterThan(27);
+    expect(document.querySelectorAll('[data-unavailable]')).toHaveLength(0);
+  });
+
   it('pages with the buttons and disables the one that would leave min and max', async () => {
     mountView(() => example({ min: '2026-12-01', max: '2027-01-31' }));
     expect(prev().getAttribute('aria-disabled')).toBe('true');
