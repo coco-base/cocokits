@@ -43,10 +43,7 @@ import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 import { useMergedRef } from './use-merged-ref';
 import { useSegmentBlurRule, useLostFocus, useSegmentVisits } from './use-segment-focus';
 import { useSegmentPress } from './use-segment-press';
-import { useUnnamedWarning } from './use-unnamed-warning';
-
-const NAME_FIX =
-  'Put the field in a FormField with a Label, or add an aria-label, or an aria-labelledby that points to an element with text.';
+import { FIELD_NAME_FIX, useUnnamedWarning } from './use-unnamed-warning';
 
 /** The attributes the machine owns on the root; a consumer value can never replace them. */
 export const SEGMENTED_FIELD_RESERVED: readonly string[] = [...formFieldStateAttrs, 'role'];
@@ -90,11 +87,10 @@ export interface SegmentedFieldArgs<R extends string = never> extends Omit<
   SegmentedFieldContext,
   'value' | 'generatedId' | 'field' | 'focused'
 > {
-  /**
-   * The ids of the form field, for a field that is a part of a picker: it claims nothing, but the ids of the picker
-   * name its segments.
-   */
+  /** The ids of the form field, for a field inside a picker: it claims nothing, but these ids name its segments. */
   readonly groupIds?: FormFieldIds | undefined;
+  /** Whether to warn in development when the root has no name; `false` in a picker, which checks its own root. */
+  readonly checkName?: boolean | undefined;
   /** The name of the block, for development messages, such as `DateField`. */
   readonly componentName: string;
   /** The controlled value (a `Date`, an ISO text or `null`); `undefined` leaves the field uncontrolled. */
@@ -215,6 +211,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     onFocus,
     onBlur,
     groupIds,
+    checkName,
     ...engine
   } = args;
   const hooks = { onEdge, onKeyDown, onFocus, onBlur };
@@ -288,7 +285,8 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   const [getLatest, setLatest] = useLatest({ state, context, layout, hooks, text: parts.formInput.values[0] ?? '' });
   useControlReport(field, rootElement, primary, parts.control);
   useUnnamedWarning(componentName, rootElement, {
-    fix: NAME_FIX,
+    fix: FIELD_NAME_FIX,
+    enabled: checkName,
     key: [engine.ariaLabel, engine.ariaLabelledBy].join('|'),
   });
 

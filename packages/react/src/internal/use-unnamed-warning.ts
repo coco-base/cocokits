@@ -14,7 +14,13 @@ export interface UnnamedWarningOptions {
   readonly key?: string;
   /** Whether an element with `aria-hidden="true"` needs no name, such as a spinner inside a button. */
   readonly skipHidden?: boolean;
+  /** Whether to check at all; `true` by default. */
+  readonly enabled?: boolean | undefined;
 }
+
+/** The fix sentence of a segmented field. */
+export const FIELD_NAME_FIX =
+  'Put the field in a FormField with a Label, or add an aria-label, or an aria-labelledby that points to an element with text.';
 
 const CAPTION_FIX =
   'Put the caption text inside it, or add an aria-label, a title, an aria-labelledby that points to an element with text, or a <label for> with text that points at its id.';
@@ -25,16 +31,16 @@ const CAPTION_FIX =
  *
  * @param componentName - The name of the component, for the text.
  * @param elementRef - The ref of the element that needs a name.
- * @param options - The console method, the fix sentence, the re-check key and whether a hidden element is skipped;
- *   a warning with the caption text by default.
+ * @param options - The console method, the fix sentence, the re-check key, whether a hidden element is skipped and
+ *   whether to check at all; a warning with the caption text by default.
  */
 export function useUnnamedWarning(
   componentName: string,
   elementRef: RefObject<Element | null>,
-  { level = 'warn', fix = CAPTION_FIX, key = '', skipHidden = false }: UnnamedWarningOptions = {},
+  { level = 'warn', fix = CAPTION_FIX, key = '', skipHidden = false, enabled = true }: UnnamedWarningOptions = {},
 ): void {
   useEffect(() => {
-    if (!isDevelopment()) return undefined;
+    if (!enabled || !isDevelopment()) return undefined;
     const frame = requestAnimationFrame(() => {
       const element = elementRef.current;
       if (element && !(skipHidden && element.getAttribute('aria-hidden') === 'true') && !hasAccessibleName(element)) {
@@ -46,5 +52,5 @@ export function useUnnamedWarning(
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [componentName, elementRef, level, fix, key, skipHidden]);
+  }, [componentName, elementRef, level, fix, key, skipHidden, enabled]);
 }
