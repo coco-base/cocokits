@@ -90,10 +90,7 @@ export function useDatePickerValue(
     mountValue: value.value,
     draft,
     commit: (next, reason) => {
-      if (reason === 'user') {
-        tracked.dirty.value = true;
-        tracked.blocked.value = false;
-      }
+      if (reason === 'user') tracked.dirty.value = true;
       model.value = next;
     },
   };

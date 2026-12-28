@@ -194,10 +194,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     state.value = result.state;
     const { emit, focus: focusTarget, edge } = result.effects;
     if (emit) {
-      if (emit.reason !== 'form-reset') {
-        dirtyState.value = true;
-        blocked.value = false;
-      }
+      if (emit.reason !== 'form-reset') dirtyState.value = true;
       args.model.value = emit.value;
       args.onChange?.(emit.value, emit.reason);
     }
