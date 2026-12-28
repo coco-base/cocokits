@@ -1,4 +1,5 @@
 import { coerceDate } from '@cocokits/cdk/date';
+import type { SegmentedFieldState } from '@cocokits/machines/date-field';
 
 /** Whether two values are the same time, or are both empty. */
 export const sameTime = (a: Date | null, b: Date | null): boolean => a?.getTime() === b?.getTime();
@@ -15,6 +16,11 @@ export function asBound(value: unknown): Date | undefined {
   if (!TIME_OF_DAY.test(value)) return undefined;
   const [hour = 0, minute = 0, second = 0] = value.split(':').map(Number);
   return new Date(1970, 0, 1, hour, minute, second);
+}
+
+/** The state that the parts show. The engine counts a focused segment as focus of the field, so a field that shows no focus leaves it out. */
+export function toShownState(state: SegmentedFieldState, isFocused: boolean | undefined): SegmentedFieldState {
+  return isFocused || state.focused === null ? state : { ...state, focused: null };
 }
 
 /**

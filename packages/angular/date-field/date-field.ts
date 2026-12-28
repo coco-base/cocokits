@@ -74,5 +74,5 @@ export class CckDateField extends CckSegmentedFieldBase {
   protected readonly context = computed(() =>
     getDateFieldContext({ ...this.contextProps(), labels: this.config().labels }),
   );
-  protected readonly parts = computed(() => getSegmentedFieldProps(this.segmentState(), this.context()));
+  protected readonly parts = computed(() => getSegmentedFieldProps(this.shownState(), this.context()));
 }

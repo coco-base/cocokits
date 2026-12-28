@@ -305,7 +305,7 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
 
   private readonly state = computed(() =>
     createTimePickerState(this.pickerProps(), {
-      segments: this.segmentState(),
+      segments: this.shownState(),
       open: this.openState(),
       mounted: this.mounted(),
       highlighted: this.highlighted(),

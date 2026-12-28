@@ -37,7 +37,7 @@ import {
 } from '@cocokits/machines/date-field';
 import type { ValueChangeDetails } from '@cocokits/shared';
 import { CckFieldHiddenInput } from './field-segment';
-import { asBound, sameTime, warnWithoutName } from './segmented-field-helpers';
+import { asBound, sameTime, toShownState, warnWithoutName } from './segmented-field-helpers';
 import type { SegmentedFieldHiddenProps, SegmentedFieldHost } from './segmented-field-host';
 
 /** The props of a segmented field that the base collects; the block adds its anatomy, units and texts to them. */
@@ -200,7 +200,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   /** The engine context of the block: `contextProps()` with its anatomy, units, texts and hour cycle. */
   protected abstract readonly context: Signal<SegmentedFieldContext>;
 
-  /** The result of the subclass's machine call, from `segmentState()` and `context()`. */
+  /** The result of the subclass's machine call, from `shownState()` and `context()`. */
   protected abstract override readonly parts: Signal<SegmentedFieldParts>;
 
   /** The value as a `Date`: an ISO text is read as one, anything else that is not a valid `Date` is `null`. */
@@ -217,6 +217,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   /** What the engine needs from the control; a block adds its anatomy and units to it. */
   protected readonly contextProps = computed<ContextProps>(() => ({
     ...this.facts(),
+    focused: this.focused() && !this.facts().disabled && !this.fieldContext()?.state?.disabled,
     ...(this.blockedSubmit() ? { invalid: true, submitted: true } : {}),
     id: this.id(),
     locale: this.locale() ?? this.appLocale(),
@@ -251,6 +252,9 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
       return segmentedFieldReducer(previous.value, { type: 'VALUE.SYNC', value }, context).state;
     },
   });
+
+  /** The engine state for the parts: a disabled field shows no focus, also before the browser takes it. */
+  protected readonly shownState = computed(() => toShownState(this.segmentState(), this.context().focused));
 
   /** Whether a value shows what the engine already shows, so it changes nothing. A block that reports a changed value may widen it. @internal */
   protected isSameValue(shown: Date | null, value: Date | null): boolean {

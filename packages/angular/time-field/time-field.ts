@@ -108,5 +108,5 @@ export class CckTimeField extends CckSegmentedFieldBase {
       hourCycle: this.config().hourCycle,
     }),
   );
-  protected readonly parts = computed(() => getSegmentedFieldProps(this.segmentState(), this.context()));
+  protected readonly parts = computed(() => getSegmentedFieldProps(this.shownState(), this.context()));
 }

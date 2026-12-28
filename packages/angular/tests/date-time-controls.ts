@@ -24,7 +24,8 @@ export interface DateTimeControl {
   readonly keys: readonly string[];
 }
 
-const imports = [
+/** What a template with one of the controls imports. */
+export const dateTimeImports = [
   ReactiveFormsModule,
   ...CckDateFieldImports,
   ...CckTimeFieldImports,
@@ -91,7 +92,7 @@ export async function renderDateTime(
 ): Promise<ComponentFixture<unknown>> {
   const { fixture } = await render(
     `<form ngNativeValidate ${formAttrs}><${tag} aria-label="When" locale="en-US" ${names} ${attrs} /><button type="submit">Send</button></form>`,
-    { imports, componentProperties },
+    { imports: dateTimeImports, componentProperties },
   );
   await fixture.whenStable();
   return fixture;

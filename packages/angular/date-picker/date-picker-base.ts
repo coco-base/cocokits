@@ -181,6 +181,8 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   protected readonly context = computed<DatePickerContext>(() => {
     return {
       ...this.facts(),
+      // A disabled picker shows no focus, also before the browser takes it.
+      focused: this.focused() && !this.facts().disabled && !this.fieldContext()?.state?.disabled,
       ...(this.blockedSubmit() ? { invalid: true, submitted: true } : {}),
       ...this.rangeContext(),
       minView: this.minViewValue(),
