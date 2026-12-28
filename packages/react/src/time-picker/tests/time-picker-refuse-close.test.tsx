@@ -4,7 +4,6 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Dialog } from '../../dialog';
-import { stubTopLayer as stubDialog } from '../../dialog/tests/fixtures';
 import { nextTask, strict } from '../../internal/tests/choice-fixtures';
 import type { TimePickerRootProps } from '../index';
 import { activeText, Picker, root, segment, stubTopLayer, trigger } from './fixtures';
@@ -127,7 +126,13 @@ describe('TimePicker onOpenChange with a canceled close', () => {
   });
 
   it('keeps a Dialog around it open after a refused Escape', async () => {
-    stubDialog();
+    // jsdom has no modal `dialog`.
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
     const onDialog = vi.fn();
     function InDialog({ children }: { readonly children: ReactNode }): ReactElement {
       const [open, setOpen] = useState(true);
