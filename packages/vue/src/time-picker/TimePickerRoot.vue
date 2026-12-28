@@ -228,6 +228,7 @@ function send(event: TimePickerEvent): void {
     });
   }
   if (next.focus === 'trigger') triggerElement.value?.focus();
+  if (next.chosen !== undefined) emit('optionSelected', { value: next.chosen });
 }
 
 /** The open state that no request of the user made: the highlight follows it. */

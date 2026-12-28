@@ -2,7 +2,10 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/vue';
 import { h, type Component, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TimePickerContent as BaseTimePickerContent } from '@cocokits/vue/time-picker';
+import {
+  TimePickerContent as BaseTimePickerContent,
+  type TimePickerOptionSelectedDetails,
+} from '@cocokits/vue/time-picker';
 import { cocokitsThemeConfig } from '@cocokits/theme-cocokits';
 import { TimePickerContent, TimePickerRoot } from '../src/index';
 import { themed } from './helpers';
@@ -32,6 +35,16 @@ const root = (container: Element): Element => {
 };
 
 describe('theme time picker', () => {
+  it('forwards optionSelected once per choice', async () => {
+    const onOptionSelected = vi.fn();
+    render(themed(() => example({ min: '09:00', max: '11:00', onOptionSelected })));
+    await fireEvent.click(screen.getByRole('combobox'));
+    await fireEvent.click(await screen.findByRole('option', { name: '10:00 AM' }));
+    expect(onOptionSelected).toHaveBeenCalledTimes(1);
+    const { value } = (onOptionSelected.mock.lastCall as [TimePickerOptionSelectedDetails])[0];
+    expect([value.getHours(), value.getMinutes()]).toEqual([10, 0]);
+  });
+
   it('shares the base parts', () => {
     expect(TimePickerContent).toBe(BaseTimePickerContent);
   });

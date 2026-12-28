@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { inject, useTemplateRef } from 'vue';
-import { TimePickerRoot as BaseTimePickerRoot, type TimePickerRootEmits } from '@cocokits/vue/time-picker';
+import {
+  TimePickerRoot as BaseTimePickerRoot,
+  type TimePickerOptionSelectedDetails,
+  type TimePickerRootEmits,
+} from '@cocokits/vue/time-picker';
 import { provideThemeOptions } from '@cocokits/vue-core';
 import { resolveInheritedValue } from '@cocokits/theme-cocokits';
 import { forwardModels } from './forward-models';
@@ -140,6 +144,7 @@ provideThemeOptions('time-picker', () => ({
     :as="as"
     @focus="(event: FocusEvent) => emit('focus', event)"
     @blur="(event: FocusEvent) => emit('blur', event)"
+    @option-selected="(details: TimePickerOptionSelectedDetails) => emit('optionSelected', details)"
   >
     <template v-if="$slots.default" #default>
       <slot />

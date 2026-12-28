@@ -3,6 +3,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { defineComponent, h, nextTick, ref, shallowRef, type VNode } from 'vue';
 import { expect } from 'vitest';
 import { mountView } from '../../internal/tests/mount-helpers';
+import type { TimePickerOptionSelectedDetails } from '../index';
 import { must, picker, trigger } from './fixtures';
 
 /** A time of day on 5 Dec 2026. */
@@ -22,6 +23,10 @@ export interface Host {
   readonly user: UserEvent;
   readonly values: (Date | null)[];
   readonly opens: boolean[];
+  /** The times of `optionSelected`. */
+  readonly chosen: Date[];
+  /** The name of every report, in order. */
+  readonly log: string[];
   value: () => Date | null;
   opened: () => boolean;
   setValue: (value: Date | null) => Promise<void>;
@@ -39,6 +44,8 @@ interface HostOptions {
 export function renderPicker({ value: start = null, props = {}, wrap }: HostOptions = {}): Host {
   const values: (Date | null)[] = [];
   const opens: boolean[] = [];
+  const chosen: Date[] = [];
+  const log: string[] = [];
   const value = shallowRef<Date | null>(start);
   const open = ref(false);
   const extra = shallowRef(props);
@@ -53,11 +60,17 @@ export function renderPicker({ value: start = null, props = {}, wrap }: HostOpti
           'onUpdate:modelValue': (next: Date | null) => {
             value.value = next;
             values.push(next);
+            log.push('value');
           },
           open: open.value,
           'onUpdate:open': (next: boolean) => {
             open.value = next;
             opens.push(next);
+            log.push('open');
+          },
+          onOptionSelected: (details: TimePickerOptionSelectedDetails) => {
+            chosen.push(details.value);
+            log.push('optionSelected');
           },
           ...extra.value,
         });
@@ -70,6 +83,8 @@ export function renderPicker({ value: start = null, props = {}, wrap }: HostOpti
     user,
     values,
     opens,
+    chosen,
+    log,
     value: () => value.value,
     opened: () => open.value,
     setValue: async (next) => {

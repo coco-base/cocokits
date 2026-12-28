@@ -36,7 +36,8 @@ export type {
  * The list has a time every 30 minutes, or every `interval`, or the `options` you give. The value is a `Date`. It is
  * `null` until a first full time is entered, and again after every segment is cleared; a half-filled picker keeps its
  * last value. Typing or choosing changes only its time and keeps the date; from `null` the date is today. Bind it
- * with `v-model`, or set `defaultValue`. A choice arrives as `update:modelValue`, as typing does.
+ * with `v-model`, or set `defaultValue`. A choice arrives as `update:modelValue`, as typing does,
+ * and then as `optionSelected`.
  *
  * The list opens with the trigger, or with Alt+ArrowDown on a segment. DOM focus stays where it is while the list is
  * open, and the highlighted option is named by `aria-activedescendant`. Bind it with `v-model:open`.
@@ -161,8 +162,26 @@ export interface TimePickerRootProps extends SegmentedFieldBaseProps {
   readonly labels?: Partial<TimePickerLabels> | undefined;
 }
 
+/** What `optionSelected` sends: the time that the user chose in the list. */
+export interface TimePickerOptionSelectedDetails {
+  /** The value after the choice: a new `Date`, on the day the value had. */
+  readonly value: Date;
+}
+
 /** The events of the TimePickerRoot. */
 export interface TimePickerRootEmits extends SegmentedFieldEmits {
+  /**
+   * Emits when the user chooses a time in the list with a click, Enter or Space, also when it is the time the value
+   * already has. It comes after `update:modelValue` and `update:open`. It also comes when the list stays open.
+   *
+   * @remarks
+   * Typing, a form reset, a write from your code and a close without a choice do not emit it.
+   *
+   * @example
+   * <TimePickerRoot aria-label="Start" @option-selected="({ value }) => book(value)" />
+   * @cckSemantic time-picker.optionSelected
+   */
+  optionSelected: [details: TimePickerOptionSelectedDetails];
   /**
    * Emits the new open state for `v-model:open` after the user opens or closes the list. It never fires when your code
    * sets `open`, and not when the picker becomes disabled or read only and closes the list. A list that closes because
