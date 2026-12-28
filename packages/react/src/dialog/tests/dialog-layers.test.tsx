@@ -285,6 +285,33 @@ describe('A modal opened from a modal', () => {
     expect(setAttribute).toHaveBeenCalledExactlyOnceWith('inert', '');
     expect(outer.hasAttribute('inert')).toBe(false);
   });
+
+  it('leaves the outer dialog open when a form closes the inner one', async () => {
+    render(
+      <StrictMode>
+        <Dialog.Root>
+          <Dialog.Trigger>Outer</Dialog.Trigger>
+          <Dialog.Content aria-label="Outer dialog">
+            <Dialog.Root>
+              <Dialog.Trigger>Inner</Dialog.Trigger>
+              <Dialog.Content aria-label="Inner dialog" />
+            </Dialog.Root>
+          </Dialog.Content>
+        </Dialog.Root>
+      </StrictMode>,
+    );
+    await userEvent.click(button('Outer'));
+    await userEvent.click(button('Inner'));
+    const inner = await screen.findByRole<HTMLDialogElement>('dialog', { name: 'Inner dialog' });
+    // What the browser does when a `<form method="dialog">` is submitted.
+    act(() => {
+      inner.close();
+    });
+    await waitFor(() => {
+      expect(inner.isConnected).toBe(false);
+    });
+    expect(screen.getByRole('dialog', { name: 'Outer dialog' }).hasAttribute('open')).toBe(true);
+  });
 });
 
 describe('Reopen during the exit', () => {
