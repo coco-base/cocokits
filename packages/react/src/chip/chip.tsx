@@ -1,6 +1,7 @@
 'use client';
 
 import { isValidElement, useContext, useId, useRef, type KeyboardEvent, type ReactElement, type Ref } from 'react';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import {
   chipAnatomy,
   getChipFocusAfterRemove,
@@ -58,7 +59,7 @@ function useFocusAfterLeave(root: { readonly current: HTMLElement | null }): () 
       if (!inside || !left) return;
       // The cleanup runs before the node is detached, so the target is found once the commit has finished.
       queueMicrotask(() => {
-        if (!element.isConnected) getChipFocusAfterRemove(left)?.focus();
+        if (!element.isConnected) moveFocusInFrame(getChipFocusAfterRemove(left));
       });
     };
   }, [inList, root]);

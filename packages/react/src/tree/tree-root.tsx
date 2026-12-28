@@ -1,6 +1,7 @@
 'use client';
 
 import { isValidElement, useCallback, useId, useMemo, useRef, useState, type ReactElement, type Ref } from 'react';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import { createTypeahead } from '@cocokits/cdk/roving-focus';
 import {
   flattenTree,
@@ -189,8 +190,8 @@ function TreeRootImpl<T>({
     const focused = focusedKey.current;
     if (focused === null || nodes.some((node) => node.key === focused)) return;
     const target = resolveTreeFocusTarget(latest.current.machineState, previous, focused);
-    if (target.kind === 'item') elements.get(target.key)?.focus();
-    else if (target.kind === 'root') rootRef.current?.focus();
+    if (target.kind === 'item') moveFocusInFrame(elements.get(target.key));
+    else if (target.kind === 'root') moveFocusInFrame(rootRef.current);
   }, [nodes, elements]);
 
   useUnnamedWarning('Tree', rootRef, { fix: NAME_FIX });

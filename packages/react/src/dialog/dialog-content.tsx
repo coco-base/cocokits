@@ -2,7 +2,13 @@
 
 import { useContext, useEffect, useRef, useState, type ReactElement, type SyntheticEvent } from 'react';
 import { createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
-import { captureFocusReturn, deepActiveElement, scheduleFocus, type FocusReturn } from '@cocokits/cdk/focus';
+import {
+  captureFocusReturn,
+  closeNativeDialog,
+  deepActiveElement,
+  scheduleFocus,
+  type FocusReturn,
+} from '@cocokits/cdk/focus';
 import { lockScroll } from '@cocokits/cdk/scroll-lock';
 import { dialogAnatomy, getDialogProps } from '@cocokits/machines/dialog';
 import { Portal, toReactProps, useThemeAttrs } from '@cocokits/react-core';
@@ -110,7 +116,7 @@ function DialogContentLayer({
       held.current?.unlock?.();
       held.current = null;
       layerRef.current = null;
-      if (forceMountNow.current && dialog.isConnected && dialog.open) dialog.close();
+      if (forceMountNow.current && dialog.isConnected && dialog.open) closeNativeDialog(dialog);
       const doc = dialog.ownerDocument;
       // A frame later, so the removal of the dialog (it is inert until then) and any blur have settled.
       scheduleFocus(doc, () => {

@@ -1,5 +1,5 @@
 import { onBeforeUnmount, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
-import { focusFirst } from '@cocokits/cdk/focus';
+import { focusFirst, moveFocusInFrame } from '@cocokits/cdk/focus';
 import {
   getInitialFieldValue,
   validateField,
@@ -83,7 +83,12 @@ export function usePrompt(
 
   function fail(text: string): void {
     error.value = text;
-    if (formRef.value) focusFirst(formRef.value);
+    const form = formRef.value;
+    // The answer of `validate` can come when the user is somewhere else.
+    if (form)
+      moveFocusInFrame(form, () => {
+        focusFirst(form);
+      });
   }
 
   function submit(): void {

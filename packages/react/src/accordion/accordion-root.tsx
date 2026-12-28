@@ -1,7 +1,7 @@
 'use client';
 
 import { isValidElement, useCallback, useMemo, useRef, useState, type ReactElement, type Ref } from 'react';
-import { deepActiveElement, trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame, trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus';
 import {
   accordionAnatomy,
   getAccordionProps,
@@ -171,7 +171,7 @@ function AccordionRootImpl({
       { ...machineState, value: before, focusInContent: held.value },
       { type: 'VALUE.SYNC', value: keys },
     );
-    if (result.focus !== undefined) getTrigger(result.focus)?.focus();
+    if (result.focus !== undefined) moveFocusInFrame(getTrigger(result.focus));
   });
 
   const focusTrigger = useCallback((target: string): void => {

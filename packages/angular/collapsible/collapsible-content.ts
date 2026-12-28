@@ -14,7 +14,7 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { bindAttrs, sortByDomOrderOf } from '@cocokits/angular-core';
 import { writeContentSize } from '@cocokits/cdk/content-size';
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
 import {
   collapsibleContentSizeVariables,
@@ -129,6 +129,6 @@ export class CckCollapsibleContent {
       },
       { type: 'OPEN.SET', open: false },
     );
-    if (effects.includes('focusTrigger')) target?.focus();
+    if (effects.includes('focusTrigger')) moveFocusInFrame(target);
   }
 }

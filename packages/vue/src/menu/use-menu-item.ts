@@ -13,7 +13,7 @@ import {
   type ComponentPublicInstance,
   type ComputedRef,
 } from 'vue';
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { getMenuProps, menuAnatomy, type MenuItemChange, type MenuItemKind } from '@cocokits/machines/menu';
 import { useThemeAttrs } from '@cocokits/vue-core';
 import { omit } from '../internal/record';
@@ -143,7 +143,7 @@ export function useMenuItem(options: MenuItemOptions): MenuItemSetup {
     unregister?.();
     if (!hadFocus) return;
     void nextTick(() => {
-      if (ctx.open.value) ctx.contentElement.value?.focus();
+      if (ctx.open.value) moveFocusInFrame(ctx.contentElement.value);
     });
   });
 

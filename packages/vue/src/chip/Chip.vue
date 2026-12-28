@@ -20,6 +20,7 @@ import {
   getChipProps,
   type ChipPlace,
 } from '@cocokits/machines/chip';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { CHIP_LIST_LINK_KEY } from '../internal/chip-in-list';
 import { Nodes } from '../internal/own-content';
@@ -117,7 +118,7 @@ onBeforeUnmount(() => {
   const left = place;
   focusInside = false;
   void nextTick(() => {
-    getChipFocusAfterRemove(left)?.focus();
+    moveFocusInFrame(getChipFocusAfterRemove(left));
   });
 });
 

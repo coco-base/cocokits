@@ -13,7 +13,14 @@ import {
   type ComponentPublicInstance,
 } from 'vue';
 import { createDismissLayer, type DismissIntent, type DismissLayer } from '@cocokits/cdk/dismissal';
-import { captureFocusReturn, deepActiveElement, scheduleFocus, type FocusReturn } from '@cocokits/cdk/focus';
+import {
+  captureFocusReturn,
+  closeNativeDialog,
+  deepActiveElement,
+  moveFocusInFrame,
+  scheduleFocus,
+  type FocusReturn,
+} from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
 import { lockScroll } from '@cocokits/cdk/scroll-lock';
 import { dialogAnatomy, getDialogProps } from '@cocokits/machines/dialog';
@@ -230,7 +237,7 @@ function returnFocus(pending: { readonly doc: Document; readonly focusReturn: Fo
   if (event.defaultPrevented || leftOutside) return;
   const restore = ctx.restoreFocus.value;
   if (restore === undefined || restore === true) pending.focusReturn.restore();
-  else if (restore !== false) restoreTarget(restore, pending.doc)?.focus();
+  else if (restore !== false) moveFocusInFrame(restoreTarget(restore, pending.doc));
 }
 
 const presence = createPresence({
@@ -241,7 +248,7 @@ const presence = createPresence({
     if (state === 'unmounted') {
       // Content that stays in the document closes natively; the browser then hides it.
       const dialog = ctx.contentElement.value;
-      if (keepMounted.value && dialog?.open) dialog.close();
+      if (keepMounted.value && dialog?.open) closeNativeDialog(dialog);
       releaseModal();
       flushFocusReturn();
     }
