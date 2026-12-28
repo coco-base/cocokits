@@ -68,7 +68,7 @@ function DatePickerRootBody({
   const hiddenText = useRef('');
   const tracked = useDatePickerTrackedFacts();
 
-  const state = useDatePickerValue(range, props, componentName, tracked.markDirty);
+  const state = useDatePickerValue(range, props, componentName, tracked.markDirty, tracked.unblock);
   const { value, mountValue, draft } = state;
   const participation = useFormParticipation({
     elementRef: firstInput,

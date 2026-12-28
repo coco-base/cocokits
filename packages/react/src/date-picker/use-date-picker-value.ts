@@ -33,6 +33,7 @@ export interface DatePickerValueState {
  * @param input - The value props.
  * @param name - The name of the component, for the development warning.
  * @param onUserChange - Called for each change that is not a form reset.
+ * @param onNewValue - Called during the render that first shows another value, whoever changed it.
  * @returns The value, the draft and their setters.
  */
 export function useDatePickerValue(
@@ -40,6 +41,7 @@ export function useDatePickerValue(
   input: Pick<DatePickerRootInput, 'value' | 'defaultValue' | 'onValueChange'>,
   name: string,
   onUserChange: () => void,
+  onNewValue: () => void,
 ): DatePickerValueState {
   const controlled = coerceValue(range, input.value);
   const [mountValue] = useState<DatePickerValue>(() => controlled ?? coerceValue(range, input.defaultValue) ?? null);
@@ -55,6 +57,7 @@ export function useDatePickerValue(
   if (seenKey !== valueKey) {
     setSeenKey(valueKey);
     setDraft(createRangeDraft(value));
+    onNewValue();
   }
   const live = useRef({ draft, value });
   useIsomorphicLayoutEffect(() => {

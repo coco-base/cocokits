@@ -171,6 +171,20 @@ function useLatest<T>(value: T): readonly [() => T, (next: T) => void] {
 const anchorOf = (field: ReturnType<typeof useFormFieldContext>, primary: boolean): HTMLElement | null =>
   primary ? (field?.inputWrapper ?? null) : null;
 
+/**
+ * A blocked submit: the browser found the hidden input invalid. The field then counts as invalid and submitted, until
+ * the time of its value changes. An equal date in another object is no change.
+ */
+function useBlockedSubmit(time: number | undefined): readonly [boolean, (blocked: boolean) => void] {
+  const [blocked, setBlocked] = useState(false);
+  const [seenTime, setSeenTime] = useState(time);
+  if (seenTime !== time) {
+    setSeenTime(time);
+    setBlocked(false);
+  }
+  return [blocked, setBlocked];
+}
+
 const sameTime = (a: Date | null, b: Date | null): boolean => a?.getTime() === b?.getTime();
 
 /**
@@ -212,8 +226,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   });
   const [touchedState, setTouchedState] = useState(false);
   const [dirtyState, setDirtyState] = useState(false);
-  // A blocked submit: the browser found the hidden input invalid. The field then counts as invalid and submitted.
-  const [blocked, setBlocked] = useState(false);
+  const [blocked, setBlocked] = useBlockedSubmit(value?.getTime());
   const primary = useControlClaim(
     field,
     rootElement,
@@ -286,10 +299,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     setHeld({ layout: current.layout, state: result.state });
     const { emit, focus, edge } = result.effects;
     if (emit) {
-      if (emit.reason !== 'form-reset') {
-        setDirtyState(true);
-        setBlocked(false);
-      }
+      if (emit.reason !== 'form-reset') setDirtyState(true);
       setValue(emit.value, { reason: emit.reason, event: source });
     }
     if (focus !== undefined) focusUnit(focus);

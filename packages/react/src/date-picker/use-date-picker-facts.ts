@@ -18,10 +18,12 @@ export interface DatePickerTrackedFacts {
   readonly blocked: boolean;
   /** The user left the picker. */
   readonly touch: () => void;
-  /** The user changed the value: a blocked submit no longer counts. */
+  /** The user changed the value. */
   readonly markDirty: () => void;
   /** The browser blocked a submit. */
   readonly block: () => void;
+  /** The value is another one: a blocked submit no longer counts. */
+  readonly unblock: () => void;
   /** A reset: nothing is touched, dirty or blocked. */
   readonly clear: () => void;
 }
@@ -39,10 +41,13 @@ export function useDatePickerTrackedFacts(): DatePickerTrackedFacts {
       setFacts((current) => ({ ...current, touched: true }));
     },
     markDirty: () => {
-      setFacts((current) => ({ ...current, dirty: true, blocked: false }));
+      setFacts((current) => ({ ...current, dirty: true }));
     },
     block: () => {
       setFacts((current) => ({ ...current, blocked: true }));
+    },
+    unblock: () => {
+      setFacts((current) => (current.blocked ? { ...current, blocked: false } : current));
     },
     clear: () => {
       setFacts({ touched: false, dirty: false, blocked: false });

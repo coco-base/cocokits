@@ -17,6 +17,7 @@ export interface ControlProps {
   readonly defaultValue?: ControlValue;
   readonly onValueChange?: (value: ControlValue, details: { readonly reason: string; readonly event: unknown }) => void;
   readonly required?: boolean;
+  readonly touched?: boolean;
   readonly max?: string;
 }
 
@@ -92,7 +93,7 @@ export interface FormHost {
   readonly onValueChange: ReturnType<typeof vi.fn<NonNullable<ControlProps['onValueChange']>>>;
   readonly element: () => ControlElement;
   readonly form: () => HTMLFormElement;
-  /** Writes the value of a controlled control. */
+  /** Writes the value of a controlled control. The host renders again also when it writes the value it has. */
   readonly setValue: (value: ControlValue) => void;
   /** Resets the form and waits for the task in which the control hears of it. */
   readonly resetForm: () => Promise<void>;
@@ -107,7 +108,11 @@ export function renderInForm({ control }: DateTimeRow, props: ControlProps = {})
   let write: (value: ControlValue) => void = () => undefined;
   function Host(): ReactElement {
     const [value, setValue] = useState<ControlValue>(props.value ?? null);
-    write = setValue;
+    const [, setWrites] = useState(0);
+    write = (next) => {
+      setValue(next);
+      setWrites((count) => count + 1);
+    };
     const controlled = 'value' in props ? { value } : {};
     const change: ControlProps['onValueChange'] = (next, details) => {
       setValue(next);
