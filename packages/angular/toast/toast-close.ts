@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostAttributeToken, ViewEncapsulation, computed, inject } from '@angular/core';
+import { Component, ElementRef, HostAttributeToken, ViewEncapsulation, computed, inject, input } from '@angular/core';
 import { bindAttrs, injectPartIconName, listenLast } from '@cocokits/angular-core';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
 import { toastAnatomy } from '@cocokits/machines/toast';
@@ -8,7 +8,7 @@ import { injectCckToastContext } from './toast-context';
  * A button that closes the toast, on a native `<button>`. Without content it draws the icon your theme names in
  * `components.toast.icons.close`, else the default `close`, and is named "Close" (`labels.close` of the Toast config).
  *
- * @remarks Name a close button that has your own content with a static `aria-label` or `aria-labelledby`.
+ * @remarks Name a close button that has your own content with `aria-label` or a static `aria-labelledby`.
  * The default name applies only when you give none.
  *
  * @example
@@ -29,12 +29,17 @@ import { injectCckToastContext } from './toast-context';
   template: `<ng-content><cck-svg-icon [iconName]="iconName()" /></ng-content>`,
 })
 export class CckToastClose {
+  /**
+   * The accessible name of the button, as `aria-label`. When not set, the `labels.close` of the Toast config names it.
+   * @cckSemantic none
+   * @cckParity The native attribute.
+   */
+  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+
   private readonly context = injectCckToastContext('button[cckToastClose]');
-  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-  private readonly named =
-    this.ownLabel !== null || inject(new HostAttributeToken('aria-labelledby'), { optional: true }) !== null;
+  private readonly labelled = inject(new HostAttributeToken('aria-labelledby'), { optional: true }) !== null;
   protected readonly props = computed(() => this.context._parts().close);
-  protected readonly label = computed(() => (this.named ? this.ownLabel : this.props()['aria-label']));
+  protected readonly label = computed(() => this.ariaLabel() ?? (this.labelled ? null : this.props()['aria-label']));
   protected readonly iconName = injectPartIconName(toastAnatomy.block, 'close');
 
   constructor() {

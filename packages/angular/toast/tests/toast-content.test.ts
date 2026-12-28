@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -45,6 +45,27 @@ describe('CckToast.openFromComponent', () => {
     expect(toasts()).toHaveLength(0);
     expect(seen).toEqual([true]);
     expect(ref.instance).toBeNull();
+  });
+});
+
+describe('cckToastClose with a bound name', () => {
+  it('follows a bound aria-label, and takes the label of the config again when it goes away', async () => {
+    @Component({ imports: [CckToastImports], template: `<button cckToastClose [aria-label]="own()"></button>` })
+    class OwnClose {
+      readonly own = signal<string | undefined>('own');
+    }
+    const { service } = await setup();
+    const ref = service.openFromComponent(OwnClose, { duration: 0 });
+    await settle();
+    const name = (): string | null | undefined =>
+      document.querySelector('.cck-toast__close')?.getAttribute('aria-label');
+    expect(name()).toBe('own');
+    must(ref.instance).own.set('changed');
+    await settle();
+    expect(name()).toBe('changed');
+    must(ref.instance).own.set(undefined);
+    await settle();
+    expect(name()).toBe('Close');
   });
 });
 

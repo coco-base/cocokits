@@ -1,4 +1,4 @@
-import { Component, type Provider } from '@angular/core';
+import { Component, signal, type Provider } from '@angular/core';
 import { provideCckConfig } from '@cocokits/angular-core';
 import { render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -49,6 +49,21 @@ class InstanceHost {
 })
 class PlainHost {
   protected readonly note = 'Plain';
+}
+
+@Component({
+  imports: [...CckTableImports],
+  template: `
+    <table cckTable aria-label="T" [rowConfig]="config">
+      <tbody cckTableBody>
+        <tr cckTableRow [aria-description]="own()"></tr>
+      </tbody>
+    </table>
+  `,
+})
+class OwnDescription {
+  readonly own = signal<string | undefined>('own');
+  readonly config = (): { description: string } => ({ description: 'config' });
 }
 
 const trigger = (): HTMLElement => must(document.querySelector<HTMLElement>(`.${classes.sortTrigger}`));
@@ -140,5 +155,16 @@ describe('Table config precedence', () => {
       element.getAttribute('aria-description'),
     );
     expect(described).toEqual(['written', plain]);
+  });
+
+  it('follows a bound aria-description of a row, and takes rowConfig again when it goes away', async () => {
+    const { fixture } = await render(OwnDescription);
+    expect(row().getAttribute('aria-description')).toBe('own');
+    fixture.componentInstance.own.set('changed');
+    await fixture.whenStable();
+    expect(row().getAttribute('aria-description')).toBe('changed');
+    fixture.componentInstance.own.set(undefined);
+    await fixture.whenStable();
+    expect(row().getAttribute('aria-description')).toBe('config');
   });
 });
