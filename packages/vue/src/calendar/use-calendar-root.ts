@@ -1,6 +1,7 @@
 import { computed, h, mergeProps, provide, useAttrs, type ComputedRef, type VNode } from 'vue';
 import { calendarAnatomy, type CalendarSelection, type CalendarView } from '@cocokits/machines/calendar';
 import { useThemeAttrs } from '@cocokits/vue-core';
+import { focusTabStop } from '../internal/calendar-focus-stop';
 import { isEmptyContent } from '../internal/own-content';
 import { liveElementRef } from '../internal/live-element';
 import CalendarAnnouncement from './internal/CalendarAnnouncement.vue';
@@ -25,6 +26,8 @@ export interface CalendarRoot {
   readonly follow: (instance: unknown) => void;
   /** The element of the root, `null` before it mounted. */
   readonly element: () => HTMLElement | null;
+  /** Moves the focus to the cell that holds the focus stop. */
+  readonly focus: (options?: FocusOptions) => void;
 }
 
 /**
@@ -64,5 +67,8 @@ export function useCalendarRoot(selection: CalendarSelection, props: CalendarMod
       live.follow(instance as ComponentPublicInstance | null);
     },
     element: () => live.element.value,
+    focus: (options) => {
+      focusTabStop(live.element.value, options);
+    },
   };
 }

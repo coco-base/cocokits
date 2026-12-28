@@ -53,6 +53,19 @@ defineExpose({
   get element(): HTMLElement | null {
     return root.element();
   },
+  /**
+   * Moves the focus to the day with the focus stop, or to that month or year in the other views. It opens and reports
+   * nothing. It does nothing before mount and in a disabled calendar.
+   *
+   * @example
+   * <CalendarRoot ref="calendar" aria-label="Appointment date" />
+   * <!-- In the script: const calendar = useTemplateRef('calendar'); then calendar.value?.focus(). -->
+   *
+   * @cckSemantic *.focus
+   */
+  focus(options?: FocusOptions): void {
+    root.focus(options);
+  },
 });
 </script>
 
