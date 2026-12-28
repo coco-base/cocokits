@@ -25,6 +25,8 @@
   [cckPopoverTriggerFor]="popup"
   [cckAttrs]="theme().trigger"
   [open]="openState()"
+  [disableClose]="disableClose()"
+  [closePredicate]="mayClose"
   [attr.aria-label]="triggerProps()['aria-label']"
   [attr.disabled]="triggerProps().disabled ? '' : null"
   (openChange)="_onPopoverOpen($event)"

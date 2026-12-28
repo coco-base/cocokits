@@ -1,9 +1,21 @@
 import { booleanAttribute, Directive, input, numberAttribute, output, type InputSignal } from '@angular/core';
 import { CckFormControlBase } from '@cocokits/angular/form-control';
 import type { CckCalendarDay, CckCalendarDayConfig, CckCalendarView } from '@cocokits/angular/calendar';
+import type { PopoverOpenChangeReason } from '@cocokits/angular/popover';
 import { coerceDate } from '@cocokits/cdk/date';
 import type { DatePickerLabels } from '@cocokits/machines/date-picker';
 import type { PopoverAlign, PopoverSide } from '@cocokits/machines/popover';
+import type { ChangeDetails } from '@cocokits/shared';
+
+/**
+ * Why the popup of a picker opens or closes: a reason of the Popover, or `'select'` when the user picked a day.
+ */
+export type DatePickerOpenChangeReason = PopoverOpenChangeReason | 'select';
+
+/**
+ * What `closePredicate` receives: an object with the `reason` why the popup is about to close, and the `event` behind it.
+ */
+export type DatePickerOpenChangeDetails = ChangeDetails<DatePickerOpenChangeReason>;
 
 /** An optional boolean input: a value that is not set stays `undefined`, so the config levels below can apply. */
 function optionalBoolean(value: unknown): boolean | undefined {
@@ -25,6 +37,8 @@ function asBound(value: unknown): Date | undefined {
 @Directive({
   host: {
     '[attr.closeonselect]': 'null',
+    '[attr.disableclose]': 'null',
+    '[attr.closepredicate]': 'null',
     '[attr.min]': 'null',
     '[attr.max]': 'null',
     '[attr.isdateunavailable]': 'null',
@@ -95,6 +109,28 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
    * @defaultValue true
    */
   readonly closeOnSelect = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+
+  /**
+   * Whether Escape and a press outside keep the popup open. A pick, the trigger, `close()` and a change of `opened` still close it. When not set, Escape and a press outside close the popup.
+   * @remarks It runs before `closePredicate`. It does not stop the close after a pick: use `closeOnSelect` for that. A popup that Escape cannot close is harder to leave with the keyboard, so use this input with care.
+   * @example
+   * <cck-date-picker disableClose aria-label="Birthday" />
+   * @cckParity Only this framework has this member.
+   * @cckSemantic none
+   * @defaultValue false
+   */
+  readonly disableClose = input(false, { transform: booleanAttribute });
+
+  /**
+   * A function that decides whether a close that the user starts happens. Return `false` to keep the popup open. When not set, every close happens.
+   * @remarks It runs after `disableClose`, for the trigger, Escape, a press outside and a pick (`'select'`). A refused pick keeps the popup open, but its value is written and reported. It does not run for `close()`, for a change of `opened`, or when the picker becomes disabled or read-only.
+   * @example
+   * <cck-date-picker [closePredicate]="canClose" aria-label="Birthday" />
+   * <!-- In the class: canClose = (details: DatePickerOpenChangeDetails) => details.reason !== 'outside-press'; -->
+   * @cckParity Only this framework has this member.
+   * @cckSemantic none
+   */
+  readonly closePredicate = input<((details: DatePickerOpenChangeDetails) => boolean) | undefined>(undefined);
 
   /**
    * The first day that is valid. It takes a `Date` or an ISO 8601 text. When not set, there is no first day.

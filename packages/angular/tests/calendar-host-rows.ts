@@ -36,7 +36,7 @@ export const calendarRows = [
     host: 'cck-date-picker',
     imports: CckDatePickerImports,
     markup:
-      '<cck-date-picker aria-label="x" name="n" form="f" locale="en-US" labels="l" min="2026-01-01" max="2026-12-31" value="v" opened closeOnSelect isDateUnavailable="d" dayConfig="d" defaultFocusedValue="2026-01-01" defaultView="year" numberOfMonths="2" pagedNavigation side="top" align="end" disabled readonly required invalid />',
+      '<cck-date-picker aria-label="x" name="n" form="f" locale="en-US" labels="l" min="2026-01-01" max="2026-12-31" value="v" opened disableClose closePredicate="d" closeOnSelect isDateUnavailable="d" dayConfig="d" defaultFocusedValue="2026-01-01" defaultView="year" numberOfMonths="2" pagedNavigation side="top" align="end" disabled readonly required invalid />',
     check: [
       'name',
       'form',
@@ -46,6 +46,8 @@ export const calendarRows = [
       'max',
       'value',
       'opened',
+      'disableclose',
+      'closepredicate',
       'closeonselect',
       'isdateunavailable',
       'dayconfig',

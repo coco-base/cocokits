@@ -62,7 +62,7 @@ import { focusFieldSegment, isSegment, warnWithoutName } from './date-picker-dom
 import { copy, coerceValue, dateOf, rangeOf, timeKey } from './date-picker-values';
 import type { DatePickerHost } from './date-picker-host';
 import { CckDatePickerField } from './date-picker-field';
-import { CckDatePickerInputs } from './date-picker-inputs';
+import { CckDatePickerInputs, type DatePickerOpenChangeDetails } from './date-picker-inputs';
 
 /**
  * Why the value of a picker changed.
@@ -398,7 +398,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   /** @internal */
   _onPick({ value, event }: ValueChangeDetails<Date | DateRange, CalendarChangeReason>): void {
     this.commit(value, event);
-    if (this.config().closeOnSelect !== false) this._onPopoverOpen(false);
+    if (this.config().closeOnSelect !== false && this.mayClose({ reason: 'select', event })) this._onPopoverOpen(false);
   }
 
   /** @internal */
@@ -408,6 +408,10 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
     });
     this.blockedSubmit.set(true);
   }
+
+  /** The answer of `closePredicate`. The popover asks it for its own closes, and a pick asks it too. */
+  protected readonly mayClose = (details: DatePickerOpenChangeDetails): boolean =>
+    this.closePredicate()?.(details) !== false;
 
   protected controlElement(): HTMLElement | null {
     return this.element.querySelector<HTMLElement>('[role="spinbutton"]');

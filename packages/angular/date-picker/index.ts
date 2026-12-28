@@ -6,6 +6,7 @@ export { CckDatePicker } from './date-picker';
 export { CckDateRangePicker } from './date-range-picker';
 export { CckDatePickerBase } from './date-picker-base';
 export type { DatePickerChangeReason } from './date-picker-base';
+export type { DatePickerOpenChangeDetails, DatePickerOpenChangeReason } from './date-picker-inputs';
 export { CckDatePickerTriggerIcon } from './date-picker-trigger-icon';
 export { CCK_DATE_PICKER_CONFIG, provideCckDatePickerConfig } from './date-picker-config';
 export type { CckDatePickerConfig } from './date-picker-config';
