@@ -126,6 +126,9 @@ export interface ToastViewportProps extends ToastPartBaseProps {
  * One toast. Write it inside the viewport for each toast of `useToastManager().toasts`, with the parts of the toast
  * inside it.
  *
+ * It is named by its title, or by its description when it has no title. Your own `aria-labelledby` and
+ * `aria-describedby` win over them.
+ *
  * @example
  * <!-- A component inside <ToastProvider>. -->
  * <script setup lang="ts">

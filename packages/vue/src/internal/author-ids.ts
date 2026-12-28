@@ -1,7 +1,7 @@
 import { omit } from './record';
 
 /**
- * The machine's props of a content without the `aria-labelledby` and `aria-describedby` that the author gives: the
+ * The machine's props of a part without the `aria-labelledby` and `aria-describedby` that the author gives: the
  * author's own ids win over those of the title and the description. An empty value counts as not given.
  *
  * @param props - The machine's props.
