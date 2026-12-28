@@ -52,7 +52,7 @@ describe('Calendar keyboard in the day view', () => {
   });
 
   it('clamps the day to the length of the month on Page Down', async () => {
-    mountView(() => example({ defaultPlaceholder: new Date(2027, 0, 31) }));
+    mountView(() => example({ defaultFocusedValue: new Date(2027, 0, 31) }));
     day('2027-01-31').focus();
     await userEvent.keyboard('{PageDown}');
     expect(focusedDay()).toBe('2027-02-28');
@@ -220,7 +220,7 @@ describe('Calendar focus after a change', () => {
 
   it('moves no focus when it is outside the calendar', async () => {
     const focused = ref(new Date(2026, 11, 6));
-    mountView(() => [h('button', { type: 'button' }, 'Outside'), example({ placeholder: focused.value })]);
+    mountView(() => [h('button', { type: 'button' }, 'Outside'), example({ focusedValue: focused.value })]);
     screen.getByRole('button', { name: 'Outside' }).focus();
     focused.value = new Date(2027, 2, 6);
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -230,7 +230,7 @@ describe('Calendar focus after a change', () => {
 
   it('moves the focus to the cell when the parent sets the focused date while a cell has it', async () => {
     const focused = ref(new Date(2026, 11, 6));
-    mountView(() => example({ placeholder: focused.value }));
+    mountView(() => example({ focusedValue: focused.value }));
     day('2026-12-06').focus();
     focused.value = new Date(2027, 2, 6);
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -276,7 +276,7 @@ describe('Calendar focus in a browser that sends focusout for a removed element'
   ];
 
   it.each(REMOVED_WEEK_KEYS)('$name keeps the focus on the new day in another month', async (row) => {
-    mountView(() => example({ defaultPlaceholder: new Date(2026, 11, 26) }));
+    mountView(() => example({ defaultFocusedValue: new Date(2026, 11, 26) }));
     day('2026-12-26').focus();
     await userEvent.keyboard(row.keys);
     expect(focusedDay()).toBe(row.expected);
@@ -285,7 +285,7 @@ describe('Calendar focus in a browser that sends focusout for a removed element'
 
   it('keeps the focus on the cell when the parent moves the focused date to another month', async () => {
     const focused = ref(new Date(2026, 11, 26));
-    mountView(() => example({ placeholder: focused.value }));
+    mountView(() => example({ focusedValue: focused.value }));
     day('2026-12-26').focus();
     focused.value = new Date(2027, 2, 6);
     await nextTick();
@@ -294,7 +294,7 @@ describe('Calendar focus in a browser that sends focusout for a removed element'
 
   it('takes no focus back when the user left the cell before the parent moves the focused date', async () => {
     const focused = ref(new Date(2026, 11, 26));
-    mountView(() => example({ placeholder: focused.value }));
+    mountView(() => example({ focusedValue: focused.value }));
     day('2026-12-26').focus();
     day('2026-12-26').blur();
     focused.value = new Date(2027, 2, 6);

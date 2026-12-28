@@ -107,7 +107,7 @@ describe('Calendar rendered contract', () => {
     mountView(() =>
       h(CalendarRoot, {
         'aria-label': 'Date',
-        defaultPlaceholder: '2026-12-20',
+        defaultFocusedValue: '2026-12-20',
         min: '2026-12-02',
         max: '2026-12-28',
       }),

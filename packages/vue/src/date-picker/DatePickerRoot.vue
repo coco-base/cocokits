@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<DatePickerRootProps>(), {
   max: undefined,
   isDateUnavailable: undefined,
   dayConfig: undefined,
-  defaultPlaceholder: undefined,
+  defaultFocusedValue: undefined,
   defaultView: undefined,
   minView: undefined,
   numberOfMonths: undefined,

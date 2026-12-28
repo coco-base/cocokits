@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<DateRangePickerRootProps>(), {
   max: undefined,
   isDateUnavailable: undefined,
   dayConfig: undefined,
-  defaultPlaceholder: undefined,
+  defaultFocusedValue: undefined,
   defaultView: undefined,
   numberOfMonths: undefined,
   pagedNavigation: undefined,
@@ -134,7 +134,7 @@ provideThemeOptions('date-picker', () => ({ size: resolveInheritedValue(props.si
     :max="max"
     :is-date-unavailable="isDateUnavailable"
     :day-config="dayConfig"
-    :default-placeholder="defaultPlaceholder"
+    :default-focused-value="defaultFocusedValue"
     :default-view="defaultView"
     :number-of-months="numberOfMonths"
     :paged-navigation="pagedNavigation"

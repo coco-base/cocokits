@@ -16,7 +16,7 @@ export interface DatePickerCalendarModel {
   readonly isDateUnavailable: ((date: Date) => boolean) | undefined;
   readonly dayConfig: ((day: CalendarDay) => CalendarDayConfig | undefined) | undefined;
   /** The start date of the calendar: the value (a range: its start), else the author's start date. */
-  readonly defaultPlaceholder: CalendarDateInput | undefined;
+  readonly defaultFocusedValue: CalendarDateInput | undefined;
   readonly defaultView: CalendarView | undefined;
   /** The finest view; a single picker only. */
   readonly minView: CalendarView | undefined;

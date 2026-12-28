@@ -72,7 +72,7 @@ describe('DatePicker open and close', () => {
     const order: string[] = [];
     mountView(() =>
       picker({
-        defaultPlaceholder: '2026-12-01',
+        defaultFocusedValue: '2026-12-01',
         'onUpdate:modelValue': () => order.push('value'),
         'onUpdate:open': (open: boolean) => order.push(open ? 'open' : 'close'),
       }),
@@ -228,16 +228,38 @@ describe('DatePicker calendar inputs', () => {
 
   it('starts the calendar at the start date when there is no value, in the start view', async () => {
     const user = userEvent.setup();
-    mountView(() => picker({ defaultPlaceholder: '1990-06-15', defaultView: 'year' }));
+    mountView(() => picker({ defaultFocusedValue: '1990-06-15', defaultView: 'year' }));
     await user.click(trigger());
     await settle();
     expect(must(document.querySelector('.cck-calendar')).getAttribute('data-view')).toBe('year');
   });
 
+  it.each([
+    ['Date picker', picker],
+    ['Date range picker', rangePicker],
+  ])('opens the popup of a %s on defaultFocusedValue and defaultView, each time it opens', async (_name, make) => {
+    const user = userEvent.setup();
+    const heading = (): string | null => must(document.querySelector('.cck-calendar__heading')).textContent;
+    const shownView = (): string | null => must(document.querySelector('.cck-calendar')).getAttribute('data-view');
+    mountView(() => make({ defaultFocusedValue: '1990-06-15', defaultView: 'month' }));
+    await user.click(trigger());
+    await settle();
+    expect([shownView(), heading()]).toEqual(['month', '1990']);
+    await user.click(must(document.querySelector<HTMLElement>('.cck-calendar__next-trigger')));
+    await user.click(dayButton('1991-03-01'));
+    expect([shownView(), heading()]).toEqual(['day', 'March 1991']);
+    await user.keyboard('{Escape}');
+    await settle();
+    expect(content()).toBeNull();
+    await user.click(trigger());
+    await settle();
+    expect([shownView(), heading()]).toEqual(['month', '1990']);
+  });
+
   it('draws a range calendar in a range picker, and reports the ordered range after the second pick', async () => {
     const user = userEvent.setup();
     const onUpdate = vi.fn();
-    mountView(() => rangePicker({ defaultPlaceholder: '2026-12-01', 'onUpdate:modelValue': onUpdate }));
+    mountView(() => rangePicker({ defaultFocusedValue: '2026-12-01', 'onUpdate:modelValue': onUpdate }));
     await user.click(trigger());
     await user.click(dayButton('2026-12-10'));
     expect(onUpdate).not.toHaveBeenCalled();
@@ -255,7 +277,7 @@ describe('DatePicker calendar inputs', () => {
 
   it('drops the range anchor with the first Escape and closes with the next', async () => {
     const user = userEvent.setup();
-    mountView(() => rangePicker({ defaultPlaceholder: '2026-12-01' }));
+    mountView(() => rangePicker({ defaultFocusedValue: '2026-12-01' }));
     await user.click(trigger());
     await settle();
     await user.click(dayButton('2026-12-10'));

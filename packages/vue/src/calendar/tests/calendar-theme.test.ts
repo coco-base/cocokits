@@ -71,7 +71,7 @@ describe('Calendar theme', () => {
 
   it('draws the icon of the default part icons, and your own content wins', () => {
     mountView(() =>
-      h(CalendarRoot, { 'aria-label': 'Date', defaultPlaceholder: START }, () =>
+      h(CalendarRoot, { 'aria-label': 'Date', defaultFocusedValue: START }, () =>
         h(CalendarHeader, null, () => [h(CalendarPrev), h(CalendarNext, null, () => 'Later')]),
       ),
     );

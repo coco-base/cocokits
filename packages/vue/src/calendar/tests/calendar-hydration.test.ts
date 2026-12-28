@@ -6,7 +6,7 @@ import { view } from '../../internal/tests/mount-helpers';
 import { CalendarRoot, RangeCalendarRoot } from '../index';
 
 const root = (props: Record<string, unknown>): VNode =>
-  h(CalendarRoot, { 'aria-label': 'Date', defaultPlaceholder: '2026-12-06', ...props });
+  h(CalendarRoot, { 'aria-label': 'Date', defaultFocusedValue: '2026-12-06', ...props });
 
 const cases: readonly { readonly name: string; readonly ui: () => VNode }[] = [
   { name: 'a start date', ui: () => root({}) },

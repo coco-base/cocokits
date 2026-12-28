@@ -107,12 +107,12 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
   const value = stableValue(() => coerceValue(selection, valueModel.value));
   const initialFocus = getInitialFocusedDate({
     value: value.value,
-    startAt: coerceDate(props.defaultPlaceholder),
+    startAt: coerceDate(props.defaultFocusedValue),
     today: created,
     min: min.value,
     max: max.value,
   });
-  const focusModel = useDefaultModel(props, 'placeholder', initialFocus);
+  const focusModel = useDefaultModel(props, 'focusedValue', initialFocus);
   const viewModel = useDefaultModel(props, 'view', props.defaultView ?? 'day');
   const focusedDate = stableDate(() =>
     getInitialFocusedDate({ startAt: focusModel.value, today: created, min: min.value, max: max.value }),

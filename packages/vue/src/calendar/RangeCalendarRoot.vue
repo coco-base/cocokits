@@ -13,7 +13,7 @@ const props = withDefaults(defineProps<RangeCalendarRootProps>(), {
   asChild: false,
   modelValue: undefined,
   defaultValue: undefined,
-  placeholder: undefined,
+  focusedValue: undefined,
   view: undefined,
   defaultView: 'day',
   fixedWeeks: undefined,

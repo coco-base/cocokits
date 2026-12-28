@@ -320,7 +320,7 @@ export function useDatePickerRoot(
         max: props.max,
         isDateUnavailable: props.isDateUnavailable,
         dayConfig: props.dayConfig,
-        defaultPlaceholder: start ?? props.defaultPlaceholder,
+        defaultFocusedValue: start ?? props.defaultFocusedValue,
         defaultView: props.defaultView,
         minView: range ? undefined : props.minView,
         numberOfMonths: props.numberOfMonths,

@@ -136,7 +136,7 @@ export interface DatePickerBaseRootProps {
    *
    * @cckSemantic date-picker.startDate
    */
-  readonly defaultPlaceholder?: CalendarDateInput | undefined;
+  readonly defaultFocusedValue?: CalendarDateInput | undefined;
   /**
    * The view the calendar starts in each time it opens.
    *

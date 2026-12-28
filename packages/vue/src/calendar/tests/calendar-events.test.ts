@@ -12,7 +12,7 @@ function mountWithLog(props: Record<string, unknown> = {}): string[] {
   const log: string[] = [];
   mountView(() =>
     example({
-      'onUpdate:placeholder': () => log.push('focused date'),
+      'onUpdate:focusedValue': () => log.push('focused date'),
       'onUpdate:view': () => log.push('view'),
       'onUpdate:modelValue': () => log.push('value'),
       ...props,

@@ -59,7 +59,7 @@ describe('DatePicker value', () => {
     expect(time(next)).toEqual([14, 35, 20]);
     cleanup();
     const none = vi.fn();
-    mountView(() => picker({ defaultPlaceholder: '2026-12-01', 'onUpdate:modelValue': none }));
+    mountView(() => picker({ defaultFocusedValue: '2026-12-01', 'onUpdate:modelValue': none }));
     await user.click(trigger());
     await user.click(dayButton('2026-12-10'));
     expect(time(none.mock.calls[0]?.[0] as Date)).toEqual([0, 0, 0]);

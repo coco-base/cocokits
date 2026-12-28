@@ -27,7 +27,7 @@ afterEach(cleanup);
 
 /** The whole calendar written out, part by part. */
 function composed(props: Record<string, unknown> = {}): VNode {
-  return h(CalendarRoot, { 'aria-label': 'Appointment date', defaultPlaceholder: START, ...props }, () => [
+  return h(CalendarRoot, { 'aria-label': 'Appointment date', defaultFocusedValue: START, ...props }, () => [
     h(CalendarHeader, null, () => [
       h(CalendarPrev),
       h(CalendarViewTrigger, null, () => [h(CalendarHeading), h(CalendarViewTriggerIcon)]),
@@ -174,7 +174,7 @@ describe('Calendar composition', () => {
 
   it('takes the same parts under the Range calendar', () => {
     mountView(() =>
-      h(RangeCalendarRoot, { 'aria-label': 'Trip', defaultPlaceholder: START }, () => [
+      h(RangeCalendarRoot, { 'aria-label': 'Trip', defaultFocusedValue: START }, () => [
         h(CalendarHeader, null, () => h(CalendarViewTrigger)),
         h(CalendarGrid),
       ]),

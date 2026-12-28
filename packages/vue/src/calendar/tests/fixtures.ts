@@ -6,12 +6,12 @@ export const START = new Date(2026, 11, 6);
 
 /** A calendar on December 2026; `props` go on the root. */
 export function example(props: Record<string, unknown> = {}, slots?: () => VNode | VNode[]): VNode {
-  return h(CalendarRoot, { 'aria-label': 'Appointment date', defaultPlaceholder: START, ...props }, slots);
+  return h(CalendarRoot, { 'aria-label': 'Appointment date', defaultFocusedValue: START, ...props }, slots);
 }
 
 /** A range calendar on December 2026. */
 export function rangeExample(props: Record<string, unknown> = {}, slots?: () => VNode | VNode[]): VNode {
-  return h(RangeCalendarRoot, { 'aria-label': 'Trip dates', defaultPlaceholder: START, ...props }, slots);
+  return h(RangeCalendarRoot, { 'aria-label': 'Trip dates', defaultFocusedValue: START, ...props }, slots);
 }
 
 /** The cell button of an ISO day (the first match, which is the one of the month, not an outside day). */

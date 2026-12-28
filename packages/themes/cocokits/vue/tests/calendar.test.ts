@@ -27,7 +27,7 @@ const buttons = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>(
 
 /** A calendar composed from its parts, with the themed day button. */
 const composed = (tone?: CalendarDayTone | null, attrs: Record<string, unknown> = {}) =>
-  h(CalendarRoot, { defaultPlaceholder: '2026-12-05', 'aria-label': 'Calendar' }, () =>
+  h(CalendarRoot, { defaultFocusedValue: '2026-12-05', 'aria-label': 'Calendar' }, () =>
     h(CalendarGrid, null, () =>
       h(CalendarGridBody, null, () => h(CalendarCell, null, () => h(CalendarCellTrigger, { dayTone: tone, ...attrs }))),
     ),
@@ -57,7 +57,7 @@ describe('themed CalendarCellTrigger', () => {
     const tone = ref<CalendarDayTone | null | undefined>('holiday');
     render(
       themed(() =>
-        h(CalendarRoot, { defaultPlaceholder: '2026-12-05', 'aria-label': 'Calendar' }, () =>
+        h(CalendarRoot, { defaultFocusedValue: '2026-12-05', 'aria-label': 'Calendar' }, () =>
           h(CalendarGrid, null, () =>
             h(CalendarGridBody, null, () =>
               h(CalendarCell, null, () => h(CalendarCellTrigger, { dayTone: tone.value })),
@@ -75,7 +75,7 @@ describe('themed CalendarCellTrigger', () => {
   it('keeps the slot, the class and the native attributes of the base button', () => {
     render(
       themed(() =>
-        h(CalendarRoot, { defaultPlaceholder: '2026-12-05', 'aria-label': 'Calendar' }, () =>
+        h(CalendarRoot, { defaultFocusedValue: '2026-12-05', 'aria-label': 'Calendar' }, () =>
           h(CalendarGrid, null, () =>
             h(CalendarGridBody, null, () =>
               h(CalendarCell, null, () =>
@@ -101,7 +101,7 @@ describe('themed CalendarCellTrigger', () => {
   it('works in the Range calendar too', () => {
     render(
       themed(() =>
-        h(RangeCalendarRoot, { defaultPlaceholder: '2026-12-05', 'aria-label': 'Range' }, () =>
+        h(RangeCalendarRoot, { defaultFocusedValue: '2026-12-05', 'aria-label': 'Range' }, () =>
           h(CalendarGrid, null, () =>
             h(CalendarGridBody, null, () =>
               h(CalendarCell, null, () => h(CalendarCellTrigger, { dayTone: 'holiday' })),
@@ -118,7 +118,7 @@ describe('themed CalendarCellTrigger', () => {
     render(
       themed(() =>
         h(CalendarRoot, {
-          defaultPlaceholder: '2026-12-05',
+          defaultFocusedValue: '2026-12-05',
           'aria-label': 'Calendar',
           dayConfig: (day: { iso: string }) => (day.iso === '2026-12-25' ? { tone: 'holiday' } : undefined),
         }),

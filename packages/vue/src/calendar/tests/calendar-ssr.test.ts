@@ -18,7 +18,7 @@ describe('Calendar on the server', () => {
   });
 
   it('renders the month of the start date with its roles and one tab stop', async () => {
-    const html = await markup(() => h(CalendarRoot, { 'aria-label': 'Date', defaultPlaceholder: '2026-12-06' }));
+    const html = await markup(() => h(CalendarRoot, { 'aria-label': 'Date', defaultFocusedValue: '2026-12-06' }));
     expect(html).toContain('class="cck-calendar"');
     expect(html).toContain('role="group"');
     expect(html).toContain('>December 2026</span>');
@@ -33,7 +33,7 @@ describe('Calendar on the server', () => {
   });
 
   it('marks no day as today before mount', async () => {
-    const html = await markup(() => h(CalendarRoot, { 'aria-label': 'Date', defaultPlaceholder: '2026-12-06' }));
+    const html = await markup(() => h(CalendarRoot, { 'aria-label': 'Date', defaultFocusedValue: '2026-12-06' }));
     expect(html).not.toContain('data-today');
     expect(html).not.toContain('aria-current');
   });
@@ -50,7 +50,7 @@ describe('Calendar on the server', () => {
 
   it('renders a disabled calendar with the native disabled buttons and no tab stop', async () => {
     const html = await markup(() =>
-      h(CalendarRoot, { 'aria-label': 'Date', defaultPlaceholder: '2026-12-06', disabled: true }),
+      h(CalendarRoot, { 'aria-label': 'Date', defaultFocusedValue: '2026-12-06', disabled: true }),
     );
     expect(html).toContain('data-disabled');
     expect(html).toMatch(/<button[^>]* disabled/);
@@ -61,7 +61,7 @@ describe('Calendar on the server', () => {
 describe('Calendar minView on the server', () => {
   it('renders the minView view', async () => {
     const html = await markup(() =>
-      h(CalendarRoot, { 'aria-label': 'Month', defaultPlaceholder: '2026-12-06', minView: 'month' }),
+      h(CalendarRoot, { 'aria-label': 'Month', defaultFocusedValue: '2026-12-06', minView: 'month' }),
     );
     expect(html).toContain('data-view="month"');
     expect(html).not.toContain('minview');

@@ -70,7 +70,7 @@ export interface CalendarElementProps {
  */
 export interface CalendarRootBaseProps extends CalendarElementProps {
   /**
-   * The start date of a calendar whose `v-model:placeholder` is not bound. It takes a `Date` or an ISO 8601
+   * The start date of a calendar whose `v-model:focused-value` is not bound. It takes a `Date` or an ISO 8601
    * string, and it is read once, when the calendar is created.
    *
    * When not set, the calendar starts on the value, else on today.
@@ -78,33 +78,33 @@ export interface CalendarRootBaseProps extends CalendarElementProps {
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
    */
-  readonly defaultPlaceholder?: CalendarDateInput | undefined;
+  readonly defaultFocusedValue?: CalendarDateInput | undefined;
   /**
-   * The day that has the focus stop, bound with `v-model:placeholder`. Bind it to follow the visible month and
+   * The day that has the focus stop, bound with `v-model:focused-value`. Bind it to follow the visible month and
    * load its data.
    *
    * @remarks
    * The model changes when the user moves the focus with a key, a click or a page button. It never changes when you
    * write it yourself.
    *
-   * When not set, the calendar keeps its own, which starts as `defaultPlaceholder`, else the value, else today.
+   * When not set, the calendar keeps its own, which starts as `defaultFocusedValue`, else the value, else today.
    *
    * @example
-   * <CalendarRoot v-model:placeholder="month" />
+   * <CalendarRoot v-model:focused-value="month" />
    * <!-- In the script: const month = ref(new Date(2026, 11, 1)); -->
    * @cckSemantic calendar.focusedDate
-   * @cckParity Bound with `v-model:placeholder`.
+   * @cckParity Bound with `v-model:focused-value`.
    */
-  readonly placeholder?: Date | undefined;
+  readonly focusedValue?: Date | undefined;
   /**
-   * The modifiers of `v-model:placeholder`. Vue fills it. The component declares it so the modifiers do not reach
+   * The modifiers of `v-model:focused-value`. Vue fills it. The component declares it so the modifiers do not reach
    * the DOM.
    *
    * @internal
    * @cckSemantic none
    * @cckParity Only this framework has this member.
    */
-  readonly placeholderModifiers?: Record<string, true> | undefined;
+  readonly focusedValueModifiers?: Record<string, true> | undefined;
   /**
    * The view that is shown, bound with `v-model:view`.
    *
@@ -424,14 +424,14 @@ export interface CalendarRootEmits {
   'update:modelValue': [value: Date];
   /**
    * Emits with the new focused date after the user moves it with a key, a click or a page button.
-   * `v-model:placeholder` listens to it. It is not emitted when you change the model yourself.
+   * `v-model:focused-value` listens to it. It is not emitted when you change the model yourself.
    *
    * @example
-   * <CalendarRoot @update:placeholder="(date) => loadEvents(date)" />
+   * <CalendarRoot @update:focused-value="(date) => loadEvents(date)" />
    * @cckSemantic calendar.focusedDateChange
-   * @cckParity The `update:placeholder` event is the only change event.
+   * @cckParity The `update:focusedValue` event is the only change event.
    */
-  'update:placeholder': [value: Date];
+  'update:focusedValue': [value: Date];
   /**
    * Emits with the new view after the user changes it with the view button or by picking a year or a month.
    * `v-model:view` listens to it. It is not emitted when you change the model yourself.

@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<DateRangePickerRootProps>(), {
   max: undefined,
   isDateUnavailable: undefined,
   dayConfig: undefined,
-  defaultPlaceholder: undefined,
+  defaultFocusedValue: undefined,
   defaultView: undefined,
   numberOfMonths: undefined,
   pagedNavigation: undefined,

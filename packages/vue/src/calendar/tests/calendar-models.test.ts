@@ -22,7 +22,7 @@ describe('Calendar value', () => {
 
   it('starts on the value, else the start date', () => {
     mountView(() =>
-      h(CalendarRoot, { 'aria-label': 'Date', defaultValue: '2027-03-09', defaultPlaceholder: '2026-12-20' }),
+      h(CalendarRoot, { 'aria-label': 'Date', defaultValue: '2027-03-09', defaultFocusedValue: '2026-12-20' }),
     );
     expect(heading()).toBe('March 2027');
     expect(tabStop()?.getAttribute('data-value')).toBe('2027-03-09');
@@ -72,10 +72,10 @@ describe('Calendar value', () => {
     mountView(() =>
       example({
         modelValue: date.value,
-        placeholder: focus.value,
+        focusedValue: focus.value,
         view: view.value,
         'onUpdate:modelValue': onValue,
-        'onUpdate:placeholder': onFocus,
+        'onUpdate:focusedValue': onFocus,
         'onUpdate:view': onView,
       }),
     );
@@ -98,8 +98,8 @@ describe('Calendar focused date and view', () => {
         return () => [
           h('output', { 'data-testid': 'month' }, String(focused.value.getMonth() + 1)),
           example({
-            placeholder: focused.value,
-            'onUpdate:placeholder': (date: Date) => {
+            focusedValue: focused.value,
+            'onUpdate:focusedValue': (date: Date) => {
               focused.value = date;
             },
           }),
