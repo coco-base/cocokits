@@ -166,8 +166,9 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   /** The popup is open. It follows `opened`; a close the picker makes itself is not reported. */
   protected readonly openState = linkedSignal(() => this.opened());
 
+  /** Whether a submit was blocked because the picker is required and empty. Another time of the value clears it. */
   private readonly blockedSubmit = linkedSignal<unknown, boolean>({
-    source: () => this.value(),
+    source: computed(() => timeKey(this.valueNow())),
     computation: () => false,
   });
   private readonly generatedId = computed(() => this.idGenerator.getId(datePickerAnatomy.classes.root));

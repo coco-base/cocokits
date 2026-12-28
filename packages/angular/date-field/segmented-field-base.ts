@@ -37,26 +37,11 @@ import {
 } from '@cocokits/machines/date-field';
 import type { ValueChangeDetails } from '@cocokits/shared';
 import { CckFieldHiddenInput } from './field-segment';
+import { asBound, sameTime, warnWithoutName } from './segmented-field-helpers';
 import type { SegmentedFieldHiddenProps, SegmentedFieldHost } from './segmented-field-host';
 
 /** The props of a segmented field that the base collects; the block adds its anatomy, units and texts to them. */
 type ContextProps = Omit<SegmentedFieldContext, 'anatomy' | 'units' | 'labels' | 'hourCycle'>;
-
-const sameTime = (a: Date | null, b: Date | null): boolean => a?.getTime() === b?.getTime();
-
-const TIME_OF_DAY = /^\d{2}:\d{2}(?::\d{2})?$/;
-
-/**
- * A limit as a `Date`: a `Date`, an ISO text, or a time of day `'HH:mm[:ss]'` (on a fixed day; the Time field
- * compares the time only).
- */
-function asBound(value: unknown): Date | undefined {
-  const date = coerceDate(value);
-  if (date !== null || typeof value !== 'string') return date ?? undefined;
-  if (!TIME_OF_DAY.test(value)) return undefined;
-  const [hour = 0, minute = 0, second = 0] = value.split(':').map(Number);
-  return new Date(1970, 0, 1, hour, minute, second);
-}
 
 /**
  * The control contract that the Date field and the Time field share, and that a block built on the same segments
@@ -198,8 +183,11 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   /** The value as a `Date`: an ISO text is read as one, anything else that is not a valid `Date` is `null`. */
   protected readonly coercedValue = computed(() => coerceDate(this.value()));
 
-  /** Whether a submit was blocked because the field is required and empty. The next value change clears it. */
-  private readonly blockedSubmit = linkedSignal<unknown, boolean>({ source: this.value, computation: () => false });
+  /** Whether a submit was blocked because the field is required and empty. Another time of the value clears it. */
+  private readonly blockedSubmit = linkedSignal<unknown, boolean>({
+    source: computed(() => this.coercedValue()?.getTime()),
+    computation: () => false,
+  });
 
   private readonly generatedId = computed(() => this.idGenerator.getId(this.idPrefix));
 
@@ -285,7 +273,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
     checkNameWhenAttached(
       () => this.element,
       () => {
-        this.warnWithoutName();
+        if (!this.parts().named) warnWithoutName(this.idPrefix, this.field !== null);
       },
     );
   }
@@ -485,14 +473,5 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   private isInside(node: EventTarget | null): boolean {
     if (!(node instanceof Node)) return false;
     return this.element.contains(node) || Array.from(this.inside).some((element) => element.contains(node));
-  }
-
-  private warnWithoutName(): void {
-    if (typeof ngDevMode !== 'undefined' && !ngDevMode) return;
-    if (this.parts().named) return;
-    const fix = this.field
-      ? 'Add a <label cckLabel> with text to the FormField, or an aria-label or an aria-labelledby that points to an element with text.'
-      : 'Add an aria-label or an aria-labelledby that points to an element with text.';
-    console.warn(`CocoKits: a ${this.idPrefix} has no accessible name. ${fix}`);
   }
 }
