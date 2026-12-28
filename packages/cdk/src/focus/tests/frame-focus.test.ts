@@ -256,7 +256,7 @@ describe('closeNativeDialog', () => {
     const below = inner.createElement('dialog');
     below.setAttribute('open', '');
     // jsdom has no top layer.
-    below.matches = (selector) => selector === ':modal';
+    vi.spyOn(below, 'matches').mockImplementation((selector: string) => selector === ':modal');
     inner.body.append(below);
     const { dialog } = mountDialog(inner);
     let inertAtClose = false;
