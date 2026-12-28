@@ -7,6 +7,7 @@ import {
   type Injector,
   type Signal,
 } from '@angular/core';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import { chipAnatomy } from '@cocokits/machines/chip';
 import {
   addChipListValue,
@@ -80,7 +81,7 @@ export function focusInputWhenRemoveGoes(
   const position = active?.matches(removeSelector)
     ? Array.from(host.querySelectorAll(removeSelector)).indexOf(active)
     : -1;
-  if (position >= 0 && !state.disabled && (state.readOnly || position >= state.length)) input().focus();
+  if (position >= 0 && !state.disabled && (state.readOnly || position >= state.length)) moveFocusInFrame(input());
 }
 
 /** Warns when written chips and values differ; the caller runs it in development, after a render has settled. Returns whether it warned. */

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { focusFirst } from '@cocokits/cdk/focus';
+import { focusFirst, moveFocusInFrame } from '@cocokits/cdk/focus';
 import {
   getInitialFieldValue,
   validateField,
@@ -84,7 +84,12 @@ export function usePrompt(
 
   const fail = useCallback((text: string) => {
     setError(text);
-    if (formRef.current) focusFirst(formRef.current);
+    const form = formRef.current;
+    // The answer of `validate` can come when the user is somewhere else.
+    if (form)
+      moveFocusInFrame(form, () => {
+        focusFirst(form);
+      });
   }, []);
 
   const submit = useCallback(() => {

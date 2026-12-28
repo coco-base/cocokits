@@ -19,7 +19,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { IdGenerator, injectLocale, themeAttrs } from '@cocokits/angular-core';
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { coerceDate, type DateRange, type DayOfWeek } from '@cocokits/cdk/date';
 import {
   calendarAnatomy,
@@ -347,7 +347,9 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
       this.selected();
       if (!this.restoreFocus) return;
       this.restoreFocus = false;
-      this.focusActiveCell();
+      moveFocusInFrame(this.element, () => {
+        this.focusActiveCell();
+      });
     });
   }
 

@@ -1,5 +1,6 @@
 import { containsDeep } from '@cocokits/utils';
 import { deepActiveElement } from '../deep-active-element';
+import { dropWaitingMove, moveFocusInFrame } from './frame-focus';
 
 /** Options of {@link captureFocusReturn}. */
 export interface FocusReturnOptions {
@@ -37,6 +38,10 @@ export interface FocusReturn {
    * @remarks
    * Such an overlay is the menu whose item opened a dialog. When there is none, focus goes to the body of its document.
    * It does nothing when the user already moved focus to another element outside the overlay, such as a button they clicked.
+   *
+   * In a frame it never takes focus out of the page around the frame. The return then waits, also after `destroy()`.
+   * It runs when the frame gets focus with no element focused. A press in the frame or a new
+   * overlay there drops it.
    */
   restore(): void;
   /**
@@ -130,7 +135,10 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
       standIn = target;
     },
   };
-  if (remembered) pendingIn(remembered).add(self);
+  if (remembered) {
+    dropWaitingMove(remembered);
+    pendingIn(remembered).add(self);
+  }
   const settle = (): void => {
     if (remembered) pendingIn(remembered).delete(self);
   };
@@ -146,13 +154,15 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
         if (active) openedFrom(self, doc, active)?.standIn(resolve);
         return;
       }
-      const target = resolve();
-      if (target) target.focus();
-      else {
-        // The body is not focusable by itself: blur what still has focus so the document falls back to it.
-        (active as HTMLElement | null)?.blur();
-        doc.body.focus();
-      }
+      moveFocusInFrame(doc.body, () => {
+        const target = resolve();
+        if (target) target.focus();
+        else {
+          // The body is not focusable by itself: blur what still has focus so the document falls back to it.
+          (deepActiveElement(doc) as HTMLElement | null)?.blur();
+          doc.body.focus();
+        }
+      });
     },
     destroy() {
       destroyed = true;

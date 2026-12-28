@@ -30,6 +30,7 @@ import {
   toggleChipListItem,
   type ChipListEntry,
 } from '@cocokits/machines/chip-list';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import { Primitive, useFormParticipation, useThemeAttrs } from '@cocokits/vue-core';
 import { CHIP_LIST_LINK_KEY, type ChipListLink } from '../internal/chip-in-list';
@@ -190,7 +191,7 @@ useUnnamedWarning('Chip list', input, {
 
 /** Moves the focus to the text box. */
 function focusInput(): void {
-  input.value?.focus();
+  moveFocusInFrame(input.value);
 }
 
 /** The root element of the list, once mounted. */

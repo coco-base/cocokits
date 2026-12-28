@@ -4,6 +4,7 @@ import { useContext, useEffect, useRef, useState, type ReactElement, type Synthe
 import { createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
 import {
   captureFocusReturn,
+  closeNativeDialog,
   deepActiveElement,
   scheduleFocus,
   showModalDialog,
@@ -116,7 +117,7 @@ function DialogContentLayer({
       held.current?.unlock?.();
       held.current = null;
       layerRef.current = null;
-      if (forceMountNow.current && dialog.isConnected && dialog.open) dialog.close();
+      if (forceMountNow.current && dialog.isConnected && dialog.open) closeNativeDialog(dialog);
       const doc = dialog.ownerDocument;
       // A frame later, so the removal of the dialog (it is inert until then) and any blur have settled.
       scheduleFocus(doc, () => {

@@ -6,6 +6,7 @@ describe('@cocokits/cdk/focus import safety', () => {
     const entry = await import('../index');
     expect(Object.keys(entry).sort()).toEqual([
       'captureFocusReturn',
+      'closeNativeDialog',
       'connectFocusGuards',
       'createFocusVisit',
       'deepActiveElement',
@@ -15,6 +16,7 @@ describe('@cocokits/cdk/focus import safety', () => {
       'isFocused',
       'leaveOnEmptyPress',
       'makeOutsideInert',
+      'moveFocusInFrame',
       'scheduleFocus',
       'showModalDialog',
       'trackFocusVisible',

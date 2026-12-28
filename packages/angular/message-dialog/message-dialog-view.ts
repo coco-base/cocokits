@@ -22,7 +22,7 @@ import {
   CckDialogRef,
 } from '@cocokits/angular/dialog';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
-import { getTabbables } from '@cocokits/cdk/focus';
+import { getTabbables, moveFocusInFrame } from '@cocokits/cdk/focus';
 import {
   getInitialFieldValue,
   getMessageDialogAnswer,
@@ -205,7 +205,8 @@ export class CckMessageDialogView {
       return;
     }
     this.error.set(text);
-    this.fieldTarget()?.focus();
+    // The answer of `validate` can come when the user is somewhere else.
+    moveFocusInFrame(this.fieldTarget());
   }
 
   /** The first control the user can reach in the field; for a radio group, the checked radio. */

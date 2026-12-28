@@ -1,4 +1,4 @@
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { calendarAnatomy } from '@cocokits/machines/calendar';
 
 /**
@@ -10,6 +10,6 @@ import { calendarAnatomy } from '@cocokits/machines/calendar';
 export function focusTabStop(root: HTMLElement | null): boolean {
   const stop = root?.querySelector<HTMLElement>(`.${calendarAnatomy.classes.cellTrigger}[tabindex="0"]`);
   if (!stop) return false;
-  if (deepActiveElement(stop.ownerDocument) !== stop) stop.focus();
+  if (deepActiveElement(stop.ownerDocument) !== stop) moveFocusInFrame(stop);
   return true;
 }

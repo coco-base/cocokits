@@ -158,3 +158,29 @@ describe('restoreFocus', () => {
     expect(activeId()).toBe('other');
   });
 });
+
+describe('restoreFocus in a frame', () => {
+  it.each([
+    ['the opener', true],
+    ['a selector', '#other'],
+  ])('leaves the focus in the page around it, with a return to %s', async (_name, restoreFocus) => {
+    const { host } = await setup();
+    document.body.insertAdjacentHTML('beforeend', '<button id="opener"></button><button id="other"></button>');
+    must(document.getElementById('opener')).focus();
+    host.service.open(FocusBare, { restoreFocus });
+    await dialogElement();
+    const focused = vi.spyOn(HTMLElement.prototype, 'focus');
+    // From now on this document is in a frame and the user is in the page around it.
+    const page = { document: { hasFocus: () => true, activeElement: null } };
+    vi.stubGlobal('parent', Object.assign(page, { parent: page }));
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    host.service.closeAll();
+    await vi.waitFor(() => {
+      expect(document.querySelector('dialog')).toBeNull();
+    });
+    await settle();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    vi.unstubAllGlobals();
+    expect(focused).not.toHaveBeenCalled();
+  });
+});

@@ -14,6 +14,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { CckAttrs, IdGenerator, injectComponentConfig, injectPartIconName, themeAttrs } from '@cocokits/angular-core';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
 import {
   chipAnatomy,
@@ -225,7 +226,7 @@ export class CckChip {
     // The element may be detached already when this runs (an `@if` view), so the place was recorded before.
     inject(DestroyRef).onDestroy(() => {
       const place = this.place;
-      if (place && !this.inList) getChipFocusAfterRemove(place)?.focus();
+      if (place && !this.inList) moveFocusInFrame(getChipFocusAfterRemove(place));
     });
   }
 
