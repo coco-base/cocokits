@@ -1,11 +1,14 @@
-import { Directive, computed, inject, input } from '@angular/core';
-import type { FieldSegment } from '@cocokits/machines/date-field';
+import { DestroyRef, Directive, ElementRef, afterNextRender, computed, inject, input } from '@angular/core';
+import { injectZoneBoundary } from '@cocokits/angular-core';
+import { connectSegmentInput } from '@cocokits/cdk/focus';
+import { completesSegment, type FieldSegment } from '@cocokits/machines/date-field';
 import { visuallyHiddenStyleText } from '@cocokits/utils';
+import { isComposingKey } from './segmented-field-helpers';
 import { CCK_SEGMENTED_FIELD } from './segmented-field-host';
 
 /**
  * One segment of a segmented field. It adds no element: it sets the `id`, class, role, ARIA, `data-*`, `tabindex`
- * and `contenteditable` of the `span` it sits on, and listens to its keys, `beforeinput` and focus. The block's
+ * and `contenteditable` of the `span` it sits on, and listens to its keys, text input and focus. The block's
  * template writes the loop: `@for (segment of segments(); track segment.id) { <span [cckFieldSegment]="segment">{{ segment.text }}</span> }`.
  *
  * Not for direct use outside CocoKits blocks.
@@ -36,8 +39,7 @@ import { CCK_SEGMENTED_FIELD } from './segmented-field-host';
     '[attr.aria-readonly]': 'props()["aria-readonly"]',
     '[attr.aria-disabled]': 'props()["aria-disabled"]',
     '[attr.aria-describedby]': 'props()["aria-describedby"]',
-    '(keydown)': 'field._onSegmentKeyDown($event, segment())',
-    '(beforeinput)': 'field._onSegmentBeforeInput($event, segment())',
+    '(keydown)': 'onKeyDown($event)',
     '(focus)': 'field._onSegmentFocus(segment())',
   },
 })
@@ -47,6 +49,35 @@ export class CckFieldSegment {
 
   protected readonly field = inject(CCK_SEGMENTED_FIELD);
   protected readonly props = computed(() => this.field._segmentProps(this.segment()));
+
+  constructor() {
+    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    const zone = injectZoneBoundary();
+    // The unit is a part of the id that the block tracks by, so one element keeps its unit.
+    afterNextRender(() => {
+      if (!this.segment().isEditable) return;
+      const disconnect = connectSegmentInput(element, {
+        text: () => this.segment().text,
+        type: (text, event) => {
+          zone.inside(() => {
+            this.field._onSegmentType(text, event, this.segment());
+          });
+        },
+        isComplete: (text) => completesSegment(this.segment(), text, this.field._context()),
+        remove: (key, event) => {
+          zone.inside(() => {
+            this.field._onSegmentKey(key, event, this.segment());
+          });
+        },
+      });
+      destroyRef.onDestroy(disconnect);
+    });
+  }
+
+  protected onKeyDown(event: KeyboardEvent): void {
+    if (!isComposingKey(event)) this.field._onSegmentKeyDown(event, this.segment());
+  }
 }
 
 /**

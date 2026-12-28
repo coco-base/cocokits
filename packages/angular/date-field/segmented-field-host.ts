@@ -1,5 +1,10 @@
 import { InjectionToken, type Signal } from '@angular/core';
-import type { FieldSegment, SegmentProps } from '@cocokits/machines/date-field';
+import type {
+  FieldSegment,
+  SegmentProps,
+  SegmentedFieldContext,
+  SegmentedFieldKey,
+} from '@cocokits/machines/date-field';
 
 /**
  * What the hidden form input of a segmented field needs from its field.
@@ -22,12 +27,16 @@ export interface SegmentedFieldHiddenProps {
  * @internal
  */
 export interface SegmentedFieldHost {
+  /** The engine context of the field. */
+  _context(): SegmentedFieldContext;
   /** The attributes of one segment. */
   _segmentProps(segment: FieldSegment): SegmentProps;
-  /** A `keydown` on a segment. */
+  /** A `keydown` on a segment that does not belong to an input method. */
   _onSegmentKeyDown(event: KeyboardEvent, segment: FieldSegment): void;
-  /** A `beforeinput` on a segment. */
-  _onSegmentBeforeInput(event: InputEvent, segment: FieldSegment): void;
+  /** The user typed or composed a text in a segment. */
+  _onSegmentType(text: string, event: Event, segment: FieldSegment): void;
+  /** A key that changes a segment, or a deletion by a keyboard that sends no key. */
+  _onSegmentKey(key: SegmentedFieldKey, event: Event, segment: FieldSegment): void;
   /** A segment got focus. */
   _onSegmentFocus(segment: FieldSegment): void;
   /** The attributes of the hidden input. */

@@ -37,7 +37,7 @@ import {
 } from '@cocokits/machines/date-field';
 import type { ValueChangeDetails } from '@cocokits/shared';
 import { CckFieldHiddenInput } from './field-segment';
-import { asBound, sameTime, takesInput, toShownState, toSyncedState, warnWithoutName } from './segmented-field-helpers';
+import { asBound, sameTime, toShownState, toSyncedState, warnWithoutName } from './segmented-field-helpers';
 import type { SegmentedFieldHiddenProps, SegmentedFieldHost } from './segmented-field-host';
 
 /** The props of a segmented field that the base collects; the block adds its anatomy, units and texts to them. */
@@ -335,7 +335,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   }
 
   /**
-   * Called for each `keydown` on a segment that nobody prevented, before the engine reads it. Return `true` to take the key: the engine then gets no event and the default is not prevented.
+   * Called for each `keydown` on a segment, before the engine reads it. A prevented key and a key of an input method are left out. Return `true` to take the key: the engine then gets no event and the default is not prevented.
    */
   protected handleKey(event: KeyboardEvent, segment: FieldSegment): boolean;
   protected handleKey(): boolean {
@@ -422,6 +422,11 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   }
 
   /** @internal */
+  _context(): SegmentedFieldContext {
+    return this.context();
+  }
+
+  /** @internal */
   _segmentProps(segment: FieldSegment): SegmentProps {
     return getSegmentProps(segment, this.segmentState(), this.context());
   }
@@ -433,18 +438,17 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
     const key = getSegmentedFieldKey(event);
     if (key === null) return;
     event.preventDefault();
-    this.dispatchKey(event, segment, key);
+    this._onSegmentKey(key, event, segment);
   }
 
   /** @internal */
-  _onSegmentBeforeInput(event: InputEvent, segment: FieldSegment): void {
-    if (!takesInput(event)) return;
-    const { inputType, data } = event;
-    if (inputType === 'deleteContentBackward') this.dispatchKey(event, segment, 'Backspace');
-    else if (inputType === 'deleteContentForward') this.dispatchKey(event, segment, 'Delete');
-    else if (inputType === 'insertText' && data) {
-      this.dispatch({ type: 'SEGMENT.TYPE', unit: segment.type as EditableUnit, text: data, today: new Date() }, event);
-    }
+  _onSegmentType(text: string, event: Event, segment: FieldSegment): void {
+    this.dispatch({ type: 'SEGMENT.TYPE', unit: segment.type as EditableUnit, text, today: new Date() }, event);
+  }
+
+  /** @internal */
+  _onSegmentKey(key: SegmentedFieldKey, event: Event, segment: FieldSegment): void {
+    this.dispatch({ type: 'SEGMENT.KEY', unit: segment.type as EditableUnit, key, today: new Date() }, event);
   }
 
   /** @internal */
@@ -458,10 +462,6 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
       this.focus();
     });
     this.blockedSubmit.set(true);
-  }
-
-  private dispatchKey(event: Event, segment: FieldSegment, key: SegmentedFieldKey): void {
-    this.dispatch({ type: 'SEGMENT.KEY', unit: segment.type as EditableUnit, key, today: new Date() }, event);
   }
 
   private dispatch(event: SegmentedFieldEvent<R>, source: Event | null): void {

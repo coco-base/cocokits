@@ -1,5 +1,4 @@
 import { coerceDate } from '@cocokits/cdk/date';
-import { isFocused } from '@cocokits/cdk/focus';
 import {
   segmentedFieldReducer,
   type SegmentedFieldContext,
@@ -23,15 +22,9 @@ export function asBound(value: unknown): Date | undefined {
   return new Date(1970, 0, 1, hour, minute, second);
 }
 
-/**
- * Whether the segment takes the text of a `beforeinput`. The browser never writes it itself. WebKit leaves the caret in
- * a segment that has lost the focus, and sends the next text there.
- */
-export function takesInput(event: InputEvent): boolean {
-  if (event.isComposing) return false;
-  event.preventDefault();
-  return isFocused(event.currentTarget as Element);
-}
+/** Whether a key belongs to an input method. WebKit sends one after the composition, only with this key code. */
+export const isComposingKey = (event: { readonly isComposing: boolean; readonly keyCode: number }): boolean =>
+  event.isComposing || event.keyCode === 229;
 
 /** The state that shows a value, without what was half-typed. It reports nothing. */
 export function toSyncedState(
