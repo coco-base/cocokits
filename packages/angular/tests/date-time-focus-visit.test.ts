@@ -34,6 +34,27 @@ const frames = (): Promise<void> =>
     });
   });
 
+/** Keeps the content around a node in the page after a close, as an exit animation does. Returns what ends it. */
+function holdContent(node: Element): () => void {
+  const content = node.closest<HTMLElement>('cck-popover-content');
+  if (!content) throw new Error('Expected a popover content.');
+  let finish = (): void => undefined;
+  const finished = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  content.getAnimations = () => [
+    {
+      finished,
+      animationName: 'exit',
+      playState: 'running',
+      effect: { getComputedTiming: () => ({ endTime: 300 }) },
+    } as unknown as Animation,
+  ];
+  return () => {
+    finish();
+  };
+}
+
 /** Renders a control that writes each report into a log. */
 async function setup(control: DateTimeControl, attrs = '', props: Record<string, unknown> = {}) {
   const log: string[] = [];
@@ -173,6 +194,52 @@ describe.each(datePickers)('$tag: a visit that the popup starts or ends', (contr
     expect(document.activeElement).toBe(document.body);
     expect(log).toEqual(['focus', 'touch', 'blur']);
     expect(events.at(-1)?.relatedTarget).toBeNull();
+  });
+
+  describe.each(['disabled', 'readonly'])('after a close by %s, while the exit animation runs', (lock) => {
+    /** Opens the popup, locks the picker and ends the visit; the content stays until `finish`. */
+    const closeByLock = async () => {
+      const locked = signal(false);
+      const { log, fixture, user } = await setup(control, `[${lock}]="locked()"`, { locked });
+      await user.click(trigger(control));
+      await frames();
+      const day = document.activeElement as HTMLElement;
+      const finish = holdContent(day);
+      locked.set(true);
+      await fixture.whenStable();
+      await frames();
+      expect(day.isConnected).toBe(true);
+      expect(log).toEqual(['focus', 'touch', 'blur']);
+      log.length = 0;
+      const unlock = async (): Promise<void> => {
+        finish();
+        await frames();
+        expect(day.isConnected).toBe(false);
+        locked.set(false);
+        await fixture.whenStable();
+      };
+      return { log, day, unlock };
+    };
+
+    it('the removed day starts and ends no visit, and the next visit reports once', async () => {
+      const { log, day, unlock } = await closeByLock();
+      day.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+      await unlock();
+      expect(log).toEqual([]);
+      segments()[0].focus();
+      expect(log).toEqual(['focus']);
+      sendButton().focus();
+      await frames();
+      expect(log).toEqual(['focus', 'touch', 'blur']);
+    });
+
+    it('a move of the focus from the day to another element reports nothing', async () => {
+      const { log, day, unlock } = await closeByLock();
+      expect(document.activeElement).toBe(day);
+      sendButton().focus();
+      await unlock();
+      expect(log).toEqual([]);
+    });
   });
 });
 

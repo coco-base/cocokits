@@ -154,9 +154,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   }));
 
   /** The value as a `Date` or a range. Anything that is not one is `null`. */
-  protected readonly valueNow = computed<DatePickerValue>(() => {
-    return coerceValue(this.range, this.value());
-  });
+  protected readonly valueNow = computed<DatePickerValue>(() => coerceValue(this.range, this.value()));
 
   /** What each field of a range picker holds. It shows the value again when the value changes. */
   protected readonly draft = linkedSignal<DatePickerValue, RangeDraft>({
@@ -269,9 +267,9 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   /** The value for the Range calendar of a range picker. */
   protected readonly rangeValue = computed(() => rangeOf(this.valueNow()));
   /** The day the calendar opens on when it has no value: the value (range: its start), else `defaultFocusedValue`. */
-  protected readonly calendarStart = computed(() => {
-    return this.singleValue() ?? this.rangeValue()?.start ?? this.defaultFocusedValue();
-  });
+  protected readonly calendarStart = computed(
+    () => this.singleValue() ?? this.rangeValue()?.start ?? this.defaultFocusedValue(),
+  );
 
   constructor() {
     super();
@@ -440,6 +438,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
 
   protected onFocusIn(event: FocusEvent): void {
     this.focused.set(isSegment(event.target));
+    if (this.isAfterVisit(event)) return;
     this.visit.enter(event, this.isInside, () => {
       this.focusEvent.emit(event);
     });
@@ -449,6 +448,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
 
   protected onFocusOut(event: FocusEvent): void {
     if (isSegment(event.target)) this.focused.set(false);
+    if (this.isAfterVisit(event)) return;
     // The popup is modal: while it is open the focus is the picker's, and closing decides. A closed popup may still send
     // the focus of its removed day to no element.
     if (this.openState() || (event.relatedTarget === null && !this.isInside(event.target))) {
@@ -487,6 +487,11 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
 
   private focusSegment(position: DatePickerPosition, which: 'first' | 'last'): void {
     focusFieldSegment(this.element, this.range ? position : undefined, which);
+  }
+
+  /** Whether the event comes from a closed popup whose visit has ended: its exit animation can keep the focused day. */
+  private isAfterVisit(event: FocusEvent): boolean {
+    return !this.openState() && !this.visit.returns && !this.isInside(event.target);
   }
 
   /** Whether a node is in the picker; its popup is outside. */
