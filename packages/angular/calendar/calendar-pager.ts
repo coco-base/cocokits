@@ -25,6 +25,7 @@ export abstract class CckCalendarPager {
 
   /**
    * The accessible name of the button, as `aria-label`. When not set, the `labels` of the calendar name it.
+   * Bind it as `[aria-label]`, not `[attr.aria-label]`.
    * @cckSemantic none
    * @cckParity The native attribute.
    */

@@ -74,6 +74,7 @@ function injectCell(): Signal<CalendarCellState> {
 export class CckCalendarCellTrigger {
   /**
    * The accessible name of the button, as `aria-label`. When not set, the full date names it.
+   * Bind it as `[aria-label]`, not `[attr.aria-label]`.
    * @cckSemantic none
    * @cckParity The native attribute.
    */

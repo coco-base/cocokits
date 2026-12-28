@@ -83,8 +83,8 @@ export class CckTableRow {
   readonly index = input<number | undefined>(undefined);
 
   /**
-   * The description of the row, as `aria-description`. It wins over the `description` of the `rowConfig` of the
-   * table. When not set, `rowConfig` decides.
+   * The description of the row, as `aria-description`. When not set, the `rowConfig` of the table describes it.
+   * Bind it as `[aria-description]`, not `[attr.aria-description]`.
    * @cckSemantic none
    * @cckParity The native attribute.
    */

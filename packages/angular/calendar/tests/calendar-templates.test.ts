@@ -191,4 +191,14 @@ describe('Calendar own names', () => {
     );
     expect(cell('2026-12-07').getAttribute('aria-label')).toBe('written');
   });
+
+  it('keeps the full date when the name of a cell button is bound as an attribute, which is not the input', async () => {
+    await render(
+      `<cck-calendar startAt="2026-12-05" aria-label="Date">
+        <button cckCalendarCellTrigger *cckCalendarCellDef="let cell" [attr.aria-label]="'own'"></button>
+      </cck-calendar>`,
+      { imports },
+    );
+    expect(cell('2026-12-07').getAttribute('aria-label')).toBe('Monday, December 7, 2026');
+  });
 });
