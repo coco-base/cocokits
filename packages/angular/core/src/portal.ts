@@ -8,7 +8,7 @@ import {
   type TemplateRef,
   type Type,
 } from '@angular/core';
-import { createPortalHost, type PortalHost } from '@cocokits/cdk/portal';
+import { createPortalHost, type OverlayDialog, type PortalHost } from '@cocokits/cdk/portal';
 import { CckDirection } from './direction';
 import { CCK_THEME } from './theme-provider';
 
@@ -29,6 +29,11 @@ export interface AttachComponentOptions {
    * component it defaults to the injector of the view container.
    */
   readonly injector?: Injector;
+  /**
+   * Set it when the content is a dialog: a modal one goes outside every other dialog.
+   * @internal
+   */
+  readonly dialog?: OverlayDialog;
 }
 
 /**
@@ -92,7 +97,7 @@ export class CckPortal {
    */
   attach<C>(template: TemplateRef<C>, context: C, trigger: Element, options: AttachComponentOptions = {}): void {
     if (this.attached?.source === template && this.attached.trigger === trigger) return;
-    const { host, viewContainer } = this.prepare(trigger);
+    const { host, viewContainer } = this.prepare(trigger, options.dialog);
     const view = viewContainer.createEmbeddedView(
       template,
       context,
@@ -119,7 +124,7 @@ export class CckPortal {
    * @returns The component ref.
    */
   attachComponent<C>(component: Type<C>, trigger: Element, options: AttachComponentOptions = {}): ComponentRef<C> {
-    const { host, viewContainer } = this.prepare(trigger);
+    const { host, viewContainer } = this.prepare(trigger, options.dialog);
     const ref = viewContainer.createComponent(component, options.injector ? { injector: options.injector } : {});
     host.element.append(ref.location.nativeElement as Node);
     this.attached = {
@@ -133,13 +138,14 @@ export class CckPortal {
     return ref;
   }
 
-  private prepare(trigger: Element): { host: PortalHost; viewContainer: ViewContainerRef } {
+  private prepare(trigger: Element, dialog?: OverlayDialog): { host: PortalHost; viewContainer: ViewContainerRef } {
     this.detach();
     if (!this.viewContainer) throw new Error('CocoKits: CckPortal has no view container; call useContainer first.');
     const host = createPortalHost({
       getTrigger: () => trigger,
       modeCollections: this.themeConfig?.modeCollections,
       getDirection: () => this.direction.dir(),
+      dialog,
     });
     return { host, viewContainer: this.viewContainer };
   }

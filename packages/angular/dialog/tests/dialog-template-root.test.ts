@@ -108,7 +108,7 @@ describe('Dialog root on its own template', () => {
     const outer = await screen.findByRole('dialog', { name: 'outer' });
     await user.click(screen.getByRole('button', { name: 'Inner' }));
     const inner = await screen.findByRole('dialog', { name: 'inner' });
-    expect(inner.closest('[popover]')?.parentElement).toBe(outer);
+    expect(inner.closest('[popover]')?.parentElement).toBe(document.body);
     await user.keyboard('{Escape}');
     await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'inner' })).toBeNull();

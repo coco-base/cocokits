@@ -133,33 +133,33 @@ describe('Dialog without a trigger', () => {
     expect(shadow.querySelector('dialog')?.closest('[popover]')?.parentNode).toBe(shadow);
   });
 
-  it('renders inside the fullscreen element that holds the opener', async () => {
+  it('renders in the body when a fullscreen element holds the opener: the browser draws it above', async () => {
     const user = userEvent.setup();
     const { fixture } = await render(Page);
     const root = fixture.nativeElement as HTMLElement;
     Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: root });
     await user.click(screen.getByRole('button', { name: 'Open' }));
     const dialog = await screen.findByRole('dialog');
-    expect(dialog.closest('[popover]')?.parentElement).toBe(root);
+    expect(dialog.closest('[popover]')?.parentElement).toBe(document.body);
   });
 
-  it('renders inside the fullscreen element when nothing has focus', async () => {
+  it('renders in the body when an element is fullscreen and nothing has focus', async () => {
     const { fixture } = await render(Page);
     const root = fixture.nativeElement as HTMLElement;
     Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: root });
     (document.activeElement as HTMLElement | null)?.blur();
     fixture.componentInstance.open.set(true);
     const dialog = await screen.findByRole('dialog');
-    expect(dialog.closest('[popover]')?.parentElement).toBe(root);
+    expect(dialog.closest('[popover]')?.parentElement).toBe(document.body);
   });
 
-  it('renders inside the open modal that holds the opener', async () => {
+  it('renders in the body when an open modal holds the opener', async () => {
     const user = userEvent.setup();
     await render(Stacked);
     await user.click(screen.getByRole('button', { name: 'Outer' }));
-    const outer = await screen.findByRole('dialog', { name: 'outer' });
+    await screen.findByRole('dialog', { name: 'outer' });
     await user.click(screen.getByRole('button', { name: 'Inner' }));
     const inner = await screen.findByRole('dialog', { name: 'inner' });
-    expect(inner.closest('[popover]')?.parentElement).toBe(outer);
+    expect(inner.closest('[popover]')?.parentElement).toBe(document.body);
   });
 });

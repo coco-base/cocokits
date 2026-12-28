@@ -312,7 +312,10 @@ export class CckDialogRoot extends CckDialogOptions {
         const [mounted, template, anchor] = [this._mounted(), this._template(), this.anchor()];
         untracked(() => {
           if (mounted && template && anchor)
-            this._portal.attach(template, undefined, anchor, { injector: this.outlet.injector });
+            this._portal.attach(template, undefined, anchor, {
+              injector: this.outlet.injector,
+              dialog: this._modalNow() ? 'modal' : 'non-modal',
+            });
           else this._portal.detach();
         });
       },
@@ -447,9 +450,9 @@ export class CckDialogRoot extends CckDialogOptions {
     return config.closePredicate?.(result, config, null) === false;
   }
 
-  /** Opens the native dialog the way this open period asks: `showModal()` or `show()`. */
-  private show(dialog: HTMLDialogElement): void {
-    if (untracked(this._modalNow)) showModalDialog(dialog);
+  /** Opens the native dialog the way this open period asks. After a refused close it stays below the later dialogs. */
+  private show(dialog: HTMLDialogElement, keepOrder = false): void {
+    if (untracked(this._modalNow)) showModalDialog(dialog, { keepOrder });
     else dialog.show();
   }
 
@@ -467,7 +470,7 @@ export class CckDialogRoot extends CckDialogOptions {
     if (!next.open && !final && this.refuses(details)) {
       // A form already closed the native dialog: show it again.
       const dialog = this._content();
-      if (event.type === 'CONTENT.CLOSE' && dialog?.isConnected && !dialog.open) this.show(dialog);
+      if (event.type === 'CONTENT.CLOSE' && dialog?.isConnected && !dialog.open) this.show(dialog, true);
       return false;
     }
     this.beginOpen(next.open, next.reason);
