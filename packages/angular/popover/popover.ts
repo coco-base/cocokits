@@ -180,6 +180,8 @@ export class CckPopover {
    * knows where focus belongs, such as a date picker with its calendar, sets it. @internal
    */
   readonly _openFocus = signal<(() => void) | null>(null);
+  /** Runs after the popover has closed and has returned the focus, one frame after the close. @internal */
+  readonly _afterClose = signal<(() => void) | null>(null);
   /** @internal */
   readonly _content = signal<PopoverContentRegistration | null>(null);
   /** The template of the content; the trigger gives its input. @internal */
@@ -244,6 +246,8 @@ export class CckPopover {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
+      // The frame after a close may still come: nothing is there to tell any more.
+      this._afterClose.set(null);
       // A trigger removed after it opened, before the content rendered, has only its layer to take down.
       this.stopDismissLayer();
       this.presence.destroy();
@@ -387,6 +391,7 @@ export class CckPopover {
         scheduleFocus(trigger.ownerDocument, () => {
           if (!this.open() && this.restoreFocus()) focusReturn.restore();
           focusReturn.destroy();
+          if (!this.open()) this.zone.inside(() => this._afterClose()?.());
         });
       } else focusReturn.destroy();
     };

@@ -8,6 +8,14 @@ function elementOf(node: EventTarget | null): Element | null {
   return candidate.nodeType === 1 ? (candidate as Element) : candidate.parentElement;
 }
 
+/** Whether text of the page outside the control is selected. Text in an editable element is no text of the page. */
+function isPageTextSelected(control: HTMLElement): boolean {
+  const selection = control.ownerDocument.getSelection();
+  if (!selection || selection.isCollapsed) return false;
+  if (elementOf(selection.anchorNode)?.closest('[contenteditable]:not([contenteditable="false"])')) return false;
+  return !(control.contains(selection.anchorNode) && control.contains(selection.focusNode));
+}
+
 /**
  * Decides whether a press on the wrapper of a field belongs to the control inside it, so the field should focus the control.
  * The wrapper can have padding, a prefix or a suffix.
@@ -24,7 +32,8 @@ function elementOf(node: EventTarget | null): Element | null {
  * button, a form control, a label or a summary. An element with `tabindex` or `contenteditable` other than `"false"` is
  * too.
  *
- * It returns `false` when the document has a selection that is not collapsed and lies outside the control.
+ * It returns `false` when the document has a selection that is not collapsed and lies outside the control. A selection
+ * that starts in an editable element does not count.
  *
  * A read-only control can take focus, so it returns `true` for it.
  *
@@ -49,10 +58,5 @@ export function shouldFocusControl(event: MouseEvent, control: HTMLElement | nul
 
   if (control.matches(':disabled') || control.closest('[hidden], [inert]')) return false;
 
-  const selection = control.ownerDocument.getSelection();
-  return !(
-    selection &&
-    !selection.isCollapsed &&
-    !(control.contains(selection.anchorNode) && control.contains(selection.focusNode))
-  );
+  return !isPageTextSelected(control);
 }

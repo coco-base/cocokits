@@ -17,7 +17,7 @@ import {
   type PropType,
 } from 'vue';
 import { coerceDate } from '@cocokits/cdk/date';
-import { leaveOnEmptyPress, whenFocusLeaves } from '@cocokits/cdk/focus';
+import { createFocusVisit, deepActiveElement, focusOnPress, leaveOnEmptyPress } from '@cocokits/cdk/focus';
 import {
   createSegmentedFieldState,
   getFieldSegments,
@@ -199,20 +199,33 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     node instanceof Node &&
     (rootElement.value?.contains(node) === true || Array.from(inside).some((element) => element.contains(node)));
 
+  const visit = createFocusVisit();
   const focusIn = (event: FocusEvent): void => {
-    if (isInside(event.relatedTarget)) return;
-    focused.value = true;
-    args.onFocus?.(event);
+    visit.enter(event, isInside, () => {
+      focused.value = true;
+      args.onFocus?.(event);
+    });
   };
   const focusOut = (event: FocusEvent): void => {
-    // A `focus()` call gives no related target: the check waits to see where focus ends.
-    whenFocusLeaves(event, isInside, () => {
+    visit.leave(event, isInside, () => {
       dispatch({ type: 'FIELD.BLUR', today: new Date() });
       focused.value = false;
       touchedState.value = true;
       args.onBlur?.(event);
     });
   };
+
+  // A new layout can remove the segment that has the focus, and a browser may send no `focusout` for it. The visit and
+  // the touched fact stay as they are.
+  watch(
+    layout,
+    () => {
+      if (!focused.value || isInside(deepActiveElement(rootElement.value?.ownerDocument ?? document))) return;
+      focused.value = false;
+      dispatch({ type: 'FIELD.BLUR', today: new Date() });
+    },
+    { flush: 'post' },
+  );
 
   const unregister = new Set<() => void>();
   const registerInside = (element: Element): (() => void) => {
@@ -239,6 +252,9 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     for (const stop of [...unregister]) stop();
   });
 
+  const onMousedown = (event: MouseEvent): void => {
+    if (rootElement.value) focusOnPress(event, rootElement.value, segmentElements());
+  };
   // It listens on the document, after the handlers of the page. The box of a FormField belongs to the field.
   let stopPress: (() => void) | undefined;
   onMounted(() => {
@@ -307,7 +323,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
         omit(attrs, 'class', ...ROOT_RESERVED),
         themeAttrs,
         omit(parts.value.root, 'class'),
-        { onFocusin: focusIn, onFocusout: focusOut },
+        { onFocusin: focusIn, onFocusout: focusOut, onMousedown },
         { class: [parts.value.root.class, attrs.class] },
       ),
     hiddenInputs: () =>
@@ -342,6 +358,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     registerInside,
     state,
     context,
+    fieldsetDisabled: participation.fieldsetDisabled,
     anchor: computed(() => (primary.value ? (field?.inputWrapper.value ?? null) : null)),
     focus,
     reset,

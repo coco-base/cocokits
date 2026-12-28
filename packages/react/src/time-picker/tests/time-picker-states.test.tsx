@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, useState, type ReactElement, type ReactNode } from 'react';
+import { createRef, type ReactElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigProvider } from '@cocokits/react-core';
 import { FormField } from '../../form-field';
+import { nextTask } from '../../internal/tests/choice-fixtures';
+import { loseFocusUnheard } from '../../internal/tests/focus-fixtures';
 import {
   TimePicker,
   TimePickerConfigProvider,
@@ -79,65 +81,187 @@ describe('TimePicker disabled and read only', () => {
   });
 });
 
+type LockSource = 'the picker' | 'its FormField' | 'a fieldset';
 interface LockRow {
-  readonly name: string;
-  readonly own: Partial<TimePickerRootProps>;
-  readonly field: { readonly disabled?: boolean; readonly readOnly?: boolean };
+  readonly lock: 'disabled' | 'read only';
+  readonly by: LockSource;
 }
 
 const LOCKS: readonly LockRow[] = [
-  { name: 'read only by its input', own: { readOnly: true }, field: {} },
-  { name: 'disabled by its input', own: { disabled: true }, field: {} },
-  { name: 'read only by its FormField', own: {}, field: { readOnly: true } },
-  { name: 'disabled by its FormField', own: {}, field: { disabled: true } },
+  { lock: 'read only', by: 'the picker' },
+  { lock: 'disabled', by: 'the picker' },
+  { lock: 'read only', by: 'its FormField' },
+  { lock: 'disabled', by: 'its FormField' },
+  { lock: 'disabled', by: 'a fieldset' },
 ];
 
-interface ParentProps {
-  readonly asked: boolean;
-  readonly lock: LockRow | null;
-  readonly follows: boolean;
-  readonly onOpenChange: (open: boolean) => void;
-}
+describe('TimePicker closed by a lock', () => {
+  const onOpenChange = vi.fn<(open: boolean) => void>();
+  const reports = (): boolean[] => onOpenChange.mock.calls.map(([open]) => open);
+  const list = (): HTMLElement | null => screen.queryByRole('listbox');
+  const view = (row: LockRow | null, props: Partial<TimePickerRootProps> = {}): ReactElement => {
+    const facts = row?.lock === 'disabled' ? { disabled: true } : { readOnly: true };
+    return (
+      <fieldset disabled={row?.by === 'a fieldset'}>
+        <FormField {...(row?.by === 'its FormField' && facts)}>
+          <Picker {...props} {...(row?.by === 'the picker' && facts)} onOpenChange={onOpenChange} />
+        </FormField>
+        <button type="button">after</button>
+      </fieldset>
+    );
+  };
+  /** The picker hears of its fieldset from a mutation observer. */
+  const settle = async (): Promise<void> => {
+    await act(nextTask);
+  };
 
-/** A parent that controls `open`: it takes a close over, or ignores the call. */
-function Parent({ asked, lock, follows, onOpenChange }: ParentProps): ReactElement {
-  const [closed, setClosed] = useState(false);
-  return (
-    <FormField {...lock?.field}>
-      <Picker
-        {...lock?.own}
-        open={asked && !closed}
-        onOpenChange={(open) => {
-          onOpenChange(open);
-          if (follows && !open) setClosed(true);
-        }}
-      />
-    </FormField>
-  );
-}
+  const focusOn = (target: HTMLElement): void => {
+    act(() => {
+      target.focus();
+    });
+  };
 
-describe.each([
-  { parent: 'a parent that follows', follows: true },
-  { parent: 'a parent that ignores the call', follows: false },
-])('TimePicker closed by a lock, with $parent', ({ follows }) => {
-  const calls = (spy: ReturnType<typeof vi.fn>): unknown[] => spy.mock.calls.map(([open]) => open as unknown);
-
-  it.each(LOCKS)('reports one close when open and $name arrive together', (lock) => {
-    const spy = vi.fn();
-    const { rerender } = render(<Parent asked={false} lock={null} follows={follows} onOpenChange={spy} />);
-    rerender(<Parent asked lock={lock} follows={follows} onOpenChange={spy} />);
-    expect(calls(spy)).toEqual([false]);
-    expect(screen.queryByRole('listbox')).toBeNull();
+  beforeEach(() => {
+    onOpenChange.mockClear();
   });
 
-  it.each(LOCKS)('reports one close when the open list turns $name', (lock) => {
-    const spy = vi.fn();
-    const { rerender } = render(<Parent asked lock={null} follows={follows} onOpenChange={spy} />);
-    expect(screen.queryByRole('listbox')).not.toBeNull();
-    expect(spy).not.toHaveBeenCalled();
-    rerender(<Parent asked lock={lock} follows={follows} onOpenChange={spy} />);
-    expect(calls(spy)).toEqual([false]);
+  it.each(LOCKS)('reports nothing, and only the next opening by the user: $lock by $by', async (row) => {
+    const user = userEvent.setup();
+    const { rerender } = render(view(null));
+    await user.click(trigger());
+    expect(list()).not.toBeNull();
+    onOpenChange.mockClear();
+    rerender(view(row));
+    await settle();
+    expect(list()).toBeNull();
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    // The blur that a browser sends for the locked trigger adds nothing.
+    await user.click(screen.getByText('after'));
+    rerender(view(null));
+    await settle();
+    expect(list()).toBeNull();
+    expect(reports()).toEqual([]);
+    await user.click(trigger());
+    expect(list()).not.toBeNull();
+    await user.keyboard('{Escape}');
+    expect(list()).toBeNull();
+    expect(reports()).toEqual([true, false]);
+  });
+
+  // Firefox and WebKit take the focus from the disabled trigger before the picker hears of its fieldset.
+  it.each([
+    { how: 'opened by the user', props: {} },
+    { how: 'a bound open', props: { open: true } },
+  ])('reports nothing for the blur of a fieldset that becomes disabled: $how', async ({ props }) => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    render(view(null, { ...props, onBlur }));
+    if (props.open === undefined) await user.click(trigger());
+    else focusOn(trigger());
+    expect(list()).not.toBeNull();
+    onOpenChange.mockClear();
+    await act(async () => {
+      must(document.querySelector('fieldset')).disabled = true;
+      loseFocusUnheard();
+      fireEvent.focusOut(trigger());
+      await nextTask();
+    });
+    expect(list()).toBeNull();
+    expect(reports()).toEqual([]);
+    expect(onBlur).toHaveBeenCalledOnce();
+    expect(root().hasAttribute('data-touched')).toBe(true);
+  });
+
+  it.each(LOCKS)('hides a bound open without a report, and shows it again after: $lock by $by', async (row) => {
+    const user = userEvent.setup();
+    const { rerender } = render(view(null, { open: true }));
+    expect(list()).not.toBeNull();
+    rerender(view(row, { open: true }));
+    await settle();
+    expect(list()).toBeNull();
+    rerender(view(null, { open: true }));
+    await settle();
+    expect(list()).not.toBeNull();
+    expect(document.querySelector('[role="option"][data-highlighted]')).not.toBeNull();
+    expect(reports()).toEqual([]);
+    trigger().focus();
+    await user.keyboard('{Escape}');
+    expect(reports()).toEqual([false]);
+  });
+
+  it.each(
+    LOCKS.flatMap((row) => [
+      { ...row, how: 'an open that arrives with it', first: { open: false }, then: { open: true } },
+      { ...row, how: 'a defaultOpen', first: null, then: { defaultOpen: true } },
+    ]),
+  )('never shows $how, not even for one render: $lock by $by', async ({ first, then, ...row }) => {
+    const states = new Set<unknown>();
+    const seen: TimePickerRootProps['render'] = (props) => {
+      states.add((props as { 'data-state'?: string })['data-state']);
+      return <div {...props} />;
+    };
+    // The lock of a fieldset is read after the commit, so it is there first and its first render does not count.
+    const isFieldset = row.by === 'a fieldset';
+    const { rerender } = render(view(first === null || isFieldset ? row : null, { render: seen, ...(first ?? then) }));
+    await settle();
+    if (isFieldset) states.clear();
+    rerender(view(row, { render: seen, ...then }));
+    await settle();
+    expect([...states]).toEqual(['closed']);
+    expect(list()).toBeNull();
+    if (first === null) {
+      rerender(view(null, { render: seen, ...then }));
+      await settle();
+      expect(list()).toBeNull();
+    }
+    expect(reports()).toEqual([]);
+  });
+
+  const NINE = [{ value: '09:00', label: 'Nine' }];
+
+  it.each([
+    { how: 'opens a bound open when its options arrive', props: { open: true }, opens: true, reported: [false] },
+    {
+      how: 'keeps a defaultOpen closed until the user opens it',
+      props: { defaultOpen: true },
+      opens: false,
+      reported: [true],
+    },
+  ])('closes a list without options and reports nothing, then $how', async ({ props, opens, reported }) => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const user = userEvent.setup();
+    const { rerender } = render(view(null, { options: [], ...props }));
+    expect(list()).toBeNull();
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    rerender(view(null, { options: NINE, ...props }));
+    expect(list() !== null).toBe(opens);
+    expect(document.querySelector('[role="option"][data-highlighted]') !== null).toBe(opens);
+    expect(reports()).toEqual([]);
+    await user.click(trigger());
+    expect(reports()).toEqual(reported);
+  });
+
+  it('opens no list without options after the parent ignored an opening', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const user = userEvent.setup();
+    const { rerender } = render(view(null, { options: NINE, open: false }));
+    await user.click(trigger());
+    expect(list()).toBeNull();
+    expect(reports()).toEqual([true]);
+    rerender(view(null, { options: [], open: false }));
+    rerender(view(null, { options: [], open: true }));
+    expect(list()).toBeNull();
+    expect(reports()).toEqual([true]);
+  });
+
+  it('reports each close that the parent ignores, also with no option to highlight', async () => {
+    const user = userEvent.setup();
+    render(view(null, { options: NINE, optionConfig: () => ({ disabled: true }), open: true }));
+    trigger().focus();
+    await user.keyboard('{Escape}');
+    await user.keyboard('{Escape}');
+    expect(list()).not.toBeNull();
+    expect(reports()).toEqual([false, false]);
   });
 });
 
@@ -319,7 +443,7 @@ describe.each([
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
-  it('closes an open set from code with one report', () => {
+  it('reports nothing for an open set from code', () => {
     const onOpenChange = vi.fn();
     const picker = (open: boolean): ReactElement => (
       <FormField {...facts}>
@@ -328,7 +452,7 @@ describe.each([
     );
     const { rerender } = render(picker(false));
     rerender(picker(true));
-    expect(onOpenChange.mock.calls.map(([open]) => open as boolean)).toEqual([false]);
+    expect(onOpenChange).not.toHaveBeenCalled();
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
@@ -340,7 +464,7 @@ describe.each([
       </FormField>
     );
     const { rerender } = render(picker(facts));
-    expect(onOpenChange.mock.calls.map(([open]) => open as boolean)).toEqual([false]);
+    expect(onOpenChange).not.toHaveBeenCalled();
     expect(screen.queryByRole('listbox')).toBeNull();
     rerender(picker({}));
     expect(screen.queryByRole('listbox')).toBeNull();

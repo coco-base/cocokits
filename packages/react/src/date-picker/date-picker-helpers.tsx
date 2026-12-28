@@ -114,6 +114,8 @@ interface MachineInput {
   readonly generatedId: string;
   readonly state: DatePickerValueState;
   readonly tracked: DatePickerTrackedFacts;
+  /** Focus is in a segment. */
+  readonly focused: boolean;
   readonly participation: FormParticipationBinding;
   readonly field: FormFieldControlContext | undefined;
 }
@@ -160,7 +162,7 @@ export function useDatePickerMachine(input: MachineInput): DatePickerMachineCont
     touched: props.touched ?? facts.tracked.touched,
     dirty: props.dirty ?? facts.tracked.dirty,
     submitted: (props.submitted ?? facts.participation.submitted) || facts.tracked.blocked,
-    focused: facts.tracked.focused,
+    focused: facts.focused,
     hidden: props.hidden,
     field: facts.field,
   };

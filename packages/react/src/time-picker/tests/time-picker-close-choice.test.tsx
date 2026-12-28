@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { Label } from '../../label';
 import { activeText, must, root, segment, stubTopLayer, trigger } from './fixtures';
-import { at, focused, listGone, openFromTrigger, outside, parts, renderPicker, type Host } from './harness';
+import { at, focused, listGone, listShown, openFromTrigger, outside, parts, renderPicker, type Host } from './harness';
 
 beforeEach(() => {
   stubTopLayer();
@@ -243,4 +243,24 @@ describe('TimePicker choice', () => {
       expect(host.values).toEqual([]);
     },
   );
+});
+
+describe('TimePicker with a parent that keeps the list open', () => {
+  it('has a highlighted option again after a close and after a choice', async () => {
+    const host = renderPicker({ value: at(10, 0), props: { open: true } });
+    await listShown();
+    act(() => {
+      trigger().focus();
+    });
+    await host.user.keyboard('{ArrowDown}{Escape}');
+    expect(screen.getByRole('listbox')).toBeTruthy();
+    expect(activeText()).toBe('10:00 AM');
+    await host.user.keyboard('{ArrowDown}{Enter}');
+    expect(host.value()).toEqual(at(10, 30));
+    expect(activeText()).toBe('10:30 AM');
+    // The next Enter chooses again: it does not only ask for a close.
+    await host.user.keyboard('{ArrowDown}{Enter}');
+    expect(host.value()).toEqual(at(11, 0));
+    expect(host.opens).toEqual([false, false, false]);
+  });
 });

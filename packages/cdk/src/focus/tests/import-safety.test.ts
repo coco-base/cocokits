@@ -7,13 +7,16 @@ describe('@cocokits/cdk/focus import safety', () => {
     expect(Object.keys(entry).sort()).toEqual([
       'captureFocusReturn',
       'connectFocusGuards',
+      'createFocusVisit',
       'deepActiveElement',
       'focusFirst',
+      'focusOnPress',
       'getTabbables',
       'leaveOnEmptyPress',
       'makeOutsideInert',
       'scheduleFocus',
       'trackFocusVisible',
+      'trackPressStart',
       'whenFocusLeaves',
     ]);
   });

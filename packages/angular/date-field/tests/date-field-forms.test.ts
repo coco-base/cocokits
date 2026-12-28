@@ -154,6 +154,17 @@ describe('Date field in a Form field', () => {
     expect(document.activeElement).toBe(segment('month'));
   });
 
+  it('shows the focus of a read-only segment after a press on the box', async () => {
+    const { container } = await render(
+      `<cck-form-field readonly><cck-date-field aria-label="Day" locale="en-US" /></cck-form-field>`,
+      { imports },
+    );
+    const focus = vi.spyOn(segment('month'), 'focus');
+    await userEvent.click(must(container.querySelector('.cck-form-field__input-wrapper')));
+    expect(document.activeElement).toBe(segment('month'));
+    expect(focus.mock.calls).toEqual([[{ focusVisible: true }]]);
+  });
+
   it('leaves the value on ArrowUp and Backspace when read only', async () => {
     const change = vi.fn();
     await render(

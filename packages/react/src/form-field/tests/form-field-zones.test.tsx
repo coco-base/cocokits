@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DateField } from '../../date-field';
 import { FieldError } from '../../field-error';
 import { Hint } from '../../hint';
 import { Input } from '../../input';
@@ -11,6 +12,7 @@ import { Leading } from '../../leading';
 import { Prefix } from '../../prefix';
 import { Suffix } from '../../suffix';
 import { Textarea } from '../../textarea';
+import { TimeField } from '../../time-field';
 import { Trailing } from '../../trailing';
 import { FormField } from '../index';
 
@@ -227,6 +229,65 @@ describe('FormField container click', () => {
     rerender(field(<span />));
     await userEvent.click(inputWrapper());
     expect(document.activeElement).toBe(document.body);
+  });
+});
+
+describe('FormField press on the box of a control with segments', () => {
+  const inputWrapper = (): Element => must(document.querySelector('.cck-form-field__input-wrapper'));
+
+  describe.each([
+    { name: 'a Date field', control: <DateField.Root locale="en-US" defaultValue="2026-12-05" /> },
+    { name: 'a Time field', control: <TimeField.Root locale="en-US" defaultValue="2026-12-05T14:35" /> },
+  ])('$name', ({ control }) => {
+    it.each([{ selected: false }, { selected: true }])(
+      'moves the focus from the second segment to the first (its text is selected: $selected)',
+      ({ selected }) => {
+        render(<FormField label={<Label>Day</Label>}>{control}</FormField>);
+        const [first, second] = screen.getAllByRole('spinbutton');
+        act(() => {
+          second.focus();
+        });
+        const selection = document.getSelection();
+        selection?.removeAllRanges();
+        if (selected) selection?.selectAllChildren(second);
+        // As a real press: the `click` follows the `mousedown`.
+        expect(fireEvent.mouseDown(inputWrapper())).toBe(false);
+        fireEvent.click(inputWrapper());
+        expect(document.activeElement).toBe(first);
+        expect(screen.getByRole('group').hasAttribute('data-touched')).toBe(false);
+        selection?.removeAllRanges();
+      },
+    );
+  });
+
+  it('leaves a press on a suffix button to the browser', () => {
+    render(
+      <FormField label={<Label>Day</Label>} suffix={<button type="button">Help</button>}>
+        <DateField.Root locale="en-US" />
+      </FormField>,
+    );
+    act(() => {
+      screen.getAllByRole('spinbutton')[1].focus();
+    });
+    expect(fireEvent.mouseDown(screen.getByRole('button', { name: 'Help' }))).toBe(true);
+  });
+
+  it('counts a press in the shadow root of a web component as a press on the box', () => {
+    render(
+      <FormField label={<Label>Day</Label>} prefix={<span data-testid="host" />}>
+        <DateField.Root locale="en-US" />
+      </FormField>,
+    );
+    const inner = document.createElement('b');
+    screen.getByTestId('host').attachShadow({ mode: 'open' }).append(inner);
+    const [first, second] = screen.getAllByRole('spinbutton');
+    act(() => {
+      second.focus();
+    });
+    expect(fireEvent.mouseDown(inner)).toBe(false);
+    fireEvent.click(inner);
+    expect(document.activeElement).toBe(first);
+    expect(screen.getByRole('group').hasAttribute('data-touched')).toBe(false);
   });
 });
 

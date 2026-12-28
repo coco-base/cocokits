@@ -43,7 +43,7 @@ import { rootElementOf } from '../internal/root-element';
 import { useScopeAttrs } from '../internal/scope-attrs';
 import { warnWithoutTrigger } from '../internal/trigger-warning';
 import { usePopoverConfig } from './popover.config';
-import { usePopoverContext } from './popover.context';
+import { usePopoverContext } from '../internal/popover-context';
 import type { PopoverContentEmits, PopoverContentProps } from './popover.types';
 
 defineOptions({ name: 'CckPopoverContent', inheritAttrs: false });

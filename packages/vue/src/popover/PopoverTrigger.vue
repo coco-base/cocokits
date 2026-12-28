@@ -5,7 +5,7 @@ import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { buttonPartKind, NON_NATIVE_DEFAULTS, nonNativePress, typedForKind } from '../internal/button-part';
 import { idOf } from '../internal/id-of';
 import { useAuthoredTriggerId } from '../internal/tooltip-trigger-share';
-import { usePopoverContext } from './popover.context';
+import { usePopoverContext } from '../internal/popover-context';
 import type { PopoverTriggerProps } from './popover.types';
 
 defineOptions({ name: 'CckPopoverTrigger', inheritAttrs: false });

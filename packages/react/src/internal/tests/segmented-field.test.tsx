@@ -2,8 +2,12 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useEffect, type KeyboardEvent, type ReactElement } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SegmentedFieldEdge } from '@cocokits/machines/date-field';
+import { DateField } from '../../date-field';
+import { FormField } from '../../form-field';
+import { Label } from '../../label';
+import { TimeField, type TimeFieldRootProps } from '../../time-field';
 import { mergeProps } from '../merge-props';
 import {
   SegmentElement,
@@ -11,6 +15,8 @@ import {
   type SegmentedFieldArgs,
   type SegmentedFieldHandle,
 } from '../segmented-field';
+import { nextTask, strict } from './choice-fixtures';
+import { loseFocusUnheard, withUnheardBlur } from './focus-fixtures';
 
 afterEach(() => {
   cleanup();
@@ -314,5 +320,145 @@ describe('the focus boundary', () => {
     await user.click(unit('month'));
     await user.click(screen.getByText('trigger'));
     expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+});
+
+// The browser tells React nothing here. A later change (X5 of the parity work) replaces the "no onBlur, not touched" part.
+describe('data-focused when the focus goes without an event', () => {
+  type Source = 'own prop' | 'FormField' | 'fieldset';
+  type Lock = 'disabled' | 'readOnly';
+  const onFocus = vi.fn();
+  const onBlur = vi.fn();
+  const fields = [
+    {
+      name: 'the Date field',
+      unit: 'day',
+      ui: (own: Partial<Record<Lock, boolean>>) => (
+        <DateField.Root locale="en-US" defaultValue="2026-12-05" onFocus={onFocus} onBlur={onBlur} {...own} />
+      ),
+    },
+    {
+      name: 'the Time field',
+      unit: 'minute',
+      ui: (own: Partial<Record<Lock, boolean>>) => (
+        <TimeField.Root locale="en-US" defaultValue="2026-12-05T14:35" onFocus={onFocus} onBlur={onBlur} {...own} />
+      ),
+    },
+  ];
+  const sources: readonly Source[] = ['own prop', 'FormField', 'fieldset'];
+  const tree = ({ ui }: (typeof fields)[number], source: Source, lock: Lock, locked: boolean): ReactElement =>
+    strict(
+      <fieldset disabled={source === 'fieldset' && locked}>
+        <FormField label={<Label>Name</Label>} {...(source === 'FormField' && { [lock]: locked })}>
+          {ui(source === 'own prop' ? { [lock]: locked } : {})}
+        </FormField>
+      </fieldset>,
+    );
+  const group = (): HTMLElement => screen.getByRole('group', { name: 'Name' });
+  const part = (type: string): HTMLElement => {
+    const element = group().querySelector<HTMLElement>(`[data-type="${type}"]`);
+    if (!element) throw new Error(`Expected the ${type} segment.`);
+    return element;
+  };
+  const focusOn = (type: string): void => {
+    act(() => {
+      part(type).focus();
+    });
+  };
+  const focusedMarks = (): number => document.querySelectorAll('[data-focused]').length;
+  /** Nothing shows the focus, no blur was reported and the field is not touched. */
+  const expectOnlyTheFactGone = (): void => {
+    expect(focusedMarks()).toBe(0);
+    expect(onBlur).not.toHaveBeenCalled();
+    expect(group().hasAttribute('data-touched')).toBe(false);
+    expect(onFocus).toHaveBeenCalledOnce();
+  };
+
+  beforeEach(() => {
+    onFocus.mockClear();
+    onBlur.mockClear();
+  });
+
+  it.each(fields.flatMap((field) => sources.map((source) => ({ ...field, source }))))(
+    '$name: goes with a lock by its $source, and comes back with the next focus only',
+    async (row) => {
+      const { rerender } = render(tree(row, row.source, 'disabled', false));
+      const lock = async (locked: boolean): Promise<void> => {
+        rerender(tree(row, row.source, 'disabled', locked));
+        // The field hears of its fieldset from a mutation observer.
+        await act(nextTask);
+      };
+      focusOn(row.unit);
+      expect(focusedMarks()).toBeGreaterThan(0);
+      await lock(true);
+      loseFocusUnheard();
+      expect(document.activeElement).toBe(document.body);
+      expectOnlyTheFactGone();
+      await lock(false);
+      expectOnlyTheFactGone();
+      focusOn(row.unit);
+      expect(onFocus).toHaveBeenCalledTimes(2);
+      expect(focusedMarks()).toBeGreaterThan(0);
+    },
+  );
+
+  it('drops the half-typed edit of a field that is disabled, as on leaving', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(tree(fields[0], 'own prop', 'disabled', false));
+    await user.click(part('day'));
+    await user.keyboard('{Delete}');
+    expect(part('day').textContent).toBe('dd');
+    rerender(tree(fields[0], 'own prop', 'disabled', true));
+    expect(part('day').textContent).toBe('5');
+  });
+
+  it.each(fields.flatMap((field) => (['own prop', 'FormField'] as const).map((source) => ({ ...field, source }))))(
+    '$name: stays with a read-only lock by its $source, which keeps the focus',
+    async (row) => {
+      const { rerender } = render(tree(row, row.source, 'readOnly', false));
+      focusOn(row.unit);
+      for (const locked of [true, false]) {
+        rerender(tree(row, row.source, 'readOnly', locked));
+        await act(nextTask);
+        expect(document.activeElement).toBe(part(row.unit));
+        expect(group().hasAttribute('data-focused')).toBe(true);
+      }
+    },
+  );
+
+  describe('a Time field that loses its seconds', () => {
+    const clock = (granularity: TimeFieldRootProps['granularity']): ReactElement =>
+      strict(
+        <TimeField.Root
+          aria-label="Name"
+          locale="en-US"
+          defaultValue="2026-12-05T14:35:20"
+          granularity={granularity}
+          onFocus={onFocus}
+          onBlur={onBlur}
+        />,
+      );
+
+    it('has no data-focused when the focus was on the second', () => {
+      const { rerender } = render(clock('second'));
+      focusOn('second');
+      expect(group().hasAttribute('data-focused')).toBe(true);
+      withUnheardBlur(() => {
+        rerender(clock('minute'));
+      });
+      expect(document.activeElement).toBe(document.body);
+      expectOnlyTheFactGone();
+      focusOn('hour');
+      expect(onFocus).toHaveBeenCalledTimes(2);
+      expect(group().hasAttribute('data-focused')).toBe(true);
+    });
+
+    it('keeps data-focused when the focus is on the hour', () => {
+      const { rerender } = render(clock('second'));
+      focusOn('hour');
+      rerender(clock('minute'));
+      expect(document.activeElement).toBe(part('hour'));
+      expect(group().hasAttribute('data-focused')).toBe(true);
+    });
   });
 });

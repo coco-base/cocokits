@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { defineComponent, h, ref, type VNode } from 'vue';
+import { defineComponent, h, onMounted, ref, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideDirection } from '@cocokits/vue-core';
+import { DialogContent, DialogRoot, DialogTrigger } from '../../dialog';
+import { stubOverlayBrowser as stubDialogBrowser } from '../../internal/tests/stub-overlay-browser';
+import { MenuContent, MenuRoot, MenuTrigger } from '../../menu';
 import { TooltipContent, TooltipRoot, TooltipTrigger } from '../../tooltip';
 import { PopoverContent, PopoverRoot, PopoverTrigger } from '../index';
 import { mountView, dialog as popover, settle, stubOverlayBrowser } from './fixtures';
@@ -126,5 +129,61 @@ describe('Popover initial focus', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Share' }));
     await settle();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'second' }));
+  });
+});
+
+describe('a child overlay that takes the focus as it mounts', () => {
+  beforeEach(stubDialogBrowser);
+
+  /** Focuses its own button before the overlay around it has registered its layer. */
+  const FocusOnMount = defineComponent({
+    setup() {
+      const button = ref<HTMLButtonElement>();
+      onMounted(() => button.value?.focus());
+      return () => h('button', { ref: button }, 'Focused on mount');
+    },
+  });
+  const inner = (): VNode =>
+    h(PopoverRoot, null, () => [
+      h(PopoverTrigger, null, () => 'Inner'),
+      h(PopoverContent, { 'aria-label': 'Inner content' }, () => h(FocusOnMount)),
+    ]);
+
+  it.each([
+    {
+      outer: 'Popover',
+      make: (onOpen: (open: boolean) => void) =>
+        h(PopoverRoot, { defaultOpen: true, 'onUpdate:open': onOpen }, () => [
+          h(PopoverTrigger, null, () => 'Outer'),
+          h(PopoverContent, { 'aria-label': 'Outer content' }, inner),
+        ]),
+    },
+    {
+      outer: 'Menu',
+      make: (onOpen: (open: boolean) => void) =>
+        h(MenuRoot, { defaultOpen: true, 'onUpdate:open': onOpen }, () => [
+          h(MenuTrigger, null, () => 'Outer'),
+          h(MenuContent, { 'aria-label': 'Outer content' }, inner),
+        ]),
+    },
+    {
+      outer: 'non-modal Dialog',
+      make: (onOpen: (open: boolean) => void) =>
+        h(DialogRoot, { defaultOpen: true, modal: false, 'onUpdate:open': onOpen }, () => [
+          h(DialogTrigger, null, () => 'Outer'),
+          h(DialogContent, { 'aria-label': 'Outer content' }, inner),
+        ]),
+    },
+  ])('leaves an open $outer around it open, without a report', async ({ make }) => {
+    const onOpen = vi.fn();
+    mountView(() => make(onOpen));
+    await settle();
+    const outer = (): HTMLElement | null => document.querySelector<HTMLElement>('[aria-label="Outer content"]');
+    expect(outer()).not.toBeNull();
+    await userEvent.click(screen.getByText('Inner'));
+    await settle();
+    expect(document.activeElement).toBe(screen.getByText('Focused on mount'));
+    expect(outer()).not.toBeNull();
+    expect(onOpen).not.toHaveBeenCalled();
   });
 });

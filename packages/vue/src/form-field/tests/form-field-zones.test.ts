@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
 import { h, nextTick, ref, type Component, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DateFieldRoot } from '../../date-field';
 import { FieldError } from '../../field-error';
 import { Hint } from '../../hint';
 import { Input } from '../../input';
@@ -225,6 +226,21 @@ describe('FormField container click', () => {
     expect(document.activeElement).toBe(target);
     expect(target.hasAttribute('data-touched')).toBe(false);
     expect(screen.getByTestId('error').textContent).toBe('');
+  });
+
+  it.each([
+    { name: 'a button in a Suffix', target: () => screen.getByRole('button', { name: 'Go' }), kept: false },
+    { name: 'the text of a Prefix', target: () => screen.getByTestId('prefix'), kept: true },
+  ])('prevents a press on $name while a segment has the focus: $kept', async ({ target, kept }) => {
+    mountView(() => field(() => h(DateFieldRoot, { locale: 'en-US' })));
+    await nextTick();
+    const second = screen.getAllByRole('spinbutton')[1];
+    second.focus();
+    // A dispatched press moves no focus by itself.
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    target().dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(kept);
+    expect(document.activeElement).toBe(second);
   });
 
   it('does not focus a native input that is not a CocoKits control', async () => {

@@ -13,8 +13,9 @@ import {
   type ReactElement,
   type Ref,
 } from 'react';
+import { focusOnPress, trackPressStart } from '@cocokits/cdk/focus';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
-import { shouldFocusControl } from '@cocokits/utils';
+import { containsDeep, shouldFocusControl } from '@cocokits/utils';
 import {
   formFieldAnatomy,
   formFieldStateAttrs,
@@ -148,16 +149,21 @@ function FormFieldImpl({
     [state.required, hideRequiredMarker, controlId],
   );
 
+  const [beganOnFocusable] = useState(trackPressStart);
   // A press on the input wrapper belongs to the control: see `shouldFocusControl`. React gives the handler the
   // synthetic event, which has the fields the function reads, with `currentTarget` the wrapper.
   const onInputWrapperPress = (event: MouseEvent<HTMLElement>): void => {
     // React also sends the wrapper the events of a list that is portaled out of it: those are not presses on the box.
     const [target] = event.nativeEvent.composedPath();
-    if (target instanceof Node && !event.currentTarget.contains(target)) return;
+    if (target instanceof Node && !containsDeep(event.currentTarget, target)) return;
+    // A press that began in a segment and ends beside it clicks the box, but the focus stays in the segment.
+    if (beganOnFocusable(event.nativeEvent, event.currentTarget)) return;
     const control = controlElement.current?.();
     if (!control || !shouldFocusControl(event as unknown as globalThis.MouseEvent, control)) return;
-    if (event.type === 'click') control.focus();
-    else if (control.ownerDocument.activeElement === control) event.preventDefault();
+    if (event.type === 'mousedown') focusOnPress(event.nativeEvent, event.currentTarget);
+    // A segment shows that it has the focus, also a read-only one, for which a browser shows none after a press.
+    else if (control.matches('[data-type][role="spinbutton"]')) control.focus({ focusVisible: true });
+    else control.focus();
   };
 
   const parts = getFormFieldProps({ state, fieldId });

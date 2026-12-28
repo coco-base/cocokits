@@ -43,7 +43,6 @@ const range = computed(() => calendar.value.value as DateRange | null);
     :paged-navigation="calendar.pagedNavigation"
     :locale="calendar.locale"
     :allow-non-contiguous-ranges="calendar.allowNonContiguousRanges"
-    initial-focus
     @update:model-value="ctx.onPick"
   >
     <slot />
@@ -61,7 +60,6 @@ const range = computed(() => calendar.value.value as DateRange | null);
     :paged-navigation="calendar.pagedNavigation"
     :locale="calendar.locale"
     :min-view="calendar.minView"
-    initial-focus
     @update:model-value="ctx.onPick"
   >
     <slot />

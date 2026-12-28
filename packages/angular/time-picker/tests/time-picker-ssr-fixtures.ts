@@ -1,4 +1,4 @@
-import { Component, destroyPlatform, provideZonelessChangeDetection } from '@angular/core';
+import { Component, destroyPlatform, provideZonelessChangeDetection, type Type } from '@angular/core';
 import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { CckTimePickerImports } from '../index';
@@ -18,10 +18,20 @@ export class Root {
   protected readonly at = new Date(2026, 11, 5, 14, 35);
 }
 
+/** A picker that starts open and has no time to offer. */
+@Component({
+  selector: 'app-root',
+  imports: [CckTimePickerImports],
+  template: `<cck-time-picker aria-label="Empty" locale="en-US" [opened]="true" [options]="none" />`,
+})
+export class EmptyRoot {
+  protected readonly none: string[] = [];
+}
+
 const document = '<html><head></head><body><app-root></app-root></body></html>';
 
-/** Renders `Root` on the server and returns the full HTML; `ngDevMode` is off during the render. */
-export async function renderOnServer(): Promise<string> {
+/** Renders `root` on the server and returns the full HTML; `ngDevMode` is off during the render. */
+export async function renderOnServer(root: Type<unknown> = Root): Promise<string> {
   destroyPlatform();
   const flags = globalThis as { ngDevMode?: unknown };
   const devMode = flags.ngDevMode;
@@ -31,7 +41,7 @@ export async function renderOnServer(): Promise<string> {
     return await renderApplication(
       (context) =>
         bootstrapApplication(
-          Root,
+          root,
           { providers: [provideZonelessChangeDetection(), provideClientHydration(), provideServerRendering()] },
           context,
         ),

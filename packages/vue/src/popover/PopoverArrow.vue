@@ -3,7 +3,7 @@ import { computed, mergeProps, useAttrs, type ComponentPublicInstance } from 'vu
 import { getPopoverProps, popoverAnatomy } from '@cocokits/machines/popover';
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { rootElementOf } from '../internal/root-element';
-import { usePopoverContext } from './popover.context';
+import { usePopoverContext } from '../internal/popover-context';
 import type { PopoverArrowProps } from './popover.types';
 
 defineOptions({ name: 'CckPopoverArrow', inheritAttrs: false });

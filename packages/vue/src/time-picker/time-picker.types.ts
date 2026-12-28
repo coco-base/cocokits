@@ -64,6 +64,7 @@ export interface TimePickerRootProps extends SegmentedFieldBaseProps {
    * Whether the list is open, bound with `v-model:open`. When not set, the picker keeps its own state, which starts
    * as `defaultOpen`. Setting it from code moves no focus.
    *
+   * @remarks A list with no option stays closed. When it gets an option while this is `true`, it opens.
    * @cckSemantic time-picker.open
    * @cckParity Bound with `v-model:open`.
    * @defaultValue false
@@ -163,8 +164,9 @@ export interface TimePickerRootProps extends SegmentedFieldBaseProps {
 /** The events of the TimePickerRoot. */
 export interface TimePickerRootEmits extends SegmentedFieldEmits {
   /**
-   * Emits the new state after the user opens or closes the list, for `v-model:open`. It also emits `false` when the
-   * picker becomes disabled or read only while open. A picker that cannot open emits it too when asked to open.
+   * Emits the new open state for `v-model:open` after the user opens or closes the list. It never fires when your code
+   * sets `open`, and not when the picker becomes disabled or read only and closes the list. A list that closes because
+   * it has no option, or opens because it gets one, does not emit either.
    *
    * @example
    * <TimePickerRoot v-model:open="open" aria-label="Start" />

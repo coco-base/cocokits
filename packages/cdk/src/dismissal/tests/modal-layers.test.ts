@@ -58,7 +58,7 @@ describe('a native dialog that is open but not modal', () => {
     expect(lower.calls).toEqual([['outside-press', 'pointerdown']]);
   });
 
-  it('closes on focus moving out, and a press inside it is not outside', () => {
+  it('closes on focus moving out, and a press inside it is not outside', async () => {
     const dialog = nativeDialog();
     dialog.setAttribute('open', '');
     const inner = document.createElement('button');
@@ -69,6 +69,7 @@ describe('a native dialog that is open but not modal', () => {
     const outside = el('outside');
     outside.tabIndex = 0;
     outside.focus();
+    await Promise.resolve();
     expect(calls).toEqual([['focus-out', 'focusin']]);
   });
 

@@ -1,19 +1,21 @@
 'use client';
 
-import { useState, type FocusEvent, type MouseEvent } from 'react';
-import { createRangeDraft, datePickerAnatomy, type DatePickerValue } from '@cocokits/machines/date-picker';
+import { useRef, useState, type FocusEvent, type RefObject } from 'react';
+import { createFocusVisit } from '@cocokits/cdk/focus';
+import { createRangeDraft, type DatePickerValue } from '@cocokits/machines/date-picker';
+import type { FormFieldContextValue } from '../internal/form-field-context';
+import { useFocusedFact } from '../internal/use-focused-fact';
+import { useLostFocus } from '../internal/use-segment-focus';
+import { getPressProps, type PressProps } from '../internal/use-segment-press';
 
 /** The facts the picker tracks itself, and how to change them. */
 export interface DatePickerTrackedFacts {
-  /** Focus is in a segment. */
-  readonly focused: boolean;
   /** Focus left the picker. */
   readonly touched: boolean;
   /** The user changed the value. */
   readonly dirty: boolean;
   /** The browser blocked a submit because a hidden input was invalid. */
   readonly blocked: boolean;
-  readonly setFocused: (focused: boolean) => void;
   /** The user left the picker. */
   readonly touch: () => void;
   /** The user changed the value: a blocked submit no longer counts. */
@@ -25,17 +27,14 @@ export interface DatePickerTrackedFacts {
 }
 
 /**
- * The focus, touched, dirty and blocked-submit facts of a picker.
+ * The touched, dirty and blocked-submit facts of a picker.
  *
  * @returns The facts and their setters.
  */
 export function useDatePickerTrackedFacts(): DatePickerTrackedFacts {
-  const [focused, setFocused] = useState(false);
   const [facts, setFacts] = useState({ touched: false, dirty: false, blocked: false });
   return {
     ...facts,
-    focused,
-    setFocused,
     touch: () => {
       setFacts((current) => ({ ...current, touched: true }));
     },
@@ -51,26 +50,56 @@ export function useDatePickerTrackedFacts(): DatePickerTrackedFacts {
   };
 }
 
+/** What {@link useDatePickerFocused} needs. */
+export interface DatePickerFocusedInput {
+  /** The FormField context, or `null` outside a field. A disabled field disables the picker. */
+  readonly field: FormFieldContextValue | null;
+  /** The picker is disabled by its own prop or a `fieldset`. */
+  readonly selfDisabled: boolean;
+  /** Names the segments the picker shows: another text may mean that the focused one is gone. */
+  readonly layout: string;
+}
+
+/**
+ * Whether the focus is in a segment of the picker. The fact goes when the picker is disabled or the focused segment is
+ * removed, also when the browser tells nothing about it, and comes back with the next focus. It is no end of a visit.
+ *
+ * @param rootRef - The root element.
+ * @param input - What can take the focus away.
+ * @returns The fact, and the setter for the focus and blur handlers of the segments.
+ */
+export function useDatePickerFocused(
+  rootRef: RefObject<HTMLElement | null>,
+  { field, selfDisabled, layout }: DatePickerFocusedInput,
+): readonly [focused: boolean, setFocused: (focused: boolean) => void] {
+  const [focused, setFocused] = useFocusedFact(field, selfDisabled, rootRef);
+  useLostFocus(
+    rootRef,
+    { focused, disabled: selfDisabled || field?.own.disabled === true, layout },
+    (node) => node instanceof Node && rootRef.current?.contains(node) === true,
+    () => {
+      setFocused(false);
+    },
+  );
+  return [focused, setFocused];
+}
+
 /** What {@link useDatePickerEvents} needs. */
 export interface DatePickerEventsInput {
   readonly range: boolean;
   /** The root element. */
   readonly getRoot: () => HTMLElement | null;
-  /** The popup element, when it is mounted. */
-  readonly getContent: () => HTMLElement | null;
   readonly open: boolean;
-  readonly disabled: boolean;
   readonly value: DatePickerValue;
   readonly tracked: DatePickerTrackedFacts;
   readonly setDraft: (draft: ReturnType<typeof createRangeDraft>) => void;
-  readonly focusFirst: () => void;
   readonly onFocus: ((event: FocusEvent<HTMLElement>) => void) | undefined;
   readonly onBlur: ((event: FocusEvent<HTMLElement>) => void) | undefined;
 }
 
 /**
- * The focus and press handlers of the root. Focus moving between the segments, the trigger and the popup is not
- * leaving the picker.
+ * The focus and press handlers of the root. The popup is modal: while it is open the focus is the picker's, wherever it
+ * is, and closing decides whether the user left. React also sends the root the events of the popup.
  *
  * @param input - The elements, the state and the author's handlers.
  * @returns The handlers.
@@ -78,41 +107,35 @@ export interface DatePickerEventsInput {
 export function useDatePickerEvents(input: DatePickerEventsInput): {
   readonly onFocus: (event: FocusEvent<HTMLElement>) => void;
   readonly onBlur: (event: FocusEvent<HTMLElement>) => void;
-  readonly onMouseDown: (event: MouseEvent<HTMLElement>) => void;
-  readonly onClick: (event: MouseEvent<HTMLElement>) => void;
+  readonly press: PressProps;
+  /** The popup has closed and the Popover has returned the focus. */
+  readonly onClosed: () => void;
 } {
-  const { range, getRoot, getContent, open, value, tracked, setDraft, focusFirst } = input;
-  // The popup is inside the picker while it is open. Its element is found by its class too: a child that focuses
-  // itself when it mounts (the calendar) runs before the ref of the popup is set.
-  const inContent = (node: EventTarget | null): boolean =>
-    node instanceof Element &&
-    (getContent()?.contains(node) === true || (open && node.closest(`.${datePickerAnatomy.classes.content}`) !== null));
-  const isInside = (node: EventTarget | null): boolean =>
-    (node instanceof Node && getRoot()?.contains(node) === true) || inContent(node);
-  // A press on the box: in the root, but not on a segment or a button.
-  const isBoxPress = (target: EventTarget): boolean =>
-    target instanceof Element &&
-    getRoot()?.contains(target) === true &&
-    target.closest('button, [role="spinbutton"]') === null;
+  const { range, getRoot, open, value, tracked, setDraft } = input;
+  const visit = useRef(createFocusVisit());
+  const isInside = (node: EventTarget | null): boolean => node instanceof Node && getRoot()?.contains(node) === true;
   return {
     onFocus: (event) => {
-      if (!isInside(event.relatedTarget)) input.onFocus?.(event);
+      visit.current.enter(event, isInside, () => input.onFocus?.(event));
+      // The closing popup takes the focus away, and React tells nothing about it.
+      if (!isInside(event.target)) visit.current.returns = true;
     },
     onBlur: (event) => {
-      if (isInside(event.relatedTarget)) return;
-      // The popup closing removes the focused day; focus then returns to the trigger.
-      if (event.relatedTarget === null && inContent(event.target)) return;
-      tracked.touch();
-      if (range && value !== null) setDraft(createRangeDraft(value));
-      input.onBlur?.(event);
+      // The popup is open, or it has just closed and its focused day was removed.
+      if (open || (event.relatedTarget === null && !isInside(event.target))) {
+        visit.current.returns = true;
+        return;
+      }
+      visit.current.leave(event.nativeEvent, isInside, () => {
+        tracked.touch();
+        if (range && value !== null) setDraft(createRangeDraft(value));
+        input.onBlur?.(event);
+      });
     },
-    // A press on the box takes no focus off a segment, so it is not leaving the picker.
-    onMouseDown: (event) => {
-      if (!input.disabled && isBoxPress(event.target)) event.preventDefault();
-    },
-    onClick: (event) => {
-      // A press on the box then focuses the first segment.
-      if (isBoxPress(event.target)) focusFirst();
+    press: getPressProps(getRoot, (root) => Array.from(root.querySelectorAll<HTMLElement>('[role="spinbutton"]'))),
+    onClosed: () => {
+      const root = getRoot();
+      if (root) visit.current.settle(root, isInside);
     },
   };
 }

@@ -1,10 +1,25 @@
-import { fireEvent, render } from '@testing-library/angular';
-import userEvent from '@testing-library/user-event';
+import { fireEvent, render, screen } from '@testing-library/angular';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckDatePickerImports } from '../index';
-import { content, frames, hiddenInputs, must, root, segment, spinbuttons, stubOverlayApis, trigger } from './fixtures';
+import {
+  content,
+  dayButton,
+  emptyEnd,
+  endTexts,
+  frames,
+  hiddenInputs,
+  inField,
+  must,
+  pickerCases,
+  root,
+  segment,
+  spinbuttons,
+  stubOverlayApis,
+  trigger,
+} from './fixtures';
 
 const imports = [...CckDatePickerImports, ...CckFormFieldImports];
 const value = new Date(2026, 11, 5);
@@ -94,87 +109,7 @@ const pickers = [
   ['range', 'cck-date-range-picker'],
 ] as const;
 const range = { start: new Date(2026, 11, 5), end: new Date(2026, 11, 9) };
-const inField = (markup: string, attrs = ''): string => `<cck-form-field ${attrs}>${markup}</cck-form-field>`;
 const bare = (markup: string): string => markup;
-
-describe('DatePicker press on its own box', () => {
-  const cases = pickers.flatMap(([kind, tag]) => [
-    [`${kind}, standalone`, kind, tag, bare] as const,
-    [`${kind} in a form field`, kind, tag, (markup: string) => inField(markup)] as const,
-  ]);
-
-  it.each(cases)('%s: is not leaving, and ends in the first segment', async (_name, kind, tag, wrap) => {
-    const user = userEvent.setup();
-    const touch = vi.fn();
-    const isRange = kind === 'range';
-    await render(
-      `${wrap(`<${tag} aria-label="Visit" locale="en-US" [value]="v" (touch)="touch()" />`)}
-      <p>outside</p>`,
-      { imports, componentProperties: { v: isRange ? range : value, touch } },
-    );
-    const side = isRange ? 'start' : undefined;
-    const boxes = [
-      root(),
-      must(root().querySelector<HTMLElement>('.cck-date-picker__field > :not([role="spinbutton"])')),
-      ...(isRange ? [must(root().querySelector<HTMLElement>('.cck-date-picker__separator'))] : []),
-    ];
-    segment('day', side).focus();
-    await user.keyboard('{Delete}');
-    expect(segment('day', side).textContent).toBe('dd');
-    for (const box of boxes) {
-      segment('day', side).focus();
-      await user.click(box);
-      await frames();
-      expect(document.activeElement).toBe(segment('month', side));
-      expect(root().hasAttribute('data-touched')).toBe(false);
-      expect(touch).not.toHaveBeenCalled();
-      expect(segment('day', side).textContent).toBe('dd');
-    }
-    await user.click(must(document.querySelector('p')));
-    await frames();
-    expect(root().hasAttribute('data-touched')).toBe(true);
-    expect(touch).toHaveBeenCalledOnce();
-  });
-
-  it.each([
-    ['standalone', bare],
-    ['in a form field', (markup: string) => inField(markup)],
-  ])('keeps an emptied end side of a range, %s', async (_name, wrap) => {
-    const user = userEvent.setup();
-    await render(wrap(`<cck-date-range-picker aria-label="Visit" locale="en-US" [value]="v" />`), {
-      imports,
-      componentProperties: { v: range },
-    });
-    // One press per digit of 12/9/2026: one more would move to the segment before.
-    for (const [unit, digits] of [
-      ['month', 2],
-      ['day', 1],
-      ['year', 4],
-    ] as const) {
-      segment(unit, 'end').focus();
-      await user.keyboard('{Backspace}'.repeat(digits));
-    }
-    const texts = (): string[] => ['month', 'day', 'year'].map((unit) => segment(unit, 'end').textContent);
-    expect(texts()).toEqual(['mm', 'dd', 'yyyy']);
-    segment('year', 'end').focus();
-    await user.click(root());
-    await frames();
-    expect(document.activeElement).toBe(segment('month', 'start'));
-    expect(texts()).toEqual(['mm', 'dd', 'yyyy']);
-    expect(root().hasAttribute('data-touched')).toBe(false);
-  });
-
-  it.each([
-    ['normal', false, ''],
-    ['read-only', false, 'readonly'],
-    ['disabled', true, 'disabled'],
-    ['disabled by its form field', true, ''],
-  ])('%s: the press keeps its default: %s', async (name, keeps, attrs) => {
-    const picker = `<cck-date-picker aria-label="Visit" ${attrs} />`;
-    await render(name.endsWith('form field') ? inField(picker, 'disabled') : picker, { imports });
-    expect(fireEvent.mouseDown(root())).toBe(keeps);
-  });
-});
 
 describe('DatePicker opening is not leaving', () => {
   const places = [
@@ -240,29 +175,19 @@ describe('DatePicker opening is not leaving', () => {
       wrap(`<cck-date-range-picker aria-label="Visit" locale="en-US" [value]="v" (touch)="touch()" />`),
       { v: range },
     );
-    // Every segment of the end side emptied: that side of the draft is empty, and only leaving puts it back.
-    // The day goes first, so the side is incomplete before the month loses a digit and no new value is reported.
-    for (const [unit, digits] of [
-      ['day', 1],
-      ['month', 2],
-      ['year', 4],
-    ] as const) {
-      segment(unit, 'end').focus();
-      await user.keyboard('{Backspace}'.repeat(digits));
-    }
-    const texts = (): string[] => ['month', 'day', 'year'].map((unit) => segment(unit, 'end').textContent);
+    await emptyEnd(user);
     await user.click(trigger());
     await frames();
     await blurToPage(segment('day', 'end'));
     await blurToPage(trigger());
-    expect(texts()).toEqual(['mm', 'dd', 'yyyy']);
+    expect(endTexts()).toEqual(['mm', 'dd', 'yyyy']);
     await user.keyboard('{Escape}');
     await frames();
-    expect(texts()).toEqual(['mm', 'dd', 'yyyy']);
+    expect(endTexts()).toEqual(['mm', 'dd', 'yyyy']);
     expect(root().hasAttribute('data-touched')).toBe(false);
     expect(touch).not.toHaveBeenCalled();
     await leave(user);
-    expect(texts()).toEqual(['12', '9', '2026']);
+    expect(endTexts()).toEqual(['12', '9', '2026']);
     expect(root().hasAttribute('data-touched')).toBe(true);
     expect(touch).toHaveBeenCalledOnce();
   });
@@ -281,6 +206,153 @@ describe('DatePicker opening is not leaving', () => {
       expect(touch).toHaveBeenCalledOnce();
     },
   );
+});
+
+describe('DatePicker closing decides whether the picker is left', () => {
+  const openings = [
+    { by: 'a press on the trigger', act: (user: UserEvent) => user.click(trigger()) },
+    {
+      by: 'Enter on the trigger',
+      act: async (user: UserEvent) => {
+        trigger().focus();
+        await user.keyboard('{Enter}');
+      },
+    },
+    {
+      by: 'Alt+ArrowDown in a segment',
+      act: async (user: UserEvent) => {
+        must(spinbuttons()[0]).focus();
+        await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+      },
+    },
+    { by: 'the parent', act: (user: UserEvent) => user.click(screen.getByRole('button', { name: 'show' })) },
+  ];
+
+  it.each(pickerCases.flatMap((picker) => openings.map((opening) => ({ ...picker, ...opening }))))(
+    '$name, opened by $by: Tab and Shift+Tab around the popup and Escape are not leaving',
+    async ({ tag, value: v, wrap, act }) => {
+      const user = userEvent.setup();
+      const touch = vi.fn();
+      await render(
+        `${wrap(`<${tag} #picker aria-label="Visit" locale="en-US" [value]="v" (touch)="touch()" />`)}
+         <button type="button" (click)="picker.open()">show</button>`,
+        { imports, componentProperties: { v, touch } },
+      );
+      const untouched = (): void => {
+        expect(root().hasAttribute('data-touched')).toBe(false);
+        expect(touch).not.toHaveBeenCalled();
+      };
+      await act(user);
+      await frames();
+      const day = document.activeElement;
+      expect(must(content()).contains(day)).toBe(true);
+      // Around once in each direction: every step stays in the popup, and the last one is back on the day.
+      for (const shift of [false, true]) {
+        do {
+          await user.tab({ shift });
+          expect(must(content()).contains(document.activeElement)).toBe(true);
+        } while (document.activeElement !== day);
+      }
+      await frames();
+      untouched();
+      await user.keyboard('{Escape}');
+      await frames();
+      expect(content()).toBeNull();
+      expect(document.activeElement).toBe(trigger());
+      untouched();
+    },
+  );
+
+  it.each(pickerCases.flatMap((picker) => ['disabled', 'readonly'].map((fact) => ({ ...picker, fact }))))(
+    '$name: becomes $fact while open, and is left once',
+    async ({ tag, value: v, side, inForm, fact }) => {
+      const user = userEvent.setup();
+      const touch = vi.fn();
+      const facts = '[readonly]="ro" [disabled]="off"';
+      const picker = `<${tag} aria-label="Visit" locale="en-US" [value]="v" (touch)="touch()" ${inForm ? '' : facts} />`;
+      const componentProperties = { v, touch, ro: false, off: false };
+      const view = await render(inForm ? inField(picker, facts) : picker, { imports, componentProperties });
+      if (side === 'start') await emptyEnd(user);
+      await user.click(trigger());
+      await frames();
+      expect(content()).not.toBeNull();
+      expect(touch).not.toHaveBeenCalled();
+      await view.rerender({
+        componentProperties: { ...componentProperties, ro: fact === 'readonly', off: fact === 'disabled' },
+      });
+      await frames();
+      expect(content()).toBeNull();
+      expect(root().hasAttribute('data-touched')).toBe(true);
+      expect(touch).toHaveBeenCalledOnce();
+      if (side === 'start') expect(endTexts()).toEqual(['12', '9', '2026']);
+    },
+  );
+
+  it.each(pickerCases)('$name: a timer moves the focus after a pick, and it is left once', async (picker) => {
+    const user = userEvent.setup();
+    const touch = vi.fn();
+    const next = (): HTMLElement => screen.getByRole('textbox', { name: 'next' });
+    const markup = `<${picker.tag} aria-label="Visit" locale="en-US" [value]="v" (touch)="touch()" (valueChange)="changed()" />`;
+    await render(`${picker.wrap(markup)}<input aria-label="next" />`, {
+      imports,
+      componentProperties: {
+        v: picker.value,
+        touch,
+        changed: () =>
+          setTimeout(() => {
+            next().focus();
+          }),
+      },
+    });
+    await user.click(trigger());
+    await frames();
+    await user.click(dayButton('2026-12-10'));
+    if (picker.side === 'start') await user.click(dayButton('2026-12-12'));
+    await frames();
+    expect(content()).toBeNull();
+    expect(document.activeElement).toBe(next());
+    expect(root().hasAttribute('data-touched')).toBe(true);
+    expect(touch).toHaveBeenCalledOnce();
+  });
+
+  it.each(pickerCases)('$name: a closing popup that sends the focus to no element is not leaving', async (picker) => {
+    const user = userEvent.setup();
+    const touch = vi.fn();
+    // Chromium sends this `focusout` as it removes the focused day: the popup is closed, and the focus is not back yet.
+    const changed = vi.fn((open: boolean) => {
+      if (!open) must(document.activeElement as HTMLElement | null).blur();
+    });
+    await render(
+      picker.wrap(
+        `<${picker.tag} aria-label="Visit" [value]="v" (touch)="touch()" (openedChange)="changed($event)" />`,
+      ),
+      { imports, componentProperties: { v: picker.value, touch, changed } },
+    );
+    await user.click(trigger());
+    await frames();
+    await user.keyboard('{Escape}');
+    await frames();
+    expect(changed).toHaveBeenLastCalledWith(false);
+    expect(document.activeElement).toBe(trigger());
+    expect(root().hasAttribute('data-touched')).toBe(false);
+    expect(touch).not.toHaveBeenCalled();
+  });
+
+  it('changes nothing on a focusout that keeps the focus, with a half-typed range side', async () => {
+    const user = userEvent.setup();
+    const touch = vi.fn();
+    await render(`<cck-date-range-picker aria-label="Visit" locale="en-US" [value]="v" (touch)="touch()" />`, {
+      imports,
+      componentProperties: { v: range, touch },
+    });
+    await emptyEnd(user);
+    fireEvent.focusOut(segment('year', 'end'), { relatedTarget: null });
+    await frames();
+    expect(document.activeElement).toBe(segment('year', 'end'));
+    expect(endTexts()).toEqual(['mm', 'dd', 'yyyy']);
+    expect(root().hasAttribute('data-touched')).toBe(false);
+    expect(touch).not.toHaveBeenCalled();
+  });
 });
 
 describe('DatePicker in a read-only or disabled form field', () => {

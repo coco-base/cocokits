@@ -231,6 +231,9 @@ export interface SegmentedFieldBaseProps extends Omit<ComponentPropsWithRef<'div
   /**
    * Called when focus enters the field from outside. It is not called when focus moves between the segments.
    *
+   * @remarks
+   * It is called once per visit, also when the browser window loses the focus in between.
+   *
    * @example
    * <DateField.Root aria-label="Day" onFocus={(event) => console.log(event.type)} />
    * @cckSemantic none
@@ -239,6 +242,9 @@ export interface SegmentedFieldBaseProps extends Omit<ComponentPropsWithRef<'div
   readonly onFocus?: ((event: FocusEvent<HTMLElement>) => void) | undefined;
   /**
    * Called when focus leaves the field. It is not called when focus moves between the segments.
+   *
+   * @remarks
+   * It is called once per visit, and not when only the browser window loses the focus.
    *
    * @example
    * <DateField.Root aria-label="Day" onBlur={(event) => console.log(event.type)} />

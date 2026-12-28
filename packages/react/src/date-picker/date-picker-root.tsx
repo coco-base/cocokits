@@ -1,16 +1,6 @@
 'use client';
 
-import {
-  isValidElement,
-  useCallback,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ReactElement,
-  type Ref,
-  type RefObject,
-} from 'react';
+import { isValidElement, useId, useMemo, useRef, useState, type ReactElement, type Ref, type RefObject } from 'react';
 import {
   createRangeDraft,
   datePickerAnatomy,
@@ -27,8 +17,9 @@ import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
 import { SEGMENTED_FIELD_RESERVED } from '../internal/segmented-field';
 import { useControlHandle } from '../internal/use-control-handle';
-import { FieldZoneContext, useControlClaim, useControlReport } from '../internal/use-field-control';
+import { FieldZoneContext, firstSegment, useControlClaim, useControlReport } from '../internal/use-field-control';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useLockableOpen } from '../internal/use-lockable-open';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { PopoverAnchor, PopoverRoot } from '../popover';
@@ -45,8 +36,7 @@ import {
 import type { DatePickerRenderProps } from './date-picker-root.types';
 import { factsOf, type DatePickerRootInput } from './date-picker-values';
 import { useDatePickerFields } from './use-date-picker-fields';
-import { useDatePickerEvents, useDatePickerTrackedFacts } from './use-date-picker-facts';
-import { useDatePickerOpen } from './use-date-picker-open';
+import { useDatePickerEvents, useDatePickerFocused, useDatePickerTrackedFacts } from './use-date-picker-facts';
 import { useDatePickerValue } from './use-date-picker-value';
 
 const NAME_FIX =
@@ -76,7 +66,6 @@ function DatePickerRootBody({
   const generatedId = useId();
   const firstInput = useRef<HTMLInputElement | null>(null);
   const hiddenText = useRef('');
-  const contentRef = useRef<HTMLElement | null>(null);
   const tracked = useDatePickerTrackedFacts();
 
   const state = useDatePickerValue(range, props, componentName, tracked.markDirty);
@@ -91,6 +80,11 @@ function DatePickerRootBody({
       resetFields(rootRef.current);
     },
   });
+  const [focused, setFocused] = useDatePickerFocused(rootRef, {
+    field,
+    selfDisabled: props.disabled === true || participation.fieldsetDisabled,
+    layout: `${locale}|${props.minView ?? ''}`,
+  });
   const machine = useDatePickerMachine({
     range,
     props,
@@ -99,12 +93,13 @@ function DatePickerRootBody({
     generatedId,
     state,
     tracked,
+    focused,
     participation,
     field: field ? { ids: primary ? field.ids : undefined, state: field.own, hasLabel: field.hasLabel } : undefined,
   });
   // As the trigger: disabled or read-only, by the picker itself or by its FormField.
   const cannotOpen = getTriggerProps(machine).disabled === true;
-  const [open, setOpen] = useDatePickerOpen(props, componentName, cannotOpen);
+  const [open, setOpen] = useLockableOpen(props, { name: componentName, locked: cannotOpen, cancelable: true });
   const openMachine = { ...machine, open };
   const focusSegment = (position: DatePickerPosition, which: 'first' | 'last'): void => {
     focusFieldSegment(rootRef.current, range, position, which);
@@ -122,7 +117,7 @@ function DatePickerRootBody({
     open,
     setOpen,
     focusSegment,
-    setSegmentFocused: tracked.setFocused,
+    setSegmentFocused: setFocused,
   });
   const facts = getDatePickerFacts(
     range ? [factsOf(fields.start.segments), factsOf(fields.end.segments)] : [factsOf(fields.start.segments)],
@@ -142,22 +137,14 @@ function DatePickerRootBody({
   const [rootElement, setRootElement] = useState<HTMLElement | null>(null);
   const anchorElement = field?.inputWrapper ?? rootElement;
   const anchorRef = useMemo(() => ({ current: anchorElement }), [anchorElement]);
-  const setContent = useCallback((node: HTMLElement | null) => {
-    contentRef.current = node;
-  }, []);
 
   const events = useDatePickerEvents({
     range,
     getRoot: () => rootRef.current,
-    getContent: () => contentRef.current,
     open,
-    disabled: rootFacts['aria-disabled'] === 'true',
     value,
     tracked,
     setDraft: state.setDraft,
-    focusFirst: () => {
-      focusSegment('start', 'first');
-    },
     onFocus,
     onBlur,
   });
@@ -193,7 +180,7 @@ function DatePickerRootBody({
     fields,
     machine: openMachine,
     facts,
-    setContent,
+    onClosed: events.onClosed,
     calendar: getCalendarModel({
       props,
       value,
@@ -211,8 +198,7 @@ function DatePickerRootBody({
       ...toReactProps(getRootProps(openMachine, facts)),
       onFocus: events.onFocus,
       onBlur: events.onBlur,
-      onMouseDown: events.onMouseDown,
-      onClick: events.onClick,
+      ...events.press,
       ref: mergedRef,
       children: (
         <DatePickerContext value={context}>
@@ -264,6 +250,7 @@ export function DatePickerRootShell({
     field,
     rootRef,
     'This picker gets no generated id and no description from the field, and its state does not reach the field.',
+    firstSegment,
   );
   // The two fields of the picker are parts of it: they claim nothing and report nothing to the FormField.
   return (

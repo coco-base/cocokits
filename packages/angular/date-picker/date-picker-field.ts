@@ -87,6 +87,11 @@ export class CckDatePickerField extends CckSegmentedFieldBase {
     return a.year === b.year && (!units.includes('month') || a.month === b.month);
   }
 
+  /** The picker has its own press rule: its first segment is the first of the whole picker. */
+  protected override onPress(): void {
+    // Nothing to do.
+  }
+
   protected override handleEdge(edge: SegmentedFieldEdge): void {
     this.picker._onFieldEdge(this.position(), edge);
   }

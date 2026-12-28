@@ -1,6 +1,9 @@
-import { screen } from '@testing-library/angular';
+import { signal } from '@angular/core';
+import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { activeText, segment, stubOverlay, trigger } from './fixtures';
+import { CckTimePickerImports, type CckTimePicker, type TimePickerOption } from '../index';
+import { activeText, root, segment, stubOverlay, trigger } from './fixtures';
 import { at, listGone, listShown, openFromTrigger, outside, renderPicker, selectedText, type Picker } from './harness';
 
 let scrolled: Element[] = [];
@@ -163,6 +166,64 @@ describe('Time picker list closes when focus leaves the picker', () => {
     await picker.fixture.whenStable();
     expect(picker.host.opened()).toBe(true);
     expect(document.activeElement).toBe(outside());
+  });
+});
+
+describe('Time picker list closes with no report when it loses its last option', () => {
+  it.each(
+    ['the user', '`opened`', 'open()'].flatMap((by) => [
+      { by, name: 'is empty', left: [] },
+      { by, name: 'has no valid time', left: [{ value: '25:00', label: 'none' }] },
+    ]),
+  )('opened by $by, when `options` $name', async ({ by, left }) => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const nine: TimePickerOption[] = [{ value: '09:00', label: '9' }];
+    const [given, isOpen] = [signal(nine), signal(false)];
+    const [onOpened, onTouch, onFocusOut] = [vi.fn(), vi.fn(), vi.fn()];
+    const { fixture } = await render(
+      `<cck-time-picker #picker aria-label="x" [(opened)]="isOpen" [options]="given()"
+        (openedChange)="onOpened($event)" (touch)="onTouch()" (focusout)="onFocusOut()" />`,
+      {
+        imports: [...CckTimePickerImports],
+        componentProperties: { given, isOpen, onOpened, onTouch, onFocusOut },
+      },
+    );
+    const picker = fixture.debugElement.children[0]?.references.picker as CckTimePicker;
+    const user = userEvent.setup();
+    trigger().focus();
+    if (by === 'the user') await user.keyboard('{ArrowDown}');
+    else if (by === 'open()') picker.open();
+    else isOpen.set(true);
+    await screen.findByRole('listbox');
+    const reports = by === 'the user' ? [[true]] : [];
+
+    given.set(left);
+    await fixture.whenStable();
+    expect(root().dataset.state).toBe('closed');
+    await listGone();
+    expect(trigger().hasAttribute('aria-activedescendant')).toBe(false);
+    expect(document.activeElement).toBe(trigger());
+    expect(root().hasAttribute('data-focused')).toBe(true);
+
+    given.set(nine);
+    await fixture.whenStable();
+    expect(root().dataset.state).toBe('closed');
+    isOpen.set(false);
+    await fixture.whenStable();
+    isOpen.set(true);
+    await fixture.whenStable();
+    expect(root().dataset.state).toBe('open');
+    expect(onOpened.mock.calls).toEqual(reports);
+
+    given.set([]);
+    await fixture.whenStable();
+    given.set(nine);
+    await fixture.whenStable();
+    await user.keyboard('{ArrowDown}');
+    expect(root().dataset.state).toBe('open');
+    expect(onOpened.mock.calls).toEqual([...reports, [true]]);
+    expect(onFocusOut).not.toHaveBeenCalled();
+    expect(onTouch).not.toHaveBeenCalled();
   });
 });
 

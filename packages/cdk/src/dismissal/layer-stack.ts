@@ -125,7 +125,21 @@ function start(doc: Document, layers: Layer[]): () => void {
   };
 
   const onFocusIn = (event: FocusEvent): void => {
-    raise(collectLayers(orderLayers(layers), 'focus-out', eventTarget(event)), 'focus-out', event);
+    // Read now: after the event its path is empty.
+    const target = eventTarget(event);
+    const collect = (): Layer[] => collectLayers(orderLayers(layers), 'focus-out', target);
+    const collected = collect();
+    if (collected.length === 0) return;
+    // An element can take the focus as it mounts, before its overlay adds its own layer in the same task. So a layer
+    // gets an intent only when the target is still outside it once that task has finished.
+    queueMicrotask(() => {
+      const still = collect();
+      raise(
+        collected.filter((layer) => still.includes(layer)),
+        'focus-out',
+        event,
+      );
+    });
   };
 
   doc.addEventListener('keydown', onKeyDownStart, true);

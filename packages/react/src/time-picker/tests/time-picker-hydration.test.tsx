@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { StrictMode, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TimePicker } from '../index';
+import { TimePicker, type TimePickerRootProps } from '../index';
 import { stubTopLayer } from './fixtures';
 
 interface HydrationCase {
@@ -56,5 +56,26 @@ describe('TimePicker hydration', () => {
     } else {
       expect(picker()).toBe(before);
     }
+  });
+
+  it.each([
+    { name: 'a bound open', open: { open: true } },
+    { name: 'defaultOpen', open: { defaultOpen: true } },
+  ])('is closed in the server HTML and in every client render with no option: $name', ({ open }) => {
+    const states: unknown[] = [];
+    const seen: TimePickerRootProps['render'] = (props) => {
+      states.push((props as { 'data-state'?: string })['data-state']);
+      return <div {...props} />;
+    };
+    const ui = <TimePicker.Root aria-label="Start" locale="en-US" options={[]} render={seen} {...open} />;
+    const host = document.body.appendChild(document.createElement('div'));
+    host.innerHTML = renderToString(ui);
+    const before = host.innerHTML;
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(ui, { container: host, hydrate: true });
+    // Only the picker's own message about the empty options, and no mismatch.
+    expect(error.mock.calls).toEqual([[expect.stringMatching(/^CocoKits: .* empty `options` list/)]]);
+    expect(host.innerHTML).toBe(before);
+    expect(new Set(states)).toEqual(new Set(['closed']));
   });
 });

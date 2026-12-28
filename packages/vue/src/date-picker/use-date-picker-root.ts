@@ -7,9 +7,11 @@ import {
   shallowRef,
   useAttrs,
   useId,
+  watch,
   type ComputedRef,
   type VNode,
 } from 'vue';
+import { createFocusVisit, deepActiveElement, focusOnPress } from '@cocokits/cdk/focus';
 import {
   createRangeDraft,
   datePickerAnatomy,
@@ -31,7 +33,7 @@ import { formHiddenInputs } from '../internal/form-hidden-inputs';
 import { liveElementRef } from '../internal/live-element';
 import { omit } from '../internal/record';
 import type { SegmentedFieldHandle } from '../internal/segmented-field.types';
-import { FIELD_ZONE_KEY, useFieldControl } from '../internal/use-field-control';
+import { FIELD_ZONE_KEY, firstSegment, useFieldControl } from '../internal/use-field-control';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { useDatePickerConfig } from './date-picker.config';
 import { DATE_PICKER_KEY, type DatePickerContextValue } from './date-picker.context';
@@ -110,6 +112,7 @@ export function useDatePickerRoot(
     live.element,
     () => facts.value.control,
     'gets no generated id and no description from the field, and its state does not reach the field',
+    firstSegment,
   );
   // The two fields of the picker are parts of it: they claim nothing and report nothing to the FormField.
   provide(FIELD_ZONE_KEY, true);
@@ -199,7 +202,7 @@ export function useDatePickerRoot(
     fields.end?.reset();
   };
   onMounted(() => {
-    // A press on the box of a FormField focuses the first segment.
+    // `focus()` on the root element focuses the first segment, as the exposed method does.
     if (live.element.value) {
       Object.assign(live.element.value, { focus });
     }
@@ -219,43 +222,42 @@ export function useDatePickerRoot(
     return position === 'start' && value.value instanceof Date ? value.value : null;
   };
 
-  // The popup is in the overlay container, not in the root: it is found by its class and the id the trigger names.
-  const inContent = (node: EventTarget | null): boolean => {
-    if (!(node instanceof Element)) return false;
-    const popup = node.closest(`.${datePickerAnatomy.classes.content}`);
-    const trigger = live.element.value?.querySelector(`.${datePickerAnatomy.classes.trigger}`);
-    return popup !== null && popup.id === trigger?.getAttribute('aria-controls');
-  };
+  const visit = createFocusVisit();
   const isInside = (node: EventTarget | null): boolean =>
-    (node instanceof Node && live.element.value?.contains(node) === true) || inContent(node);
-  // Focus coming back from a closed popup has no related target, so a visit is told by this flag, not by the target.
-  let visiting = false;
+    node instanceof Node && live.element.value?.contains(node) === true;
+  // The root and the popup both report here. The popup is modal: while it is open the focus is the picker's, wherever
+  // it is, and closing decides whether the user left.
   const onFocusin = (event: FocusEvent): void => {
-    if (visiting || isInside(event.relatedTarget)) return;
-    visiting = true;
-    events.focus(event);
+    visit.enter(event, isInside, () => {
+      events.focus(event);
+    });
+    // The closing popup takes the focus away, and not every browser tells it.
+    if (!isInside(event.target)) visit.returns = true;
   };
-  // Focus moving between the segments, the trigger and the popup is not leaving the picker.
   const onFocusout = (event: FocusEvent): void => {
-    if (isInside(event.relatedTarget)) return;
-    // The popup closing removes the focused day; focus then returns to the trigger.
-    if (event.relatedTarget === null && inContent(event.target)) return;
-    tracked.touched.value = true;
-    if (range && value.value !== null) draft.value = createRangeDraft(value.value);
-    visiting = false;
-    events.blur(event);
+    // The popup is open, or it has just closed and its focused day was removed.
+    if (open.value || (event.relatedTarget === null && !isInside(event.target))) {
+      visit.returns = true;
+      return;
+    }
+    visit.leave(event, isInside, () => {
+      tracked.touched.value = true;
+      if (range && value.value !== null) draft.value = createRangeDraft(value.value);
+      events.blur(event);
+    });
   };
-  // A press on the box: in the root, but not on a segment or a button. The popup is outside the root.
-  const isBoxPress = (event: MouseEvent): boolean => {
-    const target = event.target as Element;
-    return live.element.value?.contains(target) === true && target.closest('button, [role="spinbutton"]') === null;
-  };
-  // A press on the box takes no focus off a segment, so it is not leaving the picker.
+  // Another `minView` or locale can remove or move the segment that has the focus, and a browser may send no `focusout`.
+  watch(
+    [() => props.minView, locale],
+    () => {
+      const active = deepActiveElement(live.element.value?.ownerDocument ?? document);
+      if (tracked.focused.value && !isInside(active)) tracked.focused.value = false;
+    },
+    { flush: 'post' },
+  );
   const onMousedown = (event: MouseEvent): void => {
-    if (!disabled.value && isBoxPress(event)) event.preventDefault();
-  };
-  const onClick = (event: MouseEvent): void => {
-    if (isBoxPress(event)) focusSegment('start', 'first');
+    const root = live.element.value;
+    if (root) focusOnPress(event, root, Array.from(root.querySelectorAll<HTMLElement>('[role="spinbutton"]')));
   };
   const onInvalid = (): void => {
     tracked.blocked.value = true;
@@ -305,7 +307,11 @@ export function useDatePickerRoot(
       };
     },
     anchor: computed(() => (primary.value ? field?.inputWrapper.value : null) ?? live.element.value ?? undefined),
+    onContentFocusin: onFocusin,
     onContentFocusout: onFocusout,
+    onContentClosed: () => {
+      if (live.element.value) visit.settle(live.element.value, isInside);
+    },
     calendar: computed(() => {
       const start = value.value === null || value.value instanceof Date ? value.value : value.value.start;
       return {
@@ -336,7 +342,7 @@ export function useDatePickerRoot(
       omit(attrs, 'class', ...ROOT_RESERVED),
       themeAttrs.value.root,
       omit(getRootProps(machine.value, facts.value), 'class'),
-      { onFocusin, onFocusout, onMousedown, onClick },
+      { onFocusin, onFocusout, onMousedown },
       { class: [datePickerAnatomy.classes.root, attrs.class] },
     ),
   );

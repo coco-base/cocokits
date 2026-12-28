@@ -1,5 +1,5 @@
 import { act, screen } from '@testing-library/react';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { vi } from 'vitest';
 import { DatePicker, DateRangePicker, type DatePickerRootProps, type DateRangePickerRootProps } from '../index';
 
@@ -11,6 +11,17 @@ export function Picker(props: Partial<DatePickerRootProps>): ReactElement {
 /** A Date range picker with a name and a fixed locale. */
 export function RangePicker(props: Partial<DateRangePickerRootProps>): ReactElement {
   return <DateRangePicker.Root aria-label="Trip" locale="en-US" {...props} />;
+}
+
+/** The two fields of a range picker with what belongs between them. */
+export function RangeParts(): ReactNode {
+  return (
+    <>
+      <DateRangePicker.Field position="start" />
+      <DateRangePicker.Separator />
+      <DateRangePicker.Field position="end" />
+    </>
+  );
 }
 
 export const must = <T,>(value: T | null | undefined): T => {

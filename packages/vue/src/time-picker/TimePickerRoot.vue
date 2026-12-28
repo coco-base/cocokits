@@ -10,7 +10,9 @@ import {
   type ComponentPublicInstance,
   type ComputedRef,
 } from 'vue';
+import { deepActiveElement } from '@cocokits/cdk/focus';
 import { TIME_FIELD_DEFAULT_LABELS, getTimeFieldUnits } from '@cocokits/machines/time-field';
+import { resolveFormFieldState } from '@cocokits/machines/form-field';
 import {
   createTimePickerState,
   getTimePickerProps,
@@ -21,6 +23,7 @@ import {
   type TimePickerState,
 } from '@cocokits/machines/time-picker';
 import { Primitive, isDevelopment, useLocale, useThemeAttrs } from '@cocokits/vue-core';
+import { useFormFieldContext } from '../internal/form-field-context';
 import { Nodes } from '../internal/own-content';
 import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
@@ -28,6 +31,7 @@ import { provideSegmentedField, useSegmentedField } from '../internal/segmented-
 import type { SegmentedFieldHandle } from '../internal/segmented-field.types';
 import { useTimeFieldConfig } from '../internal/time-field-config';
 import { useDefaultModel } from '../internal/use-default-model';
+import { useLockableOpen } from '../internal/use-lockable-open';
 import { useTimePickerConfig } from './time-picker.config';
 import { provideTimePicker } from './time-picker.context';
 import TimePickerContent from './TimePickerContent.vue';
@@ -98,7 +102,7 @@ const config = useTimePickerConfig(() => ({
 }));
 const locale = useLocale(() => props.locale);
 const model = useDefaultModel(props, 'modelValue', props.defaultValue);
-const openModel = useDefaultModel(props, 'open', props.defaultOpen ?? false);
+const field = useFormFieldContext();
 
 // A server render reads no clock and asks `optionConfig` nothing: it draws no option.
 const onServer = typeof document === 'undefined';
@@ -154,12 +158,30 @@ const handle: SegmentedFieldHandle<'option'> = useSegmentedField<'option'>({
 });
 provideSegmentedField(handle);
 
-// From the root props: they carry the facts of the FormField and the fieldset too.
-const interactive = computed(() => {
-  const { root } = handle.parts.value;
-  return root['data-disabled'] === undefined && root['data-readonly'] === undefined;
+// By the picker itself, its FormField or a fieldset. The state of the machine holds the open state, so it is not asked.
+const locked = computed(() => {
+  const { disabled, readOnly } = resolveFormFieldState(field?.own.value, {
+    disabled: props.disabled === true || handle.fieldsetDisabled.value,
+    readOnly: props.readonly,
+  });
+  return disabled || readOnly;
 });
-const isOpen = computed(() => interactive.value && (forcedOpen.value ?? openModel.value) === true);
+// The machine lists the options, because it drops one whose value is no time. A generated list is never empty.
+const noOption = computed(
+  () =>
+    props.options !== undefined &&
+    createTimePickerState({
+      locale: locale.value,
+      value: null,
+      generatedId: '',
+      options: props.options,
+      today: today.value,
+    }).listItems().length === 0,
+);
+// A list without an option closes like a locked one: nothing is reported, and a bound `open` opens it once it has one.
+const cannotOpen = computed(() => locked.value || noOption.value);
+const { open: openState, setOpen } = useLockableOpen(props, () => cannotOpen.value);
+const isOpen = computed(() => !cannotOpen.value && (forcedOpen.value ?? openState.value));
 
 const state: ComputedRef<TimePickerState> = computed(() =>
   createTimePickerState(
@@ -195,22 +217,31 @@ function send(event: TimePickerEvent): void {
     const { open } = next.open;
     if (open) today.value = now;
     expectedOpen = open;
+    setOpen(open, isOpen.value);
     forcedOpen.value = open;
-    openModel.value = open;
     // After the render the parent may have refused: the model decides again.
     void nextTick(() => {
       forcedOpen.value = null;
       expectedOpen = null;
+      // The close took the highlight away, so a list that stays open gets one again.
+      if (!open && isOpen.value) syncOpen(true);
     });
   }
   if (next.focus === 'trigger') triggerElement.value?.focus();
 }
 
+/** The open state that no request of the user made: the highlight follows it. */
+function syncOpen(open: boolean): void {
+  // The day of a choice is read now, as on an open from the picker.
+  if (open) today.value = new Date();
+  send({ type: 'OPEN.SYNC', open });
+}
+
 const parts: ComputedRef<TimePickerParts> = computed(() => getTimePickerProps(state.value, send));
 
-// The open model set from code: the highlight follows it, and a picker that cannot open closes it again.
+// Open from the start: the highlight follows it.
 onMounted(() => {
-  if (openModel.value === true) send({ type: 'OPEN.SYNC', open: true });
+  if (isOpen.value) send({ type: 'OPEN.SYNC', open: true });
 });
 // The highlight follows a value that changes while the list is open: typed, stepped or written from outside.
 watch(
@@ -220,30 +251,24 @@ watch(
   },
 );
 
-function closeForLock(): void {
-  if (openModel.value) openModel.value = false;
+/** Read only moves the focus off the trigger it disables. A read-only segment shows it only when asked to. */
+function leaveTrigger(): void {
   const trigger = triggerElement.value;
   if (
     trigger !== null &&
-    trigger.ownerDocument.activeElement === trigger &&
+    deepActiveElement(trigger.ownerDocument) === trigger &&
     handle.parts.value.root['data-readonly'] !== undefined
   ) {
-    rootElement.value?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();
+    rootElement.value?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus({ focusVisible: true });
   }
 }
 
-// One watch for both, so that a change of the two in the same update reports one close. A picker that stops being
-// interactive closes its list; read only moves the focus off the trigger it disables.
-watch([openModel, interactive], ([value, now], [previous, was]) => {
-  if (was && !now) {
-    closeForLock();
-    return;
-  }
-  const open = value === true;
-  if (value === previous || expectedOpen === open) return;
-  // Opened from code: the day of the choice is read now, as on an open from the picker.
-  if (open) today.value = new Date();
-  send({ type: 'OPEN.SYNC', open });
+// Opened or closed by code, by a lock or by the end of a lock, which reports nothing. A picker that cannot open is never
+// open here, so the machine is not asked to open it.
+watch([() => openState.value && !cannotOpen.value, locked], ([open, isLocked], [wasOpen]) => {
+  if (isLocked) leaveTrigger();
+  if (open === wasOpen || expectedOpen === open) return;
+  syncOpen(open);
 });
 
 const logged = new Set<string>();

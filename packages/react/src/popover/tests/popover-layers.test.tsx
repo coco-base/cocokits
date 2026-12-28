@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { StrictMode, useState, type ReactElement } from 'react';
+import { StrictMode, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { DirectionProvider } from '@cocokits/react-core';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { Dialog } from '../../dialog';
+import { Menu } from '../../menu';
 import { Tooltip } from '../../tooltip';
 import { Popover } from '../index';
-import { popover, stubTopLayer } from './fixtures';
+import { button, nextFrame, popover, stubTopLayer } from './fixtures';
 
 beforeEach(stubTopLayer);
 afterEach(() => {
@@ -79,6 +81,85 @@ describe('Tooltip over a Popover', () => {
     expect(popover()).not.toBeNull();
     expect(reasons(onTooltip)).toEqual([[false, 'outside-press']]);
     expect(onPopover).not.toHaveBeenCalled();
+  });
+});
+
+/** A child that takes the focus as it mounts, before the Content around it has its layer. */
+function SelfFocused(): ReactElement {
+  const ref = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    ref.current?.focus();
+  }, []);
+  return <button ref={ref}>self focused</button>;
+}
+
+describe('Popover with a child that focuses itself, inside another overlay', () => {
+  // jsdom has no `show` and no `close` of a dialog.
+  beforeEach(() => {
+    HTMLDialogElement.prototype.show = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  });
+
+  it.each<{ outer: string; view: (onOpenChange: Mock<OpenChange>, children: ReactNode) => ReactElement }>([
+    {
+      outer: 'a Popover',
+      view: (onOpenChange, children) => (
+        <Popover.Root onOpenChange={onOpenChange}>
+          <Popover.Trigger>Outer</Popover.Trigger>
+          <Popover.Content aria-label="Outer content">{children}</Popover.Content>
+        </Popover.Root>
+      ),
+    },
+    {
+      outer: 'a Menu',
+      view: (onOpenChange, children) => (
+        <Menu.Root onOpenChange={onOpenChange}>
+          <Menu.Trigger>Outer</Menu.Trigger>
+          <Menu.Content aria-label="Outer content">{children}</Menu.Content>
+        </Menu.Root>
+      ),
+    },
+    {
+      outer: 'a non-modal Dialog',
+      view: (onOpenChange, children) => (
+        <Dialog.Root modal={false} onOpenChange={onOpenChange}>
+          <Dialog.Trigger>Outer</Dialog.Trigger>
+          <Dialog.Content aria-label="Outer content">{children}</Dialog.Content>
+        </Dialog.Root>
+      ),
+    },
+  ])('leaves $outer open, which reports nothing', async ({ view }) => {
+    const onOuter = vi.fn<OpenChange>();
+    const onInner = vi.fn<OpenChange>();
+    const user = userEvent.setup();
+    render(
+      <StrictMode>
+        {view(
+          onOuter,
+          <Popover.Root onOpenChange={onInner}>
+            <Popover.Trigger>Inner</Popover.Trigger>
+            <Popover.Content aria-label="Inner content">
+              <SelfFocused />
+            </Popover.Content>
+          </Popover.Root>,
+        )}
+      </StrictMode>,
+    );
+    await user.click(button('Outer'));
+    const outerContent = await screen.findByLabelText('Outer content');
+    onOuter.mockClear();
+    await user.click(button('Inner'));
+    await screen.findByLabelText('Inner content');
+    await act(nextFrame);
+    expect(document.activeElement).toBe(button('self focused'));
+    expect(outerContent.isConnected).toBe(true);
+    expect(outerContent.getAttribute('data-state')).toBe('open');
+    expect(onOuter).not.toHaveBeenCalled();
+    expect(reasons(onInner)).toEqual([[true, 'trigger']]);
   });
 });
 

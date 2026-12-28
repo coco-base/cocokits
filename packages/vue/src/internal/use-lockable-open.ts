@@ -11,14 +11,17 @@ interface OpenProps {
 export interface LockableOpen {
   /** The open state after a close by a lock. A bound `open` of `true` stays `true` here also while locked. */
   readonly open: ComputedRef<boolean>;
-  /** Opens or closes for the user and emits `update:open`. It does nothing without a change, or for an opening while locked. */
-  readonly setOpen: (next: boolean) => void;
+  /**
+   * Opens or closes for the user and emits `update:open`. It does nothing without a change, or for an opening while
+   * locked. `shown` is the state the user sees, when a request before the next render already changed it.
+   */
+  readonly setOpen: (next: boolean, shown?: boolean) => void;
 }
 
 /**
- * The open state of an overlay that a lock (disabled, read-only) closes, bound or not. The lock closes without an
- * emit, because no user caused it. After the lock the overlay stays closed until the user opens it again, and that
- * opening emits `update:open`. Only a bound `open` that is still `true` opens it again by itself.
+ * The open state of an overlay that a lock (disabled, read-only, nothing to show) closes, bound or not. The lock closes
+ * without an emit, because no user caused it. After the lock the overlay stays closed until the user opens it again,
+ * and that opening emits `update:open`. Only a bound `open` that is still `true` opens it again by itself.
  *
  * @internal
  * @param props - The props of the root.
@@ -40,8 +43,8 @@ export function useLockableOpen(props: OpenProps, locked: () => boolean): Lockab
   );
   return {
     open,
-    setOpen: (next) => {
-      if ((next && locked()) || next === open.value) return;
+    setOpen: (next, shown = open.value) => {
+      if ((next && locked()) || next === shown) return;
       const stale = closedByLock.value && model.value === next;
       closedByLock.value = false;
       // The model holds `next` already, so a write to it would emit nothing.

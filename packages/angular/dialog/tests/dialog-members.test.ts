@@ -4,7 +4,7 @@ import { dialogAnatomy } from '@cocokits/machines/dialog';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckDialogConfig, CckDialogImports } from '../index';
 import { stubOverlayApis } from './overlay-stubs';
-import { closed } from './queries';
+import { closed, frame } from './queries';
 import { ServicePlain, dialogElement, setup } from './service-fixtures';
 
 const imports = [...CckDialogImports];
@@ -119,7 +119,11 @@ describe('Dialog root members', () => {
       const user = userEvent.setup();
       await render(declare('[modal]="false"'), { imports });
       await open(user);
-      screen.getByRole('button', { name: 'Inside' }).focus();
+      // The dialog has given the focus to its first button.
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Inside' }));
+      screen.getByRole('button', { name: 'Close' }).focus();
+      // A focus-out closes in a microtask, and the dialog leaves the document in the render after it.
+      await frame();
       expect(screen.queryByRole('dialog')).not.toBeNull();
       await user.keyboard('{Escape}');
       await closed();

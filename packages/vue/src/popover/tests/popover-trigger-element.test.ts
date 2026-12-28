@@ -4,7 +4,7 @@ import { cleanup } from '@testing-library/vue';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PopoverContent, PopoverRoot, PopoverTrigger } from '../index';
-import { usePopoverContext } from '../popover.context';
+import { usePopoverContext } from '../../internal/popover-context';
 import { mountView, settle, stubOverlayBrowser } from './fixtures';
 
 beforeEach(stubOverlayBrowser);

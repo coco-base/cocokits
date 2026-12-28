@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,7 +8,7 @@ import { FormField } from '../../form-field';
 import { Hint } from '../../hint';
 import { Label } from '../../label';
 import { DateField } from '../index';
-import { group, segment, spinbuttons } from './fixtures';
+import { Day, group, segment, spinbuttons } from './fixtures';
 
 afterEach(() => {
   cleanup();
@@ -65,6 +65,15 @@ describe('DateField in a FormField', () => {
     expect(document.activeElement).toBe(segment('month'));
   });
 
+  it('shows the focus of a read-only segment after a press on the box', async () => {
+    const user = userEvent.setup();
+    render(<Field readOnly />);
+    const focus = vi.spyOn(segment('month'), 'focus');
+    await user.click(must(document.querySelector<HTMLElement>('.cck-form-field__input-wrapper')));
+    expect(document.activeElement).toBe(segment('month'));
+    expect(focus.mock.calls).toEqual([[{ focusVisible: true }]]);
+  });
+
   it('keeps the focus on the segment that is pressed', async () => {
     const user = userEvent.setup();
     render(<Field />);
@@ -76,6 +85,36 @@ describe('DateField in a FormField', () => {
     render(<Field disabled required />);
     expect(group().hasAttribute('data-disabled')).toBe(true);
     expect(group().hasAttribute('data-required')).toBe(true);
+  });
+});
+
+describe('the focus visits of a DateField', () => {
+  it('reports one focus and one blur, also when a focusout keeps the focus', async () => {
+    const onFocus = vi.fn();
+    const onBlur = vi.fn();
+    render(<Day onFocus={onFocus} onBlur={onBlur} />);
+    act(() => {
+      segment('day').focus();
+    });
+    // The browser window loses the focus and gets it back: the segment stays the active element.
+    await act(async () => {
+      fireEvent.focusOut(segment('day'));
+      await Promise.resolve();
+    });
+    fireEvent.focusIn(segment('day'));
+    expect(onFocus).toHaveBeenCalledOnce();
+    expect(onBlur).not.toHaveBeenCalled();
+    expect(group().hasAttribute('data-touched')).toBe(false);
+    await act(async () => {
+      segment('day').blur();
+      await Promise.resolve();
+    });
+    expect(onBlur).toHaveBeenCalledOnce();
+    expect(group().hasAttribute('data-touched')).toBe(true);
+    act(() => {
+      segment('day').focus();
+    });
+    expect(onFocus).toHaveBeenCalledTimes(2);
   });
 });
 

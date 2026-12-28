@@ -60,7 +60,8 @@ export function useDatePickerField(position: DatePickerPosition): DatePickerFiel
   provideSegmentedField(handle);
   onBeforeUnmount(ctx.registerField(position, handle));
   const bound = computed(() => {
-    // Leaving one field runs its own leave rule: only its focus handlers are taken from the engine.
+    // Leaving one field runs its own leave rule: only its focus handlers are taken from the engine. The press rule is
+    // the picker's: its first segment is the first of the whole picker.
     const { onFocusin, onFocusout } = handle.rootBound({}, {});
     return mergeProps(
       omit(attrs, 'class', ...FIELD_RESERVED),
