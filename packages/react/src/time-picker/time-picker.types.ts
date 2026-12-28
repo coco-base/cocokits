@@ -106,8 +106,8 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
    */
   readonly onValueChange?: ((value: Date | null, details: TimePickerChangeDetails) => void) | undefined;
   /**
-   * Called when the user chooses a time in the list with a click, Enter or Space, also when it is the time the value
-   * already has. It comes after `onValueChange` and `onOpenChange`. It also comes when the list stays open.
+   * Called when the user chooses a time in the list with a click, Enter or Space. It also comes when the value already
+   * has this time, and when the list stays open. It comes after `onValueChange` and `onOpenChange`.
    *
    * @remarks
    * Typing, a form reset, a write from your code and a close without a choice do not call it.

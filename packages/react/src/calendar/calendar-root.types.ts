@@ -84,7 +84,6 @@ export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>
    * When not set, the calendar keeps its own view, which starts as `defaultView`.
    *
    * @cckSemantic calendar.view
-   * @cckDefaultDiffers The prop is unset when not given; the start view is `defaultView`.
    */
   readonly view?: CalendarView | undefined;
   /**
