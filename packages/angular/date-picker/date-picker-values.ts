@@ -9,6 +9,10 @@ export const copy = <D extends Date | DateRange | null>(value: D): D => {
   return { start: new Date(value.start.getTime()), end: new Date(value.end.getTime()) } as D;
 };
 
+/** The times of a value as a text: two values with the same times are the same value. */
+export const timeKey = (value: DatePickerValue): string =>
+  (value === null || value instanceof Date ? [value] : [value.start, value.end]).map((date) => date?.getTime()).join();
+
 /**
  * The value as a `Date` or a range of two `Date`s. An ISO text is read as a date; anything else is `null`.
  *

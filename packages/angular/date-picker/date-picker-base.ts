@@ -58,7 +58,8 @@ import type { FormFieldControlState } from '@cocokits/machines/form-field';
 import type { ValueChangeDetails } from '@cocokits/shared';
 import { visuallyHiddenStyleText } from '@cocokits/utils';
 import { injectDatePickerConfig, injectPopupSide } from './date-picker-config';
-import { copy, coerceValue } from './date-picker-values';
+import { focusFieldSegment, isSegment, warnWithoutName } from './date-picker-dom';
+import { copy, coerceValue, timeKey } from './date-picker-values';
 import type { DatePickerHost } from './date-picker-host';
 import { CckDatePickerField } from './date-picker-field';
 import { CckDatePickerInputs } from './date-picker-inputs';
@@ -118,7 +119,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   abstract readonly value: ModelSignal<V | null>;
 
   /**
-   * Emits after the user changes the value, and after a form reset. It sends the new `value` (a new `Date` or range, or `null`), the `reason` and the `event`.
+   * Emits after the user changes the value, and after a form reset that changes the value. It sends the new `value` (a new `Date` or range, or `null`), the `reason` and the `event`.
    * @remarks It never emits when the parent or a forms library changes the value. A half-typed value is not reported.
    * @example
    * <cck-date-picker aria-label="Birthday" (valueChangeDetails)="onChange($event.value, $event.reason)" />
@@ -287,7 +288,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
     checkNameWhenAttached(
       () => this.element,
       () => {
-        this.warnWithoutName();
+        warnWithoutName(this.parts().root, this.field !== null);
       },
     );
     // The popup lines up with the box of a form field, else with the picker, and opens on the calendar's day.
@@ -422,18 +423,20 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   }
 
   protected restoreMount(event: Event): void {
-    const value = copy(this.mountValue) as V | null;
-    this.value.set(value);
-    this.valueChangeDetails.emit({ value, reason: 'form-reset', event });
+    if (timeKey(this.valueNow()) !== timeKey(this.mountValue)) {
+      const value = copy(this.mountValue) as V | null;
+      this.value.set(value);
+      this.valueChangeDetails.emit({ value, reason: 'form-reset', event });
+    }
     this.showValueAgain();
   }
 
   protected onFocusIn(event: FocusEvent): void {
-    this.focused.set(this.isSegment(event.target));
+    this.focused.set(isSegment(event.target));
   }
 
   protected onFocusOut(event: FocusEvent): void {
-    if (this.isSegment(event.target)) this.focused.set(false);
+    if (isSegment(event.target)) this.focused.set(false);
     // The popup is modal: while it is open the focus is the picker's, and closing decides. A closed popup may still send
     // the focus of its removed day to no element.
     if (this.openState() || (event.relatedTarget === null && !this.isInside(event.target))) return;
@@ -471,29 +474,10 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   }
 
   private focusSegment(position: DatePickerPosition, which: 'first' | 'last'): void {
-    const field = this.element.querySelector<HTMLElement>(
-      this.range ? `[data-position="${position}"]` : `.${datePickerAnatomy.classes.field}`,
-    );
-    const segments = field?.querySelectorAll<HTMLElement>('[role="spinbutton"]');
-    if (!segments || segments.length === 0) return;
-    segments[which === 'first' ? 0 : segments.length - 1].focus();
+    focusFieldSegment(this.element, this.range ? position : undefined, which);
   }
 
   private isInside(node: EventTarget | null): boolean {
     return node instanceof Node && this.element.contains(node);
-  }
-
-  private isSegment(node: EventTarget | null): boolean {
-    return node instanceof Element && node.closest('[role="spinbutton"]') !== null;
-  }
-
-  private warnWithoutName(): void {
-    if (typeof ngDevMode !== 'undefined' && !ngDevMode) return;
-    const { root } = this.parts();
-    if (root['aria-label'] || root['aria-labelledby']) return;
-    const fix = this.field
-      ? 'Add a <label cckLabel> with text to the FormField, or an aria-label or an aria-labelledby that points to an element with text.'
-      : 'Add an aria-label or an aria-labelledby that points to an element with text.';
-    console.warn(`CocoKits: a ${datePickerAnatomy.classes.root} has no accessible name. ${fix}`);
   }
 }

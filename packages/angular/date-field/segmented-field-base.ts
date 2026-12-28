@@ -117,7 +117,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   readonly value = model<Date | null>(null);
 
   /**
-   * Emits after the user changes the value, and after a form reset. It sends the new `value` (a new `Date`, or `null`), the `reason` and the `event`.
+   * Emits after the user changes the value, and after a form reset that changes the value. It sends the new `value` (a new `Date`, or `null`), the `reason` and the `event`.
    * @remarks It never emits when the parent or a forms library changes the value.
    * @example
    * <cck-date-field aria-label="Date" (valueChangeDetails)="onChange($event.value, $event.reason)" />
