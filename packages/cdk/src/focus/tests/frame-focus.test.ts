@@ -148,10 +148,12 @@ describe('the return of focus in a frame of another origin', () => {
     back.restore();
     back.destroy();
     expect(inner.activeElement).not.toBe(trigger);
+    const focus = vi.spyOn(trigger, 'focus');
     setFocused(document, inner);
     must(inner.defaultView).dispatchEvent(new FocusEvent('focus'));
     await nextFrame(inner);
     expect(inner.activeElement).toBe(trigger);
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
   });
 
   it('runs when only the document gets the focus (a Tab into the frame in Firefox)', async () => {

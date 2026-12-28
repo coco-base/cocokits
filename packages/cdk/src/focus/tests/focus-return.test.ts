@@ -4,6 +4,7 @@ import { captureFocusReturn } from '../index';
 import { mount } from './helpers';
 
 afterEach(() => {
+  vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
 
@@ -140,6 +141,33 @@ describe("captureFocusReturn with restoreTo: 'opener'", () => {
   });
 });
 
+describe('captureFocusReturn and the scroll position', () => {
+  it.each(['trigger', 'opener'] as const)('does not scroll to the %s', (restoreTo) => {
+    const { byId } = mount('<button id="t">t</button><div id="c"><button id="in">in</button></div>');
+    byId('t').focus();
+    const back = captureFocusReturn({ getTrigger: () => byId('t'), getContent: () => byId('c'), restoreTo });
+    byId('in').focus();
+    const focus = vi.spyOn(byId('t'), 'focus');
+    back.restore();
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+  });
+
+  it('scrolls to the target with preventScroll: false', () => {
+    const { byId } = mount('<button id="t">t</button>');
+    const back = captureFocusReturn({ getTrigger: () => byId('t'), preventScroll: false });
+    const focus = vi.spyOn(byId('t'), 'focus');
+    back.restore();
+    expect(focus.mock.calls).toEqual([[{ preventScroll: false }]]);
+  });
+
+  it('does not scroll to the body when the trigger is gone', () => {
+    mount('');
+    const focus = vi.spyOn(document.body, 'focus');
+    captureFocusReturn({ getTrigger: () => null, document }).restore();
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+  });
+});
+
 describe('captureFocusReturn when an overlay opened another one', () => {
   /** A menu whose item opens a dialog with no trigger, then closes and takes the item away. */
   function menuOpensDialog(): { menuTrigger: HTMLElement; dialogBack: ReturnType<typeof captureFocusReturn> } {
@@ -162,8 +190,10 @@ describe('captureFocusReturn when an overlay opened another one', () => {
 
   it('returns to the trigger of the menu whose item opened the dialog, when the item is gone', () => {
     const { menuTrigger, dialogBack } = menuOpensDialog();
+    const focus = vi.spyOn(menuTrigger, 'focus');
     dialogBack.restore();
     expect(document.activeElement).toBe(menuTrigger);
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
   });
 
   it('falls back to the body when the trigger of the menu is gone too', () => {

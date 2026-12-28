@@ -156,7 +156,7 @@ export function startDialogSession<D, T, R>(options: DialogSessionOptions<D, T, 
   root._hooks = {
     returnTo:
       restore === true
-        ? () => opener
+        ? 'opener'
         : typeof restore === 'string'
           ? () => doc.querySelector<HTMLElement>(restore)
           : restore instanceof HTMLElement

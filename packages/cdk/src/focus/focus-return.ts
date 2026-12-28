@@ -27,6 +27,13 @@ export interface FocusReturnOptions {
    * Focus anywhere else is left alone, and when this is not set, any focused element counts as outside.
    */
   readonly getContent?: (() => Element | null) | undefined;
+  /**
+   * Whether the page stays where it is when focus goes back. Set it to `false` when `getTrigger` returns an element
+   * that the app chose as the place for the focus, so the page scrolls to it.
+   *
+   * @defaultValue true
+   */
+  readonly preventScroll?: boolean | undefined;
 }
 
 /** Returns focus to the trigger when an overlay closes. */
@@ -37,6 +44,9 @@ export interface FocusReturn {
    *
    * @remarks
    * Such an overlay is the menu whose item opened a dialog. When there is none, focus goes to the body of its document.
+   * The page does not scroll, because the user may have scrolled while the overlay closed. With `preventScroll: false`
+   * it scrolls to the trigger.
+   *
    * It does nothing when the user already moved focus to another element outside the overlay, such as a button they clicked.
    *
    * In a frame it never takes focus out of the page around the frame. The return then waits, also after `destroy()`.
@@ -59,8 +69,8 @@ interface Pending {
   /** The order of the capture; an overlay opened from this one has a higher one. */
   readonly order: number;
   readonly getContent: () => Element | null;
-  /** Gives it the element that stands for its own target when that is gone. */
-  readonly standIn: (target: () => HTMLElement | null) => void;
+  /** Gives it the return that stands for its own when its target is gone. */
+  readonly standIn: (focus: () => boolean) => void;
 }
 
 const pendingReturns = new WeakMap<Document, Set<Pending>>();
@@ -122,17 +132,20 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
   const remembered = options.document ?? first?.ownerDocument ?? options.getContent?.()?.ownerDocument ?? null;
   const opener = options.restoreTo === 'opener' ? captureOpener(remembered) : null;
   let destroyed = false;
-  let standIn: () => HTMLElement | null = () => null;
-  /** The target when it is still in the document, else the element that stands for it. */
-  const resolve = (): HTMLElement | null => {
+  const preventScroll = options.preventScroll ?? true;
+  let standIn = (): boolean => false;
+  /** Focuses the target when it is still in the document, else what stands for it. Returns whether there was one. */
+  const focusTarget = (): boolean => {
     const target = opener ?? options.getTrigger();
-    return target?.isConnected ? target : standIn();
+    if (!target?.isConnected) return standIn();
+    target.focus({ preventScroll });
+    return true;
   };
   const self: Pending = {
     order: (captures += 1),
     getContent: () => options.getContent?.() ?? null,
-    standIn: (target) => {
-      standIn = target;
+    standIn: (focus) => {
+      standIn = focus;
     },
   };
   if (remembered) {
@@ -151,17 +164,14 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
       const active = deepActiveElement(doc);
       if (movedAway(doc, active, self.getContent())) {
         // The focus is in an overlay opened from this one: when its own target goes, this target stands for it.
-        if (active) openedFrom(self, doc, active)?.standIn(resolve);
+        if (active) openedFrom(self, doc, active)?.standIn(focusTarget);
         return;
       }
       moveFocusInFrame(doc.body, () => {
-        const target = resolve();
-        if (target) target.focus();
-        else {
-          // The body is not focusable by itself: blur what still has focus so the document falls back to it.
-          (deepActiveElement(doc) as HTMLElement | null)?.blur();
-          doc.body.focus();
-        }
+        if (focusTarget()) return;
+        // The body is not focusable by itself: blur what still has focus so the document falls back to it.
+        (deepActiveElement(doc) as HTMLElement | null)?.blur();
+        doc.body.focus({ preventScroll: true });
       });
     },
     destroy() {

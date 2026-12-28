@@ -160,15 +160,30 @@ describe('Dialog root members', () => {
     expect(document.activeElement).not.toBe(trigger());
   });
 
-  it('restoreFocus with a selector moves the focus to the match', async () => {
+  it('restoreFocus with a selector moves the focus to the match and scrolls to it', async () => {
     const user = userEvent.setup();
     await render(declare('restoreFocus="#after"'), { imports });
     await open(user);
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
     await user.click(screen.getByRole('button', { name: 'Close' }));
     await closed();
     await waitFor(() => {
       expect(document.activeElement?.id).toBe('after');
     });
+    expect(focus.mock.lastCall).toEqual([{ preventScroll: false }]);
+  });
+
+  it('returns the focus to the trigger without a scroll', async () => {
+    const user = userEvent.setup();
+    await render(declare(''), { imports });
+    await open(user);
+    const focus = vi.spyOn(trigger(), 'focus');
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await closed();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(trigger());
+    });
+    expect(focus.mock.lastCall).toEqual([{ preventScroll: true }]);
   });
 });
 

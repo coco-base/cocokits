@@ -290,7 +290,9 @@ export class CckDialogRoot extends CckDialogOptions {
               : captureFocusReturn({
                   getTrigger: returnTo === 'opener' ? () => this._trigger() : returnTo,
                   getContent: () => this._content(),
-                  restoreTo: returnTo === 'opener' && !byTrigger ? 'opener' : 'trigger',
+                  // The service gives the element that had the focus at the call as the trigger.
+                  restoreTo: returnTo === 'opener' && !byTrigger && !this._hooks ? 'opener' : 'trigger',
+                  preventScroll: returnTo === 'opener',
                   document: this.doc,
                 });
         }
