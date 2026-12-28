@@ -12,6 +12,7 @@ import {
   type TimePickerParts,
   type TimePickerProps,
   type TimePickerState,
+  type TimePickerTransition,
 } from '@cocokits/machines/time-picker';
 import { useLocale, useThemeAttrs } from '@cocokits/react-core';
 import { isDevelopment } from '../internal/dev';
@@ -35,6 +36,9 @@ const RESERVED = [...SEGMENTED_FIELD_RESERVED, 'data-state'];
 
 const eventOf = (event: TimePickerEvent): Event | null => ('event' in event ? event.event : null);
 
+/** A fieldset disables the trigger before the picker hears of it, and Firefox and WebKit blur the trigger then. */
+const isTriggerLocked = (trigger: HTMLElement | null): boolean => trigger?.matches(':disabled') === true;
+
 /**
  * Computes the props of every part. A hook, so that the compiler lint sees the `send` it receives as a plain
  * argument: the Root keeps the latest state in a ref and `send` reads it only when an event runs.
@@ -51,6 +55,7 @@ function TimePickerRootImpl({
   open,
   defaultOpen,
   onOpenChange,
+  onOptionSelected,
   min,
   max,
   interval,
@@ -169,40 +174,50 @@ function TimePickerRootImpl({
 
   // Read by `send`, which the dismiss layer and the handlers call after the render that made them. `open` is what the
   // machine knows: a second request before the next render (Escape reaches the layer and the key handler) sees it.
-  const latest = useRef({ state, handle, trigger, open: false });
+  const latest = useRef({ state, handle, trigger, onOptionSelected, open: false });
+
+  /** Opens or closes the list: a change by the user is reported, a close by a lock is not. */
+  const changeOpen = useCallback(
+    ({ open: isNowOpen, reason }: NonNullable<TimePickerTransition['open']>, event: Event | null, now: Date): void => {
+      const current = latest.current;
+      latest.current = { ...current, open: isNowOpen };
+      if (isTriggerLocked(current.trigger)) {
+        // The user did not ask for this close, so it is not reported.
+        setRefused(true);
+        setOpenQuiet(false);
+        return;
+      }
+      // The new date also causes a render when the parent ignores the request: the model then decides again.
+      setToday(now);
+      setRefused(false);
+      setOpenModel(isNowOpen, { reason, event });
+    },
+    [setOpenModel, setOpenQuiet],
+  );
 
   const send = useCallback(
     (event: TimePickerEvent): void => {
       const current = latest.current;
       const now = new Date();
-      // A fieldset disables the trigger before the picker hears of it, and Firefox and WebKit blur the trigger then.
-      const locked = current.trigger?.matches(':disabled') === true;
-      const context = locked ? { ...current.state.context, disabled: true } : current.state.context;
-      const next = transitionTimePicker({ ...current.state, context, open: current.open, today: now }, event);
+      const { state: rendered } = current;
+      const context = isTriggerLocked(current.trigger) ? { ...rendered.context, disabled: true } : rendered.context;
+      const next = transitionTimePicker({ ...rendered, context, open: current.open, today: now }, event);
       if (next === null) return;
       if (next.highlight !== undefined) setHighlighted(next.highlight ?? undefined);
       if (next.reveal === true) setReveal((tick) => tick + 1);
       if (next.value !== undefined) current.handle.setValue(next.value, 'option');
       if (next.open) {
-        latest.current = { ...current, open: next.open.open };
-        if (locked) {
-          // The user did not ask for this close, so it is not reported.
-          setRefused(true);
-          setOpenQuiet(false);
-        } else {
-          // The new date also causes a render when the parent ignores the request: the model then decides again.
-          setToday(now);
-          setRefused(false);
-          setOpenModel(next.open.open, { reason: next.open.reason, event: eventOf(event) });
-        }
+        changeOpen(next.open, eventOf(event), now);
       } else if (event.type === 'OPEN.SYNC' && event.open) {
         // Opened from code: the day of the choice is read now, as on an open from the picker.
         setToday(now);
         setRefused(false);
       }
       if (next.focus === 'trigger') current.trigger?.focus();
+      // A new date, so the author cannot change the value through it.
+      if (next.chosen) current.onOptionSelected?.({ value: new Date(next.chosen) });
     },
-    [setOpenModel, setOpenQuiet],
+    [changeOpen],
   );
   const parts = useTimePickerParts(state, send);
   useIsomorphicLayoutEffect(() => {
@@ -213,7 +228,7 @@ function TimePickerRootImpl({
   // render while it knows another state, so a list that a fieldset refused opens again.
   useIsomorphicLayoutEffect(() => {
     const known = latest.current.open;
-    latest.current = { state, handle, trigger, open: openModel };
+    latest.current = { state, handle, trigger, onOptionSelected, open: openModel };
     if (known !== openModel) send({ type: 'OPEN.SYNC', open: openModel });
   });
 
@@ -323,7 +338,7 @@ interface TimePickerRootComponent {
  * `null` until a first full time is entered, and again after every segment is cleared; a half-filled picker keeps its
  * last value. Typing or choosing changes only its time and keeps the date; from `null` the date is today. Control it
  * with `value` and `onValueChange`, or set `defaultValue`. The `reason` in the details tells a choice (`'option'`)
- * from typing (`'user'`).
+ * from typing (`'user'`). `onOptionSelected` tells every choice, also one that keeps the value.
  *
  * The list opens with the trigger, or with Alt+ArrowDown on a segment. DOM focus stays where it is while the list is
  * open, and the highlighted option is named by `aria-activedescendant`. Control it with `open` and `onOpenChange`.

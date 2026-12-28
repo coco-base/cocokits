@@ -18,6 +18,7 @@ export type {
   TimePickerOpenReason,
   TimePickerOption,
   TimePickerOptionConfig,
+  TimePickerOptionSelectedDetails,
   TimePickerRenderProps,
   TimePickerRootProps,
   TimePickerTriggerIconProps,

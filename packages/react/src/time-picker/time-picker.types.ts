@@ -43,6 +43,12 @@ export type TimePickerChangeReason = TimePickerValueReason;
 /** What `onValueChange` receives besides the value: the `reason` and the `event` behind the change. */
 export type TimePickerChangeDetails = ChangeDetails<TimePickerChangeReason>;
 
+/** What `onOptionSelected` receives: the time that the user chose in the list. */
+export interface TimePickerOptionSelectedDetails {
+  /** The value after the choice: a new `Date`, on the day the value had. */
+  readonly value: Date;
+}
+
 /** What `onOpenChange` receives besides the new state: the `reason` and the `event` behind the change. */
 export type TimePickerOpenChangeDetails = ChangeDetails<TimePickerOpenReason>;
 
@@ -95,6 +101,18 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
    * @cckParity The change callback of this component.
    */
   readonly onValueChange?: ((value: Date | null, details: TimePickerChangeDetails) => void) | undefined;
+  /**
+   * Called when the user chooses a time in the list with a click, Enter or Space, also when it is the time the value
+   * already has. It comes after `onValueChange` and `onOpenChange`. It also comes when the list stays open.
+   *
+   * @remarks
+   * Typing, a form reset, a write from your code and a close without a choice do not call it.
+   *
+   * @example
+   * <TimePicker.Root aria-label="Start" onOptionSelected={({ value }) => book(value)} />
+   * @cckSemantic time-picker.optionSelected
+   */
+  readonly onOptionSelected?: ((details: TimePickerOptionSelectedDetails) => void) | undefined;
   /**
    * Whether the list is open. Setting it makes the open state controlled. Setting it from code moves no focus.
    *
