@@ -168,3 +168,72 @@ describe('DateRangePicker value', () => {
     ).toBe(true);
   });
 });
+
+describe('a range picked in the DateRangePicker', () => {
+  const OLD = ['12', '5', '2026', '12', '12', '2026'];
+  const NEW = ['12', '15', '2026', '12', '20', '2026'];
+  const start = { start: '2026-12-05', end: '2026-12-12' };
+  /** Opens the popup and picks two days. */
+  const pickDays = async (first: string, last: string): Promise<void> => {
+    const user = userEvent.setup();
+    await user.click(trigger());
+    await settle();
+    await user.click(dayButton(first));
+    await user.click(dayButton(last));
+    await nextTick();
+  };
+
+  it.each([
+    { held: null, texts: ['mm', 'dd', 'yyyy', 'mm', 'dd', 'yyyy'] },
+    { held: start, texts: OLD },
+  ])('is not shown when the parent refuses it and keeps $held', async ({ held, texts }) => {
+    const onUpdate = vi.fn();
+    mountView(() =>
+      rangePicker({ modelValue: held, defaultFocusedValue: '2026-12-01', 'onUpdate:modelValue': onUpdate }),
+    );
+    await pickDays('2026-12-15', '2026-12-20');
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(shown()).toEqual(texts);
+    await settle();
+    expect(shown()).toEqual(texts);
+  });
+
+  it('is shown at once when the parent writes it, and when nothing is bound', async () => {
+    const value = ref<unknown>(start);
+    const write = (next: unknown): void => {
+      value.value = next;
+    };
+    mountView(() => rangePicker({ modelValue: value.value, 'onUpdate:modelValue': write }));
+    await pickDays('2026-12-15', '2026-12-20');
+    expect(shown()).toEqual(NEW);
+    cleanup();
+    mountView(() => rangePicker({ defaultValue: start }));
+    await pickDays('2026-12-15', '2026-12-20');
+    expect(shown()).toEqual(NEW);
+  });
+
+  it('is shown when the parent writes it later', async () => {
+    const value = ref<unknown>(start);
+    const asked = vi.fn();
+    mountView(() => rangePicker({ modelValue: value.value, 'onUpdate:modelValue': asked }));
+    await pickDays('2026-12-15', '2026-12-20');
+    await settle();
+    expect(shown()).toEqual(OLD);
+    value.value = asked.mock.calls[0]?.[0];
+    await nextTick();
+    expect(shown()).toEqual(NEW);
+  });
+
+  it('fills a cleared side when it is the value already', async () => {
+    const user = userEvent.setup();
+    mountView(() => rangePicker({ defaultValue: start }));
+    for (const unit of ['month', 'day', 'year']) {
+      const element = segment(unit, 'End date');
+      element.focus();
+      for (let index = element.textContent.length; index > 0; index -= 1) await user.keyboard('{Backspace}');
+    }
+    expect(shown()).toEqual(['12', '5', '2026', 'mm', 'dd', 'yyyy']);
+    await pickDays('2026-12-05', '2026-12-12');
+    expect(shown()).toEqual(OLD);
+  });
+});

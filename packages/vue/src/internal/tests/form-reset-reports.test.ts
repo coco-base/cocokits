@@ -43,6 +43,18 @@ describe.each(dateTimeControls)('a form reset of the $name', (control) => {
     expect(host.value()).toBe(equal);
   });
 
+  it('shows the value that the parent kept when it refuses the reset', async () => {
+    const refuse = vi.fn();
+    const host = await renderInForm(control, control.start(), { 'onUpdate:modelValue': refuse });
+    await host.setValue(control.other());
+    const kept = host.shown();
+    const sent = host.hiddenInput().value;
+    await host.resetForm();
+    expect(refuse).toHaveBeenCalledTimes(1);
+    expect(host.shown()).toEqual(kept);
+    expect(host.hiddenInput().value).toBe(sent);
+  });
+
   it('shows the value again over a half-typed segment and reports nothing', async () => {
     const host = await renderInForm(control, control.start());
     const before = host.shown();

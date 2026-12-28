@@ -124,8 +124,9 @@ export function useDatePickerRoot(
     onReset: () => {
       tracked.clear();
       inputsKey.value += 1;
-      draft.value = createRangeDraft(mountValue);
       if (keyOf(value.value) !== keyOf(mountValue)) commit(mountValue, 'form-reset');
+      // The value that holds now: a parent can refuse the reset, and a write of the parent updates the draft.
+      draft.value = createRangeDraft(value.value);
       fields.start?.reset();
       fields.end?.reset();
     },
@@ -333,8 +334,9 @@ export function useDatePickerRoot(
       };
     }),
     onPick: (next: Date | DateRange) => {
-      draft.value = createRangeDraft(next);
       commit(next, 'user');
+      // The value that holds now, as in a form reset. It also fills a side that the user had cleared.
+      draft.value = createRangeDraft(value.value);
       if (config.value.closeOnSelect !== false) setOpen(false);
     },
   };
