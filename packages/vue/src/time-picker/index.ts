@@ -9,6 +9,7 @@ export type {
   SegmentType,
   TimeFieldGranularity,
   TimePickerConfig,
+  TimePickerContentEmits,
   TimePickerContentProps,
   TimePickerFieldProps,
   TimePickerInterval,

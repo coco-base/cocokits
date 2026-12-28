@@ -16,6 +16,8 @@ export interface TimePickerContextValue {
   readonly mounted: ShallowRef<boolean>;
   /** Counts the opens and the key moves: the list then scrolls its highlighted option into view. */
   readonly reveal: ShallowRef<number>;
+  /** Whether the dismiss layer of the list is active, so Escape reaches the emits of the content. */
+  readonly layerActive: ShallowRef<boolean>;
   /** The root element, `null` until it is attached. */
   readonly rootElement: Readonly<ShallowRef<HTMLElement | null>>;
   /** The trigger element, `null` until it is attached. */
@@ -28,6 +30,11 @@ export interface TimePickerContextValue {
   readonly followTrigger: (instance: unknown) => void;
   /** Sends a machine event. */
   readonly send: (event: TimePickerEvent) => void;
+  /**
+   * Holds back the close that a focus move would cause while a press outside is decided: the press itself closes the
+   * list, or its refusal keeps it open.
+   */
+  readonly holdFocusOut: (held: boolean) => void;
 }
 
 const TIME_PICKER_KEY: InjectionKey<TimePickerContextValue> = Symbol('cck-time-picker');

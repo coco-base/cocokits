@@ -11,7 +11,7 @@ import type {
   TimePickerOptionConfig,
   TimePickerValueReason,
 } from '@cocokits/machines/time-picker';
-import type { AsTag } from '@cocokits/vue-core';
+import type { AsTag, PointerDownOutsideEvent } from '@cocokits/vue-core';
 import type { SegmentedFieldBaseProps, SegmentedFieldEmits } from '../internal/segmented-field.types';
 
 export type {
@@ -287,4 +287,37 @@ export interface TimePickerContentProps extends TimePickerPartProps {
    * @defaultValue 'start'
    */
   readonly align?: OverlayAlign | undefined;
+}
+
+/**
+ * The events of the `TimePickerContent`. Both can be refused: a listener that calls `preventDefault()` on its event
+ * (or is written with `.prevent`) keeps the list open. A focus leave always closes the list, and so does a choice.
+ */
+export interface TimePickerContentEmits {
+  /**
+   * Emits when the user presses Escape with the list open, before it closes. The event is the keydown. Call
+   * `preventDefault()` to keep the list open.
+   *
+   * @remarks
+   * A list that Escape cannot close is harder to leave with the keyboard, so keep the refusal short.
+   *
+   * @example
+   * <TimePickerContent @escape-key-down="(event) => saving && event.preventDefault()" />
+   * @cckSemantic none
+   * @cckParity The Content part emits it.
+   */
+  escapeKeyDown: [event: KeyboardEvent];
+  /**
+   * Emits when the user presses outside the picker and the list, before the list closes. The event is cancelable, and
+   * `detail.originalEvent` is the press. Call `preventDefault()` to keep the list open.
+   *
+   * @remarks
+   * A refused press with a mouse leaves the focus where it is. A refused touch moves it to the trigger.
+   *
+   * @example
+   * <TimePickerContent @pointer-down-outside.prevent />
+   * @cckSemantic none
+   * @cckParity The Content part emits it.
+   */
+  pointerDownOutside: [event: PointerDownOutsideEvent];
 }

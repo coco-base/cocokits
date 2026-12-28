@@ -38,10 +38,12 @@ interface HostOptions {
   readonly value?: Date | null;
   readonly props?: Record<string, unknown>;
   readonly wrap?: (picker: () => VNode) => VNode;
+  /** The parts of the picker. When not set, the root draws its own. */
+  readonly slot?: () => VNode[];
 }
 
 /** Renders a controlled picker, 9:00 to 11:00 every 30 minutes, before a button that is outside it. */
-export function renderPicker({ value: start = null, props = {}, wrap }: HostOptions = {}): Host {
+export function renderPicker({ value: start = null, props = {}, wrap, slot }: HostOptions = {}): Host {
   const values: (Date | null)[] = [];
   const opens: boolean[] = [];
   const chosen: Date[] = [];
@@ -52,28 +54,31 @@ export function renderPicker({ value: start = null, props = {}, wrap }: HostOpti
   const Controlled = defineComponent({
     setup() {
       const build = (): VNode =>
-        picker({
-          min: '09:00',
-          max: '11:00',
-          interval: '30m',
-          modelValue: value.value,
-          'onUpdate:modelValue': (next: Date | null) => {
-            value.value = next;
-            values.push(next);
-            log.push('value');
+        picker(
+          {
+            min: '09:00',
+            max: '11:00',
+            interval: '30m',
+            modelValue: value.value,
+            'onUpdate:modelValue': (next: Date | null) => {
+              value.value = next;
+              values.push(next);
+              log.push('value');
+            },
+            open: open.value,
+            'onUpdate:open': (next: boolean) => {
+              open.value = next;
+              opens.push(next);
+              log.push('open');
+            },
+            onOptionSelected: (details: TimePickerOptionSelectedDetails) => {
+              chosen.push(details.value);
+              log.push('optionSelected');
+            },
+            ...extra.value,
           },
-          open: open.value,
-          'onUpdate:open': (next: boolean) => {
-            open.value = next;
-            opens.push(next);
-            log.push('open');
-          },
-          onOptionSelected: (details: TimePickerOptionSelectedDetails) => {
-            chosen.push(details.value);
-            log.push('optionSelected');
-          },
-          ...extra.value,
-        });
+          slot,
+        );
       return () => [wrap ? wrap(build) : build(), h('button', { type: 'button' }, 'Outside')];
     },
   });

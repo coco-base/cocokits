@@ -5,7 +5,8 @@ import { createTriggerDismissLayer, type DismissLayer } from '@cocokits/cdk/dism
 import { startOverlayPosition, type OverlayAlign, type OverlaySide } from '@cocokits/cdk/positioning';
 import { createPresence } from '@cocokits/cdk/presence';
 import { timePickerAnatomy } from '@cocokits/machines/time-picker';
-import { Portal, Primitive, useDirection, useThemeAttrs } from '@cocokits/vue-core';
+import { Portal, Primitive, useDirection, useThemeAttrs, type PointerDownOutsideEvent } from '@cocokits/vue-core';
+import { dismissRefused } from '../internal/dismiss-handlers';
 import { DISMISS_LAYER_KEY } from '../internal/dismiss-layer';
 import { toVueListeners } from '../internal/listeners';
 import { omit } from '../internal/record';
@@ -13,7 +14,7 @@ import { rootElementOf } from '../internal/root-element';
 import { useScopeAttrs } from '../internal/scope-attrs';
 import { useTimePickerContext } from './time-picker.context';
 import { TimePickerOptions } from './TimePickerOptions';
-import type { TimePickerContentProps } from './time-picker.types';
+import type { TimePickerContentEmits, TimePickerContentProps } from './time-picker.types';
 
 defineOptions({ name: 'CckTimePickerContent', inheritAttrs: false });
 
@@ -23,6 +24,7 @@ const props = withDefaults(defineProps<TimePickerContentProps>(), {
   as: 'div',
   asChild: false,
 });
+const emit = defineEmits<TimePickerContentEmits>();
 defineSlots<{
   /**
    * Replaces the options. When not set, the list draws one option for each time.
@@ -107,7 +109,17 @@ onBeforeUnmount(() => {
   ctx.mounted.value = false;
 });
 
+const handlers = {
+  escapeKeyDown: (event: KeyboardEvent) => {
+    emit('escapeKeyDown', event);
+  },
+  pointerDownOutside: (event: PointerDownOutsideEvent) => {
+    emit('pointerDownOutside', event);
+  },
+};
+
 // While the list is open: the dismiss layer. Focus stays where it is, so there are no guards and no focus to return.
+// Escape and a press outside are asked inside the layer walk, so a refusal keeps the layers below open.
 watch(
   [ctx.open, ctx.contentElement],
   ([open, element], _previous, onCleanup) => {
@@ -117,19 +129,23 @@ watch(
       inside: () => [ctx.rootElement.value, ctx.anchorElement.value, ctx.contentElement.value],
       parent: () => parentLayer?.value ?? null,
       escape: (intent) => {
+        if (dismissRefused(intent, handlers)) return false;
         ctx.send({ type: 'LIST.DISMISS', reason: 'escape', event: intent.event });
         return true;
       },
       press: (intent) => {
+        if (dismissRefused(intent, handlers)) return false;
         ctx.send({ type: 'LIST.DISMISS', reason: 'outside-press', event: intent.event });
         return true;
       },
-      holdFocusOut: () => undefined,
+      holdFocusOut: ctx.holdFocusOut,
     });
     ownLayer.value = layer;
+    ctx.layerActive.value = true;
     onCleanup(() => {
       stop();
       ownLayer.value = null;
+      ctx.layerActive.value = false;
     });
   },
   { flush: 'post' },

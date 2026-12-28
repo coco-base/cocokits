@@ -114,6 +114,10 @@ const mounted = shallowRef(false);
 const rootElement = shallowRef<HTMLElement | null>(null);
 const triggerElement = shallowRef<HTMLElement | null>(null);
 const contentElement = shallowRef<HTMLElement | null>(null);
+// Whether the dismiss layer of the list answers Escape.
+const layerActive = shallowRef(false);
+// A press outside is being decided: the focus move it causes must not close the list on its own.
+let focusOutHeld = false;
 // The open state a request set before its render: a second request of the same key sees it.
 const forcedOpen = shallowRef<boolean | null>(null);
 let expectedOpen: boolean | null = null;
@@ -146,13 +150,13 @@ const handle: SegmentedFieldHandle<'option'> = useSegmentedField<'option'>({
     hidden: props.hidden,
   }),
   // Alt+ArrowDown and Escape are the picker's; every other key is the engine's.
-  onKeyDown: (event) => parts.value.segmentKeyDown(event),
+  onKeyDown: (event) => !layerAnswers(event) && parts.value.segmentKeyDown(event),
   onFocus: (event) => {
     emit('focus', event);
   },
   // Focus left the segments and the trigger: an open list closes without a choice.
   onBlur: (event) => {
-    send({ type: 'LIST.DISMISS', reason: 'blur', event });
+    if (!focusOutHeld) send({ type: 'LIST.DISMISS', reason: 'blur', event });
     emit('blur', event);
   },
 });
@@ -238,7 +242,23 @@ function syncOpen(open: boolean): void {
   send({ type: 'OPEN.SYNC', open });
 }
 
-const parts: ComputedRef<TimePickerParts> = computed(() => getTimePickerProps(state.value, send));
+/** The dismiss layer of the open list answers Escape, so that the emits of the content can refuse it. */
+function layerAnswers(event: KeyboardEvent): boolean {
+  return event.key === 'Escape' && isOpen.value && layerActive.value;
+}
+
+const parts: ComputedRef<TimePickerParts> = computed(() => {
+  const machine = getTimePickerProps(state.value, send);
+  return {
+    ...machine,
+    trigger: {
+      ...machine.trigger,
+      onKeyDown: (event) => {
+        if (!layerAnswers(event)) machine.trigger.onKeyDown(event);
+      },
+    },
+  };
+});
 
 // Open from the start: the highlight follows it.
 onMounted(() => {
@@ -300,12 +320,16 @@ provideTimePicker({
   open: isOpen,
   mounted,
   reveal,
+  layerActive,
   rootElement,
   triggerElement,
   contentElement,
   anchorElement: computed(() => handle.anchor.value ?? rootElement.value),
   followTrigger,
   send,
+  holdFocusOut: (held) => {
+    focusOutHeld = held;
+  },
 });
 
 const bound = computed(() =>

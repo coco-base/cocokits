@@ -4,8 +4,8 @@ import { vi } from 'vitest';
 import { TimePickerRoot } from '../index';
 
 /** A Time picker with a name, so the tests find its group. */
-export const picker = (props: Record<string, unknown> = {}): VNode =>
-  h(TimePickerRoot, { 'aria-label': 'Start', locale: 'en-US', ...props });
+export const picker = (props: Record<string, unknown> = {}, slot?: () => VNode[]): VNode =>
+  h(TimePickerRoot, { 'aria-label': 'Start', locale: 'en-US', ...props }, slot);
 
 export function must<T>(value: T | null | undefined): T {
   if (value === null || value === undefined) throw new Error('Expected a value.');
