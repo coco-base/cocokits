@@ -7,6 +7,7 @@ describe('@cocokits/cdk/focus import safety', () => {
     expect(Object.keys(entry).sort()).toEqual([
       'captureFocusReturn',
       'connectFocusGuards',
+      'connectSegmentInput',
       'createFocusVisit',
       'deepActiveElement',
       'focusFirst',
