@@ -1,7 +1,7 @@
 import { createIntent } from './dismiss-intent';
 import type { DismissIntent } from './dismiss-intent';
 import { createIosCursor } from './ios-cursor';
-import { eventTarget, isModal, orderLayers } from './layer';
+import { eventTarget, isModal, orderLayers, parentOf } from './layer';
 import type { Layer } from './layer';
 import { isScrollbarPress } from '../scrollbar-press';
 import { collectLayers } from './press';
@@ -179,6 +179,12 @@ export function addLayer(doc: Document, layer: Layer): void {
   }
   stack.layers.push(layer);
   syncCursor(stack);
+}
+
+/** @internal Whether an open layer above this one, opened from it, closes when the focus leaves it. */
+export function hasFocusedChild(doc: Document, layer: Layer): boolean {
+  const children = stacks.get(doc)?.layers.filter((other) => !other.exited && parentOf(other) === layer) ?? [];
+  return children.some((child) => child.dismissOn.has('focus-out') || hasFocusedChild(doc, child));
 }
 
 /** @internal Marks a layer exited: it raises no intent from now on. */

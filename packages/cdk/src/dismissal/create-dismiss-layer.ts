@@ -2,10 +2,12 @@ import type { DismissIntent } from './dismiss-intent';
 import type { DismissReason } from './dismiss-reason';
 import { layerOf } from './layer';
 import type { Layer } from './layer';
-import { addLayer, exitLayer, removeLayer } from './layer-stack';
+import { addLayer, exitLayer, hasFocusedChild, removeLayer } from './layer-stack';
 
 /** The causes a layer listens for unless `dismissOn` says otherwise. */
 const DEFAULT_DISMISS_ON: readonly DismissReason[] = ['escape', 'outside-press'];
+
+const documents = new WeakMap<DismissLayer, Document>();
 
 /** Options of {@link createDismissLayer}. */
 export interface DismissLayerOptions {
@@ -121,5 +123,23 @@ export function createDismissLayer(options: DismissLayerOptions): DismissLayer {
     },
   };
   layerOf.set(handle, layer);
+  documents.set(handle, doc);
   return handle;
+}
+
+/**
+ * Whether an overlay that was opened from this layer is open and would close if the focus left it.
+ *
+ * @remarks
+ * An overlay asks this before it moves the focus into itself as it opens. An inner popup that is open from the start
+ * keeps the focus then. A tooltip or a submenu does not close when the focus moves, so it does not count.
+ *
+ * @param handle - The layer of the overlay that opens. With `null` the answer is `false`.
+ * @returns `true` when the overlay must leave the focus where it is.
+ * @internal
+ */
+export function childKeepsFocus(handle: DismissLayer | null): boolean {
+  const doc = handle && documents.get(handle);
+  const layer = handle && layerOf.get(handle);
+  return !!doc && !!layer && hasFocusedChild(doc, layer);
 }
