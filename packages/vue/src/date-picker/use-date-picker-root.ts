@@ -229,9 +229,12 @@ export function useDatePickerRoot(
   const visit = createFocusVisit();
   const isInside = (node: EventTarget | null): boolean =>
     node instanceof Node && live.element.value?.contains(node) === true;
+  /** Whether the event comes from a closed popup whose visit has ended: its exit animation can keep the focused day. */
+  const isAfterVisit = (event: FocusEvent): boolean => !open.value && !visit.returns && !isInside(event.target);
   // The root and the popup both report here. The popup is modal: while it is open the focus is the picker's, wherever
   // it is, and closing decides whether the user left.
   const onFocusin = (event: FocusEvent): void => {
+    if (isAfterVisit(event)) return;
     visit.enter(event, isInside, () => {
       events.focus(event);
     });
@@ -239,6 +242,7 @@ export function useDatePickerRoot(
     if (!isInside(event.target)) visit.returns = true;
   };
   const onFocusout = (event: FocusEvent): void => {
+    if (isAfterVisit(event)) return;
     // The popup is open, or it has just closed and its focused day was removed.
     if (open.value || (event.relatedTarget === null && !isInside(event.target))) {
       visit.returns = true;

@@ -76,3 +76,64 @@ describe.each(dateTimeControls.filter(({ name }) => name.endsWith('Picker')))('t
     expect(host.root().hasAttribute('data-touched')).toBe(true);
   });
 });
+
+describe.each(dateTimeControls.filter(({ name }) => /^Date.*Picker$/.test(name)))(
+  'the exit animation of the popup of a $name',
+  (control) => {
+    /** Opens the popup, locks the picker and ends the visit; the day stays until `finish`. */
+    const closeByLock = async () => {
+      const host = await mountControl(control);
+      await host.user.click(host.trigger());
+      await settle();
+      const day = document.activeElement as HTMLElement;
+      const content = day.closest<HTMLElement>('.cck-date-picker__content');
+      if (content === null) throw new Error('Expected the focus on a day of the popup.');
+      let finish: () => void = () => undefined;
+      const finished = new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      const exit = {
+        finished,
+        animationName: 'exit',
+        playState: 'running',
+        effect: { getComputedTiming: () => ({ endTime: 300 }) },
+      } as unknown as Animation;
+      content.getAnimations = () => [exit];
+      await host.lock('disabled');
+      expect(day.isConnected).toBe(true);
+      await vi.waitFor(() => {
+        expect(host.report().slice(0, 2)).toEqual([1, 1]);
+      });
+      const unlock = async (): Promise<void> => {
+        finish();
+        await settle();
+        expect(day.isConnected).toBe(false);
+        await host.unlock();
+      };
+      return { host, day, unlock };
+    };
+
+    it('does not cost the next visit its focus event when a lock closed the popup', async () => {
+      const { host, day, unlock } = await closeByLock();
+      // Chromium sends this when the focused day is removed; jsdom sends nothing.
+      day.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+      await unlock();
+      host.segment().focus();
+      await settle();
+      expect(host.report().slice(0, 2)).toEqual([2, 1]);
+    });
+
+    it('reports nothing when the focus moves from the day to an element outside', async () => {
+      const { host, day, unlock } = await closeByLock();
+      const outside = document.body.appendChild(document.createElement('button'));
+      expect(document.activeElement).toBe(day);
+      outside.focus();
+      await unlock();
+      expect(host.report().slice(0, 2)).toEqual([1, 1]);
+      host.segment().focus();
+      await settle();
+      expect(host.report().slice(0, 2)).toEqual([2, 1]);
+      outside.remove();
+    });
+  },
+);
