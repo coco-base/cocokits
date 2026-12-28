@@ -17,8 +17,15 @@ import {
   type PropType,
 } from 'vue';
 import { coerceDate } from '@cocokits/cdk/date';
-import { createFocusVisit, deepActiveElement, focusOnPress, isFocused, leaveOnEmptyPress } from '@cocokits/cdk/focus';
 import {
+  connectSegmentInput,
+  createFocusVisit,
+  deepActiveElement,
+  focusOnPress,
+  leaveOnEmptyPress,
+} from '@cocokits/cdk/focus';
+import {
+  completesSegment,
   createSegmentedFieldState,
   getFieldSegments,
   getSegmentProps,
@@ -30,6 +37,7 @@ import {
   type SegmentedFieldContext,
   type SegmentedFieldEvent,
   type SegmentedFieldKey,
+  type SegmentedFieldKeyEvent,
 } from '@cocokits/machines/date-field';
 import { formFieldStateAttrs, resolveFormFieldState } from '@cocokits/machines/form-field';
 import { useFormParticipation } from '@cocokits/vue-core';
@@ -70,6 +78,9 @@ const SEGMENT_RESERVED: readonly string[] = [
   'aria-disabled',
   'aria-describedby',
 ];
+
+/** Whether a key belongs to an input method. WebKit sends one after the end of a composition, with the code only. */
+const isComposingKey = (event: SegmentedFieldKeyEvent): boolean => event.isComposing === true || event.keyCode === 229;
 
 const sameTime = (a: Date | null, b: Date | null): boolean => a?.getTime() === b?.getTime();
 
@@ -297,21 +308,9 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     ).state;
   };
 
-  const onBeforeInput = (event: InputEvent, segment: FieldSegment): void => {
-    if (event.isComposing) return;
-    event.preventDefault();
-    // WebKit leaves the caret in a segment that has lost the focus, and sends the next text there.
-    if (!isFocused(event.currentTarget as Element)) return;
-    const { inputType, data } = event;
-    if (inputType === 'deleteContentBackward') dispatchKey(segment, 'Backspace');
-    else if (inputType === 'deleteContentForward') dispatchKey(segment, 'Delete');
-    else if (inputType === 'insertText' && data) {
-      dispatch({ type: 'SEGMENT.TYPE', unit: segment.type as EditableUnit, text: data, today: new Date() });
-    }
-  };
-
   const onSegmentKeyDown = (event: KeyboardEvent, segment: FieldSegment): void => {
-    if (event.defaultPrevented || args.onKeyDown?.(event, segment) === true) return;
+    if (isComposingKey(event) || event.defaultPrevented) return;
+    if (args.onKeyDown?.(event, segment) === true) return;
     if (event.key === 'Enter') event.preventDefault();
     const key = getSegmentedFieldKey(event);
     if (key === null) return;
@@ -354,9 +353,6 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       ...getSegmentProps(segment, state.value, context.value),
       ...(segment.isEditable
         ? {
-            onBeforeinput: (event: InputEvent) => {
-              onBeforeInput(event, segment);
-            },
             onKeydown: (event: KeyboardEvent) => {
               onSegmentKeyDown(event, segment);
             },
@@ -366,6 +362,10 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
           }
         : {}),
     }),
+    onType: (segment, text) => {
+      dispatch({ type: 'SEGMENT.TYPE', unit: segment.type as EditableUnit, text, today: new Date() });
+    },
+    onRemove: dispatchKey,
     setValue: (value, reason) => {
       dispatch({ type: 'VALUE.SET', value, reason });
     },
@@ -408,7 +408,7 @@ export function useSegmentedFieldContext(partName: string): SegmentedFieldHandle
 
 /**
  * One segment of a segmented field: a `<span>` with the id, class, role, ARIA and `data-*` of
- * the engine, and the keys, the `beforeinput` and the focus of the field. Its default slot is the text of the
+ * the engine, and the keys, the text input and the focus of the field. Its default slot is the text of the
  * segment. Internal: exported for the blocks that are separate entry points; not for direct use outside CocoKits.
  *
  * @internal
@@ -422,11 +422,33 @@ export const SegmentElement: Component = defineComponent({
     themeAttrs: { type: Object as PropType<Record<string, unknown>>, default: undefined },
   },
   setup(props, { attrs, slots }) {
+    const element = shallowRef<HTMLElement | null>(null);
+    let disconnect: (() => void) | undefined;
+    const connect = (): void => {
+      disconnect?.();
+      disconnect = undefined;
+      if (!element.value || !props.segment.isEditable) return;
+      disconnect = connectSegmentInput(element.value, {
+        text: () => props.segment.text,
+        type: (text) => {
+          props.handle.onType(props.segment, text);
+        },
+        isComplete: (text) => completesSegment(props.segment, text, props.handle.context.value),
+        remove: (key) => {
+          props.handle.onRemove(props.segment, key);
+        },
+      });
+    };
+    onMounted(connect);
+    // Keys of the app, such as the place in the list, can give the element another unit.
+    watch(() => props.segment.type, connect, { flush: 'post' });
+    onBeforeUnmount(() => disconnect?.());
     return () => {
       const bound = mergeProps(
         omit(attrs, ...SEGMENT_RESERVED),
         props.themeAttrs ?? {},
         props.handle.getSegmentProps(props.segment),
+        { ref: element },
       );
       return h('span', bound, slots.default ? slots.default() : props.segment.text);
     };

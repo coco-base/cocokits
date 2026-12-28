@@ -262,6 +262,10 @@ export interface SegmentedFieldHandle<R extends string = never> {
   readonly hiddenInputs: () => VNode[];
   /** The attributes and listeners of one segment, in Vue names. Give them to the `SegmentElement`. */
   readonly getSegmentProps: (segment: FieldSegment) => Record<string, unknown>;
+  /** Types a text of one or more characters into a segment, one character after the other. */
+  readonly onType: (segment: FieldSegment, text: string) => void;
+  /** Removes from a segment, as the Backspace or the Delete key does. */
+  readonly onRemove: (segment: FieldSegment, key: 'Backspace' | 'Delete') => void;
   /** Sets the value with a reason of the block: the segments show it and one change is emitted. */
   readonly setValue: (value: Date | null, reason: R) => void;
   /**
