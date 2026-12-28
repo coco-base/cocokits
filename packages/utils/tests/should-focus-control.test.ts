@@ -20,6 +20,7 @@ const FIELD = `
     <span id="tab" tabindex="0">t</span>
     <span id="editable" contenteditable="true">e</span>
     <span id="notEditable" contenteditable="false">n</span>
+    <span id="segment" role="spinbutton" tabindex="0">12</span>
     <input id="other"><select id="select"></select><textarea id="area"></textarea>
   </div>`;
 
@@ -103,6 +104,12 @@ describe('shouldFocusControl', () => {
     it('for a selection inside an editable element beside the control', () => {
       const control = mount();
       select(byId('editable'));
+      expect(decide(control, byId('prefix'))).toBe(true);
+    });
+
+    it('for a selection inside a read-only segment beside the control', () => {
+      const control = mount();
+      select(byId('segment'));
       expect(decide(control, byId('prefix'))).toBe(true);
     });
   });
