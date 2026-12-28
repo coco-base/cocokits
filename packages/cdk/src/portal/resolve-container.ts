@@ -4,7 +4,11 @@ import { closestModalDialog, openModals } from '../modal-dialog';
 /** Where an overlay host goes: an element, or the shadow root of a trigger that is inside a shadow tree. */
 export type OverlayContainer = Element | ShadowRoot;
 
-/** The kind of a dialog, which has container rules of its own. */
+/**
+ * The kind of a dialog, which has container rules of its own.
+ *
+ * @internal
+ */
 export type OverlayDialog = 'modal' | 'non-modal';
 
 /**

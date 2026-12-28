@@ -32,8 +32,8 @@ export interface FocusReturnOptions {
 /** Returns focus to the trigger when an overlay closes. */
 export interface FocusReturn {
   /**
-   * Focuses the trigger or the opener. When it is gone, focus goes to the trigger or the opener of an overlay that
-   * opened before this one and closed while this one was open.
+   * Focuses the trigger or the opener. When it is gone, focus goes to that of an overlay that opened before this one
+   * and closed while this one was open.
    *
    * @remarks
    * Such an overlay is the menu whose item opened a dialog, or the dialog that this one replaced. The newest one that
