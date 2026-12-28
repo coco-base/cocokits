@@ -154,6 +154,17 @@ describe('the return of focus in a frame of another origin', () => {
     expect(inner.activeElement).toBe(trigger);
   });
 
+  it('runs when only the document gets the focus (a Tab into the frame in Firefox)', async () => {
+    const { inner, trigger } = mountPage();
+    hideParent(inner);
+    setFocused();
+    returnTo(inner, trigger).restore();
+    setFocused(document, inner);
+    inner.dispatchEvent(new FocusEvent('focus'));
+    await nextFrame(inner);
+    expect(inner.activeElement).toBe(trigger);
+  });
+
   it('leaves the element that Tab reached in the frame', async () => {
     const { inner, trigger } = mountPage();
     hideParent(inner);

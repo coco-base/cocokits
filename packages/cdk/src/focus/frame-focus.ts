@@ -38,7 +38,7 @@ function waitForFocus(doc: Document, view: Window, move: () => void): void {
   const before = deepActiveElement(doc);
   let cancelFrame: (() => void) | undefined;
   const stop = (): void => {
-    view.removeEventListener('focus', onFocus);
+    view.removeEventListener('focus', onFocus, true);
     doc.removeEventListener('pointerdown', stop, true);
     cancelFrame?.();
     waiting.delete(doc);
@@ -52,7 +52,8 @@ function waitForFocus(doc: Document, view: Window, move: () => void): void {
       if (active === null || active === doc.body || active === before) move();
     });
   };
-  view.addEventListener('focus', onFocus);
+  // Capture: a Tab into the frame gives the focus to the document in Firefox, and the window gets no event of its own.
+  view.addEventListener('focus', onFocus, true);
   doc.addEventListener('pointerdown', stop, true);
   waiting.set(doc, stop);
 }
