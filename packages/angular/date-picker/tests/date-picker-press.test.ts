@@ -89,7 +89,6 @@ describe.each(pickerCases)('DatePicker press: $name', ({ tag, value, side, wrap 
   });
 
   it.each([
-    { on: 'a segment', target: second, template: markup() },
     { on: 'the padding of a disabled picker', target: root, template: markup('disabled') },
     { on: 'the trigger of a disabled picker', target: trigger, template: markup('disabled') },
     { on: 'the disabled trigger of a read-only picker', target: trigger, template: markup('readonly') },
@@ -99,6 +98,12 @@ describe.each(pickerCases)('DatePicker press: $name', ({ tag, value, side, wrap 
     await setup(template);
     expect(fireEvent.mouseDown(target())).toBe(true);
     expect(document.activeElement).toBe(document.body);
+  });
+
+  it('focuses a pressed segment and does not prevent the press', async () => {
+    await setup(markup());
+    expect(fireEvent.mouseDown(second())).toBe(true);
+    expect(document.activeElement).toBe(second());
   });
 
   it.each([

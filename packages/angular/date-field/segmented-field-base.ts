@@ -17,7 +17,7 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import { IdGenerator, checkNameWhenAttached, injectFormParticipation, injectLocale } from '@cocokits/angular-core';
 import { coerceDate } from '@cocokits/cdk/date';
-import { deepActiveElement, focusOnPress, leaveOnEmptyPress, whenFocusLeaves } from '@cocokits/cdk/focus';
+import { deepActiveElement, focusOnPress, isFocused, leaveOnEmptyPress, whenFocusLeaves } from '@cocokits/cdk/focus';
 import { handleHiddenInputInvalid, hiddenInputEntries, CckFormControlBase } from '@cocokits/angular/form-control';
 import {
   createSegmentedFieldState,
@@ -417,6 +417,8 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   _onSegmentBeforeInput(event: InputEvent, segment: FieldSegment): void {
     if (event.isComposing) return;
     event.preventDefault();
+    // WebKit leaves the caret in a segment that has lost the focus, and sends the next text there.
+    if (!isFocused(event.currentTarget as Element)) return;
     const { inputType, data } = event;
     if (inputType === 'deleteContentBackward') this.dispatchKey(event, segment, 'Backspace');
     else if (inputType === 'deleteContentForward') this.dispatchKey(event, segment, 'Delete');

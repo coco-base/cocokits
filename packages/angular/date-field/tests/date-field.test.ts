@@ -259,6 +259,25 @@ describe('Date field editing', () => {
     expect(day.textContent).toBe('5');
   });
 
+  // WebKit leaves the caret in the segment when a press, a key or the app moves the focus out, and sends the text there.
+  it('ignores text for a segment that has lost the focus', async () => {
+    const { onChange } = await setup(`${base}<button>after</button>`, new Date(2026, 11, 5));
+    const day = segment('day');
+    day.focus();
+    screen.getByText('after').focus();
+    const input = new InputEvent('beforeinput', {
+      inputType: 'insertText',
+      data: '7',
+      bubbles: true,
+      cancelable: true,
+    });
+    day.dispatchEvent(input);
+    expect(input.defaultPrevented).toBe(true);
+    expect(segment('day').textContent).toBe('5');
+    expect(document.activeElement).toBe(screen.getByText('after'));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('types a Persian digit on a fa-IR field', async () => {
     const { onChange, container } = await setup(
       `<cck-date-field aria-label="x" locale="fa-IR" [value]="value" (valueChangeDetails)="onChange($event)" />`,

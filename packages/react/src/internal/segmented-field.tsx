@@ -12,6 +12,7 @@ import {
   type Ref,
 } from 'react';
 import { coerceDate } from '@cocokits/cdk/date';
+import { isFocused } from '@cocokits/cdk/focus';
 import {
   createSegmentedFieldState,
   getFieldSegments,
@@ -352,6 +353,8 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   const onBeforeInput = useCallback((event: InputEvent, segment: FieldSegment): void => {
     if (event.isComposing) return;
     event.preventDefault();
+    // WebKit leaves the caret in a segment that has lost the focus, and sends the next text there.
+    if (!isFocused(event.currentTarget as Element)) return;
     const { inputType, data } = event;
     const api = inputApi.current;
     if (inputType === 'deleteContentBackward') api.dispatchKey(event, segment, 'Backspace');
