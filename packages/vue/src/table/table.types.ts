@@ -324,7 +324,7 @@ export type TableBodyProps = NoProps;
 
 /**
  * A row of the body. It renders a `<tr>`. Its `data-selected`, `data-expanded` and `data-disabled` show its facts,
- * and `aria-description` shows the description of `rowConfig`.
+ * and `aria-description` shows the description of `rowConfig`, unless you set your own.
  *
  * The `value` is the key of the row in the expanded values, and it is given to `rowConfig`. The row has no
  * `aria-selected`: your app keeps the selection, for example with a checkbox in each row.

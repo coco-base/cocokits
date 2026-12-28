@@ -39,6 +39,17 @@ describe('PopoverTitle and PopoverDescription', () => {
     expect(dialog.getAttribute('aria-describedby')).toBe(description.id);
   });
 
+  it.each([
+    ['its own aria-labelledby, with a title', 'mine', true, 'mine'],
+    ['its own aria-labelledby, without a title', 'mine', false, 'mine'],
+    ['the title, with an empty aria-labelledby', '', true, undefined],
+  ])('name the content by %s', async (_name, own, titled, expected) => {
+    mountView(view(() => (titled ? h(PopoverTitle, null, () => 'Share') : 'text'), { 'aria-labelledby': own }));
+    await settle();
+    const title = document.querySelector('.cck-popover__title');
+    expect(screen.getByRole('dialog').getAttribute('aria-labelledby')).toBe(expected ?? title?.id);
+  });
+
   it('take another element with as', async () => {
     mountView(view(() => h(PopoverTitle, { as: 'h3' }, () => 'Share')));
     await settle();

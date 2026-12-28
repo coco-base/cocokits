@@ -163,6 +163,16 @@ describe('TabNav.Panel', () => {
     expect(String(warn.mock.calls[0]?.[0])).toContain('hasActiveLink');
   });
 
+  it('keeps the label of the active link with an empty aria-labelledby', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    render(
+      <TabNav.Panel id="p" aria-labelledby="">
+        x
+      </TabNav.Panel>,
+    );
+    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('p-tab');
+  });
+
   it('renders no label and no warning with hasActiveLink={false}', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     render(

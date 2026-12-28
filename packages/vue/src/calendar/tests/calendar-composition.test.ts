@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { h, type VNode } from 'vue';
+import { h, nextTick, ref, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountView } from '../../internal/tests/mount-helpers';
 import {
@@ -124,6 +124,30 @@ describe('Calendar composition', () => {
     expect(query('.cck-calendar__announcement').textContent).toBe('December 2026');
   });
 
+  it('keeps the own aria-label of the child of a header button with `asChild`', () => {
+    mountView(() =>
+      example({}, () => h(CalendarPrev, { asChild: true }, () => h('a', { href: '#', 'aria-label': 'Back' }, '<'))),
+    );
+    expect(query('a').getAttribute('aria-label')).toBe('Back');
+  });
+
+  it('keeps the computed name when the child of a button with `asChild` has an undefined aria-label', () => {
+    mountView(() =>
+      example({}, () => [
+        h(CalendarPrev, { asChild: true }, () => h('button', { 'aria-label': undefined }, '<')),
+        h(CalendarGrid, null, () =>
+          h(CalendarGridBody, null, () =>
+            h(CalendarCell, null, () =>
+              h(CalendarCellTrigger, { asChild: true }, () => h('button', { 'aria-label': undefined }, 'x')),
+            ),
+          ),
+        ),
+      ]),
+    );
+    expect(query('.cck-calendar__prev-trigger').getAttribute('aria-label')).toBe('Previous month');
+    expect(query('[data-value="2026-12-07"]').getAttribute('aria-label')).toBe('Monday, December 7, 2026');
+  });
+
   it('gives the default content to an asChild part without children', () => {
     mountView(() =>
       example({}, () =>
@@ -191,5 +215,77 @@ describe('Calendar composition', () => {
     expect(() => mountView(() => example({}, () => h(CalendarGridBody)))).toThrow(
       'CocoKits: <CalendarGridBody> must be placed within <CalendarGrid>.',
     );
+  });
+
+  it('lets the own aria-label of the grid and the day button win, and takes the computed name again without it', async () => {
+    const own = ref<string | undefined>('own');
+    const numberOfMonths = ref(1);
+    mountView(() =>
+      example({ numberOfMonths: numberOfMonths.value }, () => [
+        h(CalendarHeading),
+        h(CalendarGrid, { 'aria-label': own.value }, () =>
+          h(CalendarGridBody, null, () =>
+            h(CalendarCell, null, () => h(CalendarCellTrigger, { 'aria-label': own.value })),
+          ),
+        ),
+      ]),
+    );
+    const facts = (): (string | null)[] => [
+      query('table').getAttribute('aria-label'),
+      query('table').getAttribute('aria-labelledby'),
+      query('[data-value="2026-12-07"]').getAttribute('aria-label'),
+    ];
+    expect(facts()).toEqual(['own', null, 'own']);
+    own.value = 'changed';
+    await nextTick();
+    expect(facts()).toEqual(['changed', null, 'changed']);
+    own.value = undefined;
+    await nextTick();
+    expect(facts()).toEqual([null, query('.cck-calendar__heading').id, 'Monday, December 7, 2026']);
+    own.value = 'own';
+    numberOfMonths.value = 2;
+    await nextTick();
+    expect(query('table').getAttribute('aria-label')).toBe('own');
+    own.value = undefined;
+    await nextTick();
+    expect(query('table').getAttribute('aria-label')).toBe('December 2026');
+  });
+
+  it('lets the own aria-labelledby of the grid win, and names it by the heading again without it', async () => {
+    const own = ref<string | undefined>('own');
+    mountView(() => example({}, () => [h(CalendarHeading), h(CalendarGrid, { 'aria-labelledby': own.value })]));
+    const labelledBy = (): string | null => query('table').getAttribute('aria-labelledby');
+    expect(labelledBy()).toBe('own');
+    own.value = 'changed';
+    await nextTick();
+    expect(labelledBy()).toBe('changed');
+    own.value = undefined;
+    await nextTick();
+    expect(labelledBy()).toBe(query('.cck-calendar__heading').id);
+  });
+
+  it.each([
+    ['an empty', ''],
+    ['a null', null],
+  ])('keeps the computed names with %s aria-label or aria-labelledby', (_name, own) => {
+    const named = { 'aria-label': own };
+    mountView(() =>
+      example({}, () => [
+        h(CalendarPrev, named),
+        h(CalendarHeading),
+        h(CalendarNext, named),
+        h(CalendarViewTrigger, named),
+        h(CalendarGrid, { ...named, 'aria-labelledby': own }, () =>
+          h(CalendarGridBody, null, () => h(CalendarCell, null, () => h(CalendarCellTrigger, named))),
+        ),
+      ]),
+    );
+    const name = (selector: string): string | null => query(selector).getAttribute('aria-label');
+    expect(name('.cck-calendar__prev-trigger')).toBe('Previous month');
+    expect(name('.cck-calendar__next-trigger')).toBe('Next month');
+    expect(name('.cck-calendar__view-trigger')).toBe('December 2026, choose month and year');
+    expect(name('[data-value="2026-12-07"]')).toBe('Monday, December 7, 2026');
+    expect(name('table')).toBeNull();
+    expect(query('table').getAttribute('aria-labelledby')).toBe(query('.cck-calendar__heading').id);
   });
 });

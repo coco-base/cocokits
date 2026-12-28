@@ -4,6 +4,7 @@ import type { ReactElement, RefObject } from 'react';
 import { AutocompleteInput } from '../autocomplete';
 import { AutocompleteHostedInputContext, type AutocompleteHostInput } from '../internal/autocomplete-host';
 import type { FormFieldContextValue } from '../internal/form-field-context';
+import { withoutEmptyName } from '../internal/merge-props';
 
 /** Props of {@link ChipListTextBox}. */
 export interface ChipListTextBoxProps {
@@ -29,7 +30,8 @@ export function ChipListTextBox({ hosted, field, props, inputRef }: ChipListText
   if (!hosted) return <input {...props} ref={inputRef} />;
   const name = props['aria-label'];
   // The list takes the name of the text box: the Label of the field names both.
-  const labelledby = props['aria-labelledby'] ?? (field?.hasLabel && !name ? field.ids.label : undefined);
+  const labelledby =
+    withoutEmptyName(props)['aria-labelledby'] ?? (field?.hasLabel && !name ? field.ids.label : undefined);
   return (
     <AutocompleteHostedInputContext value={hosted}>
       <AutocompleteInput {...props} aria-labelledby={labelledby as string} ref={inputRef} />

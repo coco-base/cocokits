@@ -17,7 +17,7 @@ import { hasAccessibleName, visuallyHiddenStyle } from '@cocokits/utils';
 import { isDevelopment } from '../internal/dev';
 import { allowsAutoFocus, runDismissHandlers } from '../internal/dismiss-handlers';
 import { DismissLayerContext } from '../internal/dismiss-layer-context';
-import { mergeProps, withoutReserved } from '../internal/merge-props';
+import { mergeProps, withoutEmptyName, withoutReserved } from '../internal/merge-props';
 import { OverlayArrowContext } from '../internal/overlay-arrow';
 import { renderElement } from '../internal/render-element';
 import { usePositioningOptions } from '../internal/use-positioning-options';
@@ -240,7 +240,7 @@ function PopoverContentLayer({
     dispatch,
   );
   const ours = { ...themeAttrs, ...toReactProps(content), ref: mergedRef, children };
-  const props = mergeProps(ours, withoutReserved(rest, RESERVED)) as unknown as PopoverRenderProps;
+  const props = mergeProps(ours, withoutEmptyName(withoutReserved(rest, RESERVED))) as unknown as PopoverRenderProps;
   const state: PopoverContentState = { open, side: resolved.side, align: resolved.align };
 
   return (

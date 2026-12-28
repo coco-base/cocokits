@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, screen } from '@testing-library/vue';
+import { h, nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import { providing } from '../../internal/tests/config-levels';
 import { mountView } from '../../internal/tests/mount-helpers';
 import { provideConfig } from '@cocokits/vue-core';
-import { provideCalendarConfig, type CalendarConfig } from '../index';
+import { CalendarNext, CalendarPrev, CalendarViewTrigger, provideCalendarConfig, type CalendarConfig } from '../index';
 import { day, example, query } from './fixtures';
 
 afterEach(cleanup);
@@ -133,5 +134,23 @@ describe('Calendar config levels', () => {
     expect(query('.cck-calendar__heading').textContent).toMatch(/۱۴۰۵/);
     expect(firstWeekday()).toBe('شنبه');
     expect(day('2026-12-06').textContent).toBe('۱۵');
+  });
+
+  it('lets the own aria-label of a header button win over labels, and takes labels again without it', async () => {
+    const own = ref<string | undefined>('own');
+    mountView(() =>
+      example({ labels: { previousMonth: 'Config' } }, () =>
+        [CalendarPrev, CalendarNext, CalendarViewTrigger].map((part) => h(part, { 'aria-label': own.value })),
+      ),
+    );
+    const names = (): (string | null)[] =>
+      [...document.querySelectorAll('button')].map((button) => button.getAttribute('aria-label'));
+    expect(names()).toEqual(['own', 'own', 'own']);
+    own.value = 'changed';
+    await nextTick();
+    expect(names()).toEqual(['changed', 'changed', 'changed']);
+    own.value = undefined;
+    await nextTick();
+    expect(names()).toEqual(['Config', 'Next month', 'December 2026, choose month and year']);
   });
 });

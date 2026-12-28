@@ -44,3 +44,18 @@ export function mergeProps(ours: Props, theirs: Props): Record<string, unknown> 
 export function withoutReserved(props: Props, reserved: readonly string[]): Record<string, unknown> {
   return Object.fromEntries(Object.entries(props).filter(([name]) => !reserved.includes(name)));
 }
+
+/**
+ * The consumer's props without an empty `aria-label` or `aria-labelledby`: an empty name counts as not given, so the
+ * part keeps its own.
+ *
+ * @param props - The consumer's props.
+ * @returns A new record.
+ */
+export function withoutEmptyName<T extends object>(props: T): T {
+  return Object.fromEntries(
+    Object.entries(props).filter(
+      ([name, value]) => Boolean(value) || (name !== 'aria-label' && name !== 'aria-labelledby'),
+    ),
+  ) as T;
+}

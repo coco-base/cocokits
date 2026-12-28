@@ -8,6 +8,7 @@ import { hasContent } from '../internal/has-content';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { PopoverContent } from '../popover';
 import { DatePickerCalendar } from './date-picker-calendar';
+import { withoutEmptyName } from '../internal/merge-props';
 import { useDatePickerContext } from './date-picker-context';
 import type { DatePickerContentProps, DatePickerPart } from './date-picker.types';
 
@@ -30,9 +31,9 @@ function DatePickerContentImpl({
     <PopoverContent
       {...themeAttrs}
       className={[ownClass, className].filter(Boolean).join(' ')}
-      aria-label={ariaLabel}
       align={align}
-      {...rest}
+      aria-label={ariaLabel}
+      {...withoutEmptyName(rest)}
       ref={mergedRef}
       onOpenAutoFocus={(event) => {
         onOpenAutoFocus?.(event);

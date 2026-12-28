@@ -4,7 +4,7 @@ import { isValidElement, useEffect, type ReactElement, type Ref } from 'react';
 import { getTabNavProps, tabNavAnatomy } from '@cocokits/machines/tab-nav';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { isDevelopment } from '../internal/dev';
-import { mergeProps, withoutReserved } from '../internal/merge-props';
+import { mergeProps, withoutEmptyName, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useMergedRef } from '../internal/use-merged-ref';
 import type { TabNavPanelProps, TabNavPart, TabNavRenderProps, TabNavState } from './tab-nav.types';
@@ -22,7 +22,7 @@ function TabNavPanelImpl({ id, hasActiveLink = true, render, ref, children, ...r
   const elementRef = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
   const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, undefined);
   const ours = { ...themeAttrs, ...toReactProps(panel), ref: mergedRef };
-  const props = mergeProps(ours, { ...withoutReserved(rest, RESERVED), children });
+  const props = mergeProps(ours, { ...withoutEmptyName(withoutReserved(rest, RESERVED)), children });
   const labelledBy = props['aria-labelledby'];
 
   // After mount: the label must point at an element of the page, or the author forgot `hasActiveLink`.

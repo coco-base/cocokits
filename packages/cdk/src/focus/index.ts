@@ -8,6 +8,7 @@ export { trackFocusVisible } from './focus-visible';
 export type { FocusVisibleTracker } from './focus-visible';
 export { scheduleFocus } from './schedule-focus';
 export { deepActiveElement } from '../deep-active-element';
+export { isFocused } from './is-focused';
 export { whenFocusLeaves } from './focus-leave';
 export { leaveOnEmptyPress } from './leave-on-empty-press';
 export { focusOnPress } from './focus-on-press';

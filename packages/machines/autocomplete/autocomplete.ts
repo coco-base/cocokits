@@ -58,17 +58,15 @@ function controlProps<T>(state: AutocompleteState<T>, filled: boolean) {
   };
 }
 
-/** The list is named by the author's own naming of the list, else by the input's: the label id, else `aria-label`, else the Label of the field. */
+/** The list is named by the author's own naming of the list, else by the input's: the label id, else `aria-label`, else the Label of the field. An empty name counts as not given. */
 function listNaming<T>(
   state: AutocompleteState<T>,
   field?: FormFieldControlContext,
 ): Pick<AutocompleteContentProps, 'aria-labelledby' | 'aria-label'> {
-  if (state.listLabelledBy !== undefined) return { 'aria-labelledby': state.listLabelledBy };
-  if (state.listAriaLabel !== undefined) return { 'aria-label': state.listAriaLabel };
-  return {
-    'aria-labelledby': state.labelledBy ?? (state.ariaLabel === undefined ? field?.ids?.label : undefined),
-    'aria-label': state.ariaLabel,
-  };
+  if (state.listLabelledBy) return { 'aria-labelledby': state.listLabelledBy };
+  if (state.listAriaLabel) return { 'aria-label': state.listAriaLabel };
+  if (state.labelledBy) return { 'aria-labelledby': state.labelledBy, 'aria-label': state.ariaLabel };
+  return state.ariaLabel ? { 'aria-label': state.ariaLabel } : { 'aria-labelledby': field?.ids?.label };
 }
 
 function inputProps<T>(

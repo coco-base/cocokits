@@ -91,6 +91,17 @@ describe('Menu accessibility', () => {
     });
   });
 
+  it.each(['aria-label', 'aria-labelledby'])('takes the name of the trigger with an empty %s', async (attribute) => {
+    const user = userEvent.setup();
+    await render(
+      `<button [cckMenuTriggerFor]="menu">Actions</button>
+      <ng-template #menu><cck-menu-content ${attribute}=""><cck-menu-item>Edit</cck-menu-item></cck-menu-content></ng-template>`,
+      { imports },
+    );
+    await user.click(trigger());
+    expect((await screen.findByRole('menu')).getAttribute('aria-labelledby')).toBe(trigger().id);
+  });
+
   it('warns once in development when the trigger has no name', async () => {
     const user = userEvent.setup();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

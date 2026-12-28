@@ -151,3 +151,52 @@ describe('Calendar header template', () => {
     expect(document.querySelector('.cck-calendar__heading')?.children).toHaveLength(0);
   });
 });
+
+describe('Calendar own names', () => {
+  const template = `
+    <cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date" [labels]="{ previousMonth: 'Config' }">
+      <ng-template cckCalendarHeader>
+        <button cckCalendarPrevTrigger [aria-label]="own"></button>
+        <button cckCalendarNextTrigger [aria-label]="own"></button>
+        <button cckCalendarViewTrigger [aria-label]="own"></button>
+      </ng-template>
+      <button cckCalendarCellTrigger *cckCalendarCellDef="let cell" [aria-label]="own"></button>
+    </cck-calendar>`;
+  const names = (): (string | null)[] =>
+    [header('prev-trigger'), header('next-trigger'), header('view-trigger'), cell('2026-12-07')].map((button) =>
+      button.getAttribute('aria-label'),
+    );
+
+  it('follows a bound aria-label of a button, and takes the default name again when it goes away', async () => {
+    const own: { own: string | undefined } = { own: 'own' };
+    const { rerender } = await render(template, { imports, componentProperties: own });
+    expect(names()).toEqual(['own', 'own', 'own', 'own']);
+    await rerender({ componentProperties: { own: 'changed' } });
+    expect(names()).toEqual(['changed', 'changed', 'changed', 'changed']);
+    const computed = ['Config', 'Next month', 'December 2026, choose month and year', 'Monday, December 7, 2026'];
+    await rerender({ componentProperties: { own: undefined } });
+    expect(names()).toEqual(computed);
+    await rerender({ componentProperties: { own: '' } });
+    expect(names()).toEqual(computed);
+  });
+
+  it('takes the written aria-label of a cell button', async () => {
+    await render(
+      `<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date">
+        <button cckCalendarCellTrigger *cckCalendarCellDef="let cell" aria-label="written"></button>
+      </cck-calendar>`,
+      { imports },
+    );
+    expect(cell('2026-12-07').getAttribute('aria-label')).toBe('written');
+  });
+
+  it('keeps the full date when the name of a cell button is bound as an attribute, which is not the input', async () => {
+    await render(
+      `<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date">
+        <button cckCalendarCellTrigger *cckCalendarCellDef="let cell" [attr.aria-label]="'own'"></button>
+      </cck-calendar>`,
+      { imports },
+    );
+    expect(cell('2026-12-07').getAttribute('aria-label')).toBe('Monday, December 7, 2026');
+  });
+});

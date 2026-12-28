@@ -257,4 +257,12 @@ describe('Select option parts (select-09)', () => {
     const soup = screen.getAllByRole('option').find((element) => element.textContent.includes('Soup'));
     expect(soup?.hasAttribute('aria-describedby')).toBe(false);
   });
+
+  it('keeps its default name with an empty aria-label', async () => {
+    const items = [h(SelectHeader, null, () => h(SelectSearch, { 'aria-label': '' })), item('Cake')];
+    mountView(selectView({ filter: true }, { items: () => items }));
+    await userEvent.click(trigger());
+    await settle();
+    expect(document.querySelector('.cck-select__search')?.getAttribute('aria-label')).toBe('Search');
+  });
 });

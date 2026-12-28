@@ -4,9 +4,10 @@ import { calendarAnatomy, type CalendarCellState } from '@cocokits/machines/cale
 import { Primitive, useItemThemeAttrs } from '@cocokits/vue-core';
 import { buttonPartKind } from '../internal/button-part';
 import { isEmptyContent } from '../internal/own-content';
+import { omit } from '../internal/record';
 import { useCalendarCell, useCalendarContext } from './calendar.context';
 import type { CalendarCellTriggerProps } from './calendar-parts.types';
-import { priorityOf, toCalendarButtonProps } from './calendar-vue-props';
+import { priorityOf, toCalendarButtonProps, withAuthorName } from './calendar-vue-props';
 
 defineOptions({ name: 'CckCalendarCellTrigger', inheritAttrs: false });
 
@@ -30,10 +31,13 @@ const bound = computed(() =>
   mergeProps(
     itemThemeAttrs('cellTrigger', { dayTone: cell.value.tone }),
     attrs,
-    toCalendarButtonProps(buttonPartKind(props.as, props.asChild), ctx.parts.value.cellTrigger(cell.value)),
+    withAuthorName(
+      toCalendarButtonProps(buttonPartKind(props.as, props.asChild), ctx.parts.value.cellTrigger(cell.value)),
+      attrs,
+    ),
   ),
 );
-const priority = computed(() => priorityOf(bound.value));
+const priority = computed(() => priorityOf(omit(bound.value, 'aria-label')));
 /** The content of an `asChild` child: its own, else the text of the cell. */
 const content = (own: VNode[] | undefined): VNode[] =>
   isEmptyContent(own) ? [createTextVNode(cell.value.text)] : (own ?? []);

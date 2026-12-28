@@ -35,6 +35,18 @@ describe('Popover.Title and Popover.Description', () => {
     expect(dialog.getAttribute('aria-modal')).toBeNull();
   });
 
+  it('names the content by its title with an empty aria-labelledby', () => {
+    render(
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Share</Popover.Trigger>
+        <Popover.Content aria-labelledby="">
+          <Popover.Title>Share this page</Popover.Title>
+        </Popover.Content>
+      </Popover.Root>,
+    );
+    expect(screen.getByRole('dialog').getAttribute('aria-labelledby')).toBe(screen.getByText('Share this page').id);
+  });
+
   it('removes the attributes when the parts unmount, and renders the element given to render', () => {
     function Example(): ReactElement {
       const [shown, setShown] = useState(true);

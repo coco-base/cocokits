@@ -60,6 +60,15 @@ describe('Primitive', () => {
     expect(calls).toEqual(['child', 'ours']);
   });
 
+  it('gives the child an attribute it sets to undefined, and keeps the null of the child', () => {
+    const { container } = mount(
+      { asChild: true },
+      () => [h('a', { 'aria-label': undefined, title: null as unknown as undefined }, 'x')],
+      { 'aria-label': 'ours', title: 'ours' },
+    );
+    expect(container.innerHTML).toBe('<a aria-label="ours">x</a>');
+  });
+
   it('skips comments and keeps the other children', () => {
     const { container } = mount({ asChild: true }, () => [h(Comment), h('b', 'x')], { id: 'a' });
     expect(container.querySelector('b')?.id).toBe('a');

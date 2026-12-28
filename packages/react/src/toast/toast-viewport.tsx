@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { getToastProps, toastAnatomy, toastLabels, type ToastLabels, type ToastObject } from '@cocokits/machines/toast';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { hasContent } from '../internal/has-content';
-import { mergeProps } from '../internal/merge-props';
+import { mergeProps, withoutEmptyName } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useToastConfig } from './toast-config';
@@ -66,7 +66,7 @@ function ToastViewportImpl({
           </ToastRoot>
         )),
   };
-  const props = mergeProps(ours, rest) as unknown as ToastRenderProps;
+  const props = mergeProps(ours, withoutEmptyName(rest)) as unknown as ToastRenderProps;
   const state: ToastViewportState = { count: toasts.filter((toast) => toast.open).length };
   return createPortal(
     <ToastLabelsContext.Provider value={labels}>

@@ -4,7 +4,7 @@ import { useContext, type MouseEvent, type ReactElement } from 'react';
 import { getToastProps, toastAnatomy, toastLabels } from '@cocokits/machines/toast';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { nonNativeButtonProps, useElementKind } from '../internal/button-kind';
-import { mergeProps } from '../internal/merge-props';
+import { mergeProps, withoutEmptyName } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { usePartIcon } from '../internal/use-part-icon';
 import { SvgIcon } from '../svg-icon';
@@ -22,7 +22,8 @@ function ToastCloseImpl({ render, nativeButton = true, children, ref, ...rest }:
   const labels = viewportLabels ?? { ...toastLabels, ...configLabels };
   const iconName = usePartIcon(toastAnatomy, 'close', children);
   const { close } = getToastProps({ toast, labels }, send);
-  const named = rest['aria-label'] !== undefined || rest['aria-labelledby'] !== undefined;
+  const own = withoutEmptyName(rest);
+  const named = own['aria-label'] !== undefined || own['aria-labelledby'] !== undefined;
   const { 'aria-label': ariaLabel, type, ...machineProps } = close;
   const ours = {
     ...themeAttrs,
@@ -35,7 +36,7 @@ function ToastCloseImpl({ render, nativeButton = true, children, ref, ...rest }:
     ref: mergedRef,
     children: iconName === undefined ? children : <SvgIcon iconName={iconName} />,
   };
-  const props = mergeProps(ours, rest) as unknown as ToastRenderProps;
+  const props = mergeProps(ours, own) as unknown as ToastRenderProps;
   const state: ToastState = { open: toast.open, limited: toast.limited };
   return renderElement<ToastRenderProps, ToastState>(render, 'button', props, state);
 }

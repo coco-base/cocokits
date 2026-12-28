@@ -17,7 +17,7 @@ import { Portal, toReactProps, useDirection, useThemeAttrs } from '@cocokits/rea
 import { visuallyHiddenStyle } from '@cocokits/utils';
 import { runDismissHandlers } from '../internal/dismiss-handlers';
 import { DismissLayerContext } from '../internal/dismiss-layer-context';
-import { mergeProps, withoutReserved } from '../internal/merge-props';
+import { mergeProps, withoutEmptyName, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
@@ -166,7 +166,7 @@ function MenuContentLayer({
     });
   }, [open, trigger, sub, side, align, positioning, direction, contentRef]);
 
-  const named = rest['aria-label'] !== undefined || rest['aria-labelledby'] !== undefined;
+  const named = Boolean(rest['aria-label']) || Boolean(rest['aria-labelledby']);
   const { content } = getMenuProps(
     {
       id: context.id,
@@ -205,7 +205,7 @@ function MenuContentLayer({
     ref: mergedRef,
     children,
   };
-  const props = mergeProps(ours, withoutReserved(rest, RESERVED)) as unknown as MenuRenderProps;
+  const props = mergeProps(ours, withoutEmptyName(withoutReserved(rest, RESERVED))) as unknown as MenuRenderProps;
   const state: MenuContentState = { open, side: resolved.side, align: resolved.align };
 
   return (

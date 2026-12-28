@@ -3,7 +3,7 @@ import { computed, mergeProps, useAttrs } from 'vue';
 import { datePickerAnatomy, getContentProps } from '@cocokits/machines/date-picker';
 import { useThemeAttrs } from '@cocokits/vue-core';
 import { focusTabStop } from '../internal/calendar-focus-stop';
-import { omit } from '../internal/record';
+import { omit, withoutEmptyName } from '../internal/record';
 import { PopoverContent } from '../popover';
 import { usePopoverContext } from '../internal/popover-context';
 import DatePickerCalendar from './DatePickerCalendar.vue';
@@ -57,8 +57,9 @@ const themeAttrs = useThemeAttrs(datePickerAnatomy);
 // The popup adds its class and its name to the Popover content, which brings the role, `aria-modal` and `data-*`.
 const bound = computed(() => {
   const { class: own, 'aria-label': label } = getContentProps(ctx.machine.value);
-  return mergeProps(themeAttrs.value.content, { 'aria-label': label }, omit(attrs, 'class'), {
+  return mergeProps(themeAttrs.value.content, omit(attrs, 'class'), {
     class: [own, attrs.class],
+    'aria-label': withoutEmptyName(attrs)['aria-label'] ?? label,
     onFocusin: ctx.onContentFocusin,
     onFocusout: ctx.onContentFocusout,
   });

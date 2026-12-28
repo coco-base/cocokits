@@ -3,9 +3,10 @@ import { calendarAnatomy, type CalendarParts } from '@cocokits/machines/calendar
 import type { AsTag } from '@cocokits/vue-core';
 import { useThemeAttrs } from '@cocokits/vue-core';
 import { buttonPartKind } from '../internal/button-part';
+import { omit } from '../internal/record';
 import type { Component } from 'vue';
 import { useCalendarContext } from './calendar.context';
-import { priorityOf, toCalendarButtonProps, toCalendarVueProps } from './calendar-vue-props';
+import { priorityOf, toCalendarButtonProps, toCalendarVueProps, withAuthorName } from './calendar-vue-props';
 
 /** The parts of the machine that take no argument. */
 type PlainPart = 'header' | 'prevTrigger' | 'nextTrigger' | 'viewTrigger' | 'viewTriggerIcon' | 'heading';
@@ -20,7 +21,8 @@ export interface CalendarPartBinding {
 
 /**
  * The binding of a part that renders one element and takes no argument: the theme attributes, then the author's
- * attrs, then the machine props, which win. A button part renders `type` and `disabled` only as a native button.
+ * attrs, then the machine props, which win, except the name: the author's `aria-label` renames a button. A button part
+ * renders `type` and `disabled` only as a native button.
  *
  * @internal
  * @param part - The part of the anatomy.
@@ -43,7 +45,7 @@ export function useCalendarPart(
       part === 'prevTrigger' || part === 'nextTrigger' || part === 'viewTrigger'
         ? toCalendarButtonProps(buttonPartKind(own?.as, own?.asChild), machine)
         : toCalendarVueProps(machine);
-    return mergeProps(themeAttrs.value[part], attrs, ours);
+    return mergeProps(themeAttrs.value[part], attrs, withAuthorName(ours, attrs));
   });
-  return { bound, priority: computed(() => priorityOf(bound.value)) };
+  return { bound, priority: computed(() => priorityOf(omit(bound.value, 'aria-label'))) };
 }

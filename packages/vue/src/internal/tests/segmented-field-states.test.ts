@@ -41,3 +41,30 @@ describe('a read-only FormField', () => {
     expect(segment.textContent).toBe(text);
   });
 });
+
+// WebKit leaves the caret in the segment when a press, a key or the app moves the focus out, and sends the text there.
+describe('a segment that has lost the focus', () => {
+  it('ignores text', async () => {
+    const onChange = vi.fn();
+    mountView(() => [
+      h(DateFieldRoot, { 'aria-label': 'Day', locale: 'en-US', modelValue: value, 'onUpdate:modelValue': onChange }),
+      h('button', { type: 'button' }, 'outside'),
+    ]);
+    await nextTick();
+    const day = screen.getAllByRole('spinbutton')[1];
+    day.focus();
+    screen.getByText('outside').focus();
+    const input = new InputEvent('beforeinput', {
+      inputType: 'insertText',
+      data: '7',
+      bubbles: true,
+      cancelable: true,
+    });
+    day.dispatchEvent(input);
+    await nextTick();
+    expect(input.defaultPrevented).toBe(true);
+    expect(day.textContent).toBe('5');
+    expect(document.activeElement).toBe(screen.getByText('outside'));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});

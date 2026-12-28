@@ -90,4 +90,18 @@ describe('Table config, key by key', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Name' }));
     expect(sortFacts()[0]).toBe('descending/descending');
   });
+
+  it('lets the own aria-description of a row win over rowConfig, and follows it when it changes or goes away', () => {
+    const rowConfig = (): { description: string } => ({ description: 'config' });
+    const described = (own: string | undefined, config = true): string | null => {
+      view.rerender(<Example {...(config ? { rowConfig } : {})} secondRow={{ value: 'b', 'aria-description': own }} />);
+      return document.querySelectorAll('.cck-table__row')[1].getAttribute('aria-description');
+    };
+    const view = render(<Example rowConfig={rowConfig} />);
+    expect(described('own')).toBe('own');
+    expect(document.querySelector('.cck-table__row')?.getAttribute('aria-description')).toBe('config');
+    expect(described('changed')).toBe('changed');
+    expect(described(undefined)).toBe('config');
+    expect(described('alone', false)).toBe('alone');
+  });
 });

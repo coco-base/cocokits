@@ -37,7 +37,7 @@ import {
 } from '@cocokits/machines/date-field';
 import type { ValueChangeDetails } from '@cocokits/shared';
 import { CckFieldHiddenInput } from './field-segment';
-import { asBound, sameTime, toShownState, warnWithoutName } from './segmented-field-helpers';
+import { asBound, sameTime, takesInput, toShownState, warnWithoutName } from './segmented-field-helpers';
 import type { SegmentedFieldHiddenProps, SegmentedFieldHost } from './segmented-field-host';
 
 /** The props of a segmented field that the base collects; the block adds its anatomy, units and texts to them. */
@@ -440,8 +440,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
 
   /** @internal */
   _onSegmentBeforeInput(event: InputEvent, segment: FieldSegment): void {
-    if (event.isComposing) return;
-    event.preventDefault();
+    if (!takesInput(event)) return;
     const { inputType, data } = event;
     if (inputType === 'deleteContentBackward') this.dispatchKey(event, segment, 'Backspace');
     else if (inputType === 'deleteContentForward') this.dispatchKey(event, segment, 'Delete');

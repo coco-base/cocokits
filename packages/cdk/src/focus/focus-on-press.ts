@@ -8,9 +8,9 @@ const BUTTON = 'button, [role="button"], [role="combobox"]:not(input)';
  * around the segments gives it to the first segment. Call it from a `mousedown` listener on the root of the control.
  *
  * @remarks
- * A prevented press is left alone. So is a press on an editable segment, on another focusable element, on a disabled
- * button, and a press that can start a drag. A segment that is not editable takes the focus itself before the browser
- * gives it, so that the focus shows. The press is not prevented there, and the text can be selected.
+ * A prevented press is left alone. So is a press on a focusable element that is no segment, on a disabled button, and a
+ * press that can start a drag. A pressed segment takes the focus before the browser gives it, so that the focus shows,
+ * also when the segment is read-only or becomes so later. The press is not prevented there, and the text can be selected.
  *
  * @param event - The `mousedown` on the root.
  * @param root - The root of the control.
@@ -27,7 +27,7 @@ export function focusOnPress(event: MouseEvent, root: Element, segments: readonl
   const at = path.indexOf(root);
   if (event.defaultPrevented || at < 0) return;
   const pressed = path.slice(0, at).find(isFocusable);
-  if (pressed && segments.includes(pressed) && !pressed.matches('[contenteditable="true"]')) {
+  if (pressed && segments.includes(pressed)) {
     pressed.focus({ preventScroll: true, focusVisible: true });
     return;
   }

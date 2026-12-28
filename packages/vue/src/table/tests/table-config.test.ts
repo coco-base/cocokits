@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
+import { nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LEVELS, setAt, withLevels, type KeyCase } from '../../internal/tests/config-levels';
 import { provideTableConfig, type TableConfig } from '../index';
@@ -81,5 +82,27 @@ describe('Table config levels', () => {
       );
       expect(await readers[key as keyof typeof readers]()).toBe(expected[level]);
     });
+  });
+});
+
+describe('Table row description', () => {
+  it('lets the own aria-description of a row win over rowConfig, and follows it when it changes or goes away', async () => {
+    const own = ref<string | undefined>('own');
+    const rowConfig = ref<TableConfig['rowConfig']>(() => ({ description: 'config' }));
+    mountView(() =>
+      tableView({ root: { rowConfig: rowConfig.value }, secondRow: { 'aria-description': own.value } })(),
+    );
+    const described = (index: number): string | null => must('.cck-table__row', index).getAttribute('aria-description');
+    expect([described(0), described(1)]).toEqual(['config', 'own']);
+    own.value = 'changed';
+    await nextTick();
+    expect(described(1)).toBe('changed');
+    own.value = undefined;
+    await nextTick();
+    expect(described(1)).toBe('config');
+    own.value = 'alone';
+    rowConfig.value = undefined;
+    await nextTick();
+    expect([described(0), described(1)]).toEqual([null, 'alone']);
   });
 });

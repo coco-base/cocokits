@@ -14,6 +14,12 @@ export type SelectExtraParts<T> = Pick<
   'header' | 'search' | 'empty' | 'footer' | 'count' | 'optionLeading' | 'optionDescription'
 >;
 
+/** The author's name of the search. An empty name counts as not given. */
+function searchName(label: string | undefined): string {
+  if (label) return label;
+  return DEFAULT_SEARCH_LABEL;
+}
+
 function searchProps<T>(
   state: SelectState<T>,
   send: (event: SelectEvent) => void,
@@ -29,7 +35,7 @@ function searchProps<T>(
     'aria-controls': contentId,
     'aria-autocomplete': 'list',
     'aria-activedescendant': active && shown.has(active.key) ? selectItemId(state.id, active) : undefined,
-    'aria-label': state.searchLabel ?? DEFAULT_SEARCH_LABEL,
+    'aria-label': searchName(state.searchLabel),
     autocomplete: 'off',
     value: state.query ?? '',
     onInput: (event) => {

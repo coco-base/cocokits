@@ -38,6 +38,7 @@ import {
 import { dismissRefused } from '../internal/dismiss-handlers';
 import { DISMISS_LAYER_KEY } from '../internal/dismiss-layer';
 import { useOverlayPositioning } from '../internal/overlay-positioning';
+import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import { useScopeAttrs } from '../internal/scope-attrs';
 import { warnWithoutTrigger } from '../internal/trigger-warning';
@@ -135,7 +136,15 @@ const machine = computed(
       ctx.send,
     ).content,
 );
-const bound = computed(() => mergeProps(themeAttrs.value.content, attrs, scopeAttrs, { ...machine.value }));
+// The author's own `aria-labelledby` wins over the title.
+const bound = computed(() =>
+  mergeProps(
+    themeAttrs.value.content,
+    attrs,
+    scopeAttrs,
+    attrs['aria-labelledby'] ? omit(machine.value, 'aria-labelledby') : { ...machine.value },
+  ),
+);
 const priorityAttrs = ['id', 'role', 'tabindex', 'data-state', 'data-side', 'data-align', 'hidden'];
 
 const startGuard = useTemplateRef<HTMLElement>('startGuard');

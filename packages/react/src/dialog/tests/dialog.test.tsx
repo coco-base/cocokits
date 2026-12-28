@@ -76,6 +76,17 @@ describe('Dialog rendered contract', () => {
     expect(button('Cancel').getAttribute('type')).toBe('button');
   });
 
+  it('is named by its Title with an empty aria-labelledby', () => {
+    render(
+      <Dialog.Root defaultOpen>
+        <Dialog.Content aria-labelledby="">
+          <Dialog.Title>Delete project</Dialog.Title>
+        </Dialog.Content>
+      </Dialog.Root>,
+    );
+    expect(content()?.getAttribute('aria-labelledby')).toBe(screen.getByText('Delete project').id);
+  });
+
   it('has no aria-labelledby or aria-describedby without a Title and a Description', async () => {
     render(
       <Dialog.Root defaultOpen>

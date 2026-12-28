@@ -1,6 +1,9 @@
 const INTERACTIVE =
   'a[href], button, input, select, textarea, label, summary, [tabindex], [contenteditable]:not([contenteditable="false"])';
 
+/** Elements whose text belongs to a field. A segment of a date or time field is not editable while it is read-only. */
+const FIELD_TEXT = '[contenteditable]:not([contenteditable="false"]), [role="spinbutton"]';
+
 /** The element a node stands for: the node itself, or the parent of a text node. */
 function elementOf(node: EventTarget | null): Element | null {
   const candidate = node as Node | null;
@@ -8,11 +11,11 @@ function elementOf(node: EventTarget | null): Element | null {
   return candidate.nodeType === 1 ? (candidate as Element) : candidate.parentElement;
 }
 
-/** Whether text of the page outside the control is selected. Text in an editable element is no text of the page. */
+/** Whether text of the page outside the control is selected. Text in an editable element or a segment does not count. */
 function isPageTextSelected(control: HTMLElement): boolean {
   const selection = control.ownerDocument.getSelection();
   if (!selection || selection.isCollapsed) return false;
-  if (elementOf(selection.anchorNode)?.closest('[contenteditable]:not([contenteditable="false"])')) return false;
+  if (elementOf(selection.anchorNode)?.closest(FIELD_TEXT)) return false;
   return !(control.contains(selection.anchorNode) && control.contains(selection.focusNode));
 }
 
@@ -33,7 +36,7 @@ function isPageTextSelected(control: HTMLElement): boolean {
  * too.
  *
  * It returns `false` when the document has a selection that is not collapsed and lies outside the control. A selection
- * that starts in an editable element does not count.
+ * that starts in an editable element or in an element with `role="spinbutton"` does not count.
  *
  * A read-only control can take focus, so it returns `true` for it.
  *

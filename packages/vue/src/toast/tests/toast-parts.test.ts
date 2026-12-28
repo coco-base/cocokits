@@ -1,8 +1,27 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h } from 'vue';
-import { ToastClose, ToastDescription, ToastIcon, ToastRoot, ToastTitle, useToastManager } from '../index';
-import { flush, resetToastBrowser, roots, stack, stubToastBrowser, viewportElement, type Handle } from './fixtures';
+import { defineComponent, h, nextTick, ref } from 'vue';
+import {
+  ToastClose,
+  ToastDescription,
+  ToastIcon,
+  ToastProvider,
+  ToastRoot,
+  ToastTitle,
+  ToastViewport,
+  useToastManager,
+} from '../index';
+import {
+  flush,
+  managerProbe,
+  mountView,
+  resetToastBrowser,
+  roots,
+  stack,
+  stubToastBrowser,
+  viewportElement,
+  type Handle,
+} from './fixtures';
 
 const handle = {} as Handle;
 beforeEach(() => {
@@ -164,6 +183,44 @@ describe('Toast parts with content', () => {
     expect(root.querySelector('.cck-toast__close')?.textContent).toBe('x');
     expect(root.getAttribute('aria-labelledby')).toBe('x-title');
     expect(root.getAttribute('aria-describedby')).toBe('x-description');
+  });
+
+  it('lets the own aria-label of the viewport and the close button win over labels, and takes labels again without it', async () => {
+    const own = ref<string | null | undefined>('own');
+    const labels = { viewport: () => 'Messages', close: 'Shut' };
+    const OwnClose = defineComponent({
+      setup() {
+        const { toasts } = useToastManager();
+        return () =>
+          toasts.value.map((toast) =>
+            h(ToastRoot, { key: toast.id, toast }, () => h(ToastClose, { 'aria-label': own.value })),
+          );
+      },
+    });
+    mountView(() =>
+      h(ToastProvider, null, () => [
+        managerProbe(handle),
+        h(ToastViewport, { labels, 'aria-label': own.value }, () => h(OwnClose)),
+      ]),
+    );
+    await flush(20);
+    const root = await open({ id: 'z', title: 'Hello' });
+    const names = (): (string | null | undefined)[] =>
+      [viewportElement(), root.querySelector('.cck-toast__close')].map((element) =>
+        element?.getAttribute('aria-label'),
+      );
+    expect(names()).toEqual(['own', 'own']);
+    own.value = 'changed';
+    await nextTick();
+    expect(names()).toEqual(['changed', 'changed']);
+    own.value = undefined;
+    await nextTick();
+    expect(names()).toEqual(['Messages', 'Shut']);
+    for (const none of ['', null]) {
+      own.value = none;
+      await nextTick();
+      expect(names()).toEqual(['Messages', 'Shut']);
+    }
   });
 
   it('shows the text a part is given instead of the text of the toast', async () => {

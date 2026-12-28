@@ -5,6 +5,7 @@ import { datePickerAnatomy, getTriggerProps } from '@cocokits/machines/date-pick
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { hasContent } from '../internal/has-content';
 import { PopoverTrigger } from '../popover';
+import { withoutEmptyName } from '../internal/merge-props';
 import { useDatePickerContext } from './date-picker-context';
 import { DatePickerTriggerIcon } from './date-picker-trigger-icon';
 import type { DatePickerPart, DatePickerTriggerProps } from './date-picker.types';
@@ -19,9 +20,9 @@ function DatePickerTriggerImpl({ children, className, ...rest }: DatePickerTrigg
     <PopoverTrigger
       {...themeAttrs}
       className={[ownClass, className].filter(Boolean).join(' ')}
-      aria-label={ariaLabel}
       disabled={disabled}
-      {...rest}
+      aria-label={ariaLabel}
+      {...withoutEmptyName(rest)}
     >
       {hasContent(children) ? children : <DatePickerTriggerIcon />}
     </PopoverTrigger>

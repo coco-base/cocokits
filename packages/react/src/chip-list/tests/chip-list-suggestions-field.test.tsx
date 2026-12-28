@@ -55,6 +55,14 @@ describe('Chip list with suggestions in a field', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('names the listbox with the label of the field with an empty aria-label and aria-labelledby', async () => {
+    const user = userEvent.setup();
+    render(<Field aria-label="" aria-labelledby="" />);
+    await user.click(box());
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('listbox').getAttribute('aria-labelledby')).toBe(document.querySelector('label')?.id);
+  });
+
   it('carries only data-state and data-multiple of the Autocomplete, in every state (30)', () => {
     const dataNames = (): string[] =>
       box()

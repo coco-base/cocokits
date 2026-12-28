@@ -23,12 +23,13 @@ const onEmail = vi.fn();
 function submenuItems(
   subProps: Record<string, unknown> = {},
   triggerProps: Record<string, unknown> = {},
+  contentProps: Record<string, unknown> | null = null,
 ): () => VNode[] {
   return () => [
     h(MenuItem, null, () => 'Edit'),
     h(MenuSub, subProps, () => [
       h(MenuSubTrigger, triggerProps, () => 'Share'),
-      h(MenuSubContent, null, () => [
+      h(MenuSubContent, contentProps, () => [
         h(MenuItem, { onSelect: onEmail }, () => 'Email'),
         h(MenuItem, null, () => 'Link'),
       ]),
@@ -63,6 +64,13 @@ describe('Menu sub-trigger and sub-content (menu-07)', () => {
     expect(subTrigger().hasAttribute('aria-controls')).toBe(false);
     expect(subTrigger().getAttribute('data-state')).toBe('closed');
     expect(menus()).toHaveLength(1);
+  });
+
+  it.each(['', null])('names the submenu by its trigger with the aria-label %o', async (none) => {
+    mountView(menuView({ items: submenuItems({}, {}, { 'aria-label': none }) }));
+    await toSubTrigger();
+    await press('{ArrowRight}');
+    expect(menus()[1].getAttribute('aria-labelledby')).toBe(subTrigger().id);
   });
 
   it('reaches the sub-trigger with the arrows like any item', async () => {

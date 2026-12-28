@@ -225,8 +225,9 @@ export function getTableRowProps(state: TableState, row: TableRowInput): TableRo
 }
 
 function expandTriggerLabel(state: TableState, name: TableExpandTriggerInput): string | undefined {
-  if (name.label !== undefined) return name.label;
-  if (name.labelledby !== undefined) return undefined;
+  // An empty name counts as not given.
+  if (name.label) return name.label;
+  if (name.labelledby) return undefined;
   return state.labels?.expandTrigger ?? defaultTableLabels.expandTrigger;
 }
 

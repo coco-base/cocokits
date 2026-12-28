@@ -8,6 +8,7 @@ import {
 import { AutocompleteInput } from '../autocomplete';
 import { AUTOCOMPLETE_HOST_KEY } from '../internal/autocomplete-host';
 import type { FormFieldContextValue } from '../internal/form-field-context';
+import { withoutEmptyName } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 
 /** What the Chip list gives the glue of its hosted Autocomplete. */
@@ -95,7 +96,8 @@ export function useChipListSuggestions(options: ChipListSuggestionsOptions): Chi
       if (!slot) return h('input', { ...attrs, ref: element });
       // The list takes the name of the text box: the Label of the field names both.
       const labelledby =
-        attrs['aria-labelledby'] ?? (field?.hasLabel.value && !attrs['aria-label'] ? field.ids.value.label : undefined);
+        withoutEmptyName(attrs)['aria-labelledby'] ??
+        (field?.hasLabel.value && !attrs['aria-label'] ? field.ids.value.label : undefined);
       return h(AutocompleteInput, { ...attrs, 'aria-labelledby': labelledby, ref: follow });
     },
   };

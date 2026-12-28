@@ -34,6 +34,7 @@ import type { ChangeDetails } from '@cocokits/shared';
 import { useFormFieldContext } from './form-field-context';
 import { FormHiddenInputs } from './form-hidden-inputs';
 import { mergeProps, withoutReserved } from './merge-props';
+import { takesInput } from './takes-input';
 import { useControlHandle } from './use-control-handle';
 import { useControllableState } from './use-controllable-state';
 import { firstSegment, useControlClaim, useControlReport } from './use-field-control';
@@ -372,8 +373,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     inputApi.current = { dispatch, dispatchKey };
   });
   const onBeforeInput = useCallback((event: InputEvent, segment: FieldSegment): void => {
-    if (event.isComposing) return;
-    event.preventDefault();
+    if (!takesInput(event)) return;
     const { inputType, data } = event;
     const api = inputApi.current;
     if (inputType === 'deleteContentBackward') api.dispatchKey(event, segment, 'Backspace');

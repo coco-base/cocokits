@@ -108,6 +108,17 @@ describe('Menu anatomy', () => {
     expect(menu()?.hasAttribute('aria-labelledby')).toBe(false);
   });
 
+  it.each([
+    ['aria-label', ''],
+    ['aria-label', null],
+    ['aria-labelledby', ''],
+    ['aria-labelledby', null],
+  ])('keeps the name of the trigger with the %s %o', async (attribute, none) => {
+    mountView(menuView({ contentProps: { [attribute]: none } }));
+    await open();
+    expect(menu()?.getAttribute('aria-labelledby')).toBe(trigger().id);
+  });
+
   it('labels the content by the id an author gave the trigger', async () => {
     mountView(() => [
       h(MenuRoot, null, () => [

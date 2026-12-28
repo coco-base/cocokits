@@ -25,3 +25,18 @@ export function declaredInputAttrs(props: {
     value: props.value,
   };
 }
+
+/**
+ * The author's attrs without an empty `aria-label` or `aria-labelledby`: an empty name counts as not given, so the
+ * part keeps its own.
+ *
+ * @param attrs - The author's attrs.
+ * @returns A new record.
+ */
+export function withoutEmptyName(attrs: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(attrs).filter(
+      ([name, value]) => Boolean(value) || (name !== 'aria-label' && name !== 'aria-labelledby'),
+    ),
+  );
+}

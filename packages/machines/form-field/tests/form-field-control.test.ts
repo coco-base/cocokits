@@ -21,6 +21,7 @@ describe('groupLabelledBy', () => {
     expect(groupLabelledBy({ ariaLabelledBy: '' }, field)).toBe(ids.label);
     expect(groupLabelledBy({}, field)).toBe(ids.label);
     expect(groupLabelledBy({ ariaLabel: 'Plan' }, field)).toBeUndefined();
+    expect(groupLabelledBy({ ariaLabel: '' }, field)).toBe(ids.label);
     expect(groupLabelledBy({}, { ids, hasLabel: false })).toBeUndefined();
     expect(groupLabelledBy({})).toBeUndefined();
   });

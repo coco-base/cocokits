@@ -1,4 +1,5 @@
 import { coerceDate } from '@cocokits/cdk/date';
+import { isFocused } from '@cocokits/cdk/focus';
 import type { SegmentedFieldState } from '@cocokits/machines/date-field';
 
 /** Whether two values are the same time, or are both empty. */
@@ -16,6 +17,16 @@ export function asBound(value: unknown): Date | undefined {
   if (!TIME_OF_DAY.test(value)) return undefined;
   const [hour = 0, minute = 0, second = 0] = value.split(':').map(Number);
   return new Date(1970, 0, 1, hour, minute, second);
+}
+
+/**
+ * Whether the segment takes the text of a `beforeinput`. The browser never writes it itself. WebKit leaves the caret in
+ * a segment that has lost the focus, and sends the next text there.
+ */
+export function takesInput(event: InputEvent): boolean {
+  if (event.isComposing) return false;
+  event.preventDefault();
+  return isFocused(event.currentTarget as Element);
 }
 
 /** The state that the parts show. The engine counts a focused segment as focus of the field, so a field that shows no focus leaves it out. */
