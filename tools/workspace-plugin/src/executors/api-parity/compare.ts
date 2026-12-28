@@ -79,9 +79,7 @@ const AUTOCOMPLETE_ON_THE_OTHER_PART: readonly (readonly [string, ReadonlySet<st
  * only through the `ng-template` slots of its root (`calendar.header` and `calendar.cell`, as `select.trigger`), so React
  * and Vue lack those two ids. The Angular root, header, grid, grid head, grid body, head cell and cell so have no
  * `calendar.default`, while the heading, the previous and next buttons, the view trigger, its icon and the cell trigger
- * declare it. Its focus on mount is the method `focusActiveCell()`, so it has no `calendar.focusOnMount` (the id stays
- * for the playground control). The Angular Date
- * picker copies its default slot onto the field, the segments and the trigger icon that it renders, and React and Vue give
+ * declare it. The Angular Date picker copies its default slot onto the field, the segments and the trigger icon that it renders, and React and Vue give
  * those parts their own content, so React and Vue have no `date-picker.default`. The trigger icon is an
  * `ng-template[cckDatePickerTriggerIcon]` slot of the Angular root, the children of the trigger-icon part in React and the
  * slot of that part in Vue, so each framework lacks `date-picker.triggerIcon` on the part where the others have it.
@@ -119,7 +117,6 @@ const LACKING_BY_DESIGN: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'slider.thumb.index',
     'slider.reset',
     'calendar.default',
-    'calendar.focusOnMount',
   ].map((id): [string, ReadonlySet<string>] => [id, new Set(['angular'])]),
   ...['slider.thumb.id'].map((id): [string, ReadonlySet<string>] => [id, new Set(['react'])]),
   ...['date-picker.default'].map((id): [string, ReadonlySet<string>] => [id, new Set(['react', 'vue'])]),
