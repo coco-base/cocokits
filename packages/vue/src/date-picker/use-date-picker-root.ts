@@ -37,7 +37,7 @@ import { FIELD_ZONE_KEY, firstSegment, useFieldControl } from '../internal/use-f
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { useDatePickerConfig } from './date-picker.config';
 import { DATE_PICKER_KEY, type DatePickerContextValue } from './date-picker.context';
-import { NO_FIELD_FACTS, type DatePickerRootInput } from './date-picker-values';
+import { NO_FIELD_FACTS, keyOf, type DatePickerRootInput } from './date-picker-values';
 import { useDatePickerOpen, useDatePickerTracked, useDatePickerValue } from './use-date-picker-state';
 
 const NAME_FIX =
@@ -125,7 +125,7 @@ export function useDatePickerRoot(
       tracked.clear();
       inputsKey.value += 1;
       draft.value = createRangeDraft(mountValue);
-      commit(mountValue, 'form-reset');
+      if (keyOf(value.value) !== keyOf(mountValue)) commit(mountValue, 'form-reset');
       fields.start?.reset();
       fields.end?.reset();
     },

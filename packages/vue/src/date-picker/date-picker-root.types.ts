@@ -410,8 +410,9 @@ export interface DateRangePickerRootProps extends DatePickerBaseRootProps {
 /** The change events of the Date picker. */
 export interface DatePickerRootEmits {
   /**
-   * Emits the new value for `v-model` after the user types a complete date or picks a day, and after a form reset. The
-   * value is a new `Date`, or `null` when no segment has a value. It never fires when your code sets the value.
+   * Emits the new value for `v-model` after the user types a complete date or picks a day, and after a form reset that
+   * changes the value. The value is a new `Date`, or `null` when no segment has a value. It never fires when your code
+   * sets the value.
    *
    * @example
    * <DatePickerRoot aria-label="Birthday" :model-value="day" @update:model-value="(next) => (day = next)" />
@@ -461,7 +462,7 @@ export interface DatePickerRootEmits {
 export interface DateRangePickerRootEmits extends Omit<DatePickerRootEmits, 'update:modelValue'> {
   /**
    * Emits the new range for `v-model` once both fields are complete, or `null` once both are empty. It follows the
-   * user typing or picking the second day, and a form reset.
+   * user typing or picking the second day, and a form reset that changes the value.
    *
    * @remarks
    * The days are new `Date`s. It never fires when your code sets the value.

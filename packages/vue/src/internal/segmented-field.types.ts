@@ -16,8 +16,8 @@ export type { FieldSegment, SegmentType };
 export interface SegmentedFieldEmits {
   /**
    * Emits the new value for `v-model` after the user types into a segment or steps it with a key, and after a form
-   * reset. The value is a new `Date`, or `null` when no segment has a value. It never fires when your code sets the
-   * value.
+   * reset that changes the value. The value is a new `Date`, or `null` when no segment has a value. It never fires when
+   * your code sets the value.
    *
    * @example
    * <DateFieldRoot aria-label="Birthday" :model-value="day" @update:model-value="(next) => (day = next)" />
@@ -226,7 +226,7 @@ export interface SegmentedFieldArgs<R extends string = never> {
   readonly groupIds?: (() => FormFieldIds | undefined) | undefined;
   /** The id of the form that owns the hidden input. */
   readonly form: () => string | undefined;
-  /** Called after each change of the model the hook makes: a user edit, a form reset and a `setValue` call. */
+  /** Called after each change of the model the hook makes: a user edit, a `setValue` call, a form reset to another time. */
   readonly onChange?: ((value: Date | null, reason: 'user' | 'form-reset' | R) => void) | undefined;
   /**
    * Whether a value shows what the segments already show, so the segments keep their typing buffer. When not set, the
