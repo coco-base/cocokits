@@ -14,19 +14,19 @@ export interface CalendarFocus {
 /**
  * Keeps the DOM focus on the focused date: when a cell had the focus and the focused date, the view or the visible
  * month changes (by the user or by the parent), the focus moves to the cell that now holds the focus stop. A focus
- * on a button or outside the calendar stays where it is. `initialFocus` moves the focus there after the first
+ * on a button or outside the calendar stays where it is. `autoFocus` moves the focus there after the first
  * render.
  *
  * @internal
  * @param getRoot - The root element of the calendar, `null` before it is mounted.
  * @param focusKey - A value that changes when the focused date, the view or the visible month changes.
- * @param initialFocus - Whether to focus the cell after the first render.
+ * @param autoFocus - Whether to focus the cell after the first render.
  * @returns The handlers for the root element.
  */
 export function useCalendarFocus(
   getRoot: () => Element | null,
   focusKey: ComputedRef<string>,
-  initialFocus: () => boolean,
+  autoFocus: () => boolean,
 ): CalendarFocus {
   let cellHadFocus = false;
   let cellHadFocusBeforeRender = false;
@@ -52,7 +52,7 @@ export function useCalendarFocus(
     { flush: 'post' },
   );
   onMounted(() => {
-    if (initialFocus()) focusTabStop(getRoot());
+    if (autoFocus()) focusTabStop(getRoot());
   });
   return {
     onFocusin: (event) => {

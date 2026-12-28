@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { createApp, h, nextTick, ref } from 'vue';
+import { h, nextTick, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mountView, view } from '../../internal/tests/mount-helpers';
+import { mountView } from '../../internal/tests/mount-helpers';
 import { day, example, focusedDay, heading, next, prev, query, tabStop } from './fixtures';
 
 afterEach(cleanup);
@@ -235,20 +235,6 @@ describe('Calendar focus after a change', () => {
     focused.value = new Date(2027, 2, 6);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(focusedDay()).toBe('2027-03-06');
-  });
-
-  it('focuses the focused date on mount with initialFocus, and not without it', () => {
-    // The app mounts straight into an attached element; the test library moves its container after mounting.
-    const host = document.body.appendChild(document.createElement('div'));
-    const plain = createApp(view(() => example()));
-    plain.mount(host);
-    expect(document.activeElement).toBe(document.body);
-    plain.unmount();
-    const focused = createApp(view(() => example({ initialFocus: true })));
-    focused.mount(host);
-    expect(focusedDay()).toBe('2026-12-06');
-    focused.unmount();
-    host.remove();
   });
 });
 

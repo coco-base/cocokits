@@ -47,7 +47,7 @@ export function useCalendarRoot(selection: CalendarSelection, props: CalendarMod
   const focus = useCalendarFocus(
     () => live.element.value,
     model.focusKey,
-    () => props.initialFocus === true,
+    () => props.autoFocus === true,
   );
   const bound = computed(() =>
     mergeProps(themeAttrs.value.root, attrs, toCalendarVueProps(model.parts.value.root), {

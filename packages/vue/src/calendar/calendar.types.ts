@@ -253,12 +253,13 @@ export interface CalendarRootBaseProps extends CalendarElementProps {
    */
   readonly readonly?: boolean | undefined;
   /**
-   * Whether the focus moves to the day with the focus stop after the first render.
+   * Whether the day with the focus stop takes the focus when the calendar mounts. It works at mount only: a later
+   * change does nothing. A disabled calendar takes no focus.
    *
    * @defaultValue false
    * @cckSemantic calendar.focusOnMount
    */
-  readonly initialFocus?: boolean | undefined;
+  readonly autoFocus?: boolean | undefined;
 }
 
 /**

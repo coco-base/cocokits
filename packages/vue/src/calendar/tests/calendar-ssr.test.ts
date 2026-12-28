@@ -56,6 +56,14 @@ describe('Calendar on the server', () => {
     expect(html).toMatch(/<button[^>]* disabled/);
     expect(html).not.toContain('tabindex="0"');
   });
+
+  it.each([
+    ['Calendar', (props: Record<string, unknown>): VNode => h(CalendarRoot, props)],
+    ['Range calendar', (props: Record<string, unknown>): VNode => h(RangeCalendarRoot, props)],
+  ])('renders a %s with autoFocus and writes no attribute for it', async (_name, make) => {
+    const start = { 'aria-label': 'Date', defaultFocusedValue: '2026-12-06' };
+    expect(await markup(() => make({ ...start, autoFocus: true }))).toBe(await markup(() => make(start)));
+  });
 });
 
 describe('Calendar minView on the server', () => {
