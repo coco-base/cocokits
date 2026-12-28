@@ -120,7 +120,7 @@ export interface CalendarState extends CalendarConfig {
   readonly min?: Date | null | undefined;
   /** The last day that can be picked. */
   readonly max?: Date | null | undefined;
-  /** Returns `true` for a day that cannot be selected. The adapter turns a `dateFilter` into this. */
+  /** Returns `true` for a day that cannot be selected. */
   readonly isDateUnavailable?: ((date: Date) => boolean) | undefined;
   /** How many months the day view shows side by side. @defaultValue 1 */
   readonly numberOfMonths?: number | undefined;
