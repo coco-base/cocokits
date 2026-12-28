@@ -72,6 +72,28 @@ describe('Dialog nesting', () => {
     expect(document.activeElement).toBe(button('Inner'));
   });
 
+  it('has the browser block the outer dialog again when an inner one opens, and leaves no `inert` on it', async () => {
+    mountView(() => [
+      h(DialogRoot, null, () => [
+        h(DialogTrigger, null, () => 'Outer'),
+        h(DialogContent, { 'aria-label': 'Outer dialog' }, () => [
+          h(DialogRoot, null, () => [
+            h(DialogTrigger, null, () => 'Inner'),
+            h(DialogContent, { 'aria-label': 'Inner dialog' }, () => h(DialogClose, null, () => 'Done')),
+          ]),
+        ]),
+      ]),
+    ]);
+    await userEvent.click(button('Outer'));
+    await settle();
+    const outer = screen.getByRole('dialog', { name: 'Outer dialog' });
+    const setAttribute = vi.spyOn(outer, 'setAttribute');
+    await userEvent.click(button('Inner'));
+    await settle();
+    expect(setAttribute).toHaveBeenCalledExactlyOnceWith('inert', '');
+    expect(outer.hasAttribute('inert')).toBe(false);
+  });
+
   it('nests a Popover opened inside the Dialog: its host is in the dialog, a press in it is inside, Escape closes it first', async () => {
     mountView(() => [
       h(DialogRoot, null, () => [

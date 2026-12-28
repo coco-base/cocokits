@@ -13,7 +13,13 @@ import {
   type ComponentPublicInstance,
 } from 'vue';
 import { createDismissLayer, type DismissIntent, type DismissLayer } from '@cocokits/cdk/dismissal';
-import { captureFocusReturn, deepActiveElement, scheduleFocus, type FocusReturn } from '@cocokits/cdk/focus';
+import {
+  captureFocusReturn,
+  deepActiveElement,
+  scheduleFocus,
+  showModalDialog,
+  type FocusReturn,
+} from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
 import { lockScroll } from '@cocokits/cdk/scroll-lock';
 import { dialogAnatomy, getDialogProps } from '@cocokits/machines/dialog';
@@ -98,7 +104,7 @@ function onClose(event: Event): void {
   if (!dialog) return;
   scheduleFocus(dialog.ownerDocument, () => {
     if (!ctx.open.value || !dialog.isConnected || dialog.open) return;
-    if (openedModal) dialog.showModal();
+    if (openedModal) showModalDialog(dialog);
     else dialog.show();
   });
 }
@@ -267,7 +273,7 @@ onBeforeUnmount(() => {
 function showNative(element: HTMLDialogElement): void {
   leftOutside = false;
   openedModal = ctx.modal.value;
-  if (openedModal) element.showModal();
+  if (openedModal) showModalDialog(element);
   else element.show();
   // The browser has placed focus in the dialog already; preventing the event only stops CocoKits from moving it.
   const focusEvent = new Event('focusScope.autoFocusOnMount', { cancelable: true });
