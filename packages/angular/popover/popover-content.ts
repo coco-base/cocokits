@@ -30,8 +30,8 @@ const POPOVER_DEFAULTS: Required<CckPopoverConfig> = { side: 'bottom', align: 'c
     '[attr.role]': 'props().role',
     '[attr.aria-modal]': 'props()["aria-modal"]',
     '[attr.tabindex]': 'props().tabIndex',
-    '[attr.aria-labelledby]': 'authorLabelledby || props()["aria-labelledby"] || null',
-    '[attr.aria-describedby]': 'authorDescribedby ?? props()["aria-describedby"] ?? null',
+    '[attr.aria-labelledby]': 'ariaLabelledBy() || props()["aria-labelledby"] || null',
+    '[attr.aria-describedby]': 'ariaDescribedBy() || props()["aria-describedby"] || null',
     '[attr.data-state]': 'props()["data-state"]',
     '[attr.data-side]': 'props()["data-side"]',
     '[attr.data-align]': 'props()["data-align"]',
@@ -70,13 +70,24 @@ export class CckPopoverContent {
    */
   readonly alignOffset = input<number | undefined>(undefined);
 
+  /**
+   * The ids of the elements that name the popover, as `aria-labelledby`. When not set, the `cckPopoverTitle` names it.
+   * Bind it as `[aria-labelledby]`, not `[attr.aria-labelledby]`.
+   * @cckSemantic none
+   * @cckParity The native attribute.
+   */
+  readonly ariaLabelledBy = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
+
+  /**
+   * The ids of the elements that describe the popover, as `aria-describedby`. When not set, the `cck-popover-description` describes it.
+   * Bind it as `[aria-describedby]`, not `[attr.aria-describedby]`.
+   * @cckSemantic none
+   * @cckParity The native attribute.
+   */
+  readonly ariaDescribedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });
+
   private readonly root = injectCckPopover('Content');
   protected readonly props = computed(() => this.root._parts().content);
-  /** An `aria-labelledby` or `aria-describedby` the author wrote wins over the Title and Description. */
-  protected readonly authorLabelledby =
-    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.getAttribute('aria-labelledby');
-  protected readonly authorDescribedby =
-    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.getAttribute('aria-describedby');
 
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
