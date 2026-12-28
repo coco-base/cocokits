@@ -9,6 +9,7 @@ import {
   linkedSignal,
   output,
   signal,
+  untracked,
   type Signal,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
@@ -103,6 +104,10 @@ export abstract class CckFormControlBase {
   /** Validators of the directives and the reset events of the bound control; run after every render. */
   private readonly watchControl = watchBoundControl(() => {
     this.clearState();
+    // The reset may come from an effect of the app, which must not follow the signals of the control.
+    untracked(() => {
+      this.showValueAgain();
+    });
   });
   protected readonly field = inject(CCK_CONTROL_GROUP, { skipSelf: true, optional: true })
     ? null
@@ -298,6 +303,14 @@ export abstract class CckFormControlBase {
   /** Writes the model the control had at mount back and emits it with the reason `'form-reset'`. */
   protected abstract restoreMount(event: Event): void;
 
+  /**
+   * Called on a reset while a forms library is bound. A control that can show something else than its value, such as
+   * a half-typed date, shows the value again. It changes no value and reports nothing.
+   */
+  protected showValueAgain(): void {
+    // Most controls always show their value.
+  }
+
   protected onBlur(): void {
     this.focused.set(false);
     this.touchedState.set(true);
@@ -310,7 +323,10 @@ export abstract class CckFormControlBase {
    */
   protected onNativeReset(event: Event): void {
     this.submittedState.set(false);
-    if (this.ngControl) return;
+    if (this.ngControl) {
+      this.showValueAgain();
+      return;
+    }
     this.touchedState.set(false);
     this.dirtyState.set(false);
     this.restoreMount(event);

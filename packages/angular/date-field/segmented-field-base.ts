@@ -37,7 +37,7 @@ import {
 } from '@cocokits/machines/date-field';
 import type { ValueChangeDetails } from '@cocokits/shared';
 import { CckFieldHiddenInput } from './field-segment';
-import { asBound, sameTime, takesInput, toShownState, warnWithoutName } from './segmented-field-helpers';
+import { asBound, sameTime, takesInput, toShownState, toSyncedState, warnWithoutName } from './segmented-field-helpers';
 import type { SegmentedFieldHiddenProps, SegmentedFieldHost } from './segmented-field-host';
 
 /** The props of a segmented field that the base collects; the block adds its anatomy, units and texts to them. */
@@ -249,7 +249,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
       const context = untracked(this.context);
       if (previous === undefined) return createSegmentedFieldState({ ...context, value });
       if (previous.source.layout === layout && this.isSameValue(previous.value.value, value)) return previous.value;
-      return segmentedFieldReducer(previous.value, { type: 'VALUE.SYNC', value }, context).state;
+      return toSyncedState(previous.value, value, context);
     },
   });
 
@@ -325,13 +325,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
    */
   override reset(): void {
     super.reset();
-    this.segmentState.set(
-      segmentedFieldReducer(
-        this.segmentState(),
-        { type: 'VALUE.SYNC', value: this.coercedValue() },
-        untracked(this.context),
-      ).state,
-    );
+    this.showValueAgain();
   }
 
   /** Called for each `edge` effect of the engine: focus stayed because no segment lies further on. A block with two fields moves it. */
@@ -393,6 +387,10 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
 
   protected restoreMount(event: Event): void {
     this.dispatch({ type: 'FORM.RESET', value: this.mountValue }, event);
+  }
+
+  protected override showValueAgain(): void {
+    this.segmentState.set(toSyncedState(this.segmentState(), this.coercedValue(), untracked(this.context)));
   }
 
   protected onFocusIn(event: FocusEvent): void {

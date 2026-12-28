@@ -1,6 +1,10 @@
 import { coerceDate } from '@cocokits/cdk/date';
 import { isFocused } from '@cocokits/cdk/focus';
-import type { SegmentedFieldState } from '@cocokits/machines/date-field';
+import {
+  segmentedFieldReducer,
+  type SegmentedFieldContext,
+  type SegmentedFieldState,
+} from '@cocokits/machines/date-field';
 
 /** Whether two values are the same time, or are both empty. */
 export const sameTime = (a: Date | null, b: Date | null): boolean => a?.getTime() === b?.getTime();
@@ -27,6 +31,15 @@ export function takesInput(event: InputEvent): boolean {
   if (event.isComposing) return false;
   event.preventDefault();
   return isFocused(event.currentTarget as Element);
+}
+
+/** The state that shows a value, without what was half-typed. It reports nothing. */
+export function toSyncedState(
+  state: SegmentedFieldState,
+  value: Date | null,
+  context: SegmentedFieldContext,
+): SegmentedFieldState {
+  return segmentedFieldReducer(state, { type: 'VALUE.SYNC', value }, context).state;
 }
 
 /** The state that the parts show. The engine counts a focused segment as focus of the field, so a field that shows no focus leaves it out. */

@@ -478,7 +478,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
     this.valueChangeDetails.emit({ value: copy(next), reason: 'user', event });
   }
 
-  private showValueAgain(): void {
+  protected override showValueAgain(): void {
     this.draft.set(createRangeDraft(untracked(this.valueNow)));
     this.fields().forEach((field) => {
       field.reset();
