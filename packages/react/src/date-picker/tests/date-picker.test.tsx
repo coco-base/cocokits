@@ -323,6 +323,30 @@ describe('DatePicker calendar inputs', () => {
     expect(calendar.getAttribute('data-view')).toBe('year');
   });
 
+  it.each([
+    { name: 'Date picker', ui: <Picker defaultFocusedValue="1990-06-15" defaultView="month" /> },
+    { name: 'Date range picker', ui: <RangePicker defaultFocusedValue="1990-06-15" defaultView="month" /> },
+  ])('opens the popup of a $name on defaultFocusedValue and defaultView, each time it opens', async ({ ui }) => {
+    const user = userEvent.setup();
+    const shownMonth = (): (string | null)[] => [
+      must(document.querySelector('.cck-calendar')).getAttribute('data-view'),
+      must(document.querySelector('.cck-calendar__heading')).textContent,
+    ];
+    render(ui);
+    await user.click(trigger());
+    await frames();
+    expect(shownMonth()).toEqual(['month', '1990']);
+    await user.click(must(document.querySelector<HTMLElement>('.cck-calendar__next-trigger')));
+    await user.click(must(document.querySelector<HTMLElement>('[data-value="1991-03-01"]')));
+    expect(shownMonth()).toEqual(['day', 'March 1991']);
+    await user.keyboard('{Escape}');
+    await frames();
+    expect(content()).toBeNull();
+    await user.click(trigger());
+    await frames();
+    expect(shownMonth()).toEqual(['month', '1990']);
+  });
+
   it('draws a range calendar in a range picker', async () => {
     const user = userEvent.setup();
     render(<RangePicker defaultValue={{ start: '2026-12-05', end: '2026-12-12' }} numberOfMonths={2} />);
