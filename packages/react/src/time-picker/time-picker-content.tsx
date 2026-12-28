@@ -36,7 +36,7 @@ function TimePickerContentLayer({
   ref,
   ...rest
 }: TimePickerContentProps): ReactElement {
-  const { open, trigger, root, anchor, contentRef, setMounted, send, parts, theme } =
+  const { open, trigger, root, anchor, contentRef, setMounted, send, holdFocusOut, parts, theme } =
     useTimePickerContext('TimePicker.Content');
   const direction = useDirection();
   const parentLayer = useContext(DismissLayerContext);
@@ -60,22 +60,17 @@ function TimePickerContentLayer({
       trigger: () => trigger,
       inside: () => [root, anchor, contentRef.current],
       parent: () => parentLayer?.current ?? null,
-      escape: (intent) => {
-        send({ type: 'LIST.DISMISS', reason: 'escape', event: intent.event });
-        return true;
-      },
-      press: (intent) => {
-        send({ type: 'LIST.DISMISS', reason: 'outside-press', event: intent.event });
-        return true;
-      },
-      holdFocusOut: () => undefined,
+      // `onOpenChange` can refuse with `details.cancel()`: the layers below then stay open as well.
+      escape: (intent) => send({ type: 'LIST.DISMISS', reason: 'escape', event: intent.event }),
+      press: (intent) => send({ type: 'LIST.DISMISS', reason: 'outside-press', event: intent.event }),
+      holdFocusOut,
     });
     layerRef.current = layer;
     return () => {
       stop();
       layerRef.current = null;
     };
-  }, [open, trigger, root, anchor, contentRef, parentLayer, send]);
+  }, [open, trigger, root, anchor, contentRef, parentLayer, send, holdFocusOut]);
 
   useIsomorphicLayoutEffect(() => {
     if (!open || !contentRef.current) return undefined;
@@ -127,6 +122,9 @@ function TimePickerContentImpl(props: TimePickerContentProps): ReactElement {
  * as wide as it. It flips and shifts to stay in view and reports where it is as `data-side` and `data-align`. DOM
  * focus stays where it is, and the highlighted option is the `aria-activedescendant` of the trigger. Without children
  * it draws one option for each time of the generated list or of `options`.
+ *
+ * To keep the list open after Escape, a press outside or a choice, call `details.cancel()` in `onOpenChange` of the
+ * root. A focus leave always closes it.
  *
  * @example
  * <TimePicker.Content side="bottom" align="start" />

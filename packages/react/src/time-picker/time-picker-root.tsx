@@ -15,6 +15,7 @@ import {
   type TimePickerTransition,
 } from '@cocokits/machines/time-picker';
 import { useLocale, useThemeAttrs } from '@cocokits/react-core';
+import { uncancelable } from '../internal/cancelable-change-details';
 import { isDevelopment } from '../internal/dev';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
@@ -101,6 +102,7 @@ function TimePickerRootImpl({
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
   const partsRef = useRef<TimePickerParts | null>(null);
+  const focusOutHeld = useRef(false);
 
   const handle = useSegmentedField<'option'>({
     componentName: 'TimePicker',
@@ -132,7 +134,7 @@ function TimePickerRootImpl({
     onFocus,
     // Focus left the segments and the trigger: an open list closes without a choice.
     onBlur: (event) => {
-      send({ type: 'LIST.DISMISS', reason: 'blur', event: event.nativeEvent });
+      if (!focusOutHeld.current) send({ type: 'LIST.DISMISS', reason: 'blur', event: event.nativeEvent });
       onBlur?.(event);
     },
     // Alt+ArrowDown and Escape are the picker's; every other key is the engine's.
@@ -159,8 +161,16 @@ function TimePickerRootImpl({
     options !== undefined && createTimePickerState({ ...props, optionConfig: undefined }).listItems().length === 0;
   // A list without an option closes like a locked one: nothing is reported, and a bound `open` opens it once it has one.
   const [openModel, setOpenModel, setOpenQuiet] = useLockableOpen<TimePickerOpenChangeDetails>(
-    { open, defaultOpen, onOpenChange },
-    { name: 'TimePicker', locked: !interactive || noOption },
+    {
+      open,
+      defaultOpen,
+      onOpenChange: onOpenChange
+        ? (next, details) => {
+            onOpenChange(next, details.reason === 'blur' ? uncancelable(details) : details);
+          }
+        : undefined,
+    },
+    { name: 'TimePicker', locked: !interactive || noOption, cancelable: true },
   );
   const isOpen = openModel && !refused;
   const presence = useTimePickerPresence(isOpen);
@@ -176,49 +186,70 @@ function TimePickerRootImpl({
   // machine knows: a second request before the next render (Escape reaches the layer and the key handler) sees it.
   const latest = useRef({ state, handle, trigger, onOptionSelected, open: false });
 
-  /** Opens or closes the list: a change by the user is reported, a close by a lock is not. */
+  /**
+   * Opens or closes the list: a change by the user is reported, a close by a lock is not. Returns `false` when
+   * `onOpenChange` refused the change.
+   */
   const changeOpen = useCallback(
-    ({ open: isNowOpen, reason }: NonNullable<TimePickerTransition['open']>, event: Event | null, now: Date): void => {
+    (
+      { open: isNowOpen, reason }: NonNullable<TimePickerTransition['open']>,
+      event: Event | null,
+      now: Date,
+    ): boolean => {
       const current = latest.current;
       latest.current = { ...current, open: isNowOpen };
       if (isTriggerLocked(current.trigger)) {
         // The user did not ask for this close, so it is not reported.
         setRefused(true);
         setOpenQuiet(false);
-        return;
+        return true;
+      }
+      if (!setOpenModel(isNowOpen, { reason, event })) {
+        latest.current = { ...latest.current, open: current.open };
+        return false;
       }
       // The new date also causes a render when the parent ignores the request: the model then decides again.
       setToday(now);
       setRefused(false);
-      setOpenModel(isNowOpen, { reason, event });
+      return true;
     },
     [setOpenModel, setOpenQuiet],
   );
 
+  /** The highlight, the scroll to it and the focus that an event asks for. */
+  const applyView = useCallback(({ highlight, reveal: isRevealed, focus }: TimePickerTransition): void => {
+    if (highlight !== undefined) setHighlighted(highlight ?? undefined);
+    if (isRevealed === true) setReveal((tick) => tick + 1);
+    if (focus === 'trigger') latest.current.trigger?.focus();
+  }, []);
+
+  /** Runs a machine event. Returns `false` only when `onOpenChange` refused the open or the close. */
   const send = useCallback(
-    (event: TimePickerEvent): void => {
+    (event: TimePickerEvent): boolean => {
       const current = latest.current;
       const now = new Date();
       const { state: rendered } = current;
       const context = isTriggerLocked(current.trigger) ? { ...rendered.context, disabled: true } : rendered.context;
       const next = transitionTimePicker({ ...rendered, context, open: current.open, today: now }, event);
-      if (next === null) return;
-      if (next.highlight !== undefined) setHighlighted(next.highlight ?? undefined);
-      if (next.reveal === true) setReveal((tick) => tick + 1);
+      if (next === null) return true;
       if (next.value !== undefined) current.handle.setValue(next.value, 'option');
-      if (next.open) {
-        changeOpen(next.open, eventOf(event), now);
-      } else if (event.type === 'OPEN.SYNC' && event.open) {
+      // A refused change leaves the list, the highlight and the focus as they are; a choice still counts.
+      const accepted = next.open === undefined || changeOpen(next.open, eventOf(event), now);
+      if (accepted) applyView(next);
+      if (next.open === undefined && event.type === 'OPEN.SYNC' && event.open) {
         // Opened from code: the day of the choice is read now, as on an open from the picker.
         setToday(now);
         setRefused(false);
       }
-      if (next.focus === 'trigger') current.trigger?.focus();
       // A new date, so the author cannot change the value through it.
       if (next.chosen) current.onOptionSelected?.({ value: new Date(next.chosen) });
+      return accepted;
     },
-    [changeOpen],
+    [changeOpen, applyView],
   );
+  const holdFocusOut = useCallback((hold: boolean): void => {
+    focusOutHeld.current = hold;
+  }, []);
   const parts = useTimePickerParts(state, send);
   useIsomorphicLayoutEffect(() => {
     partsRef.current = parts;
@@ -297,6 +328,7 @@ function TimePickerRootImpl({
     setMounted: presence.setMounted,
     setTrigger,
     send,
+    holdFocusOut,
   };
   const rootAttrs = mergeProps(
     {

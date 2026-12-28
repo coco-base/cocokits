@@ -12,6 +12,7 @@ import type {
   TimePickerValueReason,
 } from '@cocokits/machines/time-picker';
 import type { ChangeDetails } from '@cocokits/shared';
+import type { CancelableChangeDetails } from '../internal/cancelable-change-details';
 import type {
   SegmentedFieldBaseProps,
   SegmentedFieldElement,
@@ -49,8 +50,11 @@ export interface TimePickerOptionSelectedDetails {
   readonly value: Date;
 }
 
-/** What `onOpenChange` receives besides the new state: the `reason` and the `event` behind the change. */
-export type TimePickerOpenChangeDetails = ChangeDetails<TimePickerOpenReason>;
+/**
+ * What `onOpenChange` receives besides the new state: the `reason`, the `event` behind the change and `cancel()` to
+ * refuse the change. A close with the reason `'blur'` cannot be refused.
+ */
+export type TimePickerOpenChangeDetails = CancelableChangeDetails<TimePickerOpenReason>;
 
 /**
  * The root props that the function form of `render` receives: the native props merged with the props of the picker.
@@ -135,10 +139,17 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
    * because it gets one, does not call it either.
    *
    * @remarks
-   * It receives the new state and a details object with the `reason` and the `event`.
+   * It receives the new state and a details object with the `reason`, the `event` and `cancel()`. Call
+   * `details.cancel()` to keep the list as it is. A close with the reason `'blur'` cannot be refused. When you refuse
+   * the close after a choice (`'select'`), the value still changes and `onOptionSelected` is still called.
    *
    * @example
-   * <TimePicker.Root aria-label="Start" onOpenChange={(open) => console.log(open)} />
+   * <TimePicker.Root
+   *   aria-label="Start"
+   *   onOpenChange={(open, details) => {
+   *     if (!open && details.reason === 'select') details.cancel();
+   *   }}
+   * />
    * @cckSemantic time-picker.openChange
    */
   readonly onOpenChange?: ((open: boolean, details: TimePickerOpenChangeDetails) => void) | undefined;

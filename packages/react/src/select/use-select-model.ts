@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { SelectOpenReason, SelectValueReason } from '@cocokits/machines/select';
+import { uncancelable } from '../internal/cancelable-change-details';
 import { useControllableState } from '../internal/use-controllable-state';
 import type { SelectChangeDetails, SelectOpenChangeDetails, SelectRootProps } from './select.types';
 
@@ -25,11 +26,6 @@ export interface SelectModel<T> {
   readonly setOpen: (next: boolean, details: { reason: SelectOpenReason; event: Event | null }) => boolean;
   /** Changes the open state the Select keeps itself, without a call of `onOpenChange`; a controlled `open` stays. */
   readonly setOpenQuietly: (next: boolean) => void;
-}
-
-/** Details whose `cancel()` has no effect: a focus-out close cannot be refused. */
-function uncancelable(details: SelectOpenChangeDetails): SelectOpenChangeDetails {
-  return { reason: details.reason, event: details.event, cancel: () => undefined, isCanceled: false };
 }
 
 /**

@@ -36,8 +36,13 @@ export interface TimePickerContextValue {
   readonly setMounted: (mounted: boolean) => void;
   /** The ref callback that attaches the trigger to the Root. */
   readonly setTrigger: (node: HTMLElement | null) => void;
-  /** Sends a machine event. */
-  readonly send: (event: TimePickerEvent) => void;
+  /** Sends a machine event; `false` when `onOpenChange` refused the open or the close. */
+  readonly send: (event: TimePickerEvent) => boolean;
+  /**
+   * Holds the close that a focus change causes, while a press outside is being decided: a tap moves the focus before
+   * the list hears of the press.
+   */
+  readonly holdFocusOut: (hold: boolean) => void;
 }
 
 /** The context of the Root. */
