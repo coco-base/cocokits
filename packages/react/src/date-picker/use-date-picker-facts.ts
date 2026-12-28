@@ -127,13 +127,18 @@ export function useDatePickerEvents(input: DatePickerEventsInput): {
 } {
   const { visit, range, getRoot, open, value, tracked, setDraft } = input;
   const isInside = (node: EventTarget | null): boolean => node instanceof Node && getRoot()?.contains(node) === true;
+  /** Whether the event comes from a closed popup whose visit has ended: its exit animation can keep the focused day. */
+  const isAfterVisit = (event: FocusEvent<HTMLElement>): boolean =>
+    !open && !visit.current.returns && !isInside(event.target);
   return {
     onFocus: (event) => {
+      if (isAfterVisit(event)) return;
       visit.current.enter(event, isInside, () => input.onFocus?.(event));
       // The closing popup takes the focus away, and React tells nothing about it.
       if (!isInside(event.target)) visit.current.returns = true;
     },
     onBlur: (event) => {
+      if (isAfterVisit(event)) return;
       // The popup is open, or it has just closed and its focused day was removed.
       if (open || (event.relatedTarget === null && !isInside(event.target))) {
         visit.current.returns = true;

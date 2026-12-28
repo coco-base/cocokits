@@ -114,3 +114,73 @@ describe('onFocus and onBlur of a date or time control', () => {
     expectVisits(1, 0);
   });
 });
+
+describe.each(pickerRows.filter(({ name }) => name.startsWith('Date')))(
+  'the exit animation of the popup of the $name',
+  ({ control }) => {
+    /** Opens the popup, locks the picker and ends the visit; the day stays until `unlock`. */
+    const closeByLock = async () => {
+      const ref = createRef<ControlElement>();
+      const view = (disabled: boolean) =>
+        strict(
+          <>
+            {control({ onFocus, onBlur, disabled }, ref)}
+            <button type="button">After</button>
+          </>,
+        );
+      const { rerender } = render(view(false));
+      await userEvent.setup().click(trigger());
+      await act(frames);
+      const day = document.activeElement as HTMLElement;
+      const content = must(day.closest<HTMLElement>('[class*="-picker__content"]'));
+      let finish = (): void => undefined;
+      const finished = new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      const exit = {
+        finished,
+        animationName: 'exit',
+        playState: 'running',
+        effect: { getComputedTiming: () => ({ endTime: 300 }) },
+      } as unknown as Animation;
+      content.getAnimations = () => [exit];
+      rerender(view(true));
+      await act(frames);
+      expect(day.isConnected).toBe(true);
+      expectVisits(1, 1);
+      const unlock = async (): Promise<void> => {
+        finish();
+        await act(frames);
+        expect(day.isConnected).toBe(false);
+        rerender(view(false));
+      };
+      return { day, unlock };
+    };
+
+    it('a late event of the removed day does not cost the next visit its focus event', async () => {
+      const { day, unlock } = await closeByLock();
+      act(() => {
+        day.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+      });
+      await unlock();
+      act(() => {
+        spinbuttons()[0].focus();
+      });
+      expectVisits(2, 1);
+    });
+
+    it('a move of the focus from the day to an element outside reports nothing', async () => {
+      const { day, unlock } = await closeByLock();
+      expect(document.activeElement).toBe(day);
+      act(() => {
+        after().focus();
+      });
+      await unlock();
+      expectVisits(1, 1);
+      act(() => {
+        spinbuttons()[0].focus();
+      });
+      expectVisits(2, 1);
+    });
+  },
+);
