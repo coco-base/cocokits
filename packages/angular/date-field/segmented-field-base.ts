@@ -366,6 +366,16 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
     return this.segmentElements().find((element) => element.getAttribute('role') === 'spinbutton') ?? null;
   }
 
+  protected override onNativeReset(event: Event): void {
+    this.blockedSubmit.set(false);
+    super.onNativeReset(event);
+  }
+
+  protected override clearSubmitted(): void {
+    super.clearSubmitted();
+    this.blockedSubmit.set(false);
+  }
+
   protected restoreMount(event: Event): void {
     this.dispatch({ type: 'FORM.RESET', value: this.mountValue }, event);
   }

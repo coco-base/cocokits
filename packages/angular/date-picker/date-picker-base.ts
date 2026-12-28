@@ -422,6 +422,16 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
     return this.element.querySelector<HTMLElement>('[role="spinbutton"]');
   }
 
+  protected override onNativeReset(event: Event): void {
+    this.blockedSubmit.set(false);
+    super.onNativeReset(event);
+  }
+
+  protected override clearSubmitted(): void {
+    super.clearSubmitted();
+    this.blockedSubmit.set(false);
+  }
+
   protected restoreMount(event: Event): void {
     if (timeKey(this.valueNow()) !== timeKey(this.mountValue)) {
       const value = copy(this.mountValue) as V | null;

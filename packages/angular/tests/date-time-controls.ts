@@ -18,6 +18,8 @@ export interface DateTimeControl {
   readonly make: () => DateTimeValue;
   /** Makes a value after the one of `make`. */
   readonly later: () => DateTimeValue;
+  /** A limit between the two values. */
+  readonly max: Date;
   /** The keys that type the value, one text per field. */
   readonly keys: readonly string[];
 }
@@ -34,32 +36,80 @@ const time = (): Date => new Date(2026, 2, 5, 9, 5);
 
 /** The five controls that are built from the segments of a date or a time. Each value shows one digit in its first segment. */
 export const dateTimeControls: readonly DateTimeControl[] = [
-  { tag: 'cck-date-field', names: 'name="a"', make: day, later: () => new Date(2027, 2, 5), keys: ['03052026'] },
-  { tag: 'cck-time-field', names: 'name="a"', make: time, later: () => new Date(2026, 2, 5, 11, 5), keys: ['0905a'] },
-  { tag: 'cck-date-picker', names: 'name="a"', make: day, later: () => new Date(2027, 2, 5), keys: ['03052026'] },
+  {
+    tag: 'cck-date-field',
+    names: 'name="a"',
+    make: day,
+    later: () => new Date(2027, 2, 5),
+    max: new Date(2026, 11, 31),
+    keys: ['03052026'],
+  },
+  {
+    tag: 'cck-time-field',
+    names: 'name="a"',
+    make: time,
+    later: () => new Date(2026, 2, 5, 11, 5),
+    max: new Date(2026, 2, 5, 10),
+    keys: ['0905a'],
+  },
+  {
+    tag: 'cck-date-picker',
+    names: 'name="a"',
+    make: day,
+    later: () => new Date(2027, 2, 5),
+    max: new Date(2026, 11, 31),
+    keys: ['03052026'],
+  },
   {
     tag: 'cck-date-range-picker',
     names: 'startName="a" endName="b"',
     make: () => ({ start: day(), end: new Date(2026, 2, 9) }),
     later: () => ({ start: day(), end: new Date(2027, 2, 9) }),
+    max: new Date(2026, 11, 31),
     keys: ['03052026', '03092026'],
   },
-  { tag: 'cck-time-picker', names: 'name="a"', make: time, later: () => new Date(2026, 2, 5, 11, 5), keys: ['0905a'] },
+  {
+    tag: 'cck-time-picker',
+    names: 'name="a"',
+    make: time,
+    later: () => new Date(2026, 2, 5, 11, 5),
+    max: new Date(2026, 2, 5, 10),
+    keys: ['0905a'],
+  },
 ];
 
-/** Renders the control in a form, in the `en-US` locale. */
+/**
+ * Renders the control in a form, in the `en-US` locale.
+ *
+ * @remarks `ngNativeValidate` keeps the check of the browser, which Angular forms turn off.
+ */
 export async function renderDateTime(
   { tag, names }: DateTimeControl,
   attrs: string,
   componentProperties: Record<string, unknown> = {},
+  formAttrs = '',
 ): Promise<ComponentFixture<unknown>> {
   const { fixture } = await render(
-    `<form><${tag} aria-label="When" locale="en-US" ${names} ${attrs} /><button type="submit">Send</button></form>`,
+    `<form ngNativeValidate ${formAttrs}><${tag} aria-label="When" locale="en-US" ${names} ${attrs} /><button type="submit">Send</button></form>`,
     { imports, componentProperties },
   );
   await fixture.whenStable();
   return fixture;
 }
+
+/** Tries to submit the form. */
+export async function submitForm(fixture: ComponentFixture<unknown>): Promise<void> {
+  document.forms[0].requestSubmit();
+  // A blocked submit moves the focus in the next task.
+  await new Promise((resolve) => setTimeout(resolve));
+  await fixture.whenStable();
+}
+
+/** Whether the control shows itself as invalid and as submitted. */
+export const blockedLook = (control: DateTimeControl): { invalid: boolean; submitted: boolean } => {
+  const root = rootOf(control);
+  return { invalid: root.hasAttribute('data-invalid'), submitted: root.hasAttribute('data-submitted') };
+};
 
 /** The instance of the control. */
 export function instanceOf(
