@@ -174,7 +174,7 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
 
   /**
    * A function that decides whether a close that the user starts happens. Return `false` to keep the list open. When not set, every close happens.
-   * @remarks It runs after `disableClose`, for the trigger, Escape, a press outside and a choice (`'select'`). A refused choice keeps the list open, but its value is written and reported. It does not run for `close()`, for a change of `opened`, when the picker becomes disabled or read-only, or for a close without a choice that the focus or Tab causes (`'blur'`).
+   * @remarks It runs after `disableClose`, for the trigger, Escape, a press outside and a choice (`'select'`). A refused choice keeps the list open, but its value is written and reported. It does not run for `close()`, for a change of `opened`, or when the picker becomes disabled or read-only. It also does not run for `'blur'`, a close without a choice that the focus or Tab causes.
    * @example
    * <cck-time-picker [closePredicate]="canClose" aria-label="Start" />
    * <!-- In the class: canClose = (details: TimePickerOpenChangeDetails) => details.reason !== 'select'; -->
@@ -184,7 +184,7 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   readonly closePredicate = input<((details: TimePickerOpenChangeDetails) => boolean) | undefined>(undefined);
 
   /**
-   * Emits when the user chooses a time in the list with a click, Enter or Space, also when it is the time the value already has. It sends the new `value`, after `valueChange` and `openedChange`. It also emits when the list stays open.
+   * Emits when the user chooses a time in the list with a click, Enter or Space. It also emits when the value already has this time, and when the list stays open. It sends the new `value`, after `valueChange` and `openedChange`.
    * @remarks Typing, a form reset, a write from your code and a close without a choice do not emit it.
    * @example
    * <cck-time-picker aria-label="Start" (optionSelected)="onChosen($event.value)" />

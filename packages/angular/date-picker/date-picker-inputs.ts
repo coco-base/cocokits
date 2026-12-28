@@ -9,6 +9,12 @@ import type { ChangeDetails } from '@cocokits/shared';
 
 /**
  * Why the popup of a picker opens or closes: a reason of the Popover, or `'select'` when the user picked a day.
+ * @cckValue 'trigger' - The user pressed the trigger.
+ * @cckValue 'close' - The user pressed a `cckPopoverClose` button in the popup.
+ * @cckValue 'escape' - The user pressed Escape.
+ * @cckValue 'outside-press' - The user pressed outside the popup.
+ * @cckValue 'focus-out' - The focus left the popup.
+ * @cckValue 'select' - The user picked a day, or completed a range, and `closeOnSelect` is on.
  */
 export type DatePickerOpenChangeReason = PopoverOpenChangeReason | 'select';
 

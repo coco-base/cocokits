@@ -55,7 +55,7 @@ export class CckRangeCalendar extends CckCalendarBase<DateRange> {
 
   /**
    * Emits after the user picks the second day of a range. It sends the new `value` (a new range), the `reason` and the `event` of the pick.
-   * @remarks It comes after `valueChange`. It never emits when you change the value, and never for the first day, a move of the focus, a page or a change of the view.
+   * @remarks It comes after `valueChange`. It never emits when you change the value. The first day, a move of the focus, a page and a change of the view do not emit it either.
    * @example
    * <cck-range-calendar aria-label="Trip dates" (valueChangeDetails)="onChange($event.value, $event.event)" />
    * <!-- In the class: onChange(value: DateRange, event: Event | null) { console.log(value, event); } -->
