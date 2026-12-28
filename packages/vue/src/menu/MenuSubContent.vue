@@ -11,7 +11,7 @@ import {
   watch,
   type ComponentPublicInstance,
 } from 'vue';
-import { createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
+import { childKeepsFocus, createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
 import { scheduleFocus } from '@cocokits/cdk/focus';
 import { startOverlayPosition, type OverlayAlign, type OverlaySide } from '@cocokits/cdk/positioning';
 import { createPresence } from '@cocokits/cdk/presence';
@@ -150,7 +150,7 @@ watch(
         ? () => undefined
         : scheduleFocus(element.ownerDocument, () => {
             const current = menu.contentElement.value;
-            if (menu.open.value && current) focusInitial(current, asked);
+            if (menu.open.value && current && !childKeepsFocus(layer)) focusInitial(current, asked);
           });
     onCleanup(() => {
       cancelFocus();

@@ -276,7 +276,7 @@ export interface PopoverContentEmits {
   interactOutside: [event: PointerDownOutsideEvent | FocusOutsideEvent];
   /**
    * Emits before the focus moves into the popover on open. Call `preventDefault()` to keep the focus where it is,
-   * or to move it yourself.
+   * or to move it yourself. It does not emit when an inner popover is already open: that one keeps the focus.
    *
    * @example
    * <PopoverContent @open-auto-focus="(event) => { event.preventDefault(); nameInput?.focus(); }">...</PopoverContent>

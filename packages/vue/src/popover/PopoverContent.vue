@@ -12,7 +12,7 @@ import {
   watch,
   type ComponentPublicInstance,
 } from 'vue';
-import { createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
+import { childKeepsFocus, createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
 import {
   captureFocusReturn,
   connectFocusGuards,
@@ -247,7 +247,7 @@ watch(
     ownLayer.value = layer;
     const cancelFocus = scheduleFocus(doc, () => {
       const current = ctx.contentElement.value;
-      if (!ctx.open.value || !current) return;
+      if (!ctx.open.value || !current || childKeepsFocus(layer)) return;
       const event = new Event('focusScope.autoFocusOnMount', { cancelable: true });
       emit('openAutoFocus', event);
       if (!event.defaultPrevented) focusFirst(current);

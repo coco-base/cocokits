@@ -12,7 +12,7 @@ import {
   watch,
   type ComponentPublicInstance,
 } from 'vue';
-import { createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
+import { childKeepsFocus, createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
 import { captureFocusReturn, connectFocusGuards, scheduleFocus } from '@cocokits/cdk/focus';
 import { startOverlayPosition, type OverlayAlign, type OverlaySide } from '@cocokits/cdk/positioning';
 import { createPresence } from '@cocokits/cdk/presence';
@@ -142,6 +142,7 @@ onBeforeUnmount(() => {
 function focusInitial(content: HTMLElement): void {
   const initial = ctx.initial.value;
   ctx.initial.value = 'first';
+  if (childKeepsFocus(ownLayer.value)) return;
   const target = (initial === 'last' ? ctx.items.value.at(-1) : ctx.items.value[0])?.element ?? content;
   target.focus();
 }
