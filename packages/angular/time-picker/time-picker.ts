@@ -74,12 +74,10 @@ export type TimePickerChangeDetails = ChangeDetails<TimePickerChangeReason> & {
   readonly value: Date | null;
 };
 
-/** What the `selected` output sends: the time the user chose, and the picker. */
-export interface CckTimePickerSelected {
-  /** The value after the choice: a new Date. */
+/** What the `optionSelected` output sends: the time that the user chose in the list. */
+export interface TimePickerOptionSelectedDetails {
+  /** The value after the choice: a new `Date`, on the day the value had. */
   readonly value: Date;
-  /** The picker that the user chose in. */
-  readonly source: CckTimePicker;
 }
 
 /**
@@ -146,14 +144,14 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   readonly openedChange = output<boolean>();
 
   /**
-   * Emits when the user chooses a time in the list, also when it is the time the value already has. It sends the new `value` and the picker as `source`.
+   * Emits when the user chooses a time in the list with a click, Enter or Space, also when it is the time the value already has. It sends the new `value`, after `valueChange` and `openedChange`. It also emits when the list stays open.
+   * @remarks Typing, a form reset, a write from your code and a close without a choice do not emit it.
    * @example
-   * <cck-time-picker aria-label="Start" (selected)="onChosen($event.value)" />
+   * <cck-time-picker aria-label="Start" (optionSelected)="onChosen($event.value)" />
    * <!-- In the class: onChosen(value: Date) { console.log(value); } -->
-   * @cckParity Only this framework has this member. The change details carry the reason 'option' for a choice.
-   * @cckSemantic none
+   * @cckSemantic time-picker.optionSelected
    */
-  readonly selected = output<CckTimePickerSelected>();
+  readonly optionSelected = output<TimePickerOptionSelectedDetails>();
 
   /**
    * The smallest unit the picker shows. When not set, the Time field config gives it, then `'minute'`.
@@ -413,7 +411,7 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
       if (byUser) this.openedChange.emit(next.open.open);
     }
     if (next.reveal) this.revealTick.update((tick) => tick + 1);
-    if (next.chosen !== undefined) this.selected.emit({ value: next.chosen, source: this });
+    if (next.chosen !== undefined) this.optionSelected.emit({ value: new Date(next.chosen) });
     if (next.focus === 'trigger') this.triggerRef()?.nativeElement.focus();
     return true;
   };

@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { render, screen, waitFor, type RenderResult } from '@testing-library/angular';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { expect } from 'vitest';
-import { CckTimePickerImports, type CckTimePickerSelected, type TimePickerChangeDetails } from '../index';
+import { CckTimePickerImports, type TimePickerOptionSelectedDetails, type TimePickerChangeDetails } from '../index';
 import { trigger } from './fixtures';
 
 type OptionConfig = (o: { value: Date; label: string }) => { disabled?: boolean };
@@ -24,7 +24,7 @@ type OptionConfig = (o: { value: Date; label: string }) => { disabled?: boolean 
       [readonly]="readonly()"
       (openedChange)="opens.push($event)"
       (valueChangeDetails)="changes.push($event)"
-      (selected)="chosen.push($event)"
+      (optionSelected)="chosen.push($event)"
     /><button type="button">Outside</button>`,
 })
 export class PickerHost {
@@ -39,7 +39,7 @@ export class PickerHost {
   readonly readonly = signal(false);
   readonly opens: boolean[] = [];
   readonly changes: TimePickerChangeDetails[] = [];
-  readonly chosen: CckTimePickerSelected[] = [];
+  readonly chosen: TimePickerOptionSelectedDetails[] = [];
 }
 
 export interface Picker {

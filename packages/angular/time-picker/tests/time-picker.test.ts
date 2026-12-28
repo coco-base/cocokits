@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CckTimePicker,
   CckTimePickerImports,
-  type CckTimePickerSelected,
+  type TimePickerOptionSelectedDetails,
   type TimePickerChangeDetails,
 } from '../index';
 import { activeText, must, optionTexts, root, segment, stubOverlay, trigger } from './fixtures';
@@ -25,7 +25,7 @@ import { activeText, must, optionTexts, root, segment, stubOverlay, trigger } fr
       [disabled]="disabled()"
       [readonly]="readonly()"
       (valueChangeDetails)="changes.push($event)"
-      (selected)="chosen.push($event)"
+      (optionSelected)="chosen.push($event)"
     />
     <button id="outside">Outside</button>`,
 })
@@ -42,7 +42,7 @@ class Host {
   readonly disabled = signal(false);
   readonly readonly = signal(false);
   readonly changes: TimePickerChangeDetails[] = [];
-  readonly chosen: CckTimePickerSelected[] = [];
+  readonly chosen: TimePickerOptionSelectedDetails[] = [];
 }
 
 const setup = async (setValue?: Date | null) => {
@@ -128,7 +128,7 @@ describe('Time picker choice', () => {
     expect(host.value()).toEqual(new Date(2026, 11, 5, 10, 0, 20));
   });
 
-  it('does not report a change when the chosen time is the selected one, but fires selected', async () => {
+  it('does not report a change when the chosen time is the selected one, but reports the option', async () => {
     const { user, host } = await setup(new Date(2026, 11, 5, 9, 30, 45));
     await user.click(trigger());
     await waitFor(() => {
