@@ -57,7 +57,7 @@ import {
 import type { FormFieldControlState } from '@cocokits/machines/form-field';
 import type { ValueChangeDetails } from '@cocokits/shared';
 import { visuallyHiddenStyleText } from '@cocokits/utils';
-import { injectDatePickerConfig } from './date-picker-config';
+import { injectDatePickerConfig, injectPopupSide } from './date-picker-config';
 import { copy, coerceValue } from './date-picker-values';
 import type { DatePickerHost } from './date-picker-host';
 import { CckDatePickerField } from './date-picker-field';
@@ -145,6 +145,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
     closeOnSelect: this.closeOnSelect(),
     labels: this.labels(),
   }));
+  protected readonly popupSide = injectPopupSide(() => this.side());
   private readonly fieldConfig = injectDateFieldConfig();
   private readonly calendarConfig = injectCalendarConfig(() => ({
     dayConfig: this.dayConfig(),
@@ -192,7 +193,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
       isDateUnavailable: this.isDateUnavailable(),
       dayConfig: this.calendarConfig().dayConfig,
       open: this.openState(),
-      side: this.side(),
+      side: this.popupSide(),
       align: this.align(),
       generatedId: this.generatedId(),
       ariaLabel: this.ariaLabel(),
