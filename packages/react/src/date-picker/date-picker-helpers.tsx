@@ -77,19 +77,21 @@ export function ownRest(props: object): Record<string, unknown> {
  * @param range - Whether the picker is a range picker.
  * @param position - The field.
  * @param which - The first or the last editable segment.
+ * @param options - The options of the native `focus()`.
  */
 export function focusFieldSegment(
   root: HTMLElement | null,
   range: boolean,
   position: DatePickerPosition,
   which: 'first' | 'last',
+  options?: FocusOptions,
 ): void {
   const field = root?.querySelector<HTMLElement>(
     range ? `[data-position="${position}"]` : `.${datePickerAnatomy.classes.field}`,
   );
   const spinbuttons = field?.querySelectorAll<HTMLElement>('[role="spinbutton"]');
   if (spinbuttons === undefined || spinbuttons.length === 0) return;
-  spinbuttons[which === 'first' ? 0 : spinbuttons.length - 1].focus();
+  spinbuttons[which === 'first' ? 0 : spinbuttons.length - 1].focus(options);
 }
 
 /**

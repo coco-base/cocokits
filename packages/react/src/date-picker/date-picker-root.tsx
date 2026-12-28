@@ -101,8 +101,8 @@ function DatePickerRootBody({
   const cannotOpen = getTriggerProps(machine).disabled === true;
   const [open, setOpen] = useLockableOpen(props, { name: componentName, locked: cannotOpen, cancelable: true });
   const openMachine = { ...machine, open };
-  const focusSegment = (position: DatePickerPosition, which: 'first' | 'last'): void => {
-    focusFieldSegment(rootRef.current, range, position, which);
+  const focusSegment = (position: DatePickerPosition, which: 'first' | 'last', options?: FocusOptions): void => {
+    focusFieldSegment(rootRef.current, range, position, which, options);
   };
   // The description of the picker reaches each segment: the field's own ids are not given to a field.
   const rootFacts = getRootProps(openMachine, getDatePickerFacts([], null, openMachine));
@@ -150,8 +150,8 @@ function DatePickerRootBody({
   });
 
   const handleRef = useControlHandle<HTMLElement>({
-    focus: () => {
-      focusSegment('start', 'first');
+    focus: (options) => {
+      focusSegment('start', 'first', options);
     },
     reset: () => {
       tracked.clear();
