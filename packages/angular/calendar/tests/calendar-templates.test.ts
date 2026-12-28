@@ -173,13 +173,11 @@ describe('Calendar own names', () => {
     expect(names()).toEqual(['own', 'own', 'own', 'own']);
     await rerender({ componentProperties: { own: 'changed' } });
     expect(names()).toEqual(['changed', 'changed', 'changed', 'changed']);
+    const computed = ['Config', 'Next month', 'December 2026, choose month and year', 'Monday, December 7, 2026'];
     await rerender({ componentProperties: { own: undefined } });
-    expect(names()).toEqual([
-      'Config',
-      'Next month',
-      'December 2026, choose month and year',
-      'Monday, December 7, 2026',
-    ]);
+    expect(names()).toEqual(computed);
+    await rerender({ componentProperties: { own: '' } });
+    expect(names()).toEqual(computed);
   });
 
   it('takes the written aria-label of a cell button', async () => {

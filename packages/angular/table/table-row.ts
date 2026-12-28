@@ -137,7 +137,7 @@ export class CckTableRow {
     '[attr.aria-expanded]': 'props()["aria-expanded"]',
     '[attr.aria-controls]': 'props()["aria-controls"] ?? null',
     '[attr.aria-label]': 'props()["aria-label"] ?? null',
-    '[attr.aria-labelledby]': 'ariaLabelledBy() ?? null',
+    '[attr.aria-labelledby]': 'ariaLabelledBy() || null',
     '[attr.disabled]': 'props().disabled ? "" : null',
     '[attr.data-expanded]': 'props()["data-expanded"] ?? null',
     '[attr.data-disabled]': 'props()["data-disabled"] ?? null',

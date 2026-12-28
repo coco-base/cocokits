@@ -13,7 +13,7 @@ import { injectCckCalendar } from './calendar-base';
   host: {
     '[class]': 'props().class',
     '[attr.type]': 'props().type',
-    '[attr.aria-label]': 'ariaLabel() ?? props()["aria-label"]',
+    '[attr.aria-label]': 'ariaLabel() || props()["aria-label"]',
     '[attr.aria-disabled]': 'props()["aria-disabled"]',
     '[attr.disabled]': 'props().disabled ? "" : null',
     '[attr.data-disabled]': 'props()["data-disabled"]',

@@ -52,7 +52,7 @@ function injectCell(): Signal<CalendarCellState> {
     '[class]': 'props().class',
     '[attr.type]': 'props().type',
     '[attr.tabindex]': 'props().tabIndex',
-    '[attr.aria-label]': 'ariaLabel() ?? props()["aria-label"]',
+    '[attr.aria-label]': 'ariaLabel() || props()["aria-label"]',
     '[attr.aria-current]': 'props()["aria-current"]',
     '[attr.aria-disabled]': 'props()["aria-disabled"]',
     '[attr.aria-describedby]': 'props()["aria-describedby"]',

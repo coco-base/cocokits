@@ -42,6 +42,18 @@ describe('Popover title and description', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('is named by its title with an empty aria-labelledby', async () => {
+    await render(
+      `<button [cckPopoverTriggerFor]="popover" [open]="true">Open</button>
+      <ng-template #popover>
+        <cck-popover-content aria-labelledby=""><h2 cckPopoverTitle>Settings</h2></cck-popover-content>
+      </ng-template>`,
+      { imports: [...CckPopoverImports] },
+    );
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.getAttribute('aria-labelledby')).toBe(screen.getByText('Settings').id);
+  });
+
   it('removes the attributes when the parts unmount', async () => {
     const { fixture } = await render(Host);
     const dialog = await screen.findByRole('dialog');

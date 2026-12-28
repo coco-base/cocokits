@@ -30,7 +30,7 @@ const POPOVER_DEFAULTS: Required<CckPopoverConfig> = { side: 'bottom', align: 'c
     '[attr.role]': 'props().role',
     '[attr.aria-modal]': 'props()["aria-modal"]',
     '[attr.tabindex]': 'props().tabIndex',
-    '[attr.aria-labelledby]': 'authorLabelledby ?? props()["aria-labelledby"] ?? null',
+    '[attr.aria-labelledby]': 'authorLabelledby || props()["aria-labelledby"] || null',
     '[attr.aria-describedby]': 'authorDescribedby ?? props()["aria-describedby"] ?? null',
     '[attr.data-state]': 'props()["data-state"]',
     '[attr.data-side]': 'props()["data-side"]',

@@ -66,6 +66,9 @@ describe('cckToastClose with a bound name', () => {
     must(ref.instance).own.set(undefined);
     await settle();
     expect(name()).toBe('Close');
+    must(ref.instance).own.set('');
+    await settle();
+    expect(name()).toBe('Close');
   });
 
   it('follows a bound aria-labelledby, and takes the label of the config again when it goes away', async () => {
@@ -85,6 +88,9 @@ describe('cckToastClose with a bound name', () => {
     await settle();
     expect(names()).toEqual(['changed', null]);
     must(ref.instance).own.set(undefined);
+    await settle();
+    expect(names()).toEqual([null, 'Close']);
+    must(ref.instance).own.set('');
     await settle();
     expect(names()).toEqual([null, 'Close']);
   });

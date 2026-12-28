@@ -25,7 +25,7 @@ import { injectCckToastContext } from './toast-context';
     '[class]': 'props().class',
     '[attr.type]': 'props().type',
     '[attr.aria-label]': 'label()',
-    '[attr.aria-labelledby]': 'ariaLabelledBy() ?? null',
+    '[attr.aria-labelledby]': 'ariaLabelledBy() || null',
   },
   template: `<ng-content><cck-svg-icon [iconName]="iconName()" /></ng-content>`,
 })
@@ -48,9 +48,11 @@ export class CckToastClose {
 
   private readonly context = injectCckToastContext('button[cckToastClose]');
   protected readonly props = computed(() => this.context._parts().close);
-  protected readonly label = computed(
-    () => this.ariaLabel() ?? (this.ariaLabelledBy() === undefined ? this.props()['aria-label'] : null),
-  );
+  protected readonly label = computed(() => {
+    const own = this.ariaLabel();
+    if (own) return own;
+    return this.ariaLabelledBy() ? null : this.props()['aria-label'];
+  });
   protected readonly iconName = injectPartIconName(toastAnatomy.block, 'close');
 
   constructor() {

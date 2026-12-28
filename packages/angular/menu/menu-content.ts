@@ -17,7 +17,7 @@ import { injectCckMenu } from './menu-inject';
     '[id]': 'props().id',
     '[attr.role]': 'props().role',
     '[attr.tabindex]': 'props().tabIndex',
-    '[attr.aria-labelledby]': 'authorLabelledby ?? props()["aria-labelledby"] ?? null',
+    '[attr.aria-labelledby]': 'authorLabelledby || props()["aria-labelledby"] || null',
     '[attr.data-state]': 'props()["data-state"]',
     '[attr.data-side]': 'props()["data-side"]',
     '[attr.data-align]': 'props()["data-align"]',
@@ -62,7 +62,7 @@ export abstract class CckMenuContentBase {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     this.authorLabelledby = element.getAttribute('aria-labelledby');
     // A name the author wrote on the content wins over the trigger's. A bound name appears after the first render.
-    const hasName = (): boolean => element.hasAttribute('aria-label') || this.authorLabelledby !== null;
+    const hasName = (): boolean => Boolean(element.getAttribute('aria-label')) || Boolean(this.authorLabelledby);
     const named = signal(hasName());
     const ready = signal(false);
     const registration = {
