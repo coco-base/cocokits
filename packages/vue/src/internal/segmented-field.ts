@@ -31,7 +31,7 @@ import {
   type SegmentedFieldEvent,
   type SegmentedFieldKey,
 } from '@cocokits/machines/date-field';
-import { formFieldStateAttrs } from '@cocokits/machines/form-field';
+import { formFieldStateAttrs, resolveFormFieldState } from '@cocokits/machines/form-field';
 import { useFormParticipation } from '@cocokits/vue-core';
 import { useFormFieldContext } from './form-field-context';
 import { formHiddenInputs } from './form-hidden-inputs';
@@ -131,14 +131,16 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
 
   const context = computed<SegmentedFieldContext>(() => {
     const own = args.context();
+    const disabled = own.disabled === true || participation.fieldsetDisabled.value;
     return {
       ...own,
-      disabled: own.disabled === true || participation.fieldsetDisabled.value,
+      disabled,
       invalid: own.invalid === true || blocked.value,
       touched: own.touched ?? touchedState.value,
       dirty: own.dirty ?? dirtyState.value,
       submitted: (own.submitted ?? participation.submitted.value) || blocked.value,
-      focused: focused.value,
+      // A disabled field shows no focus. The visit goes on until the browser takes the focus away.
+      focused: focused.value && !resolveFormFieldState(field?.own.value, { disabled }).disabled,
       value: modelDate.value,
       generatedId,
       field: field
@@ -167,7 +169,11 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     ).state;
   });
 
-  const parts = computed(() => getSegmentedFieldProps(state.value, context.value));
+  // The engine also counts a focused segment as focus of the field.
+  const shownState = computed(() =>
+    context.value.focused === true || state.value.focused === null ? state.value : { ...state.value, focused: null },
+  );
+  const parts = computed(() => getSegmentedFieldProps(shownState.value, context.value));
   const segments = computed(() => getFieldSegments(state.value, context.value));
   useUnnamedWarning(args.componentName, rootElement, { fix: NAME_FIX });
 
@@ -364,7 +370,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       dispatch({ type: 'VALUE.SET', value, reason });
     },
     registerInside,
-    state,
+    state: shownState,
     context,
     fieldsetDisabled: participation.fieldsetDisabled,
     anchor: computed(() => (primary.value ? (field?.inputWrapper.value ?? null) : null)),

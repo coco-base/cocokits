@@ -132,10 +132,10 @@ export function useDatePickerRoot(
   });
   const disabled = computed(() => props.disabled === true || participation.fieldsetDisabled.value);
   // By the picker itself or by its FormField. The machine reads `open`, so it cannot be asked.
-  const cannotOpen = computed(() => {
-    const state = resolveFormFieldState(field?.own.value, { disabled: disabled.value, readOnly: props.readonly });
-    return state.disabled || state.readOnly;
-  });
+  const access = computed(() =>
+    resolveFormFieldState(field?.own.value, { disabled: disabled.value, readOnly: props.readonly }),
+  );
+  const cannotOpen = computed(() => access.value.disabled || access.value.readOnly);
   const { open, setOpen } = useDatePickerOpen(props, cannotOpen);
 
   const machine = computed<DatePickerMachineContext>(() => ({
@@ -167,7 +167,8 @@ export function useDatePickerRoot(
     touched: props.touched ?? tracked.touched.value,
     dirty: props.dirty ?? tracked.dirty.value,
     submitted: (props.submitted ?? participation.submitted.value) || tracked.blocked.value,
-    focused: tracked.focused.value,
+    // A disabled picker shows no focus. The visit goes on until the browser takes the focus away.
+    focused: tracked.focused.value && !access.value.disabled,
     hidden: props.hidden,
     open: open.value,
     field: field
