@@ -10,7 +10,7 @@ import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
  *
  * The view trigger opens a page of years, then the months of the year you pick.
  *
- * The value is a model of type `Date | null`. Use `[(selected)]` to read and change it. The calendar keeps the time of the old value when
+ * The value is a model of type `Date | null`. Use `[(value)]` to read and change it. The calendar keeps the time of the old value when
  * the user picks a day. To pick a start and an end day, use `cck-range-calendar`.
  *
  * Name the calendar with `aria-label` or `aria-labelledby` when the page has more than one. The keyboard moves the
@@ -21,7 +21,7 @@ import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
  * the Persian calendar, while the value stays a `Date`. A calendar that is rendered ahead of time must set `startAt` or a
  * value, so the server and the browser show the same month.
  * @example
- * <cck-calendar [(selected)]="date" min="2026-12-01" aria-label="Appointment date" />
+ * <cck-calendar [(value)]="date" min="2026-12-01" aria-label="Appointment date" />
  * <!-- In the class: readonly date = signal(new Date(2026, 11, 5)); -->
  * @example
  * <cck-calendar aria-label="Delivery day">
@@ -59,22 +59,22 @@ import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
 })
 export class CckCalendar extends CckCalendarBase<Date> {
   /**
-   * The selected day, or `null`. Use `[(selected)]` to read and change it, `[selected]` to only set it, or no binding. The user's pick keeps the time of the old value.
-   * @remarks Writing the value from code never emits `selectedChange`. Selecting the selected day again changes nothing.
+   * The selected day, or `null`. Use `[(value)]` to read and change it, `[value]` to only set it, or no binding. The user's pick keeps the time of the old value.
+   * @remarks Writing the value from code never emits `valueChange`. Selecting the selected day again changes nothing.
    * @example
-   * <cck-calendar [(selected)]="date" aria-label="Appointment date" />
+   * <cck-calendar [(value)]="date" aria-label="Appointment date" />
    * <!-- In the class: readonly date = signal<Date | null>(new Date(2026, 11, 5)); -->
    * @cckSemantic calendar.value
    * @cckDefaultDiffers The model has its own start, `null`; there is no separate default input.
    * @defaultValue null
    */
-  readonly selected = model<Date | null>(null);
+  readonly value = model<Date | null>(null);
 
   /**
    * The smallest view, and the view where a pick sets the value: `day` (default), `month` or `year`. With `month` or `year` the user picks a whole month or year and the value is the first day of it.
    * @remarks The view shown is never smaller than `minView`, so `view` set to a smaller view is shown as `minView` and is not changed. With `year` the view trigger does nothing. The pick keeps the time of the old value.
    * @example
-   * <cck-calendar [(selected)]="month" minView="month" aria-label="Report month" />
+   * <cck-calendar [(value)]="month" minView="month" aria-label="Report month" />
    * <!-- In the class: readonly month = signal<Date | null>(null); -->
    * @cckSemantic calendar.minView
    * @cckParity One value event reports a month or year pick; there are no separate month and year events.
@@ -88,7 +88,7 @@ export class CckCalendar extends CckCalendarBase<Date> {
     return this.minView();
   }
 
-  protected setSelected(value: Date): void {
-    this.selected.set(value);
+  protected setValue(value: Date): void {
+    this.value.set(value);
   }
 }

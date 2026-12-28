@@ -12,7 +12,7 @@ describe('Calendar models', () => {
     const user = userEvent.setup();
     const reports: unknown[] = [];
     const value = signal<Date | null>(new Date(2026, 11, 5));
-    const { fixture } = await render(`<cck-calendar [selected]="value()" (selectedChange)="reports.push($event)" />`, {
+    const { fixture } = await render(`<cck-calendar [value]="value()" (valueChange)="reports.push($event)" />`, {
       imports,
       componentProperties: { value, reports },
     });
@@ -37,7 +37,7 @@ describe('Calendar models', () => {
   it('writes the value of a two-way binding', async () => {
     const user = userEvent.setup();
     const value = signal<Date | null>(null);
-    await render(`<cck-calendar startAt="2026-12-05" [(selected)]="value" />`, {
+    await render(`<cck-calendar startAt="2026-12-05" [(value)]="value" />`, {
       imports,
       componentProperties: { value },
     });
@@ -82,7 +82,7 @@ describe('Calendar models', () => {
   });
 
   it('starts on the value, else the start date', async () => {
-    await render(`<cck-calendar startAt="2026-12-05" [selected]="value" />`, {
+    await render(`<cck-calendar startAt="2026-12-05" [value]="value" />`, {
       imports,
       componentProperties: { value: new Date(2027, 2, 9) },
     });
@@ -92,7 +92,7 @@ describe('Calendar models', () => {
   it('reports a range as two Date values once, and keeps the time of the old range', async () => {
     const user = userEvent.setup();
     const reports: DateRange[] = [];
-    await render(`<cck-range-calendar [selected]="value" (selectedChange)="reports.push($event)" />`, {
+    await render(`<cck-range-calendar [value]="value" (valueChange)="reports.push($event)" />`, {
       imports,
       componentProperties: {
         value: { start: new Date(2026, 11, 2, 9, 15), end: new Date(2026, 11, 4, 17, 45) },

@@ -8,12 +8,12 @@ import { header, heading, must } from './helpers';
 const imports = [...CckCalendarImports];
 
 const cases: readonly { readonly name: string; readonly template: string }[] = [
-  { name: 'one month', template: `<cck-calendar startAt="2026-12-05" aria-label="Date" [selected]="date" />` },
+  { name: 'one month', template: `<cck-calendar startAt="2026-12-05" aria-label="Date" [value]="date" />` },
   { name: 'two months', template: `<cck-calendar startAt="2026-12-05" [numberOfMonths]="2" aria-label="Date" />` },
   { name: 'the year view', template: `<cck-calendar startAt="2026-12-05" view="year" aria-label="Date" />` },
   { name: 'the month view', template: `<cck-calendar startAt="2026-12-05" view="month" aria-label="Date" />` },
   { name: 'a disabled calendar', template: `<cck-calendar startAt="2026-12-05" disabled aria-label="Date" />` },
-  { name: 'a range with a value', template: `<cck-range-calendar [selected]="trip" aria-label="Trip" />` },
+  { name: 'a range with a value', template: `<cck-range-calendar [value]="trip" aria-label="Trip" />` },
   {
     name: 'a range of two months',
     template: `<cck-range-calendar startAt="2026-12-05" [numberOfMonths]="2" aria-label="Trip" />`,

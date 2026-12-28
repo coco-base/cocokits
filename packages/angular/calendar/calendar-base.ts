@@ -70,7 +70,7 @@ function today(): Date {
     '[attr.data-disabled]': 'parts().root["data-disabled"]',
     '[attr.data-readonly]': 'parts().root["data-readonly"]',
     '[attr.data-range]': 'parts().root["data-range"]',
-    '[attr.selected]': 'null',
+    '[attr.value]': 'null',
     '[attr.startat]': 'null',
     '[attr.activedate]': 'null',
     '[attr.view]': 'null',
@@ -92,7 +92,7 @@ function today(): Date {
 })
 export abstract class CckCalendarBase<V extends Date | DateRange> {
   /** The value: one day, or a range of two days. Each root types it. @internal */
-  abstract readonly selected: ModelSignal<V | null>;
+  abstract readonly value: ModelSignal<V | null>;
 
   /** The smallest view of the calendar. Only the Calendar can set it; the Range calendar keeps the days. @internal */
   protected minViewValue(): CalendarView {
@@ -290,7 +290,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   private readonly focusedDate = computed(() => {
     const active = this.activeDate();
     return getInitialFocusedDate({
-      value: active === undefined ? this.selected() : undefined,
+      value: active === undefined ? this.value() : undefined,
       startAt: active ?? this.startAt(),
       today: this.clock,
       min: this.min(),
@@ -306,7 +306,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
       id: this.id,
       selection: this.selection,
       locale: this.locale() ?? this.appLocale(),
-      value: this.selected(),
+      value: this.value(),
       focusedDate: this.focusedDate(),
       visibleStart: this.visibleStart(),
       view: this.view(),
@@ -337,14 +337,14 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
       this.focusedDate();
       this.view();
       this.visibleStart();
-      this.selected();
+      this.value();
       if (this.browser) this.restoreFocus = this.cellHasFocus();
     });
     afterRenderEffect(() => {
       this.focusedDate();
       this.view();
       this.visibleStart();
-      this.selected();
+      this.value();
       if (!this.restoreFocus) return;
       this.restoreFocus = false;
       this.focusActiveCell();
@@ -369,7 +369,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   }
 
   /** Sets the value that the user picked. @internal */
-  protected abstract setSelected(value: Date | DateRange): void;
+  protected abstract setValue(value: Date | DateRange): void;
 
   private cellHasFocus(): boolean {
     const active = deepActiveElement(this.element.ownerDocument);
@@ -383,7 +383,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   /** Applies what the machine answers to an event: the user's changes are reported, the rest is kept. */
   private readonly send = (event: CalendarEvent): void => {
     const change = transitionCalendar(this.state(), event);
-    if (change.value !== undefined) this.setSelected(change.value);
+    if (change.value !== undefined) this.setValue(change.value);
     if (change.focusedDate !== undefined) this.activeDate.set(change.focusedDate);
     if (change.visibleStart !== undefined) this.visibleStart.set(change.visibleStart);
     if (change.view !== undefined) this.view.set(change.view);

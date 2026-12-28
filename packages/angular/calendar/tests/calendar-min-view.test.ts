@@ -17,9 +17,9 @@ describe('Calendar minView', () => {
     expect(root.hasAttribute('minview')).toBe(false);
   });
 
-  it('a click on a month sets the first day of it, keeps the view and writes selected', async () => {
+  it('a click on a month sets the first day of it, keeps the view and writes the value', async () => {
     const selected = signal<Date | null>(new Date(2026, 5, 20, 13, 45));
-    const { container } = await render(`<cck-calendar [(selected)]="selected" minView="month" aria-label="Month" />`, {
+    const { container } = await render(`<cck-calendar [(value)]="selected" minView="month" aria-label="Month" />`, {
       imports,
       componentProperties: { selected },
     });
@@ -31,7 +31,7 @@ describe('Calendar minView', () => {
   it('a click on a year with minView year sets January first and the view trigger does nothing', async () => {
     const selected = signal<Date | null>(null);
     const { container } = await render(
-      `<cck-calendar [(selected)]="selected" startAt="2026-12-05" minView="year" aria-label="Year" />`,
+      `<cck-calendar [(value)]="selected" startAt="2026-12-05" minView="year" aria-label="Year" />`,
       { imports, componentProperties: { selected } },
     );
     const root = must(container.querySelector('cck-calendar'));
@@ -64,7 +64,7 @@ describe('Calendar minView', () => {
   it('reports one Date, keeps focus on the clicked month cell and keeps the view', async () => {
     const reports: (Date | null)[] = [];
     const { container } = await render(
-      `<cck-calendar startAt="2026-12-05" minView="month" aria-label="Month" (selectedChange)="reports.push($event)" />`,
+      `<cck-calendar startAt="2026-12-05" minView="month" aria-label="Month" (valueChange)="reports.push($event)" />`,
       { imports, componentProperties: { reports } },
     );
     await userEvent.click(cell('2026-12-01', container));
@@ -77,7 +77,7 @@ describe('Calendar minView', () => {
   it('reports one Date and keeps focus on the clicked year cell with minView year', async () => {
     const reports: (Date | null)[] = [];
     const { container } = await render(
-      `<cck-calendar startAt="2026-12-05" minView="year" aria-label="Year" (selectedChange)="reports.push($event)" />`,
+      `<cck-calendar startAt="2026-12-05" minView="year" aria-label="Year" (valueChange)="reports.push($event)" />`,
       { imports, componentProperties: { reports } },
     );
     await userEvent.click(cell('2024-01-01', container));
@@ -102,7 +102,7 @@ describe('Calendar minView', () => {
     const user = userEvent.setup();
     const selected = signal<Date | null>(null);
     const { container } = await render(
-      `<cck-calendar [(selected)]="selected" startAt="2026-12-05" minView="${minView}" aria-label="Pick" />`,
+      `<cck-calendar [(value)]="selected" startAt="2026-12-05" minView="${minView}" aria-label="Pick" />`,
       { imports, componentProperties: { selected } },
     );
     cell(from, container).focus();

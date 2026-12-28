@@ -15,7 +15,7 @@ const withAttribute = (name: string): string[] =>
 
 describe('Range calendar through the DOM', () => {
   const template = (attributes = ''): string =>
-    `<cck-range-calendar startAt="2026-12-05" aria-label="Trip" ${attributes} (selectedChange)="ranges.push($event)" />`;
+    `<cck-range-calendar startAt="2026-12-05" aria-label="Trip" ${attributes} (valueChange)="ranges.push($event)" />`;
   const props = () => ({ ranges: [] as DateRange[] });
 
   it.each([{ view: 'day' }, { view: 'month' }, { view: 'year' }])(
@@ -85,7 +85,7 @@ describe('Range calendar through the DOM', () => {
     const user = userEvent.setup();
     const p = props();
     await render(
-      `<cck-range-calendar startAt="2026-12-05" ${attribute} [dateFilter]="filter" (selectedChange)="ranges.push($event)" />`,
+      `<cck-range-calendar startAt="2026-12-05" ${attribute} [dateFilter]="filter" (valueChange)="ranges.push($event)" />`,
       { imports, componentProperties: { ...p, filter: (date: Date) => date.getDate() !== 11 } },
     );
     await user.click(cell('2026-12-09'));

@@ -11,7 +11,7 @@ describe('Calendar blocked days and the day config', () => {
     const user = userEvent.setup();
     const picks: Date[] = [];
     await render(
-      `<cck-calendar startAt="2026-12-05" [dateFilter]="filter" [dayConfig]="config" (selectedChange)="picks.push($event)" />`,
+      `<cck-calendar startAt="2026-12-05" [dateFilter]="filter" [dayConfig]="config" (valueChange)="picks.push($event)" />`,
       {
         imports,
         componentProperties: {
@@ -59,7 +59,7 @@ describe('Calendar blocked days and the day config', () => {
   });
 
   it('describes the first and last day of a range', async () => {
-    await render(`<cck-range-calendar [selected]="range" />`, {
+    await render(`<cck-range-calendar [value]="range" />`, {
       imports,
       componentProperties: { range: { start: new Date(2026, 11, 5), end: new Date(2026, 11, 7) } },
     });

@@ -75,7 +75,7 @@ describe('Calendar default layout', () => {
     const user = userEvent.setup();
     const picked: Date[] = [];
     const { fixture } = await render(
-      `<cck-calendar startAt="2026-12-05" [selected]="value()" (selectedChange)="picked($event)" />`,
+      `<cck-calendar startAt="2026-12-05" [value]="value()" (valueChange)="picked($event)" />`,
       {
         imports,
         componentProperties: {
@@ -100,7 +100,7 @@ describe('Calendar default layout', () => {
   });
 
   it('marks the selected day', async () => {
-    await render(`<cck-calendar [selected]="value" />`, {
+    await render(`<cck-calendar [value]="value" />`, {
       imports,
       componentProperties: { value: new Date(2026, 11, 5) },
     });
@@ -114,10 +114,10 @@ describe('Range calendar', () => {
   it('is multiselectable and sets the range with two picks', async () => {
     const user = userEvent.setup();
     const ranges: DateRange[] = [];
-    const { container } = await render(
-      `<cck-range-calendar startAt="2026-12-05" (selectedChange)="onChange($event)" />`,
-      { imports, componentProperties: { onChange: (range: DateRange) => ranges.push(range) } },
-    );
+    const { container } = await render(`<cck-range-calendar startAt="2026-12-05" (valueChange)="onChange($event)" />`, {
+      imports,
+      componentProperties: { onChange: (range: DateRange) => ranges.push(range) },
+    });
     expect(container.querySelector('table')?.getAttribute('aria-multiselectable')).toBe('true');
     await user.click(day('2026-12-10'));
     expect(ranges).toHaveLength(0);

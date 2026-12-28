@@ -57,7 +57,7 @@ describe.each(calendars)('$tag disabled and read-only', ({ tag, selected }) => {
     const value =
       tag === 'cck-calendar' ? new Date(2026, 11, 5) : { start: new Date(2026, 11, 5), end: new Date(2026, 11, 7) };
     const { container } = await render(
-      `<${tag} ${row.attribute} [selected]="value" (selectedChange)="changes.push($event)" />`,
+      `<${tag} ${row.attribute} [value]="value" (valueChange)="changes.push($event)" />`,
       {
         imports,
         componentProperties: { value, changes },

@@ -8,7 +8,7 @@ const imports = [...CckCalendarImports];
 
 describe('Calendar cell def', () => {
   const template = `
-    <cck-calendar startAt="2026-12-05" aria-label="Delivery" [selected]="value" [view]="view" (selectedChange)="picks.push($event)">
+    <cck-calendar startAt="2026-12-05" aria-label="Delivery" [value]="value" [view]="view" (valueChange)="picks.push($event)">
       <button cckCalendarCellTrigger class="mine" *cckCalendarCellDef="let cell">
         {{ cell.text }}<i class="dot" [hidden]="!cell.today">.</i>
       </button>

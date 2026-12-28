@@ -54,7 +54,7 @@ describe('Calendar keyboard, day view', () => {
   it('selects the focused day with Enter and Space', async () => {
     const user = userEvent.setup();
     const picks: Date[] = [];
-    await render(`<cck-calendar startAt="2026-12-05" (selectedChange)="picks($event)" />`, {
+    await render(`<cck-calendar startAt="2026-12-05" (valueChange)="picks($event)" />`, {
       imports,
       componentProperties: { picks: (date: Date) => picks.push(date) },
     });

@@ -71,7 +71,7 @@
     @if (range) {
     <cck-range-calendar
       #calendar
-      [selected]="rangeValue()"
+      [value]="rangeValue()"
       [allowNonContiguousRanges]="context().allowNonContiguousRanges === true"
       [min]="min()"
       [max]="max()"
@@ -82,12 +82,12 @@
       [numberOfMonths]="numberOfMonths()"
       [pagedNavigation]="pagedNavigation()"
       [locale]="locale()"
-      (selectedChange)="_onPick($event)"
+      (valueChange)="_onPick($event)"
     />
     } @else {
     <cck-calendar
       #calendar
-      [selected]="singleValue()"
+      [value]="singleValue()"
       [min]="min()"
       [max]="max()"
       [dateFilter]="dateFilter()"
@@ -98,7 +98,7 @@
       [numberOfMonths]="numberOfMonths()"
       [pagedNavigation]="pagedNavigation()"
       [locale]="locale()"
-      (selectedChange)="_onPick($event)"
+      (valueChange)="_onPick($event)"
     />
     }
     <ng-content />
