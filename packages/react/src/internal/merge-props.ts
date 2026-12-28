@@ -46,8 +46,8 @@ export function withoutReserved(props: Props, reserved: readonly string[]): Reco
 }
 
 /**
- * The consumer's props without an empty `aria-label` or `aria-labelledby`: an empty name counts as not given, so the
- * part keeps its own.
+ * The consumer's props without an empty `aria-label`, `aria-labelledby` or `aria-describedby`: an empty name or
+ * description counts as not given, so the part keeps its own.
  *
  * @param props - The consumer's props.
  * @returns A new record.
@@ -55,7 +55,7 @@ export function withoutReserved(props: Props, reserved: readonly string[]): Reco
 export function withoutEmptyName<T extends object>(props: T): T {
   return Object.fromEntries(
     Object.entries(props).filter(
-      ([name, value]) => Boolean(value) || (name !== 'aria-label' && name !== 'aria-labelledby'),
+      ([name, value]) => Boolean(value) || !['aria-label', 'aria-labelledby', 'aria-describedby'].includes(name),
     ),
   ) as T;
 }

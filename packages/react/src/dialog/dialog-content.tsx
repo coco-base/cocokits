@@ -251,6 +251,8 @@ function keepFocus(dialog: HTMLDialogElement, isOpen: () => boolean): void {
  * The window of the dialog. It renders a native `<dialog>` in the overlay container, not next to the trigger. A
  * `Dialog.Title` names it and a `Dialog.Description` describes it; without a Title, give it an `aria-label`.
  *
+ * Your own `aria-labelledby` and `aria-describedby` win over the Title and the Description.
+ *
  * It opens with `showModal()`, or with `show()` when the Root is not `modal`. The overlay container is the open
  * modal dialog that holds the trigger, or else the end of `<body>`.
  *

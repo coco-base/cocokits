@@ -268,6 +268,8 @@ function PopoverContentImpl(props: PopoverContentProps): ReactElement {
  * The panel of the popover. It renders a `<div role="dialog">` in the overlay container, not next to the trigger. A
  * `Popover.Title` names it and a `Popover.Description` describes it; without a Title, give it an `aria-label`.
  *
+ * Your own `aria-labelledby` and `aria-describedby` win over the Title and the Description.
+ *
  * It renders nothing while closed, on the server and in the first client render. So a popover that starts open
  * appears right after hydration. With `forceMount`, the closed content stays in the document.
  *
