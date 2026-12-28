@@ -71,7 +71,7 @@ export interface CalendarElementProps {
 export interface CalendarRootBaseProps extends CalendarElementProps {
   /**
    * The start date of a calendar whose `v-model:focused-value` is not bound. It takes a `Date` or an ISO 8601
-   * string, and it is read once, when the calendar is created.
+   * string. The value wins over it, and it has no effect after the user moved the focused date.
    *
    * When not set, the calendar starts on the value, else on today.
    *
@@ -87,7 +87,8 @@ export interface CalendarRootBaseProps extends CalendarElementProps {
    * The model changes when the user moves the focus with a key, a click or a page button. It never changes when you
    * write it yourself.
    *
-   * When not set, the calendar keeps its own, which starts as `defaultFocusedValue`, else the value, else today.
+   * When not set, the calendar keeps its own. It is the value (a range: its start), else `defaultFocusedValue`, else
+   * today, and it follows them until the user moves it. After that a new value does not move it.
    *
    * @example
    * <CalendarRoot v-model:focused-value="month" />

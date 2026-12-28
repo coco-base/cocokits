@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup } from '@testing-library/vue';
-import { h, nextTick, ref, type VNode } from 'vue';
+import { h, nextTick, ref, shallowRef, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountView } from '../../internal/tests/mount-helpers';
-import { CalendarRoot, RangeCalendarRoot, type CalendarView } from '../index';
+import { CalendarRoot, RangeCalendarRoot, type CalendarView, type DateRange } from '../index';
 import { day, example, heading, next, query, tabStop, viewTrigger } from './fixtures';
 
 afterEach(cleanup);
@@ -105,5 +105,128 @@ describe('Calendar value and defaultFocusedValue', () => {
       }),
     );
     expect(focusStop()).toBe('2027-03-09');
+  });
+});
+
+/** The two roots with a value that starts on a day of `month` (0 is January) 2027. */
+const valueRoots = [
+  ['Calendar', roots[0][1], (month: number, date: number): Date | DateRange => new Date(2027, month, date)],
+  [
+    'Range calendar',
+    roots[1][1],
+    (month: number, date: number): Date | DateRange => ({
+      start: new Date(2027, month, date),
+      end: new Date(2027, month + 1, date),
+    }),
+  ],
+] as const;
+
+describe.each(valueRoots)('%s focused date that follows the value', (_name, make, valueOn) => {
+  /** Mounts the root with a value the test writes, and returns it with the listener of the focused date. */
+  function mountFollowing(props: Record<string, unknown> = {}) {
+    const value = shallowRef<Date | DateRange | null>(null);
+    const onFocus = vi.fn();
+    mountView(() =>
+      make({
+        modelValue: value.value,
+        'onUpdate:modelValue': (written: Date | DateRange) => {
+          value.value = written;
+        },
+        defaultFocusedValue: '2026-12-06',
+        'onUpdate:focusedValue': onFocus,
+        ...props,
+      }),
+    );
+    const write = async (written: Date | DateRange | null): Promise<void> => {
+      value.value = written;
+      await nextTick();
+    };
+    return { onFocus, write };
+  }
+
+  it('shows the month of a value written after mount, and its day has the tab stop', async () => {
+    const { write } = mountFollowing();
+    await write(valueOn(2, 9));
+    expect(heading()).toBe('March 2027');
+    expect(focusStop()).toBe('2027-03-09');
+    await write(valueOn(5, 3));
+    expect(focusStop()).toBe('2027-06-03');
+  });
+
+  it('reports no focused date while it follows', async () => {
+    const { onFocus, write } = mountFollowing();
+    await write(valueOn(2, 9));
+    await write(null);
+    expect(onFocus).not.toHaveBeenCalled();
+  });
+
+  it('a new value does not move the calendar after ArrowRight', async () => {
+    const { write } = mountFollowing();
+    day('2026-12-06').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await write(valueOn(2, 9));
+    expect(heading()).toBe('December 2026');
+    expect(focusStop()).toBe('2026-12-07');
+  });
+
+  it('a new value does not move the calendar after a page button', async () => {
+    const { write } = mountFollowing();
+    await userEvent.click(next());
+    await write(valueOn(2, 9));
+    expect(heading()).toBe('January 2027');
+    expect(focusStop()).toBe('2027-01-06');
+  });
+
+  it('a pick of the already focused day does not count as a move', async () => {
+    const { onFocus, write } = mountFollowing();
+    await userEvent.click(day('2026-12-06'));
+    expect(onFocus).not.toHaveBeenCalled();
+    await write(valueOn(2, 9));
+    expect(focusStop()).toBe('2027-03-09');
+  });
+
+  it('goes back to defaultFocusedValue when the value is cleared before a move', async () => {
+    const { write } = mountFollowing();
+    await write(valueOn(2, 9));
+    await write(null);
+    expect(focusStop()).toBe('2026-12-06');
+  });
+
+  it('goes back to today when the value is cleared and there is no defaultFocusedValue', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 10, 20) });
+    try {
+      const { write } = mountFollowing({ defaultFocusedValue: undefined });
+      await write(valueOn(2, 9));
+      expect(focusStop()).toBe('2027-03-09');
+      await write(null);
+      expect(focusStop()).toBe('2026-11-20');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a bound focusedValue is not moved by a value', async () => {
+    const { write } = mountFollowing({ focusedValue: new Date(2026, 11, 20) });
+    await write(valueOn(2, 9));
+    expect(heading()).toBe('December 2026');
+    expect(focusStop()).toBe('2026-12-20');
+  });
+});
+
+describe('Calendar start that changes before the first move', () => {
+  it('reads defaultFocusedValue, min and max again until the user moves the focused date', async () => {
+    const start = ref('2026-12-06');
+    const max = ref('2027-12-31');
+    mountView(() => example({ defaultFocusedValue: start.value, max: max.value }));
+    start.value = '2027-03-09';
+    await nextTick();
+    expect(focusStop()).toBe('2027-03-09');
+    max.value = '2027-02-15';
+    await nextTick();
+    expect(focusStop()).toBe('2027-02-15');
+    await userEvent.click(day('2027-02-10'));
+    start.value = '2026-12-06';
+    await nextTick();
+    expect(focusStop()).toBe('2027-02-10');
   });
 });

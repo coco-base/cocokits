@@ -256,6 +256,25 @@ describe('DatePicker calendar inputs', () => {
     expect([shownView(), heading()]).toEqual(['month', '1990']);
   });
 
+  it('shows a value that the parent wrote while the popup was closed', async () => {
+    const user = userEvent.setup();
+    const value = shallowRef<Date | null>(null);
+    mountView(() =>
+      picker({ modelValue: value.value, 'onUpdate:modelValue': vi.fn(), defaultFocusedValue: '1990-06-15' }),
+    );
+    await user.click(trigger());
+    await settle();
+    await user.keyboard('{Escape}');
+    await settle();
+    expect(content()).toBeNull();
+    value.value = new Date(2026, 11, 5);
+    await nextTick();
+    await user.click(trigger());
+    await settle();
+    expect(must(document.querySelector('.cck-calendar__heading')).textContent).toBe('December 2026');
+    expect(dayButton('2026-12-05').tabIndex).toBe(0);
+  });
+
   it('draws a range calendar in a range picker, and reports the ordered range after the second pick', async () => {
     const user = userEvent.setup();
     const onUpdate = vi.fn();

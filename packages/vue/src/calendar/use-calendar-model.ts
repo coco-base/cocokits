@@ -105,17 +105,17 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
   // The start value may be an ISO string; `coerceValue` makes it a `Date`.
   const valueModel = useDefaultModel(props, 'modelValue', props.defaultValue as CalendarModelProps['modelValue']);
   const value = stableValue(() => coerceValue(selection, valueModel.value));
-  const initialFocus = getInitialFocusedDate({
-    value: value.value,
-    startAt: coerceDate(props.defaultFocusedValue),
-    today: created,
-    min: min.value,
-    max: max.value,
-  });
-  const focusModel = useDefaultModel(props, 'focusedValue', initialFocus);
+  // The model stays `undefined` until the user moves the focused date; until then the date follows the value.
+  const focusModel = useDefaultModel(props, 'focusedValue', undefined);
   const viewModel = useDefaultModel(props, 'view', props.defaultView ?? 'day');
   const focusedDate = stableDate(() =>
-    getInitialFocusedDate({ startAt: focusModel.value, today: created, min: min.value, max: max.value }),
+    getInitialFocusedDate({
+      value: focusModel.value === undefined ? value.value : undefined,
+      startAt: focusModel.value ?? coerceDate(props.defaultFocusedValue),
+      today: created,
+      min: min.value,
+      max: max.value,
+    }),
   );
   const view = computed(() => viewModel.value ?? 'day');
   const visibleStart: ShallowRef<Date | undefined> = shallowRef(undefined);
