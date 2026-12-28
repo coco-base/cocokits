@@ -212,7 +212,11 @@ export function createToastStore(options: ToastStoreOptions = {}): ToastStore {
         return (root ?? back) as HTMLElement | null;
       };
       // The toast can go when the user is in the page around the frame: the move may wait, so it looks again.
-      moveFocusInFrame(resolve(), () => resolve()?.focus());
+      moveFocusInFrame(resolve(), () => {
+        const target = resolve();
+        // Back to where the user was: the page stays where it is. A toast or the viewport comes into view.
+        target?.focus({ preventScroll: target === remembered });
+      });
     });
   };
 

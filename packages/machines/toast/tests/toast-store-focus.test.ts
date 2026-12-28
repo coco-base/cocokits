@@ -128,8 +128,10 @@ describe('focus', () => {
     s.opener.focus();
     s.viewport.focus();
     root(s, 'b').focus();
+    const focus = vi.spyOn(s.opener, 'focus');
     s.store.close('b');
     expect(document.activeElement).toBe(s.opener);
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
 
     s.store.add({ id: 'c' });
     s.opener.remove();
