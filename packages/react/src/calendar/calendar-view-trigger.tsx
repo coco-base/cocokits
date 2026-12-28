@@ -43,7 +43,8 @@ function CalendarViewTriggerImpl({ render, ref, children, ...rest }: CalendarVie
  * in the month and year views it returns to the day view.
  *
  * Its name is the label function of the period, so the visible text is part of the name. In December 2026 it is
- * `December 2026, choose month and year`. When it has no content, it holds the heading and its icon.
+ * `December 2026, choose month and year`, unless you set your own `aria-label`. When it has no content, it holds the
+ * heading and its icon.
  *
  * To render another element, use `render` with a `<button>`. Native button props pass through, and `ref` reaches the
  * element.

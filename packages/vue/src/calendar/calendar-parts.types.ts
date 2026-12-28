@@ -21,7 +21,8 @@ export type CalendarHeaderProps = CalendarElementProps;
 
 /**
  * The button that moves to the previous page: a month, a year or 24 years, by the view. It renders a
- * `<button type="button">` with a name from the `labels`. When it has no content, it shows the icon of the theme.
+ * `<button type="button">` with a name from the `labels`, unless you set your own
+ * `aria-label`. When it has no content, it shows the icon of the theme.
  *
  * The button keeps its focus and does nothing, with `aria-disabled="true"`, when the previous page is before `min`.
  *
@@ -33,7 +34,8 @@ export type CalendarPrevProps = CalendarElementProps;
 
 /**
  * The button that moves to the next page: a month, a year or 24 years, by the view. It renders a
- * `<button type="button">` with a name from the `labels`. When it has no content, it shows the icon of the theme.
+ * `<button type="button">` with a name from the `labels`, unless you set your own
+ * `aria-label`. When it has no content, it shows the icon of the theme.
  *
  * The button keeps its focus and does nothing, with `aria-disabled="true"`, when the next page is after `max`.
  *
@@ -48,7 +50,8 @@ export type CalendarNextProps = CalendarElementProps;
  * in the month and year views it returns to the day view.
  *
  * Its name is the label function of the period, so the visible text is part of the name. In December 2026 it is
- * `December 2026, choose month and year`. When it has no content, it holds the heading and its icon.
+ * `December 2026, choose month and year`, unless you set your own `aria-label`. When it has no content, it holds the
+ * heading and its icon.
  *
  * @example
  * <CalendarViewTrigger>
@@ -87,8 +90,11 @@ export type CalendarHeadingProps = CalendarElementProps;
  * One grid for each visible month in the day view, and one in the month and year views. It renders a
  * `<table role="grid">` and draws its content once for each grid.
  *
- * With one grid, the heading names it. With several, each grid is named by its month. A Range calendar sets
- * `aria-multiselectable="true"`. Without content, the grid draws a head and a body.
+ * With one grid, the heading names it. With several, each grid is named by its month. Your own `aria-label` or
+ * `aria-labelledby` wins. With several months the same name goes on every grid; leave it out so each grid is named by
+ * its month.
+ *
+ * A Range calendar sets `aria-multiselectable="true"`. Without content, the grid draws a head and a body.
  *
  * @example
  * <CalendarGrid>
@@ -164,8 +170,8 @@ export interface CalendarCellProps
   extends Omit<CalendarElementProps, 'as' | 'asChild'>, Omit<CalendarElementProps, 'asChild' | 'as'> {}
 
 /**
- * The button of one day, month or year. It renders a `<button type="button">` with the full date as its name. It is
- * the click target and the single tab stop of the calendar.
+ * The button of one day, month or year. It renders a `<button type="button">` with the full date as its name,
+ * unless you set your own `aria-label`. It is the click target and the single tab stop of the calendar.
  *
  * A day that cannot be picked gets `aria-disabled="true"`, never the native `disabled`, so the user can still focus
  * and read it. The facts of the day are `data-*` attributes. Its default slot gets the cell state; without content

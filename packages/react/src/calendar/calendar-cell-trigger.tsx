@@ -47,8 +47,8 @@ function CalendarCellTriggerImpl({ render, ref, children, ...rest }: CalendarCel
 }
 
 /**
- * The button of one day, month or year. It renders a `<button type="button">` with the full date as its name. It is
- * the click target and the single tab stop of the calendar.
+ * The button of one day, month or year. It renders a `<button type="button">` with the full date as its name,
+ * unless you set your own `aria-label`. It is the click target and the single tab stop of the calendar.
  *
  * A day that cannot be picked gets `aria-disabled="true"`, never the native `disabled`, so the user can still focus
  * and read it. The facts of the day are `data-*` attributes. Give markup, or a function of the cell state; without
