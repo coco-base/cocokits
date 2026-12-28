@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { strict } from '../../internal/tests/choice-fixtures';
-import { loseFocusUnheard, withUnheardBlur } from '../../internal/tests/focus-fixtures';
+import { loseFocusToPage, withUnheardBlur } from '../../internal/tests/focus-fixtures';
 import { Label } from '../../label';
 import { must, nextTask, Picker, RangePicker, root, segment, spinbuttons, stubTopLayer } from './fixtures';
 
@@ -16,8 +16,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// The browser tells React nothing here. A later change (X5 of the parity work) replaces the "no onBlur, not touched" part.
-describe('data-focused of a picker when the focus goes without an event', () => {
+// A lock ends the visit with the blur that the browser sends. A removed segment ends it without one.
+describe('data-focused of a picker when the browser takes the focus', () => {
   const onFocus = vi.fn();
   const onBlur = vi.fn();
   const sources = ['own prop', 'FormField', 'fieldset'] as const;
@@ -46,10 +46,16 @@ describe('data-focused of a picker when the focus goes without an event', () => 
   };
   const focusedMarks = (): number => document.querySelectorAll('[data-focused]').length;
   const expectOnlyTheFactGone = (): void => {
-    expect(document.activeElement).toBe(document.body);
     expect(focusedMarks()).toBe(0);
     expect(onBlur).not.toHaveBeenCalled();
     expect(root().hasAttribute('data-touched')).toBe(false);
+    expect(onFocus).toHaveBeenCalledOnce();
+  };
+  const expectLeftOnce = (): void => {
+    expect(document.activeElement).toBe(document.body);
+    expect(focusedMarks()).toBe(0);
+    expect(onBlur).toHaveBeenCalledOnce();
+    expect(root().hasAttribute('data-touched')).toBe(true);
     expect(onFocus).toHaveBeenCalledOnce();
   };
 
@@ -67,11 +73,12 @@ describe('data-focused of a picker when the focus goes without an event', () => 
       rerender(tree(row, 'disabled', true));
       // The picker hears of its fieldset from a mutation observer.
       await act(nextTask);
-      loseFocusUnheard();
       expectOnlyTheFactGone();
+      await loseFocusToPage();
+      expectLeftOnce();
       rerender(tree(row, 'disabled', false));
       await act(nextTask);
-      expectOnlyTheFactGone();
+      expectLeftOnce();
       focusOn(lastSegment());
       expect(onFocus).toHaveBeenCalledTimes(2);
       expect(root().hasAttribute('data-focused')).toBe(true);
@@ -87,7 +94,10 @@ describe('data-focused of a picker when the focus goes without an event', () => 
     withUnheardBlur(() => {
       rerender(<Picker onFocus={onFocus} onBlur={onBlur} minView="month" />);
     });
-    if (!stays) expectOnlyTheFactGone();
+    if (!stays) {
+      expect(document.activeElement).toBe(document.body);
+      expectOnlyTheFactGone();
+    }
     expect(root().hasAttribute('data-focused')).toBe(stays);
   });
 

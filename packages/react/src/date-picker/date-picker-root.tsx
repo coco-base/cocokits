@@ -1,6 +1,7 @@
 'use client';
 
 import { isValidElement, useId, useMemo, useRef, useState, type ReactElement, type Ref, type RefObject } from 'react';
+import { createFocusVisit } from '@cocokits/cdk/focus';
 import {
   createRangeDraft,
   datePickerAnatomy,
@@ -18,6 +19,7 @@ import { renderContainerRoot } from '../internal/render-container-root';
 import { SEGMENTED_FIELD_RESERVED } from '../internal/segmented-field';
 import { useControlHandle } from '../internal/use-control-handle';
 import { FieldZoneContext, firstSegment, useControlClaim, useControlReport } from '../internal/use-field-control';
+import { heardBlurProps } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useLockableOpen } from '../internal/use-lockable-open';
 import { useMergedRef } from '../internal/use-merged-ref';
@@ -83,7 +85,9 @@ function DatePickerRootBody({
       resetFields(rootRef.current);
     },
   });
+  const visit = useRef(createFocusVisit());
   const [focused, setFocused] = useDatePickerFocused(rootRef, {
+    visit,
     field,
     selfDisabled: props.disabled === true || participation.fieldsetDisabled,
     layout: `${locale}|${props.minView ?? ''}`,
@@ -142,6 +146,7 @@ function DatePickerRootBody({
   const anchorRef = useMemo(() => ({ current: anchorElement }), [anchorElement]);
 
   const events = useDatePickerEvents({
+    visit,
     range,
     getRoot: () => rootRef.current,
     open,
@@ -199,6 +204,7 @@ function DatePickerRootBody({
     {
       ...themeAttrs.root,
       ...toReactProps(getRootProps(openMachine, facts)),
+      ...heardBlurProps,
       onFocus: events.onFocus,
       onBlur: events.onBlur,
       ...events.press,

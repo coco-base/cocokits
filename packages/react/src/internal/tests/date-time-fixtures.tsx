@@ -19,6 +19,10 @@ export interface ControlProps {
   readonly required?: boolean;
   readonly touched?: boolean;
   readonly max?: string;
+  readonly disabled?: boolean;
+  readonly readOnly?: boolean;
+  readonly onFocus?: () => void;
+  readonly onBlur?: () => void;
 }
 
 /** The element of a control with its methods. */

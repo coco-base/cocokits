@@ -2,7 +2,46 @@
 
 import { useCallback, useRef, type FocusEvent, type RefObject } from 'react';
 import { createFocusVisit, deepActiveElement } from '@cocokits/cdk/focus';
+import type { MissedBlurRule } from './use-focused-fact';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
+
+/** The counter of the focus visits of a control. */
+export type FocusVisitRef = RefObject<ReturnType<typeof createFocusVisit>>;
+
+/** Whether a segment inside the element has the focus. */
+export function hasFocusedSegment(element: HTMLElement): boolean {
+  const active = deepActiveElement(element.ownerDocument);
+  return active?.getAttribute('role') === 'spinbutton' && element.contains(active);
+}
+
+/**
+ * What a control made of segments does with a blur that React missed. The visit is over when the focus is gone from an
+ * element that is still there. It goes on when the focus is inside again. A removed segment ends it without a blur.
+ *
+ * @param visit - The counter of the visits.
+ * @param root - The root element of the control.
+ * @param hasFocus - Whether the root shows the focus.
+ * @returns The rule for `useFocusedFact`.
+ */
+export function useSegmentBlurRule(
+  visit: FocusVisitRef,
+  root: RefObject<HTMLElement | null>,
+  hasFocus: MissedBlurRule['hasFocus'],
+): MissedBlurRule {
+  return {
+    onMissed: () => {
+      // A focus that comes back now starts no new visit.
+      visit.current.returns = true;
+    },
+    isLost: (target) => {
+      const isBack = root.current?.contains(deepActiveElement(target.ownerDocument)) === true;
+      const isLost = target.isConnected && !isBack;
+      if (!isLost) visit.current.returns = false;
+      return isLost;
+    },
+    hasFocus,
+  };
+}
 
 /** What {@link useSegmentVisits} returns. */
 export interface SegmentVisits {
@@ -19,18 +58,19 @@ export interface SegmentVisits {
 /**
  * Tells when the focus enters and leaves a field: once each per visit.
  *
+ * @param visit - The counter of the visits.
  * @param root - The root element of the field.
  * @param onEnter - Runs when a visit starts.
  * @param onLeave - Runs when a visit ends.
  * @returns The focus handlers of the root, and what counts as inside.
  */
 export function useSegmentVisits(
+  visit: FocusVisitRef,
   root: RefObject<HTMLElement | null>,
   onEnter: (event: FocusEvent<HTMLElement>) => void,
   onLeave: (event: FocusEvent<HTMLElement>) => void,
 ): SegmentVisits {
   const inside = useRef(new Set<Element>());
-  const visit = useRef(createFocusVisit());
   const isInside = (node: EventTarget | null): boolean =>
     node instanceof Node &&
     (root.current?.contains(node) === true || Array.from(inside.current).some((element) => element.contains(node)));
@@ -75,16 +115,14 @@ export function useSegmentVisits(
 export interface LostFocusFacts {
   /** The field shows the focus. */
   readonly focused: boolean;
-  /** The field is disabled, by itself or from around it. */
-  readonly disabled: boolean;
   /** Names the segments the field shows: another text may mean that the focused one is gone. */
   readonly layout: string;
 }
 
 /**
- * Tells when a commit takes the focus from a field: it disables the field, or removes the focused segment. Chromium
- * sends the `focusout` during the commit, where React ignores events, and the other browsers send none for a removed
- * element. It is no end of a visit: nothing is reported.
+ * Tells when a commit takes the focus from a field because it removes the focused segment. Chromium sends the
+ * `focusout` during the commit, where React ignores events, and the other browsers send none for a removed element. It
+ * is no end of a visit: nothing is reported.
  *
  * @param root - The root element of the field.
  * @param facts - The facts of this render.
@@ -93,17 +131,16 @@ export interface LostFocusFacts {
  */
 export function useLostFocus(
   root: RefObject<HTMLElement | null>,
-  { focused, disabled, layout }: LostFocusFacts,
+  { focused, layout }: LostFocusFacts,
   isInside: (node: EventTarget | null) => boolean,
   onLost: () => void,
 ): void {
-  const last = useRef({ disabled, layout });
+  const last = useRef(layout);
   useIsomorphicLayoutEffect(() => {
-    const { disabled: wasDisabled, layout: lastLayout } = last.current;
-    last.current = { disabled, layout };
+    const lastLayout = last.current;
+    last.current = layout;
     const doc = root.current?.ownerDocument;
     if (!doc) return;
-    const isRemoved = focused && layout !== lastLayout && !isInside(deepActiveElement(doc));
-    if ((disabled && !wasDisabled) || isRemoved) onLost();
+    if (focused && layout !== lastLayout && !isInside(deepActiveElement(doc))) onLost();
   });
 }

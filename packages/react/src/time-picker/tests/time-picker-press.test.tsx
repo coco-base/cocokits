@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deepActiveElement } from '@cocokits/cdk/focus';
 import { FormField } from '../../form-field';
 import { nextTask, strict } from '../../internal/tests/choice-fixtures';
-import { loseFocusUnheard, withUnheardBlur } from '../../internal/tests/focus-fixtures';
+import { loseFocusToPage, loseFocusUnheard, withUnheardBlur } from '../../internal/tests/focus-fixtures';
 import { Label } from '../../label';
 import type { TimePickerRootProps } from '../index';
 import { must, Picker, root, segment, stubTopLayer, trigger } from './fixtures';
@@ -180,8 +180,8 @@ describe('the focus visits of a TimePicker', () => {
   });
 });
 
-// The browser tells React nothing here. A later change (X5 of the parity work) replaces the "no onBlur, not touched" part.
-describe('data-focused of a TimePicker when the focus goes without an event', () => {
+// A lock ends the visit with the blur that the browser sends. A removed segment ends it without one.
+describe('data-focused of a TimePicker when the browser takes the focus', () => {
   type Source = 'own prop' | 'FormField' | 'fieldset';
   type Lock = 'disabled' | 'readOnly';
   const onFocus = vi.fn();
@@ -210,6 +210,12 @@ describe('data-focused of a TimePicker when the focus goes without an event', ()
     expect(root().hasAttribute('data-touched')).toBe(false);
     expect(onFocus).toHaveBeenCalledOnce();
   };
+  const expectLeftOnce = (): void => {
+    expect(focusedMarks()).toBe(0);
+    expect(onBlur).toHaveBeenCalledOnce();
+    expect(root().hasAttribute('data-touched')).toBe(true);
+    expect(onFocus).toHaveBeenCalledOnce();
+  };
 
   beforeEach(() => {
     onFocus.mockClear();
@@ -230,11 +236,12 @@ describe('data-focused of a TimePicker when the focus goes without an event', ()
       focusOn(find());
       expect(focusedMarks()).toBeGreaterThan(0);
       await lock(true);
-      loseFocusUnheard();
+      expectOnlyTheFactGone();
+      await loseFocusToPage();
       expect(document.activeElement).toBe(document.body);
-      expectOnlyTheFactGone();
+      expectLeftOnce();
       await lock(false);
-      expectOnlyTheFactGone();
+      expectLeftOnce();
       focusOn(find());
       expect(onFocus).toHaveBeenCalledTimes(2);
       expect(focusedMarks()).toBeGreaterThan(0);

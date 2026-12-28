@@ -1,11 +1,10 @@
 'use client';
 
-import { useRef, useState, type FocusEvent, type RefObject } from 'react';
-import { createFocusVisit } from '@cocokits/cdk/focus';
+import { useState, type FocusEvent, type RefObject } from 'react';
 import { createRangeDraft, type DatePickerValue } from '@cocokits/machines/date-picker';
 import type { FormFieldContextValue } from '../internal/form-field-context';
 import { useFocusedFact } from '../internal/use-focused-fact';
-import { useLostFocus } from '../internal/use-segment-focus';
+import { useSegmentBlurRule, hasFocusedSegment, useLostFocus, type FocusVisitRef } from '../internal/use-segment-focus';
 import { getPressProps, type PressProps } from '../internal/use-segment-press';
 
 /** The facts the picker tracks itself, and how to change them. */
@@ -57,6 +56,8 @@ export function useDatePickerTrackedFacts(): DatePickerTrackedFacts {
 
 /** What {@link useDatePickerFocused} needs. */
 export interface DatePickerFocusedInput {
+  /** The counter of the focus visits. */
+  readonly visit: FocusVisitRef;
   /** The FormField context, or `null` outside a field. A disabled field disables the picker. */
   readonly field: FormFieldContextValue | null;
   /** The picker is disabled by its own prop or a `fieldset`. */
@@ -66,8 +67,9 @@ export interface DatePickerFocusedInput {
 }
 
 /**
- * Whether the focus is in a segment of the picker. The fact goes when the picker is disabled or the focused segment is
- * removed, also when the browser tells nothing about it, and comes back with the next focus. It is no end of a visit.
+ * Whether the focus is in a segment of the picker. A disabled picker never shows it. The fact goes when the focused
+ * segment is removed, also when the browser tells nothing about it, and comes back with the next focus. That is no end
+ * of a visit.
  *
  * @param rootRef - The root element.
  * @param input - What can take the focus away.
@@ -75,12 +77,17 @@ export interface DatePickerFocusedInput {
  */
 export function useDatePickerFocused(
   rootRef: RefObject<HTMLElement | null>,
-  { field, selfDisabled, layout }: DatePickerFocusedInput,
+  { visit, field, selfDisabled, layout }: DatePickerFocusedInput,
 ): readonly [focused: boolean, setFocused: (focused: boolean) => void] {
-  const [focused, setFocused] = useFocusedFact(field, selfDisabled, rootRef);
+  const [focused, setFocused] = useFocusedFact(
+    field,
+    selfDisabled,
+    rootRef,
+    useSegmentBlurRule(visit, rootRef, hasFocusedSegment),
+  );
   useLostFocus(
     rootRef,
-    { focused, disabled: selfDisabled || field?.own.disabled === true, layout },
+    { focused, layout },
     (node) => node instanceof Node && rootRef.current?.contains(node) === true,
     () => {
       setFocused(false);
@@ -91,6 +98,8 @@ export function useDatePickerFocused(
 
 /** What {@link useDatePickerEvents} needs. */
 export interface DatePickerEventsInput {
+  /** The counter of the focus visits. */
+  readonly visit: FocusVisitRef;
   readonly range: boolean;
   /** The root element. */
   readonly getRoot: () => HTMLElement | null;
@@ -116,8 +125,7 @@ export function useDatePickerEvents(input: DatePickerEventsInput): {
   /** The popup has closed and the Popover has returned the focus. */
   readonly onClosed: () => void;
 } {
-  const { range, getRoot, open, value, tracked, setDraft } = input;
-  const visit = useRef(createFocusVisit());
+  const { visit, range, getRoot, open, value, tracked, setDraft } = input;
   const isInside = (node: EventTarget | null): boolean => node instanceof Node && getRoot()?.contains(node) === true;
   return {
     onFocus: (event) => {

@@ -12,6 +12,7 @@ import {
   type Ref,
 } from 'react';
 import { coerceDate } from '@cocokits/cdk/date';
+import { createFocusVisit } from '@cocokits/cdk/focus';
 import {
   createSegmentedFieldState,
   getFieldSegments,
@@ -36,10 +37,10 @@ import { mergeProps, withoutReserved } from './merge-props';
 import { useControlHandle } from './use-control-handle';
 import { useControllableState } from './use-controllable-state';
 import { firstSegment, useControlClaim, useControlReport } from './use-field-control';
-import { heardBlurProps, useFocusedFact } from './use-focused-fact';
+import { hasFocusWithin, heardBlurProps, useFocusedFact } from './use-focused-fact';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 import { useMergedRef } from './use-merged-ref';
-import { useLostFocus, useSegmentVisits } from './use-segment-focus';
+import { useSegmentBlurRule, useLostFocus, useSegmentVisits } from './use-segment-focus';
 import { useSegmentPress } from './use-segment-press';
 import { useUnnamedWarning } from './use-unnamed-warning';
 
@@ -185,6 +186,10 @@ function useBlockedSubmit(time: number | undefined): readonly [boolean, (blocked
   return [blocked, setBlocked];
 }
 
+/** The engine keeps the focused segment until the blur. A disabled field shows no focus, also when the blur comes later. */
+const withFocus = (state: SegmentedFieldState, focused: boolean): SegmentedFieldState =>
+  focused ? state : { ...state, focused: null };
+
 const sameTime = (a: Date | null, b: Date | null): boolean => a?.getTime() === b?.getTime();
 
 /**
@@ -246,7 +251,13 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   });
 
   const disabled = engine.disabled === true || participation.fieldsetDisabled;
-  const [focused, setFocused] = useFocusedFact(field, disabled, rootElement);
+  const visit = useRef(createFocusVisit());
+  const [focused, setFocused] = useFocusedFact(
+    field,
+    disabled,
+    rootElement,
+    useSegmentBlurRule(visit, rootElement, hasFocusWithin),
+  );
 
   const context: SegmentedFieldContext = {
     ...engine,
@@ -270,7 +281,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     setHeld({ layout, state });
   }
 
-  const parts = getSegmentedFieldProps(state, context);
+  const parts = getSegmentedFieldProps(withFocus(state, focused), context);
   const segments = getFieldSegments(state, context);
   // Read by the handlers, which run after the commit that made them.
   const [getLatest, setLatest] = useLatest({ state, context, layout, hooks, text: parts.formInput.values[0] ?? '' });
@@ -315,6 +326,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     setFocused(false);
   };
   const { isInside, focusIn, focusOut, registerInside } = useSegmentVisits(
+    visit,
     rootElement,
     (event) => {
       setFocused(true);
@@ -326,7 +338,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       getLatest().hooks.onBlur?.(event);
     },
   );
-  useLostFocus(rootElement, { focused, disabled: parts.root['data-disabled'] !== undefined, layout }, isInside, () => {
+  useLostFocus(rootElement, { focused, layout }, isInside, () => {
     clearFocus(null);
   });
   const press = useSegmentPress(
