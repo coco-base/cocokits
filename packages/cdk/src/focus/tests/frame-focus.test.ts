@@ -179,6 +179,20 @@ describe('the return of focus in a frame of another origin', () => {
     expect(inner.activeElement).not.toBe(trigger);
   });
 
+  it('leaves the focus in an overlay that opens again before the return ran', async () => {
+    const { inner, trigger } = mountPage();
+    hideParent(inner);
+    // Content that stays in the document: its element is the active one before and after.
+    must(inner.getElementById('in')).focus();
+    setFocused();
+    returnTo(inner, trigger).restore();
+    returnTo(inner, trigger);
+    setFocused(document, inner);
+    must(inner.defaultView).dispatchEvent(new FocusEvent('focus'));
+    await nextFrame(inner);
+    expect(inner.activeElement).toBe(inner.getElementById('in'));
+  });
+
   it('keeps only the last move', async () => {
     const { inner } = mountPage();
     hideParent(inner);

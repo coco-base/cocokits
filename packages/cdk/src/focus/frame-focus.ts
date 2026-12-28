@@ -28,6 +28,11 @@ function mayBeAround(doc: Document): boolean {
   return false;
 }
 
+/** Drops the move that waits in this document: an overlay opens there and places the focus itself. */
+export function dropWaitingMove(doc: Document): void {
+  waiting.get(doc)?.();
+}
+
 /** Runs the move once the frame gets the focus and no element of it was focused or pressed. */
 function waitForFocus(doc: Document, view: Window, move: () => void): void {
   const before = deepActiveElement(doc);
@@ -58,7 +63,8 @@ function waitForFocus(doc: Document, view: Window, move: () => void): void {
  *
  * @remarks
  * While the user may be in the page around the frame, the move waits. It runs when the frame gets the focus with no
- * element focused, and it is dropped when the user presses or focuses an element there, or when a later move comes.
+ * element focused, and it is dropped when the user presses or focuses an element there, or when a later move or a new
+ * overlay comes.
  *
  * @param target - The element that gets the focus, or an element of its document when `move` finds it. Nothing moves
  *   without one.
@@ -73,7 +79,7 @@ export function moveFocusInFrame(
 ): void {
   if (!target) return;
   const doc = target.ownerDocument;
-  waiting.get(doc)?.();
+  dropWaitingMove(doc);
   const view = doc.defaultView;
   if (view && mayBeAround(doc)) waitForFocus(doc, view, move);
   else move();
