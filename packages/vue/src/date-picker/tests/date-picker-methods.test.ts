@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { h, nextTick, ref, type Component } from 'vue';
+import { h, nextTick, ref, type Component, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DatePickerRoot, DateRangePickerRoot } from '../index';
 import { mountView, must, root, segment, settle, shown, stubTopLayer } from './fixtures';
@@ -9,6 +9,7 @@ import { mountView, must, root, segment, settle, shown, stubTopLayer } from './f
 interface PickerHandle {
   focus(options?: FocusOptions): void;
   reset(): void;
+  readonly element: HTMLElement | null;
 }
 
 beforeEach(stubTopLayer);
@@ -38,6 +39,22 @@ describe.each(roots)('%s methods', (_name, component, value, side) => {
     must(handle.value).focus({ preventScroll: true });
     expect(document.activeElement).toBe(segment('month', side));
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+  });
+
+  it('element is null before mount and the root element after it', () => {
+    const handle = ref<PickerHandle | null>(null);
+    const before = vi.fn();
+    mountView(() =>
+      h(component, {
+        ref: handle,
+        'aria-label': 'Visit',
+        onVnodeBeforeMount: (vnode: VNode) => {
+          before(vnode.component?.exposed?.element);
+        },
+      }),
+    );
+    expect(before.mock.calls).toEqual([[null]]);
+    expect(must(handle.value).element).toBe(root());
   });
 
   it('reset() clears touched, dirty and submitted, shows the value again and emits nothing', async () => {

@@ -85,6 +85,7 @@ const models = forwardModels(props, {
 const base = useTemplateRef<{
   focus(options?: FocusOptions): void;
   reset(): void;
+  readonly element: HTMLElement | null;
 }>('base');
 
 defineExpose({
@@ -112,6 +113,19 @@ defineExpose({
    */
   reset(): void {
     base.value?.reset();
+  },
+  /**
+   * The DOM element of the root: the `<div>`, or the element of the `as` component. It is `null` before mount.
+   *
+   * @example
+   * <DateRangePickerRoot ref="picker" aria-label="Trip dates" />
+   * <!-- In the script: const picker = useTemplateRef('picker'); then picker.value?.element is the root. -->
+   *
+   * @cckSemantic none
+   * @cckParity Templates reach the DOM node through the component ref.
+   */
+  get element(): HTMLElement | null {
+    return base.value?.element ?? null;
   },
 });
 

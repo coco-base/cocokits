@@ -68,6 +68,8 @@ export interface DatePickerRoot {
   readonly focus: (options?: FocusOptions) => void;
   /** Clears the touched, dirty and submitted facts and shows the value again. The value does not change. */
   readonly reset: () => void;
+  /** The element of the root now, `null` when there is none. */
+  readonly element: () => HTMLElement | null;
 }
 
 /**
@@ -349,6 +351,7 @@ export function useDatePickerRoot(
   return {
     focus,
     reset,
+    element: () => live.element.value,
     bound,
     follow: (instance) => {
       live.follow(instance as Parameters<typeof live.follow>[0]);
