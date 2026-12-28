@@ -60,6 +60,9 @@ export class CckDateRangePicker extends CckDatePickerBase<DateRange> {
    */
   readonly value = model<DateRange | null>(null);
 
+  /** Signal Forms sets it; a range sends `startName` and `endName`. @internal */
+  override readonly name = input('');
+
   /**
    * The `name` of the hidden input of the start date. When not set, no hidden input is made for the start date.
    * @example
