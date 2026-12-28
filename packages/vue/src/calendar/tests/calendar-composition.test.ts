@@ -233,4 +233,17 @@ describe('Calendar composition', () => {
     await nextTick();
     expect(query('table').getAttribute('aria-label')).toBe('December 2026');
   });
+
+  it('lets the own aria-labelledby of the grid win, and names it by the heading again without it', async () => {
+    const own = ref<string | undefined>('own');
+    mountView(() => example({}, () => [h(CalendarHeading), h(CalendarGrid, { 'aria-labelledby': own.value })]));
+    const labelledBy = (): string | null => query('table').getAttribute('aria-labelledby');
+    expect(labelledBy()).toBe('own');
+    own.value = 'changed';
+    await nextTick();
+    expect(labelledBy()).toBe('changed');
+    own.value = undefined;
+    await nextTick();
+    expect(labelledBy()).toBe(query('.cck-calendar__heading').id);
+  });
 });

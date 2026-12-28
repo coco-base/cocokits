@@ -234,4 +234,20 @@ describe('Calendar composition', () => {
     rerender(view(undefined, 2));
     expect(query('table').getAttribute('aria-label')).toBe('December 2026');
   });
+
+  it('lets the own aria-labelledby of the grid win, and names it by the heading again without it', () => {
+    const view = (own: string | undefined): ReactElement => (
+      <Calendar.Root aria-label="Date" defaultFocusedValue={START}>
+        <Calendar.Heading />
+        <Calendar.Grid aria-labelledby={own} />
+      </Calendar.Root>
+    );
+    const labelledBy = (): string | null => query('table').getAttribute('aria-labelledby');
+    const { rerender } = render(view('own'));
+    expect(labelledBy()).toBe('own');
+    rerender(view('changed'));
+    expect(labelledBy()).toBe('changed');
+    rerender(view(undefined));
+    expect(labelledBy()).toBe(query('.cck-calendar__heading').id);
+  });
 });
