@@ -103,6 +103,12 @@ describe('Menu anatomy', () => {
     expect(menu()?.hasAttribute('aria-labelledby')).toBe(false);
   });
 
+  it.each(['aria-label', 'aria-labelledby'])('keeps the name of the trigger with an empty %s', async (attribute) => {
+    render(<Example content={{ [attribute]: '' }} />);
+    await userEvent.click(trigger());
+    expect(menu()?.getAttribute('aria-labelledby')).toBe(trigger().id);
+  });
+
   it('gives the render function the state of the content', async () => {
     render(
       <Menu.Root defaultOpen>

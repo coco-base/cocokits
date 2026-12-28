@@ -10,7 +10,7 @@ import {
 } from '@cocokits/machines/table';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { isDevelopment } from '../internal/dev';
-import { mergeProps, withoutReserved } from '../internal/merge-props';
+import { mergeProps, withoutEmptyName, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { usePartIcon } from '../internal/use-part-icon';
@@ -64,7 +64,7 @@ function TableExpandTriggerImpl({
     },
     ref: mergedRef,
   };
-  const own = { ...withoutReserved(rest, RESERVED), 'aria-labelledby': ariaLabelledby };
+  const own = withoutEmptyName({ ...withoutReserved(rest, RESERVED), 'aria-labelledby': ariaLabelledby });
   const props = mergeProps(ours, {
     ...own,
     children: iconName === undefined ? children : <SvgIcon iconName={iconName} />,

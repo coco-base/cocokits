@@ -10,7 +10,7 @@ import { hasAccessibleName } from '@cocokits/utils';
 import { allowsAutoFocus, runDismissHandlers } from '../internal/dismiss-handlers';
 import { isDevelopment } from '../internal/dev';
 import { DismissLayerContext } from '../internal/dismiss-layer-context';
-import { mergeProps, withoutReserved } from '../internal/merge-props';
+import { mergeProps, withoutEmptyName, withoutReserved } from '../internal/merge-props';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useModalAtOpen } from '../internal/use-modal-at-open';
@@ -202,7 +202,7 @@ function DialogContentLayer({
     ref: mergedRef,
     children,
   };
-  const props = mergeProps(ours, withoutReserved(rest, RESERVED));
+  const props = mergeProps(ours, withoutEmptyName(withoutReserved(rest, RESERVED)));
 
   return (
     <DismissLayerContext.Provider value={layerRef}>

@@ -338,4 +338,20 @@ describe('Select count and option parts', () => {
     expect(leading.className).toBe('cck-select__option-leading');
     expect(leading.getAttribute('aria-hidden')).toBe('true');
   });
+
+  it('keeps its default name with an empty aria-label', async () => {
+    render(
+      <Select.Root filter>
+        <Select.Trigger aria-label="Dish">
+          <Select.Value placeholder="Choose a dish" />
+        </Select.Trigger>
+        <Select.Content>
+          <Select.Search aria-label="" />
+          <Opt value="Cake">Cake</Opt>
+        </Select.Content>
+      </Select.Root>,
+    );
+    await open();
+    expect(search().getAttribute('aria-label')).toBe('Search');
+  });
 });

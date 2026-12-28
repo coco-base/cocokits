@@ -141,5 +141,7 @@ describe('DatePicker config', () => {
     expect(names()).toEqual(['changed', 'changed']);
     rerender(view(undefined));
     expect(names()).toEqual(['Open it', 'Days']);
+    rerender(view(''));
+    expect(names()).toEqual(['Open it', 'Days']);
   });
 });

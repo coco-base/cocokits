@@ -2,7 +2,7 @@
 
 import { useRef, type ChangeEvent, type KeyboardEvent, type ReactElement } from 'react';
 import { toReactProps } from '@cocokits/react-core';
-import { withoutReserved } from '../internal/merge-props';
+import { withoutEmptyName, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useSelectContext } from './select-context';
@@ -47,7 +47,7 @@ function SelectSearchImpl({ ref, ...rest }: SelectSearchProps): ReactElement {
         search.onKeyDown(event.nativeEvent);
       },
     },
-    rest,
+    rest: withoutEmptyName(rest),
     reserved: RESERVED,
     ref,
     render: undefined,

@@ -1,7 +1,7 @@
 'use client';
 
 import { isValidElement, type Ref } from 'react';
-import { mergeProps, withoutReserved } from '../internal/merge-props';
+import { mergeProps, withoutEmptyName, withoutReserved } from '../internal/merge-props';
 import type { RenderProp } from '../internal/render-element';
 import { useMergedRef } from '../internal/use-merged-ref';
 import type { CalendarRenderProps } from './calendar.types';
@@ -40,5 +40,8 @@ export function useCalendarPartProps({
 }: CalendarPartPropsOptions): CalendarRenderProps {
   const elementRef = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
   const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, undefined);
-  return mergeProps({ ...ours, ref: mergedRef }, withoutReserved(rest, reserved)) as unknown as CalendarRenderProps;
+  return mergeProps(
+    { ...ours, ref: mergedRef },
+    withoutEmptyName(withoutReserved(rest, reserved)),
+  ) as unknown as CalendarRenderProps;
 }

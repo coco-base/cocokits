@@ -148,6 +148,31 @@ describe('Toast parts', () => {
     expect(find('.cck-toast__viewport').getAttribute('aria-label')).toBe('own');
     rerender(view(undefined));
     expect(find('.cck-toast__viewport').getAttribute('aria-label')).toBe('Messages');
+    rerender(view(''));
+    expect(find('.cck-toast__viewport').getAttribute('aria-label')).toBe('Messages');
+  });
+
+  it('keeps labels.close with an empty aria-label and aria-labelledby on the close button', async () => {
+    const manager = createToastManager();
+    function List(): ReactElement[] {
+      return Toast.useToastManager().toasts.map((toast) => (
+        <Toast.Root key={toast.id} toast={toast}>
+          <Toast.Close aria-label="" aria-labelledby="" />
+        </Toast.Root>
+      ));
+    }
+    render(
+      <Toast.Provider toastManager={manager}>
+        <Toast.Viewport>
+          <List />
+        </Toast.Viewport>
+      </Toast.Provider>,
+    );
+    act(() => {
+      manager.add({ title: 'Saved' });
+    });
+    await advance(20);
+    expect(find('.cck-toast__close').getAttribute('aria-label')).toBe('Close');
   });
 
   it('keeps the author aria-label of the close button and shows the author content', async () => {

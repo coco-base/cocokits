@@ -3,7 +3,7 @@
 import { createElement, type ReactElement } from 'react';
 import { calendarAnatomy } from '@cocokits/machines/calendar';
 import { useThemeAttrs } from '@cocokits/react-core';
-import { mergeProps, withoutReserved } from '../internal/merge-props';
+import { mergeProps, withoutEmptyName, withoutReserved } from '../internal/merge-props';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { hasContent } from '../internal/has-content';
 import { CalendarGridBody } from './calendar-grid-body';
@@ -19,8 +19,9 @@ function CalendarGridImpl({ ref, children, ...rest }: CalendarGridProps): ReactE
   const { parts } = useCalendarContext('Calendar.Grid');
   const themeAttrs = useThemeAttrs(calendarAnatomy).grid;
   const mergedRef = useMergedRef<HTMLElement>(ref, undefined, undefined);
+  const own = withoutEmptyName(withoutReserved(rest, RESERVED));
   // The author's own name wins, so the heading does not name the grid as well.
-  const computedName = rest['aria-label'] === undefined ? [] : ['aria-labelledby'];
+  const computedName = own['aria-label'] === undefined ? [] : ['aria-labelledby'];
   const content = hasContent(children) ? (
     children
   ) : (
@@ -41,7 +42,7 @@ function CalendarGridImpl({ ref, children, ...rest }: CalendarGridProps): ReactE
                 ...withoutReserved(toCalendarReactProps(parts.grid(grid)), computedName),
                 ref: mergedRef,
               },
-              { ...withoutReserved(rest, RESERVED), children: content },
+              { ...own, children: content },
             ),
           )}
         </CalendarGridContext>
@@ -54,9 +55,12 @@ function CalendarGridImpl({ ref, children, ...rest }: CalendarGridProps): ReactE
  * One grid for each visible month in the day view, and one in the month and year views. It renders a
  * `<table role="grid">` and draws its children once for each grid.
  *
- * With one grid, the heading names it. With several, each grid is named by its month. Your own `aria-label` wins. A Range calendar sets
- * `aria-multiselectable="true"`. When it has no children, the grid draws a head and a body. Native `table` props
- * pass through, and `ref` reaches each element.
+ * With one grid, the heading names it. With several, each grid is named by its month. Your own `aria-label` or
+ * `aria-labelledby` wins. With several months the same name goes on every grid; leave it out so each grid is named by
+ * its month.
+ *
+ * A Range calendar sets `aria-multiselectable="true"`. When it has no children, the grid draws a head and a body.
+ * Native `table` props pass through, and `ref` reaches each element.
  *
  * @example
  * <Calendar.Grid>
