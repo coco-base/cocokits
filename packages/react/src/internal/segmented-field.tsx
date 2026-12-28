@@ -36,7 +36,7 @@ import { mergeProps, withoutReserved } from './merge-props';
 import { useControlHandle } from './use-control-handle';
 import { useControllableState } from './use-controllable-state';
 import { firstSegment, useControlClaim, useControlReport } from './use-field-control';
-import { useFocusedFact } from './use-focused-fact';
+import { heardBlurProps, useFocusedFact } from './use-focused-fact';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 import { useMergedRef } from './use-merged-ref';
 import { useLostFocus, useSegmentVisits } from './use-segment-focus';
@@ -382,6 +382,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     attachRoot,
     rootProps: {
       ...Object.fromEntries(Object.entries(parts.root).map(([name, entry]) => [REACT_NAMES[name] ?? name, entry])),
+      ...heardBlurProps,
       onFocus: focusIn,
       onBlur: focusOut,
       ...press,
