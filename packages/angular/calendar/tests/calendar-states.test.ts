@@ -91,7 +91,7 @@ describe.each(calendars)('$tag disabled and read-only', ({ tag, selected }) => {
 describe('Calendar paging with a read-only calendar', () => {
   it('still pages and moves the focus', async () => {
     const user = userEvent.setup();
-    await render(`<cck-calendar startAt="2026-12-05" readonly />`, { imports });
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" readonly />`, { imports });
     await user.click(header('next-trigger'));
     expect(cell('2027-01-10')).toBeDefined();
     expect(cell('2027-01-10').getAttribute('tabindex')).toBe('-1');

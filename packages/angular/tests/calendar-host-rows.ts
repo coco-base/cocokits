@@ -7,11 +7,12 @@ export const calendarRows = [
     host: 'cck-calendar',
     imports: CckCalendarImports,
     markup:
-      '<cck-calendar aria-label="x" value="v" startAt="2026-12-05" view="year" min="2026-12-01" max="2026-12-31" firstDayOfWeek="1" weekdayFormat="short" fixedWeeks locale="de-DE" numberOfMonths="2" pagedNavigation disabled readonly></cck-calendar>',
+      '<cck-calendar aria-label="x" value="v" defaultFocusedValue="2026-12-05" view="year" defaultView="year" min="2026-12-01" max="2026-12-31" firstDayOfWeek="1" weekdayFormat="short" fixedWeeks locale="de-DE" numberOfMonths="2" pagedNavigation disabled readonly></cck-calendar>',
     check: [
       'value',
-      'startat',
+      'defaultfocusedvalue',
       'view',
+      'defaultview',
       'min',
       'max',
       'firstdayofweek',
@@ -34,7 +35,7 @@ export const calendarRows = [
     host: 'cck-date-picker',
     imports: CckDatePickerImports,
     markup:
-      '<cck-date-picker aria-label="x" name="n" form="f" locale="en-US" labels="l" min="2026-01-01" max="2026-12-31" value="v" opened closeOnSelect isDateUnavailable="d" dayConfig="d" startAt="2026-01-01" startView="year" numberOfMonths="2" pagedNavigation side="top" align="end" disabled readonly required invalid />',
+      '<cck-date-picker aria-label="x" name="n" form="f" locale="en-US" labels="l" min="2026-01-01" max="2026-12-31" value="v" opened closeOnSelect isDateUnavailable="d" dayConfig="d" defaultFocusedValue="2026-01-01" defaultView="year" numberOfMonths="2" pagedNavigation side="top" align="end" disabled readonly required invalid />',
     check: [
       'name',
       'form',
@@ -47,8 +48,8 @@ export const calendarRows = [
       'closeonselect',
       'isdateunavailable',
       'dayconfig',
-      'startat',
-      'startview',
+      'defaultfocusedvalue',
+      'defaultview',
       'numberofmonths',
       'pagednavigation',
       'side',

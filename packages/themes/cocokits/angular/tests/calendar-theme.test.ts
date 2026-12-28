@@ -16,7 +16,7 @@ const cell = (iso: string): HTMLElement => {
 @Component({
   imports: [CckCalendarImports, CckCalendarCellTriggerTheme],
   template: `
-    <cck-calendar startAt="2026-12-05" aria-label="Calendar">
+    <cck-calendar defaultFocusedValue="2026-12-05" aria-label="Calendar">
       <button cckCalendarCellTrigger [dayTone]="tone()" *cckCalendarCellDef="let c">{{ c.text }}</button>
     </cck-calendar>
   `,
@@ -28,7 +28,7 @@ class Own {
 @Component({
   imports: [CckCalendarImports, CckCalendarCellTriggerTheme],
   template: `
-    <cck-calendar startAt="2026-12-05" aria-label="Calendar" [dayConfig]="config">
+    <cck-calendar defaultFocusedValue="2026-12-05" aria-label="Calendar" [dayConfig]="config">
       <button cckCalendarCellTrigger dayTone="holiday" *cckCalendarCellDef="let c">{{ c.text }}</button>
     </cck-calendar>
   `,
@@ -82,7 +82,7 @@ describe('theme directive on the calendar day button', () => {
   });
 
   it('renders the tone of the day config in the default layout, with no directive of ours', async () => {
-    await render(`<cck-calendar startAt="2026-12-05" aria-label="Calendar" [dayConfig]="config" />`, {
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Calendar" [dayConfig]="config" />`, {
       imports: [...CckCalendarImports],
       providers,
       componentProperties: {

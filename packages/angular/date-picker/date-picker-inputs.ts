@@ -29,8 +29,8 @@ function asBound(value: unknown): Date | undefined {
     '[attr.max]': 'null',
     '[attr.isdateunavailable]': 'null',
     '[attr.dayconfig]': 'null',
-    '[attr.startat]': 'null',
-    '[attr.startview]': 'null',
+    '[attr.defaultfocusedvalue]': 'null',
+    '[attr.defaultview]': 'null',
     '[attr.numberofmonths]': 'null',
     '[attr.pagednavigation]': 'null',
     '[attr.locale]': 'null',
@@ -115,19 +115,19 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
   /**
    * The day the calendar starts on each time it opens, when the picker has no value (a range: no start). It takes a `Date` or an ISO 8601 text. When not set, the calendar starts on the value, else on today.
    * @example
-   * <cck-date-picker startAt="1990-06-01" startView="year" aria-label="Birthday" />
+   * <cck-date-picker defaultFocusedValue="1990-06-01" defaultView="year" aria-label="Birthday" />
    * @cckSemantic date-picker.startDate
    */
-  readonly startAt = input<Date | null, Date | string | null | undefined>(null, { transform: coerceDate });
+  readonly defaultFocusedValue = input<Date | null, Date | string | null | undefined>(null, { transform: coerceDate });
 
   /**
    * The view the calendar starts in each time it opens.
    * @example
-   * <cck-date-picker startView="year" aria-label="Birthday" />
+   * <cck-date-picker defaultView="year" aria-label="Birthday" />
    * @cckSemantic date-picker.startView
    * @defaultValue 'day'
    */
-  readonly startView: InputSignal<CckCalendarView> = input<CckCalendarView>('day');
+  readonly defaultView: InputSignal<CckCalendarView> = input<CckCalendarView>('day');
 
   /**
    * How many months the calendar shows side by side.

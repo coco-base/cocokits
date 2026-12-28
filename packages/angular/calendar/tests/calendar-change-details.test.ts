@@ -16,7 +16,7 @@ describe('Calendar valueChangeDetails', () => {
     const value = signal<Date | null>(null);
     const reports: DayDetails[] = [];
     await render(
-      `<cck-calendar startAt="2026-12-05" [(value)]="value" (valueChangeDetails)="reports.push($event)" />`,
+      `<cck-calendar defaultFocusedValue="2026-12-05" [(value)]="value" (valueChangeDetails)="reports.push($event)" />`,
       { imports, componentProperties: { value, reports } },
     );
     await user.click(cell('2026-12-08'));
@@ -29,7 +29,7 @@ describe('Calendar valueChangeDetails', () => {
   it('Enter on the focused day reports the event behind it', async () => {
     const user = userEvent.setup();
     const reports: DayDetails[] = [];
-    await render(`<cck-calendar startAt="2026-12-05" (valueChangeDetails)="reports.push($event)" />`, {
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" (valueChangeDetails)="reports.push($event)" />`, {
       imports,
       componentProperties: { reports },
     });
@@ -44,7 +44,7 @@ describe('Calendar valueChangeDetails', () => {
     const value = signal<DateRange | null>(null);
     const reports: RangeDetails[] = [];
     await render(
-      `<cck-range-calendar startAt="2026-12-05" [(value)]="value" (valueChangeDetails)="reports.push($event)" />`,
+      `<cck-range-calendar defaultFocusedValue="2026-12-05" [(value)]="value" (valueChangeDetails)="reports.push($event)" />`,
       { imports, componentProperties: { value, reports } },
     );
     await user.click(cell('2026-12-08'));
@@ -73,7 +73,7 @@ describe('Calendar valueChangeDetails', () => {
   it('paging, moving the focus and changing the view report nothing', async () => {
     const user = userEvent.setup();
     const reports: DayDetails[] = [];
-    await render(`<cck-calendar startAt="2026-12-05" (valueChangeDetails)="reports.push($event)" />`, {
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" (valueChangeDetails)="reports.push($event)" />`, {
       imports,
       componentProperties: { reports },
     });

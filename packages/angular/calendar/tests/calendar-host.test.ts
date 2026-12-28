@@ -10,7 +10,7 @@ import { cell, header, heading, must } from './helpers';
   selector: 'test-picker',
   imports: [CckCalendarImports],
   providers: [provideCckCalendarHost()],
-  template: `<cck-calendar startAt="2026-12-05" aria-label="Picker"><ng-content /></cck-calendar>`,
+  template: `<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Picker"><ng-content /></cck-calendar>`,
 })
 class Picker {
   readonly label = 'picker';
@@ -21,7 +21,7 @@ class Picker {
   selector: 'test-picker-own',
   imports: [CckCalendarImports],
   providers: [provideCckCalendarHost()],
-  template: `<cck-calendar startAt="2026-12-05" aria-label="Picker"
+  template: `<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Picker"
     ><button cckCalendarCellTrigger class="own" *cckCalendarCellDef="let cell">{{ cell.text }}</button><ng-content
   /></cck-calendar>`,
 })

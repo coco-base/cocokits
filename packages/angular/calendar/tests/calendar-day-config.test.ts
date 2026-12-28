@@ -11,7 +11,7 @@ describe('Calendar blocked days and the day config', () => {
     const user = userEvent.setup();
     const picks: Date[] = [];
     await render(
-      `<cck-calendar startAt="2026-12-05" [isDateUnavailable]="blocked" [dayConfig]="config" (valueChange)="picks.push($event)" />`,
+      `<cck-calendar defaultFocusedValue="2026-12-05" [isDateUnavailable]="blocked" [dayConfig]="config" (valueChange)="picks.push($event)" />`,
       {
         imports,
         componentProperties: {
@@ -38,7 +38,7 @@ describe('Calendar blocked days and the day config', () => {
 
   it('links the description as hidden text, and gives the tone to no base attribute', async () => {
     const { container } = await render(
-      `<cck-calendar startAt="2026-12-05" [dayConfig]="config" aria-label="Holidays" />`,
+      `<cck-calendar defaultFocusedValue="2026-12-05" [dayConfig]="config" aria-label="Holidays" />`,
       {
         imports,
         componentProperties: {
@@ -71,7 +71,7 @@ describe('Calendar blocked days and the day config', () => {
   });
 
   it('writes today after mount only', async () => {
-    const { container } = await render(`<cck-calendar startAt="2026-12-05" />`, { imports });
+    const { container } = await render(`<cck-calendar defaultFocusedValue="2026-12-05" />`, { imports });
     await Promise.resolve();
     // After mount the cell that holds today is marked, once, with aria-current.
     const marked = container.querySelectorAll('[data-today]');

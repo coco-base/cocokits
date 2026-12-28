@@ -34,7 +34,7 @@ const roots = [
 
 describe('Calendar theme', () => {
   it.each(roots)('puts the theme attribute on every part of the $name', async ({ tag }) => {
-    await render(`<${tag} startAt="2026-12-05" aria-label="Date" [dayConfig]="dayConfig" />`, {
+    await render(`<${tag} defaultFocusedValue="2026-12-05" aria-label="Date" [dayConfig]="dayConfig" />`, {
       imports,
       providers: [provideCckTheme(themeConfig)],
       componentProperties: { dayConfig },
@@ -48,7 +48,7 @@ describe('Calendar theme', () => {
   });
 
   it('puts no theme attribute on a calendar without a theme', async () => {
-    await render(`<cck-calendar startAt="2026-12-05" aria-label="Date" [dayConfig]="dayConfig" />`, {
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date" [dayConfig]="dayConfig" />`, {
       imports,
       componentProperties: { dayConfig },
     });

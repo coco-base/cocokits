@@ -8,7 +8,7 @@ const imports = [...CckCalendarImports];
 
 describe('Calendar cell def', () => {
   const template = `
-    <cck-calendar startAt="2026-12-05" aria-label="Delivery" [value]="value" [view]="view" (valueChange)="picks.push($event)">
+    <cck-calendar defaultFocusedValue="2026-12-05" aria-label="Delivery" [value]="value" [view]="view" (valueChange)="picks.push($event)">
       <button cckCalendarCellTrigger class="mine" *cckCalendarCellDef="let cell">
         {{ cell.text }}<i class="dot" [hidden]="!cell.today">.</i>
       </button>
@@ -52,7 +52,7 @@ describe('Calendar cell def', () => {
 
   it('shows the template in every grid of several months', async () => {
     const { container } = await render(
-      `<cck-calendar startAt="2026-12-05" [numberOfMonths]="2">
+      `<cck-calendar defaultFocusedValue="2026-12-05" [numberOfMonths]="2">
         <button cckCalendarCellTrigger class="mine" *cckCalendarCellDef="let cell">{{ cell.text }}</button>
       </cck-calendar>`,
       { imports },
@@ -63,7 +63,7 @@ describe('Calendar cell def', () => {
 
   it('an empty cckCalendarCellTrigger in a cell def shows the day number', async () => {
     const { container } = await render(
-      `<cck-calendar startAt="2026-12-05"><button cckCalendarCellTrigger *cckCalendarCellDef="let cell"></button></cck-calendar>`,
+      `<cck-calendar defaultFocusedValue="2026-12-05"><button cckCalendarCellTrigger *cckCalendarCellDef="let cell"></button></cck-calendar>`,
       { imports },
     );
     const buttons = [...container.querySelectorAll('td.cck-calendar__cell > button')];
@@ -74,7 +74,7 @@ describe('Calendar cell def', () => {
 
   it('keeps the content written inside a cckCalendarCellTrigger', async () => {
     await render(
-      `<cck-calendar startAt="2026-12-05"><button cckCalendarCellTrigger *cckCalendarCellDef="let cell">D{{ cell.text }}</button></cck-calendar>`,
+      `<cck-calendar defaultFocusedValue="2026-12-05"><button cckCalendarCellTrigger *cckCalendarCellDef="let cell">D{{ cell.text }}</button></cck-calendar>`,
       { imports },
     );
     expect(cell('2026-12-07').textContent.trim()).toBe('D7');
@@ -89,7 +89,7 @@ describe('Calendar cell def', () => {
 
 describe('Calendar header template', () => {
   const template = `
-    <cck-calendar startAt="2026-12-05" aria-label="Report">
+    <cck-calendar defaultFocusedValue="2026-12-05" aria-label="Report">
       <ng-template cckCalendarHeader>
         <button cckCalendarViewTrigger class="mine"><cck-calendar-heading /><cck-calendar-view-trigger-icon /></button>
         <span class="own">Own text</span>
@@ -134,7 +134,7 @@ describe('Calendar header template', () => {
 
   it('shows own content in the heading in place of its text, and the heading text when the tag is empty', async () => {
     await render(
-      `<cck-calendar startAt="2026-12-05" aria-label="Date">
+      `<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date">
         <ng-template cckCalendarHeader>
           <button cckCalendarViewTrigger><cck-calendar-heading><b class="mine">Pick a date</b></cck-calendar-heading></button>
         </ng-template>
@@ -146,7 +146,7 @@ describe('Calendar header template', () => {
   });
 
   it('shows the heading text in an empty cck-calendar-heading tag', async () => {
-    await render(`<cck-calendar startAt="2026-12-05" aria-label="Date" />`, { imports });
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date" />`, { imports });
     expect(heading()).toBe('December 2026');
     expect(document.querySelector('.cck-calendar__heading')?.children).toHaveLength(0);
   });

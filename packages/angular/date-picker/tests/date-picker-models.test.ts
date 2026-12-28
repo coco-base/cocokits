@@ -70,10 +70,10 @@ describe('DatePicker value', () => {
     expect([value()?.getHours(), value()?.getMinutes(), value()?.getDate()]).toEqual([0, 0, 11]);
   });
 
-  it('takes ISO texts for min, max and startAt', async () => {
+  it('takes ISO texts for min, max and defaultFocusedValue', async () => {
     const user = userEvent.setup();
     await render(
-      `<cck-date-picker aria-label="Visit" locale="en-US" min="2026-12-03" max="2026-12-20" startAt="2026-12-10" />`,
+      `<cck-date-picker aria-label="Visit" locale="en-US" min="2026-12-03" max="2026-12-20" defaultFocusedValue="2026-12-10" />`,
       {
         imports,
       },

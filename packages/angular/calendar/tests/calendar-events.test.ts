@@ -10,8 +10,8 @@ const imports = [...CckCalendarImports];
 async function renderWithLog(attributes = ''): Promise<string[]> {
   const log: string[] = [];
   await render(
-    `<cck-calendar startAt="2026-12-05" ${attributes} aria-label="Date"
-      (activeDateChange)="log.push('focused date')" (viewChange)="log.push('view')"
+    `<cck-calendar defaultFocusedValue="2026-12-05" ${attributes} aria-label="Date"
+      (focusedValueChange)="log.push('focused date')" (viewChange)="log.push('view')"
       (valueChange)="log.push('value')" (valueChangeDetails)="log.push('details')" />`,
     { imports, componentProperties: { log } },
   );

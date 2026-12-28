@@ -8,8 +8,8 @@ import { CckCalendarImports } from '../index';
   selector: 'app-root',
   imports: [CckCalendarImports],
   template: `
-    <cck-calendar aria-label="Date" startAt="2026-12-05" [value]="date" />
-    <cck-range-calendar aria-label="Trip" startAt="2026-12-05" [numberOfMonths]="2" [value]="trip" />
+    <cck-calendar aria-label="Date" defaultFocusedValue="2026-12-05" [value]="date" />
+    <cck-range-calendar aria-label="Trip" defaultFocusedValue="2026-12-05" [numberOfMonths]="2" [value]="trip" />
   `,
 })
 export class Root {

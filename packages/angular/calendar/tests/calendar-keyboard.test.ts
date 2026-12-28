@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { CckCalendar, CckCalendarImports } from '../index';
+import { CckCalendar, CckCalendarImports, type CckCalendarView } from '../index';
 import { cell, header, heading, must } from './helpers';
 
 const imports = [...CckCalendarImports];
@@ -32,7 +32,7 @@ describe('Calendar keyboard, day view', () => {
 
   it.each(rows)('$key from $from focuses $to', async ({ key, from, to, heading: title }) => {
     const user = userEvent.setup();
-    await render(`<cck-calendar startAt="${from}" aria-label="Date" />`, { imports });
+    await render(`<cck-calendar defaultFocusedValue="${from}" aria-label="Date" />`, { imports });
     cell(from).focus();
     await user.keyboard(key);
     expect(focused()).toBe(to);
@@ -43,7 +43,7 @@ describe('Calendar keyboard, day view', () => {
 
   it('stops at min and max', async () => {
     const user = userEvent.setup();
-    await render(`<cck-calendar startAt="2026-12-02" min="2026-12-01" max="2026-12-03" />`, { imports });
+    await render(`<cck-calendar defaultFocusedValue="2026-12-02" min="2026-12-01" max="2026-12-03" />`, { imports });
     cell('2026-12-02').focus();
     await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
     expect(focused()).toBe('2026-12-01');
@@ -54,7 +54,7 @@ describe('Calendar keyboard, day view', () => {
   it('selects the focused day with Enter and Space', async () => {
     const user = userEvent.setup();
     const picks: Date[] = [];
-    await render(`<cck-calendar startAt="2026-12-05" (valueChange)="picks($event)" />`, {
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" (valueChange)="picks($event)" />`, {
       imports,
       componentProperties: { picks: (date: Date) => picks.push(date) },
     });
@@ -69,7 +69,7 @@ describe('Calendar keyboard, day view', () => {
 describe('Calendar keyboard, month and year views', () => {
   it('moves by one cell and by one row of four in the year view, and Enter opens the months of the year', async () => {
     const user = userEvent.setup();
-    await render(`<cck-calendar startAt="2026-12-05" view="year" />`, { imports });
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" view="year" />`, { imports });
     expect(heading()).toBe('2016 – 2039');
     cell('2026-01-01').focus();
     await user.keyboard('{ArrowRight}');
@@ -89,7 +89,7 @@ describe('Calendar keyboard, month and year views', () => {
 
   it('opens the day view of a month with Enter and keeps the focus on the focused day', async () => {
     const user = userEvent.setup();
-    await render(`<cck-calendar startAt="2026-12-05" view="month" />`, { imports });
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" view="month" />`, { imports });
     expect(document.querySelectorAll('.cck-calendar__cell-trigger')).toHaveLength(12);
     cell('2026-12-01').focus();
     await user.keyboard('{ArrowLeft}{Enter}');
@@ -101,10 +101,10 @@ describe('Calendar keyboard, month and year views', () => {
 describe('Calendar focus after a change', () => {
   const template = `
     <button class="outside">outside</button>
-    <cck-calendar [startAt]="'2026-12-05'" [(activeDate)]="active" [(view)]="view" [min]="min" aria-label="Date" />`;
+    <cck-calendar [defaultFocusedValue]="'2026-12-05'" [(focusedValue)]="active" [(view)]="view" [min]="min" aria-label="Date" />`;
   const props = () => ({
     active: signal<Date | undefined>(undefined),
-    view: signal<'day' | 'month' | 'year'>('day'),
+    view: signal<CckCalendarView | undefined>('day'),
     min: '2026-12-05',
   });
 
@@ -184,7 +184,7 @@ describe('Calendar focus after a change', () => {
   });
 
   it('focusActiveCell() focuses the cell of the focused date after the first render', async () => {
-    const { fixture } = await render(`<cck-calendar startAt="2026-12-05" />`, { imports });
+    const { fixture } = await render(`<cck-calendar defaultFocusedValue="2026-12-05" />`, { imports });
     expect(document.activeElement).toBe(document.body);
     (fixture.debugElement.query(By.directive(CckCalendar)).componentInstance as CckCalendar).focusActiveCell();
     expect(focused()).toBe('2026-12-05');
@@ -192,7 +192,9 @@ describe('Calendar focus after a change', () => {
 
   it('keeps the focus on the new cell after a Page key that pages the month, inside a shadow root', async () => {
     const user = userEvent.setup();
-    const { fixture } = await render(`<cck-calendar startAt="2026-12-05" aria-label="Date" />`, { imports });
+    const { fixture } = await render(`<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date" />`, {
+      imports,
+    });
     const host = document.createElement('div');
     document.body.append(host);
     const shadow = host.attachShadow({ mode: 'open' });
@@ -224,7 +226,7 @@ describe('Calendar focus after a change', () => {
     '$key in the $view view from $from focuses $to',
     async ({ view, key, from, to, heading: title }) => {
       const user = userEvent.setup();
-      await render(`<cck-calendar startAt="2026-06-05" view="${view}" aria-label="Date" />`, { imports });
+      await render(`<cck-calendar defaultFocusedValue="2026-06-05" view="${view}" aria-label="Date" />`, { imports });
       cell(from).focus();
       await user.keyboard(key);
       expect(focused()).toBe(to);
@@ -236,9 +238,12 @@ describe('Calendar focus after a change', () => {
 
   it('Tab and Shift+Tab visit the previous button, the view trigger, the next button, then the one cell stop', async () => {
     const user = userEvent.setup();
-    await render(`<button class="before">before</button><cck-calendar startAt="2026-12-05" aria-label="Date" />`, {
-      imports,
-    });
+    await render(
+      `<button class="before">before</button><cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date" />`,
+      {
+        imports,
+      },
+    );
     must(document.querySelector<HTMLElement>('.before')).focus();
     const order: string[] = [];
     for (let step = 0; step < 4; step += 1) {

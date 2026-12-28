@@ -35,8 +35,8 @@ const picked = (): string => document.querySelector('[data-selected]')?.getAttri
 const parts: readonly Part[] = [
   {
     name: 'the cell trigger',
-    vetoed: `<cck-calendar startAt="2026-12-05" aria-label="Date"><button cckCalendarCellTrigger ${veto} *cckCalendarCellDef="let cell">{{ cell.text }}</button></cck-calendar>`,
-    plain: `<cck-calendar startAt="2026-12-05" aria-label="Date" />`,
+    vetoed: `<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date"><button cckCalendarCellTrigger ${veto} *cckCalendarCellDef="let cell">{{ cell.text }}</button></cck-calendar>`,
+    plain: `<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date" />`,
     selector: 'button[data-value="2026-12-08"]:not([data-outside-month])',
     observe: picked,
     before: 'none',
@@ -44,8 +44,8 @@ const parts: readonly Part[] = [
   },
   {
     name: 'the previous button',
-    vetoed: `<cck-calendar startAt="2026-12-05" aria-label="Date">${headerTemplate(veto)}</cck-calendar>`,
-    plain: `<cck-calendar startAt="2026-12-05" aria-label="Date" />`,
+    vetoed: `<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date">${headerTemplate(veto)}</cck-calendar>`,
+    plain: `<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date" />`,
     selector: 'button.cck-calendar__prev-trigger',
     observe: () => heading(),
     before: 'December 2026',
@@ -53,8 +53,8 @@ const parts: readonly Part[] = [
   },
   {
     name: 'the next button',
-    vetoed: `<cck-calendar startAt="2026-12-05" aria-label="Date">${headerTemplate(veto)}</cck-calendar>`,
-    plain: `<cck-calendar startAt="2026-12-05" aria-label="Date" />`,
+    vetoed: `<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date">${headerTemplate(veto)}</cck-calendar>`,
+    plain: `<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date" />`,
     selector: 'button.cck-calendar__next-trigger',
     observe: () => heading(),
     before: 'December 2026',
@@ -62,8 +62,8 @@ const parts: readonly Part[] = [
   },
   {
     name: 'the view trigger',
-    vetoed: `<cck-calendar startAt="2026-12-05" aria-label="Date">${headerTemplate(veto)}</cck-calendar>`,
-    plain: `<cck-calendar startAt="2026-12-05" aria-label="Date" />`,
+    vetoed: `<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date">${headerTemplate(veto)}</cck-calendar>`,
+    plain: `<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date" />`,
     selector: 'button.cck-calendar__view-trigger',
     observe: day,
     before: 'day',

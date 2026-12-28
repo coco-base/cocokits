@@ -5,7 +5,7 @@ import { CCK_CALENDAR_CONFIG, CckCalendarImports, provideCckCalendarConfig, type
 import { cell, header, heading } from './helpers';
 
 const imports = [...CckCalendarImports];
-const START = 'startAt="2026-12-05"';
+const START = 'defaultFocusedValue="2026-12-05"';
 
 /** What each key shows on the page: the abbr of the first column, the next button's name, the narrow or short text, the row count. */
 const firstColumn = (): string | null => document.querySelector('thead th')?.getAttribute('abbr') ?? null;

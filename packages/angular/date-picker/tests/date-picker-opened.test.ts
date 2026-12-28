@@ -154,7 +154,7 @@ describe('Date picker openedChange after a pick', () => {
     const user = userEvent.setup();
     const onOpened = vi.fn();
     await render(
-      `<cck-date-picker #picker aria-label="Visit" locale="en-US" startAt="2026-12-05" (openedChange)="onOpened($event)" />
+      `<cck-date-picker #picker aria-label="Visit" locale="en-US" defaultFocusedValue="2026-12-05" (openedChange)="onOpened($event)" />
        <button type="button" (click)="picker.open()">show</button>`,
       { imports, componentProperties: { onOpened } },
     );

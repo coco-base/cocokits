@@ -272,10 +272,10 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
     const value = this.valueNow();
     return value === null || value instanceof Date ? null : value;
   });
-  /** The day the calendar opens on when it has no value: the value (range: its start), else `startAt`. */
+  /** The day the calendar opens on when it has no value: the value (range: its start), else `defaultFocusedValue`. */
   protected readonly calendarStart = computed(() => {
     const value = this.valueNow();
-    return (value instanceof Date || value === null ? value : value.start) ?? this.startAt();
+    return (value instanceof Date || value === null ? value : value.start) ?? this.defaultFocusedValue();
   });
 
   constructor() {

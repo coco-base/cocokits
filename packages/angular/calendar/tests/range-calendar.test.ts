@@ -15,7 +15,7 @@ const withAttribute = (name: string): string[] =>
 
 describe('Range calendar through the DOM', () => {
   const template = (attributes = ''): string =>
-    `<cck-range-calendar startAt="2026-12-05" aria-label="Trip" ${attributes} (valueChange)="ranges.push($event)" />`;
+    `<cck-range-calendar defaultFocusedValue="2026-12-05" aria-label="Trip" ${attributes} (valueChange)="ranges.push($event)" />`;
   const props = () => ({ ranges: [] as DateRange[] });
 
   it.each([{ view: 'day' }, { view: 'month' }, { view: 'year' }])(
@@ -85,7 +85,7 @@ describe('Range calendar through the DOM', () => {
     const user = userEvent.setup();
     const p = props();
     await render(
-      `<cck-range-calendar startAt="2026-12-05" ${attribute} [isDateUnavailable]="blocked" (valueChange)="ranges.push($event)" />`,
+      `<cck-range-calendar defaultFocusedValue="2026-12-05" ${attribute} [isDateUnavailable]="blocked" (valueChange)="ranges.push($event)" />`,
       { imports, componentProperties: { ...p, blocked: (date: Date) => date.getDate() === 11 } },
     );
     await user.click(cell('2026-12-09'));
@@ -98,10 +98,13 @@ describe('Range calendar through the DOM', () => {
 
   it('lets the arrow keys land on a blocked day and a day the range rule disables', async () => {
     const user = userEvent.setup();
-    await render(`<cck-range-calendar startAt="2026-12-05" [isDateUnavailable]="blocked" max="2026-12-14" />`, {
-      imports,
-      componentProperties: { blocked: (date: Date) => date.getDate() === 11 },
-    });
+    await render(
+      `<cck-range-calendar defaultFocusedValue="2026-12-05" [isDateUnavailable]="blocked" max="2026-12-14" />`,
+      {
+        imports,
+        componentProperties: { blocked: (date: Date) => date.getDate() === 11 },
+      },
+    );
     await user.click(cell('2026-12-09'));
     cell('2026-12-09').focus();
     await user.keyboard('{ArrowRight}{ArrowRight}');
@@ -129,11 +132,11 @@ describe('Range calendar through the DOM', () => {
       stop: '2026-12-12',
     },
   ])(
-    'clamps an activeDate of the parent to min and max: $name, cck-range-calendar',
+    'clamps a focusedValue of the parent to min and max: $name, cck-range-calendar',
     async ({ active, min, max, stop }) => {
       const reports: Date[] = [];
       await render(
-        `<cck-range-calendar [activeDate]="active" [min]="min" [max]="max" (activeDateChange)="reports.push($event)" aria-label="Date" />`,
+        `<cck-range-calendar [focusedValue]="active" [min]="min" [max]="max" (focusedValueChange)="reports.push($event)" aria-label="Date" />`,
         {
           imports,
           componentProperties: { active, min, max, reports },
@@ -145,12 +148,12 @@ describe('Range calendar through the DOM', () => {
     },
   );
 
-  it('clamps the activeDate of the parent again when max is tightened later, cck-range-calendar', async () => {
+  it('clamps the focusedValue of the parent again when max is tightened later, cck-range-calendar', async () => {
     const max = signal<string>('2026-12-30');
     const active = signal<Date | undefined>(new Date(2026, 11, 20));
     const reports: Date[] = [];
     const { fixture } = await render(
-      `<cck-range-calendar [activeDate]="active()" [min]="'2026-12-01'" [max]="max()" (activeDateChange)="reports.push($event)" aria-label="Date" />`,
+      `<cck-range-calendar [focusedValue]="active()" [min]="'2026-12-01'" [max]="max()" (focusedValueChange)="reports.push($event)" aria-label="Date" />`,
       { imports, componentProperties: { active, max, reports } },
     );
     expect(cell('2026-12-20').getAttribute('tabindex')).toBe('0');

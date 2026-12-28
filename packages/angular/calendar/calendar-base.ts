@@ -71,9 +71,10 @@ function today(): Date {
     '[attr.data-readonly]': 'parts().root["data-readonly"]',
     '[attr.data-range]': 'parts().root["data-range"]',
     '[attr.value]': 'null',
-    '[attr.startat]': 'null',
-    '[attr.activedate]': 'null',
+    '[attr.focusedvalue]': 'null',
+    '[attr.defaultfocusedvalue]': 'null',
     '[attr.view]': 'null',
+    '[attr.defaultview]': 'null',
     '[attr.min]': 'null',
     '[attr.max]': 'null',
     '[attr.isdateunavailable]': 'null',
@@ -103,34 +104,44 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   protected abstract readonly selection: CalendarSelection;
 
   /**
-   * The day the calendar starts on when it has no value and `activeDate` is not set. It takes a `Date` or an ISO 8601 string. When not set, the calendar starts on today.
-   * @remarks A calendar that is rendered ahead of time must set it (or a value), so the server and the browser show the same month.
-   * @cckSemantic none
-   * @cckParity Only this framework has this member; the focused date model `activeDate` takes a `Date` only.
-   */
-  readonly startAt = input<Date | null, Date | string | null | undefined>(null, { transform: coerceDate });
-
-  /**
-   * The focused date: the day with the one tab stop, and the day the visible month follows. Use `[(activeDate)]` to read it, for example to load the data of the visible month, or to move the calendar. When not set, the focused date is the value, else `startAt`, else today.
-   * @remarks It changes when the user moves the focus or pages the calendar. It never changes when you write it.
+   * The focused date: the day with the one tab stop, and the day the visible month follows. Use `[(focusedValue)]` to read it, for example to load the data of the visible month, or to move the calendar. When not set, the focused date is the value, else `defaultFocusedValue`, else today.
+   * @remarks It changes when the user moves the focus or pages the calendar. It never reports a change that you write.
    * @example
-   * <cck-calendar [(activeDate)]="focused" />
+   * <cck-calendar [(focusedValue)]="focused" />
    * <!-- In the class: readonly focused = signal<Date | undefined>(undefined); -->
    * @cckSemantic calendar.focusedDate
    */
-  readonly activeDate = model<Date | undefined>(undefined);
+  readonly focusedValue = model<Date | undefined>(undefined);
 
   /**
-   * What the calendar shows: the days of the months (`day`), the months of a year (`month`) or a page of years (`year`). Use `[(view)]` to read it or to change it.
+   * The day the calendar starts on when it has no value and `focusedValue` is not set. It takes a `Date` or an ISO 8601 string. When not set, the calendar starts on today.
+   * @remarks A calendar that is rendered ahead of time must set it (or a value), so the server and the browser show the same month.
+   * @example
+   * <cck-calendar defaultFocusedValue="2026-12-05" />
+   * @cckSemantic none
+   * @cckParity The uncontrolled start value.
+   */
+  readonly defaultFocusedValue = input<Date | null, Date | string | null | undefined>(null, { transform: coerceDate });
+
+  /**
+   * What the calendar shows: the days of the months (`day`), the months of a year (`month`) or a page of years (`year`). Use `[(view)]` to read it or to change it. When not set, the calendar keeps its own view, which starts as `defaultView`.
    * @remarks The view changes when the user opens the view trigger or picks a year or a month. It never reports a change that you write.
    * @example
    * <cck-calendar [(view)]="view" />
-   * <!-- In the class: readonly view = signal<CckCalendarView>('year'); -->
+   * <!-- In the class: readonly view = signal<CckCalendarView | undefined>('year'); -->
    * @cckSemantic calendar.view
-   * @cckDefaultDiffers The model has its own start, `day`; there is no separate default input.
+   */
+  readonly view = model<CalendarView | undefined>(undefined);
+
+  /**
+   * The view the calendar starts in when `view` is not set.
+   * @example
+   * <cck-calendar defaultView="year" />
+   * @cckSemantic none
+   * @cckParity The uncontrolled start value.
    * @defaultValue 'day'
    */
-  readonly view = model<CalendarView>('day');
+  readonly defaultView = input<CalendarView>('day');
 
   /**
    * The first day the user can pick. It takes a `Date` or an ISO 8601 string. When not set, there is no first day.
@@ -285,17 +296,19 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   /** The header template the author wrote: the calendar's own, else the one of the host above. @internal */
   readonly _headerTemplate = computed(() => this.ownHost.headerTemplate() ?? this.outerHost?.headerTemplate() ?? null);
 
-  /** The parent's `activeDate`, else the value or `startAt`; both are clamped to `min` and `max`, and nothing is written back. */
+  /** The parent's `focusedValue`, else the value or `defaultFocusedValue`; all are clamped to `min` and `max`, and nothing is written back. */
   private readonly focusedDate = computed(() => {
-    const active = this.activeDate();
+    const focused = this.focusedValue();
     return getInitialFocusedDate({
-      value: active === undefined ? this.value() : undefined,
-      startAt: active ?? this.startAt(),
+      value: focused === undefined ? this.value() : undefined,
+      startAt: focused ?? this.defaultFocusedValue(),
       today: this.clock,
       min: this.min(),
       max: this.max(),
     });
   });
+
+  private readonly shownView = computed(() => this.view() ?? this.defaultView());
 
   private readonly state = computed<CalendarState>(() => {
     return {
@@ -307,7 +320,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
       value: this.value(),
       focusedDate: this.focusedDate(),
       visibleStart: this.visibleStart(),
-      view: this.view(),
+      view: this.shownView(),
       minView: this.minViewValue(),
       min: this.min(),
       max: this.max(),
@@ -333,14 +346,14 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
     // view is updated, while the old cell is still in the document; the render effect moves the focus after it.
     effect(() => {
       this.focusedDate();
-      this.view();
+      this.shownView();
       this.visibleStart();
       this.value();
       if (this.browser) this.restoreFocus = this.cellHasFocus();
     });
     afterRenderEffect(() => {
       this.focusedDate();
-      this.view();
+      this.shownView();
       this.visibleStart();
       this.value();
       if (!this.restoreFocus) return;
@@ -389,7 +402,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
     if (preview !== undefined) this.preview.set(preview);
     if (visibleStart !== undefined) this.visibleStart.set(visibleStart);
     if (focusedDate !== undefined && focusedDate.getTime() !== state.focusedDate.getTime()) {
-      this.activeDate.set(focusedDate);
+      this.focusedValue.set(focusedDate);
     }
     if (view !== undefined) this.view.set(view);
     if (value !== undefined) this.setValue(value, 'event' in event ? event.event : null);

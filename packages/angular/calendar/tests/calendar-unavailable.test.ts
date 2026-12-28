@@ -12,7 +12,7 @@ describe('Calendar isDateUnavailable', () => {
     const user = userEvent.setup();
     const picks: Date[] = [];
     await render(
-      `<cck-calendar startAt="2026-12-05" [isDateUnavailable]="isSeventh" (valueChange)="picks.push($event)" />`,
+      `<cck-calendar defaultFocusedValue="2026-12-05" [isDateUnavailable]="isSeventh" (valueChange)="picks.push($event)" />`,
       { imports, componentProperties: { picks, isSeventh } },
     );
     expect(cell('2026-12-07').hasAttribute('data-unavailable')).toBe(true);
@@ -27,7 +27,7 @@ describe('Calendar isDateUnavailable', () => {
   });
 
   it('without the function no day is blocked', async () => {
-    const { container } = await render(`<cck-calendar startAt="2026-12-05" />`, { imports });
+    const { container } = await render(`<cck-calendar defaultFocusedValue="2026-12-05" />`, { imports });
     expect(container.querySelectorAll('[data-unavailable]')).toHaveLength(0);
   });
 
@@ -42,7 +42,7 @@ describe('Calendar isDateUnavailable', () => {
     const user = userEvent.setup();
     const ranges: DateRange[] = [];
     await render(
-      `<cck-range-calendar startAt="2026-12-05" ${attribute} [isDateUnavailable]="isSeventh" (valueChange)="ranges.push($event)" />`,
+      `<cck-range-calendar defaultFocusedValue="2026-12-05" ${attribute} [isDateUnavailable]="isSeventh" (valueChange)="ranges.push($event)" />`,
       { imports, componentProperties: { ranges, isSeventh } },
     );
     await user.click(cell('2026-12-05'));
@@ -51,13 +51,16 @@ describe('Calendar isDateUnavailable', () => {
   });
 
   it('the day config unavailable and the function add up', async () => {
-    await render(`<cck-calendar startAt="2026-12-05" [isDateUnavailable]="isSeventh" [dayConfig]="config" />`, {
-      imports,
-      componentProperties: {
-        isSeventh,
-        config: (day: CckCalendarDay) => (day.iso === '2026-12-08' ? { unavailable: true } : undefined),
+    await render(
+      `<cck-calendar defaultFocusedValue="2026-12-05" [isDateUnavailable]="isSeventh" [dayConfig]="config" />`,
+      {
+        imports,
+        componentProperties: {
+          isSeventh,
+          config: (day: CckCalendarDay) => (day.iso === '2026-12-08' ? { unavailable: true } : undefined),
+        },
       },
-    });
+    );
     const blocked = [...document.querySelectorAll('[data-unavailable]:not([data-outside-month])')];
     expect(blocked.map((button) => button.getAttribute('data-value'))).toEqual(['2026-12-07', '2026-12-08']);
   });

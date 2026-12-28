@@ -74,9 +74,9 @@ describe('DatePicker minView', () => {
     expect(content()).toBeNull();
   });
 
-  it('never opens finer than minView, even with startView day', async () => {
+  it('never opens finer than minView, even with defaultView day', async () => {
     const user = userEvent.setup();
-    await render(`<cck-date-picker aria-label="Graduation" minView="year" startView="day" />`, { imports });
+    await render(`<cck-date-picker aria-label="Graduation" minView="year" defaultView="day" />`, { imports });
     await user.click(trigger());
     expect(must(document.querySelector('.cck-calendar')).getAttribute('data-view')).toBe('year');
   });

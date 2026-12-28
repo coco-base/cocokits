@@ -27,7 +27,7 @@ describe('Calendar models', () => {
 
   it('keeps its own value when it is not bound', async () => {
     const user = userEvent.setup();
-    await render(`<cck-calendar startAt="2026-12-05" />`, { imports });
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" />`, { imports });
     await user.click(cell('2026-12-08'));
     expect(cell('2026-12-08').hasAttribute('data-selected')).toBe(true);
     await user.click(cell('2026-12-09'));
@@ -37,7 +37,7 @@ describe('Calendar models', () => {
   it('writes the value of a two-way binding', async () => {
     const user = userEvent.setup();
     const value = signal<Date | null>(null);
-    await render(`<cck-calendar startAt="2026-12-05" [(value)]="value" />`, {
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" [(value)]="value" />`, {
       imports,
       componentProperties: { value },
     });
@@ -52,7 +52,7 @@ describe('Calendar models', () => {
     const focused = signal<Date | undefined>(undefined);
     const view = signal<CckCalendarView>('day');
     const { fixture } = await render(
-      `<cck-calendar startAt="2026-12-05" [activeDate]="focused()" (activeDateChange)="active.push($event)" [view]="view()" (viewChange)="views.push($event)" />`,
+      `<cck-calendar defaultFocusedValue="2026-12-05" [focusedValue]="focused()" (focusedValueChange)="active.push($event)" [view]="view()" (viewChange)="views.push($event)" />`,
       { imports, componentProperties: { focused, view, active, views } },
     );
     focused.set(new Date(2027, 0, 10));
@@ -69,7 +69,9 @@ describe('Calendar models', () => {
   });
 
   it('accepts ISO strings for min, max and the start, and ignores a wrong string', async () => {
-    await render(`<cck-calendar startAt="2026-12-05" min="2026-12-03" max="2026-12-20T10:00:00" />`, { imports });
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" min="2026-12-03" max="2026-12-20T10:00:00" />`, {
+      imports,
+    });
     expect(cell('2026-12-02').getAttribute('aria-disabled')).toBe('true');
     expect(cell('2026-12-03').getAttribute('aria-disabled')).toBeNull();
     expect(cell('2026-12-20').getAttribute('aria-disabled')).toBeNull();
@@ -77,12 +79,12 @@ describe('Calendar models', () => {
   });
 
   it('ignores a string that is no date', async () => {
-    await render(`<cck-calendar startAt="2026-12-05" min="soon" />`, { imports });
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" min="soon" />`, { imports });
     expect(cell('2026-12-01').getAttribute('aria-disabled')).toBeNull();
   });
 
   it('starts on the value, else the start date', async () => {
-    await render(`<cck-calendar startAt="2026-12-05" [value]="value" />`, {
+    await render(`<cck-calendar defaultFocusedValue="2026-12-05" [value]="value" />`, {
       imports,
       componentProperties: { value: new Date(2027, 2, 9) },
     });
@@ -122,10 +124,10 @@ describe('Calendar models', () => {
       max: '2026-12-12',
       stop: '2026-12-12',
     },
-  ])('clamps an activeDate of the parent to min and max: $name, cck-calendar', async ({ active, min, max, stop }) => {
+  ])('clamps a focusedValue of the parent to min and max: $name, cck-calendar', async ({ active, min, max, stop }) => {
     const reports: Date[] = [];
     await render(
-      `<cck-calendar [activeDate]="active" [min]="min" [max]="max" (activeDateChange)="reports.push($event)" aria-label="Date" />`,
+      `<cck-calendar [focusedValue]="active" [min]="min" [max]="max" (focusedValueChange)="reports.push($event)" aria-label="Date" />`,
       {
         imports,
         componentProperties: { active, min, max, reports },
@@ -136,12 +138,12 @@ describe('Calendar models', () => {
     expect(reports).toHaveLength(0);
   });
 
-  it('clamps the activeDate of the parent again when max is tightened later, cck-calendar', async () => {
+  it('clamps the focusedValue of the parent again when max is tightened later, cck-calendar', async () => {
     const max = signal<string>('2026-12-30');
     const active = signal<Date | undefined>(new Date(2026, 11, 20));
     const reports: Date[] = [];
     const { fixture } = await render(
-      `<cck-calendar [activeDate]="active()" [min]="'2026-12-01'" [max]="max()" (activeDateChange)="reports.push($event)" aria-label="Date" />`,
+      `<cck-calendar [focusedValue]="active()" [min]="'2026-12-01'" [max]="max()" (focusedValueChange)="reports.push($event)" aria-label="Date" />`,
       { imports, componentProperties: { active, max, reports } },
     );
     expect(cell('2026-12-20').getAttribute('tabindex')).toBe('0');

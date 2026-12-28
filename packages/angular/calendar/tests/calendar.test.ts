@@ -9,7 +9,9 @@ const imports = [...CckCalendarImports];
 
 describe('Calendar default layout', () => {
   it('renders the parts of the anatomy from the one tag', async () => {
-    const { container } = await render(`<cck-calendar startAt="2026-12-05" aria-label="Date" />`, { imports });
+    const { container } = await render(`<cck-calendar defaultFocusedValue="2026-12-05" aria-label="Date" />`, {
+      imports,
+    });
     const root = container.querySelector('cck-calendar');
     expect(root?.className).toBe('cck-calendar');
     expect(root?.getAttribute('role')).toBe('group');
@@ -52,7 +54,7 @@ describe('Calendar default layout', () => {
   }
 
   it('draws the icons of the three header parts from the base icons', async () => {
-    const { container } = await render('<cck-calendar startAt="2026-12-05" />', { imports });
+    const { container } = await render('<cck-calendar defaultFocusedValue="2026-12-05" />', { imports });
     const icons = [...container.querySelectorAll('.cck-calendar__header cck-svg-icon')];
     expect(icons.map((icon) => icon.getAttribute('data-icon'))).toEqual([
       'chevron-left',
@@ -63,7 +65,7 @@ describe('Calendar default layout', () => {
 
   it('keeps the own content of a header button and draws no icon in it', async () => {
     const { container } = await render(
-      '<cck-calendar startAt="2026-12-05"><ng-template cckCalendarHeader><button cckCalendarNextTrigger>Next</button></ng-template></cck-calendar>',
+      '<cck-calendar defaultFocusedValue="2026-12-05"><ng-template cckCalendarHeader><button cckCalendarNextTrigger>Next</button></ng-template></cck-calendar>',
       { imports },
     );
     const next = container.querySelector('.cck-calendar__next-trigger');
@@ -75,7 +77,7 @@ describe('Calendar default layout', () => {
     const user = userEvent.setup();
     const picked: Date[] = [];
     const { fixture } = await render(
-      `<cck-calendar startAt="2026-12-05" [value]="value()" (valueChange)="picked($event)" />`,
+      `<cck-calendar defaultFocusedValue="2026-12-05" [value]="value()" (valueChange)="picked($event)" />`,
       {
         imports,
         componentProperties: {
@@ -114,10 +116,13 @@ describe('Range calendar', () => {
   it('is multiselectable and sets the range with two picks', async () => {
     const user = userEvent.setup();
     const ranges: DateRange[] = [];
-    const { container } = await render(`<cck-range-calendar startAt="2026-12-05" (valueChange)="onChange($event)" />`, {
-      imports,
-      componentProperties: { onChange: (range: DateRange) => ranges.push(range) },
-    });
+    const { container } = await render(
+      `<cck-range-calendar defaultFocusedValue="2026-12-05" (valueChange)="onChange($event)" />`,
+      {
+        imports,
+        componentProperties: { onChange: (range: DateRange) => ranges.push(range) },
+      },
+    );
     expect(container.querySelector('table')?.getAttribute('aria-multiselectable')).toBe('true');
     await user.click(day('2026-12-10'));
     expect(ranges).toHaveLength(0);
@@ -144,9 +149,12 @@ describe('Range calendar', () => {
       template: '<ng-template cckCalendarHeader><b>Own</b></ng-template>',
     },
   ])('renders the announcement of $tag last, after the grids, with $headerName', async ({ tag, template }) => {
-    await render(`<${tag} startAt="2026-12-05" [numberOfMonths]="2" aria-label="Date">${template}</${tag}>`, {
-      imports,
-    });
+    await render(
+      `<${tag} defaultFocusedValue="2026-12-05" [numberOfMonths]="2" aria-label="Date">${template}</${tag}>`,
+      {
+        imports,
+      },
+    );
     const root = document.querySelector(tag);
     expect(root?.querySelector('.cck-calendar__header > b')?.textContent).toBe(template ? 'Own' : undefined);
     expect(root?.lastElementChild?.className).toBe('cck-calendar__announcement');

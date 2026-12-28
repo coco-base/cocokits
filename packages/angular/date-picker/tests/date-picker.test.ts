@@ -370,7 +370,9 @@ describe('DatePicker calendar inputs', () => {
 
   it('starts the calendar at the start date when there is no value, in the start view', async () => {
     const user = userEvent.setup();
-    await render(`<cck-date-picker aria-label="Birthday" startAt="1990-06-15" startView="year" />`, { imports });
+    await render(`<cck-date-picker aria-label="Birthday" defaultFocusedValue="1990-06-15" defaultView="year" />`, {
+      imports,
+    });
     await user.click(trigger());
     expect(must(document.querySelector('.cck-calendar')).getAttribute('data-view')).toBe('year');
   });

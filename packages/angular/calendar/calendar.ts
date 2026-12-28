@@ -20,7 +20,7 @@ import type { CalendarChangeReason } from './calendar-types';
  * the new month.
  *
  * @remarks The week start, the weekend days, the names and the digits come from the `locale`. With `locale="fa-IR"` the calendar shows
- * the Persian calendar, while the value stays a `Date`. A calendar that is rendered ahead of time must set `startAt` or a
+ * the Persian calendar, while the value stays a `Date`. A calendar that is rendered ahead of time must set `defaultFocusedValue` or a
  * value, so the server and the browser show the same month.
  * @example
  * <cck-calendar [(value)]="date" min="2026-12-01" aria-label="Appointment date" />
