@@ -23,6 +23,7 @@ export type { CckCalendarConfig } from './calendar-config';
 export { CCK_CALENDAR_HOST, provideCckCalendarHost } from './calendar-host';
 export type { CckCalendarHost } from './calendar-host';
 export type {
+  CalendarChangeReason,
   CckCalendarCellContext,
   CckCalendarCellState,
   CckCalendarDay,

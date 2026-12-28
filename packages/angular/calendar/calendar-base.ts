@@ -368,8 +368,8 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
     return {};
   }
 
-  /** Sets the value that the user picked. @internal */
-  protected abstract setValue(value: Date | DateRange): void;
+  /** Sets the value that the user picked, and reports it with the event of the pick. @internal */
+  protected abstract setValue(value: Date | DateRange, event: Event | null): void;
 
   private cellHasFocus(): boolean {
     const active = deepActiveElement(this.element.ownerDocument);
@@ -383,7 +383,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   /** Applies what the machine answers to an event: the user's changes are reported, the rest is kept. */
   private readonly send = (event: CalendarEvent): void => {
     const change = transitionCalendar(this.state(), event);
-    if (change.value !== undefined) this.setValue(change.value);
+    if (change.value !== undefined) this.setValue(change.value, 'event' in event ? event.event : null);
     if (change.focusedDate !== undefined) this.activeDate.set(change.focusedDate);
     if (change.visibleStart !== undefined) this.visibleStart.set(change.visibleStart);
     if (change.view !== undefined) this.view.set(change.view);

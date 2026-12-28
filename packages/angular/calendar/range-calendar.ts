@@ -1,9 +1,11 @@
-import { Component, ViewEncapsulation, booleanAttribute, forwardRef, input, model } from '@angular/core';
+import { Component, ViewEncapsulation, booleanAttribute, forwardRef, input, model, output } from '@angular/core';
 import type { DateRange } from '@cocokits/cdk/date';
 import type { CalendarState } from '@cocokits/machines/calendar';
+import type { ValueChangeDetails } from '@cocokits/shared';
 import { CCK_CALENDAR, CckCalendarBase } from './calendar-base';
 import { provideCckCalendarHost } from './calendar-host';
 import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
+import type { CalendarChangeReason } from './calendar-types';
 
 /**
  * A calendar where the user picks a start day and an end day. It is the Calendar with a range value: a header with the
@@ -52,6 +54,16 @@ export class CckRangeCalendar extends CckCalendarBase<DateRange> {
   readonly value = model<DateRange | null>(null);
 
   /**
+   * Emits after the user picks the second day of a range. It sends the new `value` (a new range), the `reason` and the `event` of the pick.
+   * @remarks It comes after `valueChange`. It never emits when you change the value, and never for the first day, a move of the focus, a page or a change of the view.
+   * @example
+   * <cck-range-calendar aria-label="Trip dates" (valueChangeDetails)="onChange($event.value, $event.event)" />
+   * <!-- In the class: onChange(value: DateRange, event: Event | null) { console.log(value, event); } -->
+   * @cckSemantic calendar.valueChange
+   */
+  readonly valueChangeDetails = output<ValueChangeDetails<DateRange, CalendarChangeReason>>();
+
+  /**
    * Whether a range may hold a blocked day. When not set, the days beyond the first blocked day on each side are disabled while the range is picked.
    * @example
    * <cck-range-calendar allowNonContiguousRanges [dateFilter]="weekdaysOnly" aria-label="Trip dates" />
@@ -66,7 +78,10 @@ export class CckRangeCalendar extends CckCalendarBase<DateRange> {
     return { allowNonContiguousRanges: this.allowNonContiguousRanges() };
   }
 
-  protected setValue(value: DateRange | Date): void {
-    this.value.set(value as DateRange);
+  protected setValue(value: DateRange | Date, event: Event | null): void {
+    const range = value as DateRange;
+    this.value.set(range);
+    const copy = { start: new Date(range.start), end: new Date(range.end) };
+    this.valueChangeDetails.emit({ value: copy, reason: 'select', event });
   }
 }

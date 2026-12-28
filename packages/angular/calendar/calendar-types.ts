@@ -16,6 +16,12 @@ export type CckCalendarView = CalendarView;
 /** How long the weekday names above the days are. */
 export type CckCalendarWeekdayFormat = CalendarWeekdayFormat;
 
+/**
+ * Why the value of a calendar changed.
+ * @cckValue 'select' - The user picked a day, a month or a year, or the second day of a range.
+ */
+export type CalendarChangeReason = 'select';
+
 /** The day a `dayConfig` function gets. */
 export type CckCalendarDay = CalendarDay;
 

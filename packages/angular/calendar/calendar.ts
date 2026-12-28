@@ -1,8 +1,10 @@
-import { Component, ViewEncapsulation, forwardRef, input, model } from '@angular/core';
+import { Component, ViewEncapsulation, forwardRef, input, model, output } from '@angular/core';
 import type { CalendarView } from '@cocokits/machines/calendar';
+import type { ValueChangeDetails } from '@cocokits/shared';
 import { CCK_CALENDAR, CckCalendarBase } from './calendar-base';
 import { provideCckCalendarHost } from './calendar-host';
 import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
+import type { CalendarChangeReason } from './calendar-types';
 
 /**
  * A calendar where the user picks one day. Write one tag and the calendar draws a header with the previous, view and
@@ -71,6 +73,16 @@ export class CckCalendar extends CckCalendarBase<Date> {
   readonly value = model<Date | null>(null);
 
   /**
+   * Emits after the user picks a day, or a month or a year with `minView`. It sends the new `value` (a new `Date`), the `reason` and the `event` of the pick.
+   * @remarks It comes after `valueChange`. It never emits when you change the value, and never for a move of the focus, a page or a change of the view.
+   * @example
+   * <cck-calendar aria-label="Appointment date" (valueChangeDetails)="onChange($event.value, $event.event)" />
+   * <!-- In the class: onChange(value: Date, event: Event | null) { console.log(value, event); } -->
+   * @cckSemantic calendar.valueChange
+   */
+  readonly valueChangeDetails = output<ValueChangeDetails<Date, CalendarChangeReason>>();
+
+  /**
    * The smallest view, and the view where a pick sets the value: `day` (default), `month` or `year`. With `month` or `year` the user picks a whole month or year and the value is the first day of it.
    * @remarks The view shown is never smaller than `minView`, so `view` set to a smaller view is shown as `minView` and is not changed. With `year` the view trigger does nothing. The pick keeps the time of the old value.
    * @example
@@ -88,7 +100,8 @@ export class CckCalendar extends CckCalendarBase<Date> {
     return this.minView();
   }
 
-  protected setValue(value: Date): void {
+  protected setValue(value: Date, event: Event | null): void {
     this.value.set(value);
+    this.valueChangeDetails.emit({ value: new Date(value), reason: 'select', event });
   }
 }
