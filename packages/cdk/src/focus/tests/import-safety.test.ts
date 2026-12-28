@@ -16,6 +16,7 @@ describe('@cocokits/cdk/focus import safety', () => {
       'leaveOnEmptyPress',
       'makeOutsideInert',
       'scheduleFocus',
+      'showModalDialog',
       'trackFocusVisible',
       'trackPressStart',
       'whenFocusLeaves',
