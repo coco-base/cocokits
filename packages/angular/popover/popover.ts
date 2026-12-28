@@ -16,7 +16,7 @@ import {
   type TemplateRef,
 } from '@angular/core';
 import { CckDirection, IdGenerator, createOverlayOutlet, injectZoneBoundary, themeAttrs } from '@cocokits/angular-core';
-import { createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
+import { childKeepsFocus, createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
 import {
   captureFocusReturn,
   connectFocusGuards,
@@ -371,7 +371,7 @@ export class CckPopover {
     const unlockScroll = modal ? lockScroll(trigger.ownerDocument) : undefined;
     const cancelFocus = scheduleFocus(trigger.ownerDocument, () => {
       const current = this._content()?.element;
-      if (!this.open() || !current) return;
+      if (!this.open() || !current || childKeepsFocus(this.dismissLayer)) return;
       const custom = this._openFocus();
       if (custom) custom();
       else focusFirst(current);

@@ -18,7 +18,7 @@ import {
   injectZoneBoundary,
   themeAttrs,
 } from '@cocokits/angular-core';
-import { createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
+import { childKeepsFocus, createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
 import { captureFocusReturn, connectFocusGuards, scheduleFocus } from '@cocokits/cdk/focus';
 import { startOverlayPosition, type OverlayPositionOptions } from '@cocokits/cdk/positioning';
 import { createPresence } from '@cocokits/cdk/presence';
@@ -406,7 +406,7 @@ export abstract class CckMenuBase {
 
   /** Moves focus to the first or last item, or to the content when it has none. */
   private focusInitial(): void {
-    if (this.initial === null) return;
+    if (this.initial === null || childKeepsFocus(this.dismissLayer)) return;
     const items = this._items.items();
     const target = (this.initial === 'last' ? items.at(-1) : items[0])?.element ?? this._content()?.element;
     target?.focus();
