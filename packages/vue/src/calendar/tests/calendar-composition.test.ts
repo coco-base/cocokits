@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { h, type VNode } from 'vue';
+import { h, nextTick, ref, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountView } from '../../internal/tests/mount-helpers';
 import {
@@ -198,5 +198,39 @@ describe('Calendar composition', () => {
     expect(() => mountView(() => example({}, () => h(CalendarGridBody)))).toThrow(
       'CocoKits: <CalendarGridBody> must be placed within <CalendarGrid>.',
     );
+  });
+
+  it('lets the own aria-label of the grid and the day button win, and takes the computed name again without it', async () => {
+    const own = ref<string | undefined>('own');
+    const numberOfMonths = ref(1);
+    mountView(() =>
+      example({ numberOfMonths: numberOfMonths.value }, () => [
+        h(CalendarHeading),
+        h(CalendarGrid, { 'aria-label': own.value }, () =>
+          h(CalendarGridBody, null, () =>
+            h(CalendarCell, null, () => h(CalendarCellTrigger, { 'aria-label': own.value })),
+          ),
+        ),
+      ]),
+    );
+    const facts = (): (string | null)[] => [
+      query('table').getAttribute('aria-label'),
+      query('table').getAttribute('aria-labelledby'),
+      query('[data-value="2026-12-07"]').getAttribute('aria-label'),
+    ];
+    expect(facts()).toEqual(['own', null, 'own']);
+    own.value = 'changed';
+    await nextTick();
+    expect(facts()).toEqual(['changed', null, 'changed']);
+    own.value = undefined;
+    await nextTick();
+    expect(facts()).toEqual([null, query('.cck-calendar__heading').id, 'Monday, December 7, 2026']);
+    own.value = 'own';
+    numberOfMonths.value = 2;
+    await nextTick();
+    expect(query('table').getAttribute('aria-label')).toBe('own');
+    own.value = undefined;
+    await nextTick();
+    expect(query('table').getAttribute('aria-label')).toBe('December 2026');
   });
 });

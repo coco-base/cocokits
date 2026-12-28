@@ -204,4 +204,34 @@ describe('Calendar composition', () => {
     ).toThrow('CocoKits: <Calendar.GridBody> must be placed within <Calendar.Grid>.');
     error.mockRestore();
   });
+
+  it('lets the own aria-label of the grid and the day button win, and takes the computed name again without it', () => {
+    const view = (own: string | undefined, numberOfMonths = 1): ReactElement => (
+      <Calendar.Root aria-label="Date" defaultFocusedValue={START} numberOfMonths={numberOfMonths}>
+        <Calendar.Heading />
+        <Calendar.Grid aria-label={own}>
+          <Calendar.GridBody>
+            <Calendar.Cell>
+              <Calendar.CellTrigger aria-label={own} />
+            </Calendar.Cell>
+          </Calendar.GridBody>
+        </Calendar.Grid>
+      </Calendar.Root>
+    );
+    const facts = (): (string | null)[] => [
+      query('table').getAttribute('aria-label'),
+      query('table').getAttribute('aria-labelledby'),
+      query('[data-value="2026-12-07"]').getAttribute('aria-label'),
+    ];
+    const { rerender } = render(view('own'));
+    expect(facts()).toEqual(['own', null, 'own']);
+    rerender(view('changed'));
+    expect(facts()).toEqual(['changed', null, 'changed']);
+    rerender(view(undefined));
+    expect(facts()).toEqual([null, query('.cck-calendar__heading').id, 'Monday, December 7, 2026']);
+    rerender(view('own', 2));
+    expect(query('table').getAttribute('aria-label')).toBe('own');
+    rerender(view(undefined, 2));
+    expect(query('table').getAttribute('aria-label')).toBe('December 2026');
+  });
 });

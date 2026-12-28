@@ -7,7 +7,7 @@ import CalendarGridHead from './CalendarGridHead.vue';
 import CalendarScope from './internal/CalendarScope.vue';
 import { CALENDAR_GRID_KEY, useCalendarContext } from './calendar.context';
 import type { CalendarGridProps } from './calendar-parts.types';
-import { toCalendarVueProps } from './calendar-vue-props';
+import { toCalendarVueProps, withAuthorName } from './calendar-vue-props';
 
 defineOptions({ name: 'CckCalendarGrid', inheritAttrs: false });
 
@@ -29,7 +29,7 @@ const ctx = useCalendarContext('CalendarGrid');
 const themeAttrs = useThemeAttrs(calendarAnatomy);
 const attrs = useAttrs();
 const bound = (grid: CalendarGridState): Record<string, unknown> =>
-  mergeProps(themeAttrs.value.grid, attrs, toCalendarVueProps(ctx.parts.value.grid(grid)));
+  mergeProps(themeAttrs.value.grid, attrs, withAuthorName(toCalendarVueProps(ctx.parts.value.grid(grid)), attrs));
 </script>
 
 <template>

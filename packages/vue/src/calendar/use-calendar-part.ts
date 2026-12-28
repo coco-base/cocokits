@@ -6,7 +6,7 @@ import { buttonPartKind } from '../internal/button-part';
 import { omit } from '../internal/record';
 import type { Component } from 'vue';
 import { useCalendarContext } from './calendar.context';
-import { priorityOf, toCalendarButtonProps, toCalendarVueProps } from './calendar-vue-props';
+import { priorityOf, toCalendarButtonProps, toCalendarVueProps, withAuthorName } from './calendar-vue-props';
 
 /** The parts of the machine that take no argument. */
 type PlainPart = 'header' | 'prevTrigger' | 'nextTrigger' | 'viewTrigger' | 'viewTriggerIcon' | 'heading';
@@ -45,11 +45,7 @@ export function useCalendarPart(
       part === 'prevTrigger' || part === 'nextTrigger' || part === 'viewTrigger'
         ? toCalendarButtonProps(buttonPartKind(own?.as, own?.asChild), machine)
         : toCalendarVueProps(machine);
-    return mergeProps(
-      themeAttrs.value[part],
-      attrs,
-      attrs['aria-label'] === undefined ? ours : omit(ours, 'aria-label'),
-    );
+    return mergeProps(themeAttrs.value[part], attrs, withAuthorName(ours, attrs));
   });
   return { bound, priority: computed(() => priorityOf(omit(bound.value, 'aria-label'))) };
 }

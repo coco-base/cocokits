@@ -1,4 +1,13 @@
-import { Component, ElementRef, ViewEncapsulation, InjectionToken, computed, inject, type Signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  ViewEncapsulation,
+  InjectionToken,
+  computed,
+  inject,
+  input,
+  type Signal,
+} from '@angular/core';
 import { afterReplay, bindAttrs, itemThemeAttrs, listenLast } from '@cocokits/angular-core';
 import { calendarAnatomy, type CalendarCellState } from '@cocokits/machines/calendar';
 import { injectCckCalendar } from './calendar-base';
@@ -26,7 +35,7 @@ function injectCell(): Signal<CalendarCellState> {
  * The button of one day, month or year: the focus stop and the click target. The calendar draws it in every cell.
  * In a `*cckCalendarCellDef` template, write it on your own `button`.
  *
- * @remarks It takes its date and state from the cell it sits in, so it has no input. An empty button shows the day
+ * @remarks It takes its date and state from the cell it sits in, so it needs no input. An empty button shows the day
  * text; content you write inside it wins.
  *
  * @example
@@ -43,7 +52,7 @@ function injectCell(): Signal<CalendarCellState> {
     '[class]': 'props().class',
     '[attr.type]': 'props().type',
     '[attr.tabindex]': 'props().tabIndex',
-    '[attr.aria-label]': 'props()["aria-label"]',
+    '[attr.aria-label]': 'ariaLabel() ?? props()["aria-label"]',
     '[attr.aria-current]': 'props()["aria-current"]',
     '[attr.aria-disabled]': 'props()["aria-disabled"]',
     '[attr.aria-describedby]': 'props()["aria-describedby"]',
@@ -63,6 +72,13 @@ function injectCell(): Signal<CalendarCellState> {
   },
 })
 export class CckCalendarCellTrigger {
+  /**
+   * The accessible name of the button, as `aria-label`. When not set, the full date names it.
+   * @cckSemantic none
+   * @cckParity The native attribute.
+   */
+  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+
   private readonly calendar = injectCckCalendar('cckCalendarCellTrigger');
   protected readonly cell = injectCell();
   private readonly itemAttrs = itemThemeAttrs(calendarAnatomy);

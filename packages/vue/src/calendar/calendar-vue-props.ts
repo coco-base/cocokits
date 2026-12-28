@@ -48,3 +48,20 @@ export function toCalendarButtonProps(kind: ButtonPartKind, props: object): Reco
 export function priorityOf(props: object): string[] {
   return Object.keys(props).filter((name) => name !== 'class' && !/^on[A-Z]/.test(name));
 }
+
+/**
+ * The Vue props of a part without the computed name when the author names the part: an `aria-label` replaces both
+ * naming attributes, an `aria-labelledby` replaces its own.
+ *
+ * @internal
+ * @param props - The Vue props of the part.
+ * @param attrs - The author's attrs.
+ * @returns The props to merge after the attrs.
+ */
+export function withAuthorName(
+  props: Record<string, unknown>,
+  attrs: Record<string, unknown>,
+): Record<string, unknown> {
+  if (attrs['aria-label'] !== undefined) return omit(props, 'aria-label', 'aria-labelledby');
+  return attrs['aria-labelledby'] === undefined ? props : omit(props, 'aria-labelledby');
+}
