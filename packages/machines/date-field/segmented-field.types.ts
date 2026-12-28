@@ -121,7 +121,7 @@ export type SegmentedFieldKey =
  * @cckValue FIELD.BLUR - Focus left the field.
  * @cckValue VALUE.SYNC - The value was written from outside; nothing is emitted.
  * @cckValue VALUE.SET - The block sets the value with its own reason.
- * @cckValue FORM.RESET - A native form reset; the value at mount is restored.
+ * @cckValue FORM.RESET - A native form reset; the value at mount is restored, and emitted when its time differs.
  */
 export type SegmentedFieldEvent<R extends string = never> =
   | { readonly type: 'SEGMENT.KEY'; readonly unit: EditableUnit; readonly key: SegmentedFieldKey; readonly today: Date }

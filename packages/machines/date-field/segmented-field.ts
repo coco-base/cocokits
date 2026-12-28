@@ -287,6 +287,16 @@ function onWrite<R extends string>(
   return { state: next, effects: reason === undefined ? {} : { emit: { value: copy(value), reason } } };
 }
 
+/** A form reset. To the time the field already has, it shows the value again and reports nothing. */
+function onReset<R extends string>(
+  state: SegmentedFieldState,
+  context: SegmentedFieldContext,
+  value: Date | null,
+): SegmentedFieldResult<R> {
+  const isChange = state.value?.getTime() !== value?.getTime();
+  return onWrite<R>(state, context, value, isChange ? 'form-reset' : undefined);
+}
+
 /**
  * The next state of a field and what the adapter does about it. Pure: it reads no clock (the events carry
  * `today`) and no DOM. A disabled field handles no key, no text and no focus; a read-only one moves focus only.
@@ -308,7 +318,7 @@ export function segmentedFieldReducer<R extends string = never>(
     case 'VALUE.SET':
       return onWrite<R>(state, context, event.value, event.reason);
     case 'FORM.RESET':
-      return onWrite<R>(state, context, event.value, 'form-reset');
+      return onReset<R>(state, context, event.value);
     case 'FIELD.BLUR':
       return onBlur(state, context);
     case 'SEGMENT.FOCUS':

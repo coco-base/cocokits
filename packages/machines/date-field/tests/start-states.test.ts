@@ -104,6 +104,31 @@ describe('the half-filled field (criterion 2)', () => {
     expect(h.emitted.at(-1)?.value).not.toBe(VALUE);
   });
 
+  it('a form reset to an equal time emits nothing and shows the value again', () => {
+    const h = harness(dateContext({ value: new Date(VALUE) }));
+    h.key('day', 'Backspace');
+    h.send({ type: 'FORM.RESET', value: VALUE });
+    expect(h.text).toBe('12|/|5|/|2026');
+    expect(h.state.incomplete).toBe(false);
+    expect(h.emitted).toEqual([]);
+  });
+
+  it('a form reset of an empty field that is empty at mount emits nothing and clears half-typed segments', () => {
+    const h = harness(dateContext());
+    h.type('month', '12');
+    h.send({ type: 'FORM.RESET', value: null });
+    expect(h.text).toBe('mm|/|dd|/|yyyy');
+    expect(h.state.incomplete).toBe(false);
+    expect(h.emitted).toEqual([]);
+  });
+
+  it('a form reset to another time of the same day emits', () => {
+    const h = filled();
+    const morning = new Date(2026, 11, 5, 8, 0, 0);
+    h.send({ type: 'FORM.RESET', value: morning });
+    expect(h.emitted).toEqual([{ value: morning, reason: 'form-reset' }]);
+  });
+
   it('a month change moves a day beyond the month length to its last day in the same change', () => {
     const h = harness(dateContext({ value: new Date(2026, 0, 31) }));
     h.type('month', '2');
