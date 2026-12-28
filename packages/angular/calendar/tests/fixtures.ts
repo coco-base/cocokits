@@ -3,12 +3,12 @@ import { bootstrapApplication, provideClientHydration } from '@angular/platform-
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { CckCalendarImports } from '../index';
 
-/** The app both the server and the client render: both roots, one with a value and one with a range, two months. */
+/** The app both the server and the client render: both roots, one with a value and `autoFocus`, one with a range, two months. */
 @Component({
   selector: 'app-root',
   imports: [CckCalendarImports],
   template: `
-    <cck-calendar aria-label="Date" defaultFocusedValue="2026-12-05" [value]="date" />
+    <cck-calendar aria-label="Date" defaultFocusedValue="2026-12-05" [value]="date" autoFocus />
     <cck-range-calendar aria-label="Trip" defaultFocusedValue="2026-12-05" [numberOfMonths]="2" [value]="trip" />
   `,
 })

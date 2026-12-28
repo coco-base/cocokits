@@ -86,6 +86,7 @@ function today(): Date {
     '[attr.locale]': 'null',
     '[attr.numberofmonths]': 'null',
     '[attr.pagednavigation]': 'null',
+    '[attr.autofocus]': 'null',
     '[attr.disabled]': 'null',
     '[attr.readonly]': 'null',
     '(keydown)': 'parts().root.onKeyDown($event)',
@@ -242,6 +243,16 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   readonly pagedNavigation = input(false, { transform: booleanAttribute });
 
   /**
+   * Whether the focus moves to the day, month or year with the one tab stop after the first render. It works at mount only: a later change does nothing.
+   * @remarks A disabled calendar has nothing to focus, and nothing happens on the server. The focused date is not reported.
+   * @example
+   * <cck-calendar autoFocus aria-label="Appointment date" />
+   * @cckSemantic calendar.focusOnMount
+   * @defaultValue false
+   */
+  readonly autoFocus = input(false, { transform: booleanAttribute });
+
+  /**
    * Whether the calendar is disabled. The days and the buttons cannot be focused or used, and the value does not change.
    * @example
    * <cck-calendar disabled />
@@ -341,6 +352,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   constructor() {
     afterNextRender(() => {
       this.todayAfterMount.set(this.clock);
+      if (this.autoFocus()) this.focusActiveCell();
     });
     // The focus follows the focused date only when a cell had it before the change. The effect runs before the
     // view is updated, while the old cell is still in the document; the render effect moves the focus after it.

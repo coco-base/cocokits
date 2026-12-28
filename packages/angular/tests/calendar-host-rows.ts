@@ -7,7 +7,7 @@ export const calendarRows = [
     host: 'cck-calendar',
     imports: CckCalendarImports,
     markup:
-      '<cck-calendar aria-label="x" value="v" defaultFocusedValue="2026-12-05" view="year" defaultView="year" min="2026-12-01" max="2026-12-31" firstDayOfWeek="1" weekdayFormat="short" fixedWeeks locale="de-DE" numberOfMonths="2" pagedNavigation disabled readonly></cck-calendar>',
+      '<cck-calendar aria-label="x" value="v" defaultFocusedValue="2026-12-05" view="year" defaultView="year" min="2026-12-01" max="2026-12-31" firstDayOfWeek="1" weekdayFormat="short" fixedWeeks locale="de-DE" numberOfMonths="2" pagedNavigation autoFocus disabled readonly></cck-calendar>',
     check: [
       'value',
       'defaultfocusedvalue',
@@ -21,6 +21,7 @@ export const calendarRows = [
       'locale',
       'numberofmonths',
       'pagednavigation',
+      'autofocus',
       'disabled',
       'readonly',
     ],

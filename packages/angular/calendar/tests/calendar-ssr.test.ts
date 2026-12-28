@@ -28,6 +28,12 @@ describe('Calendar on the server', () => {
     ]);
   });
 
+  it('renders a calendar with autoFocus and does not throw', async () => {
+    const html = await renderOnServer();
+    expect(html).toMatch(/data-value="2026-12-10"/);
+    expect(html.toLowerCase()).not.toContain('autofocus');
+  });
+
   it('resolves every aria-labelledby inside the same html', async () => {
     const html = (await renderOnServer()).replace(/<!--[^>]*-->/g, '');
     const ids = new Set([...html.matchAll(/\sid="([^"]*)"/g)].map((match) => match[1]));

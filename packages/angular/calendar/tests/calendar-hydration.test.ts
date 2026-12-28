@@ -50,6 +50,7 @@ describe('Calendar hydration', () => {
     expect(logs.some(([message]) => String(message).startsWith('Angular hydrated'))).toBe(true);
     expect(problems).toEqual([]);
     expect(normalized(must(document.querySelector('app-root')))).toBe(first);
+    expect(document.activeElement?.getAttribute('data-value')).toBe('2026-12-10');
     // Today is in the two visible months of the range root and in the month of the first root.
     const marked = document.querySelectorAll('[data-today]');
     expect([...marked].map((element) => element.getAttribute('data-value'))).toContain('2026-12-09');
