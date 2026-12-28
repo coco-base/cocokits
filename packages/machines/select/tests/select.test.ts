@@ -111,6 +111,8 @@ describe('trigger ARIA (select-only combobox)', () => {
     const ids = formFieldIds('f1');
     expect(getSelectProps(opened(), vi.fn(), { ids }).content['aria-labelledby']).toBe(ids.label);
     expect(getSelectProps(opened({ labelledBy: 'lbl' }), vi.fn(), { ids }).content['aria-labelledby']).toBe('lbl');
+    const empty = getSelectProps(opened({ labelledBy: '', ariaLabel: '' }), vi.fn(), { ids }).content;
+    expect(empty['aria-labelledby']).toBe(ids.label);
     const named = getSelectProps(opened({ ariaLabel: 'Dish' }), vi.fn(), { ids }).content;
     expect(named['aria-labelledby']).toBeUndefined();
     expect(getSelectProps(opened(), vi.fn()).content['aria-labelledby']).toBeUndefined();

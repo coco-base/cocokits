@@ -177,6 +177,8 @@ describe('content', () => {
     expect(named({ labelledBy: 'lab' })['aria-labelledby']).toBe('lab');
     expect(named({ ariaLabel: 'Fruit', listAriaLabel: 'Fruits' })).toMatchObject({ 'aria-label': 'Fruits' });
     expect(named({ listLabelledBy: 'l2', labelledBy: 'lab' }, field)['aria-labelledby']).toBe('l2');
+    expect(named({ ariaLabel: '', labelledBy: '' }, field)['aria-labelledby']).toBe('field-label');
+    expect(named({ ariaLabel: 'Fruit', listAriaLabel: '', listLabelledBy: '' })['aria-label']).toBe('Fruit');
   });
 
   it('keeps a press in the list from moving the focus', () => {

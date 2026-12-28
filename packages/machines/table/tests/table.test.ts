@@ -335,6 +335,8 @@ describe('expand trigger and detail row', () => {
     expect(name(base({ labels: { expandTrigger: 'Show lines' } }))).toBe('Show lines');
     expect(name(base({ labels: { expandTrigger: 'Show lines' } }), { label: 'Open 1042' })).toBe('Open 1042');
     expect(name(base(), { labelledby: 'cell' })).toBeUndefined();
+    expect(name(base(), { label: '', labelledby: '' })).toBe('Toggle details');
+    expect(name(base(), { label: '', labelledby: 'cell' })).toBeUndefined();
   });
 
   it('sends an expand click for its value', () => {

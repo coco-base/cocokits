@@ -293,6 +293,7 @@ describe('getPaginatorProps', () => {
     const { controls } = getPaginatorProps(state);
     expect(controls()['aria-label']).toBe('Pagination');
     expect(controls({ 'aria-label': 'Orders' })['aria-label']).toBe('Orders');
+    expect(controls({ 'aria-label': '', 'aria-labelledby': '' })['aria-label']).toBe('Pagination');
     expect(controls({ 'aria-labelledby': 'h' })).toMatchObject({ 'aria-label': undefined, 'aria-labelledby': 'h' });
   });
 

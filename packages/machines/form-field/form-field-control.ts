@@ -21,7 +21,7 @@ export function invalidShown(state: Pick<FormFieldState, 'invalid' | 'touched' |
 /**
  * The `aria-labelledby` of a group control (a set of checkboxes or radios) that its field's Label names. The
  * author's `aria-labelledby` wins; otherwise the Label of the field names the group only while the author gave no
- * `aria-label` and the field holds a Label.
+ * `aria-label` and the field holds a Label. An empty name counts as not given.
  *
  * @param naming - The author's `ariaLabel` and `ariaLabelledBy`.
  * @param field - What the enclosing FormField gives the group; leave it out outside a field.
@@ -32,7 +32,7 @@ export function groupLabelledBy(
   field?: FormFieldControlContext,
 ): string | undefined {
   if (naming.ariaLabelledBy !== undefined && naming.ariaLabelledBy !== '') return naming.ariaLabelledBy;
-  return naming.ariaLabel === undefined && field?.hasLabel === true ? field.ids?.label : undefined;
+  return !naming.ariaLabel && field?.hasLabel === true ? field.ids?.label : undefined;
 }
 
 /**

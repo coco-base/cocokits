@@ -247,12 +247,12 @@ function buttonProps(className: string, name: string, disabled: boolean): Pagina
 }
 
 function controlsProps(className: string, label: string, names: PaginatorControlsNames = {}): PaginatorControlsProps {
-  const labelledby = names['aria-labelledby'];
-  return {
-    class: className,
-    'aria-label': labelledby === undefined ? (names['aria-label'] ?? label) : undefined,
-    'aria-labelledby': labelledby,
-  };
+  // An empty name counts as not given.
+  const { 'aria-label': ownLabel, 'aria-labelledby': labelledby } = names;
+  if (labelledby) return { class: className, 'aria-label': undefined, 'aria-labelledby': labelledby };
+  let name = label;
+  if (ownLabel) name = ownLabel;
+  return { class: className, 'aria-label': name, 'aria-labelledby': undefined };
 }
 
 /**

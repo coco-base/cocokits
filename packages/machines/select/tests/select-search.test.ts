@@ -81,6 +81,7 @@ describe('search input (select-07)', () => {
     const { search } = getSelectProps(filtering({ searchLabel: 'Find a dish' }), vi.fn());
     expect(search['aria-label']).toBe('Find a dish');
     expect(search.value).toBe('');
+    expect(getSelectProps(filtering({ searchLabel: '' }), vi.fn()).search['aria-label']).toBe('Search');
   });
 
   it.each([

@@ -131,12 +131,13 @@ function windowLostFocus(event: FocusEvent): boolean {
   return target?.ownerDocument?.activeElement === target;
 }
 
-/** The list is named by the author's id, else by `aria-label`, else by the Label of the field. */
+/** The list is named by the author's id, else by `aria-label`, else by the Label of the field. An empty name counts as not given. */
 function listLabelledBy(
   state: Pick<SelectState, 'labelledBy' | 'ariaLabel'>,
   field?: FormFieldControlContext,
 ): string | undefined {
-  return state.labelledBy ?? (state.ariaLabel === undefined ? field?.ids?.label : undefined);
+  if (state.labelledBy) return state.labelledBy;
+  return state.ariaLabel ? undefined : field?.ids?.label;
 }
 
 /** The control facts: the author's, plus what a blocked submit adds (invalid, submitted, the message in the description). */
