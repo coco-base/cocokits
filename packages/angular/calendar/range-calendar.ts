@@ -66,7 +66,7 @@ export class CckRangeCalendar extends CckCalendarBase<DateRange> {
   /**
    * Whether a range may hold a blocked day. When not set, the days beyond the first blocked day on each side are disabled while the range is picked.
    * @example
-   * <cck-range-calendar allowNonContiguousRanges [dateFilter]="weekdaysOnly" aria-label="Trip dates" />
+   * <cck-range-calendar allowNonContiguousRanges [isDateUnavailable]="isWeekend" aria-label="Trip dates" />
    * @cckSemantic calendar.allowNonContiguousRanges
    * @defaultValue false
    */

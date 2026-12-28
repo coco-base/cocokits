@@ -89,7 +89,7 @@ export class CckDateRangePicker extends CckDatePickerBase<DateRange> {
   /**
    * Whether a range may hold a blocked day. When not set, a range with a blocked day is invalid. The calendar then disables the days beyond the first blocked day while the range is picked.
    * @example
-   * <cck-date-range-picker allowNonContiguousRanges [dateFilter]="weekdaysOnly" aria-label="Trip dates" />
+   * <cck-date-range-picker allowNonContiguousRanges [isDateUnavailable]="isWeekend" aria-label="Trip dates" />
    * @cckSemantic date-picker.allowNonContiguousRanges
    * @defaultValue false
    */

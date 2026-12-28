@@ -352,8 +352,8 @@ describe('DatePicker calendar inputs', () => {
   it('opens the calendar at the value, with the given months, bounds and blocked days', async () => {
     const user = userEvent.setup();
     await render(
-      `<cck-date-picker aria-label="Visit" locale="en-US" [value]="v" min="2026-12-03" max="2026-12-20" [numberOfMonths]="2" [dateFilter]="filter" />`,
-      { imports, componentProperties: { v: day('2026-12-05'), filter: (date: Date) => date.getDate() !== 9 } },
+      `<cck-date-picker aria-label="Visit" locale="en-US" [value]="v" min="2026-12-03" max="2026-12-20" [numberOfMonths]="2" [isDateUnavailable]="blocked" />`,
+      { imports, componentProperties: { v: day('2026-12-05'), blocked: (date: Date) => date.getDate() === 9 } },
     );
     await user.click(trigger());
     expect(document.querySelectorAll('.cck-calendar__grid')).toHaveLength(2);

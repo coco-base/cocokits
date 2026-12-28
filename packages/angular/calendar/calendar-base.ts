@@ -76,7 +76,7 @@ function today(): Date {
     '[attr.view]': 'null',
     '[attr.min]': 'null',
     '[attr.max]': 'null',
-    '[attr.datefilter]': 'null',
+    '[attr.isdateunavailable]': 'null',
     '[attr.dayconfig]': 'null',
     '[attr.labels]': 'null',
     '[attr.firstdayofweek]': 'null',
@@ -151,15 +151,14 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   readonly max = input<Date | null, Date | string | null | undefined>(null, { transform: coerceDate });
 
   /**
-   * A function that tells whether a day can be selected. Return `true` for a day that can, `false` for one that cannot. When not set, every day can be selected.
+   * A function that tells whether a day is blocked. Return `true` for a day that cannot be selected. When not set, no day is blocked by a function.
    * @remarks A blocked day keeps its focus stop and cannot be selected. The function runs for each drawn day on each render, so it must be pure.
    * @example
-   * <cck-calendar [dateFilter]="weekdaysOnly" />
-   * <!-- In the class: weekdaysOnly = (date: Date) => date.getDay() !== 0 && date.getDay() !== 6; -->
+   * <cck-calendar [isDateUnavailable]="isWeekend" />
+   * <!-- In the class: isWeekend = (date: Date) => date.getDay() === 0 || date.getDay() === 6; -->
    * @cckSemantic calendar.blocking
-   * @cckParity A function that returns `true` for a day that can be selected.
    */
-  readonly dateFilter = input<((date: Date) => boolean) | undefined>(undefined);
+  readonly isDateUnavailable = input<((date: Date) => boolean) | undefined>(undefined);
 
   /**
    * A function that sets the tone, the unavailable state and a description of a day. It gets the day and returns an object, or `undefined` for a day with no config. When not set, the config gives the function.
@@ -299,7 +298,6 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   });
 
   private readonly state = computed<CalendarState>(() => {
-    const filter = this.dateFilter();
     return {
       ...this.config(),
       ...this.rootState(),
@@ -313,7 +311,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
       minView: this.minViewValue(),
       min: this.min(),
       max: this.max(),
-      isDateUnavailable: filter === undefined ? undefined : (date) => !filter(date),
+      isDateUnavailable: this.isDateUnavailable(),
       numberOfMonths: this.numberOfMonths(),
       pagedNavigation: this.pagedNavigation(),
       disabled: this.disabled(),

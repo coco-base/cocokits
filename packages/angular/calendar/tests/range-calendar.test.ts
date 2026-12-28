@@ -85,8 +85,8 @@ describe('Range calendar through the DOM', () => {
     const user = userEvent.setup();
     const p = props();
     await render(
-      `<cck-range-calendar startAt="2026-12-05" ${attribute} [dateFilter]="filter" (valueChange)="ranges.push($event)" />`,
-      { imports, componentProperties: { ...p, filter: (date: Date) => date.getDate() !== 11 } },
+      `<cck-range-calendar startAt="2026-12-05" ${attribute} [isDateUnavailable]="blocked" (valueChange)="ranges.push($event)" />`,
+      { imports, componentProperties: { ...p, blocked: (date: Date) => date.getDate() === 11 } },
     );
     await user.click(cell('2026-12-09'));
     expect(cell('2026-12-11').getAttribute('aria-disabled')).toBe('true');
@@ -98,9 +98,9 @@ describe('Range calendar through the DOM', () => {
 
   it('lets the arrow keys land on a blocked day and a day the range rule disables', async () => {
     const user = userEvent.setup();
-    await render(`<cck-range-calendar startAt="2026-12-05" [dateFilter]="filter" max="2026-12-14" />`, {
+    await render(`<cck-range-calendar startAt="2026-12-05" [isDateUnavailable]="blocked" max="2026-12-14" />`, {
       imports,
-      componentProperties: { filter: (date: Date) => date.getDate() !== 11 },
+      componentProperties: { blocked: (date: Date) => date.getDate() === 11 },
     });
     await user.click(cell('2026-12-09'));
     cell('2026-12-09').focus();

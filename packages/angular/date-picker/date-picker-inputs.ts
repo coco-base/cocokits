@@ -27,7 +27,7 @@ function asBound(value: unknown): Date | undefined {
     '[attr.closeonselect]': 'null',
     '[attr.min]': 'null',
     '[attr.max]': 'null',
-    '[attr.datefilter]': 'null',
+    '[attr.isdateunavailable]': 'null',
     '[attr.dayconfig]': 'null',
     '[attr.startat]': 'null',
     '[attr.startview]': 'null',
@@ -93,15 +93,14 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
   readonly max = input<Date | undefined, unknown>(undefined, { transform: asBound });
 
   /**
-   * A function that tells whether a day can be chosen. Return `true` for a day that can, `false` for one that cannot. When not set, every day can be chosen.
+   * A function that tells whether a day is blocked. Return `true` for a day that cannot be chosen. When not set, no day is blocked by a function.
    * @remarks A typed day it blocks is kept, and the picker is invalid. The function runs for each drawn day on each render, so it must be pure.
    * @example
-   * <cck-date-picker [dateFilter]="weekdaysOnly" aria-label="Visit" />
-   * <!-- In the class: weekdaysOnly = (date: Date) => date.getDay() !== 0 && date.getDay() !== 6; -->
+   * <cck-date-picker [isDateUnavailable]="isWeekend" aria-label="Visit" />
+   * <!-- In the class: isWeekend = (date: Date) => date.getDay() === 0 || date.getDay() === 6; -->
    * @cckSemantic date-picker.blocking
-   * @cckParity A function that returns `true` for a day that can be chosen.
    */
-  readonly dateFilter = input<((date: Date) => boolean) | undefined>(undefined);
+  readonly isDateUnavailable = input<((date: Date) => boolean) | undefined>(undefined);
 
   /**
    * A function that sets the tone, the unavailable state and a description of a day in the calendar. It wins over the `dayConfig` of the Calendar config as a whole. When not set, the Calendar config decides.

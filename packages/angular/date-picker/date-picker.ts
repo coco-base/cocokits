@@ -9,7 +9,7 @@ import { DATE_PICKER_LAYOUT_IMPORTS } from './date-picker-layout';
 /**
  * A form control for one date. The user types into year, month and day segments, or opens a calendar in a popup with the button and picks a day. Write one tag and the picker draws the segments, the trigger button and the popup.
  *
- * The value is a native `Date`, or `null` while nothing is typed. Use `[(value)]` to read and change it. A pick in the calendar changes the day and keeps the time of the old value. A half-typed date holds the last value, or `null` when it had none. A date before `min`, after `max` or blocked by `dateFilter` is kept, and the picker is invalid.
+ * The value is a native `Date`, or `null` while nothing is typed. Use `[(value)]` to read and change it. A pick in the calendar changes the day and keeps the time of the old value. A half-typed date holds the last value, or `null` when it had none. A date before `min`, after `max` or blocked by `isDateUnavailable` is kept, and the picker is invalid.
  *
  * The popup is modal: the page outside is inert and does not scroll, Tab stays inside, and Escape or a press outside closes it. Alt and Arrow Down on a segment opens it too. A read-only or disabled picker never opens.
  *
@@ -60,7 +60,7 @@ export class CckDatePicker extends CckDatePickerBase<Date> implements FormValueC
 
   /**
    * The finest view of the calendar. The segments are the units of that view and coarser: `'month'` shows year and month, `'year'` shows the year only. When not set, the picker picks days.
-   * @remarks It goes to the calendar, where a pick in this view sets the value and closes the popup. A typed month or year gives the same `Date` as a pick of it. That is its first day with the time of the old value. When that day is before `min`, it becomes `min`. `dateFilter` and `dayConfig` judge days only, so they are not read with `'month'` or `'year'`. A value from code is shown by its month or year and is not changed.
+   * @remarks It goes to the calendar, where a pick in this view sets the value and closes the popup. A typed month or year gives the same `Date` as a pick of it. That is its first day with the time of the old value. When that day is before `min`, it becomes `min`. `isDateUnavailable` and `dayConfig` judge days only, so they are not read with `'month'` or `'year'`. A value from code is shown by its month or year and is not changed.
    * @example
    * <cck-date-picker minView="month" aria-label="Card expiry" />
    * @cckSemantic date-picker.minView

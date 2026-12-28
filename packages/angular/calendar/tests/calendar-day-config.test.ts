@@ -7,16 +7,16 @@ import { cell, must } from './helpers';
 const imports = [...CckCalendarImports];
 
 describe('Calendar blocked days and the day config', () => {
-  it('blocks a day by the filter, by the day config, and by both, and keeps it focusable', async () => {
+  it('blocks a day by the function, by the day config, and by both, and keeps it focusable', async () => {
     const user = userEvent.setup();
     const picks: Date[] = [];
     await render(
-      `<cck-calendar startAt="2026-12-05" [dateFilter]="filter" [dayConfig]="config" (valueChange)="picks.push($event)" />`,
+      `<cck-calendar startAt="2026-12-05" [isDateUnavailable]="blocked" [dayConfig]="config" (valueChange)="picks.push($event)" />`,
       {
         imports,
         componentProperties: {
           picks,
-          filter: (date: Date) => date.getDate() !== 7,
+          blocked: (date: Date) => date.getDate() === 7,
           config: (day: CckCalendarDay) =>
             day.iso === '2026-12-08' || day.iso === '2026-12-07' ? { unavailable: true } : undefined,
         },

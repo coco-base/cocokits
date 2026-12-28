@@ -175,7 +175,6 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
 
   /** What the machine needs: the facts of the control, the author's inputs and the state. */
   protected readonly context = computed<DatePickerContext>(() => {
-    const filter = this.dateFilter();
     return {
       ...this.facts(),
       ...(this.blockedSubmit() ? { invalid: true, submitted: true } : {}),
@@ -190,7 +189,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
       fieldLabels: this.fieldConfig().labels,
       min: this.min(),
       max: this.max(),
-      isDateUnavailable: filter === undefined ? undefined : (date) => !filter(date),
+      isDateUnavailable: this.isDateUnavailable(),
       dayConfig: this.calendarConfig().dayConfig,
       open: this.openState(),
       side: this.side(),

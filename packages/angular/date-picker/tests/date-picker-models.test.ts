@@ -100,6 +100,26 @@ describe('DatePicker value', () => {
   });
 });
 
+describe('DatePicker isDateUnavailable', () => {
+  it('a typed blocked date makes the control invalid', async () => {
+    const user = userEvent.setup();
+    const value = signal<Date | null>(null);
+    await render(
+      `<cck-date-picker aria-label="Visit" locale="en-US" [isDateUnavailable]="blocked" [(value)]="value" />`,
+      { imports, componentProperties: { value, blocked: (date: Date) => date.getDate() === 9 } },
+    );
+    segment('month').focus();
+    await user.keyboard('12092026');
+    await user.tab();
+    await user.tab();
+    expect(ymd(value())).toBe('2026-12-09');
+    expect(document.querySelector('.cck-date-picker')?.hasAttribute('data-invalid')).toBe(true);
+    segment('day').focus();
+    await user.keyboard('{ArrowUp}');
+    expect(document.querySelector('.cck-date-picker')?.hasAttribute('data-invalid')).toBe(false);
+  });
+});
+
 describe('DateRangePicker value', () => {
   it('two-way binds a range and gives new Dates', async () => {
     const user = userEvent.setup();
