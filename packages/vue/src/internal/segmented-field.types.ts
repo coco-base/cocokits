@@ -15,9 +15,11 @@ export type { FieldSegment, SegmentType };
 /** The change events of the Date field and the Time field. */
 export interface SegmentedFieldEmits {
   /**
-   * Emits the new value for `v-model` after the user types into a segment or steps it with a key, and after a form
-   * reset that changes the value. The value is a new `Date`, or `null` when no segment has a value. It never fires when
-   * your code sets the value.
+   * Emits the new value for `v-model` after the user types into a segment or steps it with a key. A form reset emits it
+   * only when it changes the value. The value is a new `Date`, or `null` when no segment has a value.
+   *
+   * @remarks
+   * It never fires when your code sets the value.
    *
    * @example
    * <DateFieldRoot aria-label="Birthday" :model-value="day" @update:model-value="(next) => (day = next)" />

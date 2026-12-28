@@ -171,8 +171,8 @@ export interface TimePickerOptionSelectedDetails {
 /** The events of the TimePickerRoot. */
 export interface TimePickerRootEmits extends SegmentedFieldEmits {
   /**
-   * Emits when the user chooses a time in the list with a click, Enter or Space, also when it is the time the value
-   * already has. It comes after `update:modelValue` and `update:open`. It also comes when the list stays open.
+   * Emits when the user chooses a time in the list with a click, Enter or Space. It also comes when the value already
+   * has this time, and when the list stays open. It comes after `update:modelValue` and `update:open`.
    *
    * @remarks
    * Typing, a form reset, a write from your code and a close without a choice do not emit it.

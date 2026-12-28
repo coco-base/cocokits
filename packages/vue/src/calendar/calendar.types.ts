@@ -120,7 +120,6 @@ export interface CalendarRootBaseProps extends CalendarElementProps {
    * <!-- In the script: const view = ref<CalendarView>('year'); -->
    * @cckSemantic calendar.view
    * @cckParity Bound with `v-model:view`.
-   * @cckDefaultDiffers The prop is unset when not given; the start view is `defaultView`.
    */
   readonly view?: CalendarView | undefined;
   /**
