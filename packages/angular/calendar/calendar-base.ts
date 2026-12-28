@@ -352,7 +352,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   constructor() {
     afterNextRender(() => {
       this.todayAfterMount.set(this.clock);
-      if (this.autoFocus()) this.focusActiveCell();
+      if (this.autoFocus()) this.focus();
     });
     // The focus follows the focused date only when a cell had it before the change. The effect runs before the
     // view is updated, while the old cell is still in the document; the render effect moves the focus after it.
@@ -370,20 +370,20 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
       this.value();
       if (!this.restoreFocus) return;
       this.restoreFocus = false;
-      this.focusActiveCell();
+      this.focus();
     });
   }
 
   /**
-   * Moves the focus to the day, month or year that has the one tab stop. Call it after the first render to focus the calendar on start.
+   * Moves the focus to the day, month or year that has the one tab stop. A disabled calendar has none, so nothing happens. It reports nothing.
+   * @remarks The `options` go to the native `focus()`. To focus the calendar when it is first shown, use `autoFocus`.
    * @example
    * // calendar = viewChild.required(CckCalendar)
-   * afterNextRender(() => this.calendar().focusActiveCell());
-   * @cckSemantic none
-   * @cckParity A method that you call after the first render; there is no start-up input.
+   * this.calendar().focus();
+   * @cckSemantic *.focus
    */
-  focusActiveCell(): void {
-    this.element.querySelector<HTMLElement>(`.${calendarAnatomy.classes.cellTrigger}[tabindex="0"]`)?.focus();
+  focus(options?: FocusOptions): void {
+    this.element.querySelector<HTMLElement>(`.${calendarAnatomy.classes.cellTrigger}[tabindex="0"]`)?.focus(options);
   }
 
   /** The state a root adds to the shared state. @internal */

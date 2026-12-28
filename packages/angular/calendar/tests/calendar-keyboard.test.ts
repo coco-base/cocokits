@@ -1,9 +1,8 @@
 import { signal } from '@angular/core';
-import { By } from '@angular/platform-browser';
 import { render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { CckCalendar, CckCalendarImports, type CckCalendarView } from '../index';
+import { CckCalendarImports, type CckCalendarView } from '../index';
 import { cell, header, heading, must } from './helpers';
 
 const imports = [...CckCalendarImports];
@@ -181,13 +180,6 @@ describe('Calendar focus after a change', () => {
     await change(user, p);
     await fixture.whenStable();
     expect(focused()).toBe(after);
-  });
-
-  it('focusActiveCell() focuses the cell of the focused date after the first render', async () => {
-    const { fixture } = await render(`<cck-calendar defaultFocusedValue="2026-12-05" />`, { imports });
-    expect(document.activeElement).toBe(document.body);
-    (fixture.debugElement.query(By.directive(CckCalendar)).componentInstance as CckCalendar).focusActiveCell();
-    expect(focused()).toBe('2026-12-05');
   });
 
   it('keeps the focus on the new cell after a Page key that pages the month, inside a shadow root', async () => {

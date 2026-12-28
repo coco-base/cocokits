@@ -109,7 +109,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   private readonly idGenerator = inject(IdGenerator);
   private readonly appLocale = injectLocale();
   private readonly popover = viewChild(CckPopover);
-  private readonly calendar = viewChild<{ focusActiveCell(): void }>('calendar');
+  private readonly calendar = viewChild<{ focus(): void }>('calendar');
   private readonly fields = viewChildren(CckDatePickerField);
   private readonly hiddenElements = viewChildren<string, ElementRef<HTMLInputElement>>('hidden', { read: ElementRef });
   private mountValue: DatePickerValue = null;
@@ -295,7 +295,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
       if (!popover) return;
       popover._anchor.set(this.fieldAnchor() ?? this.element);
       popover._openFocus.set(() => {
-        this.calendar()?.focusActiveCell();
+        this.calendar()?.focus();
       });
       // The focus did not come back to the picker, and no event told it: the user left.
       popover._afterClose.set(() => {
