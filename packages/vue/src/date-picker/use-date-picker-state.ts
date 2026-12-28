@@ -15,7 +15,7 @@ export interface DatePickerTracked {
   readonly touched: Ref<boolean>;
   /** The user changed the value. */
   readonly dirty: Ref<boolean>;
-  /** The browser blocked a submit because a hidden input was invalid. */
+  /** The browser blocked a submit because a hidden input was invalid, and the value is the same since then. */
   readonly blocked: Ref<boolean>;
   /** Nothing is touched, dirty or blocked: a reset. */
   readonly clear: () => void;
@@ -58,7 +58,7 @@ export function useDatePickerTracked(): DatePickerTracked {
 
 /**
  * The value of a picker, controlled or not, and the draft of the two fields of a range picker. A value written from
- * outside, or picked in the calendar, makes the draft the two sides of the value.
+ * outside, or picked in the calendar, makes the draft the two sides of the value and ends the look of a blocked submit.
  *
  * @param range - `true` for a range picker.
  * @param props - The value props.
@@ -81,6 +81,7 @@ export function useDatePickerValue(
     () => keyOf(value.value),
     () => {
       draft.value = createRangeDraft(value.value);
+      tracked.blocked.value = false;
     },
     { flush: 'sync' },
   );

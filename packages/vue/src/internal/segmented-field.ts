@@ -99,6 +99,14 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   const dirtyState = ref(false);
   // A blocked submit: the browser found the hidden input invalid. The field then counts as invalid and submitted.
   const blocked = ref(false);
+  // Another time of the value, from the user or the parent, takes the blocked look away. An equal `Date` keeps it.
+  watch(
+    () => modelDate.value?.getTime(),
+    () => {
+      blocked.value = false;
+    },
+    { flush: 'sync' },
+  );
   // A new key makes the hidden input again, so the browser's reset (which clears it) cannot leave it empty.
   const inputsKey = ref(0);
 
