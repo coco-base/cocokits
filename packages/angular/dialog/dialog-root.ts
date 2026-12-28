@@ -21,7 +21,7 @@ import {
 import { IdGenerator, createOverlayOutlet, injectComponentConfig, injectZoneBoundary } from '@cocokits/angular-core';
 import type { ThemeAttrsSignal } from '@cocokits/angular-core';
 import { createDismissLayer, type DismissIntent, type DismissLayer } from '@cocokits/cdk/dismissal';
-import { captureFocusReturn, scheduleFocus, type FocusReturn } from '@cocokits/cdk/focus';
+import { captureFocusReturn, scheduleFocus, showModalDialog, type FocusReturn } from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
 import {
   dialogAnatomy,
@@ -449,7 +449,7 @@ export class CckDialogRoot extends CckDialogOptions {
 
   /** Opens the native dialog the way this open period asks: `showModal()` or `show()`. */
   private show(dialog: HTMLDialogElement): void {
-    if (untracked(this._modalNow)) dialog.showModal();
+    if (untracked(this._modalNow)) showModalDialog(dialog);
     else dialog.show();
   }
 
