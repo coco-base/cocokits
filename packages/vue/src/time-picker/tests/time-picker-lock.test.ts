@@ -181,6 +181,26 @@ describe.each(LOCKS)('TimePicker after a close by a lock: $name', (lock) => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
+  it.each([
+    { name: 'the selected option', value: at(10, 0), active: '10:00 AM' },
+    { name: 'the first option for an empty value', value: null, active: '9:00 AM' },
+  ])('starts locked with open: opens at the end of the lock, highlights $name and reports nothing', async (row) => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    const set = mountLocked(() => ({ open: true, defaultValue: row.value, 'onUpdate:open': onOpen }), lock);
+    await settle();
+    expect(list()).toBeNull();
+    expect(root().getAttribute('data-state')).toBe('closed');
+    expect(trigger().getAttribute('aria-activedescendant')).toBeNull();
+    await set(null);
+    expect(list()).not.toBeNull();
+    expect(activeText()).toBe(row.active);
+    expect(onOpen).not.toHaveBeenCalled();
+    trigger().focus();
+    await user.keyboard('{Escape}');
+    expect(onOpen.mock.calls).toEqual([[false]]);
+  });
+
   it('reports nothing for an open from code while locked, and never shows the list', async () => {
     const open = shallowRef(false);
     const onOpen = vi.fn();
