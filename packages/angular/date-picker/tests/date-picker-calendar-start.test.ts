@@ -1,8 +1,9 @@
+import { signal } from '@angular/core';
 import { render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CckDatePickerImports } from '../index';
-import { frames, must, stubOverlayApis, trigger } from './fixtures';
+import { CckDatePickerImports, type DateRange } from '../index';
+import { dayButton, frames, must, stubOverlayApis, trigger } from './fixtures';
 
 const imports = [...CckDatePickerImports];
 const tags = ['cck-date-picker', 'cck-date-range-picker'] as const;
@@ -44,5 +45,37 @@ describe.each(tags)('%s start of the calendar', (tag) => {
     await frames();
     await user.click(trigger());
     expect(calendar().getAttribute('data-view')).toBe('month');
+  });
+});
+
+describe('DatePicker value written while the popup is closed', () => {
+  it('shows a value written while the popup is closed when it opens', async () => {
+    const user = userEvent.setup();
+    const value = signal<Date | null>(new Date(2026, 11, 5));
+    const { fixture } = await render(`<cck-date-picker aria-label="Visit" locale="en-US" [(value)]="value" />`, {
+      imports,
+      componentProperties: { value },
+    });
+    await user.click(trigger());
+    await user.keyboard('{PageDown}{Escape}');
+    await frames();
+    value.set(new Date(2027, 2, 9));
+    await fixture.whenStable();
+    await user.click(trigger());
+    expect(tabStop()).toBe('2027-03-09');
+    expect(dayButton('2027-03-09').hasAttribute('data-selected')).toBe(true);
+  });
+
+  it('shows the start of a range written while the popup is closed when it opens', async () => {
+    const user = userEvent.setup();
+    const value = signal<DateRange | null>(null);
+    const { fixture } = await render(`<cck-date-range-picker aria-label="Trip" locale="en-US" [(value)]="value" />`, {
+      imports,
+      componentProperties: { value },
+    });
+    value.set({ start: new Date(2027, 2, 9), end: new Date(2027, 3, 2) });
+    await fixture.whenStable();
+    await user.click(trigger());
+    expect(tabStop()).toBe('2027-03-09');
   });
 });
