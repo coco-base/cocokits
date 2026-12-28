@@ -2,7 +2,13 @@
 
 import { useContext, useEffect, useRef, useState, type ReactElement, type SyntheticEvent } from 'react';
 import { createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
-import { captureFocusReturn, deepActiveElement, scheduleFocus, type FocusReturn } from '@cocokits/cdk/focus';
+import {
+  captureFocusReturn,
+  deepActiveElement,
+  scheduleFocus,
+  showModalDialog,
+  type FocusReturn,
+} from '@cocokits/cdk/focus';
 import { lockScroll } from '@cocokits/cdk/scroll-lock';
 import { dialogAnatomy, getDialogProps } from '@cocokits/machines/dialog';
 import { Portal, toReactProps, useThemeAttrs } from '@cocokits/react-core';
@@ -99,7 +105,7 @@ function DialogContentLayer({
       restoreTo: openedByTrigger.current ? 'trigger' : 'opener',
     });
     if (!dialog.open) {
-      if (modal) dialog.showModal();
+      if (modal) showModalDialog(dialog);
       else dialog.show();
       // The native focusing steps have run: the hook can only keep CocoKits from moving focus elsewhere.
       if (allowsAutoFocus('focus-open', handlers.current.onOpenAutoFocus))
@@ -195,7 +201,7 @@ function DialogContentLayer({
       const dialog = event.currentTarget;
       scheduleFocus(dialog.ownerDocument, () => {
         if (!isOpen() || !dialog.isConnected || dialog.open) return;
-        if (modal) dialog.showModal();
+        if (modal) showModalDialog(dialog);
         else dialog.show();
       });
     },

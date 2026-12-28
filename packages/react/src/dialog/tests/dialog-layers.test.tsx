@@ -262,6 +262,31 @@ describe('Shift+Tab out of a popover inside a modal dialog', () => {
   });
 });
 
+describe('A modal opened from a modal', () => {
+  it('has the browser block the outer dialog again, and leaves no `inert` on it', async () => {
+    render(
+      <StrictMode>
+        <Dialog.Root>
+          <Dialog.Trigger>Outer</Dialog.Trigger>
+          <Dialog.Content aria-label="Outer dialog">
+            <Dialog.Root>
+              <Dialog.Trigger>Inner</Dialog.Trigger>
+              <Dialog.Content aria-label="Inner dialog" />
+            </Dialog.Root>
+          </Dialog.Content>
+        </Dialog.Root>
+      </StrictMode>,
+    );
+    await userEvent.click(button('Outer'));
+    const outer = await screen.findByRole('dialog', { name: 'Outer dialog' });
+    const setAttribute = vi.spyOn(outer, 'setAttribute');
+    await userEvent.click(button('Inner'));
+    await screen.findByRole('dialog', { name: 'Inner dialog' });
+    expect(setAttribute).toHaveBeenCalledExactlyOnceWith('inert', '');
+    expect(outer.hasAttribute('inert')).toBe(false);
+  });
+});
+
 describe('Reopen during the exit', () => {
   it('still returns focus to the original opener after the final close', async () => {
     let reopen: () => void = () => undefined;
