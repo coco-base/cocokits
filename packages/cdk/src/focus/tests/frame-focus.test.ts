@@ -249,6 +249,25 @@ describe('closeNativeDialog', () => {
     expect(inner.body.hasAttribute('inert')).toBe(true);
   });
 
+  it('keeps the browser from focusing in the modal dialog below, which an inert page does not block', () => {
+    const { around, inner } = mountPage();
+    around.focus();
+    setFocused(document);
+    const below = inner.createElement('dialog');
+    below.setAttribute('open', '');
+    // jsdom has no top layer.
+    below.matches = (selector) => selector === ':modal';
+    inner.body.append(below);
+    const { dialog } = mountDialog(inner);
+    let inertAtClose = false;
+    dialog.close = () => {
+      inertAtClose = below.hasAttribute('inert');
+    };
+    closeNativeDialog(dialog);
+    expect(inertAtClose).toBe(true);
+    expect(below.hasAttribute('inert')).toBe(false);
+  });
+
   it('only closes the dialog when the frame has the focus', () => {
     const { frame, inner } = mountPage();
     frame.focus();

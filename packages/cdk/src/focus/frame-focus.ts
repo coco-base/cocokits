@@ -1,5 +1,6 @@
 import { deepActiveElement } from '../deep-active-element';
 import { scheduleFocus } from './schedule-focus';
+import { otherModals } from './show-modal-dialog';
 
 /** The moves that wait until the focus comes back to the frame: one for each document. */
 const waiting = new WeakMap<Document, () => void>();
@@ -95,13 +96,13 @@ export function moveFocusInFrame(
  * @internal
  */
 export function closeNativeDialog(dialog: HTMLDialogElement): void {
-  const { body } = dialog.ownerDocument;
-  if (body.hasAttribute('inert') || !mayBeAround(dialog.ownerDocument)) {
-    dialog.close();
-    return;
-  }
-  // The browser cannot focus an element of an inert page, and `close()` has no option for it.
-  body.setAttribute('inert', '');
+  const doc = dialog.ownerDocument;
+  // The browser cannot focus an element of an inert page, and `close()` has no option for it. A modal dialog below is
+  // not blocked by an inert page around it, so it needs its own `inert`.
+  const blocked = mayBeAround(doc)
+    ? [doc.body, ...otherModals(dialog)].filter((element) => !element.hasAttribute('inert'))
+    : [];
+  for (const element of blocked) element.setAttribute('inert', '');
   dialog.close();
-  body.removeAttribute('inert');
+  for (const element of blocked) element.removeAttribute('inert');
 }

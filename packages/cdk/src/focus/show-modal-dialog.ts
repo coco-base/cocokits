@@ -3,8 +3,10 @@ import { isShadowRoot } from '@cocokits/utils';
 /** The dialogs this module opened, per document: a page cannot search the shadow roots it does not know. */
 const opened = new WeakMap<Document, readonly WeakRef<HTMLDialogElement>[]>();
 
-/** The other open modal dialogs: the known ones, and those of other code in the roots around the dialog. */
-function otherModals(dialog: HTMLDialogElement): Set<HTMLDialogElement> {
+/**
+ * The other open modal dialogs: those this module opened, and those of other code in the roots around the dialog.
+ */
+export function otherModals(dialog: HTMLDialogElement): Set<HTMLDialogElement> {
   const found = new Set<HTMLDialogElement>();
   const add = (other: HTMLDialogElement | undefined): void => {
     if (other && other !== dialog && other.isConnected && other.matches(':modal')) found.add(other);
@@ -12,10 +14,6 @@ function otherModals(dialog: HTMLDialogElement): Set<HTMLDialogElement> {
   opened.get(dialog.ownerDocument)?.forEach((ref) => {
     add(ref.deref());
   });
-  opened.set(
-    dialog.ownerDocument,
-    [...found, dialog].map((known) => new WeakRef(known)),
-  );
   for (let root: Node | null = dialog.getRootNode(); root; root = isShadowRoot(root) ? root.host.getRootNode() : null) {
     (root as ParentNode).querySelectorAll<HTMLDialogElement>('dialog[open]').forEach(add);
   }
@@ -53,5 +51,10 @@ function refreshBlocked(dialog: HTMLDialogElement): void {
  */
 export function showModalDialog(dialog: HTMLDialogElement): void {
   dialog.showModal();
-  otherModals(dialog).forEach(refreshBlocked);
+  const others = otherModals(dialog);
+  opened.set(
+    dialog.ownerDocument,
+    [...others, dialog].map((known) => new WeakRef(known)),
+  );
+  others.forEach(refreshBlocked);
 }
