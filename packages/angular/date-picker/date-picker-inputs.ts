@@ -66,6 +66,28 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
   readonly openedChange = output<boolean>();
 
   /**
+   * Emits when the focus enters the picker from outside, once in each visit. It does not emit while the focus moves between the segments, the trigger and the popup.
+   * @remarks A popup that your code opens starts the visit when the focus moves into it.
+   * @example
+   * <cck-date-picker aria-label="Birthday" (focus)="onFocus($event)" />
+   * <!-- In the class: onFocus(event: FocusEvent) { console.log(event.type); } -->
+   * @cckSemantic none
+   * @cckParity A native event of the element, called only when focus enters or leaves the whole field.
+   */
+  readonly focusEvent = output<FocusEvent>({ alias: 'focus' });
+
+  /**
+   * Emits when the focus leaves the picker, once in each visit and after `touch`. It does not emit while the popup is open, or when the popup closes and gives the focus back.
+   * @remarks When the popup closes and the focus is not in the picker, the visit ends then. That happens when a lock closes the popup, or when your code moves the focus elsewhere. The `target` of the event can then be the picker itself, and its `relatedTarget` the element that has the focus, or `null`.
+   * @example
+   * <cck-date-picker aria-label="Birthday" (blur)="onBlur($event)" />
+   * <!-- In the class: onBlur(event: FocusEvent) { console.log(event.type); } -->
+   * @cckSemantic none
+   * @cckParity A native event of the element, called only when focus enters or leaves the whole field.
+   */
+  readonly blurEvent = output<FocusEvent>({ alias: 'blur' });
+
+  /**
    * Whether picking a day closes the popup. A range closes after the second day. When not set, the nearest `provideCckDatePickerConfig()`, then the app-wide `datePicker` key applies.
    * @example
    * <cck-date-picker [closeOnSelect]="false" aria-label="Birthday" />

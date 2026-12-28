@@ -9,6 +9,12 @@ export const copy = <D extends Date | DateRange | null>(value: D): D => {
   return { start: new Date(value.start.getTime()), end: new Date(value.end.getTime()) } as D;
 };
 
+/** The date of a Date picker; `null` for a range. */
+export const dateOf = (value: DatePickerValue): Date | null => (value instanceof Date ? value : null);
+
+/** The range of a range picker; `null` for a date. */
+export const rangeOf = (value: DatePickerValue): DateRange | null => (value instanceof Date ? null : value);
+
 /** The times of a value as a text: two values with the same times are the same value. */
 export const timeKey = (value: DatePickerValue): string =>
   (value === null || value instanceof Date ? [value] : [value.start, value.end]).map((date) => date?.getTime()).join();

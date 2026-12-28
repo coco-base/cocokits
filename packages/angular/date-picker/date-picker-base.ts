@@ -30,7 +30,7 @@ import { injectDateFieldConfig } from '@cocokits/angular/date-field';
 import { handleHiddenInputInvalid } from '@cocokits/angular/form-control';
 import { CckPopover } from '@cocokits/angular/popover';
 import type { DateRange } from '@cocokits/cdk/date';
-import { deepActiveElement, focusOnPress, whenFocusLeaves } from '@cocokits/cdk/focus';
+import { createFocusVisit, deepActiveElement, focusOnPress } from '@cocokits/cdk/focus';
 import type { SegmentedFieldContext, SegmentedFieldEdge } from '@cocokits/machines/date-field';
 import {
   createRangeDraft,
@@ -59,7 +59,7 @@ import type { ValueChangeDetails } from '@cocokits/shared';
 import { visuallyHiddenStyleText } from '@cocokits/utils';
 import { injectDatePickerConfig, injectPopupSide } from './date-picker-config';
 import { focusFieldSegment, isSegment, warnWithoutName } from './date-picker-dom';
-import { copy, coerceValue, timeKey } from './date-picker-values';
+import { copy, coerceValue, dateOf, rangeOf, timeKey } from './date-picker-values';
 import type { DatePickerHost } from './date-picker-host';
 import { CckDatePickerField } from './date-picker-field';
 import { CckDatePickerInputs } from './date-picker-inputs';
@@ -113,6 +113,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   private readonly calendar = viewChild<{ focus(): void }>('calendar');
   private readonly fields = viewChildren(CckDatePickerField);
   private readonly hiddenElements = viewChildren<string, ElementRef<HTMLInputElement>>('hidden', { read: ElementRef });
+  private readonly visit = createFocusVisit();
   private mountValue: DatePickerValue = null;
 
   /** The value. Each root types it: a `Date`, or a `DateRange`. @internal */
@@ -257,28 +258,17 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
 
   /** The date of a field: the draft side of a range, else the value. */
   protected readonly sideValues = computed<Readonly<Record<DatePickerPosition, Date | null>>>(() => {
-    if (this.range) {
-      const { start, end } = this.draft();
-      return { start, end };
-    }
-    const value = this.valueNow();
-    return { start: value instanceof Date ? value : null, end: null };
+    const { start, end } = this.range ? this.draft() : { start: dateOf(this.valueNow()), end: null };
+    return { start, end };
   });
 
   /** The value for the Calendar of a Date picker. */
-  protected readonly singleValue = computed(() => {
-    const value = this.valueNow();
-    return value instanceof Date ? value : null;
-  });
+  protected readonly singleValue = computed(() => dateOf(this.valueNow()));
   /** The value for the Range calendar of a range picker. */
-  protected readonly rangeValue = computed(() => {
-    const value = this.valueNow();
-    return value === null || value instanceof Date ? null : value;
-  });
+  protected readonly rangeValue = computed(() => rangeOf(this.valueNow()));
   /** The day the calendar opens on when it has no value: the value (range: its start), else `defaultFocusedValue`. */
   protected readonly calendarStart = computed(() => {
-    const value = this.valueNow();
-    return (value instanceof Date || value === null ? value : value.start) ?? this.defaultFocusedValue();
+    return this.singleValue() ?? this.rangeValue()?.start ?? this.defaultFocusedValue();
   });
 
   constructor() {
@@ -302,7 +292,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
       });
       // The focus did not come back to the picker, and no event told it: the user left.
       popover._afterClose.set(() => {
-        if (!this.isInside(deepActiveElement(this.element.ownerDocument))) this.onLeave();
+        this.visit.settle(this.element, this.isInside);
       });
     });
     effect(() => {
@@ -444,30 +434,35 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
 
   protected onFocusIn(event: FocusEvent): void {
     this.focused.set(isSegment(event.target));
+    this.visit.enter(event, this.isInside, () => {
+      this.focusEvent.emit(event);
+    });
+    // The closing popup takes the focus away, and not every browser tells it.
+    if (!this.isInside(event.target)) this.visit.returns = true;
   }
 
   protected onFocusOut(event: FocusEvent): void {
     if (isSegment(event.target)) this.focused.set(false);
     // The popup is modal: while it is open the focus is the picker's, and closing decides. A closed popup may still send
     // the focus of its removed day to no element.
-    if (this.openState() || (event.relatedTarget === null && !this.isInside(event.target))) return;
-    whenFocusLeaves(
-      event,
-      (node) => this.isInside(node),
-      () => {
-        this.onLeave();
-      },
-    );
+    if (this.openState() || (event.relatedTarget === null && !this.isInside(event.target))) {
+      this.visit.returns = true;
+      return;
+    }
+    this.visit.leave(event, this.isInside, () => {
+      this.onLeave(event);
+    });
   }
 
   protected onPress(event: MouseEvent): void {
     focusOnPress(event, this.element, Array.from(this.element.querySelectorAll<HTMLElement>('[role="spinbutton"]')));
   }
 
-  private onLeave(): void {
+  private onLeave(event: FocusEvent): void {
     const value = this.valueNow();
     if (this.range && value !== null) this.draft.set(createRangeDraft(value));
     this.onBlur();
+    this.blurEvent.emit(event);
   }
 
   private commit(value: DatePickerValue, event: Event | null): void {
@@ -488,7 +483,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
     focusFieldSegment(this.element, this.range ? position : undefined, which);
   }
 
-  private isInside(node: EventTarget | null): boolean {
-    return node instanceof Node && this.element.contains(node);
-  }
+  /** Whether a node is in the picker; its popup is outside. */
+  private readonly isInside = (node: EventTarget | null): boolean =>
+    node instanceof Node && this.element.contains(node);
 }

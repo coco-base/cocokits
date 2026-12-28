@@ -17,7 +17,7 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import { IdGenerator, checkNameWhenAttached, injectFormParticipation, injectLocale } from '@cocokits/angular-core';
 import { coerceDate } from '@cocokits/cdk/date';
-import { deepActiveElement, focusOnPress, leaveOnEmptyPress, whenFocusLeaves } from '@cocokits/cdk/focus';
+import { createFocusVisit, deepActiveElement, focusOnPress, leaveOnEmptyPress } from '@cocokits/cdk/focus';
 import { handleHiddenInputInvalid, hiddenInputEntries, CckFormControlBase } from '@cocokits/angular/form-control';
 import {
   createSegmentedFieldState,
@@ -91,6 +91,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   private readonly appLocale = injectLocale();
   private readonly hiddenInput = viewChild(CckFieldHiddenInput, { read: ElementRef<HTMLInputElement> });
   private readonly inside = new Set<Element>();
+  private readonly visit = createFocusVisit();
   private mountValue: Date | null = null;
 
   /**
@@ -110,6 +111,28 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
    * @cckSemantic *.valueChange
    */
   readonly valueChangeDetails = output<ValueChangeDetails<Date | null, 'user' | 'form-reset' | R>>();
+
+  /**
+   * Emits when the focus enters the field from outside, once in each visit. It does not emit while the focus moves between the parts of the field.
+   * @remarks A window that loses the focus in between does not end the visit.
+   * @example
+   * <cck-date-field aria-label="Date" (focus)="onFocus($event)" />
+   * <!-- In the class: onFocus(event: FocusEvent) { console.log(event.type); } -->
+   * @cckSemantic none
+   * @cckParity A native event of the element, called only when focus enters or leaves the whole field.
+   */
+  readonly focusEvent = output<FocusEvent>({ alias: 'focus' });
+
+  /**
+   * Emits when the focus leaves the field, once in each visit and after `touch`. It does not emit while the focus moves between the parts of the field.
+   * @remarks A window that loses the focus in between does not end the visit.
+   * @example
+   * <cck-date-field aria-label="Date" (blur)="onBlur($event)" />
+   * <!-- In the class: onBlur(event: FocusEvent) { console.log(event.type); } -->
+   * @cckSemantic none
+   * @cckParity A native event of the element, called only when focus enters or leaves the whole field.
+   */
+  readonly blurEvent = output<FocusEvent>({ alias: 'blur' });
 
   /**
    * The `id` of the field. When not set, the field gets `<fieldId>-control` inside a form field, or a generated id outside one.
@@ -369,19 +392,19 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   }
 
   protected onFocusIn(event: FocusEvent): void {
-    if (!this.isInside(event.relatedTarget)) this.focused.set(true);
+    this.visit.enter(event, this.isInside, () => {
+      this.focused.set(true);
+      this.focusEvent.emit(event);
+    });
   }
 
   protected onFocusOut(event: FocusEvent): void {
     // A `focus()` call gives no related target: the check waits to see where focus ends.
-    whenFocusLeaves(
-      event,
-      (node) => this.isInside(node),
-      () => {
-        this.dispatch({ type: 'FIELD.BLUR', today: new Date() }, event);
-        this.onBlur();
-      },
-    );
+    this.visit.leave(event, this.isInside, () => {
+      this.dispatch({ type: 'FIELD.BLUR', today: new Date() }, event);
+      this.onBlur();
+      this.blurEvent.emit(event);
+    });
   }
 
   protected onPress(event: MouseEvent): void {
@@ -459,9 +482,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   }
 
   private segmentElements(): HTMLElement[] {
-    return Array.from(this.segmentHost().children).filter(
-      (child): child is HTMLElement => child instanceof HTMLElement,
-    );
+    return Array.from(this.segmentHost().children).filter((child) => child instanceof HTMLElement);
   }
 
   private focusUnit(unit: EditableUnit): void {
@@ -470,8 +491,6 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
       ?.focus();
   }
 
-  private isInside(node: EventTarget | null): boolean {
-    if (!(node instanceof Node)) return false;
-    return this.element.contains(node) || Array.from(this.inside).some((element) => element.contains(node));
-  }
+  private readonly isInside = (node: EventTarget | null): boolean =>
+    node instanceof Node && [this.element, ...this.inside].some((element) => element.contains(node));
 }
