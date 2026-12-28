@@ -62,6 +62,6 @@ export function stubTopLayer(): void {
       disconnect = vi.fn();
     },
   );
-  // The handle of the segment engine warns when a Date picker's field has no name of its own.
+  // The pickers of most tests have no name, and the control warns about that.
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 }

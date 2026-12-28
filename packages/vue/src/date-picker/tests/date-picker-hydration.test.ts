@@ -70,8 +70,7 @@ describe('DatePicker hydration', () => {
     await nextTick();
     await settle();
     expect(error).not.toHaveBeenCalled();
-    // The engine's development warning about the unnamed field of a Date picker is the only one allowed.
-    expect(warn.mock.calls.filter((call) => !String(call[0]).includes('accessible name'))).toEqual([]);
+    expect(warn).not.toHaveBeenCalled();
     expect(content()).not.toBeNull();
   });
 
