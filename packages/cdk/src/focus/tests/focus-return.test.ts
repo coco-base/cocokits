@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { captureFocusReturn } from '../index';
 import { mount } from './helpers';
 
@@ -67,6 +67,8 @@ describe("captureFocusReturn with restoreTo: 'opener'", () => {
     const back = captureFocusReturn({ getTrigger: () => null, restoreTo: 'opener', document: inner });
     inner.body.focus();
     (inner.activeElement as HTMLElement | null)?.blur();
+    // The user is in the frame, on no element: jsdom does not follow the focus from one document to the other.
+    vi.spyOn(inner, 'hasFocus').mockReturnValue(true);
     back.restore();
     expect(inner.activeElement).toBe(opener);
   });
