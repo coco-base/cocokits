@@ -154,7 +154,6 @@ describe.each(cases)('a dispatched press in $kind, $place', ({ inField, isRange,
   });
 
   it.each([
-    { name: 'a segment', target: () => segment('day', side) },
     { name: 'a disabled button', target: byId('locked') },
     { name: 'a link', target: byId('link') },
     { name: 'a checkbox', target: byId('check') },
@@ -165,6 +164,12 @@ describe.each(cases)('a dispatched press in $kind, $place', ({ inField, isRange,
     await mount(props, around);
     expect(press(target()).defaultPrevented).toBe(false);
     expect(document.activeElement).toBe(document.body);
+  });
+
+  it('focuses a pressed segment and does not prevent the press', async () => {
+    await mount();
+    expect(press(segment('day', side)).defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(segment('day', side));
   });
 
   it('leaves a press that the author prevented alone', async () => {

@@ -100,8 +100,9 @@ describe('focusOnPress on the box', () => {
   });
 });
 
-describe('focusOnPress on a segment that is not editable', () => {
+describe('focusOnPress on a segment', () => {
   it.each([
+    ['editable', (): void => undefined],
     [
       'without contenteditable',
       (segment: Element): void => {
@@ -143,7 +144,6 @@ describe('focusOnPress on a segment that is not editable', () => {
 
 describe('focusOnPress leaves the press to the browser', () => {
   it.each([
-    ['an editable segment', '', 'two'],
     ['a disabled button', '<button id="a" disabled>Open</button>', 'a'],
     ['a link', '<a id="a" href="#x">Help</a>', 'a'],
     ['an input', '<input id="a" />', 'a'],

@@ -49,13 +49,10 @@ describe('Date field press outside the field', () => {
     expect(askForCaret()).toBe(true);
   });
 
-  it.each([
-    { name: 'a segment', target: () => segment('year') },
-    { name: 'something focusable', target: () => screen.getByRole('button', { name: 'Other' }) },
-  ])('leaves a press on $name to the browser', async ({ target }) => {
+  it('leaves a press on something focusable to the browser', async () => {
     await render(template, { imports });
     segment('day').focus();
-    expect(fireEvent.mouseDown(target())).toBe(true);
+    expect(fireEvent.mouseDown(screen.getByRole('button', { name: 'Other' }))).toBe(true);
     expect(document.activeElement).toBe(segment('day'));
   });
 });
@@ -63,6 +60,13 @@ describe('Date field press outside the field', () => {
 describe('Date field press on its own box', () => {
   const field = `<cck-date-field aria-label="Day" locale="en-US" />`;
   const stopped = `<div (mousedown)="$event.stopPropagation()">${field}</div>`;
+
+  it('focuses a pressed segment and does not prevent the press', async () => {
+    await render(field, { imports });
+    segment('day').focus();
+    expect(fireEvent.mouseDown(segment('year'))).toBe(true);
+    expect(document.activeElement).toBe(segment('year'));
+  });
 
   it.each([
     { name: 'the padding, from nothing', target: root, from: null, markup: field },
