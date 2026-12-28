@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode, Ref } from 'react';
 import type { DateRange, DayOfWeek } from '@cocokits/cdk/date';
 import type { CalendarChangeDetails, CalendarDay, CalendarDayConfig, CalendarLabels } from './calendar.types';
 import type { CalendarView, CalendarWeekdayFormat } from '@cocokits/machines/calendar';
@@ -7,11 +7,32 @@ import type { CalendarRender } from './calendar.types';
 /** A day as a `Date`, or as an ISO 8601 string such as `'2026-12-06'`. */
 export type CalendarDateInput = Date | string;
 
+/** The element that `ref` reaches, with the method of the calendar: `focus()`. */
+export interface CalendarElement extends HTMLDivElement {
+  /**
+   * Moves the focus to the cell with the focus stop in the shown view, such as the focused day. It does nothing in a
+   * disabled calendar.
+   *
+   * @example
+   * ref.current?.focus();
+   * @cckSemantic *.focus
+   */
+  focus(options?: FocusOptions): void;
+}
+
 /**
  * The props that the Calendar and the Range calendar share. Native `div` props pass through. Name the calendar with
  * `aria-label` or `aria-labelledby` when the page has more than one.
  */
-export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'color' | 'defaultValue'> {
+export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'color' | 'defaultValue' | 'ref'> {
+  /**
+   * The ref of the calendar. It reaches the root element, with the method `focus()` added. When not set, the calendar
+   * gives its element to nobody.
+   *
+   * @cckSemantic none
+   * @cckParity A native attribute of the element.
+   */
+  readonly ref?: Ref<CalendarElement> | undefined;
   /**
    * The parts of the calendar. When not set, the root draws the default layout: the header with its three
    * buttons and the grids.

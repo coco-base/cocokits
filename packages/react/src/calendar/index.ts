@@ -17,6 +17,7 @@ export { CalendarConfigProvider } from '../internal/calendar-config';
 export type { CalendarConfig } from '../internal/calendar-config.types';
 export type {
   CalendarDateInput,
+  CalendarElement,
   CalendarRootBaseProps,
   CalendarRootProps,
   RangeCalendarRootProps,

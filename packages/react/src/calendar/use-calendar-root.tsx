@@ -3,9 +3,11 @@
 import { isValidElement, useMemo, type ReactElement, type ReactNode, type Ref } from 'react';
 import { calendarAnatomy, type CalendarSelection } from '@cocokits/machines/calendar';
 import { useThemeAttrs } from '@cocokits/react-core';
+import { focusTabStop } from '../internal/calendar-tab-stop';
 import { hasContent } from '../internal/has-content';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
+import { useControlHandle } from '../internal/use-control-handle';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { CalendarAnnouncement } from './calendar-announcement';
 import { CalendarContext, type CalendarContextValue } from './calendar-context';
@@ -47,7 +49,16 @@ export function useCalendarRoot(selection: CalendarSelection, input: CalendarRoo
   );
 
   const elementRef = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
-  const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, focus.rootRef);
+  const handleRef = useControlHandle<HTMLElement>({
+    focus: (options) => {
+      focusTabStop(focus.rootRef.current, options);
+    },
+  });
+  const mergedRef = useMergedRef<HTMLElement>(
+    useMergedRef<HTMLElement>(focus.rootRef, handleRef, undefined),
+    ref,
+    elementRef,
+  );
   const ours = {
     ...themeAttrs,
     ...toCalendarReactProps(parts.root),
