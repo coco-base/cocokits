@@ -98,6 +98,32 @@ describe('a block built on the segmented field internals', () => {
     expect([...root().children].slice(0, -1).map((child) => child.id)).toEqual(['p-month', 'p-literal-1', 'p-day']);
   });
 
+  // WebKit leaves the caret in the segment when a press, a key or the app moves the focus out, and sends the text there.
+  it('ignores text for a segment that has lost the focus', () => {
+    const onValueChange = vi.fn();
+    render(<Probe defaultValue="2026-12-05" onValueChange={onValueChange} />);
+    const day = unit('day');
+    act(() => {
+      day.focus();
+    });
+    act(() => {
+      screen.getByText('outside').focus();
+    });
+    const input = new InputEvent('beforeinput', {
+      inputType: 'insertText',
+      data: '7',
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      day.dispatchEvent(input);
+    });
+    expect(input.defaultPrevented).toBe(true);
+    expect(unit('day').textContent).toBe('5');
+    expect(document.activeElement).toBe(screen.getByText('outside'));
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it('accepts typed digits, moves focus with the arrows and reports blur once', async () => {
     const user = userEvent.setup();
     const onBlur = vi.fn();

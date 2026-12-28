@@ -17,7 +17,7 @@ import {
   type PropType,
 } from 'vue';
 import { coerceDate } from '@cocokits/cdk/date';
-import { createFocusVisit, deepActiveElement, focusOnPress, leaveOnEmptyPress } from '@cocokits/cdk/focus';
+import { createFocusVisit, deepActiveElement, focusOnPress, isFocused, leaveOnEmptyPress } from '@cocokits/cdk/focus';
 import {
   createSegmentedFieldState,
   getFieldSegments,
@@ -288,6 +288,8 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   const onBeforeInput = (event: InputEvent, segment: FieldSegment): void => {
     if (event.isComposing) return;
     event.preventDefault();
+    // WebKit leaves the caret in a segment that has lost the focus, and sends the next text there.
+    if (!isFocused(event.currentTarget as Element)) return;
     const { inputType, data } = event;
     if (inputType === 'deleteContentBackward') dispatchKey(segment, 'Backspace');
     else if (inputType === 'deleteContentForward') dispatchKey(segment, 'Delete');
