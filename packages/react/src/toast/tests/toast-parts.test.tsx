@@ -177,20 +177,20 @@ describe('Toast parts', () => {
 
   it('lets the own ids of the root win over the title and the description, and takes the parts again without them', async () => {
     const toast = { id: 'a', title: 'Saved', description: 'Done', open: true, limited: false };
-    const view = (own: string | null | undefined): ReactElement => (
+    const view = (ids: Record<string, string | null | undefined>): ReactElement => (
       <Toast.Provider>
         <Toast.Viewport>
-          <Toast.Root toast={toast} {...{ 'aria-labelledby': own, 'aria-describedby': own }}>
+          <Toast.Root toast={toast} {...ids}>
             <Toast.Title />
             <Toast.Description />
           </Toast.Root>
         </Toast.Viewport>
       </Toast.Provider>
     );
-    const { rerender } = render(view(undefined));
+    const { rerender } = render(view({}));
     await advance(20);
     for (const own of [undefined, 'own', '', 'changed', null]) {
-      rerender(view(own));
+      rerender(view({ 'aria-labelledby': own, 'aria-describedby': own }));
       const root = find('.cck-toast');
       expect([root.getAttribute('aria-labelledby'), root.getAttribute('aria-describedby')]).toEqual(
         own ? [own, own] : [find('.cck-toast__title').id, find('.cck-toast__description').id],
