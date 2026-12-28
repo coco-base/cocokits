@@ -157,6 +157,22 @@ describe('focus', () => {
     expect(document.activeElement).toBe(root(s, 'b'));
   });
 
+  it('waits while the user is in the page around the frame of the toasts', async () => {
+    const s = withToasts();
+    root(s, 'b').focus();
+    const page = { document: { hasFocus: () => true, activeElement: null } };
+    vi.stubGlobal('parent', Object.assign(page, { parent: page }));
+    const hasFocus = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    s.store.close('b');
+    expect(document.activeElement).not.toBe(root(s, 'a'));
+    hasFocus.mockReturnValue(true);
+    window.dispatchEvent(new FocusEvent('focus'));
+    await vi.advanceTimersByTimeAsync(20);
+    vi.unstubAllGlobals();
+    hasFocus.mockRestore();
+    expect(document.activeElement).toBe(root(s, 'a'));
+  });
+
   it('does not steal focus the user moved meanwhile', () => {
     const s = withToasts();
     root(s, 'b').focus();
