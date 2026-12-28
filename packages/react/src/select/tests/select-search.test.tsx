@@ -211,6 +211,7 @@ describe('Select search', () => {
     render(<Searchable />);
     await open();
     await userEvent.type(search(), 'cake');
+    const focus = vi.spyOn(triggerOf(), 'focus');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => {
       expect(screen.queryByRole('listbox')).toBeNull();
@@ -218,6 +219,7 @@ describe('Select search', () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(triggerOf());
     });
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
     await open();
     expect(search().value).toBe('');
     expect(options()).toEqual(['Cake', 'Burger', 'Steak']);

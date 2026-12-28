@@ -74,7 +74,7 @@ function apply(next: MenuSubTransition): void {
     if (next.open !== open.value) model.value = next.open; // emits update:open
     if (next.focus === 'trigger') {
       void nextTick(() => {
-        trigger.element.value?.focus();
+        trigger.element.value?.focus({ preventScroll: true });
       });
     }
   };

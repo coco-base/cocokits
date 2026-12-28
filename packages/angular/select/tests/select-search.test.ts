@@ -136,11 +136,13 @@ describe('Select filter', () => {
     });
     await user.keyboard('cake');
     expect(visibleOptions()).toEqual(['Cake']);
+    const focus = vi.spyOn(trigger(), 'focus');
     await user.keyboard('{Escape}');
     await gone();
     await waitFor(() => {
       expect(document.activeElement).toBe(trigger());
     });
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
     await user.click(trigger());
     await screen.findByRole('listbox');
     expect(visibleOptions()).toEqual(['Pizza', 'Pasta', 'Cake']);

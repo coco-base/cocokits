@@ -242,7 +242,8 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     const trigger = o.trigger()?.nativeElement;
     if (!trigger) return;
     scheduleFocus(trigger.ownerDocument, () => {
-      (target === 'search' ? o.search() : trigger)?.focus();
+      if (target === 'search') o.search()?.focus();
+      else trigger.focus({ preventScroll: true });
     });
   }
 

@@ -102,6 +102,7 @@ describe('Menu submenu', () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Email' }));
     });
+    const focus = vi.spyOn(subTrigger(), 'focus');
     await user.keyboard('{Escape}');
     await waitFor(() => {
       expect(subMenu()).toBeNull();
@@ -110,6 +111,7 @@ describe('Menu submenu', () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(subTrigger());
     });
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
   });
 
   const closers = [

@@ -282,7 +282,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
         query: setQuery,
         // The search input takes the focus itself when it mounts; a close moves it back to the trigger.
         focus: (target) => {
-          if (target === 'trigger') triggerRef.current?.focus();
+          if (target === 'trigger') triggerRef.current?.focus({ preventScroll: true });
         },
       });
     },
