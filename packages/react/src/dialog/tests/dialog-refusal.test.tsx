@@ -299,7 +299,7 @@ describe('A Dialog without a Trigger', () => {
     });
   });
 
-  it('opens inside the open modal that holds the opener', async () => {
+  it('opens in the body when an open modal holds the opener', async () => {
     render(
       <StrictMode>
         <Dialog.Root>
@@ -313,7 +313,7 @@ describe('A Dialog without a Trigger', () => {
     await userEvent.click(button('Outer'));
     await userEvent.click(button('Open it'));
     const inner = await screen.findByRole('dialog', { name: 'No trigger' });
-    expect(screen.getByRole('dialog', { name: 'outer' }).contains(inner)).toBe(true);
+    expect(inner.closest('[popover]')?.parentElement).toBe(document.body);
   });
 
   it('opens in the shadow root that holds the opener', async () => {
@@ -328,21 +328,15 @@ describe('A Dialog without a Trigger', () => {
     });
   });
 
-  it('opens inside the fullscreen element that holds the opener, and when nothing has focus', async () => {
+  it('opens in the body when an element is fullscreen: the browser draws the modal dialog above it', async () => {
     const fullscreen = document.body.appendChild(document.createElement('section'));
     const opener = fullscreen.appendChild(document.createElement('button'));
     Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => fullscreen });
     try {
       opener.focus();
-      const first = render(<Opened open />);
-      await waitFor(() => {
-        expect(fullscreen.querySelector('dialog')).not.toBeNull();
-      });
-      first.unmount();
-      opener.blur();
       render(<Opened open />);
       await waitFor(() => {
-        expect(fullscreen.querySelector('dialog')).not.toBeNull();
+        expect(document.querySelector('dialog')?.closest('[popover]')?.parentElement).toBe(document.body);
       });
     } finally {
       Reflect.deleteProperty(document, 'fullscreenElement');
