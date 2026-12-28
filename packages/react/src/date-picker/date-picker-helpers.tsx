@@ -44,7 +44,7 @@ const PICKER_PROPS: ReadonlySet<string> = new Set([
   'name',
   'startName',
   'endName',
-  'allowsNonContiguousRanges',
+  'allowNonContiguousRanges',
   'id',
   'aria-label',
   'aria-labelledby',
@@ -147,7 +147,7 @@ export function useDatePickerMachine(input: MachineInput): DatePickerMachineCont
     minView: range ? undefined : props.minView,
     isDateUnavailable: props.isDateUnavailable,
     dayConfig: calendarConfig.dayConfig,
-    allowNonContiguousRanges: props.allowsNonContiguousRanges,
+    allowNonContiguousRanges: props.allowNonContiguousRanges,
     generatedId: facts.generatedId,
     id: props.id,
     name: props.name,
@@ -194,7 +194,7 @@ export function getCalendarModel(input: {
     numberOfMonths: props.numberOfMonths,
     pagedNavigation: props.pagedNavigation,
     locale: input.locale,
-    allowsNonContiguousRanges: props.allowsNonContiguousRanges,
+    allowNonContiguousRanges: props.allowNonContiguousRanges,
     onPick: input.onPick,
   };
 }

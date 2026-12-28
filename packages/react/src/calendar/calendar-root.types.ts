@@ -331,5 +331,5 @@ export interface RangeCalendarRootProps extends CalendarRootBaseProps {
    * @defaultValue false
    * @cckSemantic calendar.allowNonContiguousRanges
    */
-  readonly allowsNonContiguousRanges?: boolean | undefined;
+  readonly allowNonContiguousRanges?: boolean | undefined;
 }

@@ -32,7 +32,7 @@ export interface DatePickerCalendarModel {
   readonly numberOfMonths: number | undefined;
   readonly pagedNavigation: boolean | undefined;
   readonly locale: string;
-  readonly allowsNonContiguousRanges: boolean | undefined;
+  readonly allowNonContiguousRanges: boolean | undefined;
   /** A day (a range: the second day) was picked in the calendar. */
   readonly onPick: (value: Date | DateRange, details: CalendarChangeDetails) => void;
 }

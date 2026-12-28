@@ -23,7 +23,7 @@ function DatePickerCalendarImpl({ children }: DatePickerCalendarProps): ReactEle
       <RangeCalendarRoot
         {...shared}
         value={calendar.value as DateRange | null}
-        allowsNonContiguousRanges={calendar.allowsNonContiguousRanges}
+        allowNonContiguousRanges={calendar.allowNonContiguousRanges}
         onValueChange={calendar.onPick}
       >
         {children}

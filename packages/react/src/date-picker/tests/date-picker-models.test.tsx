@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +12,7 @@ import {
   must,
   Picker,
   RangePicker,
+  root,
   segment,
   shown,
   stubTopLayer,
@@ -244,6 +245,38 @@ describe('DateRangePicker value', () => {
     expect(onValueChange).toHaveBeenCalled();
     const last = onValueChange.mock.calls.at(-1)?.[0] as DateRange;
     expect(ymd(last.start)).toBe('2026-12-20');
+  });
+
+  it('is invalid with a range over a blocked day, but not with allowNonContiguousRanges', () => {
+    const onError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const props = {
+      defaultValue: { start: '2026-12-08', end: '2026-12-12' },
+      isDateUnavailable: (date: Date) => date.getDate() === 10,
+      touched: true,
+    };
+    const { unmount } = render(<RangePicker {...props} />);
+    expect(root().hasAttribute('data-invalid')).toBe(true);
+    unmount();
+    render(<RangePicker {...props} allowNonContiguousRanges />);
+    expect(root().hasAttribute('data-invalid')).toBe(false);
+    expect(root().hasAttribute('allownoncontiguousranges')).toBe(false);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('picks a range over a blocked day only with allowNonContiguousRanges', async () => {
+    const user = userEvent.setup();
+    const props = { defaultFocusedValue: '2026-12-01', isDateUnavailable: (date: Date) => date.getDate() === 10 };
+    const { unmount } = render(<RangePicker {...props} defaultOpen />);
+    await screen.findByRole('dialog');
+    await user.click(dayButton('2026-12-08'));
+    expect(dayButton('2026-12-12').hasAttribute('data-disabled')).toBe(true);
+    unmount();
+    const onValueChange = vi.fn();
+    render(<RangePicker {...props} defaultOpen allowNonContiguousRanges onValueChange={onValueChange} />);
+    await screen.findByRole('dialog');
+    await user.click(dayButton('2026-12-08'));
+    await user.click(dayButton('2026-12-12'));
+    expect(onValueChange).toHaveBeenCalledTimes(1);
   });
 
   it('reports null once both sides are empty', async () => {

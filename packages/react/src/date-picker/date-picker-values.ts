@@ -17,7 +17,7 @@ export interface DatePickerRootInput extends Omit<DatePickerBaseRootProps, 'ref'
   readonly name?: string | undefined;
   readonly startName?: string | undefined;
   readonly endName?: string | undefined;
-  readonly allowsNonContiguousRanges?: boolean | undefined;
+  readonly allowNonContiguousRanges?: boolean | undefined;
 }
 
 /** A value of a prop as the picker holds it: `Date`s and `null`; `undefined` stays `undefined` (uncontrolled). */

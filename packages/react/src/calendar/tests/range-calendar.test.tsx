@@ -125,10 +125,15 @@ describe('Range calendar with the keyboard and blocked days', () => {
     expect(document.activeElement?.getAttribute('data-value')).toBe('2026-12-12');
   });
 
-  it('allows a blocked day inside the range with allowsNonContiguousRanges', async () => {
+  it('allows a blocked day inside the range with allowNonContiguousRanges', async () => {
     const onValueChange = vi.fn();
+    const onError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const blocked = (date: Date): boolean => date.getDate() === 10;
-    render(<RangeExample isDateUnavailable={blocked} allowsNonContiguousRanges onValueChange={onValueChange} />);
+    render(<RangeExample isDateUnavailable={blocked} allowNonContiguousRanges onValueChange={onValueChange} />);
+    expect(query('.cck-calendar').hasAttribute('allownoncontiguousranges')).toBe(false);
+    // React tells about a prop of its own that reaches an element.
+    expect(onError).not.toHaveBeenCalled();
+    onError.mockRestore();
     await userEvent.click(day('2026-12-08'));
     expect(day('2026-12-12').hasAttribute('data-disabled')).toBe(false);
     await userEvent.click(day('2026-12-12'));

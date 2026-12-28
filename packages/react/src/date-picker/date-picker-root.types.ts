@@ -481,5 +481,5 @@ export interface DateRangePickerRootProps extends DatePickerBaseRootProps {
    * @defaultValue false
    * @cckSemantic date-picker.allowNonContiguousRanges
    */
-  readonly allowsNonContiguousRanges?: boolean | undefined;
+  readonly allowNonContiguousRanges?: boolean | undefined;
 }
