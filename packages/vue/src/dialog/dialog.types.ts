@@ -281,7 +281,8 @@ export interface DialogTriggerProps {
  * the last one. The focus starts where the browser puts it: an `autofocus` element, or else the first focusable one.
  *
  * It always renders a `<dialog>`, so it takes no `as` and no `asChild`. Name it with a `DialogTitle` or with
- * `aria-label`; a development warning reminds you. Its `::backdrop` is the backdrop.
+ * `aria-label`; a development warning reminds you. Your own `aria-labelledby` and `aria-describedby` win over the
+ * `DialogTitle` and the `DialogDescription`. Its `::backdrop` is the backdrop.
  *
  * Call `preventDefault()` in a listener of `escapeKeyDown`, `pointerDownOutside`, `focusOutside` or
  * `interactOutside` to keep the dialog open, or write the listener with `.prevent`. Users expect Escape and the
