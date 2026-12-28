@@ -109,9 +109,9 @@ export interface SegmentedFieldBaseProps extends Omit<ComponentPropsWithRef<'div
    */
   readonly defaultValue?: Date | string | null | undefined;
   /**
-   * Called after the user changes the value, and after a form reset. It receives the new value (a new `Date`, or
-   * `null`) and a details object with the `reason` and the `event`. It is never called when you change `value`
-   * yourself.
+   * Called after the user changes the value, and after a form reset that changes the value. It receives the new
+   * value (a new `Date`, or `null`) and a details object with the `reason` and the `event`. It is never called when
+   * you change `value` yourself.
    *
    * @example
    * const [day, setDay] = useState<Date | null>(null);

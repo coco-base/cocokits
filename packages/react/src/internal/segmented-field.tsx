@@ -99,7 +99,7 @@ export interface SegmentedFieldArgs<R extends string = never> extends Omit<
   readonly value?: Date | string | null | undefined;
   /** The start value of an uncontrolled field; a form reset restores it. */
   readonly defaultValue?: Date | string | null | undefined;
-  /** Called with the new value after a user edit, a form reset and a `setValue` call. */
+  /** Called with the new value after a user edit, a form reset that changes the value and a `setValue` call. */
   readonly onValueChange?:
     ((value: Date | null, details: ChangeDetails<'user' | 'form-reset' | R>) => void) | undefined;
   /** The id of the form that owns the hidden input. */

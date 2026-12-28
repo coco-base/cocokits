@@ -34,7 +34,7 @@ import {
   useDatePickerMachine,
 } from './date-picker-helpers';
 import type { DatePickerRenderProps } from './date-picker-root.types';
-import { factsOf, type DatePickerRootInput } from './date-picker-values';
+import { factsOf, keyOf, type DatePickerRootInput } from './date-picker-values';
 import { useDatePickerFields } from './use-date-picker-fields';
 import { useDatePickerEvents, useDatePickerFocused, useDatePickerTrackedFacts } from './use-date-picker-facts';
 import { useDatePickerValue } from './use-date-picker-value';
@@ -76,7 +76,10 @@ function DatePickerRootBody({
     onReset: (event) => {
       tracked.clear();
       state.syncDraft(mountValue);
-      state.commit(mountValue, { reason: 'form-reset', event });
+      // An equal date in another object is no change.
+      if (keyOf(state.live.current.value) !== keyOf(mountValue)) {
+        state.commit(mountValue, { reason: 'form-reset', event });
+      }
       resetFields(rootRef.current);
     },
   });

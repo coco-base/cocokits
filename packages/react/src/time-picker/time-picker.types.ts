@@ -85,9 +85,9 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
    */
   readonly ref?: Ref<TimePickerElement> | Ref<HTMLDivElement> | undefined;
   /**
-   * Called after the user changes the value, and after a form reset. It receives the new value (a new `Date`, or
-   * `null`) and a details object with the `reason` (`'user'`, `'option'` or `'form-reset'`) and the `event`. It is
-   * never called when you change `value` yourself.
+   * Called after the user changes the value, and after a form reset that changes the value. It receives the new
+   * value (a new `Date`, or `null`) and a details object with the `reason` (`'user'`, `'option'` or
+   * `'form-reset'`) and the `event`. It is never called when you change `value` yourself.
    *
    * @example
    * <TimePicker.Root aria-label="Start" onValueChange={(next, { reason }) => reason === 'option' && save(next)} />
