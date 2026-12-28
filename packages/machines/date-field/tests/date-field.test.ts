@@ -9,6 +9,7 @@ describe('@cocokits/machines/date-field', () => {
       [
         'DATE_FIELD_DEFAULT_LABELS',
         'DATE_FIELD_UNITS',
+        'completesSegment',
         'createSegmentedFieldState',
         'dateFieldAnatomy',
         'dateFieldMeta',

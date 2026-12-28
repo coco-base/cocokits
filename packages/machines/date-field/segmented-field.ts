@@ -1,10 +1,10 @@
 import { parseNumber } from '@cocokits/cdk/i18n';
 import { segmentedFieldKeymap } from './segmented-field-keys';
 import {
-  getDayPeriodTexts,
   getLayout,
   getLimits,
   numbersToValue,
+  readDayPeriod,
   seedNumber,
   usesDayPeriod,
   valueToNumbers,
@@ -12,6 +12,7 @@ import {
 import { getFieldAccess } from './segmented-field-view';
 import type {
   EditableUnit,
+  FieldSegment,
   SegmentedFieldContext,
   SegmentedFieldEffects,
   SegmentedFieldEvent,
@@ -213,18 +214,29 @@ function typeDigit<R extends string>(
   return commit(state, context, today, { numbers, typed: {}, focused: next }, { focus: next });
 }
 
-function typeLetter<R extends string>(
+/**
+ * Whether a composed text needs no more characters, so it can be typed before the composition ends. A number may
+ * always get another digit, so only the day period answers yes.
+ *
+ * @param segment - The segment that the text is composed in.
+ * @param text - The text so far.
+ * @param context - The field.
+ * @returns `true` when the text already tells AM from PM.
+ * @internal
+ */
+export function completesSegment(segment: FieldSegment, text: string, context: SegmentedFieldContext): boolean {
+  return segment.type === 'dayPeriod' && readDayPeriod(text, context.locale) !== null;
+}
+
+function typeDayPeriod<R extends string>(
   state: SegmentedFieldState,
   context: SegmentedFieldContext,
-  char: string,
+  text: string,
   today: Date,
-): SegmentedFieldResult<R> | null {
-  const [am, pm] = getDayPeriodTexts(context.locale);
-  const first = (text: string): string => text.charAt(0).toLocaleLowerCase(context.locale);
-  const letter = char.toLocaleLowerCase(context.locale);
-  const period = letter === first(am) ? 0 : letter === first(pm) ? 1 : null;
-  if (period === null) return null;
-  return commit(state, context, today, { numbers: { ...state.numbers, dayPeriod: period } });
+): SegmentedFieldResult<R> {
+  const dayPeriod = readDayPeriod(text, context.locale);
+  if (dayPeriod === null) return { state, effects: {} };
+  return commit(state, context, today, { numbers: { ...state.numbers, dayPeriod } });
 }
 
 function onType<R extends string>(
@@ -235,17 +247,15 @@ function onType<R extends string>(
   let state = start;
   let unit = event.unit;
   let effects: SegmentedFieldEffects<R> = {};
-  for (const char of event.text) {
-    let step: SegmentedFieldResult<R> | null;
-    if (unit === 'dayPeriod') step = typeLetter(state, context, char, event.today);
-    else {
-      const parsed = parseNumber(char, context.locale);
-      step =
-        parsed !== null && Number.isInteger(parsed) && parsed >= 0 && parsed <= 9
-          ? typeDigit(state, context, unit, parsed, event.today)
-          : null;
+  const chars = Array.from(event.text);
+  for (const [index, char] of chars.entries()) {
+    if (unit === 'dayPeriod') {
+      const last = typeDayPeriod<R>(state, context, chars.slice(index).join(''), event.today);
+      return { state: last.state, effects: { ...effects, ...last.effects } };
     }
-    if (step === null) continue;
+    const digit = parseNumber(char, context.locale);
+    if (digit === null || !Number.isInteger(digit) || digit < 0 || digit > 9) continue;
+    const step = typeDigit<R>(state, context, unit, digit, event.today);
     state = step.state;
     effects = { ...effects, ...step.effects };
     if (step.effects.focus !== undefined) unit = step.effects.focus;

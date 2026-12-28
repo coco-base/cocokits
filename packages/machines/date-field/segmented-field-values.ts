@@ -256,6 +256,37 @@ export function getDayPeriodTexts(locale: string): readonly [string, string] {
 }
 
 /**
+ * The half of the day that a text names: one letter, or the whole text as an input method sends it.
+ *
+ * @remarks
+ * Some locales start both texts with the same letters, such as "de." and "du.". These letters alone name nothing.
+ *
+ * @param text - The typed text.
+ * @param locale - A BCP 47 tag.
+ * @returns `0` for AM, `1` for PM, `null` when the text does not tell.
+ */
+export function readDayPeriod(text: string, locale: string): 0 | 1 | null {
+  const plain = (value: string): string => value.normalize('NFKC').toLocaleLowerCase(locale).trim();
+  const typed = plain(text);
+  const [am, pm] = getDayPeriodTexts(locale).map(plain) as [string, string];
+  if (typed === am) return 0;
+  if (typed === pm) return 1;
+  const startsAm = am.startsWith(typed);
+  if (startsAm !== pm.startsWith(typed)) return startsAm ? 0 : 1;
+  if (startsAm) return null;
+  // The text is written in another way, such as "a.m.": the first letter that differs between AM and PM decides.
+  const amLetters = Array.from(am);
+  const pmLetters = Array.from(pm);
+  let at = 0;
+  while (at < amLetters.length && amLetters[at] === pmLetters[at]) at += 1;
+  const shared = amLetters.slice(0, at).join('');
+  const letters = Array.from(typed.startsWith(shared) ? typed.slice(shared.length) : typed);
+  const found = letters.find((letter) => letter === amLetters[at] || letter === pmLetters[at]);
+  if (found === undefined) return null;
+  return found === amLetters[at] ? 0 : 1;
+}
+
+/**
  * The digits of a typed text or a number, in the digits of the locale.
  *
  * @param digits - A number, or typed ASCII digits (a leading zero stays).

@@ -57,7 +57,8 @@ export const segmentedFieldKeyboard: readonly MetaKeyboardRow[] = [
   {
     key: 'First letter of the AM or PM text',
     context: 'day period',
-    action: 'Sets AM or PM.',
+    action:
+      'Sets AM or PM. Where both texts start with the same letters, the first letter that differs between them sets it.',
   },
   {
     key: 'Backspace, Delete',
