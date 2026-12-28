@@ -85,7 +85,7 @@ function isContent(node: VNode): boolean {
   return node.type !== Comment && node.type !== Text;
 }
 
-/** The attrs the child does not set itself, plus `class`, `style` and listeners, which merge. */
+/** The attrs the child does not set itself (an `undefined` value does not count), plus `class`, `style` and listeners, which merge. */
 function attrsBelowChild(
   attrs: Record<string, unknown>,
   childProps: Record<string, unknown>,
@@ -98,7 +98,7 @@ function attrsBelowChild(
       name === 'style' ||
       IS_LISTENER.test(name) ||
       priority.includes(name) ||
-      !(name in childProps)
+      childProps[name] === undefined
     ) {
       merged[name] = value;
     }
