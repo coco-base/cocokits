@@ -25,7 +25,7 @@ import {
   injectPartIconName,
   themeAttrs,
 } from '@cocokits/angular-core';
-import { injectCalendarConfig } from '@cocokits/angular/calendar';
+import { injectCalendarConfig, type CalendarChangeReason } from '@cocokits/angular/calendar';
 import { injectDateFieldConfig } from '@cocokits/angular/date-field';
 import { handleHiddenInputInvalid } from '@cocokits/angular/form-control';
 import { CckPopover } from '@cocokits/angular/popover';
@@ -403,9 +403,8 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   }
 
   /** @internal */
-  _onPick(value: Date | DateRange | null): void {
-    if (value === null) return;
-    this.commit(value, null);
+  _onPick({ value, event }: ValueChangeDetails<Date | DateRange, CalendarChangeReason>): void {
+    this.commit(value, event);
     if (this.config().closeOnSelect !== false) this._onPopoverOpen(false);
   }
 

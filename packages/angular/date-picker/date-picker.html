@@ -82,7 +82,7 @@
       [numberOfMonths]="numberOfMonths()"
       [pagedNavigation]="pagedNavigation()"
       [locale]="locale()"
-      (valueChange)="_onPick($event)"
+      (valueChangeDetails)="_onPick($event)"
     />
     } @else {
     <cck-calendar
@@ -98,7 +98,7 @@
       [numberOfMonths]="numberOfMonths()"
       [pagedNavigation]="pagedNavigation()"
       [locale]="locale()"
-      (valueChange)="_onPick($event)"
+      (valueChangeDetails)="_onPick($event)"
     />
     }
     <ng-content />
