@@ -347,6 +347,21 @@ describe('DatePicker calendar inputs', () => {
     expect(shownMonth()).toEqual(['month', '1990']);
   });
 
+  it('shows a value written while the popup is closed when it opens', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Picker value={new Date(2026, 11, 5)} />);
+    await user.click(trigger());
+    await frames();
+    await user.click(must(document.querySelector<HTMLElement>('.cck-calendar__next-trigger')));
+    await user.keyboard('{Escape}');
+    await frames();
+    rerender(<Picker value={new Date(2027, 2, 9)} />);
+    await user.click(trigger());
+    await frames();
+    expect(must(document.querySelector('.cck-calendar__heading')).textContent).toBe('March 2027');
+    expect(document.activeElement?.getAttribute('data-value')).toBe('2027-03-09');
+  });
+
   it('draws a range calendar in a range picker', async () => {
     const user = userEvent.setup();
     render(<RangePicker defaultValue={{ start: '2026-12-05', end: '2026-12-12' }} numberOfMonths={2} />);

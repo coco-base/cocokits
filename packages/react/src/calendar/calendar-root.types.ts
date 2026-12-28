@@ -32,14 +32,15 @@ export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>
    * The day that has the focus stop. Setting it makes the focused date controlled. Use it with
    * `onFocusedValueChange` to follow the visible month.
    *
-   * When not set, the calendar keeps its own, which starts as `defaultFocusedValue`, else the value, else today.
+   * When not set, the calendar keeps its own. It follows the value, else `defaultFocusedValue`, else today, until the
+   * user moves it.
    *
    * @cckSemantic calendar.focusedDate
    */
   readonly focusedValue?: Date | undefined;
   /**
    * The start date of a calendar that you do not control with `focusedValue`. It takes a `Date` or an ISO 8601
-   * string, and it is read once.
+   * string. It applies while there is no value, until the user moves the focused date.
    *
    * When not set, the calendar starts on the value, else on today.
    *

@@ -128,20 +128,13 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
     },
     name: '<Calendar.Root value>',
   });
-  const startDate = coerceDate(defaultFocusedValue);
-  const [initialFocus] = useState(() =>
-    getInitialFocusedDate({
-      value: valueProp ?? coerceValue(selection, defaultValue),
-      startAt: startDate,
-      today: created,
-      min,
-      max,
-    }),
-  );
-  const [rawFocus, setFocusedDate] = useControllableState<Date, CalendarChangeDetails>({
+  // Unset until the user moves the focused date.
+  const [rawFocus, setFocusedDate] = useControllableState<Date | undefined, CalendarChangeDetails>({
     value: focusedValue,
-    defaultValue: initialFocus,
-    onChange: onFocusedValueChange,
+    defaultValue: undefined,
+    onChange: (next, details) => {
+      if (next !== undefined) onFocusedValueChange?.(next, details);
+    },
     name: '<Calendar.Root focusedValue>',
   });
   const [view, setView] = useControllableState<CalendarView, CalendarChangeDetails>({
@@ -154,7 +147,14 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
   const [anchor, setAnchor] = useState<Date | null>(null);
   const [preview, setPreview] = useState<Date | null>(null);
 
-  const focusedTime = getInitialFocusedDate({ startAt: rawFocus, today: created, min, max }).getTime();
+  // Derived in every render, so an unmoved calendar follows the value and nothing is reported.
+  const focusedTime = getInitialFocusedDate({
+    value: rawFocus === undefined ? value : undefined,
+    startAt: rawFocus ?? coerceDate(defaultFocusedValue),
+    today: created,
+    min,
+    max,
+  }).getTime();
   const focusedDate = useMemo(() => new Date(focusedTime), [focusedTime]);
 
   const machineState = useMemo<MachineState>(
