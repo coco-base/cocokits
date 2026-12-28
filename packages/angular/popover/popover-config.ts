@@ -1,5 +1,5 @@
 import { InjectionToken, type Provider, type Signal } from '@angular/core';
-import { provideComponentConfig } from '@cocokits/angular-core';
+import { injectComponentConfig, provideComponentConfig } from '@cocokits/angular-core';
 import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
 
 /**
@@ -48,4 +48,20 @@ export const CCK_POPOVER_CONFIG: InjectionToken<CckPopoverConfig | Signal<CckPop
  */
 export function provideCckPopoverConfig(config: CckPopoverConfig | Signal<CckPopoverConfig>): Provider {
   return provideComponentConfig(CCK_POPOVER_CONFIG, config);
+}
+
+const DEFAULTS: Required<CckPopoverConfig> = { side: 'bottom', align: 'center' };
+
+/**
+ * Reads the Popover config by the precedence rule: the instance values, the providers, the app-wide key, the defaults.
+ * Call it in an injection context.
+ *
+ * @param instanceValues - The values set on the instance, read when the config is read.
+ * @returns The merged config, as a signal.
+ * @internal
+ */
+export function injectPopoverConfig(
+  instanceValues?: () => Partial<CckPopoverConfig>,
+): Signal<Required<CckPopoverConfig>> {
+  return injectComponentConfig('popover', CCK_POPOVER_CONFIG, DEFAULTS, instanceValues);
 }

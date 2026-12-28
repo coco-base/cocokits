@@ -1,11 +1,9 @@
 import { DestroyRef, Directive, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
-import { bindAttrs, injectComponentConfig } from '@cocokits/angular-core';
+import { bindAttrs } from '@cocokits/angular-core';
 import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
 import { hasAccessibleName } from '@cocokits/utils';
 import { injectCckPopover } from './popover';
-import { CCK_POPOVER_CONFIG, type CckPopoverConfig } from './popover-config';
-
-const POPOVER_DEFAULTS: Required<CckPopoverConfig> = { side: 'bottom', align: 'center' };
+import { injectPopoverConfig } from './popover-config';
 
 /**
  * The panel of the popover, a `dialog` that does not block the page, unless the trigger sets `modal`. It shows in the overlay container, not next to the trigger. Name it with `aria-label`, `aria-labelledby` or a `cckPopoverTitle`.
@@ -42,7 +40,7 @@ const POPOVER_DEFAULTS: Required<CckPopoverConfig> = { side: 'bottom', align: 'c
   },
 })
 export class CckPopoverContent {
-  private readonly config = injectComponentConfig('popover', CCK_POPOVER_CONFIG, POPOVER_DEFAULTS);
+  private readonly config = injectPopoverConfig();
 
   /**
    * The side of the trigger where the content prefers to open. `start` and `end` follow the text direction. The content opens on the other side when there is no room.
