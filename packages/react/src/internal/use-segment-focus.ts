@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, type FocusEvent, type RefObject } from 'react';
 import { createFocusVisit, deepActiveElement } from '@cocokits/cdk/focus';
+import type { FormFieldContextValue } from './form-field-context';
 import type { MissedBlurRule } from './use-focused-fact';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 
@@ -109,6 +110,43 @@ export function useSegmentVisits(
     };
   }, []);
   return { isInside, focusIn, focusOut, registerInside };
+}
+
+/**
+ * Ends a visit whose end no event told, once the control is enabled again. When the window has lost the focus, the
+ * browser takes the focus from a disabled segment and sends nothing. The missing `focusout` comes from the root then.
+ *
+ * @param visit - The counter of the visits.
+ * @param root - The root element of the field.
+ * @param isInside - Whether a node is part of the field.
+ * @param selfDisabled - Whether the field is disabled by its own prop or a `fieldset`.
+ * @param formField - The FormField context, or `null` outside one. A disabled one disables the field.
+ */
+export function useUntoldLeave(
+  visit: FocusVisitRef,
+  root: RefObject<HTMLElement | null>,
+  isInside: (node: EventTarget | null) => boolean,
+  selfDisabled: boolean,
+  formField: FormFieldContextValue | null,
+): void {
+  const disabled = selfDisabled || formField?.own.disabled === true;
+  const latest = useRef(isInside);
+  useIsomorphicLayoutEffect(() => {
+    latest.current = isInside;
+  });
+  const wasDisabled = useRef(false);
+  useIsomorphicLayoutEffect(() => {
+    const isEnabledAgain = wasDisabled.current && !disabled;
+    wasDisabled.current = disabled;
+    if (!isEnabledAgain) return undefined;
+    // An event that was heard in this task is worked off first.
+    const timer = setTimeout(() => {
+      if (root.current) visit.current.settle(root.current, latest.current);
+    });
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [visit, root, disabled]);
 }
 
 /** The facts {@link useLostFocus} looks at after each commit. */
