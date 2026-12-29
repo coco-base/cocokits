@@ -149,7 +149,7 @@ export abstract class CckFormControlBase {
   readonly readonly = input(false, { transform: booleanAttribute });
 
   /**
-   * Whether the control needs a value before the form can submit. It turns on the native `required` check.
+   * Whether the field needs a value. A control with a native `required` check turns that check on.
    * @defaultValue false
    */
   readonly required = input(false, { transform: booleanAttribute });
