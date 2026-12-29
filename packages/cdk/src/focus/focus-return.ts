@@ -1,7 +1,8 @@
 import { containsDeep } from '@cocokits/utils';
-import { deepActiveElement } from '../deep-active-element';
+import { focusedElement } from '../deep-active-element';
 import { openModals } from '../modal-dialog';
 import { liveTrigger } from '../overlay-triggers';
+import { shadowRootsAround } from '../shadow-roots';
 import { trackInput } from './focus-visible';
 import { dropWaitingMove, moveFocusInFrame } from './frame-focus';
 import { firstFocusIn } from './tabbables';
@@ -35,6 +36,12 @@ export interface FocusReturnOptions {
    * Focus anywhere else is left alone, and when this is not set, any focused element counts as outside.
    */
   readonly getContent?: (() => Element | null) | undefined;
+  /**
+   * A node of the place where the overlay is used. Set it for an overlay that may have no trigger: its opener can be in
+   * a closed shadow root, which only a node in it shows.
+   * @internal
+   */
+  readonly near?: Node | null | undefined;
 }
 
 /** Returns focus to the trigger when an overlay closes. */
@@ -79,6 +86,8 @@ interface Pending {
   readonly getContent: () => Element | null;
   /** Its own target, or `null` when that is not in the document. */
   readonly getTarget: () => HTMLElement | null;
+  /** Nodes that show the closed shadow roots around it, also when the trigger and the content have gone. */
+  readonly getKnown: () => (Node | null)[];
   /** Whether the app chose the target. The page scrolls only to such a place. */
   readonly isPlace: () => boolean;
   /** Whether the target is only a trigger: the overlay asked for its opener, but nothing had the focus as it opened. */
@@ -111,19 +120,23 @@ function standForLater(self: Pending, doc: Document): void {
   }
 }
 
+/** The nodes that this overlay and its stand-ins know. */
+const knownTo = (self: Pending): (Node | null)[] => [self, ...self.standIns].flatMap((pending) => pending.getKnown());
+
 /**
  * Focuses the own target, else the newest one among the stand-ins that takes the focus. One that is in the document may
  * not take it: it can be in a closed dialog that stays there. A guess comes last: a dialog that replaced another one
  * can open when that one has left the document, and nobody pressed its own trigger.
  */
 function focusTarget(self: Pending, doc: Document, ring: boolean): boolean {
-  const before = deepActiveElement(doc);
+  const known = knownTo(self);
+  const before = focusedElement(doc, known);
   const targets = [self, ...self.standIns].sort(
     (a, b) => Number(a.isGuess()) - Number(b.isGuess()) || b.order - a.order,
   );
   return targets.some((pending) => {
     focusAfterClose(pending.getTarget(), ring, !pending.isPlace());
-    return deepActiveElement(doc) !== before;
+    return focusedElement(doc, known) !== before;
   });
 }
 
@@ -149,9 +162,9 @@ function movedAway(doc: Document, active: Element | null, content: Element | nul
   return !(content && containsDeep(content, active));
 }
 
-/** The deep active element, or `null` when nothing has focus (Safari does not focus a button on click). */
-function captureOpener(doc: Document | null): HTMLElement | null {
-  const active = doc ? deepActiveElement(doc) : null;
+/** The focused element, or `null` when nothing has focus (Safari does not focus a button on click). */
+function captureOpener(doc: Document | null, known: readonly (Node | null | undefined)[]): HTMLElement | null {
+  const active = doc ? focusedElement(doc, known) : null;
   return active && active !== doc?.body && active !== doc?.documentElement ? (active as HTMLElement) : null;
 }
 
@@ -194,12 +207,15 @@ export function focusAfterClose(element: HTMLElement | null | undefined, byKey: 
 export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
   const first = options.getTrigger();
   const remembered = options.document ?? first?.ownerDocument ?? options.getContent?.()?.ownerDocument ?? null;
-  const before = captureOpener(remembered);
+  const places = [first, options.getContent?.(), options.near];
+  const before = captureOpener(remembered, places);
   const opener = options.restoreTo === 'opener' ? before : null;
   // Notes what is around it now: the overlay that holds it can be gone before the next host asks.
   liveTrigger(opener ?? first);
   let chosen: HTMLElement | null | undefined;
   const getChosenOrOwn = (): HTMLElement | null => (chosen === undefined ? (opener ?? options.getTrigger()) : chosen);
+  // The trigger and the content can leave their root before the focus goes back.
+  const roots = [...places, before].flatMap(shadowRootsAround);
   let destroyed = false;
   const input = remembered ? trackInput(remembered) : null;
   const self: Pending = {
@@ -209,6 +225,7 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
       const target = getChosenOrOwn();
       return target?.isConnected ? target : null;
     },
+    getKnown: () => [...roots, getChosenOrOwn(), self.getContent()],
     isPlace: () => chosen !== undefined,
     isGuess: () => chosen === undefined && options.restoreTo === 'opener' && opener === null,
     standIns: new Set(),
@@ -233,11 +250,11 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
       const doc = getChosenOrOwn()?.ownerDocument ?? remembered;
       if (!doc) return;
       standForLater(self, doc);
-      const active = deepActiveElement(doc);
+      const active = focusedElement(doc, knownTo(self));
       // A form that closes a native dialog gives the focus back to the element before it: the user did not move it.
       const given = place != null && before !== null && active === before && !containsDeep(place, active);
       if (!given && movedAway(doc, active, self.getContent())) return;
-      moveFocusInFrame(doc.body, () => {
+      const move = (): void => {
         // A dialog that is not modal cannot take the focus while this one still blocks the page, and it closes when
         // the focus goes to an element outside it.
         let dialog = laterDialog(self, doc);
@@ -249,10 +266,11 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
         if (dialog) focusAfterClose(firstFocusIn(dialog), ring);
         else {
           // The body is not focusable by itself: blur what still has focus so the document falls back to it.
-          (deepActiveElement(doc) as HTMLElement | null)?.blur();
+          (focusedElement(doc, knownTo(self)) as HTMLElement | null)?.blur();
           doc.body.focus({ preventScroll: true });
         }
-      });
+      };
+      moveFocusInFrame(doc.body, move, knownTo(self));
     },
     destroy() {
       destroyed = true;

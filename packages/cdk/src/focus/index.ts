@@ -9,7 +9,7 @@ export { showModalDialog } from './show-modal-dialog';
 export { trackFocusVisible } from './focus-visible';
 export type { FocusVisibleTracker } from './focus-visible';
 export { scheduleFocus } from './schedule-focus';
-export { deepActiveElement } from '../deep-active-element';
+export { deepActiveElement, focusedElement } from '../deep-active-element';
 export { isFocused } from '../is-focused';
 export { whenFocusLeaves } from './focus-leave';
 export { leaveOnEmptyPress } from './leave-on-empty-press';

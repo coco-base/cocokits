@@ -1,14 +1,17 @@
+import { isShadowRoot } from '@cocokits/utils';
+
 /**
- * The shadow roots around an element, from the closest out. They are found from the inside, so closed ones too.
+ * The shadow roots around a node, from the closest out. They are found from the inside, so closed ones too.
  *
  * @internal
  */
-export function shadowRootsAround(element: Element | null | undefined): ShadowRoot[] {
+export function shadowRootsAround(node: Node | null | undefined): ShadowRoot[] {
   const found: ShadowRoot[] = [];
-  let root = element?.getRootNode();
-  while (root && 'host' in root) {
-    found.push(root as ShadowRoot);
-    root = (root as ShadowRoot).host.getRootNode();
+  let root = node?.getRootNode() ?? null;
+  // A detached node is its own root, and a link has a `host` too.
+  while (isShadowRoot(root)) {
+    found.push(root);
+    root = root.host.getRootNode();
   }
   return found;
 }
