@@ -7,6 +7,12 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+/** jsdom has no `:modal`: this element matches it. */
+function markModal(element: Element): void {
+  const real = element.matches.bind(element) as (selector: string) => boolean;
+  vi.spyOn(element, 'matches').mockImplementation((selector: string) => selector === ':modal' || real(selector));
+}
+
 describe('captureFocusReturn', () => {
   it('focuses the trigger when focus is inside the content', () => {
     const { byId } = mount('<button id="t">t</button><div id="c"><button id="in">in</button></div>');
@@ -292,8 +298,7 @@ describe('captureFocusReturn when an overlay opened another one', () => {
     };
     const first = capture('first');
     byId('in').focus();
-    // jsdom has no `:modal`.
-    byId('first').matches = (selector) => selector === ':modal';
+    markModal(byId('first'));
     const second = capture('next');
     byId('first').remove();
     return {
@@ -378,10 +383,9 @@ describe('captureFocusReturn when an overlay opened another one', () => {
 
   it('goes into the open modal dialog when no target takes the focus', () => {
     const { byId } = mount('<button id="page">p</button><dialog id="below" open><button id="b1">b</button></dialog>');
-    // The page is blocked, and jsdom has no `:modal`.
+    // The page is blocked.
     byId('page').focus = () => undefined;
-    const real = Reflect.get(Element.prototype, 'matches') as (this: Element, selector: string) => boolean;
-    byId('below').matches = (selector) => selector === ':modal' || real.call(byId('below'), selector);
+    markModal(byId('below'));
     const back = captureFocusReturn({ getTrigger: () => byId('page') });
     back.restore();
     expect(document.activeElement?.id).toBe('b1');
