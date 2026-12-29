@@ -8,7 +8,8 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { bindAttrs } from '@cocokits/angular-core';
-import type { SelectContentProps } from '@cocokits/machines/select';
+import { focusOnPress } from '@cocokits/cdk/focus';
+import { selectAnatomy, type SelectContentProps } from '@cocokits/machines/select';
 import type { ThemeAttrs } from '@cocokits/shared';
 
 /** What hears the focus events of the list. The list is portaled, so the Select does not hear them. @internal */
@@ -57,7 +58,7 @@ export const CCK_SELECT_CONTENT_HOST = new InjectionToken<SelectContentHost>('CC
     '[attr.data-empty]': 'props()["data-empty"] ?? null',
     '[attr.data-side]': 'props()["data-side"]',
     '[attr.data-align]': 'props()["data-align"]',
-    '(mousedown)': 'props().onMouseDown($event)',
+    '(mousedown)': 'onMouseDown($event)',
     '(focusin)': 'focus.focusIn()',
     '(focusout)': 'focus.focusOut($event)',
   },
@@ -67,12 +68,25 @@ export class CckSelectContent {
   protected readonly props = this.host._contentProps;
   protected readonly focus = this.host._contentFocus;
 
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
   constructor() {
-    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const { element } = this;
     this.host._contentElement.set(element);
     inject(DestroyRef).onDestroy(() => {
       this.host._contentElement.update((current) => (current === element ? null : current));
     });
     bindAttrs(element, this.host._contentTheme);
+  }
+
+  /**
+   * A press on the options keeps the focus where it is. The header and the footer hold controls of their own, which take
+   * the focus in every browser. A press beside them keeps it.
+   */
+  protected onMouseDown(event: MouseEvent): void {
+    const { header, footer } = selectAnatomy.classes;
+    if (event.target instanceof Element && event.target.closest(`.${header}, .${footer}`)) {
+      focusOnPress(event, this.element);
+    } else this.props().onMouseDown(event);
   }
 }

@@ -72,8 +72,6 @@ export class CckSelectHeader {
     '[value]': 'props().value',
     '(input)': 'props().onInput($event)',
     '(keydown)': 'props().onKeyDown($event)',
-    // A press in the list keeps the focus on the trigger; the search is the one place that takes the focus.
-    '(mousedown)': '$event.stopPropagation()',
   },
 })
 export class CckSelectSearch {

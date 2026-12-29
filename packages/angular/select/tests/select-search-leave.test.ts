@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
 import { CckSelectImports } from '../index';
-import { gone, nextTask } from './helpers';
+import { gone, must, nextTask } from './helpers';
 import { stubOverlayApis } from './overlay-stubs';
 
 @Component({
@@ -13,13 +13,13 @@ import { stubOverlayApis } from './overlay-stubs';
   template: `
     <cck-form-field>
       <cck-select
-        filter
+        [filter]="filter()"
         aria-label="Dish"
         [multiple]="multiple()"
         [disableClose]="refuse()"
         (touch)="log.push('blur')"
-        (openedChange)="log.push('open ' + $event)"
-        (selectionChange)="log.push('value ' + $event.value)"
+        (openedChange)="tell('open ' + $event)"
+        (selectionChange)="tell('value ' + $event.value)"
       >
         <cck-select-header><input cckSelectSearch aria-label="Find a dish" /></cck-select-header>
         <cck-select-option value="Pizza">A Pizza</cck-select-option>
@@ -33,7 +33,15 @@ import { stubOverlayApis } from './overlay-stubs';
 class Host {
   readonly multiple = signal(false);
   readonly refuse = signal(false);
+  readonly filter = signal(true);
   readonly log: string[] = [];
+  /** The app moves the focus out when it hears this report. */
+  movesOn = '';
+
+  tell(report: string): void {
+    this.log.push(report);
+    if (report === this.movesOn) outside().focus();
+  }
 }
 
 @Component({
@@ -202,5 +210,66 @@ describe('Select with a search, one place for the focus', () => {
     await gone();
     expect(control.value).toBe('Pizza');
     expect(control.touched).toBe(true);
+  });
+
+  it('gives a key that comes before the render of the list to the search', async () => {
+    const { fixture } = await render(Host);
+    trigger().focus();
+    // Plain events: `fireEvent` renders after each one, and no render runs between two fast keys.
+    for (const key of ['ArrowDown', 'p']) trigger().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    expect(document.activeElement).toBe(search());
+    fireEvent.keyDown(search(), { key: 'Escape' });
+    await fixture.whenStable();
+  });
+
+  it('gives the focus to a pressed button of the footer, and keeps it on a press beside one', async () => {
+    const { log, settle } = await setup();
+    const add = screen.getByRole('button', { name: 'Add' });
+    expect(fireEvent.mouseDown(must(add.parentElement))).toBe(false);
+    expect(document.activeElement).toBe(search());
+    expect(fireEvent.mouseDown(search())).toBe(true);
+    expect(fireEvent.mouseDown(add)).toBe(false);
+    expect(document.activeElement).toBe(add);
+    // The button opens a dialog: that is no choice.
+    outside().focus();
+    await settle();
+    expect(log).toEqual(['blur']);
+  });
+
+  it.each(['Escape', 'Enter'])('has the focus on the trigger as soon as %s closes the list', async (key) => {
+    const { log, settle } = await setup();
+    fireEvent.keyDown(search(), { key });
+    expect(document.activeElement).toBe(trigger());
+    await gone();
+    await settle();
+    expect(document.activeElement).toBe(trigger());
+    expect(log).not.toContain('blur');
+    expect(isMarked()).toBe(true);
+  });
+
+  it.each([
+    [true, '{ArrowDown}{Enter}', 'value Pasta', ['open false', 'value Pasta']],
+    [true, '{ArrowDown}{Enter}', 'open false', ['open false', 'value Pasta']],
+    [true, '{ArrowDown}{Escape}', 'open false', ['open false']],
+    [false, '{ArrowDown}{Enter}', 'value Pasta', ['open false', 'value Pasta']],
+    [false, '{ArrowDown}{Escape}', 'open false', ['open false']],
+  ])('filter %s, %s: leaves the focus where the app puts it on "%s"', async (filter, keys, movesOn, reports) => {
+    const user = userEvent.setup();
+    const { fixture } = await render(Host);
+    const host = fixture.componentInstance;
+    host.filter.set(filter);
+    host.movesOn = movesOn;
+    await fixture.whenStable();
+    await user.click(trigger());
+    await nextTask(60);
+    host.log.length = 0;
+    await user.keyboard(keys);
+    await gone();
+    await nextTask(60);
+    await fixture.whenStable();
+    expect(host.log.filter((line) => line !== 'blur')).toEqual(reports);
+    expect(host.log.filter((line) => line === 'blur')).toHaveLength(1);
+    expect(document.activeElement).toBe(outside());
+    expect(isMarked()).toBe(false);
   });
 });
