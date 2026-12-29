@@ -1,5 +1,11 @@
 import { vi } from 'vitest';
 
+/** The native focusing steps: an `autofocus` element or the first control, but none in `inert` content. */
+function focusFirstControl(dialog: HTMLDialogElement): void {
+  const controls = dialog.querySelectorAll<HTMLElement>('[autofocus], a[href], button, input, select, textarea');
+  [...controls].find((control) => !control.closest('[inert]'))?.focus();
+}
+
 /**
  * jsdom has no Popover API and no modal `dialog`. Stubs `showPopover` (shows the host), `showModal` (opens the
  * dialog and marks it `data-modal`), `show` (opens it without the mark), `close` (closes it and fires `close`, as the platform does) and the `:modal`
@@ -25,12 +31,11 @@ export function stubOverlayApis(): void {
     if (!this.isConnected) throw new DOMException('Not connected', 'InvalidStateError');
     this.setAttribute('open', '');
     this.setAttribute('data-modal', '');
-    // The native focusing steps: an `autofocus` element, else the first focusable one.
-    this.querySelector<HTMLElement>('[autofocus], a[href], button, input, select, textarea')?.focus();
+    focusFirstControl(this);
   };
   HTMLDialogElement.prototype.show = function (this: HTMLDialogElement) {
     this.setAttribute('open', '');
-    this.querySelector<HTMLElement>('[autofocus], a[href], button, input, select, textarea')?.focus();
+    focusFirstControl(this);
   };
   HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
     if (!this.hasAttribute('open')) return;

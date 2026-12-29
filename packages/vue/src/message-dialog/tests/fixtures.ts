@@ -3,6 +3,12 @@ import { defineComponent, h, nextTick, type Component, type VNode } from 'vue';
 import { vi } from 'vitest';
 import { MessageDialogProvider, useMessageDialog, type MessageDialogApi } from '../index';
 
+/** The native focusing steps: an `autofocus` element or the first control, but none in `inert` content. */
+function focusFirstControl(dialog: HTMLDialogElement): void {
+  const controls = dialog.querySelectorAll<HTMLElement>('[autofocus], a[href], button, input, select, textarea');
+  [...controls].find((control) => !control.closest('[inert]'))?.focus();
+}
+
 /**
  * jsdom has no top layer and no modal `dialog`: emulate `:modal` (a dialog with `data-modal`), `showPopover` (the
  * portal host), `showModal` (opens the dialog, marks it modal and moves focus the way the native focusing steps
@@ -24,12 +30,12 @@ export function stubTopLayer(): void {
     if (!this.isConnected) throw new DOMException('Not connected', 'InvalidStateError');
     this.setAttribute('open', '');
     this.setAttribute('data-modal', '');
-    this.querySelector<HTMLElement>('[autofocus], a[href], button, input, select, textarea')?.focus();
+    focusFirstControl(this);
   };
   HTMLDialogElement.prototype.show = function show(this: HTMLDialogElement): void {
     if (!this.isConnected) throw new DOMException('Not connected', 'InvalidStateError');
     this.setAttribute('open', '');
-    this.querySelector<HTMLElement>('[autofocus], a[href], button, input, select, textarea')?.focus();
+    focusFirstControl(this);
   };
   HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement): void {
     if (!this.hasAttribute('open')) return;

@@ -21,7 +21,7 @@ import {
 import { IdGenerator, createOverlayOutlet, injectComponentConfig, injectZoneBoundary } from '@cocokits/angular-core';
 import type { ThemeAttrsSignal } from '@cocokits/angular-core';
 import { createDismissLayer, type DismissIntent, type DismissLayer } from '@cocokits/cdk/dismissal';
-import { captureFocusReturn, scheduleFocus, showModalDialog, type FocusReturn } from '@cocokits/cdk/focus';
+import { captureFocusReturn, scheduleFocus, showDialog, type FocusReturn } from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
 import {
   dialogAnatomy,
@@ -449,8 +449,8 @@ export class CckDialogRoot extends CckDialogOptions {
 
   /** Opens the native dialog the way this open period asks. After a refused close it stays below the later dialogs. */
   private show(dialog: HTMLDialogElement, keepOrder = false): void {
-    if (untracked(this._modalNow)) showModalDialog(dialog, { keepOrder });
-    else dialog.show();
+    const autoFocus = keepOrder ? undefined : untracked(this.config).autoFocus;
+    showDialog(dialog, { modal: untracked(this._modalNow), autoFocus, keepOrder });
   }
 
   /**

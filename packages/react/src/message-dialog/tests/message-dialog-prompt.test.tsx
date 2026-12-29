@@ -284,6 +284,20 @@ describe('The confirm press of a Prompt', () => {
     },
   );
 
+  it.each(['dialog', false, 'first-heading', '[data-none]'] as const)(
+    'a required radio field shows no error with autoFocus %s',
+    async (autoFocus) => {
+      render(<Provider />);
+      const field = { type: 'radio', label: 'Name', required: true, options: roles } as const;
+      void call((dialogs) => dialogs.prompt({ title: 'Ask', field, autoFocus }));
+      const dialog = await screen.findByRole('dialog', { name: 'Ask' });
+      expect(document.activeElement?.localName).toBe(
+        autoFocus === '[data-none]' ? 'input' : autoFocus === 'first-heading' ? 'h2' : 'dialog',
+      );
+      expect(dialog.querySelector('[data-touched], [aria-invalid="true"], [inert]')).toBeNull();
+    },
+  );
+
   it('row 3: a validate text at once stays open, and a fine value closes (row 1)', async () => {
     render(<Provider />);
     const answer = track(

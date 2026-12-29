@@ -84,6 +84,25 @@ describe('the confirm press of a Prompt', () => {
     },
   );
 
+  it.each(['dialog', false, 'first-heading', '[data-none]'] as const)(
+    'a required radio field shows no error with autoFocus %s',
+    async (autoFocus) => {
+      const host = await setup();
+      const field = {
+        type: 'radio',
+        label: 'Name',
+        required: true,
+        options: [{ value: 'a', label: 'Admin' }],
+      } as const;
+      host.dialogs.prompt({ title: 'Ask', field, autoFocus });
+      const dialog = await dialogElement();
+      expect(document.activeElement?.localName).toBe(
+        autoFocus === '[data-none]' ? 'input' : autoFocus === 'first-heading' ? 'h2' : 'dialog',
+      );
+      expect(dialog.querySelector('[data-touched], [aria-invalid="true"], [inert]')).toBeNull();
+    },
+  );
+
   it('row 3 and 9: a text from validate is the error, and typing clears it', async () => {
     const { ref } = await open({
       type: 'input',
