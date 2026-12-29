@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useRef, type RefObject } from 'react';
-import { moveFocusInFrame } from '@cocokits/cdk/focus';
+import { deepActiveElement, isFocused, moveFocusInFrame } from '@cocokits/cdk/focus';
 import type { ChipListFocusTarget, ChipListItem } from '@cocokits/machines/chip-list';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { getListChips, getRenderedEntries } from './chip-list-dom';
@@ -22,14 +22,15 @@ export interface ChipListFocus {
   readonly takeActivation: () => Event | null;
   /** Remembers the remove button that got focus. */
   readonly rememberFocus: (button: HTMLElement) => void;
-  /** Forgets the remove button when focus went to another element. */
+  /** Forgets the remove button when focus left it. A window that loses the focus leaves it on the button. */
   readonly forgetFocus: (button: EventTarget, next: EventTarget | null) => void;
 }
 
 /**
  * The focus rules of a Chip list. Focus moves to the text box after a remove button is activated, when the
  * remove button that has focus is gone (the chip at its position was removed by the parent), and when the list
- * turns read-only. It does not move when the list is disabled: the text box is disabled too.
+ * turns read-only. It does not move when the list is disabled: the text box is disabled too. It does not move either
+ * once the user has left the list.
  *
  * @param inputRef - The ref of the text box.
  * @param rootRef - The ref of the list root, which holds the chips.
@@ -72,11 +73,12 @@ export function useChipListFocus(
     }
     const button = focusedButton.current;
     if (button === null) return;
-    const active = button.ownerDocument.activeElement;
-    if (!button.isConnected || (readOnly && (active === button || active === button.ownerDocument.body))) {
-      focusedButton.current = null;
-      moveFocusInFrame(inputRef.current);
-    }
+    const active = deepActiveElement(button.ownerDocument);
+    // Another element has the focus: the user left, and no event told it.
+    const isElsewhere = active !== null && active !== button && active !== button.ownerDocument.body;
+    if (!isElsewhere && button.isConnected && !readOnly) return;
+    focusedButton.current = null;
+    if (!isElsewhere) moveFocusInFrame(inputRef.current);
   });
 
   const focusInput = useCallback(() => {
@@ -98,7 +100,9 @@ export function useChipListFocus(
     [inputRef, rootRef],
   );
   const forgetFocus = useCallback((button: EventTarget, next: EventTarget | null) => {
-    if (next !== null && focusedButton.current === button) focusedButton.current = null;
+    if (focusedButton.current === button && (next !== null || !isFocused(focusedButton.current))) {
+      focusedButton.current = null;
+    }
   }, []);
 
   return {

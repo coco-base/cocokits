@@ -183,6 +183,9 @@ function DatePickerRootBody({
       focusSegment('start', 'first');
     }, 0);
   };
+  const closeAfterPick = (event: Event | null): void => {
+    if (config.closeOnSelect) setOpen(false, { reason: 'select', event });
+  };
   const context: DatePickerContextValue = {
     range,
     fields,
@@ -197,8 +200,9 @@ function DatePickerRootBody({
         // The range that is already the value changes no value, so nothing else would fill a cleared field again.
         if (keyOf(next) === keyOf(value)) state.syncDraft(next);
         state.commit(next, { reason: 'user', event: details.event });
-        if (config.closeOnSelect) setOpen(false, { reason: 'select', event: details.event });
+        closeAfterPick(details.event);
       },
+      onPickedAgain: closeAfterPick,
     }),
   };
 

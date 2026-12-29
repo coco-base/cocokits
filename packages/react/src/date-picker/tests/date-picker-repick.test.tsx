@@ -170,7 +170,7 @@ describe('DatePicker, a pick of the day that was the value', () => {
       render(<StrictMode>{ui}</StrictMode>);
       await clear(user, units);
       await pick(user, '2026-03-05');
-      // The popup is still open where the day stayed the value: picking the selected day again changes nothing.
+      expect(content()).toBeNull();
       expect(texts()).toEqual(['3', '5', '2026']);
       expect(hiddenInputs()[0]?.value).toBe('2026-03-05');
     });

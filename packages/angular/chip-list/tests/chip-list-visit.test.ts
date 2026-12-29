@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cases, removeOf, textbox, visitList } from './visit-fixtures';
+import { cases, marks, removeOf, textbox, visitList } from './visit-fixtures';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -91,6 +91,30 @@ describe.each(cases)('Chip list whose focused button goes away, $name', (row) =>
     const { host, expectVisit } = await visitList(row, [A, B], 'Remove A');
     host.dishes.set([A]);
     await expectVisit(removeOf('A'));
+  });
+
+  it.each([
+    ['removes the chip', 'press'],
+    ['removes the chip', 'focus'],
+    ['makes the list read-only', 'press'],
+    ['makes the list read-only', 'focus'],
+  ])('leaves the focus alone when the user has left and the app %s (%s)', async (change, how) => {
+    const { host, target, settle } = await visitList(row, [A, B], 'Remove B');
+    const other = document.body.appendChild(document.createElement('button'));
+    if (how === 'press') {
+      target.blur();
+      await settle();
+    }
+    other.focus();
+    await settle();
+    expect(host.log).toEqual(['touch']);
+    if (change === 'removes the chip') host.dishes.set([A]);
+    else host.readOnly.set(true);
+    await settle();
+    expect(document.activeElement).toBe(other);
+    expect(host.log).toEqual(['touch']);
+    expect(marks()).toEqual([]);
+    other.remove();
   });
 
   it('reports nothing when the whole list goes away with the focus', async () => {

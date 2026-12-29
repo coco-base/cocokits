@@ -5,7 +5,7 @@ export { CALENDAR_LABELS } from './calendar-labels';
 export { calendarKeymap, findCalendarKeyBinding, moveFocusedDate } from './calendar-keymap';
 export { getCalendarProps } from './calendar';
 export { buildLayout, resolveLabels, resolveVisibleStart } from './calendar-layout';
-export { getInitialFocusedDate, transitionCalendar } from './calendar-transition';
+export { getInitialFocusedDate, isPickedAgain, transitionCalendar } from './calendar-transition';
 export type {
   CalendarAnnouncementProps,
   CalendarCellDescriptionProps,

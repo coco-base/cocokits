@@ -140,18 +140,19 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     },
   });
 
+  const selfDisabled = computed(() => args.context().disabled === true || participation.fieldsetDisabled.value);
+  const isDisabled = computed(() => resolveFormFieldState(field?.own.value, { disabled: selfDisabled.value }).disabled);
   const context = computed<SegmentedFieldContext>(() => {
     const own = args.context();
-    const disabled = own.disabled === true || participation.fieldsetDisabled.value;
     return {
       ...own,
-      disabled,
+      disabled: selfDisabled.value,
       invalid: own.invalid === true || blocked.value,
       touched: own.touched ?? touchedState.value,
       dirty: own.dirty ?? dirtyState.value,
       submitted: (own.submitted ?? participation.submitted.value) || blocked.value,
       // A disabled field shows no focus. The visit goes on until the browser takes the focus away.
-      focused: focused.value && !resolveFormFieldState(field?.own.value, { disabled }).disabled,
+      focused: focused.value && !isDisabled.value,
       value: modelDate.value,
       generatedId,
       field: field
@@ -237,6 +238,23 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       args.onBlur?.(event);
     });
   };
+
+  // When the window has lost the focus, the browser takes the focus from a disabled segment and sends nothing. The missing
+  // `focusout` comes from the root, once the field is enabled again.
+  watch(
+    isDisabled,
+    (next, _previous, onCleanup) => {
+      if (next) return;
+      // An event that was heard in this task is worked off first.
+      const timer = setTimeout(() => {
+        if (rootElement.value) visit.settle(rootElement.value, isInside);
+      });
+      onCleanup(() => {
+        clearTimeout(timer);
+      });
+    },
+    { flush: 'post' },
+  );
 
   // A new layout can remove the segment that has the focus, and a browser may send no `focusout` for it. The visit and
   // the touched fact stay as they are.

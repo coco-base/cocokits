@@ -43,6 +43,7 @@ export interface SelectTriggerAria {
 
 /** What the trigger needs from the Root to handle its events. */
 export interface SelectTriggerHandlers {
+  readonly onMousedown: (event: MouseEvent) => void;
   readonly onClick: (event: MouseEvent) => void;
   readonly onKeydown: (event: KeyboardEvent) => void;
   readonly onKeyup: (event: KeyboardEvent) => void;
@@ -76,8 +77,8 @@ export interface SelectContextValue<T = unknown> {
   readonly filter: ComputedRef<boolean>;
   /** The search input; `null` while it is not rendered. The Root moves the focus into it when the list opens. */
   readonly searchElement: ShallowRef<HTMLElement | null>;
-  /** Moves the focus to the trigger: the search hands it back before a Tab, so the browser moves on from there. */
-  readonly focusTrigger: () => void;
+  /** The element of the Select that holds the focus, else the one that gets it back when a press is refused. */
+  readonly focusHolder: () => HTMLElement | null;
   /** The `form` of the Select, for a native trigger. */
   readonly form: ComputedRef<string | undefined>;
   /** Whether nothing is selected: the placeholder shows. */

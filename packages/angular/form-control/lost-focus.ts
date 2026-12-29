@@ -1,6 +1,19 @@
 import { DestroyRef, ElementRef, afterEveryRender, inject } from '@angular/core';
 import { isFocused } from '@cocokits/cdk/focus';
 
+/**
+ * Whether the focus is in an element at the end of its `focusout`. A blur handler of the app can enable the control and
+ * focus it again between the `blur` and the `focusout` of the browser: the `focusin` then came first. When the window
+ * loses the focus, its element stays the active one, and this is `false`.
+ *
+ * @param element - The host of the control.
+ * @returns Whether the control shows the focus.
+ * @internal
+ */
+export function holdsFocus(element: Element): boolean {
+  return element.matches(':focus-within') && element.ownerDocument.hasFocus();
+}
+
 /** What a control tells the watch about the focus inside it. */
 export interface LostFocusWatch {
   /** Call it for each `focusin` of the host. */

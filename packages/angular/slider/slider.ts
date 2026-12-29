@@ -24,7 +24,7 @@ import {
   injectLocale,
   themeAttrs,
 } from '@cocokits/angular-core';
-import { CckFormControlBase } from '@cocokits/angular/form-control';
+import { CckFormControlBase, holdsFocus } from '@cocokits/angular/form-control';
 import type { NumberFormatOptions } from '@cocokits/cdk/i18n';
 import {
   DEFAULT_SLIDER_LABELS,
@@ -415,9 +415,10 @@ export class CckSlider extends CckFormControlBase {
   }
 
   protected onFocusOut(event: FocusEvent): void {
-    const next = event.relatedTarget;
-    if (next instanceof Node && (event.currentTarget as HTMLElement).contains(next)) return;
+    const host = event.currentTarget as HTMLElement;
+    if (event.relatedTarget instanceof Node && host.contains(event.relatedTarget)) return;
     this.onBlur();
+    this.focused.set(holdsFocus(host));
   }
 
   protected onPointerDown(event: PointerEvent): void {

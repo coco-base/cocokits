@@ -18,6 +18,7 @@
   [attr.disabled]="parts().trigger.disabled ? '' : null"
   [attr.form]="form() ?? null"
   [attr.data-state]="parts().trigger['data-state']"
+  (mousedown)="ctl.onTriggerPress($event)"
   (click)="ctl.onTriggerClick($event)"
   (keydown)="ctl.onTriggerKeyDown($event)"
   (keyup)="parts().trigger.onKeyUp($event)"

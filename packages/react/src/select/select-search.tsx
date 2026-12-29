@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type ChangeEvent, type KeyboardEvent, type ReactElement } from 'react';
+import type { ChangeEvent, KeyboardEvent, ReactElement } from 'react';
 import { toReactProps } from '@cocokits/react-core';
 import { withoutEmptyName, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
@@ -24,14 +24,13 @@ const RESERVED = [
 
 function SelectSearchImpl({ ref, ...rest }: SelectSearchProps): ReactElement {
   const context = useSelectContext<unknown>('Select.Search');
-  const { open, parts, layerActiveRef, filter } = context;
+  const { open, parts, layerActiveRef, filter, searchRef } = context;
   const { search } = parts;
-  const input = useRef<HTMLInputElement | null>(null);
 
   // The focus is in the search input while the list is open: it takes the focus when the list mounts, or opens.
   useIsomorphicLayoutEffect(() => {
-    if (open && filter) input.current?.focus();
-  }, [open, filter]);
+    if (open && filter) searchRef.current?.focus();
+  }, [open, filter, searchRef]);
 
   const machine = withoutReserved(toReactProps(search), ['onInput', 'onKeyDown']);
   const props = usePartProps<SelectRenderProps>({
@@ -51,7 +50,7 @@ function SelectSearchImpl({ ref, ...rest }: SelectSearchProps): ReactElement {
     reserved: RESERVED,
     ref,
     render: undefined,
-    internalRef: input,
+    internalRef: searchRef,
   });
   // Without `filter` the input stays, `hidden`, and takes no focus: the same rendered shape in every framework.
   return renderElement<SelectRenderProps, undefined>(

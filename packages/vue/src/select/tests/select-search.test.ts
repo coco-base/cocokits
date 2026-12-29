@@ -189,13 +189,13 @@ describe('Select filter (select-07)', () => {
     expect(document.activeElement).toBe(button);
   });
 
-  it('chooses nothing when a press outside closes the list', async () => {
+  it('chooses the highlighted option when a press outside closes the list', async () => {
     const recorded = record();
     const user = await openWithFilter(recorded.props);
     await user.type(search(), 'e');
     await user.click(document.body);
     await gone();
-    expect(recorded.values).toEqual([]);
+    expect(recorded.values).toEqual(['Cake']);
   });
 });
 

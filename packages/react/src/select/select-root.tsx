@@ -10,9 +10,7 @@ import {
   useState,
   type ReactElement,
   type Ref,
-  type RefObject,
 } from 'react';
-import { focusAfterClose } from '@cocokits/cdk/focus';
 import { createTypeahead } from '@cocokits/cdk/roving-focus';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import {
@@ -33,8 +31,6 @@ import {
   useFormParticipation,
   useThemeAttrs,
 } from '@cocokits/react-core';
-import { hasAccessibleName } from '@cocokits/utils';
-import { isDevelopment } from '../internal/dev';
 import { useFormFieldContext } from '../internal/form-field-context';
 import { FormHiddenInputs } from '../internal/form-hidden-inputs';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
@@ -49,13 +45,14 @@ import {
   type SelectContextValue,
   type SelectTriggerAria,
 } from './select-context';
-import { applySelectTransition } from './select-dispatch';
+import { applySelectClose, applySelectTransition, type SelectTransitionEffects } from './select-dispatch';
 import { findCandidate, normalizeItems } from './select-items';
 import { useSelectConfig } from './select-config';
 import { SelectNativeError } from './select-native-error';
 import type { SelectRenderProps, SelectRootComponent, SelectRootProps } from './select.types';
 import { useSelectHighlight } from './use-select-highlight';
-import { useSelectLock } from './use-select-lock';
+import { passFocus, returnFocus, useSelectLeave } from './use-select-leave';
+import { useSelectNameWarning } from './use-select-name-warning';
 import { useSelectModel } from './use-select-model';
 import { useListPresence } from '../internal/use-list-presence';
 import { useSelectRegistry } from './use-select-registry';
@@ -114,23 +111,6 @@ function isInteractive(
   return ![disabled, readOnly, field?.own.disabled, field?.own.readOnly].some(Boolean);
 }
 
-/** Warns in development about a Select that has no accessible name, after the Label's `for` has committed. */
-function useNameWarning(triggerRef: RefObject<HTMLElement | null>, inField: boolean): void {
-  useEffect(() => {
-    if (!isDevelopment()) return undefined;
-    const frame = requestAnimationFrame(() => {
-      if (triggerRef.current && !hasAccessibleName(triggerRef.current)) {
-        console.warn(
-          `CocoKits: a Select ${inField ? 'in a FormField ' : ''}has no accessible name. Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text, to the Select.Trigger.`,
-        );
-      }
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, [triggerRef, inField]);
-}
-
 const NO_ARIA: SelectTriggerAria = { label: undefined, labelledby: undefined, describedby: undefined };
 
 function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRootProps<T, M>): ReactElement {
@@ -178,8 +158,8 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
   const [dirtyState, setDirty] = useState(false);
   // The text of the search input; the list clears it when it closes.
   const [query, setQuery] = useState('');
-  // An outside press is being decided, and whether the list's dismiss layer answers Escape.
-  const focusOutHeld = useRef(false);
+  const searchRef = useRef<HTMLInputElement | null>(null);
+  // Whether the list's dismiss layer answers Escape.
   const layerActiveRef = useRef(false);
   const contentHandlersRef = useRef<SelectContentHandlers>({});
 
@@ -208,16 +188,6 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     isItemEqualToValue && a !== null && b !== null ? isItemEqualToValue(a, b) : Object.is(a, b);
   const registry = useSelectRegistry<T | null>(isOpen, same);
   const presence = useListPresence(isOpen);
-  useSelectLock({
-    locked: !interactive,
-    disabled: isDisabled,
-    field,
-    triggerRef,
-    contentRef: presence.contentRef,
-    setOpen: setOpenQuietly,
-    setFocused,
-    setTouched,
-  });
 
   const entries = normalizeItems(items);
   // The text of the option that holds the value, from the open list or the closed one, which is off the document.
@@ -272,12 +242,11 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     latest.current = { state, model };
   });
   const { begin, set: setHighlight, reveal } = highlight;
+  const { contentRef } = presence;
+  const heldDismissals = useRef<SelectEvent[] | null>(null);
   const dispatch = useCallback(
     (event: SelectEvent): boolean => {
-      const { state: current, model: currentModel } = latest.current;
-      const next = transitionSelect(current, event);
-      if (!next) return true;
-      return applySelectTransition(next, event, currentModel, {
+      const effects: SelectTransitionEffects = {
         changed: () => {
           setDirty(true);
           setBlockedMessage(null);
@@ -290,12 +259,40 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
         query: setQuery,
         // The search input takes the focus itself when it mounts; a close moves it back to the trigger.
         focus: (target, byKey) => {
-          if (target === 'trigger') focusAfterClose(triggerRef.current, byKey);
+          if (target === 'trigger') returnFocus(triggerRef.current, contentRef.current, byKey);
         },
-      });
+        passFocus: () => {
+          passFocus(triggerRef.current, contentRef.current);
+        },
+      };
+      const send = (sent: SelectEvent): boolean => {
+        if (heldDismissals.current && sent.type === 'LIST.DISMISS') {
+          heldDismissals.current.push(sent);
+          return true;
+        }
+        const { state: current, model: currentModel } = latest.current;
+        const next = transitionSelect(current, sent);
+        if (!next) return true;
+        const apply = (): boolean => applySelectTransition(next, sent, currentModel, effects);
+        return next.open?.open === false ? applySelectClose(heldDismissals, apply, send) : apply();
+      };
+      return send(event);
     },
-    [begin, setHighlight, reveal],
+    [begin, setHighlight, reveal, contentRef],
   );
+  const leave = useSelectLeave({
+    isOpen,
+    locked: !interactive,
+    disabled: isDisabled,
+    field,
+    triggerRef,
+    contentRef,
+    searchRef,
+    setOpen: setOpenQuietly,
+    setFocused,
+    setTouched,
+    dispatch,
+  });
 
   // A list that closes from outside (a controlled `open`) clears the query too.
   useIsomorphicLayoutEffect(() => {
@@ -322,9 +319,6 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
         : aria,
     );
   }, []);
-  const holdFocusOut = useCallback((hold: boolean) => {
-    focusOutHeld.current = hold;
-  }, []);
   const handlers = useSelectTrigger({
     trigger: parts.trigger,
     element: trigger,
@@ -335,7 +329,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     typeahead,
     dispatch,
     hasSearch: filter,
-    isFocusOutHeld: () => focusOutHeld.current,
+    leave,
     isLayerActive: () => layerActiveRef.current,
     begin,
     onFocusChange: setFocused,
@@ -351,7 +345,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     },
     [typeahead],
   );
-  useNameWarning(triggerRef, field !== null);
+  useSelectNameWarning(triggerRef, field !== null);
 
   const onInvalid = (message: string): void => {
     setBlockedMessage(message);
@@ -391,14 +385,15 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     keepMounted: presence.keepMounted,
     trigger,
     anchor: (primary ? field?.inputWrapper : null) ?? trigger,
-    contentRef: presence.contentRef,
+    contentRef,
     setMounted: presence.setMounted,
     dispatch,
     setTriggerRef,
     handlers,
     setTriggerAria,
-    holdFocusOut,
+    leave,
     layerActiveRef,
+    searchRef,
     filter,
     contentHandlersRef,
     empty,

@@ -6,6 +6,7 @@ import type { selectAnatomy, SelectEvent, SelectItem, SelectParts, SelectState }
 import type { ThemeAttrsByPart } from '@cocokits/shared';
 import type { DismissHandlers } from '../internal/dismiss-handlers';
 import type { SelectClosedOption, SelectItemRegistration } from './select-item-registration';
+import type { SelectLeave } from './use-select-leave';
 import type { SelectTriggerHandlers } from './use-select-trigger';
 
 /** The `aria-*` attributes the trigger was given; the list is named like the trigger. */
@@ -50,10 +51,12 @@ export interface SelectContextValue<T = unknown> {
   readonly handlers: SelectTriggerHandlers;
   /** Tells the Root which `aria-*` the trigger was given. */
   readonly setTriggerAria: (aria: SelectTriggerAria) => void;
-  /** Holds back the close a focus move would cause while an outside press is decided. */
-  readonly holdFocusOut: (hold: boolean) => void;
+  /** Tells when the focus leaves the trigger and the list, for the list and its dismiss layer. */
+  readonly leave: SelectLeave;
   /** Whether the list's dismiss layer is active, so Escape reaches the Content handlers. */
   readonly layerActiveRef: RefObject<boolean>;
+  /** The search input, assigned by the Search. */
+  readonly searchRef: RefObject<HTMLInputElement | null>;
   /** Whether the Select has `filter`: only then do `Select.Header` and `Select.Search` render. */
   readonly filter: boolean;
   /** The Content handlers, assigned by the Content. */

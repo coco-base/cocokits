@@ -1,8 +1,9 @@
 'use client';
 
-import { useContext, useRef, useState, type MouseEvent, type ReactElement } from 'react';
+import { useContext, useRef, useState, type FocusEvent, type MouseEvent, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { createTriggerDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
+import { focusOnPress } from '@cocokits/cdk/focus';
 import { startOverlayPosition, type OverlayAlign, type OverlaySide } from '@cocokits/cdk/positioning';
 import { selectAnatomy } from '@cocokits/machines/select';
 import { Portal, toReactProps, useDirection } from '@cocokits/react-core';
@@ -38,12 +39,12 @@ function useSelectDismissLayer(
   layerRef: { current: DismissLayer | null },
   parentLayer: { current: DismissLayer | null } | null,
 ): void {
-  const { open, trigger, anchor, contentRef, dispatch, holdFocusOut, layerActiveRef, contentHandlersRef } = context;
+  const { open, trigger, anchor, contentRef, dispatch, leave, layerActiveRef, contentHandlersRef } = context;
   useIsomorphicLayoutEffect(() => {
     const content = contentRef.current;
     if (!open || !trigger || !content) return undefined;
     const { layer, stop } = createTriggerDismissLayer({
-      trigger: () => trigger,
+      trigger: leave.focusHolder,
       inside: () => [trigger, anchor, contentRef.current],
       parent: () => parentLayer?.current ?? null,
       // `onOpenChange` can refuse too, with `details.cancel()`: the layers below then stay open as well.
@@ -58,7 +59,7 @@ function useSelectDismissLayer(
           dispatch({ type: 'LIST.DISMISS', reason: 'outside-press', event: intent.event, focusLeft })
         );
       },
-      holdFocusOut,
+      holdFocusOut: leave.holdFocusOut,
     });
     layerRef.current = layer;
     layerActiveRef.current = true;
@@ -68,18 +69,7 @@ function useSelectDismissLayer(
       layerActiveRef.current = false;
     };
     // The layer follows the open state and the elements; the handlers are read live from the ref.
-  }, [
-    open,
-    trigger,
-    anchor,
-    dispatch,
-    parentLayer,
-    contentRef,
-    holdFocusOut,
-    layerActiveRef,
-    contentHandlersRef,
-    layerRef,
-  ]);
+  }, [open, trigger, anchor, dispatch, parentLayer, contentRef, leave, layerActiveRef, contentHandlersRef, layerRef]);
 }
 
 function SelectContentLayer({
@@ -158,7 +148,7 @@ function SelectContentLayer({
     'data-align': resolved.align,
   });
   // A press on the options keeps the focus where it is. The header and the footer hold controls of their own: the
-  // search input and your actions take the focus.
+  // search input and your actions take the focus, in every browser. A press beside them keeps it.
   const { onMouseDown } = machine;
   const { header, footer } = selectAnatomy.classes;
   const props = usePartProps<SelectRenderProps>({
@@ -167,8 +157,12 @@ function SelectContentLayer({
       ...machine,
       onMouseDown: (event: MouseEvent<HTMLElement>) => {
         const target = event.target instanceof Element ? event.target : null;
-        if (target?.closest(`.${header}, .${footer}`)) return;
-        onMouseDown(event);
+        if (target?.closest(`.${header}, .${footer}`)) focusOnPress(event.nativeEvent, event.currentTarget);
+        else onMouseDown(event);
+      },
+      onFocus: context.leave.onContentFocus,
+      onBlur: (event: FocusEvent) => {
+        context.leave.onContentBlur(event);
       },
     },
     rest,

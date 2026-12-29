@@ -6,6 +6,7 @@ import type { Typeahead } from '@cocokits/cdk/roving-focus';
 import type { SelectEvent, SelectTriggerProps } from '@cocokits/machines/select';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import type { SelectHighlight } from './use-select-highlight';
+import type { SelectLeave } from './use-select-leave';
 
 /** What the hook reads. */
 export interface SelectTriggerOptions {
@@ -25,8 +26,8 @@ export interface SelectTriggerOptions {
   readonly typeahead: Typeahead;
   /** Sends a machine event. */
   readonly dispatch: (event: SelectEvent) => boolean;
-  /** Whether an outside press is being decided: the focus move it causes must not close the list on its own. */
-  readonly isFocusOutHeld: () => boolean;
+  /** Tells when the focus leaves the trigger and the list. */
+  readonly leave: SelectLeave;
   /** Whether the list's dismiss layer is active, so it answers Escape and the Content handlers can refuse it. */
   readonly isLayerActive: () => boolean;
   /** Starts the highlight when the options have mounted. */
@@ -37,12 +38,13 @@ export interface SelectTriggerOptions {
   readonly hasSearch: boolean;
   /** Changes the open state without a report. */
   readonly setOpenQuietly: (open: boolean) => void;
-  /** Called when the trigger loses focus. */
+  /** Called when the focus leaves the Select. */
   readonly onTouched: () => void;
 }
 
 /** The handlers to put on the trigger. */
 export interface SelectTriggerHandlers {
+  readonly onMouseDown: (event: MouseEvent<HTMLButtonElement>) => void;
   readonly onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   readonly onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
   readonly onKeyUp: (event: KeyboardEvent<HTMLButtonElement>) => void;
@@ -75,6 +77,9 @@ export function useSelectTrigger(options: SelectTriggerOptions): SelectTriggerHa
   }, [element]);
 
   return {
+    onMouseDown: (event) => {
+      options.leave.onTriggerPress(event.nativeEvent);
+    },
     onClick: (event) => {
       if (labelActivation.current?.consume()) {
         elementRef.current?.focus();
@@ -107,12 +112,16 @@ export function useSelectTrigger(options: SelectTriggerOptions): SelectTriggerHa
     onBlur: (event) => {
       // The browser can take the focus before the Select knows that its fieldset is disabled. No user left the list.
       if (event.currentTarget.matches(':disabled')) options.setOpenQuietly(false);
-      else if (!options.isFocusOutHeld()) trigger.onBlur(event.nativeEvent);
+      // A press outside is being decided: the focus move it causes must not close the list on its own.
+      else if (!options.leave.isFocusOutHeld()) trigger.onBlur(event.nativeEvent);
       typeahead.reset();
-      // With a search, the focus goes into the list while it is open: the Select has not been left.
-      if (isOpen && options.hasSearch) return;
-      options.onFocusChange(false);
-      options.onTouched();
+      const left = (): void => {
+        options.onFocusChange(false);
+        options.onTouched();
+      };
+      // With no new element the trigger is left, as any control. Only the search takes the focus on purpose.
+      if (event.relatedTarget === null && !(isOpen && options.hasSearch)) left();
+      else options.leave.whenLeft(event.nativeEvent, left);
     },
   };
 }

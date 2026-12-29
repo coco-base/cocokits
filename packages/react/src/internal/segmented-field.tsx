@@ -41,7 +41,7 @@ import { firstSegment, useControlClaim, useControlReport } from './use-field-con
 import { hasFocusWithin, heardBlurProps, useFocusedFact } from './use-focused-fact';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 import { useMergedRef } from './use-merged-ref';
-import { useSegmentBlurRule, useLostFocus, useSegmentVisits } from './use-segment-focus';
+import { useSegmentBlurRule, useLostFocus, useSegmentVisits, useUntoldLeave } from './use-segment-focus';
 import { useSegmentPress } from './use-segment-press';
 import { FIELD_NAME_FIX, useUnnamedWarning } from './use-unnamed-warning';
 
@@ -337,6 +337,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       getLatest().hooks.onBlur?.(event);
     },
   );
+  useUntoldLeave(visit, rootElement, isInside, disabled, field);
   useLostFocus(rootElement, { focused, layout }, isInside, () => {
     clearFocus(null);
   });

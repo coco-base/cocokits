@@ -5,6 +5,7 @@ import { coerceDate, type DateRange } from '@cocokits/cdk/date';
 import {
   getCalendarProps,
   getInitialFocusedDate,
+  isPickedAgain,
   transitionCalendar,
   type CalendarEvent,
   type CalendarParts,
@@ -16,6 +17,7 @@ import { useLocale } from '@cocokits/react-core';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useCalendarConfig } from '../internal/calendar-config';
+import { usePickedAgain } from '../internal/calendar-host';
 import type { CalendarDateInput, RangeCalendarRootProps } from './calendar-root.types';
 import type { CalendarChangeDetails } from './calendar.types';
 
@@ -212,6 +214,7 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
     ],
   );
 
+  const onPickedAgain = usePickedAgain();
   const dispatch = useCallback(
     (event: CalendarEvent): void => {
       const result = transitionCalendar(machineState, event);
@@ -224,8 +227,9 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
       }
       if (result.view !== undefined) setView(result.view, details());
       if (result.value !== undefined) setValue(result.value, details());
+      if (event.type === 'CELL.CLICK' && isPickedAgain(machineState, event)) onPickedAgain?.(event.event);
     },
-    [machineState, setFocusedDate, setView, setValue],
+    [machineState, setFocusedDate, setView, setValue, onPickedAgain],
   );
 
   const parts = useMemo(() => getCalendarProps(machineState, dispatch), [machineState, dispatch]);

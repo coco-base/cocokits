@@ -30,13 +30,9 @@ const themeAttrs = useThemeAttrs(selectAnatomy);
 const attrs = useAttrs();
 const root = useTemplateRef<ComponentPublicInstance>('root');
 
-/**
- * Escape is the list's: its dismiss layer answers it, so the content emits can refuse it. Tab leaves the search first
- * and the trigger takes the focus, so the browser moves on from the trigger as it does without a list.
- */
+/** Escape is the list's: its dismiss layer answers it, so the content emits can refuse it. */
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') return;
-  if (event.key === 'Tab' && !event.defaultPrevented) ctx.focusTrigger();
   ctx.parts.value.search.onKeyDown(event);
 }
 

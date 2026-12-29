@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import type { SelectEvent, SelectTransition } from '@cocokits/machines/select';
 import type { SelectModel, SelectModelValue } from './use-select-model';
 
@@ -15,6 +16,8 @@ export interface SelectTransitionEffects {
   readonly query: (text: string) => void;
   /** Moves the DOM focus: into the search input, or back to the trigger. `byKey` is whether a key asked for it. */
   readonly focus: (target: 'search' | 'trigger', byKey: boolean) => void;
+  /** Moves a focus in the list to the trigger, before a Tab or a press outside moves it on. */
+  readonly passFocus: () => void;
 }
 
 /**
@@ -57,10 +60,37 @@ export function applySelectTransition<T>(
   return true;
 }
 
+/**
+ * Applies a close. A handler of the app that hears it can move the focus out of the Select. That dismissal belongs to
+ * the same close, so it is held and chooses nothing. When the handler refused the close, it is sent after all.
+ *
+ * @param held - The dismissals that came while a close is told, else `null`. The caller adds them.
+ * @param apply - Applies the transition that closes, and returns whether it was accepted.
+ * @param send - Sends an event.
+ * @returns `false` when the close was refused, `true` otherwise.
+ */
+export function applySelectClose(
+  held: RefObject<SelectEvent[] | null>,
+  apply: () => boolean,
+  send: (event: SelectEvent) => boolean,
+): boolean {
+  const dismissals: SelectEvent[] = [];
+  held.current = dismissals;
+  let accepted: boolean;
+  try {
+    accepted = apply();
+  } finally {
+    held.current = null;
+  }
+  const dismissal = dismissals.at(0);
+  return accepted || dismissal === undefined ? accepted : send(dismissal);
+}
+
 /** The highlight, the scroll, the query and the focus a transition asks for. */
 function applyViewEffects<T>(next: SelectTransition<T>, event: SelectEvent, effects: SelectTransitionEffects): void {
   if (next.highlight !== undefined) effects.highlight(next.highlight ?? undefined);
   if (next.reveal) effects.reveal();
   if (next.query !== undefined) effects.query(next.query);
   if (next.focus) effects.focus(next.focus, event.event?.type === 'keydown');
+  if (next.open?.reason === 'blur' || next.open?.reason === 'outside-press') effects.passFocus();
 }

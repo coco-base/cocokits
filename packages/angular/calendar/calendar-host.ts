@@ -2,7 +2,8 @@ import { InjectionToken, inject, signal, type Provider, type TemplateRef, type W
 import type { CckCalendarCellContext } from './calendar-types';
 
 /**
- * Where the two calendar templates register: the cell def and the header template. A calendar provides its own host,
+ * What a component around a calendar shares with it. The two calendar templates register here: the cell def and the
+ * header template. A calendar provides its own host,
  * and a component that renders a calendar in its own template provides one too. A template is shown by the calendar
  * of the nearest host that has it.
  *
@@ -13,6 +14,11 @@ export interface CckCalendarHost {
   readonly cellTemplate: WritableSignal<TemplateRef<CckCalendarCellContext> | null>;
   /** The template of the header, when the author wrote one. */
   readonly headerTemplate: WritableSignal<TemplateRef<void> | null>;
+  /**
+   * Runs when the user picks the value that the calendar holds already. The calendar itself reports nothing for it, and
+   * a picker around it closes.
+   */
+  readonly pickedAgain: WritableSignal<((event: Event) => void) | null>;
 }
 
 /**
@@ -52,6 +58,10 @@ export function injectCckCalendarHost(part: string): CckCalendarHost {
 export function provideCckCalendarHost(): Provider {
   return {
     provide: CCK_CALENDAR_HOST,
-    useFactory: (): CckCalendarHost => ({ cellTemplate: signal(null), headerTemplate: signal(null) }),
+    useFactory: (): CckCalendarHost => ({
+      cellTemplate: signal(null),
+      headerTemplate: signal(null),
+      pickedAgain: signal(null),
+    }),
   };
 }

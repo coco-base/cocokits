@@ -276,6 +276,9 @@ export function useDatePickerRoot(
     }, 0);
   };
 
+  const closeAfterPick = (): void => {
+    if (config.value.closeOnSelect !== false) setOpen(false);
+  };
   const context: DatePickerContextValue = {
     range,
     machine,
@@ -341,8 +344,9 @@ export function useDatePickerRoot(
       commit(next, 'user');
       // The value that holds now, as in a form reset. It also fills a side that the user had cleared.
       draft.value = createRangeDraft(value.value);
-      if (config.value.closeOnSelect !== false) setOpen(false);
+      closeAfterPick();
     },
+    onPickedAgain: closeAfterPick,
   };
   provide(DATE_PICKER_KEY, context);
 
