@@ -11,6 +11,7 @@ import { stubOverlayApis } from './overlay-stubs';
   imports: [...CckDialogImports],
   template: `
     <button (click)="first.set(true)">Start</button>
+    <button>Page</button>
     <ng-template cckDialog [(open)]="first" [closePredicate]="mayCloseFirst">
       <dialog cckDialogContent aria-label="first">
         <button (click)="first.set(false); next.set(true)">Close this and open the next</button>
@@ -21,13 +22,14 @@ import { stubOverlayApis } from './overlay-stubs';
         </ng-template>
       </dialog>
     </ng-template>
-    <ng-template cckDialog [(open)]="next" [modal]="nextModal()">
+    <ng-template cckDialog [(open)]="next" [modal]="nextModal()" [disableClose]="nextStays()">
       <dialog cckDialogContent aria-label="next"><button>in next</button></dialog>
     </ng-template>
   `,
 })
 class Page {
   readonly nextModal = input(true);
+  readonly nextStays = input(false);
   readonly refuseFirst = input(false);
   readonly first = signal(false);
   readonly inner = signal(false);
@@ -56,7 +58,7 @@ const focused = (name: string): Promise<void> =>
   });
 
 /** Renders the page and opens the first dialog. */
-async function start(inputs: { nextModal?: boolean; refuseFirst?: boolean } = {}): Promise<Page> {
+async function start(inputs: { nextModal?: boolean; nextStays?: boolean; refuseFirst?: boolean } = {}): Promise<Page> {
   const { fixture } = await render(Page, { inputs });
   await userEvent.click(button('Start'));
   await becomes('first');
@@ -151,5 +153,17 @@ describe('a dialog that opens while another one closes', () => {
     page.first.set(false);
     await becomes();
     await focused('Start');
+  });
+
+  it('lets the focus go to the page when a press outside a dialog that is not modal does not close it', async () => {
+    const page = await start({ nextModal: false, nextStays: true });
+    page.first.set(false);
+    await becomes();
+    page.next.set(true);
+    await focused('in next');
+    await userEvent.click(button('Page'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await becomes('next');
+    expect(document.activeElement).toBe(button('Page'));
   });
 });
