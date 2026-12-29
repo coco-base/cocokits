@@ -24,6 +24,11 @@ function leftOverGuard(guard: FocusMove, to: FocusMove): Layer[] {
   );
 }
 
+/** Whether the focus came from this node. An event outside a shadow root names only the host. */
+function isFrom(from: EventTarget | null, node: Node | null): boolean {
+  return from !== null && (from === node || shadowRootsAround(node).some((root) => root.host === from));
+}
+
 /**
  * @internal Decides which focus moves ask the layers. When the focus moves on before the layers were asked, only the
  * place where it ends counts, so one Tab over a focus guard asks once.
@@ -36,6 +41,8 @@ function leftOverGuard(guard: FocusMove, to: FocusMove): Layer[] {
 export function createFocusMoves(): { hear(move: FocusMove): void; stop(): void } {
   /** The last move heard, unless a late one came after it. */
   let last: FocusMove | null = null;
+  /** Where the last move came from, then where the late one before it came from. */
+  let from: EventTarget | null = null;
   /** The guard that has the focus and did not pass it on yet. */
   let guard: FocusMove | null = null;
   let guardWait: ReturnType<typeof setTimeout> | undefined;
@@ -60,19 +67,27 @@ export function createFocusMoves(): { hear(move: FocusMove): void; stop(): void 
     return dropped;
   };
 
+  /** Whether the focus has moved on inside the event of this move, and that next move was heard already. */
+  const isLate = ({ target, event }: FocusMove): boolean => {
+    if (!last || event.timeStamp > last.event.timeStamp) return false;
+    // The browser rounds the times, so two separate moves can have the same one.
+    return event.timeStamp < last.event.timeStamp || isFrom(from, target);
+  };
+
   return {
     hear(move) {
-      const { target, event } = move;
+      const { target } = move;
       const passes = isPassingGuard(target);
       const hasFocus = target !== null && isFocused(target as Element);
-      if (last && !hasFocus && event.timeStamp <= last.event.timeStamp) {
-        // The focus has moved on inside this event, and that move was heard already.
+      if (last && !hasFocus && isLate(move)) {
+        from = move.event.relatedTarget;
         if (passes) askLater(move, leftOverGuard(move, last));
         return;
       }
       const before = dropGuard();
       waiting = [];
       last = move;
+      from = move.event.relatedTarget;
       if (passes && hasFocus) {
         guard = move;
         // The guard passes the focus on in this same event. The time is for one that keeps it.
@@ -89,6 +104,7 @@ export function createFocusMoves(): { hear(move: FocusMove): void; stop(): void 
       dropGuard();
       waiting = [];
       last = null;
+      from = null;
     },
   };
 }

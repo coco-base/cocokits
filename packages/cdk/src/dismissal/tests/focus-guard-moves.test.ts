@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { connectFocusGuards } from '../../focus';
 import type { DismissReason } from '../index';
 import { el, layerFor, press, tick } from './helpers';
@@ -45,7 +45,20 @@ function open(first: string, { refuse }: Refuse, getParent: () => object | null 
   return { ...layer(), guards };
 }
 
-describe.each(['the guards', 'the layer'])('one Tab over a guard, %s first', (first) => {
+// A browser can round the time of an event, so two moves can have the same one.
+describe.each([
+  { first: 'the guards', times: 'own' },
+  { first: 'the layer', times: 'own' },
+  { first: 'the guards', times: 'equal' },
+  { first: 'the layer', times: 'equal' },
+])('one Tab over a guard, $first first, $times times', ({ first, times }) => {
+  beforeEach(() => {
+    if (times === 'equal') vi.spyOn(Event.prototype, 'timeStamp', 'get').mockReturnValue(1);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it.each([
     { name: 'Tab', guard: () => end, to: () => after },
     { name: 'Shift+Tab', guard: () => start, to: () => trigger },
@@ -166,6 +179,15 @@ it('ignores the event of a move that has already moved on', async () => {
   const { calls, intents } = layerFor([inside], { dismissOn: BOTH, refuse: true });
   inside.focus();
   await tick();
+  // The browser's own event of the first move is kept from the layers.
+  window.addEventListener(
+    'focusin',
+    (event) => {
+      event.stopImmediatePropagation();
+    },
+    { capture: true, once: true },
+  );
+  trigger.focus();
   const first = new FocusEvent('focusin', { bubbles: true });
   after.focus();
   await tick();
