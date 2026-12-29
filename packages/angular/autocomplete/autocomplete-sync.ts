@@ -1,6 +1,7 @@
 import {
   afterEveryRender,
   afterRenderEffect,
+  computed,
   effect,
   untracked,
   type Signal,
@@ -50,24 +51,26 @@ export function keepOptionsInSync(panel: Signal<AutocompleteRegistry>, mounted: 
 }
 
 /**
- * Scrolls the highlighted option into view at the nearest edge after a keyboard move or an open. Call it in an
- * injection context.
+ * Scrolls the highlighted option into view at the nearest edge after a keyboard move or an open. An open waits
+ * until the list is placed: before that it has no scroll box to move. Call it in an injection context.
  *
  * @param tick - Bumped for each request to reveal.
- * @param mounted - Whether the list is in the document.
+ * @param placement - Where the list is placed, or `null` before that.
  * @param highlighted - The key of the highlighted option.
  * @param options - The registered options.
  * @internal
  */
 export function revealHighlighted(
   tick: Signal<number>,
-  mounted: Signal<boolean>,
+  placement: Signal<object | null>,
   highlighted: Signal<string | undefined>,
   options: Signal<readonly AutocompleteOptionRegistration[]>,
 ): void {
+  const placed = computed(() => placement() !== null);
   afterRenderEffect({
     write: () => {
-      if (tick() === 0 || !mounted()) return;
+      tick();
+      if (!placed()) return;
       untracked(() => {
         const key = highlighted();
         options()

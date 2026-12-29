@@ -370,7 +370,7 @@ export class CckAutocompleteTrigger<V = string>
 
     revealHighlighted(
       this.revealTick,
-      this.mounted,
+      this.placement,
       this.highlighted,
       computed(() => this.cckAutocomplete()._options()),
     );
@@ -445,30 +445,30 @@ export class CckAutocompleteTrigger<V = string>
     return autocompleteTextOf(this.cckAutocomplete(), value);
   }
 
-  /** Applies an event of a handler: the open state, the highlight, the text and the value of the transition. */
+  /** Applies an event of a handler. It tells the value, the text and the chosen option before the open state. */
   private send(event: AutocompleteEvent): boolean {
     const state = untracked(this.state);
     const next = transitionAutocomplete(state, event);
     if (!next) return false;
     const panel = untracked(this.cckAutocomplete);
-    if (next.highlight !== undefined) this.highlighted.set(next.highlight ?? undefined);
-    if (next.open) this.setOpen(next.open.open);
-    if (next.query !== undefined) this.query.set(next.query);
-    if (next.inputValue !== undefined && next.inputValue !== untracked(this.inputValue)) {
-      this.inputValue.set(next.inputValue);
-    }
+    const options = untracked(panel._options);
     if (next.value !== undefined) {
-      this.value.set(next.value as V | null);
       this.dirtyState.set(true);
+      this.value.set(next.value as V | null);
     }
-    if (next.reveal) this.revealTick.update((tick) => tick + 1);
-    if (next.focus) this.element.focus();
+    // A model tells only a text that differs.
+    if (next.inputValue !== undefined) this.inputValue.set(next.inputValue);
     if (next.valueReason === 'option' || next.open?.reason === 'select') {
-      hostedChoose(this.host, untracked(panel._options), event, state.highlighted);
-      const option = chosenOption(untracked(panel._options), event, state.highlighted);
+      hostedChoose(this.host, options, event, state.highlighted);
+      const option = chosenOption(options, event, state.highlighted);
       // Sound: the panel is one member of the input's union, and the event's `source` is that same panel.
       if (option) panel.optionSelected.emit({ source: panel as never, option: option as never });
     }
+    if (next.highlight !== undefined) this.highlighted.set(next.highlight ?? undefined);
+    if (next.open) this.setOpen(next.open.open);
+    if (next.query !== undefined) this.query.set(next.query);
+    if (next.reveal) this.revealTick.update((tick) => tick + 1);
+    if (next.focus) this.element.focus();
     return true;
   }
 
