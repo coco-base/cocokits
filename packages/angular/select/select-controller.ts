@@ -4,6 +4,7 @@ import {
   afterEveryRender,
   afterNextRender,
   afterRenderEffect,
+  computed,
   inject,
   signal,
   untracked,
@@ -201,11 +202,13 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     },
   });
 
-  // The highlighted option scrolls into view at the nearest edge after a keyboard move or an open.
+  // The highlighted option scrolls into view at the nearest edge after a keyboard move or an open. An open waits
+  // until the list is placed: before that it has no scroll box to move.
+  const placed = computed(() => model.placement() !== null);
   afterRenderEffect({
     write: () => {
-      const [tick, mounted] = [revealTick(), model.mounted()];
-      if (tick === 0 || !mounted) return;
+      revealTick();
+      if (!placed()) return;
       untracked(() => {
         const key = model.highlighted();
         o.options()
