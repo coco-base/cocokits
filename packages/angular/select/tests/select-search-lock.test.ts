@@ -119,7 +119,7 @@ describe.each([
 
   it.each([
     ['Escape', '{Escape}', ['open false']],
-    ['a choice', '{Enter}', ['open false', 'change']],
+    ['a choice', '{Enter}', ['change', 'open false']],
   ])('goes on with the visit when %s closes the list', async (_name, key, reports) => {
     const { user, log, settle } = await openList();
     await user.keyboard(key);

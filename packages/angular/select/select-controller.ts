@@ -231,6 +231,9 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     },
   });
 
+  /** The dismissals that came while the value of a closing choice is told, else `null`. */
+  let heldDismissals: SelectEvent[] | null = null;
+
   /** Whether the user's close may happen: `disableClose` for Escape and a press, then `closePredicate`. */
   function allowClose(reason: SelectOpenChangeReason, event: Event | null): boolean {
     return mayClose(reason, o.disableClose(), () => o.closePredicate()?.({ reason, event }) !== false);
@@ -254,7 +257,32 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
   /** Applies the highlight and the open change of a transition. */
   function applyOpen(next: SelectTransition<CckSelectItem<V>>): void {
     if (next.highlight !== undefined) model.highlighted.set(next.highlight ?? undefined);
-    if (next.open) setOpen(next.open.open);
+    // A handler that heard the value can have closed the list.
+    if (next.open && next.open.open !== model.openState()) setOpen(next.open.open);
+  }
+
+  /** Holds a dismissal that comes while the value of a closing choice is told. */
+  function isHeld(event: SelectEvent): boolean {
+    if (!heldDismissals || event.type !== 'LIST.DISMISS') return false;
+    heldDismissals.push(event);
+    return true;
+  }
+
+  /**
+   * Commits a choice before its close is told. A handler that hears the value can move the focus out: that dismissal
+   * belongs to the same close and chooses nothing. When the close is refused, the list stays open and it counts.
+   */
+  function commitChoice(next: SelectTransition<CckSelectItem<V>>, event: Event | null, refused: boolean): void {
+    if (next.value === undefined) return;
+    const dismissals: SelectEvent[] = [];
+    if (next.open) heldDismissals = dismissals;
+    try {
+      commit(next.value, event);
+    } finally {
+      heldDismissals = null;
+    }
+    const dismissal = dismissals.at(0);
+    if (refused && dismissal) send(dismissal);
   }
 
   /**
@@ -265,19 +293,20 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
    * @returns Whether the event took effect, so that a refused Escape stays with the layer.
    */
   function send(event: SelectEvent): boolean {
+    if (isHeld(event)) return true;
     const next = transitionSelect(model.state(), event);
     if (!next) return false;
     const closing = next.open && !next.open.open ? next.open.reason : undefined;
     const refused = closing !== undefined && !allowClose(closing, event.event);
     // Only a choice in the list keeps its value when the close is refused.
     if (refused && closing !== 'select') return false;
+    commitChoice(next, event.event, refused);
     if (!refused) applyOpen(next);
     if (next.query !== undefined) model.query.set(next.query);
     if (next.focus !== undefined) moveFocus(next.focus, event.event?.type === 'keydown');
     // A Tab or a press outside moves the focus on after this event.
     if (closing === 'blur' || closing === 'outside-press') leave.passFocus();
     if (next.reveal) revealTick.update((tick) => tick + 1);
-    if (next.value !== undefined) commit(next.value, event.event);
     return !refused;
   }
 

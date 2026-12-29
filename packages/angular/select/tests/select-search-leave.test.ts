@@ -38,10 +38,13 @@ class Host {
   readonly select = viewChild.required<CckSelect>(CckSelect);
   /** The app moves the focus out when it hears this report. */
   movesOn = '';
+  /** The app closes the list when it hears this report. */
+  closesOn = '';
 
   tell(report: string): void {
     this.log.push(report);
     if (report === this.movesOn) outside().focus();
+    if (report === this.closesOn) this.select().close();
   }
 }
 
@@ -102,7 +105,7 @@ describe('Select with a search, one place for the focus', () => {
     await user.click(outside());
     await gone();
     await settle();
-    expect(log).toEqual(['open false', 'value Pizza', 'blur']);
+    expect(log).toEqual(['value Pizza', 'open false', 'blur']);
     expect(document.activeElement).toBe(outside());
     expect(isMarked()).toBe(false);
   });
@@ -115,7 +118,7 @@ describe('Select with a search, one place for the focus', () => {
     const { log } = await setup();
     act();
     expect(document.activeElement).toBe(trigger());
-    expect(log).toEqual(['open false', 'value Pizza']);
+    expect(log).toEqual(['value Pizza', 'open false']);
     expect(isMarked()).toBe(true);
   });
 
@@ -141,7 +144,7 @@ describe('Select with a search, one place for the focus', () => {
     tap(outside());
     await gone();
     await settle();
-    expect(log).toEqual(['open false', 'value Pizza', 'blur']);
+    expect(log).toEqual(['value Pizza', 'open false', 'blur']);
     expect(document.activeElement).toBe(outside());
   });
 
@@ -150,7 +153,7 @@ describe('Select with a search, one place for the focus', () => {
     outside().focus();
     await gone();
     await settle();
-    expect(log).toEqual(['open false', 'value Pizza', 'blur']);
+    expect(log).toEqual(['value Pizza', 'open false', 'blur']);
     expect(document.activeElement).toBe(outside());
   });
 
@@ -198,7 +201,7 @@ describe('Select with a search, one place for the focus', () => {
     await user.click(trigger());
     await user.keyboard('pas{Enter}');
     await gone();
-    expect(fixture.componentInstance.log).toEqual(['open true', 'open false', 'value Pasta']);
+    expect(fixture.componentInstance.log).toEqual(['open true', 'value Pasta', 'open false']);
   });
 
   it('touches the control of a reactive form only when the focus leaves', async () => {
@@ -258,11 +261,45 @@ describe('Select with a search, one place for the focus', () => {
     expect(isMarked()).toBe(true);
   });
 
+  it.each(
+    [true, false].flatMap((filter) =>
+      ['{Enter}', '{Tab}', 'option', 'press', 'focus'].map((way) => [filter, way] as const),
+    ),
+  )('filter %s: tells the value first and then the close, by %s', async (filter, way) => {
+    const user = userEvent.setup();
+    const { fixture } = await render(Host);
+    const { log, filter: hasFilter } = fixture.componentInstance;
+    hasFilter.set(filter);
+    await fixture.whenStable();
+    await user.click(trigger());
+    await nextTask(60);
+    log.length = 0;
+    if (way === 'option') await user.click(screen.getByRole('option', { name: 'A Pizza' }));
+    else if (way === 'press') await user.click(outside());
+    else if (way === 'focus') outside().focus();
+    else await user.keyboard(way);
+    await gone();
+    await nextTask(60);
+    expect(log.filter((report) => report !== 'blur')).toEqual(['value Pizza', 'open false']);
+  });
+
+  it('keeps one report of the close when the app closes the list in the value report', async () => {
+    const { fixture } = await render(Host);
+    const host = fixture.componentInstance;
+    await userEvent.click(trigger());
+    await nextTask(60);
+    host.log.length = 0;
+    host.closesOn = 'value Pizza';
+    fireEvent.keyDown(search(), { key: 'Enter' });
+    await gone();
+    expect(host.log).toEqual(['value Pizza', 'open false']);
+  });
+
   it.each([
-    [true, '{ArrowDown}{Enter}', 'value Pasta', ['open false', 'value Pasta']],
-    [true, '{ArrowDown}{Enter}', 'open false', ['open false', 'value Pasta']],
+    [true, '{ArrowDown}{Enter}', 'value Pasta', ['value Pasta', 'open false']],
+    [true, '{ArrowDown}{Enter}', 'open false', ['value Pasta', 'open false']],
     [true, '{ArrowDown}{Escape}', 'open false', ['open false']],
-    [false, '{ArrowDown}{Enter}', 'value Pasta', ['open false', 'value Pasta']],
+    [false, '{ArrowDown}{Enter}', 'value Pasta', ['value Pasta', 'open false']],
     [false, '{ArrowDown}{Escape}', 'open false', ['open false']],
   ])('filter %s, %s: leaves the focus where the app puts it on "%s"', async (filter, keys, movesOn, reports) => {
     const user = userEvent.setup();
