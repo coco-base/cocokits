@@ -256,7 +256,7 @@ export class CckDialogRoot extends CckDialogOptions {
     if (this._template()) this._portal.useContainer(inject(ViewContainerRef));
     inject(DestroyRef).onDestroy(() => {
       this.presence.destroy();
-      this.modalState.release();
+      this.modalState.destroy();
       this.openerReturn?.destroy();
     });
 
@@ -295,6 +295,7 @@ export class CckDialogRoot extends CckDialogOptions {
               restoreTo: byTrigger || this._hooks ? 'trigger' : 'opener',
               document: this.doc,
             });
+          this.openerReturn?.destroy(); // Of an open that ended before the content was there.
           this.openerReturn = returnTo === null ? null : this.zone.outside(capture);
         }
       });

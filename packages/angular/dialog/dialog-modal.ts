@@ -83,6 +83,13 @@ export class DialogModal {
     this.unlock = null;
   }
 
+  /** Ends all of it when the Dialog is destroyed. A return that still waits for the exit animation is dropped. */
+  destroy(): void {
+    this.release();
+    this.pendingReturn?.focusReturn.destroy();
+    this.pendingReturn = null;
+  }
+
   /**
    * Returns focus a frame later, so the removal of the dialog and the blur of a press have settled.
    *

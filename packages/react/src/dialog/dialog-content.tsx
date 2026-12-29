@@ -120,8 +120,9 @@ function DialogContentLayer({
       const doc = dialog.ownerDocument;
       // A frame later, so the removal of the dialog (it is inert until then) and any blur have settled.
       scheduleFocus(doc, () => {
-        if (isOpen()) return;
-        if (allowsAutoFocus('focus-close', handlers.current.onCloseAutoFocus)) {
+        // StrictMode ran the cleanup of a dialog that stays open. One that was removed while open returns no focus.
+        if (isOpen() && dialog.isConnected) return;
+        if (!isOpen() && allowsAutoFocus('focus-close', handlers.current.onCloseAutoFocus)) {
           restoreFocusTo(doc, handlers.current.restoreFocus, focusReturn.current);
         }
         focusReturn.current?.destroy();

@@ -200,6 +200,8 @@ function ownerDocument(): Document {
 function makeOpener(): void {
   const doc = ownerDocument();
   opener.value = deepActiveElement(doc);
+  // Of an open that ended before the content was there.
+  openerReturn?.destroy();
   openerReturn = captureFocusReturn({
     getTrigger: () => ctx.triggerElement.value,
     getContent: () => ctx.contentElement.value,

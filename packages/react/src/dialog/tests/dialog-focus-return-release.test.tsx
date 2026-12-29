@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { StrictMode } from 'react';
+import { StrictMode, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FocusReturnOptions } from '@cocokits/cdk/focus';
 import { Menu } from '../../menu';
@@ -21,9 +21,9 @@ vi.mock('@cocokits/cdk/focus', async (importOriginal) => {
       const entry = { released: false };
       returns.push(entry);
       return {
-        restore: () => {
+        restore: (place?: HTMLElement | null) => {
           entry.released = true;
-          focusReturn.restore();
+          focusReturn.restore(place);
         },
         destroy: () => {
           entry.released = true;
@@ -68,6 +68,26 @@ describe('A focus return that is not used is released', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
     await screen.findByRole('dialog');
     await userEvent.keyboard('{Escape}');
+    await closed();
+    await allReleased();
+  });
+
+  it('by a Dialog that is removed while it is open', async () => {
+    const tree = (shown: boolean): ReactElement => (
+      <StrictMode>
+        {shown && (
+          <Dialog.Root defaultOpen>
+            <Dialog.Content aria-label="Rename project">
+              <Dialog.Close>Cancel</Dialog.Close>
+            </Dialog.Content>
+          </Dialog.Root>
+        )}
+      </StrictMode>
+    );
+    const { rerender } = render(tree(true));
+    await screen.findByRole('dialog');
+    await nextFrame();
+    rerender(tree(false));
     await closed();
     await allReleased();
   });
