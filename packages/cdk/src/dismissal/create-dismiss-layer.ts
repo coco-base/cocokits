@@ -82,7 +82,7 @@ export interface DismissLayer {
  *
  * One press asks a layer at most once. A layer that listens for the press gets `outside-press`, and not the
  * `focus-out` of the focus that this press moves. When the press is refused, the layers below it get no `focus-out`
- * either, the focus stays where the press put it, and the next focus move outside counts again. A touch press can end
+ * either. The focus stays where the press put it, and the next focus move outside counts again. A touch press can end
  * without a `click`, such as a long press. When it moved the focus outside, the layer gets a `focus-out` then.
  *
  * A focus-out is raised after the event, in a microtask, so the `composedPath()` of the event is empty by then.
