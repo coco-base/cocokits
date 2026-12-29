@@ -1,7 +1,8 @@
-import { containsDeep, sortByDomOrder } from '@cocokits/utils';
+import { containsDeep, isShadowRoot, sortByDomOrder } from '@cocokits/utils';
 import { closestModalDialog } from '../modal-dialog';
-import { deepActiveElement } from '../deep-active-element';
-import { getTabbables } from './tabbables';
+import { shadowRootsAround } from '../shadow-roots';
+import { isFocused } from './is-focused';
+import { getTabbables, tabbablesWith } from './tabbables';
 
 /** Options of {@link connectFocusGuards}. */
 export interface FocusGuardsOptions {
@@ -36,7 +37,7 @@ function candidatesAfterTrigger(
   guards: readonly (HTMLElement | null)[],
 ): { readonly after: HTMLElement[]; readonly wrap: HTMLElement[] } {
   const dialog = closestModalDialog(trigger);
-  const reachable = getTabbables(dialog ?? trigger.ownerDocument.body).filter(
+  const reachable = tabbablesWith(dialog ?? trigger.ownerDocument.body, shadowRootsAround(trigger)).filter(
     (candidate) => !guards.includes(candidate) && !(content && containsDeep(content, candidate)),
   );
   const ordered = sortByDomOrder([trigger, ...reachable.filter((candidate) => candidate !== trigger)]);
@@ -67,7 +68,7 @@ function wrapInside(
  * Put one before the content and one after it.
  *
  * When the end guard gets focus, Tab goes on to the element after the trigger, in rendered order and across
- * shadow roots. When the start guard gets focus, Shift+Tab goes to the trigger. When no element follows the
+ * open shadow roots and the closed ones around the trigger. When the start guard gets focus, Shift+Tab goes to the trigger. When no element follows the
  * trigger, focus is removed from the page. Inside a modal dialog that holds the trigger, Tab wraps to the start of the dialog.
  *
  * With `loop`, Tab and Shift+Tab wrap inside the content instead.
@@ -89,6 +90,10 @@ function wrapInside(
 export function connectFocusGuards(options: FocusGuardsOptions): FocusGuards {
   const doc = (options.getTrigger() ?? options.getContent())?.ownerDocument;
   if (!doc) return { destroy: () => undefined };
+  // The document hears no focus that moves inside one shadow root, so the root of the content listens. Render the guards first.
+  const [startGuard, endGuard] = options.getGuards();
+  const root = (options.getContent() ?? startGuard ?? endGuard)?.getRootNode() ?? null;
+  const source: Node = isShadowRoot(root) ? root : doc;
   const onFocusIn = (event: FocusEvent): void => {
     const target = event.composedPath()[0];
     const [start, end] = options.getGuards();
@@ -106,14 +111,14 @@ export function connectFocusGuards(options: FocusGuardsOptions): FocusGuards {
     const { after, wrap } = candidatesAfterTrigger(trigger, options.getContent(), [start, end]);
     const taken = [...after, ...wrap].some((candidate) => {
       candidate.focus();
-      return deepActiveElement(doc) === candidate;
+      return isFocused(candidate);
     });
-    if (!taken) (deepActiveElement(doc) as HTMLElement | null)?.blur();
+    if (!taken) end?.blur();
   };
-  doc.addEventListener('focusin', onFocusIn, true);
+  source.addEventListener('focusin', onFocusIn as EventListener, true);
   return {
     destroy() {
-      doc.removeEventListener('focusin', onFocusIn, true);
+      source.removeEventListener('focusin', onFocusIn as EventListener, true);
     },
   };
 }

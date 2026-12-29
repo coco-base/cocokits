@@ -1,22 +1,12 @@
 import { containsDeep } from '@cocokits/utils';
 import { deepActiveElement } from '../deep-active-element';
+import { shadowRootsAround } from '../shadow-roots';
 import { isElement, isFocusable, startsDrag } from './press-path';
 
 /** The two ways browsers tell where they put the caret. */
 interface CaretReader {
   caretPositionFromPoint?: (x: number, y: number, options: { shadowRoots: ShadowRoot[] }) => CaretPosition | null;
   caretRangeFromPoint?: (x: number, y: number) => Range | null;
-}
-
-/** The shadow roots around an element, from the closest out. A caret inside one is hidden unless they are named. */
-function shadowRootsAround(element: Element | undefined): ShadowRoot[] {
-  const found: ShadowRoot[] = [];
-  let root = element?.getRootNode();
-  while (root && 'host' in root) {
-    found.push(root as ShadowRoot);
-    root = (root as ShadowRoot).host.getRootNode();
-  }
-  return found;
 }
 
 /** Whether the browser would put the caret of this press, and with it the focus, into one of the elements. */

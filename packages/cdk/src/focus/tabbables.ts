@@ -43,13 +43,14 @@ function isTabbable(element: Element, view: Window): boolean {
 
 /**
  * The elements drawn inside `parent`, in order.
- * An open shadow root replaces the light children of its host.
+ * An open shadow root replaces the light children of its host, and so does a closed one of `roots`.
  *
  * A slot yields its assigned elements, or its own children when it has none. A closed `<details>` yields only its first `<summary>`.
  */
-function renderedChildren(parent: ParentNode): Element[] {
+function renderedChildren(parent: ParentNode, roots: readonly ShadowRoot[]): Element[] {
   const element = parent as Element;
-  if (element.shadowRoot) return Array.from(element.shadowRoot.children);
+  const root = element.shadowRoot ?? roots.find((known) => known.host === element);
+  if (root) return Array.from(root.children);
   if (element.localName === 'slot') {
     // Any assigned node (text too) replaces the fallback content, which is then not drawn.
     const assigned = (element as HTMLSlotElement).assignedNodes();
@@ -62,11 +63,11 @@ function renderedChildren(parent: ParentNode): Element[] {
   return Array.from(parent.children);
 }
 
-function collect(parent: ParentNode, view: Window, found: HTMLElement[]): void {
-  for (const child of renderedChildren(parent)) {
+function collect(parent: ParentNode, view: Window, found: HTMLElement[], roots: readonly ShadowRoot[]): void {
+  for (const child of renderedChildren(parent, roots)) {
     if (child.hasAttribute('inert') || view.getComputedStyle(child).display === 'none') continue;
     if (isTabbable(child, view)) found.push(child as HTMLElement);
-    collect(child, view, found);
+    collect(child, view, found, roots);
   }
 }
 
@@ -91,10 +92,15 @@ function collect(parent: ParentNode, view: Window, found: HTMLElement[]): void {
  * console.log(tabbables.length);
  */
 export function getTabbables(container: Element): HTMLElement[] {
+  return tabbablesWith(container, []);
+}
+
+/** @internal The same list, which also enters the closed shadow roots in `roots`. */
+export function tabbablesWith(container: Element, roots: readonly ShadowRoot[]): HTMLElement[] {
   const view = container.ownerDocument.defaultView;
   if (!view) return [];
   const found: HTMLElement[] = [];
-  collect(container, view, found);
+  collect(container, view, found, roots);
   return found;
 }
 
