@@ -7,12 +7,10 @@ import {
   shallowRef,
   useAttrs,
   useId,
-  watch,
   type FunctionalComponent,
   type VNode,
 } from 'vue';
 import { deepActiveElement } from '@cocokits/cdk/focus';
-import { trackLabelActivation, type LabelActivation } from '@cocokits/cdk/form-control';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import {
   getSelectPreviewValues,
@@ -45,6 +43,7 @@ import {
 import type { SelectRootEmits, SelectRootProps, SelectValueOf } from './select.types';
 import { rejectSubmit, watchRejectionReset } from './use-rejection-reset';
 import { useSelectHighlight } from './use-select-highlight';
+import { useSelectLabelPress } from './use-select-label-press';
 import { useSelectLeave } from './use-select-leave';
 import { useSelectModel } from './use-select-model';
 import { isPrintable, useClosedNullableItems, useSelectTypeahead } from './use-select-config';
@@ -140,8 +139,6 @@ const rejected = ref(false);
 const rejection = ref('');
 // A new key makes the hidden inputs again, so the browser's reset (which clears them) cannot leave one empty.
 const inputsKey = ref(0);
-// An outside press is being decided: the focus move it causes must not close the list on its own.
-let focusOutHeld = false;
 
 const primary = useFieldControl(
   field,
@@ -171,13 +168,24 @@ const isOpen = computed(() => openState.value && interactive.value);
 const { registry, items, registerItem, closed, registerClosedItem } = useSelectRegistry<T>(isOpen);
 // A closed list holds no items; a Select that can select a nullish option still needs the one it shows.
 const nullableClosed = useClosedNullableItems(() => config.value.canSelectNullableOptions === true, closed, entries);
-const { query, searchElement, focusTrigger, focusTriggerSoon } = useSelectSearch({
+const { query, searchElement, focusTrigger } = useSelectSearch({
   isOpen,
   filter: () => props.filter === true,
   triggerElement,
 });
-const isLeft = (): boolean => isDisabled.value || field?.own.value.disabled === true;
-const leave = useSelectLeave({ triggerElement, contentElement, touched, emit, interactive, isLeft, focusTrigger });
+const leave = useSelectLeave({
+  triggerElement,
+  contentElement,
+  searchElement,
+  focused,
+  touched,
+  emit,
+  isOpen,
+  isReadOnly: () => !interactive.value && !isDisabled.value && field?.own.value.disabled !== true,
+  onSearchBlur: (event) => {
+    send({ type: 'LIST.DISMISS', reason: 'blur', event });
+  },
+});
 
 /** The text of the option of a value, as it registered itself, open or closed; none while it has no text. */
 function optionText(value: T): string | undefined {
@@ -249,7 +257,9 @@ function refusedByItem(event: SelectEvent): boolean {
 /** The search part of a transition: the new query, and the focus back on the trigger after a choice, Escape or the trigger. */
 function applySearch(next: SelectTransition<T>, event: SelectEvent): void {
   if (next.query !== undefined) query.value = next.query;
-  if (next.focus === 'trigger') focusTriggerSoon(event.event?.type === 'keydown');
+  if (next.focus === 'trigger') focusTrigger(event.event?.type === 'keydown');
+  // A Tab or a press outside moves the focus on after this event.
+  if (next.open?.reason === 'blur' || next.open?.reason === 'outside-press') leave.passFocus();
 }
 
 function send(event: SelectEvent): void {
@@ -282,28 +292,15 @@ onBeforeUnmount(() => {
   typeahead.value.reset();
 });
 
-// A click on the label of a field forwards a click to the trigger: it takes the focus and does not open.
-let labelActivation: LabelActivation | undefined;
-watch(
-  triggerElement,
-  (element, _previous, onCleanup) => {
-    if (!element) return;
-    const activation = trackLabelActivation(element);
-    labelActivation = activation;
-    onCleanup(() => {
-      activation.destroy();
-      labelActivation = undefined;
-    });
-  },
-  { flush: 'post' },
-);
+const isLabelPress = useSelectLabelPress(triggerElement);
 useUnnamedWarning(field ? 'Select in a FormField' : 'Select', triggerElement, {
   fix: 'Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text, to the SelectTrigger.',
 });
 
 const triggerHandlers: SelectTriggerHandlers = {
+  onMousedown: leave.onTriggerPress,
   onClick(event) {
-    if (labelActivation?.consume()) {
+    if (isLabelPress()) {
       triggerElement.value?.focus();
       return;
     }
@@ -347,10 +344,10 @@ const triggerHandlers: SelectTriggerHandlers = {
   onBlur(event) {
     // Chromium can take the focus before the Select knows that its `fieldset` is disabled. No user left the list.
     if (triggerElement.value?.matches(':disabled')) closeQuietly();
-    else if (!focusOutHeld) parts.value.trigger.onBlur(event);
+    // A press outside is being decided: the focus move it causes must not close the list on its own.
+    else if (!leave.isFocusOutHeld()) parts.value.trigger.onBlur(event);
     typeahead.value.reset();
-    focused.value = false;
-    leave(event);
+    leave.onTriggerBlur(event);
   },
 };
 
@@ -405,7 +402,7 @@ provideSelect({
   multiple,
   filter: computed(() => props.filter === true),
   searchElement,
-  focusTrigger,
+  focusHolder: leave.focusHolder,
   form: computed(() => props.form),
   empty: computed(() => isSelectEmpty(state.value)),
   modelValue: current,
@@ -422,9 +419,7 @@ provideSelect({
       triggerAria.value = aria;
   },
   trigger: triggerHandlers,
-  holdFocusOut: (hold: boolean) => {
-    focusOutHeld = hold;
-  },
+  holdFocusOut: leave.holdFocusOut,
   registerItem,
   registerClosedItem,
   valueChangeMatters: (previous: T, next: T) =>

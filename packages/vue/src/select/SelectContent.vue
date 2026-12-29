@@ -172,7 +172,7 @@ watch(
     // Escape and a press outside are asked inside the layer walk, so a refusal keeps the layers below open. The
     // press logic is the CDK's.
     const { layer, stop } = createTriggerDismissLayer({
-      trigger: () => ctx.triggerElement.value,
+      trigger: ctx.focusHolder,
       inside: () => [ctx.triggerElement.value, ctx.anchorElement.value, ctx.contentElement.value],
       parent: () => parentLayer?.value ?? null,
       escape: (intent) => {
@@ -182,13 +182,7 @@ watch(
       },
       press: (intent, focusLeft) => {
         if (dismissRefused(intent, handlers)) return false;
-        // With a search the focus is in the list, not on the trigger: leaving it chooses nothing.
-        ctx.send({
-          type: 'LIST.DISMISS',
-          reason: 'outside-press',
-          event: intent.event,
-          focusLeft: focusLeft && !ctx.filter.value,
-        });
+        ctx.send({ type: 'LIST.DISMISS', reason: 'outside-press', event: intent.event, focusLeft });
         return true;
       },
       holdFocusOut: ctx.holdFocusOut,

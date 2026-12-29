@@ -59,6 +59,7 @@ const bound = computed(() => {
     {
       ...typedForKind(kind.value, omit(toVueListeners(machine), 'onClick', 'onKeydown', 'onKeyup', 'onBlur')),
       ...(native && ctx.form.value !== undefined ? { form: ctx.form.value } : {}),
+      onMousedown: ctx.trigger.onMousedown,
       onClick: ctx.trigger.onClick,
       onKeydown: ctx.trigger.onKeydown,
       onKeyup: ctx.trigger.onKeyup,
