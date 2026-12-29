@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModeCollection } from '@cocokits/shared';
-import { showModalDialog } from '../../focus';
+import { captureFocusReturn, showModalDialog } from '../../focus';
 import { createPortalHost, resolveOverlayContainer, type OverlayDialog, type PortalHost } from '../index';
 
 /** The order in which dialogs were shown with `showModal()`. */
@@ -179,12 +179,12 @@ describe('resolveOverlayContainer for another overlay', () => {
 });
 
 /** Opens a dialog in a host, as an adapter does. */
-function open(id: string, trigger: Element, dialog: OverlayDialog = 'modal', modes = false): PortalHost {
+function open(id: string, trigger: Element, dialog: OverlayDialog | null = 'modal', modes = false): PortalHost {
   const collections: ModeCollection[] = [{ name: 'mode', attrName: 'mode', modes: [], defaultMode: '' }];
   const host = createPortalHost({
     getTrigger: () => trigger,
     getDirection: () => 'ltr',
-    dialog,
+    dialog: dialog ?? undefined,
     ...(modes ? { modeCollections: collections } : {}),
   });
   hosts.push(host);
@@ -320,5 +320,57 @@ describe('the modes of a dialog whose trigger left the document', () => {
     byId('a').remove();
     a.destroy();
     expect(open('c', trigger, 'modal', true).element.getAttribute('data-mode')).toBe('dark');
+  });
+
+  it.each([
+    ['a menu', null],
+    ['a dialog that is not modal', 'non-modal' as const],
+  ])('follow the trigger of the overlay that held it: %s', async (_name, kind) => {
+    mount('<div id="scope" data-mode="dark"><button id="t">t</button></div>');
+    const first = open('a', byId('t'), kind);
+    const next = open('c', byId('a1'), 'modal', true);
+    byId('a').remove();
+    first.destroy();
+    byId('scope').setAttribute('data-mode', 'light');
+    await flush();
+    expect(next.element.getAttribute('data-mode')).toBe('light');
+  });
+
+  it.each(['scope', 'page'])('follow the %s when only the trigger is gone', async (id) => {
+    mount('<main id="page"><div id="scope"><button id="t">t</button></div></main>');
+    byId(id).setAttribute('data-mode', 'dark');
+    const host = open('a', byId('t'), 'modal', true);
+    byId(id === 'page' ? 'scope' : 't').remove();
+    byId(id).setAttribute('data-mode', 'light');
+    await flush();
+    expect(host.element.getAttribute('data-mode')).toBe('light');
+  });
+
+  it('follow the overlay that held it when its content was removed before the next host is made', async () => {
+    mount('<div id="scope" data-mode="dark"><button id="t">t</button></div>');
+    const menu = open('a', byId('t'), null);
+    const trigger = byId('a1');
+    trigger.focus = () => undefined;
+    vi.spyOn(document, 'activeElement', 'get').mockReturnValue(trigger);
+    captureFocusReturn({ getTrigger: () => null, restoreTo: 'opener', document }).destroy();
+    byId('a').remove();
+    menu.destroy();
+    const next = open('c', trigger, 'modal', true);
+    expect(next.element.getAttribute('data-mode')).toBe('dark');
+    byId('scope').setAttribute('data-mode', 'light');
+    await flush();
+    expect(next.element.getAttribute('data-mode')).toBe('light');
+  });
+
+  it('still follow when the content leaves the host after the next host was made', async () => {
+    mount('<div id="scope" data-mode="dark"><button id="t">t</button></div>');
+    const first = open('a', byId('t'), 'non-modal');
+    const trigger = byId('a1');
+    first.destroy();
+    const next = open('c', trigger, 'modal', true);
+    first.element.replaceChildren();
+    byId('scope').setAttribute('data-mode', 'light');
+    await flush();
+    expect(next.element.getAttribute('data-mode')).toBe('light');
   });
 });

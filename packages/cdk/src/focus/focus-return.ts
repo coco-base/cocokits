@@ -1,6 +1,7 @@
 import { containsDeep } from '@cocokits/utils';
 import { deepActiveElement } from '../deep-active-element';
 import { openModals } from '../modal-dialog';
+import { liveTrigger } from '../overlay-triggers';
 import { dropWaitingMove, moveFocusInFrame } from './frame-focus';
 import { focusFirst } from './tabbables';
 
@@ -157,6 +158,8 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
   const first = options.getTrigger();
   const remembered = options.document ?? first?.ownerDocument ?? options.getContent?.()?.ownerDocument ?? null;
   const opener = options.restoreTo === 'opener' ? captureOpener(remembered) : null;
+  // Notes what is around it now: the overlay that holds it can be gone before the next host asks.
+  liveTrigger(opener ?? first);
   let destroyed = false;
   const self: Pending = {
     order: (captures += 1),
