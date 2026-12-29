@@ -34,7 +34,7 @@ export const tabNavAnatomy: Anatomy<
       name: 'Panel',
       description:
         'The `tabpanel` a linked nav controls, for links that drive a router outlet. It may sit anywhere in ' +
-        'the page and is labelled by the active link.',
+        'the page and is labeled by the active link.',
     },
   },
 });

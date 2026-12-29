@@ -2,7 +2,7 @@ import type { SelectEvent, SelectState } from './select.types';
 
 /**
  * The fields of {@link SelectState} the option list reads: the options, the highlight, the value and how it is
- * compared and labelled, and the filter. A component with the same list (Autocomplete, Time picker) passes its own
+ * compared and labeled, and the filter. A component with the same list (Autocomplete, Time picker) passes its own
  * state when it has these fields.
  */
 export type SelectListState<T = string> = Pick<

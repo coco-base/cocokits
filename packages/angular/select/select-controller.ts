@@ -83,7 +83,7 @@ export interface SelectController<V> extends SelectStateController<V> {
 }
 
 /**
- * The behaviour of a Select: its state, the overlay lifecycle, the machine transitions that write the value and
+ * The behavior of a Select: its state, the overlay lifecycle, the machine transitions that write the value and
  * the open state, the trigger handlers and the sync with the document. Call it in an injection context, after
  * the inputs are declared.
  *

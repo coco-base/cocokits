@@ -21,7 +21,7 @@ import { CCK_THEME } from './theme-provider';
  * Register icons at start with `provideCckIcons`, or later with the methods below. Only the icons you import are
  * in your bundle.
  *
- * Trusted content only: the markup of an icon is inserted as it is, with no sanitising. Never register markup from
+ * Trusted content only: the markup of an icon is inserted as it is, with no sanitizing. Never register markup from
  * users or other untrusted sources.
  *
  * @example
@@ -53,7 +53,7 @@ export class CckIconRegistry implements IconRegistry {
   /**
    * Registers icons by name, now. A name that is registered again is replaced.
    *
-   * Trusted content only: the `body` of an icon is inserted as markup, with no sanitising.
+   * Trusted content only: the `body` of an icon is inserted as markup, with no sanitizing.
    *
    * @param icons - The icons, keyed by name.
    * @example
@@ -67,7 +67,7 @@ export class CckIconRegistry implements IconRegistry {
    * Registers one icon that loads on first use. A name that is registered again is replaced and its loaded result
    * is dropped.
    *
-   * Trusted content only: what the loader resolves is inserted as markup, with no sanitising.
+   * Trusted content only: what the loader resolves is inserted as markup, with no sanitizing.
    *
    * @param name - The icon name.
    * @param load - Fetches or imports the icon; it resolves an icon or a full `<svg>` string.
@@ -135,7 +135,7 @@ export interface CckIconsOptions {
 /**
  * Registers icons when the application starts, before the first render, so a server render has them.
  *
- * Trusted content only: the markup of an icon is inserted as it is, with no sanitising.
+ * Trusted content only: the markup of an icon is inserted as it is, with no sanitizing.
  *
  * @param options - The eager `icons` and the `lazyIcons`.
  * @returns Environment providers for the app config.

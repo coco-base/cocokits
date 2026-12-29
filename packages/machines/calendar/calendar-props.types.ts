@@ -144,7 +144,7 @@ export interface CalendarCellTriggerProps extends CalendarPartProps {
   readonly 'data-today'?: '' | undefined;
   /** Present on a weekend day. */
   readonly 'data-weekend'?: '' | undefined;
-  /** Present on a day of the neighbouring month. */
+  /** Present on a day of the neighboring month. */
   readonly 'data-outside-month'?: '' | undefined;
   /** Present on a blocked day. */
   readonly 'data-unavailable'?: '' | undefined;

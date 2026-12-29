@@ -111,7 +111,7 @@ describe.each([
     ]);
     expect(dialog.getAttribute('role')).toBe('alertdialog');
     expect(dialog.style.width).toBe('480px');
-    expect(dialog.hasAttribute('autofocus')).toBe(true);
+    expect(document.activeElement).toBe(dialog);
   });
 
   it('restoreFocus: false leaves the focus where it is', async () => {

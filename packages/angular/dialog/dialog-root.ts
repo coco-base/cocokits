@@ -237,9 +237,6 @@ export class CckDialogRoot extends CckDialogOptions {
     maxHeight: this.config().maxHeight,
   }));
 
-  /** Whether the native focusing steps focus the `<dialog>` itself: `autoFocus` is `'dialog'` or `false`. @internal */
-  readonly _autoFocusDialog = computed(() => this.config().autoFocus === 'dialog' || this.config().autoFocus === false);
-
   /** The props of every part. @internal */
   readonly _parts: Signal<DialogParts> = computed(() =>
     getDialogProps(this.state(), (event) => {

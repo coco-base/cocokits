@@ -1,7 +1,7 @@
 /**
  * One icon: the `viewBox` of the `<svg>` that draws it and the markup inside that `<svg>`.
  *
- * Trusted content only: `body` is inserted as markup, with no sanitising. Register only icons you wrote or reviewed;
+ * Trusted content only: `body` is inserted as markup, with no sanitizing. Register only icons you wrote or reviewed;
  * never build one from text of users or other untrusted sources.
  */
 export interface Icon {

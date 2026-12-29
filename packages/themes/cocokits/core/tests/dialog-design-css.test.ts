@@ -100,13 +100,13 @@ describe('dialog design match', () => {
   });
 
   it('fills the Close on hover and on press, and keeps its focus ring', () => {
-    const hover = declarationsOf(css, `${CLOSE}:hover`) ?? '';
+    const hover = declarationsOf(css, `${CLOSE}:hover:not(:disabled)`) ?? '';
     expect(hover).toContain('background-color: var(--cck-dialog-close-hover-bg)');
     expect(hover).toContain('color: var(--cck-dialog-close-hover-color)');
-    const active = declarationsOf(css, `${CLOSE}:active`) ?? '';
+    const active = declarationsOf(css, `${CLOSE}:active:not(:disabled)`) ?? '';
     expect(active).toContain('background-color: var(--cck-dialog-close-active-bg)');
     expect(active).toContain('color: var(--cck-dialog-close-hover-color)');
-    expect(css.indexOf(`${CLOSE}:active`)).toBeGreaterThan(css.indexOf(`${CLOSE}:hover`));
+    expect(css.indexOf(`${CLOSE}:active:not(:disabled)`)).toBeGreaterThan(css.indexOf(`${CLOSE}:hover:not(:disabled)`));
     expect(declarationsOf(css, `${CLOSE}:focus-visible`)).toContain(
       'outline: var(--cck-dialog-focus-width) solid var(--cck-dialog-focus-color)',
     );

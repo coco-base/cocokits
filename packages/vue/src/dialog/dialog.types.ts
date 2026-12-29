@@ -8,7 +8,7 @@ export type { DialogChangeReason, DialogLength, DialogRole };
  * Which element gets the focus when a dialog opens. Any other string is a selector, and the first element that
  * matches it gets the focus.
  *
- * @cckValue 'first-tabbable' - The first element with `autofocus`, or else the first element that Tab reaches, or else the dialog. The browser does this.
+ * @cckValue 'first-tabbable' - The first element with `autofocus`, or else the first element that Tab reaches, or else the dialog.
  * @cckValue 'dialog' - The dialog itself.
  * @cckValue 'first-heading' - The first heading in the dialog.
  * @cckValue true - The same as `'first-tabbable'`.

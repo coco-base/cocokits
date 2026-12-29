@@ -6,7 +6,7 @@ import type { IconRegistry } from './create-icon-registry';
  *
  * Use it for the registry a framework adapter gives out when no provider exists, so no request can leak icons into it.
  *
- * Trusted content only: the icons of the wrapped registry are inserted as markup, with no sanitising.
+ * Trusted content only: the icons of the wrapped registry are inserted as markup, with no sanitizing.
  *
  * @param registry - The registry to read from.
  * @param onWrite - Called on every write attempt, for example to log an error.

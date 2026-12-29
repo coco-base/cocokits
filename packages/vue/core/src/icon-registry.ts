@@ -16,7 +16,7 @@ import type { Icon } from '@cocokits/icons';
  * `icons` and `lazyIcons` are registered when the provider is created, so the server render has them. A later
  * change of a record registers its new entries too: names are replaced, none is removed.
  *
- * Trusted content only: icon markup is inserted as it is, with no sanitising. Never register text from users or
+ * Trusted content only: icon markup is inserted as it is, with no sanitizing. Never register text from users or
  * other untrusted sources.
  *
  * @example
@@ -33,14 +33,14 @@ export interface IconProviderProps {
   /**
    * Icons to register now, by name. They are in the server HTML. Only the icons you import end up in your bundle.
    *
-   * Trusted content only: the `body` of an icon is inserted as markup, with no sanitising.
+   * Trusted content only: the `body` of an icon is inserted as markup, with no sanitizing.
    */
   readonly icons?: Readonly<Record<string, Icon>> | undefined;
   /**
    * Icons that load on first use, by name. Each loader resolves an icon or a full `<svg>` string, and runs at most
    * once. The icon is drawn after mount, never in the server HTML.
    *
-   * Trusted content only: what a loader resolves is inserted as markup, with no sanitising.
+   * Trusted content only: what a loader resolves is inserted as markup, with no sanitizing.
    */
   readonly lazyIcons?: Readonly<Record<string, IconLoader>> | undefined;
 }
@@ -67,7 +67,7 @@ function readOnlyBaseRegistry(): IconRegistry {
  * Without a provider it returns a read-only registry of the twelve base icons (`chevron-down`, `check`, `minus`,
  * `close`, `chevron-left`, `chevron-right`, `chevrons-left`, `chevrons-right`, `calendar`, `clock`, `plus`, `more`): a register call logs a `CocoKits:` error and does nothing.
  *
- * Trusted content only: registered markup is inserted as it is, with no sanitising.
+ * Trusted content only: registered markup is inserted as it is, with no sanitizing.
  *
  * @example
  * import { useIconRegistry } from '@cocokits/vue-core';

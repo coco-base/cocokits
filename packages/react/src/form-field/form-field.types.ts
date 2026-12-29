@@ -50,7 +50,7 @@ export interface FormFieldProps extends Omit<ComponentPropsWithRef<'div'>, 'colo
    */
   readonly readOnly?: boolean | undefined;
   /**
-   * Whether the control must have a value before the form can submit. The `Label` then shows its required marker.
+   * Whether the control needs a value. The `Label` then shows its required marker.
    *
    * @defaultValue false
    */

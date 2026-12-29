@@ -23,6 +23,7 @@ $sort-trigger-part: '#{$header-cells} > .cck-table__sort-trigger';
 $expand-trigger-part: '#{$row} > :is(.cck-table__row-header-cell, .cck-table__cell) > .cck-table__expand-trigger';
 $sort-trigger: '#{$sort-trigger-part}#{$render-as}';
 $expand-trigger: '#{$expand-trigger-part}#{$render-as}';
+$own-disabled-expand-trigger: '#{$row}:not([data-disabled]) > :is(.cck-table__row-header-cell, .cck-table__cell) > .cck-table__expand-trigger#{$render-as}:disabled';
 
 /// The selector list of `$paths` below a Table that has the attributes `$options`, with `$suffix` on each.
 @function scope($options, $paths, $suffix: '') {
@@ -326,6 +327,11 @@ $expand-trigger: '#{$expand-trigger-part}#{$render-as}';
     }
   }
 
+  // A trigger that is disabled by itself fades. In a disabled row the cell fades, so the trigger does not fade again.
+  #{scope('', $own-disabled-expand-trigger)} {
+    opacity: var(--cck-table-disabled-opacity);
+  }
+
   #{scope('', $expand-trigger-part, ' > .cck-svg-icon:not([data-size])')} {
     font-size: var(--cck-table-indicator-size);
   }
@@ -413,7 +419,9 @@ $expand-trigger: '#{$expand-trigger-part}#{$render-as}';
       border-inline-start: var(--cck-table-focus-width) solid CanvasText;
     }
 
-    #{scope('', $row, '[data-disabled] > *')} {
+    #{scope('', $row, '[data-disabled] > *')},
+    #{scope('', $sort-trigger, ':disabled')},
+    #{scope('', $own-disabled-expand-trigger)} {
       color: GrayText;
       opacity: 1;
     }

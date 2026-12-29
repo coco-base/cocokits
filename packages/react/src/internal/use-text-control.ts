@@ -72,7 +72,7 @@ const textOf = (filled: boolean): string => (filled ? 'filled' : '');
 const isSameText = (text: string): string => text;
 
 /**
- * The behaviour of a native text control (`input` or `textarea`) in a FormField: value (controlled or
+ * The behavior of a native text control (`input` or `textarea`) in a FormField: value (controlled or
  * uncontrolled), the tracked facts, form participation, the registration with the field and the
  * development warnings. The Input and the Textarea call it and render their own element.
  *

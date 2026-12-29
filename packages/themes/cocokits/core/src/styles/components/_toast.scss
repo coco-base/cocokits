@@ -258,12 +258,17 @@ $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toa
       display: none;
     }
 
-    &:hover {
+    &:hover:not(:disabled) {
       background-color: var(--cck-toast-action-hover-bg);
     }
 
-    &:active {
+    &:active:not(:disabled) {
       background-color: var(--cck-toast-action-active-bg);
+    }
+
+    &:disabled {
+      opacity: var(--cck-toast-action-disabled-opacity);
+      cursor: not-allowed;
     }
   }
 
@@ -289,14 +294,19 @@ $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toa
       display: none;
     }
 
-    &:hover {
+    &:hover:not(:disabled) {
       background-color: var(--cck-toast-close-hover-bg);
       color: var(--cck-toast-close-hover-color);
     }
 
-    &:active {
+    &:active:not(:disabled) {
       background-color: var(--cck-toast-close-active-bg);
       color: var(--cck-toast-close-hover-color);
+    }
+
+    &:disabled {
+      opacity: var(--cck-toast-close-disabled-opacity);
+      cursor: not-allowed;
     }
   }
 
@@ -367,6 +377,13 @@ $_parts: '.cck-toast__icon, .cck-toast__title, .cck-toast__description, .cck-toa
     .cck-toast__action:not(.cck-button, .cck-icon-button),
     .cck-toast__close:not(.cck-button, .cck-icon-button) {
       border: 1px solid ButtonText;
+    }
+
+    .cck-toast__action:not(.cck-button, .cck-icon-button):disabled,
+    .cck-toast__close:not(.cck-button, .cck-icon-button):disabled {
+      border-color: GrayText;
+      color: GrayText;
+      opacity: 1;
     }
 
     .cck-toast:focus-visible,

@@ -322,7 +322,7 @@ const link: ChipListLink = {
 provide(CHIP_LIST_LINK_KEY, link);
 
 /**
- * Backspace or Delete on a focused chip removes it, only while it shows its remove button; focus goes to the neighbour
+ * Backspace or Delete on a focused chip removes it, only while it shows its remove button; focus goes to the neighbor
  * chip, else the text box. The keys read the chips as rendered, in both modes.
  */
 function onChipKeydown(event: KeyboardEvent): void {

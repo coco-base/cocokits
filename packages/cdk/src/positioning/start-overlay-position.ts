@@ -83,7 +83,7 @@ export interface OverlayPositionOptions {
    */
   readonly arrowPadding?: number;
   /**
-   * Whether to report the arrow as hidden while it cannot point at the centre of the anchor. With `false`, it is never reported.
+   * Whether to report the arrow as hidden while it cannot point at the center of the anchor. With `false`, it is never reported.
    * @defaultValue true
    */
   readonly hideShiftedArrow?: boolean;

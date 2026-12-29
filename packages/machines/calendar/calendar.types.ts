@@ -163,7 +163,7 @@ export interface CalendarCellState {
   readonly today: boolean;
   /** A weekend day of the locale. */
   readonly weekend: boolean;
-  /** A day of the neighbouring month. */
+  /** A day of the neighboring month. */
   readonly outsideMonth: boolean;
   /** Blocked by the function or the day config. */
   readonly unavailable: boolean;

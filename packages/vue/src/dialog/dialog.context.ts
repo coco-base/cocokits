@@ -26,7 +26,7 @@ export interface DialogContextValue {
   readonly mounted: ShallowRef<boolean>;
   /** Whether the Trigger opened the dialog (not a controlled `open`): focus returns to it on close. */
   readonly openedByTrigger: ShallowRef<boolean>;
-  /** How many DialogTitles are mounted; the content is labelled by the title while there is one. */
+  /** How many DialogTitles are mounted; the content is labeled by the title while there is one. */
   readonly titles: ShallowRef<number>;
   /** How many DialogDescriptions are mounted. */
   readonly descriptions: ShallowRef<number>;

@@ -93,7 +93,7 @@ export interface MessageDialogApi {
   alert(options: AlertDialogOptions): Promise<void>;
   /** Opens a Confirm with the look of `tone`. The Promise gives `true` for Confirm and `false` for the rest. */
   confirm(options: ConfirmDialogOptions): Promise<boolean>;
-  /** Opens a Prompt with the look of `tone`. The Promise gives the value, or `undefined` when cancelled. */
+  /** Opens a Prompt with the look of `tone`. The Promise gives the value, or `undefined` when canceled. */
   prompt<F extends MessageDialogField<unknown>>(
     options: PromptDialogOptions<F>,
   ): Promise<MessageDialogFieldValue<F> | undefined>;

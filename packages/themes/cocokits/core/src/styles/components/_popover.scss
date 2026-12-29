@@ -141,14 +141,19 @@
       padding-inline: var(--cck-popover-close-label-padding-inline);
     }
 
-    &:hover {
+    &:hover:not(:disabled) {
       background-color: var(--cck-popover-close-hover-bg);
       color: var(--cck-popover-close-hover-color);
     }
 
-    &:active {
+    &:active:not(:disabled) {
       background-color: var(--cck-popover-close-active-bg);
       color: var(--cck-popover-close-hover-color);
+    }
+
+    &:disabled {
+      opacity: var(--cck-popover-close-disabled-opacity);
+      cursor: not-allowed;
     }
   }
 
@@ -211,6 +216,12 @@
 
     .cck-popover__close:not(.cck-button, .cck-icon-button) {
       border: 1px solid ButtonText;
+    }
+
+    .cck-popover__close:not(.cck-button, .cck-icon-button):disabled {
+      border-color: GrayText;
+      color: GrayText;
+      opacity: 1;
     }
 
     .cck-popover__content:focus-visible,

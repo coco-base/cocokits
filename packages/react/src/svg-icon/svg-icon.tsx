@@ -112,7 +112,7 @@ interface SvgIconComponent {
  * the server HTML. A lazy icon and an `svg` string are empty on the server and the first client render, then drawn
  * after mount.
  *
- * Trusted content only: the markup of an icon and the `svg` string are inserted as they are, with no sanitising.
+ * Trusted content only: the markup of an icon and the `svg` string are inserted as they are, with no sanitizing.
  * Never pass text from users or other untrusted sources.
  *
  * The icon is decorative by default: the root has `aria-hidden="true"`. Set `label` for a meaningful icon; the root

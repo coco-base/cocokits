@@ -9,7 +9,7 @@ const optionalBoolean = (value: unknown): boolean | undefined =>
 
 /**
  * The options of a dialog root that the `CckDialogConfig` also has: the kind of the dialog, the focus, the
- * navigation and the size members. It has no behaviour of its own; `CckDialogRoot` reads the inputs.
+ * navigation and the size members. It has no behavior of its own; `CckDialogRoot` reads the inputs.
  *
  * Not for direct use or extension outside CocoKits.
  * @internal

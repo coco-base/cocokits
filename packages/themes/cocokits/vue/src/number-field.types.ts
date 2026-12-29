@@ -29,7 +29,7 @@ export interface NumberFieldRootProps extends BaseNumberFieldRootProps {
   readonly size?: NumberFieldSize | null | undefined;
   /**
    * Where the steppers sit: `split` around the input in DOM order (default), or `stacked`, Increment over Decrement at
-   * the end of the field. Layout only; the behaviour does not change.
+   * the end of the field. Layout only; the behavior does not change.
    */
   readonly stepperLayout?: NumberFieldStepperLayout | null | undefined;
 }

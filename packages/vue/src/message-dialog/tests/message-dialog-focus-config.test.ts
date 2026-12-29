@@ -43,8 +43,7 @@ describe('First focus and focus return', () => {
     void open(kind, { closable, ...(autoFocus === undefined ? {} : { autoFocus }) });
     const dialog = await screen.findByRole(kind === 'prompt' ? 'dialog' : 'alertdialog');
     await waitFor(() => {
-      // The native focusing steps (not emulated by jsdom) focus a dialog that has `autofocus`.
-      if (autoFocus === 'dialog') expect(dialog.hasAttribute('autofocus')).toBe(true);
+      if (autoFocus === 'dialog') expect(document.activeElement).toBe(dialog);
       else if (first[kind] === 'textbox') expect(document.activeElement).toBe(screen.getByRole('textbox'));
       else expect(document.activeElement).toBe(part(first[kind] as 'confirm' | 'cancel'));
     });

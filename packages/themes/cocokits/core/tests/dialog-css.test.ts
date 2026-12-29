@@ -8,6 +8,7 @@ import {
   selectorsOf,
   specificity,
   splitSelectorList,
+  structureTokenOf,
   subjectOf,
   tokensCss,
 } from './css-test-helpers';
@@ -102,6 +103,17 @@ describe('dialog output', () => {
       /\.cck-dialog__header\[hidden\],\s*\.cck-dialog__body\[hidden\],\s*\.cck-dialog__footer\[hidden\]\s*\{\s*display: none/,
     );
     expect(css).toMatch(/\.cck-dialog__description\[hidden\]\s*\{\s*display: none/);
+  });
+
+  it('fades a disabled plain Close, with no hover and no press look', () => {
+    const disabled = declarationsOf(css, `${CLOSE}:disabled`) ?? '';
+    expect(disabled).toContain('opacity: var(--cck-dialog-close-disabled-opacity)');
+    expect(disabled).toContain('cursor: not-allowed');
+    expect(structureTokenOf('.cck-dialog__content', 'dialog-close-disabled-opacity')).toBe('var(--cck-opacity-50)');
+    expect(css).toContain(`${CLOSE}:hover:not(:disabled)`);
+    expect(css).toContain(`${CLOSE}:active:not(:disabled)`);
+    const forced = css.split('@media (forced-colors: active)')[1] ?? '';
+    expect(declarationsOf(forced, `${CLOSE}:disabled`)).toMatch(/color: GrayText;\s*opacity: 1/);
   });
 
   it('lays the plain Close out as an inline flex box and restates [hidden] after it', () => {

@@ -65,6 +65,25 @@ describe('the confirm press of a Prompt', () => {
     expect(input().getAttribute('aria-describedby')).toContain(must(document.querySelector('cck-field-error')).id);
   });
 
+  it.each(['input', 'textarea', 'select', 'autocomplete', 'radio', 'checkbox', 'checkbox-group'] as const)(
+    'a required %s opens without an error state and has it after a failed confirm',
+    async (type) => {
+      const options = [{ value: 'a', label: 'Admin' }];
+      await open({ type, label: 'Name', required: true, options } as MessageDialogField<unknown>);
+      const dialog = must(document.querySelector('dialog'));
+      // A required empty group and its field have `data-invalid` from the start; the error shows with these.
+      expect(
+        dialog.querySelector('[aria-invalid="true"], [data-submitted], .cck-radio-group[data-invalid]'),
+      ).toBeNull();
+      await user().click(part('confirm'));
+      await waitFor(() => {
+        expect(error()).toBe('This field is required.');
+      });
+      expect(dialog.querySelector('.cck-form-field[data-invalid][data-submitted]')).not.toBeNull();
+      if (type !== 'checkbox-group') expect(dialog.querySelector('[aria-invalid="true"]')).not.toBeNull();
+    },
+  );
+
   it('row 3 and 9: a text from validate is the error, and typing clears it', async () => {
     const { ref } = await open({
       type: 'input',

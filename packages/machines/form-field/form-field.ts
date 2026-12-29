@@ -113,7 +113,7 @@ export function isSameFormFieldControlState(
 
 /**
  * The `for` a Label renders by default: the id of the control the field holds. A control that is a group of
- * controls has no `for`, because a `div` cannot be labelled that way; the group points at the Label instead
+ * controls has no `for`, because a `div` cannot be labeled that way; the group points at the Label instead
  * (`aria-labelledby`).
  *
  * @param control - What the control reported to the field; leave it out while no control is registered.
