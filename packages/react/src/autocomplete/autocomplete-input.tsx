@@ -123,7 +123,9 @@ function AutocompleteInputImpl({ render, ref, ...rest }: AutocompleteInputProps)
         setFocused(true);
       },
       onBlur: (event: FocusEvent<HTMLInputElement>) => {
-        if (!isFocusOutHeld()) input.onBlur(event.nativeEvent);
+        // The browser can take the focus before the Root knows that its fieldset is disabled. No user left the list.
+        if (event.currentTarget.matches(':disabled')) context.setOpenQuietly(false);
+        else if (!isFocusOutHeld()) input.onBlur(event.nativeEvent);
         setFocused(false);
         setTouched();
       },

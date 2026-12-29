@@ -164,7 +164,8 @@ function ChipListImpl<T extends ChipListEntry = string>({
   );
 
   const isDisabled = disabled === true || participation.fieldsetDisabled;
-  const [focused, setFocused] = useFocusedFact(field, isDisabled, rootElement);
+  // A removed chip can hold the focus. The text box takes it, or the visit ends when the text box cannot.
+  const [focused, setFocused] = useFocusedFact(field, isDisabled, rootElement, undefined, true);
 
   const parts = getChipListProps(
     {

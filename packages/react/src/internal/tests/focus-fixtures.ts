@@ -22,8 +22,9 @@ export function withUnheardBlur(task: () => void): void {
 }
 
 /**
- * Takes the focus to the page while React hears nothing, as the browser does with an element that was just locked. jsdom
- * does not blur a locked element, so another element takes the focus and is removed.
+ * Takes the focus to the page while React hears nothing: Firefox and WebKit send no event when a commit disables the
+ * focused element and moves it in the document. jsdom does not blur a locked element, so another element takes the
+ * focus and is removed.
  */
 export function loseFocusUnheard(): void {
   const other = document.createElement('button');

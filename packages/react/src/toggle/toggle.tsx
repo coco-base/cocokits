@@ -8,6 +8,7 @@ import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useToggleGroupContext } from '../internal/toggle-group-context';
 import { useControllableState } from '../internal/use-controllable-state';
+import { heardBlurProps, useMissedBlur } from '../internal/use-focused-fact';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { useToggleGroupItem } from './use-toggle-group-item';
@@ -73,6 +74,8 @@ function ToggleImpl({
     key: [rest['aria-label'], rest['aria-labelledby']].join('|'),
   });
 
+  useMissedBlur(elementRef);
+
   const facts = group?.facts({ value: itemValue, disabled: isDisabled });
   const parts = getToggleProps({
     element: nativeButton ? 'button' : 'other',
@@ -91,6 +94,7 @@ function ToggleImpl({
     ...themeAttrs,
     ...(nativeButton ? { type: 'button' } : nonNativeButtonProps()),
     ...defined(toReactProps(parts)),
+    ...heardBlurProps,
     // A disabled element that is not a native button gets no click, whoever listens.
     ...(blocked && !nativeButton
       ? {

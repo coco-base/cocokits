@@ -54,6 +54,7 @@ import { useSelectConfig } from './select-config';
 import { SelectNativeError } from './select-native-error';
 import type { SelectRenderProps, SelectRootComponent, SelectRootProps } from './select.types';
 import { useSelectHighlight } from './use-select-highlight';
+import { useSelectLock } from './use-select-lock';
 import { useSelectModel } from './use-select-model';
 import { useListPresence } from '../internal/use-list-presence';
 import { useSelectRegistry } from './use-select-registry';
@@ -202,14 +203,20 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
   const [focused, setFocused] = useFocusedFact(field, isDisabled, triggerRef);
   const interactive = isInteractive(isDisabled, readOnly, field);
   const isOpen = model.open && interactive;
-  // No user caused the close by a lock, so nobody is told; the list does not open again by itself when the lock ends.
-  useIsomorphicLayoutEffect(() => {
-    if (!interactive) setOpenQuietly(false);
-  }, [interactive, setOpenQuietly]);
   const same = (a: T | null, b: T | null): boolean =>
     isItemEqualToValue && a !== null && b !== null ? isItemEqualToValue(a, b) : Object.is(a, b);
   const registry = useSelectRegistry<T | null>(isOpen, same);
   const presence = useListPresence(isOpen);
+  useSelectLock({
+    locked: !interactive,
+    disabled: isDisabled,
+    field,
+    triggerRef,
+    contentRef: presence.contentRef,
+    setOpen: setOpenQuietly,
+    setFocused,
+    setTouched,
+  });
 
   const entries = normalizeItems(items);
   // The text of the option that holds the value, from the open list or the closed one, which is off the document.
@@ -331,6 +338,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     isLayerActive: () => layerActiveRef.current,
     begin,
     onFocusChange: setFocused,
+    setOpenQuietly,
     onTouched: () => {
       setTouched(true);
     },

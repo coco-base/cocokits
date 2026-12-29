@@ -9,6 +9,7 @@ import { renderChoiceRoot } from '../internal/render-choice-root';
 import { machineInputProps, useCheckedState } from '../internal/use-checked-state';
 import { useRadioGroupContext } from '../internal/radio-group-context';
 import { choiceInputReserved } from '../internal/use-choice-control';
+import { heardBlurProps, useMissedBlur } from '../internal/use-focused-fact';
 import { useMergedRef } from '../internal/use-merged-ref';
 import type { RadioProps, RadioState } from './radio.types';
 import { radioCheckedModel, useRadioGroupItem } from './use-radio-group-item';
@@ -52,6 +53,7 @@ function RadioImpl({
     elementRef,
     submitted: model.participation.submitted,
   });
+  useMissedBlur(elementRef);
   const parts = getRadioProps({
     checked: model.checked,
     id: id === undefined || id === '' ? generatedId : id,
@@ -75,6 +77,7 @@ function RadioImpl({
                   ...machineInputProps(parts.input),
                   ...model.inputProps,
                   form: item.form,
+                  ...heardBlurProps,
                   onFocus: model.readFromDom,
                   onBlur: model.readFromDom,
                 },

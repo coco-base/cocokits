@@ -27,6 +27,8 @@ export interface AutocompleteModel<T> {
   readonly open: boolean;
   /** Changes the open state and reports it through `onOpenChange`. */
   readonly setOpen: (next: boolean) => void;
+  /** Changes the open state the Autocomplete keeps itself, without a report; a controlled `open` stays. */
+  readonly setOpenQuietly: (next: boolean) => void;
 }
 
 /**
@@ -71,7 +73,7 @@ export function useAutocompleteModel<T, M extends boolean>(
     },
     name: '<Autocomplete.Root inputValue>',
   });
-  const [open, setOpen] = useControllableState<boolean, undefined>({
+  const [open, setOpen, setOpenQuietly] = useControllableState<boolean, undefined>({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: (next) => {
@@ -89,5 +91,6 @@ export function useAutocompleteModel<T, M extends boolean>(
     mountText,
     open,
     setOpen: (next) => void setOpen(next, undefined),
+    setOpenQuietly,
   };
 }

@@ -116,7 +116,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
     inputRef,
     'This Autocomplete gets no generated id and no description from the field, and its state does not reach the field.',
   );
-  const { setValue, setText, mountValue, mountText } = model;
+  const { setValue, setText, setOpenQuietly, mountValue, mountText } = model;
   const participation = useFormParticipation({
     elementRef: inputRef,
     getValue: () => model.text,
@@ -141,6 +141,10 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
   const isReadOnly = readOnly === true || own.readOnly;
   const interactive = ![isDisabled, isReadOnly, field?.own.disabled, field?.own.readOnly].some(Boolean);
   const isOpen = model.open && interactive;
+  // No user caused the close by a lock, so nobody is told; the list does not open again by itself when the lock ends.
+  useIsomorphicLayoutEffect(() => {
+    if (!interactive) setOpenQuietly(false);
+  }, [interactive, setOpenQuietly]);
   const same = (a: T, b: T): boolean => (isItemEqualToValue ? isItemEqualToValue(a, b) : Object.is(a, b));
   const registry = useAutocompleteRegistry<T>(isOpen);
   const presence = useListPresence(isOpen);
@@ -295,6 +299,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
     setInputAria,
     reportInputField,
     setFocused,
+    setOpenQuietly,
     setTouched: setTouchedTrue,
     holdFocusOut,
     isFocusOutHeld,
