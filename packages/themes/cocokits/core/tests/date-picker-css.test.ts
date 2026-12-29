@@ -26,6 +26,14 @@ describe('date-picker theme: the parts of the picker', () => {
     expect(declarationsOf(css, '.cck-date-picker:has(> .cck-date-picker__separator)')).toContain('flex-wrap: wrap');
   });
 
+  it('gives a range the space of one line above and below, so its first line keeps off the border', () => {
+    const rule = declarationsOf(css, '.cck-date-picker:has(> .cck-date-picker__separator)') ?? '';
+    expect(rule).toMatch(/padding-block: max\(\s*0px,/);
+    for (const name of ['height', 'border-width', 'trigger-size']) {
+      expect(rule, name).toContain(`var(--cck-date-picker-${name})`);
+    }
+  });
+
   it('keeps a token space between the last field and the trigger, also in a box as wide as its content', () => {
     const rule = declarationsOf(css, '.cck-date-picker__field:not(:has(~ .cck-date-picker__field))');
     expect(rule).toContain('margin-inline-end: var(--cck-date-picker-trigger-gap)');
