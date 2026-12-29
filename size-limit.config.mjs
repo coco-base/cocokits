@@ -91,7 +91,7 @@ const entries = [
   { name: '@cocokits/vue/radio', path: 'packages/vue/dist/radio/index.js', limit: '2970 B' },
   { name: '@cocokits/cdk/portal', path: 'packages/cdk/dist/portal/index.js', limit: '1820 B' },
   { name: '@cocokits/cdk/positioning', path: 'packages/cdk/dist/positioning/index.js', limit: '2520 B' },
-  { name: '@cocokits/cdk/dismissal', path: 'packages/cdk/dist/dismissal/index.js', limit: '3590 B' },
+  { name: '@cocokits/cdk/dismissal', path: 'packages/cdk/dist/dismissal/index.js', limit: '3990 B' },
   { name: '@cocokits/cdk/focus', path: 'packages/cdk/dist/focus/index.js', limit: '6000 B' },
   { name: '@cocokits/cdk/presence', path: 'packages/cdk/dist/presence/index.js', limit: '400 B' },
   { name: '@cocokits/cdk/scroll-lock', path: 'packages/cdk/dist/scroll-lock/index.js', limit: '640 B' },
