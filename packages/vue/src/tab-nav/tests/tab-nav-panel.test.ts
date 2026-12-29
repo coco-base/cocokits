@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
-import { cleanup, screen } from '@testing-library/vue';
+import { cleanup, render, screen } from '@testing-library/vue';
 import { defineComponent, h, nextTick, ref, type VNode } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { provideDirection } from '@cocokits/vue-core';
@@ -102,6 +102,24 @@ describe('TabNav panel mode', () => {
     await nextTick();
     expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('nowhere');
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('has-active-link'));
+  });
+
+  it.each(['open', 'closed'] as const)('looks for the label in its own %s shadow root', async (mode) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const root = document.body.appendChild(document.createElement('div')).attachShadow({ mode });
+    const container = document.createElement('div');
+    root.append(container);
+    const panel = (): VNode => h(TabNavPanel, { id: 'p' }, () => 'x');
+    const view = render(() => [h('span', { id: 'p-tab' }, 'Profile'), panel()], { container });
+    await nextTick();
+    expect(root.querySelector('[role="tabpanel"]')).not.toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    view.unmount();
+    // An id does not reach into a shadow root, so this label names nothing.
+    document.body.appendChild(document.createElement('span')).id = 'p-tab';
+    render(() => [panel()], { container });
+    await nextTick();
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it('keeps an author link id in panel mode', async () => {

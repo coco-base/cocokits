@@ -1,6 +1,6 @@
 'use client';
 
-import { isValidElement, useEffect, type ReactElement, type Ref } from 'react';
+import { isValidElement, useEffect, useRef, type ReactElement, type Ref } from 'react';
 import { getTabNavProps, tabNavAnatomy } from '@cocokits/machines/tab-nav';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { isDevelopment } from '../internal/dev';
@@ -20,15 +20,19 @@ function TabNavPanelImpl({ id, hasActiveLink = true, render, ref, children, ...r
   const themeAttrs = useThemeAttrs(tabNavAnatomy).panel;
   const panel = getTabNavProps({ panelId: id }).panel({ id, hasActiveLink });
   const elementRef = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
-  const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, undefined);
+  const panelRef = useRef<HTMLElement>(null);
+  const mergedRef = useMergedRef<HTMLElement>(ref, elementRef, panelRef);
   const ours = { ...themeAttrs, ...toReactProps(panel), ref: mergedRef };
   const props = mergeProps(ours, { ...withoutEmptyName(withoutReserved(rest, RESERVED)), children });
   const labelledBy = props['aria-labelledby'];
 
-  // After mount: the label must point at an element of the page, or the author forgot `hasActiveLink`.
+  // After mount: the label must point at an element, or the author forgot `hasActiveLink`. An id counts only in its own
+  // document or shadow root.
   useEffect(() => {
     if (!isDevelopment() || typeof labelledBy !== 'string') return;
-    if (!labelledBy.split(/\s+/).every((target) => document.getElementById(target) !== null)) {
+    const root = panelRef.current?.getRootNode() ?? document;
+    const scope = 'getElementById' in root ? (root as Document | ShadowRoot) : document;
+    if (!labelledBy.split(/\s+/).every((target) => scope.getElementById(target) !== null)) {
       console.warn(
         `CocoKits: <TabNav.Panel id="${id}"> is labelled by "${labelledBy}", which matches no element. ` +
           'Set hasActiveLink={false} while no link is active, or give the active link that id.',

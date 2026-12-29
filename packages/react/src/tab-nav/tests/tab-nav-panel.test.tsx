@@ -163,6 +163,31 @@ describe('TabNav.Panel', () => {
     expect(String(warn.mock.calls[0]?.[0])).toContain('hasActiveLink');
   });
 
+  it.each(['open', 'closed'] as const)('looks for the label in its own %s shadow root', (mode) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const root = document.body.appendChild(document.createElement('div')).attachShadow({ mode });
+    const container = (): HTMLElement => {
+      const element = document.createElement('div');
+      root.append(element);
+      return element;
+    };
+    const panel = <TabNav.Panel id="p">x</TabNav.Panel>;
+    render(
+      <>
+        <span id="p-tab">Overview</span>
+        {panel}
+      </>,
+      { container: container() },
+    );
+    expect(root.querySelector('[role="tabpanel"]')).not.toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    cleanup();
+    // An id does not reach into a shadow root, so this label names nothing.
+    document.body.appendChild(document.createElement('span')).id = 'p-tab';
+    render(panel, { container: container() });
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the label of the active link with an empty aria-labelledby', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     render(

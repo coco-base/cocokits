@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, mergeProps, onMounted, useAttrs, watch } from 'vue';
+import { computed, mergeProps, onMounted, useAttrs, useTemplateRef, watch, type ComponentPublicInstance } from 'vue';
 import { getTabNavProps, tabNavAnatomy } from '@cocokits/machines/tab-nav';
 import { isDevelopment, Primitive, useThemeAttrs } from '@cocokits/vue-core';
+import { rootElementOf } from '../internal/root-element';
 import type { TabNavPanelProps } from './tab-nav.types';
 
 defineOptions({ name: 'CckTabNavPanel', inheritAttrs: false });
@@ -34,11 +35,16 @@ const bound = computed(() => {
 });
 const priorityAttrs = ['id', 'role', 'tabindex', 'tabIndex'];
 
-// After mount: the label must point at an element of the page, or the author forgot `hasActiveLink`.
+const panel = useTemplateRef<ComponentPublicInstance>('panel');
+
+// After mount: the label must point at an element, or the author forgot `hasActiveLink`. An id counts only in its own
+// document or shadow root.
 function checkLabel(): void {
   const labelledBy = bound.value['aria-labelledby'];
   if (!isDevelopment() || typeof labelledBy !== 'string') return;
-  if (!labelledBy.split(/\s+/).every((target) => document.getElementById(target) !== null)) {
+  const root = rootElementOf(panel.value)?.getRootNode() ?? document;
+  const scope = 'getElementById' in root ? (root as Document | ShadowRoot) : document;
+  if (!labelledBy.split(/\s+/).every((target) => scope.getElementById(target) !== null)) {
     console.warn(
       `CocoKits: <TabNavPanel id="${props.id}"> is labelled by "${labelledBy}", which matches no element. ` +
         'Set :has-active-link="false" while no link is active, or give the active link that id.',
@@ -50,7 +56,7 @@ watch(() => bound.value['aria-labelledby'], checkLabel, { flush: 'post' });
 </script>
 
 <template>
-  <Primitive v-bind="bound" :as="as" :as-child="asChild" :priority-attrs="priorityAttrs">
+  <Primitive ref="panel" v-bind="bound" :as="as" :as-child="asChild" :priority-attrs="priorityAttrs">
     <slot />
   </Primitive>
 </template>

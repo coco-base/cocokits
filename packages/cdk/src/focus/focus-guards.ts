@@ -67,9 +67,10 @@ function wrapInside(
  * You render the guards: two empty `span` elements with `tabindex="0"`, visually hidden, without `aria-hidden`.
  * Put one before the content and one after it.
  *
- * When the end guard gets focus, Tab goes on to the element after the trigger, in rendered order and across
- * open shadow roots and the closed ones around the trigger. When the start guard gets focus, Shift+Tab goes to the trigger. When no element follows the
- * trigger, focus is removed from the page. Inside a modal dialog that holds the trigger, Tab wraps to the start of the dialog.
+ * When the end guard gets focus, Tab goes on to the element after the trigger, in rendered order. It crosses open shadow
+ * roots, and the closed ones around the trigger. When the start guard gets focus, Shift+Tab goes to the trigger. When no
+ * element follows the trigger, focus is removed from the page. Inside a modal dialog that holds the trigger, Tab wraps
+ * to the start of the dialog.
  *
  * With `loop`, Tab and Shift+Tab wrap inside the content instead.
  *
