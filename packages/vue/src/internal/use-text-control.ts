@@ -18,6 +18,7 @@ import type {
 import { hasAccessibleName } from '@cocokits/utils';
 import { useFormFieldContext } from './form-field-context';
 import { useFieldControl } from './use-field-control';
+import { useFocusedFact } from './use-focused-fact';
 
 /** The props the Input and the Textarea share; the composable reads them and the component binds the rest. */
 export interface TextControlProps {
@@ -99,7 +100,11 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
   const text = computed(() => toDomText(model.value ?? ''));
   // The text a reset restores, in the DOM's form: a Textarea mounted with CRLF emits LF on reset.
   const mountValue = toDomText(model.value ?? '');
-  const focused = ref(false);
+  const focused = useFocusedFact(
+    elementRef,
+    () => props.disabled === true || participation.fieldsetDisabled.value,
+    field,
+  );
   const touchedState = ref(false);
   const dirtyState = ref(false);
 

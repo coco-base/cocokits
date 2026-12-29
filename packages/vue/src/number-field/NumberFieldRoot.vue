@@ -17,6 +17,7 @@ import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useFieldControl } from '../internal/use-field-control';
+import { useFocusedFact } from '../internal/use-focused-fact';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { useNumberFieldConfig } from './number-field.config';
 import { provideNumberFieldContext } from './number-field.context';
@@ -94,7 +95,7 @@ const rules = computed<NumberFieldRules & NumberFieldSteps>(() => ({
 
 /** The text the user is typing; `null` while the input shows the number. */
 const draft = ref<string | null>(null);
-const focused = ref(false);
+const focused = useFocusedFact(input, () => props.disabled === true || participation.fieldsetDisabled.value, field);
 const touchedState = ref(false);
 const dirtyState = ref(false);
 // The hidden input's `invalid` event (a blocked submit): the field counts as invalid and submitted until the value

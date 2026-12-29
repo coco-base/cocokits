@@ -10,6 +10,7 @@ import {
   useId,
   useSlots,
   useTemplateRef,
+  watch,
   type ComponentPublicInstance,
   type VNode,
 } from 'vue';
@@ -113,6 +114,8 @@ function onFocusout(event: FocusEvent): void {
 
 // The chip leaves while focus is in it: once the update has removed it, focus goes to the target next to its place.
 onBeforeUnmount(() => {
+  const element = rootElementOf(root.value);
+  if (element) link?.takeFocus(element);
   if (inList || !focusInside || !place) return;
   const left = place;
   focusInside = false;
@@ -120,6 +123,15 @@ onBeforeUnmount(() => {
     getChipFocusAfterRemove(left)?.focus();
   });
 });
+
+// In a list, before the render that takes the focused remove button away from a chip that was disabled.
+watch(
+  () => parts.value.remove === null,
+  (isGone) => {
+    const button = rootElementOf(root.value)?.querySelector(`:scope > .${chipAnatomy.classes.remove}`);
+    if (isGone && button) link?.takeFocus(button);
+  },
+);
 
 /** The attrs are not reactive, so the template reads them through a function. The machine's facts win. */
 const rootBound = (): Record<string, unknown> =>

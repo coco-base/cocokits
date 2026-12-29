@@ -32,6 +32,7 @@ import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useFieldControl } from '../internal/use-field-control';
+import { useFocusedFact } from '../internal/use-focused-fact';
 import { useFileUploadConfig } from './file-upload.config';
 import { FILE_UPLOAD_KEY } from './file-upload.context';
 import type { FileUploadRootEmits, FileUploadRootProps } from './file-upload.types';
@@ -91,7 +92,7 @@ const root = useTemplateRef<ComponentPublicInstance>('root');
 const element = computed(() => rootElementOf(root.value) as HTMLElement | null);
 const input = shallowRef<HTMLInputElement | null>(null);
 
-const focused = ref(false);
+const focused = useFocusedFact(element, () => props.disabled === true || participation.fieldsetDisabled.value, field);
 // Set when the focus leaves the root; a `touched` you pass wins. A form reset clears it.
 const touchedState = ref(false);
 const dirtyState = ref(false);

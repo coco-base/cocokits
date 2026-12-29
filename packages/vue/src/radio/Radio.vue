@@ -15,6 +15,7 @@ import {
 import { getRadioProps, radioAnatomy } from '@cocokits/machines/radio';
 import { isDevelopment, Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { useDefaultModel } from '../internal/use-default-model';
+import { useLostFocus } from '../internal/use-focused-fact';
 import { boxTree } from '../internal/box-tree';
 import { choiceInputProps, choiceRootAttrs } from '../internal/choice-attrs';
 import { nonEmpty } from '../internal/form-field-context';
@@ -93,6 +94,9 @@ const parts = computed(() => {
     tabIndex: facts?.tabIndex,
   });
 });
+
+// For Firefox and WebKit, when the Radio is disabled and moved in one render. A group around it hears the blur too.
+useLostFocus(inputRef, () => parts.value.input.disabled === true);
 
 let unregister: (() => void) | undefined;
 onMounted(() => {

@@ -39,20 +39,15 @@ import { isEmptyContent, Nodes } from '../internal/own-content';
 import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import { useFieldControl } from '../internal/use-field-control';
+import { useFocusedFact } from '../internal/use-focused-fact';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { createChipCountWarning, drawChips } from './chip-list-drawn';
 import { addChipListPieces, getPastedPieces, isTypedDelimiter } from './chip-list-add';
-import {
-  focusChipAt,
-  getChipPosition,
-  getFocusedRemovePosition,
-  getListChips,
-  getRenderedEntries,
-  hasRemoveButton,
-} from './chip-list-dom';
+import { focusChipAt, getChipPosition, getListChips, getRenderedEntries, hasRemoveButton } from './chip-list-dom';
 import { useChipListSuggestions } from './chip-list-suggestions';
 import { useChipListConfig } from './chip-list.config';
 import type { ChipListEmits, ChipListProps } from './chip-list.types';
+import { useChipListFocus } from './use-chip-list-focus';
 import { useChipListModel } from './use-chip-list-model';
 
 defineOptions({ name: 'CckChipList', inheritAttrs: false });
@@ -124,7 +119,9 @@ const root = useTemplateRef<ComponentPublicInstance>('root');
 const input = shallowRef<HTMLInputElement | null>(null);
 
 const draft = ref('');
-const focused = ref(false);
+const isDisabled = (): boolean => props.disabled === true || participation.fieldsetDisabled.value;
+const element = computed(() => rootElementOf(root.value));
+const focused = useFocusedFact(element, isDisabled, field);
 const touchedState = ref(false);
 const dirtyState = ref(false);
 // The hidden inputs' `invalid` event (a blocked submit): the list counts as invalid and submitted until the value
@@ -167,7 +164,7 @@ const parts = computed(() =>
       id: props.id,
       ariaDescribedBy: props.ariaDescribedby,
       name: props.name,
-      disabled: props.disabled === true || participation.fieldsetDisabled.value,
+      disabled: isDisabled(),
       readOnly: props.readonly,
       required: props.required,
       form: props.form,
@@ -188,10 +185,7 @@ useUnnamedWarning('Chip list', input, {
   fix: 'Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text.',
 });
 
-/** Moves the focus to the text box. */
-function focusInput(): void {
-  input.value?.focus();
-}
+const { focusInput, takeFocus } = useChipListFocus({ input, isDisabled: () => parts.value.control.disabled === true });
 
 /** The root element of the list, once mounted. */
 const listElement = (): HTMLElement | null => rootElementOf(root.value) as HTMLElement | null;
@@ -199,24 +193,16 @@ const listElement = (): HTMLElement | null => rootElementOf(root.value) as HTMLE
 /** The chips as rendered, written or drawn: the keys read what the user sees. */
 const readEntries = (): readonly ChipListEntry[] => getRenderedEntries(listElement());
 
-// The values changed (the parent set them, or the user did): a focused remove button whose chip is gone, would
-// lose the focus with it, so the focus moves to the text box first. A button whose position stays keeps it.
-watch(
-  current,
-  (next) => {
-    rejected.value = false;
-    const position = getFocusedRemovePosition(listElement());
-    if (position >= next.length && !parts.value.control.disabled) focusInput();
-  },
-  { flush: 'pre' },
-);
-// A list that turns read-only takes the buttons out of the tab order: the focus moves to the text box.
+// The values changed: the parent set them, or the user did.
+watch(current, () => {
+  rejected.value = false;
+});
+// A list that turns read-only disables the buttons of its chips. The visit goes on in the text box.
 watch(
   () => parts.value.control.readOnly === true,
   (readOnly) => {
-    if (readOnly && !parts.value.control.disabled && getFocusedRemovePosition(listElement()) >= 0) focusInput();
+    if (readOnly) getListChips(listElement()).forEach(takeFocus);
   },
-  { flush: 'pre' },
 );
 
 /** Syncs the form value once the draft is in the box. */
@@ -316,6 +302,7 @@ const link: ChipListLink = {
   toggle: (chip) => {
     toggleAt(getChipPosition(chip));
   },
+  takeFocus,
 };
 // The chips of the list never move the focus themselves after they leave: the list does.
 provide(CHIP_LIST_LINK_KEY, link);
@@ -346,8 +333,7 @@ function onFocusin(): void {
 }
 
 function onFocusout(event: FocusEvent): void {
-  const container = rootElementOf(root.value);
-  if (event.relatedTarget instanceof Node && container?.contains(event.relatedTarget)) return;
+  if (event.relatedTarget instanceof Node && element.value?.contains(event.relatedTarget)) return;
   focused.value = false;
   touchedState.value = true;
   emit('blur', event);

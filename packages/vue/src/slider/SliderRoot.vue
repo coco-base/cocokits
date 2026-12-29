@@ -30,6 +30,7 @@ import { rootElementOf } from '../internal/root-element';
 import { omit } from '../internal/record';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useFieldControl } from '../internal/use-field-control';
+import { useFocusedFact } from '../internal/use-focused-fact';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { SLIDER_KEY, type SliderThumbGetter } from './slider.context';
 import { useSliderConfig } from './slider.config';
@@ -106,7 +107,6 @@ const model = useDefaultModel(props, 'modelValue', props.defaultValue);
 const inputs: (HTMLInputElement | null)[] = [];
 const firstInput = shallowRef<HTMLInputElement | null>(null);
 const gesture = shallowRef<SliderGesture | null>(null);
-const focused = ref(false);
 const touchedState = ref(false);
 const dirtyState = ref(false);
 // What the thumbs say about themselves; `undefined` until the first one mounts.
@@ -126,6 +126,11 @@ const participation = useFormParticipation({
 });
 
 const rootElement = useTemplateRef<ComponentPublicInstance>('root');
+const focused = useFocusedFact(
+  computed(() => rootElementOf(rootElement.value)),
+  () => props.disabled === true || participation.fieldsetDisabled.value,
+  field,
+);
 const primary = useFieldControl(
   field,
   firstInput,

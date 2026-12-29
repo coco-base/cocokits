@@ -41,12 +41,6 @@ export function focusChipAt(root: HTMLElement | null, position: number): void {
   getListChips(root).at(position)?.querySelector<HTMLElement>('button:not(:disabled)')?.focus();
 }
 
-/** The position of the chip whose remove button has the focus, or `-1`. */
-export function getFocusedRemovePosition(root: HTMLElement | null): number {
-  const active = root?.ownerDocument.activeElement;
-  return getListChips(root).findIndex((chip) => chip.querySelector(`:scope > .${classes.remove}`) === active);
-}
-
 /** Warns in development that the written chips do not match the values in number. */
 export function warnChipCount(values: number, chips: number): void {
   console.warn(

@@ -16,6 +16,8 @@ export interface LockableOpen {
    * locked. `shown` is the state the user sees, when a request before the next render already changed it.
    */
   readonly setOpen: (next: boolean, shown?: boolean) => void;
+  /** Closes as a lock does, for a blur that comes before the overlay knows that its `fieldset` is disabled. */
+  readonly closeQuietly: () => void;
 }
 
 /**
@@ -34,15 +36,19 @@ export function useLockableOpen(props: OpenProps, locked: () => boolean): Lockab
   // The model still holds `true`, but the lock closed the overlay: a write to the model would emit.
   const closedByLock = shallowRef(false);
   const open = computed(() => model.value === true && (props.open === true || !closedByLock.value));
+  const closeQuietly = (): void => {
+    if (model.value === true) closedByLock.value = true;
+  };
   watch(
     locked,
     (isLocked) => {
-      if (isLocked && model.value === true) closedByLock.value = true;
+      if (isLocked) closeQuietly();
     },
     { immediate: true, flush: 'sync' },
   );
   return {
     open,
+    closeQuietly,
     setOpen: (next, shown = open.value) => {
       if ((next && locked()) || next === shown) return;
       const stale = closedByLock.value && model.value === next;

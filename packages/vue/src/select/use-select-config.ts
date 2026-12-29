@@ -84,3 +84,7 @@ function closedNullableItems<T>(
     isNullish(entry.value) ? [{ key: `items-${String(index)}`, value: entry.value, label: entry.label }] : [],
   );
 }
+
+/** A printable key without Ctrl, Meta or Alt; a space opens the list instead. */
+export const isPrintable = (event: KeyboardEvent): boolean =>
+  event.key.length === 1 && event.key !== ' ' && !event.altKey && !event.ctrlKey && !event.metaKey;

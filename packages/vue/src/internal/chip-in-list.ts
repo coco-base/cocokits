@@ -13,6 +13,8 @@ export interface ChipListLink {
   readonly remove: (chip: HTMLElement) => void;
   /** Flips the selected state of the entry at the position of this chip, after the chip has reported it. */
   readonly toggle: (chip: HTMLElement) => void;
+  /** Takes the focus out of a chip, or its remove button, that is about to leave the page. */
+  readonly takeFocus: (part: Element) => void;
 }
 
 /**

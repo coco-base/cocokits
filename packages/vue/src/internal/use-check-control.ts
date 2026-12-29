@@ -8,6 +8,7 @@ import { nonEmpty, useFormFieldContext } from './form-field-context';
 import { declaredInputAttrs } from './record';
 import { useCheckedState } from './use-checked-state';
 import { useFieldControl } from './use-field-control';
+import { useFocusedFact } from './use-focused-fact';
 import { useUnnamedWarning } from './use-unnamed-warning';
 
 /** The parts of a machine call that the composable reads: the root, the input and the report for the field. */
@@ -71,7 +72,6 @@ export function useCheckControl<P extends CheckControlMachine>(
 
   // The input always has an id, because the inner label needs one: the author's, the field's, or a generated one.
   const generatedId = useId();
-  const focused = ref(false);
   const touchedState = ref(false);
   const dirtyState = ref(false);
 
@@ -82,6 +82,9 @@ export function useCheckControl<P extends CheckControlMachine>(
       dirtyState.value = false;
     },
   });
+  const isDisabled = (): boolean =>
+    props.disabled === true || group?.disabled.value === true || participation.fieldsetDisabled.value;
+  const focused = useFocusedFact(inputRef, isDisabled, field);
   const primary = useFieldControl(
     field,
     inputRef,
@@ -97,7 +100,7 @@ export function useCheckControl<P extends CheckControlMachine>(
         id: nonEmpty(props.id) ?? (ids ? undefined : generatedId),
         ariaDescribedBy: props.ariaDescribedby,
         name: props.name ?? group?.name.value,
-        disabled: props.disabled === true || group?.disabled.value === true || participation.fieldsetDisabled.value,
+        disabled: isDisabled(),
         readOnly: props.readonly,
         required: props.required,
         invalid: props.invalid,

@@ -33,6 +33,7 @@ import { formHiddenEntries, formHiddenInputs } from '../internal/form-hidden-inp
 import { liveElementRef } from '../internal/live-element';
 import { omit } from '../internal/record';
 import { useFieldControl } from '../internal/use-field-control';
+import { useFocusedFact } from '../internal/use-focused-fact';
 import { useLockableOpen } from '../internal/use-lockable-open';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import {
@@ -46,7 +47,7 @@ import { rejectSubmit, watchRejectionReset } from './use-rejection-reset';
 import { useSelectHighlight } from './use-select-highlight';
 import { useSelectLeave } from './use-select-leave';
 import { useSelectModel } from './use-select-model';
-import { useClosedNullableItems, useSelectTypeahead } from './use-select-config';
+import { isPrintable, useClosedNullableItems, useSelectTypeahead } from './use-select-config';
 import { useSelectRegistry } from './use-select-registry';
 import { useSelectSearch } from './use-select-search';
 
@@ -132,7 +133,6 @@ const mounted = shallowRef(false);
 const keptClosed = shallowRef(false);
 const layerActive = shallowRef(false);
 const triggerAria = shallowRef<SelectTriggerAria>({ label: undefined, labelledby: undefined, describedby: undefined });
-const focused = ref(false);
 const touched = ref(false);
 const dirty = ref(false);
 // The hidden input's `invalid` event: the trigger shows the state and the browser's message until the value changes.
@@ -162,20 +162,22 @@ const participation = useFormParticipation({
 });
 
 const isDisabled = computed(() => props.disabled === true || participation.fieldsetDisabled.value);
+const focused = useFocusedFact(triggerElement, () => isDisabled.value, field);
 const interactive = computed(
   () => ![isDisabled.value, props.readonly, field?.own.value.disabled, field?.own.value.readOnly].some(Boolean),
 );
-const { open: openState, setOpen } = useLockableOpen(props, () => !interactive.value);
+const { open: openState, setOpen, closeQuietly } = useLockableOpen(props, () => !interactive.value);
 const isOpen = computed(() => openState.value && interactive.value);
 const { registry, items, registerItem, closed, registerClosedItem } = useSelectRegistry<T>(isOpen);
 // A closed list holds no items; a Select that can select a nullish option still needs the one it shows.
 const nullableClosed = useClosedNullableItems(() => config.value.canSelectNullableOptions === true, closed, entries);
-const leave = useSelectLeave({ triggerElement, contentElement, touched, emit });
 const { query, searchElement, focusTrigger, focusTriggerSoon } = useSelectSearch({
   isOpen,
   filter: () => props.filter === true,
   triggerElement,
 });
+const isLeft = (): boolean => isDisabled.value || field?.own.value.disabled === true;
+const leave = useSelectLeave({ triggerElement, contentElement, touched, emit, interactive, isLeft, focusTrigger });
 
 /** The text of the option of a value, as it registered itself, open or closed; none while it has no text. */
 function optionText(value: T): string | undefined {
@@ -299,10 +301,6 @@ useUnnamedWarning(field ? 'Select in a FormField' : 'Select', triggerElement, {
   fix: 'Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text, to the SelectTrigger.',
 });
 
-/** A printable key without Ctrl, Meta or Alt; a space opens the list instead. */
-const isPrintable = (event: KeyboardEvent): boolean =>
-  event.key.length === 1 && event.key !== ' ' && !event.altKey && !event.ctrlKey && !event.metaKey;
-
 const triggerHandlers: SelectTriggerHandlers = {
   onClick(event) {
     if (labelActivation?.consume()) {
@@ -347,7 +345,9 @@ const triggerHandlers: SelectTriggerHandlers = {
     focused.value = true;
   },
   onBlur(event) {
-    if (!focusOutHeld) parts.value.trigger.onBlur(event);
+    // Chromium can take the focus before the Select knows that its `fieldset` is disabled. No user left the list.
+    if (triggerElement.value?.matches(':disabled')) closeQuietly();
+    else if (!focusOutHeld) parts.value.trigger.onBlur(event);
     typeahead.value.reset();
     focused.value = false;
     leave(event);

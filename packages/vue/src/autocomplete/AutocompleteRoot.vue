@@ -34,6 +34,7 @@ import { useFormFieldContext, type FormFieldContextValue } from '../internal/for
 import { formHiddenEntries, formHiddenInputs } from '../internal/form-hidden-inputs';
 import { liveElementRef } from '../internal/live-element';
 import { useFieldControl } from '../internal/use-field-control';
+import { useFocusedFact } from '../internal/use-focused-fact';
 import { useLockableOpen } from '../internal/use-lockable-open';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { useAutocompleteConfig } from './autocomplete.config';
@@ -135,7 +136,6 @@ const inputAria = shallowRef<AutocompleteInputAria>({
   describedby: undefined,
 });
 const binding = shallowRef<AutocompleteInputBinding | null>(null);
-const focused = ref(false);
 const touched = ref(false);
 const dirty = ref(false);
 const empties = ref(0);
@@ -200,6 +200,12 @@ const participation = useFormParticipation({
 const isDisabled = computed(
   () => props.disabled === true || participation.fieldsetDisabled.value || host.value?.input.disabled === true,
 );
+// A Chip list that hosts the input watches the focus itself.
+const focused = useFocusedFact(
+  inputElement,
+  () => props.disabled === true || participation.fieldsetDisabled.value,
+  field,
+);
 const isReadOnly = computed(() => props.readonly === true || host.value?.input.readonly === true);
 const fieldLocked = computed(
   () => field.value?.own.value.disabled === true || field.value?.own.value.readOnly === true,
@@ -215,7 +221,11 @@ watch(
   },
   { flush: 'post' },
 );
-const { open: openState, setOpen } = useLockableOpen(
+const {
+  open: openState,
+  setOpen,
+  closeQuietly,
+} = useLockableOpen(
   props,
   () =>
     props.disabled === true ||
@@ -425,6 +435,7 @@ provideAutocomplete({
   setFocused: (value: boolean) => {
     focused.value = value;
   },
+  closeQuietly,
   setTouched: () => {
     touched.value = true;
   },

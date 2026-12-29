@@ -23,6 +23,7 @@ import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useFieldControl } from '../internal/use-field-control';
+import { useFocusedFact } from '../internal/use-focused-fact';
 import { useGroupSubmitted } from '../internal/use-group-submitted';
 import type { CheckboxGroupEmits, CheckboxGroupProps } from './checkbox-group.types';
 
@@ -63,7 +64,7 @@ const field = useFormFieldContext();
 const themeAttrs = useThemeAttrs(checkboxGroupAnatomy);
 const root = useTemplateRef<ComponentPublicInstance>('root');
 const element = computed(() => rootElementOf(root.value) as HTMLElement | null);
-const focused = ref(false);
+const focused = useFocusedFact(element, () => props.disabled === true, field);
 // Set when the focus leaves the group; a `touched` you pass wins. A form reset clears it.
 const touchedState = ref(false);
 const dirty = ref(false);

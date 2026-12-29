@@ -17,6 +17,7 @@ import { liveElementRef } from '../internal/live-element';
 import { omit } from '../internal/record';
 import { useToggleGroupContext } from '../internal/toggle-group-context';
 import { useDefaultModel } from '../internal/use-default-model';
+import { useLostFocus } from '../internal/use-focused-fact';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import type { ToggleEmits, ToggleProps } from './toggle.types';
 
@@ -73,6 +74,9 @@ const parts = computed(() =>
   }),
 );
 const isDisabled = computed(() => parts.value.disabled === true || parts.value['aria-disabled'] === 'true');
+
+// For Firefox and WebKit, when the Toggle is disabled and moved in one render. A group around it hears the blur too.
+useLostFocus(element, () => isDisabled.value);
 
 let unregister: (() => void) | undefined;
 onMounted(() => {
