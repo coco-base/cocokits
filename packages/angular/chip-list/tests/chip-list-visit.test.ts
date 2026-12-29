@@ -16,10 +16,26 @@ describe.each(cases)('Chip list whose focused button goes away, $name', (row) =>
     await expectVisit(textbox());
   });
 
-  it('gives the focus to the text box when the list turns read-only', async () => {
-    const { host, expectVisit } = await visitList(row, [A, B], 'Remove B');
+  it.each([
+    ['remove button', [A, B], 'Remove B'],
+    ['content button', [A, toggle], 'B'],
+  ])('gives the focus of a %s to the text box when the list turns read-only', async (_name, entries, button) => {
+    const { host, expectVisit } = await visitList(row, entries, button);
     host.readOnly.set(true);
     await expectVisit(textbox());
+  });
+
+  it('is left when the list of the focused content button is disabled', async () => {
+    const { host, target, settle, expectLeft } = await visitList(row, [A, toggle], 'B');
+    host.disabled.set(true);
+    await settle();
+    expect(target.hasAttribute('disabled')).toBe(true);
+    expect(document.activeElement).not.toBe(textbox());
+    target.removeAttribute('disabled');
+    target.blur();
+    target.setAttribute('disabled', '');
+    await settle();
+    expectLeft();
   });
 
   it('is left when the chip and the list are disabled together', async () => {

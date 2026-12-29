@@ -41,7 +41,7 @@ export interface CckChipListLink {
   remove(chip: HTMLElement): void;
   /** The toggle of a selectable chip was pressed; the chip has emitted `selectedChange` already. */
   toggle(chip: HTMLElement): void;
-  /** The remove button that has the focus is about to go away. The list moves the focus to its text box. */
+  /** The focused button of a chip is about to be removed or disabled. The list moves the focus to its text box. */
   readonly takeFocus: () => void;
 }
 
@@ -230,10 +230,12 @@ export class CckChip {
     const { list } = this;
     if (list) {
       // Runs before the view of the chip updates: the button is still there, so the focus never leaves the list.
+      // A list that is read-only disables the content button too. When only this chip is disabled, that is a leave.
       effect(() => {
-        if (this.parts().remove) return;
-        const button = this.element.querySelector('.' + chipAnatomy.classes.remove);
-        if (button && isFocused(button)) untracked(list.takeFocus);
+        const locked = list.disabled();
+        if (this.parts().remove && !locked) return;
+        const buttons = this.element.querySelectorAll(locked ? 'button' : '.' + chipAnatomy.classes.remove);
+        if (Array.from(buttons).some(isFocused)) untracked(list.takeFocus);
       });
     }
     // The element may be detached already when this runs (an `@if` view), so the place was recorded before.
