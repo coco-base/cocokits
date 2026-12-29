@@ -19,6 +19,7 @@ describe('@cocokits/cdk/focus import safety', () => {
       'makeOutsideInert',
       'moveFocusInFrame',
       'scheduleFocus',
+      'showModalDialog',
       'trackFocusVisible',
       'trackPressStart',
       'whenFocusLeaves',

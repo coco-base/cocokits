@@ -280,6 +280,20 @@ describe('Dialog that is open from the start', () => {
   });
 });
 
+describe('A modal opened from a modal', () => {
+  it('has the browser block the outer dialog again, and leaves no `inert` on it', async () => {
+    const user = userEvent.setup();
+    await render(Nested);
+    await user.click(screen.getByRole('button', { name: 'Outer' }));
+    const outer = await screen.findByRole('dialog', { name: 'outer' });
+    const setAttribute = vi.spyOn(outer, 'setAttribute');
+    await user.click(screen.getByRole('button', { name: 'Inner' }));
+    await screen.findByRole('dialog', { name: 'Inner dialog' });
+    expect(setAttribute).toHaveBeenCalledExactlyOnceWith('inert', '');
+    expect(outer.hasAttribute('inert')).toBe(false);
+  });
+});
+
 describe('Reopen during the exit', () => {
   it('still returns focus to the original opener after the final close', async () => {
     const user = userEvent.setup();

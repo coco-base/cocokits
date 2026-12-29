@@ -21,7 +21,7 @@ import {
 import { IdGenerator, createOverlayOutlet, injectComponentConfig, injectZoneBoundary } from '@cocokits/angular-core';
 import type { ThemeAttrsSignal } from '@cocokits/angular-core';
 import { createDismissLayer, type DismissIntent, type DismissLayer } from '@cocokits/cdk/dismissal';
-import { captureFocusReturn, scheduleFocus, type FocusReturn } from '@cocokits/cdk/focus';
+import { captureFocusReturn, scheduleFocus, showModalDialog, type FocusReturn } from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
 import {
   dialogAnatomy,
@@ -195,10 +195,7 @@ export class CckDialogRoot extends CckDialogOptions {
     getElement: () => this._content(),
     onStateChange: (state) => {
       this._mounted.set(state !== 'unmounted');
-      if (state === 'unmounted') {
-        this.modalState.release();
-        this.flushFocusReturn();
-      }
+      if (state === 'unmounted') this.finishClose();
     },
   });
   /** Set by an open the Trigger made; the next capture reads it: such a dialog returns focus to the Trigger. */
@@ -315,8 +312,9 @@ export class CckDialogRoot extends CckDialogOptions {
       write: () => {
         const [mounted, template, anchor] = [this._mounted(), this._template(), this.anchor()];
         untracked(() => {
+          const dialog = this._modalNow() ? 'modal' : 'non-modal';
           if (mounted && template && anchor)
-            this._portal.attach(template, undefined, anchor, { injector: this.outlet.injector });
+            this._portal.attach(template, undefined, anchor, { injector: this.outlet.injector, dialog });
           else this._portal.detach();
         });
       },
@@ -370,10 +368,7 @@ export class CckDialogRoot extends CckDialogOptions {
       if (untracked(this.open)) return;
       this.modalState.queueReturn(doc, this.openerReturn, this.returnPlace);
       this.openerReturn = null;
-      if (!untracked(this._mounted)) {
-        this.modalState.release();
-        this.flushFocusReturn();
-      }
+      if (!untracked(this._mounted)) this.finishClose();
     };
   }
 
@@ -415,12 +410,12 @@ export class CckDialogRoot extends CckDialogOptions {
 
   /**
    * Refuses an intent. After a refused press on the backdrop focus stays on the element that had it: if the browser
-   * moved it to the dialog itself or out of the dialog, it goes back.
+   * moved it to the dialog itself or out of the dialog, it goes back. The page around a non-modal dialog can take it.
    */
   private refuse(intent: DismissIntent): void {
     intent.preventDefault();
     const dialog = this._content();
-    if (intent.reason !== 'outside-press' || !dialog) return;
+    if (intent.reason !== 'outside-press' || !dialog || !this._modalNow()) return;
     const active = deepActiveOrBody(this.doc);
     if (!containsDeep(dialog, active)) return;
     scheduleFocus(this.doc, () => {
@@ -429,8 +424,12 @@ export class CckDialogRoot extends CckDialogOptions {
     });
   }
 
-  /** Returns focus; with a return still to be captured (the layer has not seen the close yet) the flush comes again. */
-  private flushFocusReturn(): void {
+  /**
+   * The closed modal has left the document: ends the layer and the scroll lock, and returns focus. With a return still
+   * to be captured (the layer has not seen the close yet) the flush comes again.
+   */
+  private finishClose(): void {
+    this.modalState.release();
     this.modalState.flushReturn(this.openerReturn !== null);
   }
 
@@ -451,9 +450,9 @@ export class CckDialogRoot extends CckDialogOptions {
     return config.closePredicate?.(result, config, null) === false;
   }
 
-  /** Opens the native dialog the way this open period asks: `showModal()` or `show()`. */
-  private show(dialog: HTMLDialogElement): void {
-    if (untracked(this._modalNow)) dialog.showModal();
+  /** Opens the native dialog the way this open period asks. After a refused close it stays below the later dialogs. */
+  private show(dialog: HTMLDialogElement, keepOrder = false): void {
+    if (untracked(this._modalNow)) showModalDialog(dialog, { keepOrder });
     else dialog.show();
   }
 
@@ -471,7 +470,7 @@ export class CckDialogRoot extends CckDialogOptions {
     if (!next.open && !final && this.refuses(details)) {
       // A form already closed the native dialog: show it again.
       const dialog = this._content();
-      if (event.type === 'CONTENT.CLOSE' && dialog?.isConnected && !dialog.open) this.show(dialog);
+      if (event.type === 'CONTENT.CLOSE' && dialog?.isConnected && !dialog.open) this.show(dialog, true);
       return false;
     }
     this.beginOpen(next.open, next.reason);

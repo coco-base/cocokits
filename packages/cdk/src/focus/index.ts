@@ -5,6 +5,7 @@ export { closeNativeDialog, moveFocusInFrame } from './frame-focus';
 export { connectFocusGuards } from './focus-guards';
 export type { FocusGuards, FocusGuardsOptions } from './focus-guards';
 export { makeOutsideInert } from './outside-inert';
+export { showModalDialog } from './show-modal-dialog';
 export { trackFocusVisible } from './focus-visible';
 export type { FocusVisibleTracker } from './focus-visible';
 export { scheduleFocus } from './schedule-focus';

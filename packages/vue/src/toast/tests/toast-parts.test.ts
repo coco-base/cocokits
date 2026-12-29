@@ -223,6 +223,32 @@ describe('Toast parts with content', () => {
     }
   });
 
+  it('lets the own ids of the root win over the title and the description, and takes the parts again without them', async () => {
+    const own = ref<string | null | undefined>();
+    const OwnRoot = defineComponent({
+      setup() {
+        const { toasts } = useToastManager();
+        return () =>
+          toasts.value.map((toast) =>
+            h(ToastRoot, { key: toast.id, toast, 'aria-labelledby': own.value, 'aria-describedby': own.value }, () => [
+              h(ToastTitle),
+              h(ToastDescription),
+            ]),
+          );
+      },
+    });
+    stack(handle, { content: () => [h(OwnRoot)] });
+    await flush(20);
+    const root = await open({ id: 'o', title: 'Saved', description: 'Done' });
+    for (const value of [undefined, 'own', '', 'changed', null]) {
+      own.value = value;
+      await nextTick();
+      expect([root.getAttribute('aria-labelledby'), root.getAttribute('aria-describedby')]).toEqual(
+        value ? [value, value] : ['o-title', 'o-description'],
+      );
+    }
+  });
+
   it('shows the text a part is given instead of the text of the toast', async () => {
     const own = {} as Handle;
     stack(own, { content: () => [h(ToastList, { text: 'Custom' })] });

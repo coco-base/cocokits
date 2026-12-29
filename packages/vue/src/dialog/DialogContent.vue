@@ -4,6 +4,7 @@ import {
   getCurrentInstance,
   inject,
   mergeProps,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   provide,
@@ -18,6 +19,7 @@ import {
   closeNativeDialog,
   deepActiveElement,
   scheduleFocus,
+  showModalDialog,
   type FocusReturn,
 } from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
@@ -104,7 +106,7 @@ function onClose(event: Event): void {
   if (!dialog) return;
   scheduleFocus(dialog.ownerDocument, () => {
     if (!ctx.open.value || !dialog.isConnected || dialog.open) return;
-    if (openedModal) dialog.showModal();
+    if (openedModal) showModalDialog(dialog, { keepOrder: true });
     else dialog.show();
   });
 }
@@ -173,6 +175,10 @@ function onDismiss(intent: DismissIntent, modal: boolean, dialog: HTMLDialogElem
   // Focus moving outside is reported as an outside press: the machine knows no other outside cause.
   const reason = intent.reason === 'focus-out' ? 'outside-press' : intent.reason;
   ctx.send({ type: 'CONTENT.DISMISS', reason, event: intent.event });
+  // A tick later, when a parent has answered: a dialog that stayed open returns the focus at its real close.
+  void nextTick(() => {
+    if (ctx.open.value) leftOutside = false;
+  });
 }
 
 /** The dismiss layer and the scroll lock outlive `open`: they end when the closed modal has left the document. */
@@ -275,7 +281,7 @@ onBeforeUnmount(() => {
 function showNative(element: HTMLDialogElement): void {
   leftOutside = false;
   openedModal = ctx.modal.value;
-  if (openedModal) element.showModal();
+  if (openedModal) showModalDialog(element);
   else element.show();
   // The browser has placed focus in the dialog already; preventing the event only stops CocoKits from moving it.
   const focusEvent = new Event('focusScope.autoFocusOnMount', { cancelable: true });
@@ -349,7 +355,11 @@ watch(
 </script>
 
 <template>
-  <Portal :open="ctx.mounted.value" :get-trigger="() => ctx.triggerElement.value ?? opener">
+  <Portal
+    :open="ctx.mounted.value"
+    :get-trigger="() => ctx.triggerElement.value ?? opener"
+    :dialog="ctx.modal.value ? 'modal' : 'non-modal'"
+  >
     <Primitive :ref="setContent" v-bind="bound" as="dialog" :priority-attrs="priorityAttrs">
       <slot />
     </Primitive>

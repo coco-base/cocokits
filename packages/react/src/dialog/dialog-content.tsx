@@ -7,6 +7,7 @@ import {
   closeNativeDialog,
   deepActiveElement,
   scheduleFocus,
+  showModalDialog,
   type FocusReturn,
 } from '@cocokits/cdk/focus';
 import { lockScroll } from '@cocokits/cdk/scroll-lock';
@@ -105,7 +106,7 @@ function DialogContentLayer({
       restoreTo: openedByTrigger.current ? 'trigger' : 'opener',
     });
     if (!dialog.open) {
-      if (modal) dialog.showModal();
+      if (modal) showModalDialog(dialog);
       else dialog.show();
       // The native focusing steps have run: the hook can only keep CocoKits from moving focus elsewhere.
       if (allowsAutoFocus('focus-open', handlers.current.onOpenAutoFocus))
@@ -198,11 +199,13 @@ function DialogContentLayer({
     ...machineProps,
     // The platform closed the dialog (a `<form method="dialog">`). A parent that refuses the change keeps it open.
     onClose: (event: SyntheticEvent<HTMLDialogElement>) => {
+      // The native event does not bubble, but React passes it on from a dialog inside this one.
+      if (event.target !== event.currentTarget) return;
       content.onClose(event.nativeEvent);
       const dialog = event.currentTarget;
       scheduleFocus(dialog.ownerDocument, () => {
         if (!isOpen() || !dialog.isConnected || dialog.open) return;
-        if (modal) dialog.showModal();
+        if (modal) showModalDialog(dialog, { keepOrder: true });
         else dialog.show();
       });
     },
@@ -219,7 +222,7 @@ function DialogContentLayer({
 }
 
 function DialogContentImpl(props: DialogContentProps): ReactElement {
-  const { keepMounted, trigger } = useDialogContext('Dialog.Content');
+  const { keepMounted, trigger, modal } = useDialogContext('Dialog.Content');
   const forceMount = props.forceMount === true;
   // A Trigger registers during the first commit. After it, a Content with no Trigger is a dialog opened from code:
   // its anchor (the container, the modes and the direction come from it) is the element that has focus as it opens.
@@ -237,7 +240,11 @@ function DialogContentImpl(props: DialogContentProps): ReactElement {
     return opener.current;
   };
   return (
-    <Portal open={(keepMounted || forceMount) && (trigger !== null || committed)} getTrigger={getAnchor}>
+    <Portal
+      open={(keepMounted || forceMount) && (trigger !== null || committed)}
+      getTrigger={getAnchor}
+      dialog={modal ? 'modal' : 'non-modal'}
+    >
       <DialogContentLayer {...props} />
     </Portal>
   );
@@ -260,8 +267,9 @@ function keepFocus(dialog: HTMLDialogElement, isOpen: () => boolean): void {
  *
  * Your own `aria-labelledby` and `aria-describedby` win over the Title and the Description.
  *
- * It opens with `showModal()`, or with `show()` when the Root is not `modal`. The overlay container is the open
- * modal dialog that holds the trigger, or else the end of `<body>`.
+ * It opens with `showModal()`, or with `show()` when the Root is not `modal`. A modal dialog renders at the end of
+ * `<body>`, or of the shadow root that holds the trigger. It is never inside another dialog, so it stays open when the
+ * dialog it opened from closes. A dialog that is not modal renders in the open modal dialog, when there is one.
  *
  * A modal dialog makes the rest of the page inert, and Tab moves through its own controls. The browser decides
  * what comes after the last control. The focus starts on an `autofocus` element, or else on the first control.

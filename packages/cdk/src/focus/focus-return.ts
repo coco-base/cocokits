@@ -1,7 +1,10 @@
 import { containsDeep } from '@cocokits/utils';
 import { deepActiveElement } from '../deep-active-element';
+import { openModals } from '../modal-dialog';
+import { liveTrigger } from '../overlay-triggers';
 import { trackInput } from './focus-visible';
 import { dropWaitingMove, moveFocusInFrame } from './frame-focus';
+import { firstFocusIn } from './tabbables';
 
 /** Options of {@link captureFocusReturn}. */
 export interface FocusReturnOptions {
@@ -33,11 +36,15 @@ export interface FocusReturnOptions {
 /** Returns focus to the trigger when an overlay closes. */
 export interface FocusReturn {
   /**
-   * Focuses the trigger or the opener. When it is gone, focus goes to the trigger of the overlay that had focus when
-   * this one opened.
+   * Focuses the trigger or the opener. When it is gone, focus goes to that of an overlay that opened before this one
+   * and closed while this one was open.
    *
    * @remarks
-   * Such an overlay is the menu whose item opened a dialog. When there is none, focus goes to the body of its document.
+   * Such an overlay is the menu whose item opened a dialog, or the dialog that this one replaced. The newest one whose
+   * element takes the focus counts. When there is none, focus goes into the newest open modal dialog, else to the body
+   * of its document.
+   * When this was a modal dialog and a dialog opened over it that stays, focus goes into that dialog.
+   *
    * After a key press it asks the browser to show the focus ring; otherwise the browser decides.
    * The page does not scroll, because the user may have scrolled while the overlay closed. It scrolls only to a `place`.
    *
@@ -66,8 +73,14 @@ interface Pending {
   /** The order of the capture; an overlay opened from this one has a higher one. */
   readonly order: number;
   readonly getContent: () => Element | null;
-  /** Gives it the return that stands for its own when its target is gone. */
-  readonly standIn: (focus: (ring: boolean) => boolean) => void;
+  /** Its own target, or `null` when that is not in the document. */
+  readonly getTarget: () => HTMLElement | null;
+  /** Whether the app chose the target. The page scrolls only to such a place. */
+  readonly isPlace: () => boolean;
+  /** The overlays that opened before this one and closed while it was open: their targets stand for its own. */
+  readonly standIns: Set<Pending>;
+  /** The modal dialogs that were open when it opened: they blocked it, so it may not have taken the focus. */
+  readonly blockedBy: ReadonlySet<Pending>;
 }
 
 const pendingReturns = new WeakMap<Document, Set<Pending>>();
@@ -80,18 +93,45 @@ function pendingIn(doc: Document): Set<Pending> {
 }
 
 /**
- * The overlay that has focus now and was opened while this one was open, such as a dialog that an item of this menu
- * opened. Pending returns whose content left the document are dropped: they can never hold focus again.
+ * Lets the target of a closing overlay stand for the targets of the overlays opened after it, such as a dialog that an
+ * item of this menu opened. Pending returns whose content left the document are dropped: they can never hold focus again.
  */
-function openedFrom(self: Pending, doc: Document, active: Element): Pending | undefined {
+function standForLater(self: Pending, doc: Document): void {
   const set = pendingIn(doc);
-  let found: Pending | undefined;
   for (const other of set) {
     const content = other.getContent();
     if (content && !content.isConnected) set.delete(other);
-    else if (other.order > self.order && content && containsDeep(content, active)) found = other;
+    else if (other.order > self.order) [self, ...self.standIns].forEach((standIn) => other.standIns.add(standIn));
   }
-  return found;
+}
+
+/**
+ * Focuses the own target, else the newest one among the stand-ins that takes the focus. One that is in the document may
+ * not take it: it can be in a closed dialog that stays there.
+ */
+function focusTarget(self: Pending, doc: Document, ring: boolean): boolean {
+  const before = deepActiveElement(doc);
+  const newestFirst = [...self.standIns].sort((a, b) => b.order - a.order);
+  return [self, ...newestFirst].some((pending) => {
+    focusAfterClose(pending.getTarget(), ring, !pending.isPlace());
+    return deepActiveElement(doc) !== before;
+  });
+}
+
+/** The newest open `<dialog>` that this modal dialog blocked when it opened and that does not go away with it. */
+function laterDialog(self: Pending, doc: Document): HTMLElement | undefined {
+  const own = self.getContent();
+  return [...pendingIn(doc)]
+    .filter((other) => other.blockedBy.has(self))
+    .map((other) => other.getContent() as HTMLElement | null)
+    .findLast((content): content is HTMLDialogElement =>
+      Boolean(
+        content?.isConnected &&
+        content.matches('dialog[open]') &&
+        content.dataset['state'] !== 'closed' &&
+        !(own && containsDeep(own, content)),
+      ),
+    );
 }
 
 /** Whether the user moved focus to a focusable element outside the overlay content. */
@@ -147,24 +187,24 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
   const remembered = options.document ?? first?.ownerDocument ?? options.getContent?.()?.ownerDocument ?? null;
   const before = captureOpener(remembered);
   const opener = options.restoreTo === 'opener' ? before : null;
+  // Notes what is around it now: the overlay that holds it can be gone before the next host asks.
+  liveTrigger(opener ?? first);
   let chosen: HTMLElement | null | undefined;
-  const getTarget = (): HTMLElement | null => (chosen === undefined ? (opener ?? options.getTrigger()) : chosen);
+  const getChosenOrOwn = (): HTMLElement | null => (chosen === undefined ? (opener ?? options.getTrigger()) : chosen);
   let destroyed = false;
   const input = remembered ? trackInput(remembered) : null;
-  let standIn: (ring: boolean) => boolean = () => false;
-  /** Focuses the target when it is still in the document, else what stands for it. Returns whether there was one. */
-  const focusTarget = (ring: boolean): boolean => {
-    const target = getTarget();
-    if (!target?.isConnected) return standIn(ring);
-    focusAfterClose(target, ring, chosen === undefined);
-    return true;
-  };
   const self: Pending = {
     order: (captures += 1),
     getContent: () => options.getContent?.() ?? null,
-    standIn: (focus) => {
-      standIn = focus;
+    getTarget: () => {
+      const target = getChosenOrOwn();
+      return target?.isConnected ? target : null;
     },
+    isPlace: () => chosen !== undefined,
+    standIns: new Set(),
+    blockedBy: new Set(
+      remembered && [...pendingIn(remembered)].filter((other) => other.getContent()?.matches(':modal')),
+    ),
   };
   if (remembered) {
     dropWaitingMove(remembered);
@@ -180,21 +220,28 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
       chosen = place;
       const ring = input?.last === 'keyboard';
       settle();
-      const doc = getTarget()?.ownerDocument ?? remembered;
+      const doc = getChosenOrOwn()?.ownerDocument ?? remembered;
       if (!doc) return;
+      standForLater(self, doc);
       const active = deepActiveElement(doc);
-      // A native dialog that closes gives the focus back to the element before it: the user did not move it there.
-      const given = chosen != null && active === before;
-      if (!given && movedAway(doc, active, self.getContent())) {
-        // The focus is in an overlay opened from this one: when its own target goes, this target stands for it.
-        if (active) openedFrom(self, doc, active)?.standIn(focusTarget);
-        return;
-      }
+      // A form that closes a native dialog gives the focus back to the element before it: the user did not move it.
+      const given = place != null && before !== null && active === before && !containsDeep(place, active);
+      if (!given && movedAway(doc, active, self.getContent())) return;
       moveFocusInFrame(doc.body, () => {
-        if (focusTarget(ring)) return;
-        // The body is not focusable by itself: blur what still has focus so the document falls back to it.
-        (deepActiveElement(doc) as HTMLElement | null)?.blur();
-        doc.body.focus({ preventScroll: true });
+        // A dialog that is not modal cannot take the focus while this one still blocks the page, and it closes when
+        // the focus goes to an element outside it.
+        let dialog = laterDialog(self, doc);
+        if (!dialog) {
+          if (focusTarget(self, doc, ring) || given) return;
+          // An open modal dialog blocks everything outside it, so the focus belongs in the newest one.
+          dialog = openModals(doc).at(-1);
+        }
+        if (dialog) focusAfterClose(firstFocusIn(dialog), ring);
+        else {
+          // The body is not focusable by itself: blur what still has focus so the document falls back to it.
+          (deepActiveElement(doc) as HTMLElement | null)?.blur();
+          doc.body.focus({ preventScroll: true });
+        }
       });
     },
     destroy() {

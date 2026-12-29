@@ -243,15 +243,18 @@ describe('closeNativeDialog', () => {
     return { dialog, inertAtClose };
   }
 
-  it('keeps the browser from focusing in the frame while the user is in the page around it', () => {
-    const { around, inner } = mountPage();
-    around.focus();
-    setFocused(document);
-    const { dialog, inertAtClose } = mountDialog(inner);
-    closeNativeDialog(dialog);
-    expect(inertAtClose).toEqual([true]);
-    expect(inner.body.hasAttribute('inert')).toBe(false);
-  });
+  it.each(['the page around the frame', 'the frame'])(
+    'keeps the browser from focusing while the focus is in %s',
+    (where) => {
+      const { around, inner } = mountPage();
+      around.focus();
+      setFocused(document, ...(where === 'the frame' ? [inner] : []));
+      const { dialog, inertAtClose } = mountDialog(inner);
+      closeNativeDialog(dialog);
+      expect(inertAtClose).toEqual([true]);
+      expect(inner.body.hasAttribute('inert')).toBe(false);
+    },
+  );
 
   it('keeps the inert body of the author', () => {
     const { around, inner } = mountPage();
@@ -262,12 +265,22 @@ describe('closeNativeDialog', () => {
     expect(inner.body.hasAttribute('inert')).toBe(true);
   });
 
-  it('only closes the dialog when the frame has the focus', () => {
-    const { frame, inner } = mountPage();
-    frame.focus();
-    setFocused(document, inner);
-    const { dialog, inertAtClose } = mountDialog(inner);
+  it('keeps the browser from focusing in the modal dialog below, which an inert page does not block', () => {
+    const { around, inner } = mountPage();
+    around.focus();
+    setFocused(document);
+    const below = inner.createElement('dialog');
+    below.setAttribute('open', '');
+    // jsdom has no top layer.
+    vi.spyOn(below, 'matches').mockImplementation((selector: string) => selector === ':modal');
+    inner.body.append(below);
+    const { dialog } = mountDialog(inner);
+    let inertAtClose = false;
+    dialog.close = () => {
+      inertAtClose = below.hasAttribute('inert');
+    };
     closeNativeDialog(dialog);
-    expect(inertAtClose).toEqual([false]);
+    expect(inertAtClose).toBe(true);
+    expect(below.hasAttribute('inert')).toBe(false);
   });
 });

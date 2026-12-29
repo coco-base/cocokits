@@ -115,14 +115,15 @@ describe('Dialog scroll lock', () => {
 });
 
 describe('Dialog nesting', () => {
-  it('opens a dialog from a dialog inside the outer one; Escape closes the inner only, focus goes back to its trigger and the lock stays', async () => {
+  it('opens a dialog from a dialog next to the outer one; Escape closes the inner only, focus goes back to its trigger and the lock stays', async () => {
     const user = userEvent.setup();
     render(<NestedDialogs />);
     await user.click(button('Outer'));
     const outer = screen.getByRole('dialog', { name: 'Outer dialog' });
     await user.click(button('Inner'));
     const inner = screen.getByRole('dialog', { name: 'Inner dialog' });
-    expect(outer.contains(inner)).toBe(true);
+    expect(outer.contains(inner)).toBe(false);
+    expect(inner.closest('[popover]')?.parentElement).toBe(document.body);
     await user.keyboard('{Escape}');
     await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'Inner dialog' })).toBeNull();

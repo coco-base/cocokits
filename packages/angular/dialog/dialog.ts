@@ -40,7 +40,7 @@ import { serviceThemeOptions } from './dialog-theme-options';
  *
  * The opened component reads the data with `inject(CCK_DIALOG_DATA)` and the ref with `inject(CckDialogRef)`. A template gets the data as its `let-` value and the ref as `let-dialogRef="dialogRef"`.
  *
- * @remarks The dialog shows in the overlay container. That is an open modal dialog that holds the focused element, or else the end of `<body>`. So a dialog opened from a dialog sits inside it.
+ * @remarks The dialog shows at the end of `<body>`, or of the shadow root that holds the focused element. It is never inside another dialog, so you can close a dialog and open the next one in the same handler.
  *
  * Provide `CckDialog` in the `providers` of a component to close the dialogs of that component when it is destroyed. It shares `openDialogs`, `afterOpened` and `afterAllClosed` with the nearest parent `CckDialog`.
  *

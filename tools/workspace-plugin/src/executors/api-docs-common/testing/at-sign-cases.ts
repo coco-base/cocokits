@@ -39,45 +39,45 @@ export const SOURCE_ROWS: readonly PackageRow[] = [
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/dialog/dialog.types.ts:323',
+    name: 'vue/dialog/dialog.types.ts:326',
     file: 'packages/vue/src/dialog/dialog.types.ts',
-    line: 323,
+    line: 326,
     comment:
       '/**\n * Emits before Escape closes the dialog, with the keydown event. Call `preventDefault()` to keep the dialog open.\n *\n * A Close part still closes it. So does a press on the backdrop of a modal dialog. The trigger closes a dialog that\n * is not modal.\n *\n * @example\n * <DialogContent @escape-key-down="(event) => saving && event.preventDefault()">...</DialogContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example: '<DialogContent @escape-key-down="(event) => saving && event.preventDefault()">...</DialogContent>',
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/dialog/dialog.types.ts:336',
+    name: 'vue/dialog/dialog.types.ts:339',
     file: 'packages/vue/src/dialog/dialog.types.ts',
-    line: 336,
+    line: 339,
     comment:
       '/**\n * Emits before a press outside the dialog closes it. The `detail.originalEvent` of the event is the press. Call\n * `preventDefault()` to keep the dialog open.\n *\n * A modal dialog emits it for a press on the backdrop. A non-modal dialog emits it for a press anywhere outside.\n *\n * @example\n * <DialogContent @pointer-down-outside="(event) => event.preventDefault()">...</DialogContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example: '<DialogContent @pointer-down-outside="(event) => event.preventDefault()">...</DialogContent>',
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/dialog/dialog.types.ts:349',
+    name: 'vue/dialog/dialog.types.ts:352',
     file: 'packages/vue/src/dialog/dialog.types.ts',
-    line: 349,
+    line: 352,
     comment:
       '/**\n * Emits before the focus moving outside closes a dialog that is not `modal`. The `detail.originalEvent` of the\n * event is the focus event. Call `preventDefault()` to keep the dialog open.\n *\n * A modal dialog never emits it, because the focus never leaves it.\n *\n * @example\n * <DialogContent @focus-outside="(event) => event.preventDefault()">...</DialogContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example: '<DialogContent @focus-outside="(event) => event.preventDefault()">...</DialogContent>',
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/dialog/dialog.types.ts:360',
+    name: 'vue/dialog/dialog.types.ts:363',
     file: 'packages/vue/src/dialog/dialog.types.ts',
-    line: 360,
+    line: 363,
     comment:
       '/**\n * Emits after `pointerDownOutside` or `focusOutside`, with the same event, before the dialog closes. Call\n * `preventDefault()` to keep the dialog open.\n *\n * @example\n * <DialogContent @interact-outside="(event) => dirty && event.preventDefault()">...</DialogContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example: '<DialogContent @interact-outside="(event) => dirty && event.preventDefault()">...</DialogContent>',
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/dialog/dialog.types.ts:373',
+    name: 'vue/dialog/dialog.types.ts:376',
     file: 'packages/vue/src/dialog/dialog.types.ts',
-    line: 373,
+    line: 376,
     comment:
       '/**\n * Emits right after the dialog is shown, when the browser has moved the focus into it. Call `preventDefault()` to\n * keep the component from moving the focus again.\n *\n * The focus the browser moved stays. Move the focus in your listener to choose the element.\n *\n * @example\n * <DialogContent @open-auto-focus="(event) => { event.preventDefault(); nameInput?.focus(); }">...</DialogContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example:
@@ -85,9 +85,9 @@ export const SOURCE_ROWS: readonly PackageRow[] = [
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/dialog/dialog.types.ts:384',
+    name: 'vue/dialog/dialog.types.ts:387',
     file: 'packages/vue/src/dialog/dialog.types.ts',
-    line: 384,
+    line: 387,
     comment:
       '/**\n * Emits before the focus returns to the element that had it when the dialog opened. That is the trigger, or the\n * opener of a dialog without a trigger. Call `preventDefault()` to skip the return and move the focus yourself.\n *\n * @example\n * <DialogContent @close-auto-focus="(event) => { event.preventDefault(); searchInput?.focus(); }">...</DialogContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example:
@@ -105,45 +105,45 @@ export const SOURCE_ROWS: readonly PackageRow[] = [
     others: [],
   },
   {
-    name: 'vue/popover/popover.types.ts:237',
+    name: 'vue/popover/popover.types.ts:238',
     file: 'packages/vue/src/popover/popover.types.ts',
-    line: 237,
+    line: 238,
     comment:
       '/**\n * Emits before Escape closes the popover, with the keydown event. Call `preventDefault()` to keep the popover open.\n *\n * A Close part, a press outside, moving the focus away and the trigger still close it.\n *\n * @example\n * <PopoverContent @escape-key-down="(event) => saving && event.preventDefault()">...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example: '<PopoverContent @escape-key-down="(event) => saving && event.preventDefault()">...</PopoverContent>',
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/popover/popover.types.ts:248',
+    name: 'vue/popover/popover.types.ts:249',
     file: 'packages/vue/src/popover/popover.types.ts',
-    line: 248,
+    line: 249,
     comment:
       '/**\n * Emits before a press outside closes the popover. The `detail.originalEvent` of the event is the press. Call\n * `preventDefault()` to keep the popover open.\n *\n * @example\n * <PopoverContent @pointer-down-outside="(event) => event.preventDefault()">...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example: '<PopoverContent @pointer-down-outside="(event) => event.preventDefault()">...</PopoverContent>',
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/popover/popover.types.ts:259',
+    name: 'vue/popover/popover.types.ts:260',
     file: 'packages/vue/src/popover/popover.types.ts',
-    line: 259,
+    line: 260,
     comment:
       '/**\n * Emits before the focus moving outside closes the popover. The `detail.originalEvent` of the event is the focus\n * event. Call `preventDefault()` to keep the popover open.\n *\n * @example\n * <PopoverContent @focus-outside.prevent>...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example: '<PopoverContent @focus-outside.prevent>...</PopoverContent>',
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/popover/popover.types.ts:270',
+    name: 'vue/popover/popover.types.ts:271',
     file: 'packages/vue/src/popover/popover.types.ts',
-    line: 270,
+    line: 271,
     comment:
       '/**\n * Emits after `pointerDownOutside` or `focusOutside`, with the same event, before the popover closes. Call\n * `preventDefault()` to keep the popover open.\n *\n * @example\n * <PopoverContent @interact-outside="(event) => dirty && event.preventDefault()">...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example: '<PopoverContent @interact-outside="(event) => dirty && event.preventDefault()">...</PopoverContent>',
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/popover/popover.types.ts:281',
+    name: 'vue/popover/popover.types.ts:282',
     file: 'packages/vue/src/popover/popover.types.ts',
-    line: 281,
+    line: 282,
     comment:
       '/**\n * Emits before the focus moves into the popover on open. Call `preventDefault()` to keep the focus where it is,\n * or to move it yourself.\n *\n * @example\n * <PopoverContent @open-auto-focus="(event) => { event.preventDefault(); nameInput?.focus(); }">...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example:
@@ -151,9 +151,9 @@ export const SOURCE_ROWS: readonly PackageRow[] = [
     others: ['cckSemantic', 'cckParity'],
   },
   {
-    name: 'vue/popover/popover.types.ts:292',
+    name: 'vue/popover/popover.types.ts:293',
     file: 'packages/vue/src/popover/popover.types.ts',
-    line: 292,
+    line: 293,
     comment:
       '/**\n * Emits before the focus returns to the trigger on close. Call `preventDefault()` to skip the return and move the\n * focus yourself.\n *\n * @example\n * <PopoverContent @close-auto-focus="(event) => { event.preventDefault(); search?.focus(); }">...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example:

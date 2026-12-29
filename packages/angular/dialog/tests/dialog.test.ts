@@ -331,14 +331,15 @@ describe('Dialog', () => {
   });
 
   describe('nesting', () => {
-    it('opens a dialog from a dialog inside the outer one; Escape closes the inner only and focus goes back to its trigger', async () => {
+    it('opens a dialog from a dialog next to the outer one; Escape closes the inner only and focus goes back to its trigger', async () => {
       const user = userEvent.setup();
       await render(NESTED_DIALOGS, { imports });
       await user.click(screen.getByRole('button', { name: 'Outer' }));
       const outer = await screen.findByRole('dialog', { name: 'Outer dialog' });
       await user.click(screen.getByRole('button', { name: 'Inner' }));
       const inner = await screen.findByRole('dialog', { name: 'Inner dialog' });
-      expect(outer.contains(inner)).toBe(true);
+      expect(outer.contains(inner)).toBe(false);
+      expect(inner.closest('[popover]')?.parentElement).toBe(document.body);
       await user.keyboard('{Escape}');
       await waitFor(() => {
         expect(screen.queryByRole('dialog', { name: 'Inner dialog' })).toBeNull();

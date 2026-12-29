@@ -8,6 +8,12 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+/** jsdom has no `:modal`: this element matches it. */
+function markModal(element: Element): void {
+  const real = element.matches.bind(element) as (selector: string) => boolean;
+  vi.spyOn(element, 'matches').mockImplementation((selector: string) => selector === ':modal' || real(selector));
+}
+
 describe('captureFocusReturn', () => {
   it('focuses the trigger when focus is inside the content', () => {
     const { byId } = mount('<button id="t">t</button><div id="c"><button id="in">in</button></div>');
@@ -189,6 +195,19 @@ describe('captureFocusReturn with a place for the focus', () => {
     expect(document.activeElement).toBe(byId('other'));
   });
 
+  it('stays on the opener that the native dialog gave the focus to when that is the place', () => {
+    const { byId, back } = open();
+    back.restore(byId('t'));
+    expect(document.activeElement).toBe(byId('t'));
+  });
+
+  it('stays on the opener that the native dialog gave the focus to when the place takes no focus', () => {
+    const { byId, back } = open();
+    byId('place').setAttribute('disabled', '');
+    back.restore(byId('place'));
+    expect(document.activeElement).toBe(byId('t'));
+  });
+
   it('leaves the focus on the opener when there is no such place', () => {
     const { byId, back } = open();
     back.restore(null);
@@ -247,6 +266,26 @@ describe('captureFocusReturn when an overlay opened another one', () => {
     expect(document.activeElement).toBe(byId('t'));
   });
 
+  it('scrolls to the place of an overlay that this one replaced', () => {
+    const { byId } = mount(
+      '<button id="place">p</button><div id="first"><button id="in">i</button></div><div id="next"><button id="n1">n</button></div>',
+    );
+    const capture = (id: string): ReturnType<typeof captureFocusReturn> =>
+      captureFocusReturn({ getTrigger: () => null, getContent: () => byId(id), restoreTo: 'opener', document });
+    const first = capture('first');
+    byId('in').focus();
+    const next = capture('next');
+    const nextContent = byId('next');
+    byId('n1').focus();
+    byId('in').remove();
+    const focus = vi.spyOn(byId('place'), 'focus');
+    first.restore(byId('place'));
+    expect(document.activeElement).toBe(nextContent.firstChild);
+    next.restore();
+    expect(document.activeElement).toBe(byId('place'));
+    expect(focus.mock.calls).toEqual([[{ preventScroll: false }]]);
+  });
+
   it('gives no trigger to an overlay that was open before it', () => {
     const { byId } = mount(
       '<button id="opener">o</button><div id="dialog"><button id="in">in</button></div><button id="t">t</button><div id="pop"></div>',
@@ -285,5 +324,164 @@ describe('captureFocusReturn when an overlay opened another one', () => {
     menuBack.restore();
     expect(reads).toBe(0);
     expect(document.activeElement).toBe(byId('close'));
+  });
+
+  /** Every order of the items. */
+  const orders = (items: string[]): string[][] =>
+    items.length < 2
+      ? [items]
+      : items.flatMap((item) => orders(items.filter((other) => other !== item)).map((rest) => [item, ...rest]));
+
+  it.each([...orders(['a', 'b', 'c']), ...orders(['a', 'b', 'c', 'd'])].map((order) => [order.join(' '), order]))(
+    'returns step by step to what is still there when dialogs opened from each other close in the order %s',
+    (_name, order) => {
+      mount('<button id="page">page</button>');
+      const ids = [...order].sort();
+      const find = (id: string): HTMLElement | null => document.getElementById(id);
+      find('page')?.focus();
+      const returns = new Map<string, ReturnType<typeof captureFocusReturn>>();
+      for (const id of ids) {
+        returns.set(
+          id,
+          captureFocusReturn({ getTrigger: () => null, getContent: () => find(id), restoreTo: 'opener', document }),
+        );
+        mount(`<div id="${id}"><button id="${id}1">x</button></div>`);
+        find(`${id}1`)?.focus();
+      }
+      for (const id of order) {
+        const back = returns.get(id);
+        const hadFocus = find(id)?.contains(document.activeElement);
+        find(id)?.remove();
+        back?.restore();
+        back?.destroy();
+        const below = ids.filter((other) => other < id && find(other)).at(-1);
+        if (hadFocus) expect(document.activeElement?.id).toBe(below ? `${below}1` : 'page');
+      }
+      expect(document.activeElement?.id).toBe('page');
+    },
+  );
+
+  it('gives no stand-in for an overlay whose return was destroyed', () => {
+    const { byId } = mount(
+      '<button id="t">t</button><div id="menu"><button id="item">i</button></div><div id="dialog"><button id="close">x</button></div>',
+    );
+    const menuBack = captureFocusReturn({ getTrigger: () => byId('t'), getContent: () => byId('menu') });
+    byId('item').focus();
+    const dialog = byId('dialog');
+    const dialogBack = captureFocusReturn({ getTrigger: () => null, getContent: () => dialog, restoreTo: 'opener' });
+    byId('close').focus();
+    menuBack.destroy();
+    menuBack.restore();
+    byId('menu').remove();
+    dialogBack.restore();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  /** A closing dialog and a `<dialog>` that opened while it was still shown, so it could not take the focus. */
+  function replaced(next: string): { restoreFirst: () => void; restoreNext: () => void } {
+    const { byId } = mount(
+      `<button id="page">p</button><dialog id="first" open><button id="in">i</button></dialog>${next}`,
+    );
+    byId('page').focus();
+    const capture = (id: string): ReturnType<typeof captureFocusReturn> => {
+      const content = byId(id);
+      return captureFocusReturn({ getTrigger: () => null, getContent: () => content, restoreTo: 'opener' });
+    };
+    const first = capture('first');
+    byId('in').focus();
+    markModal(byId('first'));
+    const second = capture('next');
+    byId('first').remove();
+    return {
+      restoreFirst: () => {
+        first.restore();
+      },
+      restoreNext: () => {
+        second.restore();
+      },
+    };
+  }
+
+  it.each([
+    ['its first control', '<dialog id="next" open><button id="n1">1</button><button id="n2">2</button></dialog>', 'n1'],
+    [
+      'its `autofocus` element',
+      '<dialog id="next" open><button id="n1">1</button><button id="n2" autofocus>2</button></dialog>',
+      'n2',
+    ],
+  ])('moves the focus into a dialog that replaced this one and has no focus yet: to %s', (_name, next, expected) => {
+    const { restoreFirst, restoreNext } = replaced(next);
+    restoreFirst();
+    expect(document.activeElement?.id).toBe(expected);
+    restoreNext();
+    expect(document.activeElement?.id).toBe('page');
+  });
+
+  it.each([
+    ['closed', '<dialog id="next"><button>1</button></dialog>'],
+    ['closing', '<dialog id="next" open data-state="closed"><button>1</button></dialog>'],
+    ['not a dialog', '<div id="next"><button>1</button></div>'],
+  ])('returns the focus when the overlay opened later is %s', (_name, next) => {
+    replaced(next).restoreFirst();
+    expect(document.activeElement?.id).toBe('page');
+  });
+
+  it('returns the focus when the dialog opened later is inside this one', () => {
+    const { byId } = mount(
+      '<button id="page">p</button><dialog id="first" open><dialog id="next" open><button>1</button></dialog></dialog>',
+    );
+    byId('page').focus();
+    const [first] = ['first', 'next'].map((id) =>
+      captureFocusReturn({ getTrigger: () => null, getContent: () => byId(id), restoreTo: 'opener' }),
+    );
+    byId('page').blur();
+    first?.restore();
+    expect(document.activeElement?.id).toBe('page');
+  });
+
+  it('returns the focus to the own trigger when a dialog that stays open beside this one opened later', () => {
+    const { byId } = mount(
+      '<button id="t1">1</button><button id="t2">2</button><dialog id="first" open><button id="in">i</button></dialog><dialog id="next" open><button>n</button></dialog>',
+    );
+    const [first] = ['first', 'next'].map((id, index) =>
+      captureFocusReturn({ getTrigger: () => byId(`t${String(index + 1)}`), getContent: () => byId(id) }),
+    );
+    byId('in').focus();
+    first?.restore();
+    expect(document.activeElement?.id).toBe('t1');
+  });
+
+  it('goes on to the next target when its own is in a closed dialog that stays in the document', () => {
+    const { byId } = mount(
+      '<button id="page">p</button><dialog id="first" open><button id="in">i</button></dialog><dialog id="next" open><button id="n1">n</button></dialog>',
+    );
+    // jsdom focuses an element that is not rendered; a browser does not.
+    byId('in').focus = function (this: HTMLElement) {
+      if (this.closest('dialog')?.open) HTMLElement.prototype.focus.call(this);
+    };
+    const capture = (id: string): ReturnType<typeof captureFocusReturn> =>
+      captureFocusReturn({ getTrigger: () => null, getContent: () => byId(id), restoreTo: 'opener' });
+    byId('page').focus();
+    const first = capture('first');
+    byId('in').focus();
+    const next = capture('next');
+    byId('n1').focus();
+    byId('first').removeAttribute('open');
+    first.restore();
+    next.restore();
+    expect(document.activeElement?.id).toBe('page');
+  });
+
+  it('goes into the open modal dialog when no target takes the focus, with the ring after a key', () => {
+    const { byId } = mount('<button id="page">p</button><dialog id="below" open><button id="b1">b</button></dialog>');
+    // The page is blocked.
+    byId('page').focus = () => undefined;
+    markModal(byId('below'));
+    const focus = vi.spyOn(byId('b1'), 'focus');
+    const back = captureFocusReturn({ getTrigger: () => byId('page') });
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    back.restore();
+    expect(document.activeElement?.id).toBe('b1');
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true, focusVisible: true }]]);
   });
 });

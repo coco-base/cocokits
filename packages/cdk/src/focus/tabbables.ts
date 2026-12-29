@@ -121,6 +121,11 @@ function findAutofocus(container: HTMLElement): HTMLElement | undefined {
   return view ? findAutofocusIn(container, view) : undefined;
 }
 
+/** The element of the container that gets the focus first, see {@link focusFirst}. */
+export function firstFocusIn(container: HTMLElement): HTMLElement {
+  return findAutofocus(container) ?? getTabbables(container)[0] ?? container;
+}
+
 /**
  * Moves focus into a container. It picks the first focusable element with `autofocus`, else the first
  * tabbable element, else the container itself.
@@ -139,6 +144,5 @@ function findAutofocus(container: HTMLElement): HTMLElement | undefined {
  * focusFirst(dialog);
  */
 export function focusFirst(container: HTMLElement): void {
-  const [first] = getTabbables(container);
-  (findAutofocus(container) ?? first ?? container).focus({ preventScroll: true });
+  firstFocusIn(container).focus({ preventScroll: true });
 }

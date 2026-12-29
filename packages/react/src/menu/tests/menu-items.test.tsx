@@ -17,8 +17,9 @@ afterEach(() => {
 
 const open = async (): Promise<void> => {
   await userEvent.click(trigger());
+  // The menu focuses its first item a frame after it opens. A test that focuses an item before that loses it again.
   await waitFor(() => {
-    expect(menu()).not.toBeNull();
+    expect(menu()?.contains(document.activeElement)).toBe(true);
   });
 };
 const closed = (): Promise<void> =>
