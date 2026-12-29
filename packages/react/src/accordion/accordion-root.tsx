@@ -1,7 +1,7 @@
 'use client';
 
 import { isValidElement, useCallback, useMemo, useRef, useState, type ReactElement, type Ref } from 'react';
-import { deepActiveElement, moveFocusInFrame, trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus';
+import { focusedElement, moveFocusInFrame, trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus';
 import {
   accordionAnatomy,
   getAccordionProps,
@@ -161,11 +161,15 @@ function AccordionRootImpl({
     const before = previousKeys.current;
     previousKeys.current = keys;
     if (sameKeys(before, keys)) return;
-    const active = deepActiveElement(document);
+    const entries = [...registry.current].map((read) => read());
+    const active = focusedElement(
+      document,
+      entries.map((entry) => entry.content),
+    );
     if (active === null) return;
-    const held = [...registry.current]
-      .map((read) => read())
-      .find((entry) => before.includes(entry.value) && entry.content && containsDeep(entry.content, active));
+    const held = entries.find(
+      (entry) => before.includes(entry.value) && entry.content && containsDeep(entry.content, active),
+    );
     if (held === undefined) return;
     const result = transitionAccordion(
       { ...machineState, value: before, focusInContent: held.value },
