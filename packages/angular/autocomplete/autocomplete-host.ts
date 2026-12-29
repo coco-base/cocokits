@@ -1,9 +1,7 @@
 import { DestroyRef, InjectionToken, inject, type Provider, type Signal } from '@angular/core';
 import type { ThemeAttrs } from '@cocokits/shared';
 import { CCK_FIELD_ZONE } from '@cocokits/angular/form-control';
-import type { AutocompleteEvent, AutocompleteParts } from '@cocokits/machines/autocomplete';
-import { chosenRegistration } from './autocomplete-sync';
-import type { AutocompleteOptionRegistration } from './autocomplete-types';
+import type { AutocompleteParts } from '@cocokits/machines/autocomplete';
 
 /**
  * What a text box that hosts an Autocomplete input (the Chip list) keeps for itself: its id, its description and the
@@ -137,25 +135,4 @@ export function attachHost(host: CckAutocompleteHost | null, input: CckAutocompl
   inject(DestroyRef).onDestroy(() => {
     host.attach(null);
   });
-}
-
-/**
- * Reports a choice to the host: the text of the chosen option. An option whose value is not a text is not reported;
- * without a host nothing happens.
- *
- * @param host - The host, if there is one.
- * @param options - The registered options.
- * @param event - The event the machine got.
- * @param highlighted - The key of the highlighted option when the event came.
- * @internal
- */
-export function hostedChoose(
-  host: CckAutocompleteHost | null,
-  options: readonly AutocompleteOptionRegistration[],
-  event: AutocompleteEvent,
-  highlighted: string | undefined,
-): void {
-  if (!host) return;
-  const value = chosenRegistration(options, event, highlighted)?.value();
-  if (typeof value === 'string') host.choose(value, 'event' in event ? event.event : null);
 }

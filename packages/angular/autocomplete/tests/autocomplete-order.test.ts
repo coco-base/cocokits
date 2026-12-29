@@ -96,8 +96,7 @@ describe('Autocomplete, the order of the events', () => {
     const { host, user } = await open(true);
     await user.click(screen.getByRole('option', { name: 'Pizza' }));
     await gone();
-    expect(host.events.filter((event) => event === 'closed')).toHaveLength(1);
-    expect(host.events[0]).toBe('value Pizza');
+    expect(host.events).toEqual(chosen);
     expect(host.value()).toBe('Pizza');
     expect(input().value).toBe('Pizza');
   });

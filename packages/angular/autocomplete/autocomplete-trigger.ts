@@ -44,8 +44,9 @@ import { hasAccessibleName } from '@cocokits/utils';
 import type { CckAutocomplete } from './autocomplete';
 import { createAutocompleteOverlay } from './autocomplete-overlay';
 import { autocompleteTextOf, createAutocompleteStateSignals, createOpenState } from './autocomplete-state';
-import { attachHost, hostedChoose, hostedParts, hostedTheme, hostedZone, injectHost } from './autocomplete-host';
-import { chosenOption, findAutofillMatch, keepOptionsInSync, linkPanel, revealHighlighted } from './autocomplete-sync';
+import { createChoiceHold, tellChoice } from './autocomplete-choice';
+import { attachHost, hostedParts, hostedTheme, hostedZone, injectHost } from './autocomplete-host';
+import { findAutofillMatch, keepOptionsInSync, linkPanel, revealHighlighted } from './autocomplete-sync';
 import type { AutocompleteLink, CckAutocompleteItem } from './autocomplete-types';
 
 /**
@@ -202,6 +203,7 @@ export class CckAutocompleteTrigger<V = string>
   private readonly stateId = inject(IdGenerator).getId(autocompleteAnatomy.classes.root);
 
   private readonly mounted = signal(false);
+  private readonly hold = createChoiceHold();
   private readonly placement = signal<{ side: OverlaySide; align: OverlayAlign } | null>(null);
   private readonly revealTick = signal(0);
   private readonly query = signal('');
@@ -445,25 +447,23 @@ export class CckAutocompleteTrigger<V = string>
     return autocompleteTextOf(this.cckAutocomplete(), value);
   }
 
-  /** Applies an event of a handler. It tells the value, the text and the chosen option before the open state. */
+  /** Applies an event. It tells the value, a text that differs and the chosen option before the open state. */
   private send(event: AutocompleteEvent): boolean {
+    if (this.hold.skips(event)) return true;
     const state = untracked(this.state);
     const next = transitionAutocomplete(state, event);
     if (!next) return false;
     const panel = untracked(this.cckAutocomplete);
     const options = untracked(panel._options);
-    if (next.value !== undefined) {
-      this.dirtyState.set(true);
-      this.value.set(next.value as V | null);
-    }
-    // A model tells only a text that differs.
-    if (next.inputValue !== undefined) this.inputValue.set(next.inputValue);
-    if (next.valueReason === 'option' || next.open?.reason === 'select') {
-      hostedChoose(this.host, options, event, state.highlighted);
-      const option = chosenOption(options, event, state.highlighted);
-      // Sound: the panel is one member of the input's union, and the event's `source` is that same panel.
-      if (option) panel.optionSelected.emit({ source: panel as never, option: option as never });
-    }
+    this.hold.run(next.open?.reason === 'select', () => {
+      if (next.value !== undefined) {
+        this.dirtyState.set(true);
+        this.value.set(next.value as V | null);
+      }
+      if (next.inputValue !== undefined) this.inputValue.set(next.inputValue);
+      if (next.valueReason === 'option' || next.open?.reason === 'select')
+        tellChoice(this.host, panel, options, event, state.highlighted);
+    });
     if (next.highlight !== undefined) this.highlighted.set(next.highlight ?? undefined);
     if (next.open) this.setOpen(next.open.open);
     if (next.query !== undefined) this.query.set(next.query);

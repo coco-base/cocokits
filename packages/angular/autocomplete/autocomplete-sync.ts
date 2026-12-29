@@ -8,7 +8,6 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { sortByDomOrderOf } from '@cocokits/angular-core';
-import type { AutocompleteEvent } from '@cocokits/machines/autocomplete';
 import type { AutocompleteLink, AutocompleteOptionRegistration } from './autocomplete-types';
 
 /** The link a panel keeps to the input that owns it. @internal */
@@ -79,41 +78,6 @@ export function revealHighlighted(
       });
     },
   });
-}
-
-/**
- * The registration of the option a choice event chose: the pressed option, or the highlighted one for Enter.
- *
- * @param options - The registered options.
- * @param event - The event the machine got.
- * @param highlighted - The key of the highlighted option when the event came.
- * @returns The registration, or `undefined`.
- * @internal
- */
-export function chosenRegistration(
-  options: readonly AutocompleteOptionRegistration[],
-  event: AutocompleteEvent,
-  highlighted: string | undefined,
-): AutocompleteOptionRegistration | undefined {
-  const key = event.type === 'OPTION.CLICK' ? event.key : highlighted;
-  return options.find((candidate) => candidate.key === key);
-}
-
-/**
- * The option a choice event chose, as the option registered itself.
- *
- * @param options - The registered options.
- * @param event - The event the machine got.
- * @param highlighted - The key of the highlighted option when the event came.
- * @returns What the option registered as `option`, or `undefined`.
- * @internal
- */
-export function chosenOption(
-  options: readonly AutocompleteOptionRegistration[],
-  event: AutocompleteEvent,
-  highlighted: string | undefined,
-): unknown {
-  return chosenRegistration(options, event, highlighted)?.option;
 }
 
 /**
