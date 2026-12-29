@@ -185,10 +185,14 @@ useUnnamedWarning('Chip list', input, {
   fix: 'Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text.',
 });
 
-const { focusInput, takeFocus } = useChipListFocus({ input, isDisabled: () => parts.value.control.disabled === true });
-
 /** The root element of the list, once mounted. */
 const listElement = (): HTMLElement | null => rootElementOf(root.value) as HTMLElement | null;
+
+const { focusInput, takeFocus, focusAfterRemove } = useChipListFocus({
+  root: listElement,
+  input,
+  isDisabled: () => parts.value.control.disabled === true,
+});
 
 /** The chips as rendered, written or drawn: the keys read what the user sees. */
 const readEntries = (): readonly ChipListEntry[] => getRenderedEntries(listElement());
@@ -322,10 +326,7 @@ function onChipKeydown(event: KeyboardEvent): void {
   event.preventDefault();
   const after = getChipListFocusAfterRemove(readEntries(), index, key);
   write(next);
-  void nextTick(() => {
-    if (after === 'input') focusInput();
-    else focusChipAt(listElement(), after);
-  });
+  focusAfterRemove(after);
 }
 
 function onFocusin(): void {

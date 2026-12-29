@@ -36,9 +36,14 @@ export function getRenderedEntries(root: HTMLElement | null): ChipListItem[] {
   });
 }
 
-/** Moves focus to the first enabled button of the chip at `position`: its toggle, else its remove button. */
+/** Moves focus to the first enabled button of a chip: its toggle, else its remove button. */
+export function focusFirstButton(chip: HTMLElement | undefined): void {
+  chip?.querySelector<HTMLElement>('button:not(:disabled)')?.focus();
+}
+
+/** Moves focus to the first enabled button of the chip at `position`. */
 export function focusChipAt(root: HTMLElement | null, position: number): void {
-  getListChips(root).at(position)?.querySelector<HTMLElement>('button:not(:disabled)')?.focus();
+  focusFirstButton(getListChips(root).at(position));
 }
 
 /** Warns in development that the written chips do not match the values in number. */
