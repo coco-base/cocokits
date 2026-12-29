@@ -58,4 +58,44 @@ describe('resolveMenuFocusContent', () => {
     subItem.focus();
     expect(resolveMenuFocusContent(content)).toBe(content);
   });
+
+  describe.each([
+    { modes: ['open'] },
+    { modes: ['closed'] },
+    { modes: ['open', 'closed'] },
+    { modes: ['closed', 'open'] },
+  ] as const)('in a shadow root: $modes', ({ modes }) => {
+    /** Moves the mounted menu into roots in each other. */
+    function mountInRoot(): ReturnType<typeof mount> {
+      const parts = mount();
+      const nodes = [...document.body.childNodes];
+      let parent: Element | ShadowRoot = document.body;
+      for (const mode of modes) {
+        const host = document.createElement('div');
+        parent.append(host);
+        parent = host.attachShadow({ mode });
+      }
+      parent.append(...nodes);
+      return parts;
+    }
+
+    it('is the focused item of a submenu', () => {
+      const { content, subItem } = mountInRoot();
+      subItem.focus();
+      expect(resolveMenuFocusContent(content)).toBe(subItem);
+    });
+
+    it('is the content for the focus on another element of the root', () => {
+      const { content, outside } = mountInRoot();
+      outside.focus();
+      expect(resolveMenuFocusContent(content)).toBe(content);
+    });
+  });
+
+  it('does not fail for a content that left the document', () => {
+    const { content, outside } = mount();
+    content.remove();
+    outside.focus();
+    expect(resolveMenuFocusContent(content)).toBe(content);
+  });
 });

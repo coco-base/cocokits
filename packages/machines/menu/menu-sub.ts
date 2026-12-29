@@ -1,4 +1,4 @@
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { focusedElement } from '@cocokits/cdk/focus';
 import { containsDeep, dataAttr } from '@cocokits/utils';
 import { menuIds } from './menu-ids';
 import { createMenuSubTriggerKeyDown, resolveMenuActiveKey } from './menu-keyboard';
@@ -48,10 +48,12 @@ export function getMenuSubPlacement(anchorWidth: number): MenuSubPlacement {
 /** Whether the element is in the content or in a submenu opened from it, found through its sub-trigger. */
 function holds(content: Element, element: Element): boolean {
   if (containsDeep(content, element)) return true;
+  // The submenu renders next to the menu, and the document does not find an id in a shadow root.
+  const root = content.getRootNode() as Partial<Document>;
   const subTriggers = content.querySelectorAll(`.${menuAnatomy.classes.subTrigger}[aria-controls]`);
   return [...subTriggers].some((subTrigger) => {
-    const sub = content.ownerDocument.getElementById(subTrigger.getAttribute('aria-controls') ?? '');
-    return sub !== null && holds(sub, element);
+    const sub = root.getElementById?.(subTrigger.getAttribute('aria-controls') ?? '');
+    return sub != null && holds(sub, element);
   });
 }
 
@@ -66,7 +68,7 @@ function holds(content: Element, element: Element): boolean {
  */
 export function resolveMenuFocusContent(content: Element | null): Element | null {
   if (!content) return null;
-  const active = deepActiveElement(content.ownerDocument);
+  const active = focusedElement(content.ownerDocument, [content]);
   return active && holds(content, active) ? active : content;
 }
 
