@@ -17,7 +17,7 @@ import { createDismissLayer, type DismissIntent, type DismissLayer } from '@coco
 import {
   captureFocusReturn,
   closeNativeDialog,
-  deepActiveElement,
+  focusedElement,
   scheduleFocus,
   showModalDialog,
   type FocusReturn,
@@ -156,10 +156,10 @@ const handlers = {
 /** A refused press on the backdrop leaves focus on the element that had it; if the browser moved it, it goes back. */
 function keepFocusInside(dialog: HTMLDialogElement): void {
   const doc = dialog.ownerDocument;
-  const had = deepActiveElement(doc);
+  const had = focusedElement(doc, [dialog]);
   if (!had || !containsDeep(dialog, had)) return;
   scheduleFocus(doc, () => {
-    const now = deepActiveElement(doc);
+    const now = focusedElement(doc, [dialog]);
     if (ctx.open.value && had.isConnected && now !== had) (had as HTMLElement).focus();
   });
 }
@@ -196,20 +196,22 @@ function releaseModal(): void {
 let openerReturn: FocusReturn | null = null;
 // The element that had focus when the dialog opened. A dialog without a trigger finds its container from it.
 const opener = shallowRef<Element | null>(null);
-/** The document of the dialog: the trigger's, else the one the component sits in (the Teleport leaves a node there). */
+/** The node of the component in the page: the Teleport leaves one there. */
+const placeInPage = (): Node | null => (instance?.proxy?.$el as Node | null | undefined) ?? null;
+/** The document of the dialog: the trigger's, else the one the component sits in. */
 function ownerDocument(): Document {
-  const anchor = instance?.proxy?.$el as Node | null | undefined;
-  return ctx.triggerElement.value?.ownerDocument ?? anchor?.ownerDocument ?? document;
+  return ctx.triggerElement.value?.ownerDocument ?? placeInPage()?.ownerDocument ?? document;
 }
 function makeOpener(): void {
   const doc = ownerDocument();
-  opener.value = deepActiveElement(doc);
+  opener.value = focusedElement(doc, [ctx.triggerElement.value, placeInPage()]);
   // Of an open that ended before the content was there.
   openerReturn?.destroy();
   openerReturn = captureFocusReturn({
     getTrigger: () => ctx.triggerElement.value,
     getContent: () => ctx.contentElement.value,
     document: doc,
+    near: placeInPage(),
     restoreTo: ctx.openedByTrigger.value ? 'trigger' : 'opener',
   });
 }

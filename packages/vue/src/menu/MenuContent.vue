@@ -160,9 +160,7 @@ watch(
       // Focus in a submenu that is still in the document belongs to the menu too.
       getContent: () => resolveMenuFocusContent(ctx.contentElement.value),
     });
-    // The guards listen first: a focus on a guard closes the menu (it is outside), and the close removes the
-    // guard in the same event, so a listener that ran after the layer's would find no guard to forward the focus
-    // from.
+    // The guards listen first, so the focus has moved on before the layer hears of it.
     const guards = connectFocusGuards({
       getContent: () => ctx.contentElement.value,
       getTrigger: () => ctx.triggerElement.value,
