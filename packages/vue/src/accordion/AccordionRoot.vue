@@ -11,7 +11,7 @@ import {
   useAttrs,
   watch,
 } from 'vue';
-import { deepActiveElement, trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame, trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus';
 import {
   accordionAnatomy,
   getAccordionProps,
@@ -141,7 +141,7 @@ const state = computed<AccordionState>(() => ({
 }));
 
 function applyFocus(key: string | undefined): void {
-  if (key !== undefined) find(key)?.trigger()?.focus();
+  if (key !== undefined) moveFocusInFrame(find(key)?.trigger());
 }
 
 function dispatch(event: AccordionEvent): void {

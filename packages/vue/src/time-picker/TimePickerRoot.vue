@@ -10,7 +10,7 @@ import {
   type ComponentPublicInstance,
   type ComputedRef,
 } from 'vue';
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { TIME_FIELD_DEFAULT_LABELS, getTimeFieldUnits } from '@cocokits/machines/time-field';
 import { resolveFormFieldState } from '@cocokits/machines/form-field';
 import {
@@ -280,7 +280,8 @@ function leaveTrigger(): void {
     deepActiveElement(trigger.ownerDocument) === trigger &&
     handle.parts.value.root['data-readonly'] !== undefined
   ) {
-    rootElement.value?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus({ focusVisible: true });
+    const segment = rootElement.value?.querySelector<HTMLElement>('[role="spinbutton"]');
+    moveFocusInFrame(segment, () => segment?.focus({ focusVisible: true }));
   }
 }
 

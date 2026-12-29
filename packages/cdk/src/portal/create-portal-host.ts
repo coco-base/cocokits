@@ -2,8 +2,9 @@ import type { Direction, ModeCollection } from '@cocokits/shared';
 import { containsDeep } from '@cocokits/utils';
 import { computedDirection } from '../direction';
 import { deepActiveElement } from '../deep-active-element';
+import { liveTrigger, rememberHostTrigger } from '../overlay-triggers';
 import { registerHost } from './host-sync';
-import { resolveOverlayContainer } from './resolve-container';
+import { resolveOverlayContainer, type OverlayDialog } from './resolve-container';
 
 /** Options of {@link createPortalHost}. */
 export interface PortalHostOptions {
@@ -21,6 +22,12 @@ export interface PortalHostOptions {
    * @defaultValue The computed `direction` of the trigger.
    */
   readonly getDirection?: (() => Direction) | undefined;
+  /**
+   * Set it when the content is a dialog. The host of a `'modal'` dialog goes outside every other dialog and never moves.
+   * The host of a `'non-modal'` one skips a modal dialog that is closing.
+   * @internal
+   */
+  readonly dialog?: OverlayDialog | undefined;
 }
 
 /** The element that holds the content of one overlay. */
@@ -46,10 +53,11 @@ const HOST_STYLE =
  * Moves the host to the container the trigger resolves to now. Moving closes a popover, so the host is
  * shown again, and focus that was inside it goes back to the same element.
  */
-function relocate(host: HTMLElement, trigger: Element | null): void {
+function relocate(host: HTMLElement, trigger: Element | null, dialog?: OverlayDialog): void {
   if (!trigger) return;
-  const container = resolveOverlayContainer(trigger);
-  if (host.parentNode === container) return;
+  const container = resolveOverlayContainer(trigger, dialog);
+  // The container can be in the host: an element of the overlay went fullscreen.
+  if (host.parentNode === container || containsDeep(host, container)) return;
   const active = deepActiveElement(host.ownerDocument);
   container.append(host);
   try {
@@ -72,8 +80,9 @@ function relocate(host: HTMLElement, trigger: Element | null): void {
  * copied only when you pass `modeCollections`. Without them, only `dir` is copied.
  *
  * When an element goes fullscreen, it is drawn above the hosts shown earlier. Every open host then moves to
- * the container of its trigger, in creation order, and is shown again with its focus kept. Only the hosts
- * move. The `element` stays the same, so content you rendered into it stays too.
+ * the container of its trigger, in creation order, and is shown again with its focus kept. The host of a modal
+ * dialog stays where it is; the dialog itself is shown again. Only the hosts move. The `element` stays the
+ * same, so content you rendered into it stays too.
  *
  * Call it in the browser when the overlay opens. The host has inline styles, because it is not part of your
  * component: it is the one element that this module adds.
@@ -95,13 +104,14 @@ export function createPortalHost(options: PortalHostOptions): PortalHost {
   const host = doc.createElement('div');
   host.setAttribute('popover', 'manual');
   host.style.cssText = HOST_STYLE;
-  resolveOverlayContainer(trigger).append(host);
+  resolveOverlayContainer(trigger, options.dialog).append(host);
   try {
     host.showPopover();
   } catch (error) {
     host.remove();
     throw error;
   }
+  rememberHostTrigger(host, trigger);
   // Register last: a throw above must not leave a registration behind that nothing can release.
   const release = registerHost(doc, {
     host,
@@ -110,11 +120,11 @@ export function createPortalHost(options: PortalHostOptions): PortalHost {
     getDirection:
       options.getDirection ??
       (() => {
-        const current = options.getTrigger();
+        const current = liveTrigger(options.getTrigger());
         return current ? computedDirection(current) : 'ltr';
       }),
     relocate: () => {
-      relocate(host, options.getTrigger());
+      if (options.dialog !== 'modal') relocate(host, options.getTrigger(), options.dialog);
     },
   });
   let destroyed = false;

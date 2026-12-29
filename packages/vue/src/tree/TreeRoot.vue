@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T">
 import { computed, mergeProps, provide, shallowRef, useAttrs, useId, useTemplateRef, watch } from 'vue';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import { createTypeahead } from '@cocokits/cdk/roving-focus';
 import {
   flattenTree,
@@ -152,8 +153,8 @@ watch(
     if (lost) {
       focused = undefined;
       const target = resolveTreeFocusTarget(state.value, previousNodes, lost.key);
-      if (target.kind === 'item') itemOf(target.key)?.element()?.focus();
-      else if (target.kind === 'root') (rootElementOf(rootRef.value) as HTMLElement | null)?.focus();
+      if (target.kind === 'item') moveFocusInFrame(itemOf(target.key)?.element());
+      else if (target.kind === 'root') moveFocusInFrame(rootElementOf(rootRef.value) as HTMLElement | null);
     }
     previousNodes = nodes.value;
   },

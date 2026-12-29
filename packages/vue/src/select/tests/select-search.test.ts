@@ -150,6 +150,22 @@ describe('Select filter (select-07)', () => {
     expect(shown()).toEqual(['Cake', 'Burger', 'Steak']);
   });
 
+  it.each([
+    ['Escape', { preventScroll: true, focusVisible: true }],
+    ['a press on an option', { preventScroll: true }],
+  ])('asks for the focus ring on the trigger only after a key: closed by %s', async (how, options) => {
+    const user = await openWithFilter();
+    // The open list has a second combobox, the search.
+    const [button] = screen.getAllByRole('combobox', { hidden: true });
+    const focus = vi.spyOn(button, 'focus');
+    if (how === 'Escape') await user.keyboard('{Escape}');
+    else await user.click(screen.getByRole('option', { name: 'Burger' }));
+    await gone();
+    await waitFor(() => {
+      expect(focus.mock.calls).toEqual([[options]]);
+    });
+  });
+
   it('closes on Tab, and a press on the footer keeps the list open', async () => {
     const user = await openWithFilter();
     await user.click(screen.getByRole('button', { name: 'Add a dish' }));

@@ -51,7 +51,9 @@ export function useCalendarRoot(selection: CalendarSelection, input: CalendarRoo
   const elementRef = isValidElement<ElementProps>(render) ? render.props.ref : undefined;
   const handleRef = useControlHandle<HTMLElement>({
     focus: (options) => {
-      focusTabStop(focus.rootRef.current, options);
+      focusTabStop(focus.rootRef.current, (stop) => {
+        stop.focus(options);
+      });
     },
   });
   const mergedRef = useMergedRef<HTMLElement>(

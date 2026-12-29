@@ -1,4 +1,5 @@
 import { nextTick, ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
+import { focusAfterClose } from '@cocokits/cdk/focus';
 
 /** What {@link useSelectSearch} reads. */
 export interface SelectSearchOptions {
@@ -18,8 +19,8 @@ export interface SelectSearch {
   readonly searchElement: ShallowRef<HTMLElement | null>;
   /** Moves the focus to the trigger now. */
   readonly focusTrigger: () => void;
-  /** Moves the focus to the trigger after the next render: the search that held it is gone by then. */
-  readonly focusTriggerSoon: () => void;
+  /** Moves the focus to the trigger after the next render: the search that held it is gone by then. `byKey` is whether a key asked for it. */
+  readonly focusTriggerSoon: (byKey: boolean) => void;
 }
 
 /**
@@ -36,8 +37,8 @@ export function useSelectSearch({ isOpen, filter, triggerElement }: SelectSearch
   const searchElement = shallowRef<HTMLElement | null>(null);
   let focusPending = false;
 
-  const focusTrigger = (): void => {
-    triggerElement.value?.focus({ preventScroll: true });
+  const focusTrigger = (byKey = false): void => {
+    focusAfterClose(triggerElement.value, byKey);
   };
 
   watch(
@@ -67,8 +68,10 @@ export function useSelectSearch({ isOpen, filter, triggerElement }: SelectSearch
     query,
     searchElement,
     focusTrigger,
-    focusTriggerSoon: () => {
-      void nextTick(focusTrigger);
+    focusTriggerSoon: (byKey) => {
+      void nextTick(() => {
+        focusTrigger(byKey);
+      });
     },
   };
 }

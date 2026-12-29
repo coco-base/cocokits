@@ -128,8 +128,10 @@ describe('focus', () => {
     s.opener.focus();
     s.viewport.focus();
     root(s, 'b').focus();
+    const focus = vi.spyOn(s.opener, 'focus');
     s.store.close('b');
     expect(document.activeElement).toBe(s.opener);
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
 
     s.store.add({ id: 'c' });
     s.opener.remove();
@@ -155,6 +157,22 @@ describe('focus', () => {
     s.store.add({ id: 'c' });
     expect(root(s, 'a').hasAttribute('inert')).toBe(true);
     expect(document.activeElement).toBe(root(s, 'b'));
+  });
+
+  it('waits while the user is in the page around the frame of the toasts', async () => {
+    const s = withToasts();
+    root(s, 'b').focus();
+    const page = { document: { hasFocus: () => true, activeElement: null } };
+    vi.stubGlobal('parent', Object.assign(page, { parent: page }));
+    const hasFocus = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    s.store.close('b');
+    expect(document.activeElement).not.toBe(root(s, 'a'));
+    hasFocus.mockReturnValue(true);
+    window.dispatchEvent(new FocusEvent('focus'));
+    await vi.advanceTimersByTimeAsync(20);
+    vi.unstubAllGlobals();
+    hasFocus.mockRestore();
+    expect(document.activeElement).toBe(root(s, 'a'));
   });
 
   it('does not steal focus the user moved meanwhile', () => {

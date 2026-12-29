@@ -156,6 +156,15 @@ describe('the zone boundary of the overlay roots', () => {
     expect(host.popover()).toBe(false);
   });
 
+  it('starts every input listener of a Dialog on the document outside the zone', async () => {
+    const { fixture, documentListeners } = await renderInRecordedZone();
+    fixture.componentInstance.dialog.set(true);
+    await fixture.whenStable();
+    const input = documentListeners.filter(({ type }) => ['keydown', 'pointerdown', 'mousedown'].includes(type));
+    expect(input.map(({ type }) => type)).toContain('mousedown');
+    expect(input.every(({ outside }) => outside)).toBe(true);
+  });
+
   it('runs the Tooltip delay timer outside the zone and applies the change back inside', async () => {
     const { fixture, depth } = await renderInRecordedZone();
     const host = fixture.componentInstance;

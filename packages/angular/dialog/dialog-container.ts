@@ -156,7 +156,7 @@ export function startDialogSession<D, T, R>(options: DialogSessionOptions<D, T, 
   root._hooks = {
     returnTo:
       restore === true
-        ? () => opener
+        ? 'opener'
         : typeof restore === 'string'
           ? () => doc.querySelector<HTMLElement>(restore)
           : restore instanceof HTMLElement
@@ -176,7 +176,7 @@ export function startDialogSession<D, T, R>(options: DialogSessionOptions<D, T, 
       dialog.append(...nodes);
       zone.outside(() =>
         renderer.listen(dialog, 'keydown', (event: KeyboardEvent) => {
-          // A dialog opened from inside this one is a descendant: its keys are not this dialog's.
+          // A dialog that is not modal can be a descendant when it was opened from this one: its keys are not this dialog's.
           if ((event.target as Element | null)?.closest('dialog') !== dialog) return;
           zone.inside(() => {
             ref._emitKeydown(event);

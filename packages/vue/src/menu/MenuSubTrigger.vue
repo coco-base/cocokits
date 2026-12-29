@@ -11,7 +11,7 @@ import {
   watchEffect,
   type ComponentPublicInstance,
 } from 'vue';
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { getMenuProps, menuAnatomy, type MenuEvent } from '@cocokits/machines/menu';
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { useAuthoredTriggerId } from '../internal/tooltip-trigger-share';
@@ -99,7 +99,7 @@ onBeforeUnmount(() => {
   sub.triggerKey.value = undefined;
   if (!hadFocus) return;
   void nextTick(() => {
-    if (parent.open.value) parent.contentElement.value?.focus();
+    if (parent.open.value) moveFocusInFrame(parent.contentElement.value);
   });
 });
 </script>

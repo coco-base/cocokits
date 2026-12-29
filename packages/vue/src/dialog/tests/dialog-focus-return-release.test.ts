@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup } from '@testing-library/vue';
-import { h, ref } from 'vue';
+import { h, ref, watch } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FocusReturnOptions } from '@cocokits/cdk/focus';
 import { button, dialog, dialogView, mountView, open, settle, stubOverlayBrowser } from './fixtures';
@@ -18,9 +18,9 @@ vi.mock('@cocokits/cdk/focus', async (importOriginal) => {
       const entry = { released: false };
       returns.push(entry);
       return {
-        restore: () => {
+        restore: (place?: HTMLElement | null) => {
           entry.released = true;
-          focusReturn.restore();
+          focusReturn.restore(place);
         },
         destroy: () => {
           entry.released = true;
@@ -58,6 +58,19 @@ describe('The focus return of a Dialog', () => {
     await settle();
     expect(dialog()).toBeNull();
     expectAllReleased();
+  });
+
+  it('is released when the app closes the dialog before its content is there', async () => {
+    const isOpen = ref(false);
+    mountView(dialogView({ open: isOpen }));
+    watch(isOpen, () => (isOpen.value = false), { flush: 'post' });
+    isOpen.value = true;
+    await settle();
+    expect(dialog()).toBeNull();
+    isOpen.value = true;
+    await settle();
+    expect(returns.length).toBeGreaterThan(1);
+    expect(returns.slice(0, -1).filter((entry) => !entry.released)).toHaveLength(0);
   });
 
   it('is released when the open dialog is removed', async () => {

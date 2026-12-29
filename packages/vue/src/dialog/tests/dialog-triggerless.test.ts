@@ -135,7 +135,7 @@ describe('Dialog without a Trigger', () => {
     expect(hostOf(dialog as Element)).toBe(shadow);
   });
 
-  it('renders inside the fullscreen element that holds the opener', async () => {
+  it('renders in the body when a fullscreen element holds the opener: the browser draws it above', async () => {
     const full = document.createElement('section');
     document.body.append(full);
     Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => full });
@@ -144,10 +144,10 @@ describe('Dialog without a Trigger', () => {
     opener.focus();
     opener.click();
     await settle();
-    expect(hostOf(document.querySelector('dialog') as Element)).toBe(full);
+    expect(hostOf(document.querySelector('dialog') as Element)).toBe(document.body);
   });
 
-  it('renders inside the fullscreen element when nothing has focus', async () => {
+  it('renders in the body when an element is fullscreen and nothing has focus', async () => {
     const full = document.createElement('section');
     document.body.append(full);
     Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => full });
@@ -162,10 +162,10 @@ describe('Dialog without a Trigger', () => {
     expect(document.activeElement).toBe(document.body);
     open.value = true;
     await settle();
-    expect(hostOf(document.querySelector('dialog') as Element)).toBe(full);
+    expect(hostOf(document.querySelector('dialog') as Element)).toBe(document.body);
   });
 
-  it('renders inside the open modal dialog that holds the opener', async () => {
+  it('renders in the body when an open modal dialog holds the opener', async () => {
     const outer = ref(true);
     const open = ref(false);
     render(
@@ -187,6 +187,6 @@ describe('Dialog without a Trigger', () => {
     await settle();
     const inner = document.querySelector<HTMLDialogElement>('dialog[aria-label="Inner"]');
     expect(inner?.open).toBe(true);
-    expect(hostOf(inner as Element)).toBe(document.querySelector('dialog[aria-label="Outer"]'));
+    expect(hostOf(inner as Element)).toBe(document.body);
   });
 });

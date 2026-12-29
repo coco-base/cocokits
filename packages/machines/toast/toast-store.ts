@@ -1,4 +1,4 @@
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { createPresence, type Presence } from '@cocokits/cdk/presence';
 import { containsDeep } from '@cocokits/utils';
 import { toastDefaultHotkey, toastDefaults, toastModifierNames } from './toast';
@@ -206,9 +206,17 @@ export function createToastStore(options: ToastStoreOptions = {}): ToastStore {
       const current = deepActiveElement(doc);
       const lost = !current || current === doc.body || !current.isConnected || containsDeep(holder, current);
       if (!lost) return;
-      const root = targetId === undefined ? null : getElement(targetId);
-      const back = remembered?.isConnected && !remembered.closest('[inert]') ? remembered : viewportElement;
-      ((root ?? back) as HTMLElement | null)?.focus();
+      const resolve = (): HTMLElement | null => {
+        const root = targetId === undefined ? null : getElement(targetId);
+        const back = remembered?.isConnected && !remembered.closest('[inert]') ? remembered : viewportElement;
+        return (root ?? back) as HTMLElement | null;
+      };
+      // The toast can go when the user is in the page around the frame: the move may wait, so it looks again.
+      moveFocusInFrame(resolve(), () => {
+        const target = resolve();
+        // Back to where the user was: the page stays where it is. A toast or the viewport comes into view.
+        target?.focus({ preventScroll: target === remembered });
+      });
     });
   };
 

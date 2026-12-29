@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement } from 'react';
+import { focusAfterClose } from '@cocokits/cdk/focus';
 import { transitionMenuSub, type MenuEvent, type MenuSubTransition } from '@cocokits/machines/menu';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
@@ -46,7 +47,8 @@ function MenuSubImpl({ open: openProp, defaultOpen = false, onOpenChange, childr
       // A pointer or a click leaves the focus where it is; a key moves it into the submenu.
       if (result.open) setInitialFocus(result.initial ?? 'none');
       const accepted = state.setOpen(result.open, { reason: result.reason, event });
-      if (accepted && result.focus === 'trigger') state.trigger?.focus();
+      // Only a key gives it back.
+      if (accepted && result.focus === 'trigger') focusAfterClose(state.trigger, true);
     },
     [setInitialFocus],
   );

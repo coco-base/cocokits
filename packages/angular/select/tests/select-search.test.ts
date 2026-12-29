@@ -136,15 +136,30 @@ describe('Select filter', () => {
     });
     await user.keyboard('cake');
     expect(visibleOptions()).toEqual(['Cake']);
+    const focus = vi.spyOn(trigger(), 'focus');
     await user.keyboard('{Escape}');
     await gone();
     await waitFor(() => {
       expect(document.activeElement).toBe(trigger());
     });
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true, focusVisible: true }]]);
     await user.click(trigger());
     await screen.findByRole('listbox');
     expect(visibleOptions()).toEqual(['Pizza', 'Pasta', 'Cake']);
     expect(search().value).toBe('');
+  });
+
+  it('leaves the focus ring to the browser when a press on an option closes the list', async () => {
+    const user = userEvent.setup();
+    await render(Host);
+    await user.click(trigger());
+    const option = await screen.findByRole('option', { name: 'Pasta' });
+    const focus = vi.spyOn(trigger(), 'focus');
+    await user.click(option);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(trigger());
+    });
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
   });
 
   it('describes an option by its description, marks the leading part decorative and counts them as parts', async () => {

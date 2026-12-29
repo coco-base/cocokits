@@ -4,6 +4,7 @@ import {
   getCurrentInstance,
   inject,
   mergeProps,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   provide,
@@ -13,7 +14,14 @@ import {
   type ComponentPublicInstance,
 } from 'vue';
 import { createDismissLayer, type DismissIntent, type DismissLayer } from '@cocokits/cdk/dismissal';
-import { captureFocusReturn, deepActiveElement, scheduleFocus, type FocusReturn } from '@cocokits/cdk/focus';
+import {
+  captureFocusReturn,
+  closeNativeDialog,
+  deepActiveElement,
+  scheduleFocus,
+  showModalDialog,
+  type FocusReturn,
+} from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
 import { lockScroll } from '@cocokits/cdk/scroll-lock';
 import { dialogAnatomy, getDialogProps } from '@cocokits/machines/dialog';
@@ -26,6 +34,7 @@ import {
   type FocusOutsideEvent,
   type PointerDownOutsideEvent,
 } from '@cocokits/vue-core';
+import { withoutAuthorIds } from '../internal/author-ids';
 import { dismissRefused } from '../internal/dismiss-handlers';
 import { applyAutoFocus, focusesDialog, restoreTarget } from './dialog-focus';
 import { DISMISS_LAYER_KEY } from '../internal/dismiss-layer';
@@ -97,7 +106,7 @@ function onClose(event: Event): void {
   if (!dialog) return;
   scheduleFocus(dialog.ownerDocument, () => {
     if (!ctx.open.value || !dialog.isConnected || dialog.open) return;
-    if (openedModal) dialog.showModal();
+    if (openedModal) showModalDialog(dialog, { keepOrder: true });
     else dialog.show();
   });
 }
@@ -107,7 +116,7 @@ const bound = computed(() =>
     themeAttrs.value.content,
     attrs,
     scopeAttrs,
-    omitUnset({ ...machine.value, onClose }),
+    omitUnset({ ...withoutAuthorIds(machine.value, attrs), onClose }),
     // The native focusing steps focus the dialog itself when it has `autofocus`.
     focusesDialog(ctx.autoFocus.value) ? { autofocus: true } : {},
   ),
@@ -166,6 +175,10 @@ function onDismiss(intent: DismissIntent, modal: boolean, dialog: HTMLDialogElem
   // Focus moving outside is reported as an outside press: the machine knows no other outside cause.
   const reason = intent.reason === 'focus-out' ? 'outside-press' : intent.reason;
   ctx.send({ type: 'CONTENT.DISMISS', reason, event: intent.event });
+  // A tick later, when a parent has answered: a dialog that stayed open returns the focus at its real close.
+  void nextTick(() => {
+    if (ctx.open.value) leftOutside = false;
+  });
 }
 
 /** The dismiss layer and the scroll lock outlive `open`: they end when the closed modal has left the document. */
@@ -193,6 +206,8 @@ function ownerDocument(): Document {
 function makeOpener(): void {
   const doc = ownerDocument();
   opener.value = deepActiveElement(doc);
+  // Of an open that ended before the content was there.
+  openerReturn?.destroy();
   openerReturn = captureFocusReturn({
     getTrigger: () => ctx.triggerElement.value,
     getContent: () => ctx.contentElement.value,
@@ -229,7 +244,7 @@ function returnFocus(pending: { readonly doc: Document; readonly focusReturn: Fo
   if (event.defaultPrevented || leftOutside) return;
   const restore = ctx.restoreFocus.value;
   if (restore === undefined || restore === true) pending.focusReturn.restore();
-  else if (restore !== false) restoreTarget(restore, pending.doc)?.focus();
+  else if (restore !== false) pending.focusReturn.restore(restoreTarget(restore, pending.doc));
 }
 
 const presence = createPresence({
@@ -240,7 +255,7 @@ const presence = createPresence({
     if (state === 'unmounted') {
       // Content that stays in the document closes natively; the browser then hides it.
       const dialog = ctx.contentElement.value;
-      if (keepMounted.value && dialog?.open) dialog.close();
+      if (keepMounted.value && dialog?.open) closeNativeDialog(dialog);
       releaseModal();
       flushFocusReturn();
     }
@@ -266,7 +281,7 @@ onBeforeUnmount(() => {
 function showNative(element: HTMLDialogElement): void {
   leftOutside = false;
   openedModal = ctx.modal.value;
-  if (openedModal) element.showModal();
+  if (openedModal) showModalDialog(element);
   else element.show();
   // The browser has placed focus in the dialog already; preventing the event only stops CocoKits from moving it.
   const focusEvent = new Event('focusScope.autoFocusOnMount', { cancelable: true });
@@ -340,7 +355,11 @@ watch(
 </script>
 
 <template>
-  <Portal :open="ctx.mounted.value" :get-trigger="() => ctx.triggerElement.value ?? opener">
+  <Portal
+    :open="ctx.mounted.value"
+    :get-trigger="() => ctx.triggerElement.value ?? opener"
+    :dialog="ctx.modal.value ? 'modal' : 'non-modal'"
+  >
     <Primitive :ref="setContent" v-bind="bound" as="dialog" :priority-attrs="priorityAttrs">
       <slot />
     </Primitive>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, mergeProps, onBeforeUnmount, provide, shallowRef, useAttrs, useId, watch } from 'vue';
 import { createPresence, type PresenceState } from '@cocokits/cdk/presence';
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import {
   collapsibleAnatomy,
   getCollapsibleProps,
@@ -107,7 +107,7 @@ watch(
   open,
   (next, previous) => {
     const result = transitionCollapsible({ ...facts(), open: previous }, { type: 'OPEN.SET', open: next });
-    if (result.effects.includes('focusTrigger')) enabledTrigger()?.focus();
+    if (result.effects.includes('focusTrigger')) moveFocusInFrame(enabledTrigger());
   },
   { flush: 'pre' },
 );

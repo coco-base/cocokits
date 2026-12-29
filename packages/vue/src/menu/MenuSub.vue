@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, provide, shallowRef, useId, watch } from 'vue';
+import { focusAfterClose } from '@cocokits/cdk/focus';
 import {
   transitionMenuSub,
   type MenuEvent,
@@ -74,7 +75,8 @@ function apply(next: MenuSubTransition): void {
     if (next.open !== open.value) model.value = next.open; // emits update:open
     if (next.focus === 'trigger') {
       void nextTick(() => {
-        trigger.element.value?.focus();
+        // Only a key gives it back.
+        focusAfterClose(trigger.element.value, true);
       });
     }
   };

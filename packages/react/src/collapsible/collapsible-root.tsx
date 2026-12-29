@@ -2,7 +2,7 @@
 
 import { isValidElement, useCallback, useId, useMemo, useRef, useState, type ReactElement, type Ref } from 'react';
 import { writeContentSize } from '@cocokits/cdk/content-size';
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { createPresence, type Presence } from '@cocokits/cdk/presence';
 import {
   collapsibleAnatomy,
@@ -132,7 +132,7 @@ function CollapsibleRootImpl({
       { ...machineState, open: true, focusInContent, enabledTriggerOutside: found !== undefined && !disabled },
       { type: 'OPEN.SET', open: false },
     );
-    if (result.effects.includes('focusTrigger')) found?.focus();
+    if (result.effects.includes('focusTrigger')) moveFocusInFrame(found);
   }, [open]);
 
   const registerTrigger = useCallback((read: () => HTMLElement | null): (() => void) => {

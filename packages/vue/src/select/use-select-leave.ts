@@ -1,5 +1,5 @@
 import { onBeforeUnmount, watch, type Ref, type ShallowRef } from 'vue';
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 
 /** What {@link useSelectLeave} reads. */
 export interface SelectLeaveOptions {
@@ -54,7 +54,7 @@ export function useSelectLeave({
     const active = content && deepActiveElement(content.ownerDocument);
     if (isInteractive || !active || !content.contains(active)) return;
     if (isLeft()) (active as HTMLElement).blur();
-    else focusTrigger();
+    else moveFocusInFrame(triggerElement.value, focusTrigger);
   });
   const stop = watch(
     contentElement,

@@ -135,6 +135,19 @@ describe('restoreFocus', () => {
     });
   });
 
+  it.each([
+    ['does not scroll to the opener', true, 'opener', true],
+    ['scrolls to an element the app names', '#elsewhere', 'elsewhere', false],
+  ])('%s', async (_name, restoreFocus, id, preventScroll) => {
+    document.body.insertAdjacentHTML('beforeend', '<button id="elsewhere">Elsewhere</button>');
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    await closeAndSettle((host) => host.service.open(FocusBody, { restoreFocus }));
+    await vi.waitFor(() => {
+      expect(activeId()).toBe(id);
+    });
+    expect(focus.mock.lastCall).toEqual([{ preventScroll }]);
+  });
+
   it('false moves focus nowhere', async () => {
     await closeAndSettle((host) => host.service.open(FocusBody, { restoreFocus: false }));
     expect(activeId()).not.toBe('opener');
@@ -156,5 +169,33 @@ describe('restoreFocus', () => {
     });
     await settle();
     expect(activeId()).toBe('other');
+  });
+});
+
+describe('restoreFocus in a frame', () => {
+  it.each([
+    ['the opener', true],
+    ['a selector', '#other'],
+  ])('leaves the focus in the page around it, with a return to %s', async (_name, restoreFocus) => {
+    const { host } = await setup();
+    document.body.insertAdjacentHTML('beforeend', '<button id="opener"></button><button id="other"></button>');
+    must(document.getElementById('opener')).focus();
+    host.service.open(FocusBare, { restoreFocus });
+    await dialogElement();
+    // The open looks a second time for the first Tab stop, a frame later.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const focused = vi.spyOn(HTMLElement.prototype, 'focus');
+    // From now on this document is in a frame and the user is in the page around it.
+    const page = { document: { hasFocus: () => true, activeElement: null } };
+    vi.stubGlobal('parent', Object.assign(page, { parent: page }));
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    host.service.closeAll();
+    await vi.waitFor(() => {
+      expect(document.querySelector('dialog')).toBeNull();
+    });
+    await settle();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    vi.unstubAllGlobals();
+    expect(focused).not.toHaveBeenCalled();
   });
 });

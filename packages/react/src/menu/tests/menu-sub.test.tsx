@@ -127,12 +127,14 @@ describe('Menu submenu keyboard', () => {
     subTrigger().focus();
     await userEvent.keyboard('{ArrowRight}');
     await expectFocus(await screen.findByRole('menuitem', { name: 'Email' }));
+    const focus = vi.spyOn(subTrigger(), 'focus');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => {
       expect(subMenu()).toBeNull();
     });
     expect(mainMenu()).not.toBeNull();
     await expectFocus(subTrigger());
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true, focusVisible: true }]]);
     expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: 'escape' }));
     await userEvent.keyboard('{Escape}');
     await waitFor(() => {

@@ -12,6 +12,7 @@ import {
   type Ref,
   type RefObject,
 } from 'react';
+import { focusAfterClose } from '@cocokits/cdk/focus';
 import { createTypeahead } from '@cocokits/cdk/roving-focus';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import {
@@ -288,8 +289,8 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
         reveal,
         query: setQuery,
         // The search input takes the focus itself when it mounts; a close moves it back to the trigger.
-        focus: (target) => {
-          if (target === 'trigger') triggerRef.current?.focus();
+        focus: (target, byKey) => {
+          if (target === 'trigger') focusAfterClose(triggerRef.current, byKey);
         },
       });
     },
@@ -361,9 +362,8 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     }, 0);
   };
 
-  // A browser autofill wrote to the hidden input of a single Select: it picks the enabled item whose form string it
-  // is. The mounted items are the candidates while the list is open, the `items` data while it is closed. Without
-  // a match, or in a multiple Select, the input shows the current value again.
+  // A browser autofill of a single Select picks the enabled item whose form string it is: a mounted item while the list
+  // is open, else one of `items`. Without a match, or with `multiple`, the input shows the current value again.
   const onFill = (written: string, event: Event): void => {
     if (isMultiple || !interactive || written === '') return;
     const candidates =

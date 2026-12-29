@@ -13,6 +13,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { IdGenerator, checkNameWhenAttached, injectComponentConfig, themeAttrs } from '@cocokits/angular-core';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import { createTypeahead } from '@cocokits/cdk/roving-focus';
 import {
   flattenTree,
@@ -233,8 +234,8 @@ export class CckTree<T = unknown> {
           if (focused && !focused._element.isConnected) {
             this.focused = undefined;
             const target = resolveTreeFocusTarget(state, this.previousNodes, focused.node().key);
-            if (target.kind === 'item') this.itemOf(target.key)?._element.focus();
-            else if (target.kind === 'root') this.host.focus();
+            if (target.kind === 'item') moveFocusInFrame(this.itemOf(target.key)?._element);
+            else if (target.kind === 'root') moveFocusInFrame(this.host);
           }
           this.previousNodes = state.nodes;
         });

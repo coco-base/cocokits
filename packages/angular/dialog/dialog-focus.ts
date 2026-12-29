@@ -45,10 +45,12 @@ export function applyAutoFocus(
   if (autoFocus === true || autoFocus === 'first-tabbable') {
     focusFirst(dialog);
     // The controls of the content may not have their state yet (a radio its group's value): look again a frame
-    // later, while the focus is still where it was put now.
+    // later, while the focus is still where it was put now. When that element has left the document since, it was in
+    // the dialog that this one replaces, which blocked this one until now.
     const placed = deepActiveElement(dialog.ownerDocument);
     scheduleFocus(dialog.ownerDocument, () => {
-      if (dialog.open && deepActiveElement(dialog.ownerDocument) === placed) focusFirst(dialog);
+      const still = deepActiveElement(dialog.ownerDocument) === placed || placed?.isConnected === false;
+      if (dialog.isConnected && dialog.open && still) focusFirst(dialog);
     });
     return;
   }

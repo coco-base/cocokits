@@ -1,4 +1,5 @@
 import { nextTick, onBeforeUnmount, type ShallowRef } from 'vue';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import type { ChipListFocusTarget } from '@cocokits/machines/chip-list';
 import { focusChipAt, focusFirstButton, getListChips } from './chip-list-dom';
 
@@ -49,7 +50,7 @@ export function useChipListFocus({ root, input, isDisabled }: ChipListFocusOptio
   });
 
   const focusInput = (): void => {
-    input.value?.focus();
+    moveFocusInFrame(input.value);
   };
   return {
     focusInput,

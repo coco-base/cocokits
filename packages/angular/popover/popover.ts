@@ -362,10 +362,12 @@ export class CckPopover {
       getGuards: () => [start, end],
       loop: modal,
     });
-    const focusReturn = captureFocusReturn({
-      getTrigger: () => this._trigger(),
-      getContent: () => this._content()?.element ?? null,
-    });
+    const focusReturn = this.zone.outside(() =>
+      captureFocusReturn({
+        getTrigger: () => this._trigger(),
+        getContent: () => this._content()?.element ?? null,
+      }),
+    );
     // Everything outside the content is inert (the guards are inside) and the page does not scroll, until it closes.
     const releaseInert = modal ? makeOutsideInert(() => [content, start, end]) : undefined;
     const unlockScroll = modal ? lockScroll(trigger.ownerDocument) : undefined;

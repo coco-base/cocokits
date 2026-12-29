@@ -68,7 +68,9 @@ export function useCalendarRoot(selection: CalendarSelection, props: CalendarMod
     },
     element: () => live.element.value,
     focus: (options) => {
-      focusTabStop(live.element.value, options);
+      focusTabStop(live.element.value, (stop) => {
+        stop.focus(options);
+      });
     },
   };
 }

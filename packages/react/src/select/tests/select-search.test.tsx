@@ -211,6 +211,7 @@ describe('Select search', () => {
     render(<Searchable />);
     await open();
     await userEvent.type(search(), 'cake');
+    const focus = vi.spyOn(triggerOf(), 'focus');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => {
       expect(screen.queryByRole('listbox')).toBeNull();
@@ -218,9 +219,21 @@ describe('Select search', () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(triggerOf());
     });
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true, focusVisible: true }]]);
     await open();
     expect(search().value).toBe('');
     expect(options()).toEqual(['Cake', 'Burger', 'Steak']);
+  });
+
+  it('leaves the focus ring to the browser when a press on an option closes the list', async () => {
+    render(<Searchable />);
+    await open();
+    const focus = vi.spyOn(triggerOf(), 'focus');
+    await userEvent.click(screen.getByRole('option', { name: 'Burger' }));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(triggerOf());
+    });
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
   });
 
   it('closes on Tab, as the Select does', async () => {

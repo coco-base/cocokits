@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { getToastProps, toastAnatomy, type ToastEvent } from '@cocokits/machines/toast';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
-import { mergeProps } from '../internal/merge-props';
+import { mergeProps, withoutEmptyName } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { ToastRootContext, useToastContext, type ToastRootContextValue } from './toast-context';
 import { useToastPartRef } from './use-toast-part-ref';
@@ -50,7 +50,7 @@ function ToastRootImpl({ toast, render, children, ref, ...rest }: ToastRootProps
     children,
   };
   const withoutOwned = Object.fromEntries(Object.entries(rest).filter(([name]) => !RESERVED.includes(name)));
-  const props = mergeProps(ours, withoutOwned) as unknown as ToastRenderProps;
+  const props = mergeProps(ours, withoutEmptyName(withoutOwned)) as unknown as ToastRenderProps;
   const state: ToastState = { open: toast.open, limited: toast.limited };
   const context = useMemo<ToastRootContextValue>(
     () => ({ toast, send, countTitle, countDescription }),
@@ -68,7 +68,8 @@ function ToastRootImpl({ toast, render, children, ref, ...rest }: ToastRootProps
  * content it is empty.
  *
  * @remarks
- * It is named by its Title, or by its Description when it has no Title. Over the limit it is hidden and inert.
+ * It is named by its Title, or by its Description when it has no Title. Your own `aria-labelledby` and
+ * `aria-describedby` win over them. Over the limit it is hidden and inert.
  * Escape on it closes that toast only; a dialog around it stays open.
  *
  * @example

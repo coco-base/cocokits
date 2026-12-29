@@ -51,6 +51,6 @@ export function applyAutoFocus(dialog: HTMLDialogElement, autoFocus: DialogAutoF
 export function restoreFocusTo(doc: Document, restoreFocus: DialogRestoreFocus, focusReturn: FocusReturn | null): void {
   if (restoreFocus === true) focusReturn?.restore();
   else if (restoreFocus === false) return;
-  else if (typeof restoreFocus === 'string') doc.querySelector<HTMLElement>(restoreFocus)?.focus();
-  else restoreFocus.focus();
+  else if (typeof restoreFocus === 'string') focusReturn?.restore(doc.querySelector<HTMLElement>(restoreFocus));
+  else focusReturn?.restore(restoreFocus);
 }

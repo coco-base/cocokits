@@ -169,14 +169,15 @@ describe('CckDialog', () => {
     await noDialog();
   });
 
-  it('puts a dialog opened from inside a dialog in that dialog; Escape closes the inner one only', async () => {
+  it('puts a dialog opened from inside a dialog next to that dialog; Escape closes the inner one only', async () => {
     const user = userEvent.setup();
     await render(Host);
     await user.click(screen.getByRole('button', { name: 'Open' }));
     const outer = await screen.findByRole<HTMLDialogElement>('dialog', { name: 'Hello Ada' });
     await user.click(screen.getByRole('button', { name: 'Nested' }));
     const inner = await screen.findByRole<HTMLDialogElement>('dialog', { name: 'Hello inner' });
-    expect(outer.contains(inner)).toBe(true);
+    expect(outer.contains(inner)).toBe(false);
+    expect(inner.closest('[popover]')?.parentElement).toBe(document.body);
     await user.keyboard('{Escape}');
     await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'Hello inner' })).toBeNull();

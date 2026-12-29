@@ -19,7 +19,7 @@ import {
 } from '@angular/core';
 import { CckAttrs, IdGenerator, bindAttrs, injectPartIconName } from '@cocokits/angular-core';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
 import { writeContentSize } from '@cocokits/cdk/content-size';
 import {
@@ -378,7 +378,7 @@ export class CckAccordionItem implements CckAccordionItemRegistration {
 
   /** @internal */
   _focusTrigger(): void {
-    this.triggerRef()?.nativeElement.focus();
+    moveFocusInFrame(this.triggerRef()?.nativeElement);
   }
 
   private syncPresence(open: boolean): void {

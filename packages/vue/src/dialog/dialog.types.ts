@@ -275,13 +275,16 @@ export interface DialogTriggerProps {
  * overlay container, not next to the trigger. It renders only while the dialog is open and while its exit animation
  * runs.
  *
- * The overlay container is an open modal dialog that holds the trigger, or else the end of `<body>`.
+ * A modal dialog renders at the end of `<body>`, or of the shadow root that holds the trigger. It is never inside
+ * another dialog, so it stays open when the dialog it opened from closes. A dialog that is not modal renders in the
+ * open modal dialog, when there is one.
  *
  * The rest of the page is inert. Tab moves through the controls of the dialog, and the browser decides what follows
  * the last one. The focus starts where the browser puts it: an `autofocus` element, or else the first focusable one.
  *
  * It always renders a `<dialog>`, so it takes no `as` and no `asChild`. Name it with a `DialogTitle` or with
- * `aria-label`; a development warning reminds you. Its `::backdrop` is the backdrop.
+ * `aria-label`; a development warning reminds you. Your own `aria-labelledby` and `aria-describedby` win over the
+ * `DialogTitle` and the `DialogDescription`. Its `::backdrop` is the backdrop.
  *
  * Call `preventDefault()` in a listener of `escapeKeyDown`, `pointerDownOutside`, `focusOutside` or
  * `interactOutside` to keep the dialog open, or write the listener with `.prevent`. Users expect Escape and the

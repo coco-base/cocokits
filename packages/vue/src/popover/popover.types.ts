@@ -131,7 +131,8 @@ export interface PopoverTriggerProps {
  * trigger. It renders only while the popover is open and while its exit animation runs.
  *
  * The focus moves into it on open and back to the trigger when it closes. Name it with a `PopoverTitle`, or with
- * `aria-label` or `aria-labelledby`; a development warning reminds you.
+ * `aria-label` or `aria-labelledby`; a development warning reminds you. Your own `aria-labelledby` and
+ * `aria-describedby` win over the `PopoverTitle` and the `PopoverDescription`.
  *
  * With a `PopoverAnchor`, it is placed against the anchor instead of the trigger. The theme sets the gap with
  * `--side-offset`, and `sideOffset` replaces it. With `asChild`, the child keeps `role="dialog"`, the ids and the

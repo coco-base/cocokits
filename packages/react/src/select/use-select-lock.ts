@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { deepActiveElement, focusAfterClose, moveFocusInFrame } from '@cocokits/cdk/focus';
 import type { FormFieldContextValue } from '../internal/form-field-context';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 
@@ -42,7 +42,9 @@ export function useSelectLock(options: SelectLockOptions): void {
       setFocused(false);
       setTouched(true);
     } else {
-      triggerRef.current?.focus();
+      moveFocusInFrame(triggerRef.current, () => {
+        focusAfterClose(triggerRef.current, false);
+      });
     }
   });
 }

@@ -116,9 +116,11 @@ describe('Menu sub-trigger and sub-content (menu-07)', () => {
     mountView(menuView({ items: submenuItems() }));
     await toSubTrigger();
     await press('{ArrowRight}');
+    const focus = vi.spyOn(subTrigger(), 'focus');
     await press('{Escape}');
     expect(menus()).toHaveLength(1);
     expect(document.activeElement).toBe(subTrigger());
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true, focusVisible: true }]]);
     await press('{Escape}');
     expect(menus()).toHaveLength(0);
   });

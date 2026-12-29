@@ -247,9 +247,9 @@ function refusedByItem(event: SelectEvent): boolean {
 }
 
 /** The search part of a transition: the new query, and the focus back on the trigger after a choice, Escape or the trigger. */
-function applySearch(next: SelectTransition<T>): void {
+function applySearch(next: SelectTransition<T>, event: SelectEvent): void {
   if (next.query !== undefined) query.value = next.query;
-  if (next.focus === 'trigger') focusTriggerSoon();
+  if (next.focus === 'trigger') focusTriggerSoon(event.event?.type === 'keydown');
 }
 
 function send(event: SelectEvent): void {
@@ -267,7 +267,7 @@ function send(event: SelectEvent): void {
     write(value);
   }
   if (next.open) setOpen(next.open.open);
-  applySearch(next);
+  applySearch(next, event);
 }
 
 const parts = computed(() =>

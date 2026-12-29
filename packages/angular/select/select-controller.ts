@@ -250,17 +250,17 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     if (refused && closing !== 'select') return false;
     if (!refused) applyOpen(next);
     if (next.query !== undefined) model.query.set(next.query);
-    if (next.focus !== undefined) moveFocus(next.focus);
+    if (next.focus !== undefined) moveFocus(next.focus, event.event?.type === 'keydown');
     if (next.reveal) revealTick.update((tick) => tick + 1);
     if (next.value !== undefined) commit(next.value, event.event);
     return !refused;
   }
 
   // The search input takes the focus when the list opens; the trigger gets it back when the list closes.
-  function moveFocus(target: 'search' | 'trigger'): void {
+  function moveFocus(target: 'search' | 'trigger', byKey: boolean): void {
     const trigger = o.trigger()?.nativeElement;
     if (!trigger) return;
-    if (target === 'trigger') returnFocus();
+    if (target === 'trigger') returnFocus(byKey);
     else {
       scheduleFocus(trigger.ownerDocument, () => {
         // The Select can be locked by then, and its list is about to go.

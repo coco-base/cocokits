@@ -2,6 +2,7 @@
 import { computed, mergeProps, onBeforeUnmount, onMounted, provide, shallowRef, useAttrs } from 'vue';
 import { getToastProps, toastAnatomy } from '@cocokits/machines/toast';
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
+import { withoutAuthorIds } from '../internal/author-ids';
 import { toVueListeners } from '../internal/listeners';
 import { rootElementOf } from '../internal/root-element';
 import { TOAST_ROOT_KEY, useToastContext, useViewportContext } from './toast.context';
@@ -54,7 +55,10 @@ provide(TOAST_ROOT_KEY, { toast, parts, titles, descriptions });
 // `inert` is a boolean attribute: an empty value turns it on.
 const bound = computed(() => {
   const { inert, ...machine } = parts.value.root;
-  return mergeProps(themeAttrs.value.root, attrs, { ...toVueListeners(machine), inert: inert ? '' : undefined });
+  return mergeProps(themeAttrs.value.root, attrs, {
+    ...toVueListeners(withoutAuthorIds(machine, attrs)),
+    inert: inert ? '' : undefined,
+  });
 });
 
 // The store reads the element for the exit animation, the announcement and the focus rule.

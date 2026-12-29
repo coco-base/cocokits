@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef, type RefObject } from 'react';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import type { ChipListFocusTarget, ChipListItem } from '@cocokits/machines/chip-list';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { getListChips, getRenderedEntries } from './chip-list-dom';
@@ -74,7 +75,7 @@ export function useChipListFocus(
     const active = button.ownerDocument.activeElement;
     if (!button.isConnected || (readOnly && (active === button || active === button.ownerDocument.body))) {
       focusedButton.current = null;
-      inputRef.current?.focus();
+      moveFocusInFrame(inputRef.current);
     }
   });
 

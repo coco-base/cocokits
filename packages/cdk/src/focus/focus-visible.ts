@@ -8,7 +8,8 @@ export interface FocusVisibleTracker {
 
 interface Tracking {
   count: number;
-  keyboard: boolean;
+  /** The kind of the last input since the listeners started, `undefined` before any. */
+  last: 'keyboard' | 'pointer' | undefined;
   stop: () => void;
 }
 
@@ -16,13 +17,14 @@ const trackings = new WeakMap<Document, Tracking>();
 
 const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
 
-function start(doc: Document): Tracking {
-  const tracking: Tracking = { count: 0, keyboard: true, stop: () => undefined };
+/** Listens to the input of a document, apart from every other tracker. Call `stop()` when you are done. */
+export function trackInput(doc: Document): Tracking {
+  const tracking: Tracking = { count: 0, last: undefined, stop: () => undefined };
   const onKeyDown = (event: KeyboardEvent): void => {
-    if (!MODIFIER_KEYS.has(event.key) && !event.metaKey && !event.ctrlKey && !event.altKey) tracking.keyboard = true;
+    if (!MODIFIER_KEYS.has(event.key) && !event.metaKey && !event.ctrlKey && !event.altKey) tracking.last = 'keyboard';
   };
   const onPointer = (): void => {
-    tracking.keyboard = false;
+    tracking.last = 'pointer';
   };
   doc.addEventListener('keydown', onKeyDown, true);
   doc.addEventListener('pointerdown', onPointer, true);
@@ -57,14 +59,14 @@ function start(doc: Document): Tracking {
 export function trackFocusVisible(doc: Document): FocusVisibleTracker {
   let tracking = trackings.get(doc);
   if (!tracking) {
-    tracking = start(doc);
+    tracking = trackInput(doc);
     trackings.set(doc, tracking);
   }
   const held = tracking;
   held.count += 1;
   let released = false;
   return {
-    isFocusVisible: () => held.keyboard,
+    isFocusVisible: () => held.last !== 'pointer',
     destroy() {
       if (released) return;
       released = true;

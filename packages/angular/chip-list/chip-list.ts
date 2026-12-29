@@ -24,6 +24,7 @@ import {
   hiddenInputEntries,
   reportRequiredList,
 } from '@cocokits/angular/form-control';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import {
   addChipListValue,
   chipListAnatomy,
@@ -327,7 +328,7 @@ export class CckChipList<T extends ChipListEntry = string>
     remove: this.onChipAction.bind(this, 'remove'),
     toggle: this.onChipAction.bind(this, 'toggle'),
     takeFocus: () => {
-      if (!this.parts().control.disabled) this.inputRef().nativeElement.focus();
+      if (!this.parts().control.disabled) moveFocusInFrame(this.inputRef().nativeElement);
     },
   };
 
@@ -431,10 +432,7 @@ export class CckChipList<T extends ChipListEntry = string>
     if (this.config().addOnBlur && this.parts().control.readOnly !== true) this.add(event);
   }
 
-  /**
-   * The remove button or the toggle of a chip was used; the chip emitted its own event first, and the same click then
-   * reaches `onChipClick`, which has the event.
-   */
+  /** A button of a chip was used, and the chip emitted its event. The same click then reaches `onChipClick`. */
   private onChipAction(kind: 'remove' | 'toggle', chip: HTMLElement): void {
     const index = chipElements(this.element).indexOf(chip);
     if (index < 0) return;

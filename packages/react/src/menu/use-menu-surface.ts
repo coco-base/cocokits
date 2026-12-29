@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import { createPresence, type Presence } from '@cocokits/cdk/presence';
 import { createTypeahead, type Typeahead } from '@cocokits/cdk/roving-focus';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
@@ -69,7 +70,7 @@ export function useMenuSurface(open: boolean): MenuSurface {
       return () => {
         const focused = element.ownerDocument.activeElement === element;
         remove();
-        if (focused && openNow.current) contentRef.current?.focus();
+        if (focused && openNow.current) moveFocusInFrame(contentRef.current);
       };
     },
     [register],

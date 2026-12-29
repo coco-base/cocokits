@@ -1,5 +1,5 @@
 import { DestroyRef, effect, inject, untracked, type ElementRef, type Signal } from '@angular/core';
-import { deepActiveElement, isFocused, scheduleFocus } from '@cocokits/cdk/focus';
+import { deepActiveElement, focusAfterClose, isFocused, moveFocusInFrame, scheduleFocus } from '@cocokits/cdk/focus';
 import { containsDeep } from '@cocokits/utils';
 import type { SelectContentFocus } from './select-content';
 
@@ -23,8 +23,8 @@ export interface SelectLeave {
   readonly contentFocus: SelectContentFocus;
   /** Whether a focus event moves the focus to another part of the Select. */
   readonly staysInside: (event: FocusEvent) => boolean;
-  /** Moves the focus to the trigger after a frame. The visit goes on. */
-  readonly returnFocus: () => void;
+  /** Moves the focus to the trigger after a frame. The visit goes on. `byKey` is whether a key asked for it. */
+  readonly returnFocus: (byKey: boolean) => void;
 }
 
 /**
@@ -45,13 +45,15 @@ export function createSelectLeave(o: SelectLeaveOptions): SelectLeave {
     relatedTarget instanceof Node &&
     [o.trigger()?.nativeElement, o.content()].some((part) => part && containsDeep(part, relatedTarget));
 
-  const returnFocus = (): void => {
+  const returnFocus = (byKey: boolean): void => {
     const trigger = o.trigger()?.nativeElement;
     if (!trigger) return;
     returning = true;
     scheduleFocus(trigger.ownerDocument, () => {
       returning = false;
-      trigger.focus();
+      moveFocusInFrame(trigger, () => {
+        focusAfterClose(trigger, byKey);
+      });
       if (!isFocused(trigger)) leave();
     });
   };
@@ -70,7 +72,7 @@ export function createSelectLeave(o: SelectLeaveOptions): SelectLeave {
     untracked(() => {
       const content = o.content();
       if (returning || !content || !containsDeep(content, deepActiveElement(content.ownerDocument))) return;
-      if (o.isReadOnly()) returnFocus();
+      if (o.isReadOnly()) returnFocus(false);
       else o.onLeave();
     });
   });

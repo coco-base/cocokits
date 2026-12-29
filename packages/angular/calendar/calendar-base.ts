@@ -19,7 +19,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { IdGenerator, injectLocale, themeAttrs } from '@cocokits/angular-core';
-import { deepActiveElement } from '@cocokits/cdk/focus';
+import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { coerceDate, type DateRange, type DayOfWeek } from '@cocokits/cdk/date';
 import {
   calendarAnatomy,
@@ -352,7 +352,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   constructor() {
     afterNextRender(() => {
       this.todayAfterMount.set(this.clock);
-      if (this.autoFocus()) this.focus();
+      if (this.autoFocus()) this.focusWhenHere();
     });
     // The focus follows the focused date only when a cell had it before the change. The effect runs before the
     // view is updated, while the old cell is still in the document; the render effect moves the focus after it.
@@ -370,7 +370,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
       this.value();
       if (!this.restoreFocus) return;
       this.restoreFocus = false;
-      this.focus();
+      this.focusWhenHere();
     });
   }
 
@@ -384,6 +384,13 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
    */
   focus(options?: FocusOptions): void {
     this.element.querySelector<HTMLElement>(`.${calendarAnatomy.classes.cellTrigger}[tabindex="0"]`)?.focus(options);
+  }
+
+  /** Moves the focus for a change that the user did not make here. It waits while the user is in the page around a frame. */
+  private focusWhenHere(): void {
+    moveFocusInFrame(this.element, () => {
+      this.focus();
+    });
   }
 
   /** The state a root adds to the shared state. @internal */

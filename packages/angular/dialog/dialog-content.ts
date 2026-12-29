@@ -1,4 +1,14 @@
-import { DestroyRef, Directive, ElementRef, Renderer2, afterNextRender, computed, effect, inject } from '@angular/core';
+import {
+  DestroyRef,
+  Directive,
+  ElementRef,
+  Renderer2,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+} from '@angular/core';
 import { bindAttrs, mergeIds } from '@cocokits/angular-core';
 import { hasAccessibleName } from '@cocokits/utils';
 import { injectCckDialogRoot } from './dialog-root';
@@ -35,19 +45,42 @@ import { injectCckDialogRoot } from './dialog-root';
   },
 })
 export class CckDialogContent {
+  /**
+   * The ids of the elements that name the dialog, as `aria-labelledby`. When not set, the `cckDialogTitle` names it.
+   * Bind it as `[aria-labelledby]`, not `[attr.aria-labelledby]`.
+   * @cckSemantic none
+   * @cckParity The native attribute.
+   */
+  readonly ariaLabelledBy = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
+
+  /**
+   * The ids of the elements that describe the dialog, as `aria-describedby`. When not set, the `cck-dialog-description` describes it.
+   * Bind it as `[aria-describedby]`, not `[attr.aria-describedby]`.
+   * @cckSemantic none
+   * @cckParity The native attribute.
+   */
+  readonly ariaDescribedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });
+
   private readonly root = injectCckDialogRoot('Content');
   protected readonly props = computed(() => this.root._parts().content);
   /** What the dialog service adds; `null` for a declarative Dialog, whose own attributes stay as written. */
   protected readonly attrs = this.root._serviceAttrs;
-  /** The ids of the service's `ariaLabelledBy`, then the Title's; none when `ariaLabel` names the dialog. */
+  /**
+   * The author's ids, else the Title's. With the service: the ids of its `ariaLabelledBy`, then the Title's; none when
+   * `ariaLabel` names the dialog.
+   */
   protected readonly labelledBy = computed(() => {
     const attrs = this.attrs();
+    const own = this.ariaLabelledBy();
+    if (own) return own;
     if (!attrs) return this.props()['aria-labelledby'] ?? null;
     return attrs.label ? null : mergeIds(attrs.labelledBy, this.props()['aria-labelledby']);
   });
-  /** The ids of the service's `ariaDescribedBy`, then the Description's. */
+  /** The author's ids, else the Description's. With the service: the ids of its `ariaDescribedBy`, then the Description's. */
   protected readonly describedBy = computed(() => {
     const attrs = this.attrs();
+    const own = this.ariaDescribedBy();
+    if (own) return own;
     if (!attrs) return this.props()['aria-describedby'] ?? null;
     return mergeIds(attrs.describedBy, this.props()['aria-describedby']);
   });

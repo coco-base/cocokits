@@ -19,7 +19,7 @@ import {
   themeAttrs,
 } from '@cocokits/angular-core';
 import { childKeepsFocus, createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
-import { captureFocusReturn, connectFocusGuards, scheduleFocus } from '@cocokits/cdk/focus';
+import { captureFocusReturn, connectFocusGuards, moveFocusInFrame, scheduleFocus } from '@cocokits/cdk/focus';
 import { startOverlayPosition, type OverlayPositionOptions } from '@cocokits/cdk/positioning';
 import { createPresence } from '@cocokits/cdk/presence';
 import { createTypeahead } from '@cocokits/cdk/roving-focus';
@@ -335,7 +335,7 @@ export abstract class CckMenuBase {
     const content = this._content()?.element;
     if (!this.open() || !content || this.activeKey() !== key) return;
     const active = element.ownerDocument.activeElement;
-    if (active === element || active === null || active === element.ownerDocument.body) content.focus();
+    if (active === element || active === null || active === element.ownerDocument.body) moveFocusInFrame(content);
   }
 
   private itemElement(key: string): HTMLElement | undefined {
@@ -371,11 +371,13 @@ export abstract class CckMenuBase {
           getGuards: () => inserted.guards,
         })
       : null;
-    const focusReturn = captureFocusReturn({
-      getTrigger: () => this._trigger(),
-      // Focus in a submenu that is still in the document belongs to the menu too.
-      getContent: () => resolveMenuFocusContent(this._content()?.element ?? null),
-    });
+    const focusReturn = this.zone.outside(() =>
+      captureFocusReturn({
+        getTrigger: () => this._trigger(),
+        // Focus in a submenu that is still in the document belongs to the menu too.
+        getContent: () => resolveMenuFocusContent(this._content()?.element ?? null),
+      }),
+    );
     const cancelFocus = scheduleFocus(trigger.ownerDocument, () => {
       if (this.open()) this.focusInitial();
     });
