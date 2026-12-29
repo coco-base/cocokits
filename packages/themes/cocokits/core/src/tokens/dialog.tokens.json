@@ -57,6 +57,7 @@
         { "name": "close-hover-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#text/1}" } },
         { "name": "close-hover-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#surface/2}" } },
         { "name": "close-active-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#surface/3}" } },
+        { "name": "close-disabled-opacity", "type": "number", "unit": "%", "valuesByMode": { "Default": "{Theme / Opacity#opacity-50}" } },
         { "name": "divider-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#border/2}" } },
         { "name": "divider-width", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Border Width#border-width-1}" } }
       ]

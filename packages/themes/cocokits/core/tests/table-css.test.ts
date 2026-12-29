@@ -90,6 +90,19 @@ describe('table output', () => {
     expect(css).toContain('[data-sort-direction=ascending]');
   });
 
+  it('fades a disabled trigger once: a trigger disabled by itself, not one in a disabled row', () => {
+    const cells = ':is(.cck-table__row-header-cell, .cck-table__cell)';
+    const skip = ':not(.cck-button, .cck-icon-button)';
+    const own = `${bodyRow}:not([data-disabled]) > ${cells} > .cck-table__expand-trigger${skip}:disabled`;
+    expect(rule(own)).toContain('opacity: var(--cck-table-disabled-opacity)');
+    expect(rule(`${bodyRow} > ${cells} > .cck-table__expand-trigger${skip}:disabled`)).not.toContain('opacity');
+    const sort = `${root} > .cck-table__header > .cck-table__header-row > .cck-table__header-cell > .cck-table__sort-trigger`;
+    expect(rule(`${sort}${skip}:disabled`)).toContain('opacity: var(--cck-table-disabled-opacity)');
+    for (const selector of [own, `${sort}${skip}:disabled`]) {
+      expect(declarationsInList(forced, selector), selector).toMatch(/color: GrayText;\s*opacity: 1/);
+    }
+  });
+
   it('restates [hidden] on the parts that set display', () => {
     expect(css).toContain('.cck-table__container[hidden]');
     expect(css).toContain('.cck-table__sort-trigger:not(.cck-button, .cck-icon-button)[hidden]');

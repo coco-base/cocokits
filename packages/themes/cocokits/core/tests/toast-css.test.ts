@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  declarationsInList,
   declarationsOf,
   declarationsOfAll,
   outsideReducedMotion,
@@ -186,6 +187,20 @@ describe('toast output', () => {
       ).toEqual([]);
     }
     expect(css).toMatch(/\.cck-toast__close:not\(\.cck-button, \.cck-icon-button\)\[hidden\]\s*\{\s*display: none/);
+  });
+
+  it.each([
+    ['action', ACTION],
+    ['close', CLOSE],
+  ])('fades a disabled plain %s, with no hover and no press look', (part, selector) => {
+    const disabled = declarationsOf(css, `${selector}:disabled`) ?? '';
+    expect(disabled).toContain(`opacity: var(--cck-toast-${part}-disabled-opacity)`);
+    expect(disabled).toContain('cursor: not-allowed');
+    expect(structureTokenOf('.cck-toast', `toast-${part}-disabled-opacity`)).toBe('var(--cck-opacity-50)');
+    expect(css).toContain(`${selector}:hover:not(:disabled)`);
+    expect(css).toContain(`${selector}:active:not(:disabled)`);
+    const forced = css.split('@media (forced-colors: active)')[1] ?? '';
+    expect(declarationsInList(forced, `${selector}:disabled`)).toMatch(/color: GrayText;\s*opacity: 1/);
   });
 
   it('runs its motion only without a reduced-motion preference, keyed on data-state', () => {
