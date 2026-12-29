@@ -3,6 +3,7 @@ import {
   DOCUMENT,
   DestroyRef,
   Directive,
+  ElementRef,
   Injector,
   PLATFORM_ID,
   Renderer2,
@@ -167,6 +168,8 @@ export class CckDialogRoot extends CckDialogOptions {
   /** The value of the `cckDialogClose` that closed the dialog, read by the dialog service while the change is emitted. @internal */
   _closeValue: unknown = undefined;
   private readonly doc = inject(DOCUMENT);
+  /** The place of the dialog in the page: it shows the closed shadow root of an opener. */
+  private readonly place = inject<ElementRef<Node>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly renderer = inject(Renderer2);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -270,13 +273,13 @@ export class CckDialogRoot extends CckDialogOptions {
     // Before the content attaches: the opener is the element that has focus now, and the native focusing steps move
     // it into the dialog afterwards. An open that comes while the closed dialog is still exiting keeps the first one.
     effect(() => {
-      if (!this.open()) return;
+      if (!this.open() || !this.browser) return;
       untracked(() => {
         const byTrigger = this.openedByTrigger;
         this.openedByTrigger = false;
         if (!this._mounted()) {
           this._modalNow.set(this.config().modal ?? true);
-          this.opener.set(this._trigger() ? null : deepActiveOrBody(this.doc));
+          this.opener.set(this._trigger() ? null : deepActiveOrBody(this.doc, [this.place]));
           const returnTo = this._hooks
             ? this._hooks.returnTo
             : restoreTarget(this.config().restoreFocus ?? true, this.doc);
@@ -288,6 +291,7 @@ export class CckDialogRoot extends CckDialogOptions {
               // The service gives the element that had the focus at the call as the trigger.
               restoreTo: byTrigger || this._hooks ? 'trigger' : 'opener',
               document: this.doc,
+              near: this.place,
             });
           this.openerReturn?.destroy(); // Of an open that ended before the content was there.
           this.openerReturn = returnTo === null ? null : this.zone.outside(capture);
@@ -413,10 +417,10 @@ export class CckDialogRoot extends CckDialogOptions {
     intent.preventDefault();
     const dialog = this._content();
     if (intent.reason !== 'outside-press' || !dialog || !this._modalNow()) return;
-    const active = deepActiveOrBody(this.doc);
+    const active = deepActiveOrBody(this.doc, [dialog]);
     if (!containsDeep(dialog, active)) return;
     scheduleFocus(this.doc, () => {
-      if (this.open() && dialog.isConnected && active.isConnected && deepActiveOrBody(this.doc) !== active)
+      if (this.open() && dialog.isConnected && active.isConnected && deepActiveOrBody(this.doc, [dialog]) !== active)
         active.focus();
     });
   }

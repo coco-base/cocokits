@@ -1,10 +1,10 @@
 import type { Renderer2 } from '@angular/core';
-import { deepActiveElement, focusFirst, isFocused, scheduleFocus } from '@cocokits/cdk/focus';
+import { focusedElement, focusFirst, isFocused, scheduleFocus } from '@cocokits/cdk/focus';
 import type { CckDialogAutoFocus, CckDialogRestoreFocus } from './dialog-config';
 
-/** The focused element of the document, looking through open shadow roots, else its body. */
-export function deepActiveOrBody(doc: Document): HTMLElement {
-  const active = deepActiveElement(doc);
+/** The focused element of the document, also in the closed shadow roots around the known nodes, else its body. */
+export function deepActiveOrBody(doc: Document, known: readonly (Node | null | undefined)[]): HTMLElement {
+  const active = focusedElement(doc, known);
   return active instanceof HTMLElement && active !== doc.documentElement ? active : doc.body;
 }
 
@@ -54,9 +54,9 @@ export function applyAutoFocus(
     // The controls of the content may not have their state yet (a radio its group's value): look again a frame
     // later, while the focus is still where it was put now. When that element has left the document since, it was in
     // the dialog that this one replaces, which blocked this one until now.
-    const placed = deepActiveElement(dialog.ownerDocument);
+    const placed = focusedElement(dialog.ownerDocument, [dialog]);
     scheduleFocus(dialog.ownerDocument, () => {
-      const still = deepActiveElement(dialog.ownerDocument) === placed || placed?.isConnected === false;
+      const still = focusedElement(dialog.ownerDocument, [dialog]) === placed || placed?.isConnected === false;
       if (dialog.isConnected && dialog.open && still) focusFirst(dialog);
     });
     return;
