@@ -371,11 +371,13 @@ export abstract class CckMenuBase {
           getGuards: () => inserted.guards,
         })
       : null;
-    const focusReturn = captureFocusReturn({
-      getTrigger: () => this._trigger(),
-      // Focus in a submenu that is still in the document belongs to the menu too.
-      getContent: () => resolveMenuFocusContent(this._content()?.element ?? null),
-    });
+    const focusReturn = this.zone.outside(() =>
+      captureFocusReturn({
+        getTrigger: () => this._trigger(),
+        // Focus in a submenu that is still in the document belongs to the menu too.
+        getContent: () => resolveMenuFocusContent(this._content()?.element ?? null),
+      }),
+    );
     const cancelFocus = scheduleFocus(trigger.ownerDocument, () => {
       if (this.open()) this.focusInitial();
     });

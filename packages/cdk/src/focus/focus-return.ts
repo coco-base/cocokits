@@ -1,5 +1,6 @@
 import { containsDeep } from '@cocokits/utils';
 import { deepActiveElement } from '../deep-active-element';
+import { trackInput } from './focus-visible';
 import { dropWaitingMove, moveFocusInFrame } from './frame-focus';
 
 /** Options of {@link captureFocusReturn}. */
@@ -44,6 +45,7 @@ export interface FocusReturn {
    *
    * @remarks
    * Such an overlay is the menu whose item opened a dialog. When there is none, focus goes to the body of its document.
+   * After a key press it asks the browser to show the focus ring; otherwise the browser decides.
    * The page does not scroll, because the user may have scrolled while the overlay closed. With `preventScroll: false`
    * it scrolls to the trigger.
    *
@@ -70,7 +72,7 @@ interface Pending {
   readonly order: number;
   readonly getContent: () => Element | null;
   /** Gives it the return that stands for its own when its target is gone. */
-  readonly standIn: (focus: () => boolean) => void;
+  readonly standIn: (focus: (ring: boolean) => boolean) => void;
 }
 
 const pendingReturns = new WeakMap<Document, Set<Pending>>();
@@ -133,12 +135,13 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
   const opener = options.restoreTo === 'opener' ? captureOpener(remembered) : null;
   let destroyed = false;
   const preventScroll = options.preventScroll ?? true;
-  let standIn = (): boolean => false;
+  const input = remembered ? trackInput(remembered) : null;
+  let standIn: (ring: boolean) => boolean = () => false;
   /** Focuses the target when it is still in the document, else what stands for it. Returns whether there was one. */
-  const focusTarget = (): boolean => {
+  const focusTarget = (ring: boolean): boolean => {
     const target = opener ?? options.getTrigger();
-    if (!target?.isConnected) return standIn();
-    target.focus({ preventScroll });
+    if (!target?.isConnected) return standIn(ring);
+    target.focus(ring ? { preventScroll, focusVisible: true } : { preventScroll });
     return true;
   };
   const self: Pending = {
@@ -153,11 +156,14 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
     pendingIn(remembered).add(self);
   }
   const settle = (): void => {
+    input?.stop();
     if (remembered) pendingIn(remembered).delete(self);
   };
   return {
     restore() {
       if (destroyed) return;
+      // Focus moves after the key event, and Firefox then repeats the ring of the focus before it, such as an old press.
+      const ring = input?.last === 'keyboard';
       settle();
       const doc = (opener ?? options.getTrigger())?.ownerDocument ?? remembered;
       if (!doc) return;
@@ -168,7 +174,7 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
         return;
       }
       moveFocusInFrame(doc.body, () => {
-        if (focusTarget()) return;
+        if (focusTarget(ring)) return;
         // The body is not focusable by itself: blur what still has focus so the document falls back to it.
         (deepActiveElement(doc) as HTMLElement | null)?.blur();
         doc.body.focus({ preventScroll: true });

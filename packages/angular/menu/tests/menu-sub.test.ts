@@ -111,7 +111,7 @@ describe('Menu submenu', () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(subTrigger());
     });
-    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true, focusVisible: true }]]);
   });
 
   const closers = [
