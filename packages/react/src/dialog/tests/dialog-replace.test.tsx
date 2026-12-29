@@ -21,13 +21,15 @@ const CLOSED: State = { first: false, inner: false, next: false };
 /** Changes the state of the page from outside it. */
 let changePage: (patch: Partial<State>) => void = () => undefined;
 
-/** Two dialogs next to each other, and one inside the first. None has a trigger. */
+/** Two dialogs next to each other, and one inside the first. Only the next one can have a trigger. */
 function Page({
   nextModal = true,
   refuseFirst = false,
+  nextTrigger = false,
 }: {
   readonly nextModal?: boolean;
   readonly refuseFirst?: boolean;
+  readonly nextTrigger?: boolean;
 }): ReactElement {
   const [state, setState] = useState(CLOSED);
   const messages = useMessageDialog();
@@ -45,6 +47,7 @@ function Page({
         if (name !== 'first' || !refuseFirst) change({ [name]: open });
       }}
     >
+      {name === 'next' && nextTrigger ? <Dialog.Trigger>Open the next</Dialog.Trigger> : null}
       <Dialog.Content aria-label={name}>{content}</Dialog.Content>
     </Dialog.Root>
   );
@@ -128,6 +131,17 @@ describe('a dialog that opens while another one closes', () => {
     await becomes();
     await focused('Start');
     expect(document.documentElement.style.overflow).toBe('');
+  });
+
+  it('gives the focus back to the opener of the first, not to the own trigger that nobody pressed', async () => {
+    show({ nextTrigger: true });
+    await userEvent.click(button('Start'));
+    await userEvent.click(button('Close this and open the next'));
+    await becomes('next');
+    await focused('in next');
+    await userEvent.keyboard('{Escape}');
+    await becomes();
+    await focused('Start');
   });
 
   it('takes the place of an inner dialog', async () => {

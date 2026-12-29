@@ -13,7 +13,8 @@ export interface FocusReturnOptions {
   /**
    * Where focus goes back to.
    * `'trigger'` is the trigger, and `'opener'` is the element that had focus when {@link captureFocusReturn} ran.
-   * Use `'opener'` for a dialog without a trigger.
+   * Use `'opener'` for a dialog without a trigger. When nothing had focus then, it is the opener of an overlay that this
+   * one replaced, else the trigger.
    *
    * @cckValue trigger - Focus goes back to the trigger.
    * @cckValue opener - Focus goes back to the element that had focus when the function ran.
@@ -77,6 +78,8 @@ interface Pending {
   readonly getTarget: () => HTMLElement | null;
   /** Whether the app chose the target. The page scrolls only to such a place. */
   readonly isPlace: () => boolean;
+  /** Whether the target is only a trigger: the overlay asked for its opener, but nothing had the focus as it opened. */
+  readonly isGuess: () => boolean;
   /** The overlays that opened before this one and closed while it was open: their targets stand for its own. */
   readonly standIns: Set<Pending>;
   /** The modal dialogs that were open when it opened: they blocked it, so it may not have taken the focus. */
@@ -107,12 +110,15 @@ function standForLater(self: Pending, doc: Document): void {
 
 /**
  * Focuses the own target, else the newest one among the stand-ins that takes the focus. One that is in the document may
- * not take it: it can be in a closed dialog that stays there.
+ * not take it: it can be in a closed dialog that stays there. A guess comes last: a dialog that replaced another one
+ * can open when that one has left the document, and nobody pressed its own trigger.
  */
 function focusTarget(self: Pending, doc: Document, ring: boolean): boolean {
   const before = deepActiveElement(doc);
-  const newestFirst = [...self.standIns].sort((a, b) => b.order - a.order);
-  return [self, ...newestFirst].some((pending) => {
+  const targets = [self, ...self.standIns].sort(
+    (a, b) => Number(a.isGuess()) - Number(b.isGuess()) || b.order - a.order,
+  );
+  return targets.some((pending) => {
     focusAfterClose(pending.getTarget(), ring, !pending.isPlace());
     return deepActiveElement(doc) !== before;
   });
@@ -201,6 +207,7 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
       return target?.isConnected ? target : null;
     },
     isPlace: () => chosen !== undefined,
+    isGuess: () => chosen === undefined && options.restoreTo === 'opener' && opener === null,
     standIns: new Set(),
     blockedBy: new Set(
       remembered && [...pendingIn(remembered)].filter((other) => other.getContent()?.matches(':modal')),
