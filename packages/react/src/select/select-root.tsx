@@ -11,7 +11,6 @@ import {
   type ReactElement,
   type Ref,
 } from 'react';
-import { focusAfterClose } from '@cocokits/cdk/focus';
 import { createTypeahead } from '@cocokits/cdk/roving-focus';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import {
@@ -46,13 +45,13 @@ import {
   type SelectContextValue,
   type SelectTriggerAria,
 } from './select-context';
-import { applySelectTransition } from './select-dispatch';
+import { applySelectClose, applySelectTransition, type SelectTransitionEffects } from './select-dispatch';
 import { findCandidate, normalizeItems } from './select-items';
 import { useSelectConfig } from './select-config';
 import { SelectNativeError } from './select-native-error';
 import type { SelectRenderProps, SelectRootComponent, SelectRootProps } from './select.types';
 import { useSelectHighlight } from './use-select-highlight';
-import { passFocus, useSelectLeave } from './use-select-leave';
+import { passFocus, returnFocus, useSelectLeave } from './use-select-leave';
 import { useSelectNameWarning } from './use-select-name-warning';
 import { useSelectModel } from './use-select-model';
 import { useListPresence } from '../internal/use-list-presence';
@@ -244,12 +243,10 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
   });
   const { begin, set: setHighlight, reveal } = highlight;
   const { contentRef } = presence;
+  const heldDismissals = useRef<SelectEvent[] | null>(null);
   const dispatch = useCallback(
     (event: SelectEvent): boolean => {
-      const { state: current, model: currentModel } = latest.current;
-      const next = transitionSelect(current, event);
-      if (!next) return true;
-      return applySelectTransition(next, event, currentModel, {
+      const effects: SelectTransitionEffects = {
         changed: () => {
           setDirty(true);
           setBlockedMessage(null);
@@ -262,12 +259,24 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
         query: setQuery,
         // The search input takes the focus itself when it mounts; a close moves it back to the trigger.
         focus: (target, byKey) => {
-          if (target === 'trigger') focusAfterClose(triggerRef.current, byKey);
+          if (target === 'trigger') returnFocus(triggerRef.current, contentRef.current, byKey);
         },
         passFocus: () => {
           passFocus(triggerRef.current, contentRef.current);
         },
-      });
+      };
+      const send = (sent: SelectEvent): boolean => {
+        if (heldDismissals.current && sent.type === 'LIST.DISMISS') {
+          heldDismissals.current.push(sent);
+          return true;
+        }
+        const { state: current, model: currentModel } = latest.current;
+        const next = transitionSelect(current, sent);
+        if (!next) return true;
+        const apply = (): boolean => applySelectTransition(next, sent, currentModel, effects);
+        return next.open?.open === false ? applySelectClose(heldDismissals, apply, send) : apply();
+      };
+      return send(event);
     },
     [begin, setHighlight, reveal, contentRef],
   );

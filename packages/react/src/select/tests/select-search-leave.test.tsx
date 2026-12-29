@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { Select } from '../index';
@@ -47,6 +48,7 @@ function Page({
             <Opt value="Pasta">Pasta</Opt>
             <Select.Footer>
               <button type="button">Add</button>
+              {createPortal(<button type="button">New dish</button>, document.body)}
             </Select.Footer>
           </Select.Content>
         </Select.Root>
@@ -226,5 +228,113 @@ describe('Select with a search, one place for the focus', () => {
     await settle();
     expect(leaves()).toBe(1);
     expect(isTouched()).toBe(true);
+  });
+
+  it('keeps the visit when the owner opens the list again during its exit animation', async () => {
+    const { rerender } = await setup({ open: true });
+    const exit = {
+      finished: new Promise(() => undefined),
+      animationName: 'exit',
+      playState: 'running',
+      effect: { getComputedTiming: () => ({ endTime: 300 }) },
+    } as unknown as Animation;
+    must(search().closest<HTMLElement>('.cck-select__content')).getAnimations = () => [exit];
+    const input = search();
+    rerender(<Page open={false} />);
+    await settle();
+    expect(input.isConnected).toBe(true);
+    expect(isMarked()).toBe(false);
+    rerender(<Page open />);
+    await settle();
+    expect(document.activeElement).toBe(search());
+    expect(isMarked()).toBe(true);
+  });
+
+  it('is left when the focus goes from the footer to an overlay that the footer opened', async () => {
+    const { onValueChange } = await setup();
+    act(() => {
+      screen.getByRole('button', { name: 'Add' }).focus();
+    });
+    act(() => {
+      screen.getByRole('button', { name: 'New dish' }).focus();
+    });
+    await settle();
+    expect(isMarked()).toBe(false);
+    expect(isTouched()).toBe(true);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+});
+
+describe.each([true, false])('Select (filter %s), a handler of the app that moves the focus', (filter) => {
+  const open = async (props: SelectRootProps<string, boolean>) => {
+    const user = userEvent.setup();
+    render(<Page {...props} filter={filter} />);
+    await user.click(trigger());
+    await settle();
+    return user;
+  };
+  const moveOut = (): void => {
+    outside().focus();
+  };
+
+  it.each([
+    ['a choice', '{ArrowDown}{Enter}', [['Pasta', 'user']], 'select'],
+    ['Escape', '{ArrowDown}{Escape}', [], 'escape'],
+  ])('reports %s once from onOpenChange and leaves the focus there', async (_name, keys, values, reason) => {
+    const onValueChange = vi.fn();
+    const onOpenChange = vi.fn((isOpen: boolean) => {
+      if (!isOpen) moveOut();
+    });
+    const user = await open({ onValueChange, onOpenChange });
+    onOpenChange.mockClear();
+    await user.keyboard(keys);
+    await gone();
+    await settle();
+    expect(reasonsOf(onValueChange)).toEqual(values);
+    expect(reasonsOf(onOpenChange)).toEqual([[false, reason]]);
+    expect(document.activeElement).toBe(outside());
+    expect(isMarked()).toBe(false);
+    expect(isTouched()).toBe(true);
+  });
+
+  it('reports a choice once from onValueChange and leaves the focus there', async () => {
+    const onValueChange = vi.fn(moveOut);
+    const onOpenChange = vi.fn();
+    const user = await open({ onValueChange, onOpenChange });
+    onOpenChange.mockClear();
+    await user.click(screen.getByRole('option', { name: 'Pasta' }));
+    await gone();
+    await settle();
+    expect(reasonsOf(onValueChange)).toEqual([['Pasta', 'user']]);
+    expect(reasonsOf(onOpenChange)).toEqual([[false, 'select']]);
+    expect(document.activeElement).toBe(outside());
+  });
+
+  it('closes the list when the handler refuses the choice and moves the focus out', async () => {
+    const onOpenChange = vi.fn();
+    const user = await open({
+      value: null,
+      onValueChange: (_value, details) => {
+        details.cancel();
+        moveOut();
+      },
+      onOpenChange,
+    });
+    onOpenChange.mockClear();
+    await user.click(screen.getByRole('option', { name: 'Pasta' }));
+    await gone();
+    await settle();
+    expect(reasonsOf(onOpenChange)).toEqual([[false, 'blur']]);
+    expect(document.activeElement).toBe(outside());
+  });
+
+  it('closes a multiple Select whose handler moves the focus out', async () => {
+    const onValueChange = vi.fn(moveOut);
+    const user = await open({ multiple: true, onValueChange });
+    await user.click(screen.getByRole('option', { name: 'Pasta' }));
+    await gone();
+    await settle();
+    expect(reasonsOf(onValueChange)).toEqual([[['Pasta'], 'user']]);
+    expect(document.activeElement).toBe(outside());
   });
 });

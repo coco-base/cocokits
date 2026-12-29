@@ -34,7 +34,7 @@ export interface SelectLeave {
   /** Runs the task when the event takes the focus out of the trigger and the list. */
   readonly whenLeft: (event: FocusEvent, task: () => void) => void;
   /** The focus events of the list. */
-  readonly onContentFocus: () => void;
+  readonly onContentFocus: (event: ReactFocusEvent) => void;
   readonly onContentBlur: (event: ReactFocusEvent) => void;
   /**
    * Keeps the focus in the search while the user presses the trigger. WebKit gives it to the page, and the click would
@@ -67,6 +67,19 @@ export function passFocus(trigger: HTMLElement | null, content: HTMLElement | nu
 }
 
 /**
+ * Moves the focus to the trigger when the list closes. A handler of the app that has moved it to another element keeps
+ * it there.
+ *
+ * @param trigger - The trigger.
+ * @param content - The list.
+ * @param byKey - Whether a key closed the list.
+ */
+export function returnFocus(trigger: HTMLElement | null, content: HTMLElement | null, byKey: boolean): void {
+  const active = trigger && deepActiveElement(trigger.ownerDocument);
+  if (!active || active === trigger.ownerDocument.body || focusInList(content)) focusAfterClose(trigger, byKey);
+}
+
+/**
  * Tells when the focus leaves the Select. The trigger and the list with its search are one place for the focus, so a
  * move between them is no leave.
  *
@@ -91,8 +104,10 @@ export function useSelectLeave(options: SelectLeaveOptions): SelectLeave {
   useIsomorphicLayoutEffect(() => {
     if (locked) setOpen(false);
     // The list is still in the document in the commit that closes it.
-    if (isOpen || !focusInList(contentRef.current)) return;
-    if (!locked || disabled || field?.own.disabled === true) leave();
+    const active = isOpen ? null : focusInList(contentRef.current);
+    if (!active) return;
+    // Its blur ends the visit. A list that opens again during its exit animation gets the focus back.
+    if (!locked || disabled || field?.own.disabled === true) active.blur();
     else {
       moveFocusInFrame(triggerRef.current, () => {
         focusAfterClose(triggerRef.current, false);
@@ -111,8 +126,9 @@ export function useSelectLeave(options: SelectLeaveOptions): SelectLeave {
       whenLeft: (event, task) => {
         whenFocusLeaves(event, isInside, task);
       },
-      onContentFocus: () => {
-        setFocused(true);
+      // React also sends the events of an overlay that a part of the list opened.
+      onContentFocus: ({ target }) => {
+        if (isInside(target)) setFocused(true);
       },
       onContentBlur: ({ nativeEvent }) => {
         const { target } = nativeEvent;

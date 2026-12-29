@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import type { SelectEvent, SelectTransition } from '@cocokits/machines/select';
 import type { SelectModel, SelectModelValue } from './use-select-model';
 
@@ -57,6 +58,32 @@ export function applySelectTransition<T>(
   if (next.open?.open) effects.begin(event);
   applyViewEffects(next, event, effects);
   return true;
+}
+
+/**
+ * Applies a close. A handler of the app that hears it can move the focus out of the Select. That dismissal belongs to
+ * the same close, so it is held and chooses nothing. When the handler refused the close, it is sent after all.
+ *
+ * @param held - The dismissals that came while a close is told, else `null`. The caller adds them.
+ * @param apply - Applies the transition that closes, and returns whether it was accepted.
+ * @param send - Sends an event.
+ * @returns `false` when the close was refused, `true` otherwise.
+ */
+export function applySelectClose(
+  held: RefObject<SelectEvent[] | null>,
+  apply: () => boolean,
+  send: (event: SelectEvent) => boolean,
+): boolean {
+  const dismissals: SelectEvent[] = [];
+  held.current = dismissals;
+  let accepted: boolean;
+  try {
+    accepted = apply();
+  } finally {
+    held.current = null;
+  }
+  const dismissal = dismissals.at(0);
+  return accepted || dismissal === undefined ? accepted : send(dismissal);
 }
 
 /** The highlight, the scroll, the query and the focus a transition asks for. */
