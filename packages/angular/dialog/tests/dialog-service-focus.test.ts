@@ -173,6 +173,8 @@ describe('restoreFocus in a frame', () => {
     must(document.getElementById('opener')).focus();
     host.service.open(FocusBare, { restoreFocus });
     await dialogElement();
+    // The dialog looks for its first control again a frame after it opened; that move is not a return.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     const focused = vi.spyOn(HTMLElement.prototype, 'focus');
     // From now on this document is in a frame and the user is in the page around it.
     const page = { document: { hasFocus: () => true, activeElement: null } };
