@@ -18,8 +18,8 @@ export interface SelectLeaveOptions {
   readonly emit: (name: 'blur', event: FocusEvent) => void;
   /** Whether the list is open. */
   readonly isOpen: Readonly<Ref<boolean>>;
-  /** Whether a lock closed the list and the trigger can still take the focus: the Select is read-only. */
-  readonly isReadOnly: () => boolean;
+  /** Whether the Select is disabled, by itself or by its field, so that its trigger cannot take the focus. */
+  readonly isDisabled: () => boolean;
   /** The focus went from the search to another part of the page and no press is being decided. */
   readonly onSearchBlur: (event: FocusEvent) => void;
 }
@@ -57,8 +57,8 @@ export interface SelectLeave {
  * focus, so a move between them is no leave. This composable listens on the content itself, which is portaled out of
  * the root.
  *
- * A lock takes the search away. A read-only Select then gives its focus to the trigger, and the visit goes on. A
- * disabled Select ends the visit, and so does an owner that closes the list.
+ * A lock or an owner that closes the list takes the search away. The trigger then gets the focus, and the visit goes
+ * on. The trigger of a disabled Select cannot take it, so the visit ends.
  *
  * @internal
  * @param options - The elements, the facts of the focus and what to emit.
@@ -105,11 +105,12 @@ export function useSelectLeave(options: SelectLeaveOptions): SelectLeave {
   watch(isOpen, (open) => {
     const active = open ? null : focusInList();
     if (!active) return;
-    if (options.isReadOnly()) {
+    if (options.isDisabled()) active.blur();
+    else {
       moveFocusInFrame(triggerElement.value, () => {
         focusAfterClose(triggerElement.value, false);
       });
-    } else active.blur();
+    }
   });
   const stop = watch(
     contentElement,

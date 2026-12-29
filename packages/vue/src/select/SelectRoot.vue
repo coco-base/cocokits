@@ -180,7 +180,7 @@ const leave = useSelectLeave({
   touched,
   emit,
   isOpen,
-  isReadOnly: () => !interactive.value && !isDisabled.value && field?.own.value.disabled !== true,
+  isDisabled: () => isDisabled.value || field?.own.value.disabled === true,
   onSearchBlur: (event) => {
     send({ type: 'LIST.DISMISS', reason: 'blur', event });
   },

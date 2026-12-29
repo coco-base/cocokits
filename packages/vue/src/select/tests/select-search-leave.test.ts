@@ -204,15 +204,17 @@ describe('Select with a search, one place for the focus', () => {
     expect(isTouched()).toBe(false);
   });
 
-  it('is left once when the owner closes the list', async () => {
+  it('gives the focus to the trigger and is not left when the owner closes the list', async () => {
     const { log, props } = await setup({ owned: true });
     blurOnRemove();
     props.value = { open: false };
     await nextTick();
     await gone();
     await settle();
-    expect(log).toEqual(['blur']);
-    expect(isMarked()).toBe(false);
+    expect(document.activeElement).toBe(trigger());
+    expect(log).toEqual([]);
+    expect(isMarked()).toBe(true);
+    expect(isTouched()).toBe(false);
   });
 
   it('keeps the focus in the search on a press beside it in the header', async () => {
