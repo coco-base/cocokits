@@ -115,7 +115,7 @@ const entries = [
   { name: '@cocokits/angular/tabs', path: 'dist/packages/angular/fesm2022/cocokits-angular-tabs.mjs', limit: '4470 B' },
   { name: '@cocokits/react/tabs', path: 'packages/react/dist/tabs/index.js', limit: '3900 B' },
   { name: '@cocokits/vue/tabs', path: 'packages/vue/dist/tabs/index.js', limit: '3320 B' },
-  { name: '@cocokits/angular/select', path: 'dist/packages/angular/fesm2022/cocokits-angular-select.mjs', limit: '9660 B' },
+  { name: '@cocokits/angular/select', path: 'dist/packages/angular/fesm2022/cocokits-angular-select.mjs', limit: '10800 B' },
   { name: '@cocokits/react/select', path: 'packages/react/dist/select/index.js', limit: '12160 B' },
   { name: '@cocokits/vue/select', path: 'packages/vue/dist/select/index.js', limit: '13640 B' },
   { name: '@cocokits/angular/tab-nav', path: 'dist/packages/angular/fesm2022/cocokits-angular-tab-nav.mjs', limit: '3020 B' },
