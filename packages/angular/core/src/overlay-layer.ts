@@ -20,6 +20,7 @@ export class CckOverlayLayer {
   private readonly zone = injectZoneBoundary();
   private readonly view = inject(DOCUMENT).defaultView;
   private layer: DismissLayer | null = null;
+  private zoned: boolean | undefined;
   private waitingFocus: (() => void) | null = null;
 
   constructor() {
@@ -64,8 +65,9 @@ export class CckOverlayLayer {
   }
 
   private readonly onKeyDown = (): void => {
-    // A zone has rendered after the last event.
-    if (!this.zone.inside(() => NgZone.isInAngularZone())) this.app.tick();
+    // A zone has rendered after the last event. The question itself makes it render, so it is asked once.
+    this.zoned ??= this.zone.inside(() => NgZone.isInAngularZone());
+    if (!this.zoned) this.app.tick();
     this.waitingFocus?.();
   };
 }
