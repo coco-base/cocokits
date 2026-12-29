@@ -80,12 +80,19 @@ function refuseCaret(event: MouseEvent, view: Window, segments: readonly HTMLEle
   });
 }
 
+/** Whether the engine is WebKit. Chromium keeps the number 537 in its name for good. */
+function isWebKit(view: Window): boolean {
+  return /AppleWebKit\/(?!537\.)/.test(view.navigator.userAgent);
+}
+
 /**
  * Lets the press select text across the segments. Chromium gives the focus to an editable element that such a selection
  * reaches backwards, but not to an inert one. Not before the selection starts: a focused segment would lose the focus
- * also to a press that moves none.
+ * also to a press that moves none. WebKit gives no such focus, and in a shadow root its selection would end before an
+ * inert segment.
  */
 function refuseSelectionFocus(view: Window, segments: readonly HTMLElement[], roots: readonly Node[]): void {
+  if (isWebKit(view)) return;
   const own = segments.filter((segment) => !segment.hasAttribute('inert'));
   const setInert = (inert: boolean): void => {
     for (const segment of own) segment.toggleAttribute('inert', inert);
@@ -134,8 +141,8 @@ function refusePress(event: MouseEvent, view: Window, segments: readonly HTMLEle
  * @remarks
  * A prevented press and a press that belongs to the field are left alone. Before a browser places a caret it sends a
  * cancelable `selectstart`: that event is prevented, not the press, so the focus, a drag, a resize and the next Tab work
- * as on any page. Where the caret goes elsewhere, text can be selected across the field: the segments are `inert` from
- * the start of the selection to the end of the press. A registered custom element without a visible shadow root may hide
+ * as on any page. Where the caret goes elsewhere, text can be selected across the field. The segments are `inert` from the
+ * start of the selection to the end of the press, but not in WebKit, which needs no such help. A registered custom element without a visible shadow root may hide
  * that event; there the press itself is prevented, and the focus goes to the focusable element around it, or to the page.
  *
  * @param event - The `mousedown` on the document.

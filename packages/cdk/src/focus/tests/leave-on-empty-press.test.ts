@@ -168,6 +168,20 @@ describe('leaveOnEmptyPress', () => {
     expect(segment.hasAttribute('inert')).toBe(false);
   });
 
+  it.each([
+    { engine: 'WebKit', agent: 'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15', inert: false },
+    { engine: 'Chromium', agent: 'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36', inert: true },
+    { engine: 'Firefox', agent: 'Gecko/20100101 Firefox/157.0', inert: true },
+  ])('makes the segments inert during a selection in $engine: $inert', ({ agent, inert }) => {
+    const { byId, segment, press } = setup();
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(`Mozilla/5.0 ${agent}`);
+    caretAt(byId('text').firstChild);
+    press(byId('text'));
+    expect(caretRefused(byId('text'))).toBe(false);
+    expect(segment.hasAttribute('inert')).toBe(inert);
+    vi.restoreAllMocks();
+  });
+
   it('keeps the segments inert while Shift and a press extend a selection over them', () => {
     const { byId, segment, press } = setup();
     select(byId('text'));
