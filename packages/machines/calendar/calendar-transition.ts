@@ -59,14 +59,26 @@ function focusMove(state: CalendarState, focusedDate: Date): CalendarTransition 
   };
 }
 
+/** The day a single calendar holds, or `null`. */
+const heldDay = (state: CalendarState): Date | null => (state.value instanceof Date ? state.value : null);
+
+/** Whether the value is the day of the cell, or lies in its month or year. */
+function holdsCell(state: CalendarState, cell: CalendarCellState): boolean {
+  const current = heldDay(state);
+  if (current === null) return false;
+  if (cell.view === 'day') return dayKey(current) === dayKey(cell.date);
+  const held = displayDay(current, state.locale);
+  const target = displayDay(cell.date, state.locale);
+  return held.year === target.year && (cell.view === 'year' || held.month === target.month);
+}
+
 function pick(state: CalendarState, cell: CalendarCellState): CalendarTransition {
   const date = startOfDay(cell.date);
   const moved = focusMove(state, date);
   if (cell.unavailable || state.readonly === true) return moved;
   if (state.selection === 'single') {
-    const current = state.value instanceof Date ? state.value : null;
-    if (current !== null && dayKey(current) === dayKey(date)) return moved;
-    return { ...moved, value: withDatePart(current, toCalendarDate(date)) };
+    if (holdsCell(state, cell)) return moved;
+    return { ...moved, value: withDatePart(heldDay(state), toCalendarDate(date)) };
   }
   if (state.anchor == null) return { ...moved, anchor: date, preview: date };
   const anchor = startOfDay(state.anchor);
@@ -97,15 +109,10 @@ function pickPeriod(state: CalendarState, cell: CalendarCellState): CalendarTran
   const target = displayDay(cell.date, state.locale);
   const focused = day.set(cell.view === 'year' ? { year: target.year } : { year: target.year, month: target.month });
   const moved = focusMove(state, clampDate(nativeDay(focused), state.min, state.max));
-  if (state.readonly === true) return moved;
-  const current = state.value instanceof Date ? state.value : null;
-  if (current !== null) {
-    const held = displayDay(current, state.locale);
-    if (held.year === target.year && (cell.view === 'year' || held.month === target.month)) return moved;
-  }
+  if (state.readonly === true || holdsCell(state, cell)) return moved;
   const first = cell.view === 'year' ? yearStart(target) : monthStart(target);
   const date = clampDate(nativeDay(first), state.min, state.max);
-  return { ...moved, value: withDatePart(current, toCalendarDate(date)) };
+  return { ...moved, value: withDatePart(heldDay(state), toCalendarDate(date)) };
 }
 
 function page(state: CalendarState, direction: 1 | -1): CalendarTransition {
@@ -134,6 +141,23 @@ function click(state: CalendarState, date: Date): CalendarTransition {
   const view = shownView(state);
   if (view === 'day') return pick(state, cell);
   return view === (state.minView ?? 'day') ? pickPeriod(state, cell) : openPeriod(state, cell);
+}
+
+/**
+ * Whether an event picks the day, or with `minView` the month or the year, that a single calendar holds already. The
+ * calendar changes and reports nothing for it. A picker around it closes all the same, because the user made a choice.
+ *
+ * @param state - The calendar state before the event.
+ * @param event - The event a handler sent.
+ * @returns Whether the user picked the value again.
+ * @internal
+ */
+export function isPickedAgain(state: CalendarState, event: CalendarEvent): boolean {
+  if (event.type !== 'CELL.CLICK' || state.selection !== 'single') return false;
+  if (state.disabled === true || state.readonly === true) return false;
+  const cell = findCell(state, event.date);
+  if (cell === undefined || cell.disabled || cell.unavailable) return false;
+  return cell.view === (state.minView ?? 'day') && holdsCell(state, cell);
 }
 
 function preview(state: CalendarState, date: Date): CalendarTransition {
