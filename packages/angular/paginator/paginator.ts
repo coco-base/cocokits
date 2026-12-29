@@ -251,7 +251,7 @@ export class CckPaginator {
 
   /**
    * Sizes the window of page items: it holds `2 * siblingCount + 1` pages.
-   * @remarks On the first draw the window is centred on the current page, so `siblingCount` pages sit on each side. Then
+   * @remarks On the first draw the window is centered on the current page, so `siblingCount` pages sit on each side. Then
    * it stays still while the current page is one of its pages. A press on a visible page does not move the items.
    * @cckSemantic paginator.siblingCount
    * @cckDefaultDiffers The default belongs to the Paginator config.

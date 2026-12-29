@@ -107,7 +107,7 @@ export interface OverlayArrowProps {
    */
   readonly arrowPadding?: number | undefined;
   /**
-   * Whether the arrow is hidden (the native `hidden` attribute) while it cannot point at the anchor's centre,
+   * Whether the arrow is hidden (the native `hidden` attribute) while it cannot point at the anchor's center,
    * because the content shifted along the edge. With `false` it stays shown.
    *
    * @defaultValue true

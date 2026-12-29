@@ -92,7 +92,7 @@ export interface SliderProps extends Omit<FormFieldControlProps, 'filled'> {
    */
   readonly baseId: string;
   /**
-   * The value as the author gave it. It is normalised for display, see `normalizeSliderValue`. Anything else
+   * The value as the author gave it. It is normalized for display, see `normalizeSliderValue`. Anything else
    * than a number or a pair of numbers is repaired and reported in `issues`. `undefined`: one thumb at `min`.
    */
   readonly value?: SliderValue | undefined;
@@ -219,7 +219,7 @@ export type SliderEvent =
       readonly event: Event | null;
     }
   | {
-      /** The pointer was released or the browser cancelled it. */
+      /** The pointer was released or the browser canceled it. */
       readonly type: 'TRACK.POINTER_UP';
       readonly pointerId: number;
       readonly event: Event | null;
@@ -364,7 +364,7 @@ export interface SliderInputProps extends SliderPartProps {
   readonly name?: string | undefined;
   /** The author's `form`. */
   readonly form?: string | undefined;
-  /** The lowest value this thumb may take now: its neighbour limits it in a range. */
+  /** The lowest value this thumb may take now: its neighbor limits it in a range. */
   readonly min: number;
   /** The highest value this thumb may take now. */
   readonly max: number;
@@ -424,7 +424,7 @@ export interface SliderParts {
   readonly value: SliderValueProps;
   /** The text of the value part: the formatted number, or `labels.range` for a range. */
   readonly valueText: string;
-  /** The value as it is shown: normalised, with its thumbs. */
+  /** The value as it is shown: normalized, with its thumbs. */
   readonly shown: SliderValue;
   /** The number of thumbs the value needs: `1` or `2`. */
   readonly count: 1 | 2;

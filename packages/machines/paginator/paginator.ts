@@ -75,14 +75,14 @@ const centredStart = (pageIndex: number, pageCount: number, sibling: number, sho
  * Lists the page items to draw. Without edges: a window of `2 * siblingCount + 1` pages. With edges: the first
  * and last page always, the window between, and an ellipsis where pages are skipped; the count stays
  * `2 * siblingCount + 5` while there are that many pages. The window starts at `windowStart` (kept inside the
- * range) or, when that is left out, is centred on the current page and shifted to stay inside the range. A page
+ * range) or, when that is left out, is centered on the current page and shifted to stay inside the range. A page
  * index outside the range is treated as the nearest page. A skipped single page is shown as a page.
  *
  * @param pageIndex - The current page, 0-based.
  * @param pageCount - The count of pages.
  * @param siblingCount - Sizes the window: it holds `2 * siblingCount + 1` pages.
  * @param showEdges - Always show the first and the last page.
- * @param windowStart - The first page of the window, 0-based; centred on the current page when left out.
+ * @param windowStart - The first page of the window, 0-based; centered on the current page when left out.
  * @returns The items in order; `[]` for 0 pages.
  */
 export function getPageItems(
@@ -115,7 +115,7 @@ export function getPageItems(
 
 /**
  * The first page of the window to draw: the remembered window while it draws the current page, else the window
- * centred on the current page. The adapter calls it for every draw and, on a press, remembers the result for
+ * centered on the current page. The adapter calls it for every draw and, on a press, remembers the result for
  * the new page.
  *
  * @param pageIndex - The current page, 0-based.

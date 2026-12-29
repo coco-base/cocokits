@@ -34,7 +34,7 @@ interface IconButtonComponent {
 }
 
 /**
- * A button that shows only an icon. It has the behaviour and props of the Button: it renders a
+ * A button that shows only an icon. It has the behavior and props of the Button: it renders a
  * `<button type="button">`, or a link with `render` and `nativeButton={false}`. Native button props pass through,
  * and `ref` reaches the element.
  *
@@ -42,7 +42,7 @@ interface IconButtonComponent {
  * `tabindex="-1"`, and the IconButton stops its clicks in the capture phase. Your `onClickCapture` runs before that;
  * when it calls `preventDefault()`, the click is not stopped.
  *
- * It has no text, so it needs a name: `aria-label` or `aria-labelledby`, or a labelled `SvgIcon` inside. In
+ * It has no text, so it needs a name: `aria-label` or `aria-labelledby`, or a labeled `SvgIcon` inside. In
  * development, a missing name logs a `CocoKits:` error. Keep the icon inside decorative, so the button carries the
  * name. A toggle keeps one name and sets `aria-pressed`.
  *

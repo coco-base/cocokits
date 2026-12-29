@@ -60,6 +60,6 @@ export const radioGroupMeta: ComponentMeta<'root'> = {
     "Native: each radio's own input is the form control and all share one `name` (the author's or a generated one); " +
     'no hidden input. FormData holds `name=value` of the checked radio and nothing when none is checked. ' +
     'Group `required` blocks submit while none is checked. After a reset of the owner form the group restores ' +
-    'the value it had at mount. Inside a FormField the group is the labelled element: the Label names it through ' +
+    'the value it had at mount. Inside a FormField the group is the labeled element: the Label names it through ' +
     '`aria-labelledby`, and the hints and errors describe it.',
 };

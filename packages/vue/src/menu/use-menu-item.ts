@@ -50,7 +50,7 @@ export interface MenuItemSetup {
 }
 
 /**
- * The behaviour every item shares: the registration with the menu, the machine's props for its kind, the press
+ * The behavior every item shares: the registration with the menu, the machine's props for its kind, the press
  * (`select` first, then the machine) and the context its parts read. Call it in `setup` of a part with a
  * template ref named `root` on the element, and bind the result on it.
  *

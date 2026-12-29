@@ -14,7 +14,7 @@ export interface IconRegistry {
    * Registers icons by name, now. A name that is registered again is replaced. Only the icons you import end up in
    * your bundle.
    *
-   * Trusted content only: the `body` of an icon is inserted as markup, with no sanitising.
+   * Trusted content only: the `body` of an icon is inserted as markup, with no sanitizing.
    *
    * @param icons - The icons, keyed by name.
    * @example
@@ -25,7 +25,7 @@ export interface IconRegistry {
    * Registers one icon that loads on first use. A name that is registered again is replaced and its loaded result
    * is dropped.
    *
-   * Trusted content only: what the loader resolves is inserted as markup, with no sanitising.
+   * Trusted content only: what the loader resolves is inserted as markup, with no sanitizing.
    *
    * @param name - The icon name.
    * @param load - Fetches or imports the icon; it resolves an icon or a full `<svg>` string.

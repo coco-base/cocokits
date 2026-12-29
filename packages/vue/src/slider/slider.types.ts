@@ -124,7 +124,7 @@ export interface SliderRootProps extends SliderPartProps {
    */
   readonly largeStep?: number | undefined;
   /**
-   * How many steps two thumbs of a range keep between them. A thumb stops at its neighbour. It has no effect with one
+   * How many steps two thumbs of a range keep between them. A thumb stops at its neighbor. It has no effect with one
    * thumb.
    *
    * @defaultValue 0
@@ -405,7 +405,7 @@ export type SliderValueProps = SliderPartProps;
  * sets `--slider-thumb-position`, in percent of the track.
  *
  * With one thumb, write one `SliderThumb`. A range needs two, with `index` `0` and `1`, so that the server render
- * puts each thumb in place. The thumb of a range stops at its neighbour.
+ * puts each thumb in place. The thumb of a range stops at its neighbor.
  *
  * `class` and `style` go to the thumb element. Every other attribute and listener goes to the input, which has the
  * keys, the focus and the form value. The theme hides the input and shows the thumb in its place.

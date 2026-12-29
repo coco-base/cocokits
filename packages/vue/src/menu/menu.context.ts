@@ -33,7 +33,7 @@ export interface MenuContextValue {
   readonly triggerElement: ShallowRef<HTMLElement | null>;
   /** Makes the element of this trigger instance the live `triggerElement`; `null` on unmount. */
   readonly followTrigger: (instance: ComponentPublicInstance | null) => void;
-  /** The id of the trigger: the author's, else the generated one. The content is labelled by it. */
+  /** The id of the trigger: the author's, else the generated one. The content is labeled by it. */
   readonly triggerId: ShallowRef<string | undefined>;
   /** The content element; `null` while it is not rendered. */
   readonly contentElement: ShallowRef<HTMLElement | null>;

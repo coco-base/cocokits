@@ -153,7 +153,7 @@ export function transitionSliderKey(
 
 /**
  * `INPUT.INPUT`: the native input moved. The value follows through the same rules; when the input shows another
- * number than the rules allow (read-only, a neighbour's limit, the grid), the adapter writes the shown number back.
+ * number than the rules allow (read-only, a neighbor's limit, the grid), the adapter writes the shown number back.
  */
 export function transitionSliderInput(
   state: SliderProps,

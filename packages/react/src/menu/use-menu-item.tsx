@@ -52,7 +52,7 @@ export interface MenuItemBehavior {
   readonly onChange?: ((change: MenuItemChange, event: Event) => void) | undefined;
 }
 
-/** What the part gives the hook besides the behaviour. */
+/** What the part gives the hook besides the behavior. */
 export interface MenuItemElement {
   /** The part name, for the error of a part outside a menu. */
   readonly part: string;
@@ -65,7 +65,7 @@ export interface MenuItemElement {
 }
 
 /**
- * The behaviour and the element of an item of a menu: the plain item, the checkbox item and the radio item. It
+ * The behavior and the element of an item of a menu: the plain item, the checkbox item and the radio item. It
  * registers the item with the menu, builds the machine props, runs the press (the change of a checkable item
  * first, then `onSelect`, then the close) and renders the element with the item context around it. Internal.
  *

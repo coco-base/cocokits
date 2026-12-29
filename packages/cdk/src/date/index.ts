@@ -157,7 +157,7 @@ export function toLocaleCalendar(date: CalendarDate, locale: string): CalendarDa
 
 /**
  * The weeks that show a month: whole weeks of seven days in the calendar of `month`, with the days of the
- * neighbouring months.
+ * neighboring months.
  *
  * @param month - Any day of the month, in the calendar to show.
  * @param locale - A BCP 47 tag; it sets the first day of the week unless `firstDayOfWeek` is given.

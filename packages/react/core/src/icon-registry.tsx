@@ -17,7 +17,7 @@ export interface IconProviderProps {
    * Icons to register now, by name. They are in the server HTML. Only the icons you import end up in your bundle.
    * In a Next.js Server Component this record can be passed as it is, because icons are plain data.
    *
-   * Trusted content only: the `body` of an icon is inserted as markup, with no sanitising.
+   * Trusted content only: the `body` of an icon is inserted as markup, with no sanitizing.
    */
   readonly icons?: Readonly<Record<string, Icon>> | undefined;
   /**
@@ -25,7 +25,7 @@ export interface IconProviderProps {
    * once. The icon is drawn after mount, never in the server HTML. The record holds functions, so pass it from a
    * Client Component in Next.js.
    *
-   * Trusted content only: what a loader resolves is inserted as markup, with no sanitising.
+   * Trusted content only: what a loader resolves is inserted as markup, with no sanitizing.
    */
   readonly lazyIcons?: Readonly<Record<string, IconLoader>> | undefined;
   /** The subtree that reads the icons. */
@@ -65,7 +65,7 @@ function register(
  * `icons` and `lazyIcons` are registered when the provider is created, so the server render has them. A later change
  * of a record registers its new entries too: names are replaced, none is removed.
  *
- * Trusted content only: icon markup is inserted as it is, with no sanitising. Never register text from users or
+ * Trusted content only: icon markup is inserted as it is, with no sanitizing. Never register text from users or
  * other untrusted sources.
  *
  * @example
@@ -141,7 +141,7 @@ function readOnlyBaseRegistry(): IconRegistry {
  * `close`, `chevron-left`, `chevron-right`, `chevrons-left`, `chevrons-right`, `calendar`, `clock`, `plus`, `more`): a
  * register call logs a `CocoKits:` error and does nothing.
  *
- * Trusted content only: registered markup is inserted as it is, with no sanitising.
+ * Trusted content only: registered markup is inserted as it is, with no sanitizing.
  *
  * @example
  * const registry = useIconRegistry();

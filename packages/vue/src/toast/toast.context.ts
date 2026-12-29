@@ -27,7 +27,7 @@ export interface ToastRootContextValue {
   readonly toast: ComputedRef<ToastObject>;
   /** The props of every part of this toast. */
   readonly parts: ComputedRef<ToastParts>;
-  /** How many Titles are rendered; the root is labelled by one. */
+  /** How many Titles are rendered; the root is labeled by one. */
   readonly titles: ShallowRef<number>;
   /** How many Descriptions are rendered. */
   readonly descriptions: ShallowRef<number>;

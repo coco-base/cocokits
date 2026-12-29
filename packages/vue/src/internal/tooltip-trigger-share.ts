@@ -16,7 +16,7 @@ export function provideTooltipTriggerId(generatedId: () => string | undefined): 
 
 /**
  * The `id` the author gave an overlay trigger (Menu, sub-menu, Popover, Dialog), without the one a Tooltip trigger
- * around it merged onto it: the overlay's own `id` stays, so the content is labelled by it and the open fill shows.
+ * around it merged onto it: the overlay's own `id` stays, so the content is labeled by it and the open fill shows.
  *
  * @internal
  * @param attrs - The attrs of the trigger.

@@ -11,7 +11,7 @@ const keyRows = [
   { row: 'Shift + an arrow key', action: 'As the arrow key, by `largeStep`.' },
   {
     row: 'Home / End',
-    action: 'Moves to the lowest or highest value the thumb may take (its neighbour limits it in a range).',
+    action: 'Moves to the lowest or highest value the thumb may take (its neighbor limits it in a range).',
   },
 ] as const;
 

@@ -51,7 +51,7 @@ export interface CheckControl<P extends CheckControlMachine> {
 }
 
 /**
- * The behaviour of a Checkbox or a Switch around a native checkbox input: the `v-model` value, the tracked
+ * The behavior of a Checkbox or a Switch around a native checkbox input: the `v-model` value, the tracked
  * facts, form participation, the registration with the FormField, the mixed state and the development
  * warnings. Call it in `setup` of a component with `inheritAttrs: false`.
  *

@@ -39,7 +39,7 @@ export const accordionAnatomy: Anatomy<
     content: {
       name: 'Content',
       description:
-        'The section body, a `region` labelled by its trigger. The base writes `--accordion-content-height` and ' +
+        'The section body, a `region` labeled by its trigger. The base writes `--accordion-content-height` and ' +
         '`--accordion-content-width` on it after mount, for the open and close animation.',
     },
   },

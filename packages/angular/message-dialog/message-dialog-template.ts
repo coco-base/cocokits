@@ -21,7 +21,7 @@ import { CckMessageDialog } from './message-dialog';
 import type { MessageDialogMessage } from './message-dialog-types';
 
 /**
- * The shared behaviour of the three template dialogs: `open` shows the dialog through `CckMessageDialog`, in the view
+ * The shared behavior of the three template dialogs: `open` shows the dialog through `CckMessageDialog`, in the view
  * container of the template, and `closed` carries the answer.
  *
  * @typeParam R - What `closed` carries.
@@ -248,7 +248,7 @@ export class CckConfirmDialog extends CckMessageDialogTemplate<boolean> {
 
 /**
  * A dialog with one field, a Cancel button and a Confirm button, written in a template. `closed` carries the value of
- * the field, or `undefined` when the dialog was cancelled.
+ * the field, or `undefined` when the dialog was canceled.
  *
  * @typeParam F - The field; the answer type follows its `type`, `multiple` and `options`.
  * @example

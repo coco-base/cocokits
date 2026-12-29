@@ -15,7 +15,7 @@ function escapeAttribute(value: string): string {
  *
  * The icon is hidden from screen readers. Give `label` to a meaningful icon: it becomes an image with that name. Inside a named button the icon stays hidden and the button carries the name.
  *
- * Trusted content only: the markup of an icon is inserted as it is, with no sanitising. Never register or pass markup from users or other untrusted sources.
+ * Trusted content only: the markup of an icon is inserted as it is, with no sanitizing. Never register or pass markup from users or other untrusted sources.
  *
  * The component always owns the `svg` element. An icon that is registered eagerly is in the server HTML. A lazy icon and an `svg` string are drawn after the first render. A name that is not registered renders an empty `svg`, and in development logs an error.
  *
@@ -66,7 +66,7 @@ export class CckSvgIcon {
   /**
    * A full SVG string to draw, for an icon that has no name. It is parsed once in the browser, after the first render. When not set, the icon comes from `iconName`.
    *
-   * Trusted content only: the markup is inserted as it is, with no sanitising. Never pass text from users or other untrusted sources.
+   * Trusted content only: the markup is inserted as it is, with no sanitizing. Never pass text from users or other untrusted sources.
    */
   readonly svg = input<string | undefined>();
 

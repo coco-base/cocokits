@@ -127,7 +127,7 @@ interface ToggleComponent {
 }
 
 /**
- * A button that stays pressed, such as bold, favourite or mute. A click, Enter or Space presses it or releases it.
+ * A button that stays pressed, such as bold, favorite or mute. A click, Enter or Space presses it or releases it.
  *
  * @remarks
  * It renders a `<button type="button">` with `aria-pressed`, always `"true"` or `"false"`. Native button props pass

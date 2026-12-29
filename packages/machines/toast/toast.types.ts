@@ -125,7 +125,7 @@ export interface ToastState {
   readonly hotkey?: readonly string[] | undefined;
   /** The texts. @defaultValue {@link toastLabels} */
   readonly labels?: ToastLabels | undefined;
-  /** Whether a Title is rendered; the root is labelled by it. @defaultValue whether `toast.title` is set */
+  /** Whether a Title is rendered; the root is labeled by it. @defaultValue whether `toast.title` is set */
   readonly hasTitle?: boolean | undefined;
   /** Whether a Description is rendered. @defaultValue whether `toast.description` is set */
   readonly hasDescription?: boolean | undefined;

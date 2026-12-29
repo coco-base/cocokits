@@ -16,7 +16,7 @@ const AVATAR_SHAPES = ['circle', 'square'] as const;
 const AVATAR_POSITIONS = ['left', 'top', 'right', 'bottom'] as const;
 /** Name and description on two lines (vertical) or side by side (horizontal); no token collection holds it. */
 const LABEL_ALIGNMENTS = ['horizontal', 'vertical'] as const;
-/** The fallback is the quiet grey family; the type makes a value that is not a mode an error. */
+/** The fallback is the quiet gray family; the type makes a value that is not a mode an error. */
 const AVATAR_DEFAULT_COLOR: ThemeActiveColorMode = 'neutral';
 
 /**

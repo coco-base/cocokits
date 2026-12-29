@@ -428,7 +428,7 @@ export interface TooltipDescriptionProps {
  * A pointer from the content to the anchor, written inside `TooltipContent`. It renders a `<span>` that holds a
  * triangle `<svg>`. Assistive technology does not see it.
  *
- * It sits on the edge that faces the anchor. While it cannot point at the centre of the anchor, it is hidden with
+ * It sits on the edge that faces the anchor. While it cannot point at the center of the anchor, it is hidden with
  * the native `hidden` attribute (see `hideShiftedArrow`). Children replace the triangle: they render inside its
  * `<svg>`. The gap between the trigger and the content grows by the height of the arrow.
  *
