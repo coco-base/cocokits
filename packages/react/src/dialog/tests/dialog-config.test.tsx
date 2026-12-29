@@ -262,25 +262,6 @@ describe('Dialog autoFocus and restoreFocus', () => {
     });
   });
 
-  it.each([
-    ['a key', () => userEvent.keyboard('{Escape}'), { preventScroll: false, focusVisible: true }],
-    ['a press', () => userEvent.click(button('Close dialog')), { preventScroll: false }],
-  ])(
-    'scrolls to the place restoreFocus names, and asks for the ring only after a key: %s',
-    async (_name, close, options) => {
-      const other = document.body.appendChild(document.createElement('button'));
-      other.id = 'other';
-      render(<Configured restoreFocus="#other" />);
-      await open();
-      const focus = vi.spyOn(other, 'focus');
-      await close();
-      await closed();
-      await waitFor(() => {
-        expect(focus.mock.calls).toEqual([[options]]);
-      });
-    },
-  );
-
   it('leaves the focus alone for restoreFocus false', async () => {
     render(<Configured restoreFocus={false} />);
     await open();

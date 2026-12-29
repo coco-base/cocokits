@@ -152,13 +152,12 @@ describe('captureFocusReturn and the scroll position', () => {
     expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
   });
 
-  it('scrolls to the place that restore() is given', () => {
-    const { byId } = mount('<button id="t">t</button><button id="place">p</button>');
-    const back = captureFocusReturn({ getTrigger: () => byId('t') });
-    const focus = vi.spyOn(byId('place'), 'focus');
-    back.restore(byId('place'));
+  it('scrolls to the target with preventScroll: false', () => {
+    const { byId } = mount('<button id="t">t</button>');
+    const back = captureFocusReturn({ getTrigger: () => byId('t'), preventScroll: false });
+    const focus = vi.spyOn(byId('t'), 'focus');
+    back.restore();
     expect(focus.mock.calls).toEqual([[{ preventScroll: false }]]);
-    expect(document.activeElement).toBe(byId('place'));
   });
 
   it('does not scroll to the body when the trigger is gone', () => {
@@ -166,33 +165,6 @@ describe('captureFocusReturn and the scroll position', () => {
     const focus = vi.spyOn(document.body, 'focus');
     captureFocusReturn({ getTrigger: () => null, document }).restore();
     expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
-  });
-});
-
-describe('captureFocusReturn with a place for the focus', () => {
-  const open = (): { byId: (id: string) => HTMLElement; back: ReturnType<typeof captureFocusReturn> } => {
-    const { byId } = mount('<button id="t">t</button><button id="place">p</button><button id="other">o</button>');
-    byId('t').focus();
-    return { byId, back: captureFocusReturn({ getTrigger: () => byId('t') }) };
-  };
-
-  it('goes there when the native dialog has given the focus back to the opener', () => {
-    const { byId, back } = open();
-    back.restore(byId('place'));
-    expect(document.activeElement).toBe(byId('place'));
-  });
-
-  it('leaves the focus on another element that the user moved to', () => {
-    const { byId, back } = open();
-    byId('other').focus();
-    back.restore(byId('place'));
-    expect(document.activeElement).toBe(byId('other'));
-  });
-
-  it('leaves the focus on the opener when there is no such place', () => {
-    const { byId, back } = open();
-    back.restore(null);
-    expect(document.activeElement).toBe(byId('t'));
   });
 });
 

@@ -189,8 +189,6 @@ export class CckDialogRoot extends CckDialogOptions {
   });
   /** Where focus goes back to: the element that had focus before the dialog attached. */
   private openerReturn: FocusReturn | null = null;
-  /** Finds the element that the app chose for the focus; not set when it goes back to the opener. */
-  private returnPlace: (() => HTMLElement | null) | undefined;
   private readonly presence = createPresence({
     getElement: () => this._content(),
     onStateChange: (state) => {
@@ -256,7 +254,7 @@ export class CckDialogRoot extends CckDialogOptions {
     if (this._template()) this._portal.useContainer(inject(ViewContainerRef));
     inject(DestroyRef).onDestroy(() => {
       this.presence.destroy();
-      this.modalState.destroy();
+      this.modalState.release();
       this.openerReturn?.destroy();
     });
 
@@ -286,17 +284,19 @@ export class CckDialogRoot extends CckDialogOptions {
           const returnTo = this._hooks
             ? this._hooks.returnTo
             : restoreTarget(this.config().restoreFocus ?? true, this.doc);
-          this.returnPlace = typeof returnTo === 'function' ? returnTo : undefined;
-          const capture = (): FocusReturn =>
-            captureFocusReturn({
-              getTrigger: () => this._trigger(),
-              getContent: () => this._content(),
-              // The service gives the element that had the focus at the call as the trigger.
-              restoreTo: byTrigger || this._hooks ? 'trigger' : 'opener',
-              document: this.doc,
-            });
-          this.openerReturn?.destroy(); // Of an open that ended before the content was there.
-          this.openerReturn = returnTo === null ? null : this.zone.outside(capture);
+          this.openerReturn =
+            returnTo === null
+              ? null
+              : this.zone.outside(() =>
+                  captureFocusReturn({
+                    getTrigger: returnTo === 'opener' ? () => this._trigger() : returnTo,
+                    getContent: () => this._content(),
+                    // The service gives the element that had the focus at the call as the trigger.
+                    restoreTo: returnTo === 'opener' && !byTrigger && !this._hooks ? 'opener' : 'trigger',
+                    preventScroll: returnTo === 'opener',
+                    document: this.doc,
+                  }),
+                );
         }
       });
     });
@@ -368,7 +368,7 @@ export class CckDialogRoot extends CckDialogOptions {
       this.modalState.exitLayer();
       // A cleanup caused by closing returns focus; one caused by the Dialog being destroyed does not.
       if (untracked(this.open)) return;
-      this.modalState.queueReturn(doc, this.openerReturn, this.returnPlace);
+      this.modalState.queueReturn(doc, this.openerReturn);
       this.openerReturn = null;
       if (!untracked(this._mounted)) {
         this.modalState.release();

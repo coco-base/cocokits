@@ -1,5 +1,4 @@
 import { nextTick, ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
-import { focusAfterClose } from '@cocokits/cdk/focus';
 
 /** What {@link useSelectSearch} reads. */
 export interface SelectSearchOptions {
@@ -38,7 +37,8 @@ export function useSelectSearch({ isOpen, filter, triggerElement }: SelectSearch
   let focusPending = false;
 
   const focusTrigger = (byKey = false): void => {
-    focusAfterClose(triggerElement.value, byKey);
+    // Firefox shows no ring by itself when the focus moves after the key event.
+    triggerElement.value?.focus({ preventScroll: true, ...(byKey && { focusVisible: true }) });
   };
 
   watch(

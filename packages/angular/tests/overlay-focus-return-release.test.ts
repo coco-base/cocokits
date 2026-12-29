@@ -1,4 +1,4 @@
-import { Component, effect, input, signal, type WritableSignal } from '@angular/core';
+import { signal } from '@angular/core';
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,9 +20,9 @@ vi.mock('@cocokits/cdk/focus', async (importOriginal) => {
       const entry = { released: false };
       returns.push(entry);
       return {
-        restore: (place?: HTMLElement | null) => {
+        restore: () => {
           entry.released = true;
-          focusReturn.restore(place);
+          focusReturn.restore();
         },
         destroy: () => {
           entry.released = true;
@@ -101,60 +101,6 @@ describe.each(OVERLAYS)('the focus return of a $name', (overlay) => {
       expect(screen.queryByRole(overlay.role, { name: 'Removed' })).toBeNull();
     });
     await allReleased();
-  });
-});
-
-describe('the focus return of a Dialog', () => {
-  const template = `@if (shown()) {
-      <button type="button" [cckDialogTriggerFor]="removed" [(open)]="open">Removed</button>
-    }
-    <ng-template #removed><dialog cckDialogContent aria-label="Removed"></dialog></ng-template>`;
-
-  it('is released when the trigger is removed while the dialog plays its exit animation', async () => {
-    const shown = signal(true);
-    const open = signal(false);
-    const { fixture } = await render(template, { imports, componentProperties: { shown, open } });
-    open.set(true);
-    fixture.detectChanges();
-    const dialog = await screen.findByRole('dialog');
-    dialog.getAnimations = () => [
-      {
-        finished: new Promise(() => undefined),
-        animationName: 'exit',
-        playState: 'running',
-        effect: { getComputedTiming: () => ({ endTime: 300 }) },
-      } as unknown as Animation,
-    ];
-    open.set(false);
-    fixture.detectChanges();
-    await nextFrame();
-    expect(dialog.isConnected).toBe(true);
-    shown.set(false);
-    fixture.detectChanges();
-    await allReleased();
-  });
-
-  it('is released when the app closes the dialog before its content is there', async () => {
-    @Component({ selector: 'app-refuse', template: '' })
-    class Refuse {
-      readonly open = input.required<WritableSignal<boolean>>();
-      protected readonly close = effect(() => {
-        if (this.open()()) this.open().set(false);
-      });
-    }
-    const user = userEvent.setup();
-    await render(
-      `<ng-template cckDialog #refused="cckDialog"><dialog cckDialogContent aria-label="Refused"></dialog></ng-template>
-      <app-refuse [open]="refused.open" />
-      <button type="button" (click)="refused.open.set(true)">Open</button>`,
-      { imports: [...imports, Refuse] },
-    );
-    await user.click(screen.getByRole('button', { name: 'Open' }));
-    await user.click(screen.getByRole('button', { name: 'Open' }));
-    await nextFrame();
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(returns.length).toBeGreaterThan(1);
-    expect(returns.slice(0, -1).filter((entry) => !entry.released)).toHaveLength(0);
   });
 });
 

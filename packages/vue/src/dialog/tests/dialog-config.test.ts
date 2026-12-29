@@ -216,22 +216,6 @@ describe('Dialog restoreFocus and autoFocus (dialog-03)', () => {
     expect(document.activeElement).toBe(target);
   });
 
-  it.each([
-    ['a key', () => userEvent.keyboard('{Escape}'), { preventScroll: false, focusVisible: true }],
-    ['a press', () => userEvent.click(button('Cancel')), { preventScroll: false }],
-  ])(
-    'scrolls to the place restoreFocus names, and asks for the ring only after a key: %s',
-    async (_name, close, options) => {
-      const target = document.body.appendChild(document.createElement('button'));
-      mountView(dialogView({ rootProps: { restoreFocus: target } }));
-      await open();
-      const focus = vi.spyOn(target, 'focus');
-      await close();
-      await settle();
-      expect(focus.mock.calls).toEqual([[options]]);
-    },
-  );
-
   it('focuses the dialog itself with autoFocus "dialog" and a heading with "first-heading"', async () => {
     mountView(dialogView({ rootProps: { autoFocus: 'dialog' } }));
     await open();

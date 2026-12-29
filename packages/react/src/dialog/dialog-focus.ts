@@ -1,4 +1,4 @@
-import { focusFirst, type FocusReturn } from '@cocokits/cdk/focus';
+import { focusFirst, moveFocusInFrame, type FocusReturn } from '@cocokits/cdk/focus';
 import type { DialogAutoFocus, DialogRestoreFocus } from './dialog.types';
 
 const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
@@ -51,6 +51,6 @@ export function applyAutoFocus(dialog: HTMLDialogElement, autoFocus: DialogAutoF
 export function restoreFocusTo(doc: Document, restoreFocus: DialogRestoreFocus, focusReturn: FocusReturn | null): void {
   if (restoreFocus === true) focusReturn?.restore();
   else if (restoreFocus === false) return;
-  else if (typeof restoreFocus === 'string') focusReturn?.restore(doc.querySelector<HTMLElement>(restoreFocus));
-  else focusReturn?.restore(restoreFocus);
+  else if (typeof restoreFocus === 'string') moveFocusInFrame(doc.querySelector<HTMLElement>(restoreFocus));
+  else moveFocusInFrame(restoreFocus);
 }

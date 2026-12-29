@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, provide, shallowRef, useId, watch } from 'vue';
-import { focusAfterClose } from '@cocokits/cdk/focus';
 import {
   transitionMenuSub,
   type MenuEvent,
@@ -75,8 +74,8 @@ function apply(next: MenuSubTransition): void {
     if (next.open !== open.value) model.value = next.open; // emits update:open
     if (next.focus === 'trigger') {
       void nextTick(() => {
-        // Only a key gives it back.
-        focusAfterClose(trigger.element.value, true);
+        // Only a key gives it back. Firefox shows no ring by itself after an earlier mouse press.
+        trigger.element.value?.focus({ preventScroll: true, focusVisible: true });
       });
     }
   };

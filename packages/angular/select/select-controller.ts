@@ -20,7 +20,7 @@ import {
   injectZoneBoundary,
 } from '@cocokits/angular-core';
 import { handleHiddenInputInvalid } from '@cocokits/angular/form-control';
-import { deepActiveElement, focusAfterClose, scheduleFocus } from '@cocokits/cdk/focus';
+import { deepActiveElement, scheduleFocus } from '@cocokits/cdk/focus';
 import { trackLabelActivation, type LabelActivation } from '@cocokits/cdk/form-control';
 import {
   selectAnatomy,
@@ -243,7 +243,8 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     if (!trigger) return;
     scheduleFocus(trigger.ownerDocument, () => {
       if (target === 'search') o.search()?.focus();
-      else focusAfterClose(trigger, byKey);
+      // Firefox shows no ring by itself when the focus moves after the key event.
+      else trigger.focus({ preventScroll: true, ...(byKey && { focusVisible: true }) });
     });
   }
 
