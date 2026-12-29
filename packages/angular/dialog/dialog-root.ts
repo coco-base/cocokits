@@ -282,7 +282,7 @@ export class CckDialogRoot extends CckDialogOptions {
           this.opener.set(this._trigger() ? null : deepActiveOrBody(this.doc, [this.place]));
           const returnTo = this._hooks
             ? this._hooks.returnTo
-            : restoreTarget(this.config().restoreFocus ?? true, this.doc);
+            : restoreTarget(this.config().restoreFocus ?? true, this.doc, this.anchor(), this.place);
           this.returnPlace = typeof returnTo === 'function' ? returnTo : undefined;
           const capture = (): FocusReturn =>
             captureFocusReturn({

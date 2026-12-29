@@ -14,7 +14,7 @@ import {
 import type { ZoneBoundary } from '@cocokits/angular-core';
 import { waitForAnimations } from '@cocokits/cdk/presence';
 import type { CckDialogConfig } from './dialog-config';
-import { applyAutoFocus } from './dialog-focus';
+import { applyAutoFocus, restoreTarget } from './dialog-focus';
 import type { CckDialogRef } from './dialog-ref';
 import { CckDialogContent } from './dialog-content';
 import { CckDialogRoot } from './dialog-root';
@@ -152,16 +152,8 @@ export function startDialogSession<D, T, R>(options: DialogSessionOptions<D, T, 
   });
   container.setInput('autoFocus', config.autoFocus);
 
-  const restore = config.restoreFocus;
   root._hooks = {
-    returnTo:
-      restore === true
-        ? 'opener'
-        : typeof restore === 'string'
-          ? () => doc.querySelector<HTMLElement>(restore)
-          : restore instanceof HTMLElement
-            ? () => restore
-            : null,
+    returnTo: restoreTarget(config.restoreFocus, doc, opener, container.location.nativeElement as Node),
     backdropPress: (event) => {
       ref._emitBackdropClick(event as MouseEvent);
     },
