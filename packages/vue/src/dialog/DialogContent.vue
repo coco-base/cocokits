@@ -17,7 +17,6 @@ import {
   captureFocusReturn,
   closeNativeDialog,
   deepActiveElement,
-  moveFocusInFrame,
   scheduleFocus,
   type FocusReturn,
 } from '@cocokits/cdk/focus';
@@ -237,7 +236,7 @@ function returnFocus(pending: { readonly doc: Document; readonly focusReturn: Fo
   if (event.defaultPrevented || leftOutside) return;
   const restore = ctx.restoreFocus.value;
   if (restore === undefined || restore === true) pending.focusReturn.restore();
-  else if (restore !== false) moveFocusInFrame(restoreTarget(restore, pending.doc));
+  else if (restore !== false) pending.focusReturn.restore(restoreTarget(restore, pending.doc));
 }
 
 const presence = createPresence({

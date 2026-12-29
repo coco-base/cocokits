@@ -173,6 +173,19 @@ describe('Dialog root members', () => {
     expect(focus.mock.lastCall).toEqual([{ preventScroll: false }]);
   });
 
+  it('asks for the focus ring on the match of the selector when a key closed the dialog', async () => {
+    const user = userEvent.setup();
+    await render(declare('restoreFocus="#after"'), { imports });
+    await open(user);
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    await user.keyboard('{Escape}');
+    await closed();
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe('after');
+    });
+    expect(focus.mock.lastCall).toEqual([{ preventScroll: false, focusVisible: true }]);
+  });
+
   it('returns the focus to the trigger without a scroll', async () => {
     const user = userEvent.setup();
     await render(declare(''), { imports });

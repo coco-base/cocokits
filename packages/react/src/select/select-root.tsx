@@ -12,6 +12,7 @@ import {
   type Ref,
   type RefObject,
 } from 'react';
+import { focusAfterClose } from '@cocokits/cdk/focus';
 import { createTypeahead } from '@cocokits/cdk/roving-focus';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import {
@@ -282,9 +283,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
         query: setQuery,
         // The search input takes the focus itself when it mounts; a close moves it back to the trigger.
         focus: (target, byKey) => {
-          // Firefox shows no ring by itself when the focus moves after the key event.
-          if (target === 'trigger')
-            triggerRef.current?.focus({ preventScroll: true, ...(byKey && { focusVisible: true }) });
+          if (target === 'trigger') focusAfterClose(triggerRef.current, byKey);
         },
       });
     },

@@ -15,6 +15,13 @@ export interface DialogModalOptions {
   readonly returned: () => void;
 }
 
+/** A focus return that waits until the closed dialog has left the document. */
+interface PendingReturn {
+  readonly doc: Document;
+  readonly focusReturn: FocusReturn;
+  readonly getPlace: (() => HTMLElement | null) | undefined;
+}
+
 /**
  * What an open Dialog holds until the closed modal has left the document: the dismiss layer (Escape, a press on the
  * backdrop), the scroll lock and the focus return. When the Dialog closes the layer only exits: it raises no intent,
@@ -29,7 +36,7 @@ export class DialogModal {
   /** The scroll lock, held until the closed modal has left the document. */
   private unlock: (() => void) | null = null;
   /** Focus goes back once the closed dialog has left the document (it is inert until then). */
-  private pendingReturn: { readonly doc: Document; readonly focusReturn: FocusReturn } | null = null;
+  private pendingReturn: PendingReturn | null = null;
   private returnScheduled = false;
 
   constructor(private readonly options: DialogModalOptions) {}
@@ -63,9 +70,10 @@ export class DialogModal {
    *
    * @param doc - The document of the trigger or opener.
    * @param focusReturn - The captured return, or `null` when focus stays where it is.
+   * @param getPlace - Finds the element that the app chose for the focus, if it chose one.
    */
-  queueReturn(doc: Document, focusReturn: FocusReturn | null): void {
-    if (focusReturn) this.pendingReturn = { doc, focusReturn };
+  queueReturn(doc: Document, focusReturn: FocusReturn | null, getPlace: PendingReturn['getPlace']): void {
+    if (focusReturn) this.pendingReturn = { doc, focusReturn, getPlace };
   }
 
   /** The closed modal has left the document (or there was none): the layer and the scroll lock end. */
@@ -90,7 +98,7 @@ export class DialogModal {
     this.returnScheduled = true;
     scheduleFocus(pending.doc, () => {
       this.returnScheduled = false;
-      if (!this.options.isOpen()) pending.focusReturn.restore();
+      if (!this.options.isOpen()) pending.focusReturn.restore(pending.getPlace?.());
       pending.focusReturn.destroy();
       this.options.returned();
     });
