@@ -104,6 +104,26 @@ describe('the user has left the list', () => {
   });
 });
 
+describe('no event told that the focus went to another element', () => {
+  it.each(changes)('leaves the focus alone when the app $change', async ({ next }) => {
+    const { rerender } = render(page({ mode: 'items', value: ['a', 'b'] }));
+    act(() => {
+      removeOf('b').focus();
+    });
+    const swallow = (event: Event): void => {
+      event.stopImmediatePropagation();
+    };
+    window.addEventListener('focusout', swallow, true);
+    act(() => {
+      after().focus();
+    });
+    window.removeEventListener('focusout', swallow, true);
+    rerender(page({ mode: 'items', ...next }));
+    await settle();
+    expect(document.activeElement).toBe(after());
+  });
+});
+
 describe('the window has lost the focus', () => {
   it('moves the focus of a removed chip to the text box, as the user comes back to it', async () => {
     const { rerender } = render(page({ mode: 'items', value: ['a', 'b'] }));
