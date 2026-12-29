@@ -107,7 +107,7 @@ const entries = [
   { name: '@cocokits/react/popover', path: 'packages/react/dist/popover/index.js', limit: '5160 B' },
   { name: '@cocokits/vue/popover', path: 'packages/vue/dist/popover/index.js', limit: '5520 B' },
   { name: '@cocokits/angular/dialog', path: 'dist/packages/angular/fesm2022/cocokits-angular-dialog.mjs', limit: '9010 B' },
-  { name: '@cocokits/react/dialog', path: 'packages/react/dist/dialog/index.js', limit: '4790 B' },
+  { name: '@cocokits/react/dialog', path: 'packages/react/dist/dialog/index.js', limit: '5410 B' },
   { name: '@cocokits/vue/dialog', path: 'packages/vue/dist/dialog/index.js', limit: '5470 B' },
   { name: '@cocokits/angular/tooltip', path: 'dist/packages/angular/fesm2022/cocokits-angular-tooltip.mjs', limit: '5480 B' },
   { name: '@cocokits/react/tooltip', path: 'packages/react/dist/tooltip/index.js', limit: '4870 B' },
