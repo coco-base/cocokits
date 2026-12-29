@@ -4,6 +4,12 @@
 // cannot read a custom property, so it is a named value.
 $phone-max-width: 599.98px;
 
+// Turns a length into a switch: any room above zero grows past every radius, no room stays at zero.
+$room-switch: 9999;
+
+// A centred dialog: not docked to an edge and not `full`.
+$centred: ":not([data-placement='top'], [data-placement='bottom'], [data-placement='start'], [data-placement='end'], [data-size='full'])";
+
 // Dialog rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
 // The content is a native modal `dialog` in the top layer: the user agent centres it (`margin: auto`, `inset: 0`) and
 // the theme only sizes it, so it sets no `position`, `inset` or `transform`. The page behind is the `::backdrop`, which
@@ -119,14 +125,31 @@ $phone-max-width: 599.98px;
     border-radius: 0;
   }
 
-  // On a phone a centred dialog and a `start` or `end` panel take the full width. The block axis stays as it is.
+  // On a phone a centred dialog and a `start` or `end` panel take the full width. The block axis stays as it is. The
+  // root's own width still wins (inline style): the margins above then keep the dialog centred or at its edge, so they
+  // are not set here. The inline lines are shadows outside the box: beside a dialog that fills the width they are out
+  // of view.
   @media (max-width: #{$phone-max-width}) {
     .cck-dialog__content[open]:not([data-placement='top'], [data-placement='bottom']) {
       inline-size: 100%;
       max-inline-size: 100%;
-      margin-inline: 0;
       border-inline-width: 0;
-      border-radius: 0;
+      box-shadow:
+        var(--cck-dialog-border-width) 0 var(--cck-dialog-border-color),
+        calc(-1 * var(--cck-dialog-border-width)) 0 var(--cck-dialog-border-color),
+        var(--cck-dialog-shadow);
+    }
+
+    // Square corners when the dialog fills the width, its own when there is room beside it. A percentage of the inline
+    // radius is the dialog's own width. Room up to one viewport margin counts as none, because `100vw` includes the
+    // scrollbar of the page. The block radius needs no switch: a corner with one zero radius is square.
+    .cck-dialog__content[open]#{$centred} {
+      border-radius: clamp(
+          0px,
+          (100vw - 100% - var(--cck-dialog-viewport-margin)) * #{$room-switch},
+          var(--cck-dialog-radius)
+        ) /
+        var(--cck-dialog-radius);
     }
   }
 
@@ -342,6 +365,11 @@ $phone-max-width: 599.98px;
     .cck-dialog__content {
       border-color: CanvasText;
       box-shadow: none;
+    }
+
+    // Forced colors drop the shadows that draw the inline lines on a phone. Elsewhere this is the border it has.
+    .cck-dialog__content[open]#{$centred} {
+      border-inline-width: var(--cck-dialog-border-width);
     }
 
     .cck-dialog__header[data-header-divider],

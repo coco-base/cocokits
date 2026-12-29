@@ -218,6 +218,8 @@ describe('dialog output', () => {
   describe('full and the phone width', () => {
     const FULL = '.cck-dialog__content[open][data-size=full]';
     const PHONE = '.cck-dialog__content[open]:not([data-placement=top], [data-placement=bottom])';
+    const PHONE_CENTRED =
+      '.cck-dialog__content[open]:not([data-placement=top], [data-placement=bottom], [data-placement=start], [data-placement=end], [data-size=full])';
     const MEDIA = '@media (max-width: 599.98px)';
     const phoneBlock = css.slice(css.indexOf(MEDIA));
 
@@ -248,22 +250,41 @@ describe('dialog output', () => {
       }
     });
 
-    it('has exactly one width media query, after the full rule, holding only the phone rule', () => {
+    it('has exactly one width media query, after the full rule, holding only the phone rules', () => {
       expect(css.match(/@media[^{]*(?:min|max)-width/g)).toHaveLength(1);
       expect(css.indexOf(MEDIA)).toBeGreaterThan(css.indexOf(FULL));
       const rule = declarationsOf(phoneBlock, PHONE) ?? '';
-      for (const line of [
-        'inline-size: 100%',
-        'max-inline-size: 100%',
-        'margin-inline: 0',
-        'border-inline-width: 0',
-        'border-radius: 0',
-      ]) {
+      for (const line of ['inline-size: 100%', 'max-inline-size: 100%', 'border-inline-width: 0']) {
         expect(rule, line).toContain(line);
       }
       expect(rule).not.toMatch(/(^|[\s;])(position|inset|transform|block-size|margin-block)\s*:/);
       const selectors = selectorsOf(phoneBlock.slice(0, phoneBlock.indexOf('}\n  }') + 1));
-      expect(selectors).toEqual([PHONE]);
+      expect(selectors).toEqual([PHONE, PHONE_CENTRED]);
+    });
+
+    it('leaves the inline margins on a phone to the placement, so a dialog with its own width keeps its place', () => {
+      expect(declarationsOf(phoneBlock, PHONE)).not.toMatch(/(^|[\s;])margin/);
+      expect(declarationsOf(phoneBlock, PHONE_CENTRED)).not.toMatch(/(^|[\s;])margin/);
+    });
+
+    it('draws the inline lines on a phone outside the box, so they show only beside a narrower dialog', () => {
+      const rule = declarationsOf(phoneBlock, PHONE) ?? '';
+      const width = 'var(--cck-dialog-border-width)';
+      const color = 'var(--cck-dialog-border-color)';
+      expect(rule).toContain(`${width} 0 ${color}`);
+      expect(rule).toContain(`calc(-1 * ${width}) 0 ${color}`);
+      expect(rule).toContain('var(--cck-dialog-shadow)');
+    });
+
+    it('takes the corners on a phone from the room beside a centred dialog', () => {
+      const rule = declarationsOf(phoneBlock, PHONE_CENTRED) ?? '';
+      expect(rule).toMatch(/border-radius: clamp\(0px, .*100vw - 100%.*var\(--cck-dialog-radius\)\) ?\/ ?var\(/);
+      expect(rule).toContain('var(--cck-dialog-viewport-margin)');
+    });
+
+    it('draws the inline border of a centred dialog in forced colors, which drop the shadow', () => {
+      const forced = css.split('@media (forced-colors: active)')[1] ?? '';
+      expect(declarationsOf(forced, PHONE_CENTRED)).toContain('border-inline-width: var(--cck-dialog-border-width)');
     });
 
     /** The items of the selector lists `lists` that style the content of a message dialog. */
