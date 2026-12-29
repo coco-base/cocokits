@@ -56,6 +56,8 @@ it.each([
     await fixture.whenStable();
     await frame();
     await frame();
+    // The focus left the popover inside the shadow root, so it closes as in the page.
+    if (to === 'after') expect(root.querySelector('[role=dialog]')).toBeNull();
   }
   box.remove();
 });

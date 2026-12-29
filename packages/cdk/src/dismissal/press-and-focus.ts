@@ -1,4 +1,5 @@
 import { isScrollbarPress } from '../scrollbar-press';
+import { shadowRootsAround } from '../shadow-roots';
 import { createIntent } from './dismiss-intent';
 import type { DismissReason } from './dismiss-reason';
 import { eventTarget, orderLayers } from './layer';
@@ -53,18 +54,27 @@ export function raise(collected: readonly Layer[], reason: DismissReason, event:
  * waits: always on touch, and with a mouse or a pen when a `pointerdown` handler moves it. It counts only when the
  * press ends undecided.
  */
-export function watchPressAndFocus(doc: Document, layers: readonly Layer[]): { end(): void; stop(): void } {
+export function watchPressAndFocus(
+  doc: Document,
+  layers: readonly Layer[],
+): {
+  /** Finds the shadow roots of the layers again. */
+  sync(): void;
+  /** A key ends the press. */
+  end(): void;
+  stop(): void;
+} {
   // A press is decided when it starts but dispatched after the target's handlers could prevent it: a mouse or pen
   // press in the bubble phase, a touch press on the `click` that follows (a scroll, a pan or a long press has none).
   let press: Press | null = null;
   let inactive: ReturnType<typeof setTimeout> | undefined;
   let stale: ReturnType<typeof setTimeout> | undefined;
 
-  const targetOf = (event: Event): Node | null =>
-    eventTarget(
-      event,
-      layers.flatMap((layer) => layer.getInside()),
-    );
+  const roots = new Set<ShadowRoot>();
+  let lastFocusIn: FocusEvent | null = null;
+
+  const known = (): (Element | null)[] => layers.flatMap((layer) => layer.getInside());
+  const targetOf = (event: Event): Node | null => eventTarget(event, known());
   const collectFocusOut = (target: Node | null): Layer[] => collectLayers(orderLayers(layers), 'focus-out', target);
   const raiseFocusOut = (found: readonly Layer[], target: Node | null, event: Event): void => {
     const still = collectFocusOut(target);
@@ -119,6 +129,7 @@ export function watchPressAndFocus(doc: Document, layers: readonly Layer[]): { e
   };
 
   const onPointerDown = (event: PointerEvent): void => {
+    sync();
     end();
     if (event.defaultPrevented) return;
     const target = targetOf(event);
@@ -179,6 +190,10 @@ export function watchPressAndFocus(doc: Document, layers: readonly Layer[]): { e
   };
 
   const onFocusIn = (event: FocusEvent): void => {
+    // A move that crosses a root is heard by the document and by the root.
+    if (event === lastFocusIn) return;
+    lastFocusIn = event;
+    sync();
     if (press?.isStale) press = null;
     const current = press;
     // Read now: after the event its path is empty.
@@ -194,6 +209,22 @@ export function watchPressAndFocus(doc: Document, layers: readonly Layer[]): { e
     });
   };
 
+  // The document hears no focus that moves inside one shadow root, so the roots around the layers listen too. An
+  // element can appear after its layer, so they are read again before a press or a key moves the focus.
+  const sync = (): void => {
+    const needed = new Set(known().flatMap((element) => shadowRootsAround(element)));
+    for (const root of roots) {
+      if (needed.has(root)) continue;
+      root.removeEventListener('focusin', onFocusIn as EventListener, true);
+      roots.delete(root);
+    }
+    for (const root of needed) {
+      if (roots.has(root)) continue;
+      root.addEventListener('focusin', onFocusIn as EventListener, true);
+      roots.add(root);
+    }
+  };
+
   doc.addEventListener('pointerdown', onPointerDown, true);
   doc.addEventListener('pointerdown', onPointerDownBubble);
   doc.addEventListener('pointerup', onPointerUp, true);
@@ -204,8 +235,14 @@ export function watchPressAndFocus(doc: Document, layers: readonly Layer[]): { e
   doc.addEventListener('focusin', onFocusIn, true);
   doc.documentElement.addEventListener('click', listenOnly);
   return {
-    end,
+    sync,
+    end() {
+      sync();
+      end();
+    },
     stop() {
+      for (const root of roots) root.removeEventListener('focusin', onFocusIn as EventListener, true);
+      roots.clear();
       clearTimeout(inactive);
       clearTimeout(stale);
       doc.removeEventListener('pointerdown', onPointerDown, true);

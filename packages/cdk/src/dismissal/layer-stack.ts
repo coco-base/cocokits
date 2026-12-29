@@ -8,6 +8,8 @@ interface DocumentStack {
   /** Registration order; use {@link orderLayers} for the stack. */
   readonly layers: Layer[];
   readonly cursor: ReturnType<typeof createIosCursor>;
+  /** Call it when the layers changed. */
+  readonly sync: () => void;
   readonly stop: () => void;
 }
 
@@ -25,7 +27,7 @@ function active(layers: readonly Layer[]): Layer[] {
   return orderLayers(layers).filter((layer) => !layer.exited || isModal(layer));
 }
 
-function start(doc: Document, layers: Layer[]): () => void {
+function start(doc: Document, layers: Layer[]): Pick<DocumentStack, 'sync' | 'stop'> {
   // An Escape keydown is in flight until its default action (the dialog's `cancel`) has run.
   let escapeInFlight = false;
   let clearInFlight: ReturnType<typeof setTimeout> | undefined;
@@ -83,7 +85,7 @@ function start(doc: Document, layers: Layer[]): () => void {
   doc.addEventListener('keydown', onKeyDown);
   doc.addEventListener('cancel', onCancel, true);
   doc.addEventListener('close', onClose, true);
-  return () => {
+  const stop = (): void => {
     clearTimeout(clearInFlight);
     watch.stop();
     doc.removeEventListener('close', onClose, true);
@@ -91,6 +93,13 @@ function start(doc: Document, layers: Layer[]): () => void {
     doc.removeEventListener('keydown', onKeyDown);
     doc.removeEventListener('cancel', onCancel, true);
   };
+  // After the task: a framework that adds the layer in an effect must not track what the elements are read from.
+  const sync = (): void => {
+    queueMicrotask(() => {
+      watch.sync();
+    });
+  };
+  return { sync, stop };
 }
 
 function syncCursor(stack: DocumentStack): void {
@@ -102,10 +111,11 @@ export function addLayer(doc: Document, layer: Layer): void {
   let stack = stacks.get(doc);
   if (!stack) {
     const layers: Layer[] = [];
-    stack = { layers, cursor: createIosCursor(doc), stop: start(doc, layers) };
+    stack = { layers, cursor: createIosCursor(doc), ...start(doc, layers) };
     stacks.set(doc, stack);
   }
   stack.layers.push(layer);
+  stack.sync();
   syncCursor(stack);
 }
 
@@ -129,6 +139,7 @@ export function removeLayer(doc: Document, layer: Layer): void {
   if (!stack) return;
   const index = stack.layers.indexOf(layer);
   if (index >= 0) stack.layers.splice(index, 1);
+  stack.sync();
   syncCursor(stack);
   if (stack.layers.length === 0) {
     stack.stop();
