@@ -2,8 +2,6 @@ import { focusFirst, isFocused, type FocusReturn } from '@cocokits/cdk/focus';
 import { isShadowRoot } from '@cocokits/utils';
 import type { DialogAutoFocus, DialogRestoreFocus } from './dialog.types';
 
-const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
-
 /** Focuses an element that may not be focusable: it gets `tabindex="-1"` until it loses focus. */
 function forceFocus(element: HTMLElement): void {
   element.focus();
@@ -29,16 +27,15 @@ function forceFocus(element: HTMLElement): void {
  * @param autoFocus - The `autoFocus` prop.
  */
 export function applyAutoFocus(dialog: HTMLDialogElement, autoFocus: DialogAutoFocus | undefined): void {
-  if (autoFocus === undefined || autoFocus === true || autoFocus === 'first-tabbable') {
-    focusFirst(dialog);
-    return;
+  let target: HTMLElement | null = null;
+  if (autoFocus === false || autoFocus === 'dialog') target = dialog;
+  else if (typeof autoFocus === 'string' && autoFocus !== 'first-tabbable') {
+    target = dialog.querySelector<HTMLElement>(
+      autoFocus === 'first-heading' ? 'h1, h2, h3, h4, h5, h6, [role=heading]' : autoFocus,
+    );
   }
-  if (autoFocus === false || autoFocus === 'dialog') {
-    forceFocus(dialog);
-    return;
-  }
-  const target = dialog.querySelector<HTMLElement>(autoFocus === 'first-heading' ? HEADING : autoFocus);
   if (target) forceFocus(target);
+  else focusFirst(dialog);
 }
 
 /**

@@ -19,7 +19,7 @@ import {
   closeNativeDialog,
   focusedElement,
   scheduleFocus,
-  showModalDialog,
+  showDialog,
   type FocusReturn,
 } from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
@@ -106,8 +106,7 @@ function onClose(event: Event): void {
   if (!dialog) return;
   scheduleFocus(dialog.ownerDocument, () => {
     if (!ctx.open.value || !dialog.isConnected || dialog.open) return;
-    if (openedModal) showModalDialog(dialog, { keepOrder: true });
-    else dialog.show();
+    showDialog(dialog, { modal: openedModal, keepOrder: true });
   });
 }
 // A part the machine leaves out (`role` of a plain dialog, `style` without a size) stays the author's.
@@ -285,8 +284,7 @@ onBeforeUnmount(() => {
 function showNative(element: HTMLDialogElement): void {
   leftOutside = false;
   openedModal = ctx.modal.value;
-  if (openedModal) showModalDialog(element);
-  else element.show();
+  showDialog(element, { modal: openedModal, autoFocus: ctx.autoFocus.value });
   // The browser has placed focus in the dialog already; preventing the event only stops CocoKits from moving it.
   const focusEvent = new Event('focusScope.autoFocusOnMount', { cancelable: true });
   emit('openAutoFocus', focusEvent);

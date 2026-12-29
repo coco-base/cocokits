@@ -65,6 +65,7 @@ export function applyAutoFocus(
   const selector = autoFocus === 'first-heading' ? 'h1, h2, h3, h4, h5, h6, [role="heading"]' : autoFocus;
   const target = dialog.querySelector<HTMLElement>(selector);
   if (target) forceFocus(target, renderer);
+  else focusFirst(dialog);
 }
 
 /**

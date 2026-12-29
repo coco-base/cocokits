@@ -8,7 +8,7 @@ import {
   deepActiveElement,
   focusedElement,
   scheduleFocus,
-  showModalDialog,
+  showDialog,
   type FocusReturn,
 } from '@cocokits/cdk/focus';
 import { lockScroll } from '@cocokits/cdk/scroll-lock';
@@ -113,8 +113,7 @@ function DialogContentLayer({
       dialog,
     );
     if (!dialog.open) {
-      if (modal) showModalDialog(dialog);
-      else dialog.show();
+      showDialog(dialog, { modal, autoFocus: handlers.current.autoFocus });
       // The native focusing steps have run: the hook can only keep CocoKits from moving focus elsewhere.
       if (allowsAutoFocus('focus-open', handlers.current.onOpenAutoFocus))
         applyAutoFocus(dialog, handlers.current.autoFocus);
@@ -213,8 +212,7 @@ function DialogContentLayer({
       const dialog = event.currentTarget;
       scheduleFocus(dialog.ownerDocument, () => {
         if (!isOpen() || !dialog.isConnected || dialog.open) return;
-        if (modal) showModalDialog(dialog, { keepOrder: true });
-        else dialog.show();
+        showDialog(dialog, { modal, keepOrder: true });
       });
     },
     ref: mergedRef,
