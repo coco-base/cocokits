@@ -87,6 +87,8 @@ export function createSelectLeave(o: SelectLeaveOptions): SelectLeave {
     focusIn: o.onFocus,
     focusOut: (event) => {
       const { target } = event;
+      // The window lost the focus and the element keeps it: no part of the Select was left.
+      if (event.relatedTarget === null && target instanceof Element && isFocused(target)) return;
       whenFocusLeaves(event, isInside, () => {
         if (held) {
           leftWhileHeld = true;
