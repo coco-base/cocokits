@@ -163,6 +163,16 @@ describe('Select with a search, one place for the focus', () => {
     expect(log).toEqual(['value Pizza', 'open false']);
   });
 
+  it('tells the value once when Tab moves the focus on before the close is rendered', async () => {
+    const { onValueChange } = await setup({ filter: false, value: null });
+    act(() => {
+      trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+      outside().focus();
+    });
+    await gone();
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+
   it('is left once by a tap outside', async () => {
     const { onValueChange, leaves } = await setup();
     tap(outside());

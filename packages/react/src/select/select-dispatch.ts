@@ -54,6 +54,9 @@ export function applySelectTransition<T>(
  * Applies a close. A handler of the app that hears it can move the focus out of the Select. That dismissal belongs to
  * the same close, so it is held and chooses nothing. When the handler refused the close, it is sent after all.
  *
+ * An accepted close goes on holding until React has rendered it: a Tab can move the focus on before that, and the blur
+ * would choose again.
+ *
  * @param held - The dismissals that came while a close is told, else `null`. The caller adds them.
  * @param apply - Applies the transition that closes, and returns whether it was accepted.
  * @param send - Sends an event.
@@ -71,6 +74,12 @@ export function applySelectClose(
     accepted = apply();
   } finally {
     held.current = null;
+  }
+  if (accepted) {
+    held.current = dismissals;
+    queueMicrotask(() => {
+      if (held.current === dismissals) held.current = null;
+    });
   }
   const dismissal = dismissals.at(0);
   return accepted || dismissal === undefined ? accepted : send(dismissal);
