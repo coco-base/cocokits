@@ -25,7 +25,7 @@ import {
   injectPartIconName,
   themeAttrs,
 } from '@cocokits/angular-core';
-import { injectCalendarConfig, type CalendarChangeReason } from '@cocokits/angular/calendar';
+import { CCK_CALENDAR_HOST, injectCalendarConfig, type CalendarChangeReason } from '@cocokits/angular/calendar';
 import { injectDateFieldConfig } from '@cocokits/angular/date-field';
 import { handleHiddenInputInvalid } from '@cocokits/angular/form-control';
 import { CckPopover } from '@cocokits/angular/popover';
@@ -50,17 +50,15 @@ import {
   type DatePickerFacts,
   type DatePickerFieldProps,
   type DatePickerPosition,
-  type DatePickerRootProps,
   type DatePickerValue,
   type RangeDraft,
 } from '@cocokits/machines/date-picker';
-import type { FormFieldControlState } from '@cocokits/machines/form-field';
 import type { ValueChangeDetails } from '@cocokits/shared';
 import { visuallyHiddenStyleText } from '@cocokits/utils';
 import { injectDatePickerConfig, injectPopupSide } from './date-picker-config';
 import { focusFieldSegment, isSegment, warnWithoutName } from './date-picker-dom';
 import { copy, coerceValue, dateOf, rangeOf, timeKey } from './date-picker-values';
-import type { DatePickerHost } from './date-picker-host';
+import type { DatePickerHost, DatePickerParts } from './date-picker-host';
 import { CckDatePickerField } from './date-picker-field';
 import { CckDatePickerInputs, type DatePickerOpenChangeDetails } from './date-picker-inputs';
 
@@ -70,12 +68,6 @@ import { CckDatePickerInputs, type DatePickerOpenChangeDetails } from './date-pi
  * @cckValue 'form-reset' - The form that holds the picker was reset.
  */
 export type DatePickerChangeReason = 'user' | 'form-reset';
-
-/** What the picker machine gives its root: the root props and the report to the form field. */
-interface DatePickerParts {
-  readonly root: DatePickerRootProps;
-  readonly control: FormFieldControlState;
-}
 
 /**
  * The picker logic that the Date picker and the Date range picker share: the one form control of the picker, its
@@ -309,6 +301,9 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
         if (this.focused() && !this.isInside(deepActiveElement(this.element.ownerDocument))) this.focused.set(false);
       });
     });
+    inject(CCK_CALENDAR_HOST).pickedAgain.set((event) => {
+      this.closeAfterPick(event);
+    });
     inject(DestroyRef).onDestroy(() => {
       this._triggerIconTemplate.set(null);
     });
@@ -398,7 +393,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   /** @internal */
   _onPick({ value, event }: ValueChangeDetails<Date | DateRange, CalendarChangeReason>): void {
     this.commit(value, event);
-    if (this.config().closeOnSelect !== false && this.mayClose({ reason: 'select', event })) this._onPopoverOpen(false);
+    this.closeAfterPick(event);
   }
 
   /** @internal */
@@ -469,6 +464,10 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
     if (this.range && value !== null) this.draft.set(createRangeDraft(value));
     this.onBlur();
     this.blurEvent.emit(event);
+  }
+
+  private closeAfterPick(event: Event | null): void {
+    if (this.config().closeOnSelect !== false && this.mayClose({ reason: 'select', event })) this._onPopoverOpen(false);
   }
 
   private commit(value: DatePickerValue, event: Event | null): void {

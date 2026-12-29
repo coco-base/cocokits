@@ -25,6 +25,7 @@ import {
   calendarAnatomy,
   getCalendarProps,
   getInitialFocusedDate,
+  isPickedAgain,
   transitionCalendar,
   type CalendarDay,
   type CalendarDayConfig,
@@ -425,6 +426,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
     }
     if (view !== undefined) this.view.set(view);
     if (value !== undefined) this.setValue(value, 'event' in event ? event.event : null);
+    if (event.type === 'CELL.CLICK' && isPickedAgain(state, event)) this.outerHost?.pickedAgain()?.(event.event);
   };
 }
 

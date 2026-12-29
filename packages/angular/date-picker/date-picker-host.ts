@@ -1,6 +1,13 @@
 import { InjectionToken, type TemplateRef, type WritableSignal } from '@angular/core';
 import type { SegmentedFieldEdge } from '@cocokits/machines/date-field';
-import type { DatePickerPosition } from '@cocokits/machines/date-picker';
+import type { DatePickerPosition, DatePickerRootProps } from '@cocokits/machines/date-picker';
+import type { FormFieldControlState } from '@cocokits/machines/form-field';
+
+/** What the picker machine gives its root: the root props and the report to the form field. @internal */
+export interface DatePickerParts {
+  readonly root: DatePickerRootProps;
+  readonly control: FormFieldControlState;
+}
 
 /**
  * What a field, the trigger icon template and the other parts of a picker ask of the picker that holds them. The
