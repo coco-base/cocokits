@@ -209,9 +209,12 @@ function typeRowOf(
   };
 }
 
-/** The type names a type text writes, outside quoted text: the candidates for a Types row. */
+/**
+ * The type names a type text writes, outside comments and quoted text: the candidates for a Types row. One pattern
+ * reads both, so an apostrophe in a comment opens no quote.
+ */
 const typeNamesIn = (text: string): string[] =>
-  text.replace(/'[^']*'|"[^"]*"|`[^`]*`/g, '').match(/\b[A-Z][\w$]*\b/g) ?? [];
+  text.replace(/\/\*[\s\S]*?\*\/|'[^']*'|"[^"]*"|`[^`]*`/g, '').match(/\b[A-Z][\w$]*\b/g) ?? [];
 
 /** A type text to read names from, with the declaration whose scope it is written in (none for a member type). */
 export interface TypeText {
