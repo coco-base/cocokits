@@ -1,5 +1,5 @@
 export { focusFirst, getTabbables } from './tabbables';
-export { captureFocusReturn } from './focus-return';
+export { captureFocusReturn, focusAfterClose } from './focus-return';
 export type { FocusReturn, FocusReturnOptions } from './focus-return';
 export { closeNativeDialog, moveFocusInFrame } from './frame-focus';
 export { connectFocusGuards } from './focus-guards';

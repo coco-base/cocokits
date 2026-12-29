@@ -28,13 +28,6 @@ export interface FocusReturnOptions {
    * Focus anywhere else is left alone, and when this is not set, any focused element counts as outside.
    */
   readonly getContent?: (() => Element | null) | undefined;
-  /**
-   * Whether the page stays where it is when focus goes back. Set it to `false` when `getTrigger` returns an element
-   * that the app chose as the place for the focus, so the page scrolls to it.
-   *
-   * @defaultValue true
-   */
-  readonly preventScroll?: boolean | undefined;
 }
 
 /** Returns focus to the trigger when an overlay closes. */
@@ -46,16 +39,18 @@ export interface FocusReturn {
    * @remarks
    * Such an overlay is the menu whose item opened a dialog. When there is none, focus goes to the body of its document.
    * After a key press it asks the browser to show the focus ring; otherwise the browser decides.
-   * The page does not scroll, because the user may have scrolled while the overlay closed. With `preventScroll: false`
-   * it scrolls to the trigger.
+   * The page does not scroll, because the user may have scrolled while the overlay closed. It scrolls only to a `place`.
    *
    * It does nothing when the user already moved focus to another element outside the overlay, such as a button they clicked.
    *
    * In a frame it never takes focus out of the page around the frame. The return then waits, also after `destroy()`.
    * It runs when the frame gets focus with no element focused. A press in the frame or a new
    * overlay there drops it.
+   *
+   * @param place - The element that the app chose for the focus, in place of the trigger or the opener. `null` when
+   * the app chose one that is not there.
    */
-  restore(): void;
+  restore(place?: HTMLElement | null): void;
   /**
    * Stops the return. After this, `restore()` does nothing.
    *
@@ -112,6 +107,24 @@ function captureOpener(doc: Document | null): HTMLElement | null {
 }
 
 /**
+ * Focuses the trigger of an overlay that closed, or the element that takes its place.
+ *
+ * @remarks
+ * The focus moves after the key event. Firefox then repeats the ring of the focus before it, such as an old press, so
+ * a close by key asks for the ring. After a press the browser decides.
+ *
+ * @param element - The element that gets the focus. Nothing moves without one.
+ * @param byKey - Whether a key closed the overlay.
+ * @param preventScroll - Whether the page stays where it is.
+ * @example
+ * focusAfterClose(document.querySelector<HTMLElement>('#trigger'), true);
+ * @internal
+ */
+export function focusAfterClose(element: HTMLElement | null | undefined, byKey: boolean, preventScroll = true): void {
+  element?.focus({ preventScroll, ...(byKey && { focusVisible: true }) });
+}
+
+/**
  * Prepares the return of focus when an overlay closes. Call it when the overlay opens, and call `restore()` when it closes.
  *
  * @remarks
@@ -132,16 +145,18 @@ function captureOpener(doc: Document | null): HTMLElement | null {
 export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
   const first = options.getTrigger();
   const remembered = options.document ?? first?.ownerDocument ?? options.getContent?.()?.ownerDocument ?? null;
-  const opener = options.restoreTo === 'opener' ? captureOpener(remembered) : null;
+  const before = captureOpener(remembered);
+  const opener = options.restoreTo === 'opener' ? before : null;
+  let chosen: HTMLElement | null | undefined;
+  const getTarget = (): HTMLElement | null => (chosen === undefined ? (opener ?? options.getTrigger()) : chosen);
   let destroyed = false;
-  const preventScroll = options.preventScroll ?? true;
   const input = remembered ? trackInput(remembered) : null;
   let standIn: (ring: boolean) => boolean = () => false;
   /** Focuses the target when it is still in the document, else what stands for it. Returns whether there was one. */
   const focusTarget = (ring: boolean): boolean => {
-    const target = opener ?? options.getTrigger();
+    const target = getTarget();
     if (!target?.isConnected) return standIn(ring);
-    target.focus(ring ? { preventScroll, focusVisible: true } : { preventScroll });
+    focusAfterClose(target, ring, chosen === undefined);
     return true;
   };
   const self: Pending = {
@@ -160,15 +175,17 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
     if (remembered) pendingIn(remembered).delete(self);
   };
   return {
-    restore() {
+    restore(place) {
       if (destroyed) return;
-      // Focus moves after the key event, and Firefox then repeats the ring of the focus before it, such as an old press.
+      chosen = place;
       const ring = input?.last === 'keyboard';
       settle();
-      const doc = (opener ?? options.getTrigger())?.ownerDocument ?? remembered;
+      const doc = getTarget()?.ownerDocument ?? remembered;
       if (!doc) return;
       const active = deepActiveElement(doc);
-      if (movedAway(doc, active, self.getContent())) {
+      // A native dialog that closes gives the focus back to the element before it: the user did not move it there.
+      const given = chosen != null && active === before;
+      if (!given && movedAway(doc, active, self.getContent())) {
         // The focus is in an overlay opened from this one: when its own target goes, this target stands for it.
         if (active) openedFrom(self, doc, active)?.standIn(focusTarget);
         return;

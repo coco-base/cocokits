@@ -10,6 +10,7 @@ describe('@cocokits/cdk/focus import safety', () => {
       'connectFocusGuards',
       'createFocusVisit',
       'deepActiveElement',
+      'focusAfterClose',
       'focusFirst',
       'focusOnPress',
       'getTabbables',
