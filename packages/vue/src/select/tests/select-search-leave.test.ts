@@ -290,4 +290,34 @@ describe.each([true, false])('Select (filter %s), a handler of the app that move
     expect(document.activeElement).toBe(outside());
     expect(isMarked()).toBe(false);
   });
+
+  it('reports a choice once to an owner that binds the value and the open state', async () => {
+    const log: string[] = [];
+    const bound = shallowRef<{ modelValue: unknown; open: boolean }>({ modelValue: null, open: true });
+    mountView(() => [
+      selectRoot(
+        {
+          filter,
+          ...bound.value,
+          'onUpdate:modelValue': (modelValue: unknown) => {
+            log.push(`value ${String(modelValue)}`);
+            bound.value = { ...bound.value, modelValue };
+            moveOut();
+          },
+          'onUpdate:open': (open: boolean) => {
+            log.push(`open ${String(open)}`);
+            bound.value = { ...bound.value, open };
+          },
+        },
+        { items: items(filter) },
+      ),
+      h('button', { type: 'button' }, 'Outside'),
+    ]);
+    await settle();
+    (filter ? search() : trigger()).focus();
+    // A tap moves no highlight: it is still on the first option.
+    await fireEvent.click(screen.getByRole('option', { name: 'Pasta' }));
+    await gone();
+    expect(log).toEqual(['value Pasta', 'open false']);
+  });
 });

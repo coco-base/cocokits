@@ -41,6 +41,7 @@ import {
   type SelectTriggerHandlers,
 } from './select.context';
 import type { SelectRootEmits, SelectRootProps, SelectValueOf } from './select.types';
+import { createCloseHold } from './select-close-hold';
 import { rejectSubmit, watchRejectionReset } from './use-rejection-reset';
 import { useSelectHighlight } from './use-select-highlight';
 import { useSelectLabelPress } from './use-select-label-press';
@@ -261,7 +262,10 @@ function applySearch(next: SelectTransition<T>, event: SelectEvent): void {
   if (next.open?.reason === 'blur' || next.open?.reason === 'outside-press') leave.passFocus();
 }
 
+const hold = createCloseHold();
+
 function send(event: SelectEvent): void {
+  if (hold.skips(event)) return;
   const next = transitionSelect(state.value, event);
   if (!next) return;
   // A refused choice keeps the list as it is, except on a dismissal: that still closes.
@@ -271,11 +275,15 @@ function send(event: SelectEvent): void {
   if (next.open?.open) begin(event.type === 'TRIGGER.OPEN' ? event.initial : 'selected');
   if (next.highlight !== undefined) highlighted.value = next.highlight ?? undefined;
   if (next.reveal) reveal();
-  if (value !== undefined) {
-    dirty.value = true;
-    write(value);
-  }
-  if (next.open) setOpen(next.open.open);
+  const tell = (): void => {
+    if (value !== undefined) {
+      dirty.value = true;
+      write(value);
+    }
+    if (next.open) setOpen(next.open.open);
+  };
+  if (next.open?.open === false) hold.run(tell);
+  else tell();
   applySearch(next, event);
 }
 
