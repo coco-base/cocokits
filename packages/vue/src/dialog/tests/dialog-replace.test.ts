@@ -19,7 +19,9 @@ afterEach(() => {
 type Name = 'first' | 'inner' | 'next';
 
 /** Two dialogs next to each other, and one inside the first. None has a trigger. */
-function show(options: { nextModal?: boolean; refuseFirst?: boolean } = {}): Record<Name, boolean> {
+function show(
+  options: { nextModal?: boolean; nextStays?: boolean; refuseFirst?: boolean; forceMount?: boolean } = {},
+): Record<Name, boolean> {
   const state = reactive<Record<Name, boolean>>({ first: false, inner: false, next: false });
   const dialog = (name: Name, content: () => VNode[]): VNode =>
     h(
@@ -27,11 +29,12 @@ function show(options: { nextModal?: boolean; refuseFirst?: boolean } = {}): Rec
       {
         open: state[name],
         modal: name !== 'next' || options.nextModal !== false,
+        disableClose: name === 'next' && options.nextStays === true,
         'onUpdate:open': (open: boolean) => {
           if (name !== 'first' || !options.refuseFirst) state[name] = open;
         },
       },
-      () => h(DialogContent, { 'aria-label': name }, content),
+      () => h(DialogContent, { 'aria-label': name, forceMount: options.forceMount }, content),
     );
   const Page = defineComponent(() => {
     const messages = useMessageDialog();
@@ -162,6 +165,32 @@ describe('a dialog that opens while another one closes', () => {
     state.first = false;
     await settle();
     expectOpen();
+    expect(document.activeElement).toBe(button('Start'));
+  });
+
+  it('works for dialogs that stay in the document', async () => {
+    const state = show({ forceMount: true });
+    await click('Start');
+    expect(screen.getByRole<HTMLDialogElement>('dialog', { name: 'first' }).open).toBe(true);
+    await click('Close this and open the next');
+    expect(screen.getByRole<HTMLDialogElement>('dialog', { name: 'next' }).open).toBe(true);
+    expect(document.activeElement).toBe(button('in next'));
+    state.next = false;
+    await settle();
+    expect(document.querySelector('dialog[open]')).toBeNull();
+  });
+
+  it('returns the focus after a press outside that did not close the dialog', async () => {
+    const state = show({ nextModal: false, nextStays: true });
+    button('Start').focus();
+    state.next = true;
+    await settle();
+    await userEvent.click(document.body);
+    await settle();
+    expectOpen('next');
+    button('in next').focus();
+    state.next = false;
+    await settle();
     expect(document.activeElement).toBe(button('Start'));
   });
 });

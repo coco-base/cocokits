@@ -4,6 +4,7 @@ import {
   getCurrentInstance,
   inject,
   mergeProps,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   provide,
@@ -175,6 +176,10 @@ function onDismiss(intent: DismissIntent, modal: boolean, dialog: HTMLDialogElem
   // Focus moving outside is reported as an outside press: the machine knows no other outside cause.
   const reason = intent.reason === 'focus-out' ? 'outside-press' : intent.reason;
   ctx.send({ type: 'CONTENT.DISMISS', reason, event: intent.event });
+  // A tick later, when a parent has answered: a dialog that stayed open returns the focus at its real close.
+  void nextTick(() => {
+    if (ctx.open.value) leftOutside = false;
+  });
 }
 
 /** The dismiss layer and the scroll lock outlive `open`: they end when the closed modal has left the document. */
