@@ -191,31 +191,43 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
     highlightRef.current = state.open && state.highlighted !== undefined;
   });
   const { begin, set: setHighlight, reveal } = highlight;
+  // While a close is told, and until React has rendered it, a focus that leaves belongs to that close.
+  const closing = useRef(false);
   const dispatch = useCallback(
     (event: AutocompleteEvent): void => {
+      if (closing.current && event.type === 'LIST.DISMISS') return;
       const { state: current, model: currentModel, host: currentHost } = latest.current;
       const next = transitionAutocomplete(current, event);
       if (!next) return;
-      applyAutocompleteTransition<T>(
-        next,
-        event,
-        current.open,
-        hostedModel(currentModel, currentHost, current.value as string[]),
-        {
-          changed: (value) => {
-            userValue.current = { value };
-            setDirty(true);
-            setBlockedMessage(null);
+      const closes = next.open?.open === false;
+      closing.current ||= closes;
+      try {
+        applyAutocompleteTransition<T>(
+          next,
+          event,
+          current.open,
+          hostedModel(currentModel, currentHost, current.value as string[]),
+          {
+            changed: (value) => {
+              userValue.current = { value };
+              setDirty(true);
+              setBlockedMessage(null);
+            },
+            begin,
+            highlight: setHighlight,
+            reveal,
+            query: setQuery,
+            focus: () => {
+              inputRef.current?.focus();
+            },
           },
-          begin,
-          highlight: setHighlight,
-          reveal,
-          query: setQuery,
-          focus: () => {
-            inputRef.current?.focus();
-          },
-        },
-      );
+        );
+      } finally {
+        if (closes)
+          queueMicrotask(() => {
+            closing.current = false;
+          });
+      }
     },
     [begin, setHighlight, reveal],
   );
