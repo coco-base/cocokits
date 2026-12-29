@@ -165,8 +165,9 @@ export type DatePickerContentEmits = PopoverContentEmits;
  * the options of the picker. Without content it draws the default layout of the calendar; write the `Calendar*` parts
  * in its default slot to change it.
  *
- * Picking a day sets the value and, with `closeOnSelect`, closes the popup. The calendar starts on the value, else on
- * the start date, else on today, each time the popup opens.
+ * Picking a day sets the value and, with `closeOnSelect`, closes the popup. Picking the selected day again changes no
+ * value, and closes the popup too. The calendar starts on the value, else on the start date, else on today, each time
+ * the popup opens.
  *
  * @example
  * <DatePickerCalendar>

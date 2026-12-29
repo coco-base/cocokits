@@ -57,6 +57,8 @@ export interface DatePickerContextValue {
   readonly calendar: ComputedRef<DatePickerCalendarModel>;
   /** A day (a range: the second day) was picked in the calendar. */
   readonly onPick: (value: Date | DateRange) => void;
+  /** The day that is the value already was picked; the Date picker only. */
+  readonly onPickedAgain: () => void;
 }
 
 /** Injection key of the root context. Not exported from any entry point. */

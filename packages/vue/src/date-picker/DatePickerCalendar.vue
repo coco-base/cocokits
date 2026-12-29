@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, provide } from 'vue';
 import { CalendarRoot, RangeCalendarRoot, type DateRange } from '../calendar';
+import { CALENDAR_HOST_KEY } from '../internal/calendar-host';
 import { useDatePickerContext } from './date-picker.context';
 
 defineOptions({ name: 'CckDatePickerCalendar' });
@@ -25,6 +26,7 @@ defineSlots<{
 
 const ctx = useDatePickerContext('DatePickerCalendar');
 const calendar = ctx.calendar;
+provide(CALENDAR_HOST_KEY, { onPickedAgain: ctx.onPickedAgain });
 const single = computed(() => calendar.value.value as Date | null);
 const range = computed(() => calendar.value.value as DateRange | null);
 </script>

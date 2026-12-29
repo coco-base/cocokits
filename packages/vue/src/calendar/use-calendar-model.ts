@@ -1,8 +1,9 @@
-import { computed, onMounted, shallowRef, useId, type ComputedRef, type ShallowRef } from 'vue';
+import { computed, inject, onMounted, shallowRef, useId, type ComputedRef, type ShallowRef } from 'vue';
 import { coerceDate, type DateRange } from '@cocokits/cdk/date';
 import {
   getCalendarProps,
   getInitialFocusedDate,
+  isPickedAgain,
   transitionCalendar,
   type CalendarEvent,
   type CalendarParts,
@@ -11,6 +12,7 @@ import {
   type CalendarView,
 } from '@cocokits/machines/calendar';
 import { useLocale } from '@cocokits/vue-core';
+import { CALENDAR_HOST_KEY } from '../internal/calendar-host';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useCalendarConfig } from './calendar.config';
 import type { CalendarDateInput, RangeCalendarRootProps } from './calendar.types';
@@ -149,6 +151,7 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
     dayConfig: config.value.dayConfig,
   }));
 
+  const host = inject(CALENDAR_HOST_KEY, undefined);
   function dispatch(event: CalendarEvent): void {
     const state = machineState.value;
     const result = transitionCalendar(state, event);
@@ -160,6 +163,7 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
     }
     if (result.view !== undefined) viewModel.value = result.view;
     if (result.value !== undefined) valueModel.value = result.value;
+    if (isPickedAgain(state, event)) host?.onPickedAgain();
   }
 
   const parts = computed(() => getCalendarProps(machineState.value, dispatch));
