@@ -1,11 +1,8 @@
 import { createIntent } from './dismiss-intent';
-import type { DismissIntent } from './dismiss-intent';
 import { createIosCursor } from './ios-cursor';
-import { eventTarget, isModal, orderLayers, parentOf } from './layer';
+import { isModal, orderLayers, parentOf } from './layer';
 import type { Layer } from './layer';
-import { isScrollbarPress } from '../scrollbar-press';
-import { collectLayers } from './press';
-import type { DismissReason } from './dismiss-reason';
+import { raise, watchPressAndFocus } from './press-and-focus';
 
 interface DocumentStack {
   /** Registration order; use {@link orderLayers} for the stack. */
@@ -23,17 +20,6 @@ function isComposing(event: KeyboardEvent): boolean {
   return event.isComposing || Reflect.get(event, 'keyCode') === IME_KEY_CODE;
 }
 
-/** Gives the layers their intents from the top down; a refused intent stops the rest and is returned. */
-function raise(collected: readonly Layer[], reason: DismissReason, event: Event): DismissIntent | null {
-  for (const layer of collected) {
-    if (layer.destroyed || layer.exited) continue;
-    const intent = createIntent(reason, event);
-    layer.onDismiss(intent);
-    if (intent.defaultPrevented) return intent;
-  }
-  return null;
-}
-
 /** The layers that can take an event: an exited layer takes none, but an exited modal still stands in the way. */
 function active(layers: readonly Layer[]): Layer[] {
   return orderLayers(layers).filter((layer) => !layer.exited || isModal(layer));
@@ -43,15 +29,14 @@ function start(doc: Document, layers: Layer[]): () => void {
   // An Escape keydown is in flight until its default action (the dialog's `cancel`) has run.
   let escapeInFlight = false;
   let clearInFlight: ReturnType<typeof setTimeout> | undefined;
-  // A press is decided when it starts but dispatched after the target's handlers could prevent it: a mouse or pen
-  // press in the bubble phase, a touch press on the `click` that follows (a scroll, a pan or a long press has none).
-  let pressed: { collected: readonly Layer[]; event: Event } | null = null;
   // A refused `cancel` that the browser would not let us prevent (not cancelable: its close watcher) closes the dialog
   // anyway, and the `close` event is queued as a later task. The mark waits for that event, with no timer.
   let forcedClose: HTMLDialogElement | null = null;
 
+  const watch = watchPressAndFocus(doc, layers);
+
   const onKeyDownStart = (event: KeyboardEvent): void => {
-    pressed = null;
+    watch.end();
     if (event.key !== 'Escape') return;
     escapeInFlight = true;
     clearTimeout(clearInFlight);
@@ -94,74 +79,17 @@ function start(doc: Document, layers: Layer[]): () => void {
     if (owner) owner.onDismiss(createIntent('escape', event, false));
   };
 
-  const onPointerDown = (event: PointerEvent): void => {
-    pressed = null;
-    if (event.defaultPrevented) return;
-    const target = eventTarget(event);
-    if (isScrollbarPress(doc, event, target)) return;
-    const collected = collectLayers(orderLayers(layers), 'outside-press', target, event);
-    if (collected.length > 0) pressed = { collected, event };
-  };
-
-  const dispatchPress = (press: typeof pressed): void => {
-    if (press && !press.event.defaultPrevented) raise(press.collected, 'outside-press', press.event);
-  };
-
-  const onPointerDownBubble = (event: PointerEvent): void => {
-    const press = pressed;
-    if (press?.event !== event || event.pointerType === 'touch') return;
-    pressed = null;
-    dispatchPress(press);
-  };
-
-  const onClick = (): void => {
-    const press = pressed;
-    pressed = null;
-    if ((press?.event as PointerEvent | undefined)?.pointerType === 'touch') dispatchPress(press);
-  };
-
-  const onPointerCancel = (): void => {
-    pressed = null;
-  };
-
-  const onFocusIn = (event: FocusEvent): void => {
-    // Read now: after the event its path is empty.
-    const target = eventTarget(event);
-    const collect = (): Layer[] => collectLayers(orderLayers(layers), 'focus-out', target);
-    const collected = collect();
-    if (collected.length === 0) return;
-    // An element can take the focus as it mounts, before its overlay adds its own layer in the same task. So a layer
-    // gets an intent only when the target is still outside it once that task has finished.
-    queueMicrotask(() => {
-      const still = collect();
-      raise(
-        collected.filter((layer) => still.includes(layer)),
-        'focus-out',
-        event,
-      );
-    });
-  };
-
   doc.addEventListener('keydown', onKeyDownStart, true);
   doc.addEventListener('keydown', onKeyDown);
   doc.addEventListener('cancel', onCancel, true);
   doc.addEventListener('close', onClose, true);
-  doc.addEventListener('pointerdown', onPointerDown, true);
-  doc.addEventListener('pointerdown', onPointerDownBubble);
-  doc.addEventListener('pointercancel', onPointerCancel, true);
-  doc.addEventListener('click', onClick, true);
-  doc.addEventListener('focusin', onFocusIn, true);
   return () => {
     clearTimeout(clearInFlight);
+    watch.stop();
     doc.removeEventListener('close', onClose, true);
-    doc.removeEventListener('pointerdown', onPointerDownBubble);
     doc.removeEventListener('keydown', onKeyDownStart, true);
     doc.removeEventListener('keydown', onKeyDown);
     doc.removeEventListener('cancel', onCancel, true);
-    doc.removeEventListener('pointerdown', onPointerDown, true);
-    doc.removeEventListener('pointercancel', onPointerCancel, true);
-    doc.removeEventListener('click', onClick, true);
-    doc.removeEventListener('focusin', onFocusIn, true);
   };
 }
 

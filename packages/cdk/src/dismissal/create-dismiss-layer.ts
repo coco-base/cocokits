@@ -80,6 +80,11 @@ export interface DismissLayer {
  * intents from the top down, and a refused intent stops the rest. A touch press is decided at `pointerdown` and raised
  * on the `click` that follows. A press on a scrollbar never counts.
  *
+ * One press asks a layer at most once. A layer that listens for the press gets `outside-press`, and not the
+ * `focus-out` of the focus that this press moves. When the press is refused, the layers below it get no `focus-out`
+ * either, the focus stays where the press put it, and the next focus move outside counts again. A touch press can end
+ * without a `click`, such as a long press. When it moved the focus outside, the layer gets a `focus-out` then.
+ *
  * A focus-out is raised after the event, in a microtask, so the `composedPath()` of the event is empty by then.
  * An overlay that opens inside this one may take the focus first and create its layer later in the same task.
  *

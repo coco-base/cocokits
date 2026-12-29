@@ -1,6 +1,8 @@
 import { containsDeep } from '@cocokits/utils';
 import { deepActiveElement } from '../deep-active-element';
 import { createDismissLayer } from './create-dismiss-layer';
+import { eventTarget } from './layer';
+import { CLICK_WAIT } from './press-and-focus';
 import type { DismissLayer } from './create-dismiss-layer';
 import type { DismissIntent } from './dismiss-intent';
 
@@ -41,6 +43,7 @@ export interface TriggerDismissHost {
  * A press outside also moves focus off the trigger, before or after the layer sees it depending on the pointer.
  * The blur of the trigger would then close the list on its own. So from the `pointerdown` until the press has ended,
  * your host holds the focus-out. The press has ended at `click`, at `pointercancel`, or in the next task for a mouse or pen.
+ * A touch press without a `click`, such as a long press, has ended a short time after the finger went up.
  *
  * A mouse or pen press has not moved focus yet when the layer sees it, so `focusLeft` is `true` for it. A touch press
  * has moved focus already, so `focusLeft` is read.
@@ -86,11 +89,19 @@ export function createTriggerDismissLayer(host: TriggerDismissHost): {
   };
   const isInside = (target: Node | null): boolean =>
     host.inside().some((element) => element && target && containsDeep(element, target));
+  let finger: number | null = null;
   const onPressStart = (event: PointerEvent): void => {
-    if (isInside((event.composedPath()[0] ?? event.target) as Node | null)) return;
+    finger = null;
+    if (isInside(eventTarget(event))) return;
     host.holdFocusOut(true);
     clearTimeout(fallback);
-    if (event.pointerType !== 'touch') fallback = setTimeout(release, 0);
+    if (event.pointerType === 'touch') finger = event.pointerId;
+    else fallback = setTimeout(release, 0);
+  };
+  const onPointerUp = (event: PointerEvent): void => {
+    if (event.pointerId !== finger) return;
+    clearTimeout(fallback);
+    fallback = setTimeout(release, CLICK_WAIT);
   };
   const onPressEnd = (): void => {
     clearTimeout(fallback);
@@ -137,12 +148,14 @@ export function createTriggerDismissLayer(host: TriggerDismissHost): {
     getParent: host.parent,
   });
   doc?.addEventListener('pointerdown', onPressStart, true);
+  doc?.addEventListener('pointerup', onPointerUp, true);
   doc?.addEventListener('click', onPressEnd, true);
   doc?.addEventListener('pointercancel', onPressEnd, true);
   return {
     layer,
     stop: () => {
       doc?.removeEventListener('pointerdown', onPressStart, true);
+      doc?.removeEventListener('pointerup', onPointerUp, true);
       doc?.removeEventListener('click', onPressEnd, true);
       doc?.removeEventListener('pointercancel', onPressEnd, true);
       dropKeep?.();
