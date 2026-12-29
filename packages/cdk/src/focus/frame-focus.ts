@@ -87,8 +87,9 @@ export function moveFocusInFrame(
 }
 
 /**
- * Closes a native dialog. The browser then focuses the element that had the focus before the dialog opened; while the
- * user may be in the page around the frame, that is prevented.
+ * Closes a native dialog without the focus move of the browser. That move goes to the element that had the focus before
+ * the dialog opened, also while the user is in the page around the frame or a next dialog has opened. The caller returns
+ * the focus with `captureFocusReturn`.
  *
  * @param dialog - The open dialog.
  * @example
@@ -99,9 +100,9 @@ export function closeNativeDialog(dialog: HTMLDialogElement): void {
   const doc = dialog.ownerDocument;
   // The browser cannot focus an element of an inert page, and `close()` has no option for it. A modal dialog below is
   // not blocked by an inert page around it, so it needs its own `inert`.
-  const blocked = mayBeAround(doc)
-    ? [doc.body, ...openModals(dialog)].filter((element) => element !== dialog && !element.hasAttribute('inert'))
-    : [];
+  const blocked = [doc.body, ...openModals(dialog)].filter(
+    (element) => element !== dialog && !element.hasAttribute('inert'),
+  );
   for (const element of blocked) element.setAttribute('inert', '');
   dialog.close();
   for (const element of blocked) element.removeAttribute('inert');

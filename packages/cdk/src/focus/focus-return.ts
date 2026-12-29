@@ -1,5 +1,6 @@
 import { containsDeep } from '@cocokits/utils';
 import { deepActiveElement } from '../deep-active-element';
+import { openModals } from '../modal-dialog';
 import { dropWaitingMove, moveFocusInFrame } from './frame-focus';
 import { focusFirst } from './tabbables';
 
@@ -37,9 +38,10 @@ export interface FocusReturn {
    * and closed while this one was open.
    *
    * @remarks
-   * Such an overlay is the menu whose item opened a dialog, or the dialog that this one replaced. The newest one that
-   * still has its element counts. When there is none, focus goes to the body of its document.
-   * When a dialog opened after this one and nothing has the focus, focus goes into that dialog.
+   * Such an overlay is the menu whose item opened a dialog, or the dialog that this one replaced. The newest one whose
+   * element takes the focus counts. When there is none, focus goes into the newest open modal dialog, else to the body
+   * of its document.
+   * When this was a modal dialog and a dialog opened over it that stays, focus goes into that dialog.
    * It does nothing when the user already moved focus to another element outside the overlay, such as a button they clicked.
    *
    * In a frame it never takes focus out of the page around the frame. The return then waits, also after `destroy()`.
@@ -66,6 +68,8 @@ interface Pending {
   readonly getTarget: () => HTMLElement | null;
   /** The overlays that opened before this one and closed while it was open: their targets stand for its own. */
   readonly standIns: Set<Pending>;
+  /** The modal dialogs that were open when it opened: they blocked it, so it may not have taken the focus. */
+  readonly blockedBy: ReadonlySet<Pending>;
 }
 
 const pendingReturns = new WeakMap<Document, Set<Pending>>();
@@ -90,17 +94,24 @@ function standForLater(self: Pending, doc: Document): void {
   }
 }
 
-/** The own target, else the newest target that is still in the document among the stand-ins. */
-function resolveTarget(self: Pending): HTMLElement | null {
+/**
+ * Focuses the own target, else the newest one among the stand-ins that takes the focus. One that is in the document may
+ * not take it: it can be in a closed dialog that stays there.
+ */
+function focusTarget(self: Pending, doc: Document): boolean {
+  const before = deepActiveElement(doc);
   const newestFirst = [...self.standIns].sort((a, b) => b.order - a.order);
-  return [self, ...newestFirst].reduce<HTMLElement | null>((found, pending) => found ?? pending.getTarget(), null);
+  return [self, ...newestFirst].some((pending) => {
+    pending.getTarget()?.focus();
+    return deepActiveElement(doc) !== before;
+  });
 }
 
-/** The newest open `<dialog>` that opened after this overlay and does not go away with it. */
+/** The newest open `<dialog>` that this modal dialog blocked when it opened and that does not go away with it. */
 function laterDialog(self: Pending, doc: Document): HTMLElement | undefined {
   const own = self.getContent();
   return [...pendingIn(doc)]
-    .filter((other) => other.order > self.order)
+    .filter((other) => other.blockedBy.has(self))
     .map((other) => other.getContent() as HTMLElement | null)
     .findLast((content): content is HTMLDialogElement =>
       Boolean(
@@ -155,6 +166,9 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
       return target?.isConnected ? target : null;
     },
     standIns: new Set(),
+    blockedBy: new Set(
+      remembered && [...pendingIn(remembered)].filter((other) => other.getContent()?.matches(':modal')),
+    ),
   };
   if (remembered) {
     dropWaitingMove(remembered);
@@ -174,10 +188,13 @@ export function captureFocusReturn(options: FocusReturnOptions): FocusReturn {
       moveFocusInFrame(doc.body, () => {
         // A dialog that is not modal cannot take the focus while this one still blocks the page, and it closes when
         // the focus goes to an element outside it.
-        const later = laterDialog(self, doc);
-        const target = resolveTarget(self);
-        if (later) focusFirst(later);
-        else if (target) target.focus();
+        let dialog = laterDialog(self, doc);
+        if (!dialog) {
+          if (focusTarget(self, doc)) return;
+          // An open modal dialog blocks everything outside it, so the focus belongs in the newest one.
+          dialog = openModals(doc).at(-1);
+        }
+        if (dialog) focusFirst(dialog);
         else {
           // The body is not focusable by itself: blur what still has focus so the document falls back to it.
           (deepActiveElement(doc) as HTMLElement | null)?.blur();

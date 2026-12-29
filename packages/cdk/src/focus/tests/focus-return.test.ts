@@ -292,6 +292,8 @@ describe('captureFocusReturn when an overlay opened another one', () => {
     };
     const first = capture('first');
     byId('in').focus();
+    // jsdom has no `:modal`.
+    byId('first').matches = (selector) => selector === ':modal';
     const second = capture('next');
     byId('first').remove();
     return {
@@ -339,5 +341,49 @@ describe('captureFocusReturn when an overlay opened another one', () => {
     byId('page').blur();
     first?.restore();
     expect(document.activeElement?.id).toBe('page');
+  });
+
+  it('returns the focus to the own trigger when a dialog that stays open beside this one opened later', () => {
+    const { byId } = mount(
+      '<button id="t1">1</button><button id="t2">2</button><dialog id="first" open><button id="in">i</button></dialog><dialog id="next" open><button>n</button></dialog>',
+    );
+    const [first] = ['first', 'next'].map((id, index) =>
+      captureFocusReturn({ getTrigger: () => byId(`t${String(index + 1)}`), getContent: () => byId(id) }),
+    );
+    byId('in').focus();
+    first?.restore();
+    expect(document.activeElement?.id).toBe('t1');
+  });
+
+  it('goes on to the next target when its own is in a closed dialog that stays in the document', () => {
+    const { byId } = mount(
+      '<button id="page">p</button><dialog id="first" open><button id="in">i</button></dialog><dialog id="next" open><button id="n1">n</button></dialog>',
+    );
+    // jsdom focuses an element that is not rendered; a browser does not.
+    byId('in').focus = function (this: HTMLElement) {
+      if (this.closest('dialog')?.open) HTMLElement.prototype.focus.call(this);
+    };
+    const capture = (id: string): ReturnType<typeof captureFocusReturn> =>
+      captureFocusReturn({ getTrigger: () => null, getContent: () => byId(id), restoreTo: 'opener' });
+    byId('page').focus();
+    const first = capture('first');
+    byId('in').focus();
+    const next = capture('next');
+    byId('n1').focus();
+    byId('first').removeAttribute('open');
+    first.restore();
+    next.restore();
+    expect(document.activeElement?.id).toBe('page');
+  });
+
+  it('goes into the open modal dialog when no target takes the focus', () => {
+    const { byId } = mount('<button id="page">p</button><dialog id="below" open><button id="b1">b</button></dialog>');
+    // The page is blocked, and jsdom has no `:modal`.
+    byId('page').focus = () => undefined;
+    const real = Reflect.get(Element.prototype, 'matches') as (this: Element, selector: string) => boolean;
+    byId('below').matches = (selector) => selector === ':modal' || real.call(byId('below'), selector);
+    const back = captureFocusReturn({ getTrigger: () => byId('page') });
+    back.restore();
+    expect(document.activeElement?.id).toBe('b1');
   });
 });

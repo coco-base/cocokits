@@ -230,15 +230,18 @@ describe('closeNativeDialog', () => {
     return { dialog, inertAtClose };
   }
 
-  it('keeps the browser from focusing in the frame while the user is in the page around it', () => {
-    const { around, inner } = mountPage();
-    around.focus();
-    setFocused(document);
-    const { dialog, inertAtClose } = mountDialog(inner);
-    closeNativeDialog(dialog);
-    expect(inertAtClose).toEqual([true]);
-    expect(inner.body.hasAttribute('inert')).toBe(false);
-  });
+  it.each(['the page around the frame', 'the frame'])(
+    'keeps the browser from focusing while the focus is in %s',
+    (where) => {
+      const { around, inner } = mountPage();
+      around.focus();
+      setFocused(document, ...(where === 'the frame' ? [inner] : []));
+      const { dialog, inertAtClose } = mountDialog(inner);
+      closeNativeDialog(dialog);
+      expect(inertAtClose).toEqual([true]);
+      expect(inner.body.hasAttribute('inert')).toBe(false);
+    },
+  );
 
   it('keeps the inert body of the author', () => {
     const { around, inner } = mountPage();
@@ -266,14 +269,5 @@ describe('closeNativeDialog', () => {
     closeNativeDialog(dialog);
     expect(inertAtClose).toBe(true);
     expect(below.hasAttribute('inert')).toBe(false);
-  });
-
-  it('only closes the dialog when the frame has the focus', () => {
-    const { frame, inner } = mountPage();
-    frame.focus();
-    setFocused(document, inner);
-    const { dialog, inertAtClose } = mountDialog(inner);
-    closeNativeDialog(dialog);
-    expect(inertAtClose).toEqual([false]);
   });
 });
