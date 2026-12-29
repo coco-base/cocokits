@@ -1,4 +1,4 @@
-import { isFocused } from './is-focused';
+import { isFocused } from '../is-focused';
 import { trackWrittenContent, type WrittenContent } from './written-content';
 
 /** What {@link connectSegmentInput} asks and tells the owner of a segment. @internal */

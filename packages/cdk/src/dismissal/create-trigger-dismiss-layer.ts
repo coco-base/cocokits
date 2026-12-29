@@ -1,5 +1,5 @@
 import { containsDeep } from '@cocokits/utils';
-import { isFocused } from '../focus/is-focused';
+import { isFocused } from '../is-focused';
 import { createDismissLayer } from './create-dismiss-layer';
 import { eventTarget } from './layer';
 import { CLICK_WAIT } from './press-and-focus';

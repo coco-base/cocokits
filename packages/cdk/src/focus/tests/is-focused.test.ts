@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { isFocused } from '../is-focused';
+import { isFocused } from '../../is-focused';
 
 afterEach(() => {
   document.body.innerHTML = '';

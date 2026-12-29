@@ -1,7 +1,7 @@
 import { containsDeep, isShadowRoot, sortByDomOrder } from '@cocokits/utils';
 import { closestModalDialog } from '../modal-dialog';
 import { shadowRootsAround } from '../shadow-roots';
-import { isFocused } from './is-focused';
+import { isFocused } from '../is-focused';
 import { getTabbables, tabbablesWith } from './tabbables';
 
 /** Options of {@link connectFocusGuards}. */
