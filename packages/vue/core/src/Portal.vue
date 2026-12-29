@@ -62,13 +62,14 @@ onMounted(() => {
 });
 watch(() => props.open, sync, { flush: 'post' });
 // The container, modes and direction come from the trigger's ancestors: a trigger that changes its element
-// (an `asChild` child swapping its root) moves the host when the new element belongs to another container.
+// (an `asChild` child swapping its root) moves the host when the new element belongs to another container. A host that
+// had no trigger yet is made now: a dialog that stays mounted has none before it opens from code.
 watch(
   () => (props.open ? props.getTrigger() : null),
   (next, previous) => {
-    if (!host || next === previous || next === null || resolveOverlayContainer(next, kind) === container) return;
+    if (next === previous || next === null || (host && resolveOverlayContainer(next, kind) === container)) return;
     hostElement.value = null;
-    host.destroy();
+    host?.destroy();
     host = undefined;
     sync();
   },
