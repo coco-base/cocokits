@@ -41,9 +41,7 @@ function Page({
               if (refuse) event.preventDefault();
             }}
           >
-            <Select.Header>
-              <Select.Search />
-            </Select.Header>
+            <Select.Header>{root.filter !== false && <Select.Search />}</Select.Header>
             <Opt value="Pizza">Pizza</Opt>
             <Opt value="Pasta">Pasta</Opt>
             <Select.Footer>
@@ -66,7 +64,7 @@ async function setup(props: Parameters<typeof Page>[0] = {}) {
   const onValueChange = vi.fn();
   const { rerender } = render(<Page onValueChange={onValueChange} {...props} />);
   if (props.open !== true) await user.click(trigger());
-  expect(document.activeElement).toBe(search());
+  expect(document.activeElement).toBe(props.filter === false ? trigger() : search());
   expect(isMarked()).toBe(true);
   expect(isTouched()).toBe(false);
   // Every end of the visit that the field shows.
@@ -139,6 +137,30 @@ describe('Select with a search, one place for the focus', () => {
     expect(onValueChange).not.toHaveBeenCalled();
     expect(leaves()).toBe(0);
     expect(isTouched()).toBe(false);
+  });
+
+  it.each(
+    [true, false].flatMap((filter) =>
+      ['{Enter}', '{Tab}', 'option', 'press', 'focus'].map((way) => [filter, way] as const),
+    ),
+  )('filter %s: tells the value first and then the close, by %s', async (filter, way) => {
+    const log: string[] = [];
+    const { user } = await setup({
+      onValueChange: (value) => log.push(`value ${String(value)}`),
+      onOpenChange: (open) => log.push(`open ${String(open)}`),
+      filter,
+    });
+    log.length = 0;
+    if (way === 'option') await user.click(screen.getByRole('option', { name: 'Pizza' }));
+    else if (way === 'press') await user.click(outside());
+    else if (way === 'focus')
+      act(() => {
+        outside().focus();
+      });
+    else await user.keyboard(way);
+    await gone();
+    await settle();
+    expect(log).toEqual(['value Pizza', 'open false']);
   });
 
   it('is left once by a tap outside', async () => {

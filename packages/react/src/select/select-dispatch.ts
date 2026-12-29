@@ -21,12 +21,10 @@ export interface SelectTransitionEffects {
 }
 
 /**
- * Applies what the machine decided, in the order the refusals need:
+ * Applies what the machine decided. The value is always told first and then the close:
  *
- * - A press outside asks to close first, so a refused close commits nothing; then the value is chosen and a
- *   `cancel()` of the value does not keep the list open.
- * - A choice inside the list asks for the value first: a canceled value keeps the list as it is.
- * - Focus leaving the trigger chooses the value (its refusal keeps the old value) and always closes.
+ * - A choice inside the list: a canceled value keeps the list as it is.
+ * - A press outside and a focus that leaves: a canceled value keeps the old value, and the list still closes.
  *
  * @param next - The transition the machine returned.
  * @param event - The event that caused it.
@@ -41,20 +39,12 @@ export function applySelectTransition<T>(
   effects: SelectTransitionEffects,
 ): boolean {
   const reason = next.open?.reason;
-  const commitOpen = (): boolean =>
-    next.open ? model.setOpen(next.open.open, { reason: next.open.reason, event: event.event }) : true;
-  let opened: boolean | undefined;
   if (next.value !== undefined) {
-    if (reason === 'outside-press') {
-      opened = commitOpen();
-      if (!opened) return false;
-    }
     effects.changed();
     const accepted = model.setValue(next.value as SelectModelValue<T>, { reason: 'user', event: event.event });
     if (!accepted && reason !== 'blur' && reason !== 'outside-press') return false;
   }
-  opened ??= commitOpen();
-  if (!opened) return false;
+  if (next.open && !model.setOpen(next.open.open, { reason: next.open.reason, event: event.event })) return false;
   if (next.open?.open) effects.begin(event);
   applyViewEffects(next, event, effects);
   return true;

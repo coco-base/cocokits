@@ -144,7 +144,7 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
   /**
    * Called after the user opens or closes the list. It receives the new open state and a details object. The user can do this with the trigger, with Escape, with a press outside, by choosing an item, or by moving the focus away.
    *
-   * The details hold the `reason`, the `event` and `cancel()`. Call `details.cancel()` to keep the list as it is. A close with the reason `'blur'` cannot be refused. It is never called when you change `open` yourself.
+   * The details hold the `reason`, the `event` and `cancel()`. Call `details.cancel()` to keep the list as it is. A close with the reason `'blur'` cannot be refused. A choice that closes the list is told to `onValueChange` first, so a refused close keeps the new value. It is never called when you change `open` yourself.
    *
    * @example
    * <Select.Root
