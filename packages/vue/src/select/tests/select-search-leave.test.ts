@@ -25,8 +25,8 @@ const field = (): Element | null => document.querySelector('.cck-form-field');
 const isMarked = (): boolean => field()?.hasAttribute('data-focused') === true;
 const isTouched = (): boolean => field()?.hasAttribute('data-touched') === true;
 
-const items = () => [
-  h(SelectHeader, null, () => h(SelectSearch)),
+const items = (filter: boolean) => () => [
+  h(SelectHeader, null, () => (filter ? h(SelectSearch) : [])),
   item('Pizza'),
   item('Pasta'),
   h(SelectFooter, null, () => h('button', { type: 'button' }, 'Add')),
@@ -49,7 +49,7 @@ async function setup({ refuse = false, owned = false, ...root }: Record<string, 
           'onUpdate:modelValue': (value: unknown) => log.push(`value ${String(value)}`),
           ...props.value,
         },
-        { items, content: { onPointerDownOutside } },
+        { items: items(root.filter !== false), content: { onPointerDownOutside } },
       ),
     ),
     h('button', { type: 'button' }, 'Outside'),
@@ -57,7 +57,7 @@ async function setup({ refuse = false, owned = false, ...root }: Record<string, 
   if (owned) props.value = { open: true };
   else await user.click(trigger());
   await settle();
-  expect(document.activeElement).toBe(search());
+  expect(document.activeElement).toBe(root.filter === false ? trigger() : search());
   // The trigger and the list are one place for the focus.
   expect(isMarked()).toBe(true);
   expect(isTouched()).toBe(false);
@@ -125,6 +125,27 @@ describe('Select with a search, one place for the focus', () => {
     expect(log).toEqual([]);
     expect(isMarked()).toBe(true);
     expect(isTouched()).toBe(false);
+  });
+
+  it.each(
+    [true, false].flatMap((filter) =>
+      ['{Enter}', '{Tab}', 'option', 'press', 'focus'].map((way) => [filter, way] as const),
+    ),
+  )('filter %s: tells the value first and then the close, by %s', async (filter, way) => {
+    const log: string[] = [];
+    const { user } = await setup({
+      filter,
+      'onUpdate:modelValue': (value: unknown) => log.push(`value ${String(value)}`),
+      'onUpdate:open': (open: boolean) => log.push(`open ${String(open)}`),
+    });
+    log.length = 0;
+    if (way === 'option') await user.click(screen.getByRole('option', { name: 'Pizza' }));
+    else if (way === 'press') await user.click(outside());
+    else if (way === 'focus') outside().focus();
+    else await user.keyboard(way);
+    await gone();
+    await settle();
+    expect(log).toEqual(['value Pizza', 'open false']);
   });
 
   it('is left once by a tap outside', async () => {
@@ -254,7 +275,7 @@ describe.each([true, false])('Select (filter %s), a handler of the app that move
               if (from === 'open') moveOut();
             },
           },
-          { items },
+          { items: items(filter) },
         ),
       ),
       h('button', { type: 'button' }, 'Outside'),
