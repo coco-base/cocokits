@@ -134,7 +134,7 @@ describe('Menu submenu keyboard', () => {
     });
     expect(mainMenu()).not.toBeNull();
     await expectFocus(subTrigger());
-    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true, focusVisible: true }]]);
     expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: 'escape' }));
     await userEvent.keyboard('{Escape}');
     await waitFor(() => {

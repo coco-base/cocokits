@@ -231,19 +231,20 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     if (refused && closing !== 'select') return false;
     if (!refused) applyOpen(next);
     if (next.query !== undefined) model.query.set(next.query);
-    if (next.focus !== undefined) moveFocus(next.focus);
+    if (next.focus !== undefined) moveFocus(next.focus, event.event?.type === 'keydown');
     if (next.reveal) revealTick.update((tick) => tick + 1);
     if (next.value !== undefined) commit(next.value, event.event);
     return !refused;
   }
 
   // The search input takes the focus when the list opens; the trigger gets it back when the list closes.
-  function moveFocus(target: 'search' | 'trigger'): void {
+  function moveFocus(target: 'search' | 'trigger', byKey: boolean): void {
     const trigger = o.trigger()?.nativeElement;
     if (!trigger) return;
     scheduleFocus(trigger.ownerDocument, () => {
       if (target === 'search') o.search()?.focus();
-      else trigger.focus({ preventScroll: true });
+      // Firefox shows no ring by itself when the focus moves after the key event.
+      else trigger.focus({ preventScroll: true, ...(byKey && { focusVisible: true }) });
     });
   }
 

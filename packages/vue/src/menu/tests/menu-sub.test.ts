@@ -120,7 +120,7 @@ describe('Menu sub-trigger and sub-content (menu-07)', () => {
     await press('{Escape}');
     expect(menus()).toHaveLength(1);
     expect(document.activeElement).toBe(subTrigger());
-    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true, focusVisible: true }]]);
     await press('{Escape}');
     expect(menus()).toHaveLength(0);
   });

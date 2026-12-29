@@ -281,8 +281,10 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
         reveal,
         query: setQuery,
         // The search input takes the focus itself when it mounts; a close moves it back to the trigger.
-        focus: (target) => {
-          if (target === 'trigger') triggerRef.current?.focus({ preventScroll: true });
+        focus: (target, byKey) => {
+          // Firefox shows no ring by itself when the focus moves after the key event.
+          if (target === 'trigger')
+            triggerRef.current?.focus({ preventScroll: true, ...(byKey && { focusVisible: true }) });
         },
       });
     },

@@ -74,7 +74,8 @@ function apply(next: MenuSubTransition): void {
     if (next.open !== open.value) model.value = next.open; // emits update:open
     if (next.focus === 'trigger') {
       void nextTick(() => {
-        trigger.element.value?.focus({ preventScroll: true });
+        // Only a key gives it back. Firefox shows no ring by itself after an earlier mouse press.
+        trigger.element.value?.focus({ preventScroll: true, focusVisible: true });
       });
     }
   };
