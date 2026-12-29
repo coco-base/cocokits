@@ -2,6 +2,7 @@
 
 import type { ReactElement } from 'react';
 import { CalendarRoot, RangeCalendarRoot, type DateRange } from '../calendar';
+import { PickedAgainContext } from '../internal/calendar-host';
 import { useDatePickerContext } from './date-picker-context';
 import type { DatePickerCalendarProps, DatePickerPart } from './date-picker.types';
 
@@ -31,14 +32,16 @@ function DatePickerCalendarImpl({ children }: DatePickerCalendarProps): ReactEle
     );
   }
   return (
-    <CalendarRoot
-      {...shared}
-      minView={calendar.minView}
-      value={calendar.value as Date | null}
-      onValueChange={calendar.onPick}
-    >
-      {children}
-    </CalendarRoot>
+    <PickedAgainContext value={calendar.onPickedAgain}>
+      <CalendarRoot
+        {...shared}
+        minView={calendar.minView}
+        value={calendar.value as Date | null}
+        onValueChange={calendar.onPick}
+      >
+        {children}
+      </CalendarRoot>
+    </PickedAgainContext>
   );
 }
 
@@ -47,7 +50,8 @@ function DatePickerCalendarImpl({ children }: DatePickerCalendarProps): ReactEle
  * to the options of the picker. Without children it draws the default layout of the calendar; write the `Calendar`
  * parts as its children to change it.
  *
- * Picking a day sets the value and, with `closeOnSelect`, closes the popup. The calendar starts on the value, else
+ * Picking a day sets the value and, with `closeOnSelect`, closes the popup. Picking the selected day again changes no
+ * value, and closes the popup too. The calendar starts on the value, else
  * on the start date, else on today, each time the popup opens.
  *
  * @example

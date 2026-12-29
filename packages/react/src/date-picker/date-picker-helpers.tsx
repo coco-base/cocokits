@@ -173,7 +173,7 @@ export function useDatePickerMachine(input: MachineInput): DatePickerMachineCont
 /**
  * What the calendar part gives its Calendar: the options of the picker, the value, and where a pick goes.
  *
- * @param input - The props, the value, the locale and the pick handler.
+ * @param input - The props, the value, the locale and the pick handlers.
  * @returns The model.
  */
 export function getCalendarModel(input: {
@@ -181,6 +181,7 @@ export function getCalendarModel(input: {
   readonly value: DatePickerValue;
   readonly locale: string;
   readonly onPick: (value: Date | DateRange, details: CalendarChangeDetails) => void;
+  readonly onPickedAgain: (event: Event) => void;
 }): DatePickerCalendarModel {
   const { props, value } = input;
   const start = value === null || value instanceof Date ? value : value.start;
@@ -198,6 +199,7 @@ export function getCalendarModel(input: {
     locale: input.locale,
     allowNonContiguousRanges: props.allowNonContiguousRanges,
     onPick: input.onPick,
+    onPickedAgain: input.onPickedAgain,
   };
 }
 

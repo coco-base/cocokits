@@ -35,6 +35,8 @@ export interface DatePickerCalendarModel {
   readonly allowNonContiguousRanges: boolean | undefined;
   /** A day (a range: the second day) was picked in the calendar. */
   readonly onPick: (value: Date | DateRange, details: CalendarChangeDetails) => void;
+  /** The day that is the value already was picked; the Date picker only. */
+  readonly onPickedAgain: (event: Event) => void;
 }
 
 /** What the root gives its parts. */
