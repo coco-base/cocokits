@@ -50,7 +50,7 @@ const indexOf = (options: Options, value: unknown): string | null => {
   return index < 0 ? null : String(index);
 };
 
-function RadioControl({ field, value, onValueChange }: PromptControlProps): ReactElement {
+function RadioControl({ field, value, onValueChange, error }: PromptControlProps): ReactElement {
   const options = (field as { readonly options: Options }).options;
   const keys = useKeyed(options);
   return (
@@ -59,7 +59,7 @@ function RadioControl({ field, value, onValueChange }: PromptControlProps): Reac
       onValueChange={(next) => {
         onValueChange(next === null ? null : ((options[Number(next)]?.value ?? null) as MessageDialogFieldState));
       }}
-      submitted
+      submitted={error !== null}
     >
       {options.map((option, index) => (
         <Radio key={keys[index]} value={keys[index]} disabled={option.disabled === true}>
@@ -70,7 +70,7 @@ function RadioControl({ field, value, onValueChange }: PromptControlProps): Reac
   );
 }
 
-function CheckboxGroupControl({ field, value, onValueChange }: PromptControlProps): ReactElement {
+function CheckboxGroupControl({ field, value, onValueChange, error }: PromptControlProps): ReactElement {
   const options = (field as { readonly options: Options }).options;
   const keys = useKeyed(options);
   const chosen = (value as readonly unknown[]).map((item) => indexOf(options, item)).filter((key) => key !== null);
@@ -81,7 +81,7 @@ function CheckboxGroupControl({ field, value, onValueChange }: PromptControlProp
         // Keep the order of the options, not the order of the clicks.
         onValueChange(options.filter((_, index) => next.includes(String(index))).map((option) => option.value));
       }}
-      submitted
+      submitted={error !== null}
     >
       {options.map((option, index) => (
         <Checkbox key={keys[index]} value={keys[index]} disabled={option.disabled === true}>
@@ -111,7 +111,7 @@ function SelectControl({ field, value, onValueChange, error }: PromptControlProp
       }}
       items={items}
       invalid={error !== null}
-      submitted
+      submitted={error !== null}
     >
       <Select.Trigger>
         <Select.Value placeholder={placeholder ?? ''} />
@@ -145,7 +145,7 @@ function AutocompleteControl({ field, value, onValueChange, error, onEnter }: Pr
       }}
       itemToStringLabel={labelOf}
       invalid={error !== null}
-      submitted
+      submitted={error !== null}
     >
       <Autocomplete.Input
         placeholder={placeholder}
@@ -166,7 +166,10 @@ function AutocompleteControl({ field, value, onValueChange, error, onEnter }: Pr
   );
 }
 
-/** The control of the field type; the label, the error and the Form field are the caller's. */
+/**
+ * The control of the field type; the label, the error and the Form field are the caller's. A control counts as
+ * submitted only while there is an error: a required empty one must not look wrong before the first confirm press.
+ */
 function Control(props: PromptControlProps): ReactElement | null {
   const { field, value, onValueChange, error, onEnter } = props;
   const invalid = error !== null;
@@ -180,7 +183,7 @@ function Control(props: PromptControlProps): ReactElement | null {
           onValueChange={onValueChange}
           onKeyDown={enterConfirms(onEnter)}
           invalid={invalid}
-          submitted
+          submitted={invalid}
         />
       );
     case 'textarea':
@@ -191,7 +194,7 @@ function Control(props: PromptControlProps): ReactElement | null {
           value={value as string}
           onValueChange={onValueChange}
           invalid={invalid}
-          submitted
+          submitted={invalid}
         />
       );
     case 'select':
@@ -200,7 +203,7 @@ function Control(props: PromptControlProps): ReactElement | null {
       return <RadioControl {...props} />;
     case 'checkbox':
       return (
-        <Checkbox checked={value as boolean} onCheckedChange={onValueChange} invalid={invalid} submitted>
+        <Checkbox checked={value as boolean} onCheckedChange={onValueChange} invalid={invalid} submitted={invalid}>
           {field.label}
         </Checkbox>
       );

@@ -58,6 +58,8 @@ const emit = defineEmits<{
   enter: [];
 }>();
 
+// A control counts as submitted only while there is an error: a required empty one must not look wrong before the
+// first confirm press.
 const invalid = computed(() => props.error !== null);
 const choice = computed(() => props.field as unknown as ChoiceField);
 const options = computed<Options>(() => choice.value.options);
@@ -110,7 +112,7 @@ function enterConfirmsWhenClosed(event: KeyboardEvent): void {
       :placeholder="field.placeholder"
       :model-value="value as string"
       :invalid="invalid"
-      submitted
+      :submitted="invalid"
       @update:model-value="emit('valueChange', $event)"
       @keydown="enterConfirms"
     />
@@ -120,7 +122,7 @@ function enterConfirmsWhenClosed(event: KeyboardEvent): void {
       :rows="field.rows"
       :model-value="value as string"
       :invalid="invalid"
-      submitted
+      :submitted="invalid"
       @update:model-value="emit('valueChange', $event)"
     />
     <SelectRoot
@@ -129,7 +131,7 @@ function enterConfirmsWhenClosed(event: KeyboardEvent): void {
       :model-value="value as never"
       :items="items"
       :invalid="invalid"
-      submitted
+      :submitted="invalid"
       @update:model-value="emit('valueChange', $event as MessageDialogFieldState)"
     >
       <SelectTrigger>
@@ -148,7 +150,12 @@ function enterConfirmsWhenClosed(event: KeyboardEvent): void {
         </SelectItem>
       </SelectContent>
     </SelectRoot>
-    <RadioGroup v-else-if="field.type === 'radio'" :model-value="radioKey" submitted @update:model-value="pickRadio">
+    <RadioGroup
+      v-else-if="field.type === 'radio'"
+      :model-value="radioKey"
+      :submitted="invalid"
+      @update:model-value="pickRadio"
+    >
       <Radio
         v-for="(option, index) in options"
         :key="keys[index]"
@@ -162,7 +169,7 @@ function enterConfirmsWhenClosed(event: KeyboardEvent): void {
       v-else-if="field.type === 'checkbox'"
       :model-value="value as boolean"
       :invalid="invalid"
-      submitted
+      :submitted="invalid"
       @update:model-value="emit('valueChange', $event)"
     >
       {{ field.label }}
@@ -170,7 +177,7 @@ function enterConfirmsWhenClosed(event: KeyboardEvent): void {
     <CheckboxGroup
       v-else-if="field.type === 'checkbox-group'"
       :model-value="checkedKeys"
-      submitted
+      :submitted="invalid"
       @update:model-value="pickChecked"
     >
       <Checkbox
@@ -187,7 +194,7 @@ function enterConfirmsWhenClosed(event: KeyboardEvent): void {
       :multiple="choice.multiple === true"
       :model-value="value as never"
       :invalid="invalid"
-      submitted
+      :submitted="invalid"
       @update:model-value="emit('valueChange', $event as MessageDialogFieldState)"
     >
       <AutocompleteInput

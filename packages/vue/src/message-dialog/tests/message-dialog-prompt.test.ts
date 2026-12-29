@@ -271,6 +271,25 @@ describe('The confirm press of a Prompt', () => {
     });
   });
 
+  it.each(['input', 'textarea', 'select', 'autocomplete', 'radio', 'checkbox', 'checkbox-group'] as const)(
+    'a required %s opens without an error state and has it after a failed confirm',
+    async (type) => {
+      mountProvider();
+      void prompt({ type, label: 'Name', required: true, options: roles } as PromptDialogOptions['field']);
+      const dialog = await screen.findByRole('dialog', { name: 'Ask' });
+      // A required empty group and its field have `data-invalid` from the start; the error shows with these.
+      expect(
+        dialog.querySelector('[aria-invalid="true"], [data-submitted], .cck-radio-group[data-invalid]'),
+      ).toBeNull();
+      await confirm();
+      await waitFor(() => {
+        expect(error()).toBe('This field is required.');
+      });
+      expect(dialog.querySelector('.cck-form-field[data-invalid][data-submitted]')).not.toBeNull();
+      if (type !== 'checkbox-group') expect(dialog.querySelector('[aria-invalid="true"]')).not.toBeNull();
+    },
+  );
+
   it('row 3: a validate text at once stays open, and a fine value closes (row 1)', async () => {
     mountProvider();
     const answer = track(
