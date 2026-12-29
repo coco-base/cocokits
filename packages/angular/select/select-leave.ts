@@ -10,8 +10,8 @@ export interface SelectLeaveOptions {
   readonly content: Signal<HTMLElement | null>;
   readonly search: Signal<HTMLElement | null>;
   readonly isOpen: Signal<boolean>;
-  /** Whether the Select is read-only and not disabled, so that its trigger can take the focus. */
-  readonly isReadOnly: () => boolean;
+  /** Whether the Select is disabled, by itself or by its field, so that its trigger cannot take the focus. */
+  readonly isDisabled: () => boolean;
   /** Reports that the user came to the Select. */
   readonly onFocus: () => void;
   /** Reports that the user left the Select. Without a visit it does nothing. */
@@ -51,7 +51,8 @@ export interface SelectLeave {
 
 /**
  * Tells when the focus leaves the list of a Select. The trigger and the list with its search are one place for the
- * focus. A lock takes the search away: a read-only Select then gives the focus to its trigger, a disabled one is left.
+ * focus. A lock or an owner that closes the list takes the search away. The trigger then gets the focus and the visit
+ * goes on. The trigger of a disabled Select cannot take it, so that one is left.
  * Call it in an injection context.
  *
  * @internal
@@ -105,8 +106,8 @@ export function createSelectLeave(o: SelectLeaveOptions): SelectLeave {
     if (o.isOpen()) return;
     untracked(() => {
       if (!focusInList()) return;
-      if (o.isReadOnly()) returnFocus(false);
-      else o.onLeave();
+      if (o.isDisabled()) o.onLeave();
+      else returnFocus(false);
     });
   });
   return {

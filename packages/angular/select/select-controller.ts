@@ -143,7 +143,7 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     content: o.content,
     search: o.search,
     isOpen: model.isOpen,
-    isReadOnly: () => !model.interactive() && !model.parts().trigger.disabled,
+    isDisabled: () => model.parts().trigger.disabled === true,
     onFocus: () => {
       o.focused.set(true);
     },

@@ -1,10 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
-import { CckSelectImports } from '../index';
+import { CckSelect, CckSelectImports } from '../index';
 import { gone, must, nextTask } from './helpers';
 import { stubOverlayApis } from './overlay-stubs';
 
@@ -35,6 +35,7 @@ class Host {
   readonly refuse = signal(false);
   readonly filter = signal(true);
   readonly log: string[] = [];
+  readonly select = viewChild.required<CckSelect>(CckSelect);
   /** The app moves the focus out when it hears this report. */
   movesOn = '';
 
@@ -93,7 +94,7 @@ describe('Select with a search, one place for the focus', () => {
       await nextTask(60);
       await fixture.whenStable();
     };
-    return { user, log, settle };
+    return { user, log, settle, select: fixture.componentInstance.select() };
   };
 
   it('chooses the highlighted option and is left once by a press outside', async () => {
@@ -178,6 +179,16 @@ describe('Select with a search, one place for the focus', () => {
     search().dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     await settle();
     expect(log).toEqual([]);
+    expect(isMarked()).toBe(true);
+  });
+
+  it('gives the focus to the trigger and is not left when code closes the list', async () => {
+    const { log, settle, select } = await setup();
+    select.close();
+    await gone();
+    await settle();
+    expect(document.activeElement).toBe(trigger());
+    expect(log).toEqual(['open false']);
     expect(isMarked()).toBe(true);
   });
 
