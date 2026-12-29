@@ -11,7 +11,7 @@ import {
   watchEffect,
   type ComponentPublicInstance,
 } from 'vue';
-import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
+import { isFocused, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { getMenuProps, menuAnatomy, type MenuEvent } from '@cocokits/machines/menu';
 import { Primitive, useThemeAttrs } from '@cocokits/vue-core';
 import { useAuthoredTriggerId } from '../internal/tooltip-trigger-share';
@@ -93,7 +93,7 @@ onMounted(register);
 watch([() => props.disabled, menu.triggerElement], register, { flush: 'post' });
 onBeforeUnmount(() => {
   const node = menu.triggerElement.value;
-  const hadFocus = node !== null && deepActiveElement(node.ownerDocument) === node;
+  const hadFocus = node !== null && isFocused(node);
   unregister?.();
   menu.triggerId.value = undefined;
   sub.triggerKey.value = undefined;

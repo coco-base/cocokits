@@ -13,7 +13,7 @@ import {
   type ComponentPublicInstance,
   type ComputedRef,
 } from 'vue';
-import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
+import { isFocused, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { getMenuProps, menuAnatomy, type MenuItemChange, type MenuItemKind } from '@cocokits/machines/menu';
 import { useThemeAttrs } from '@cocokits/vue-core';
 import { omit } from '../internal/record';
@@ -139,7 +139,7 @@ export function useMenuItem(options: MenuItemOptions): MenuItemSetup {
   onBeforeUnmount(() => {
     const node = element.value;
     // An item that goes away with focus on it sends focus to the content, while the menu stays open.
-    const hadFocus = node !== null && deepActiveElement(node.ownerDocument) === node;
+    const hadFocus = node !== null && isFocused(node);
     unregister?.();
     if (!hadFocus) return;
     void nextTick(() => {
