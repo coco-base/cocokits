@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { Select } from '../index';
-import type { SelectRootProps } from '../select.types';
+import type { SelectOpenChangeDetails, SelectRootProps } from '../select.types';
 import { gone, must, nextTask, Opt, reasonsOf, stubTopLayer } from './fixtures';
 
 beforeEach(() => {
@@ -361,6 +361,34 @@ describe.each([true, false])('Select (filter %s), a handler of the app that move
     await settle();
     expect(reasonsOf(onOpenChange)).toEqual([[false, 'blur']]);
     expect(document.activeElement).toBe(outside());
+  });
+
+  it.each([undefined, null])('keeps the chosen value when the close is refused (value %s)', async (value) => {
+    const onValueChange = vi.fn(moveOut);
+    const onOpenChange = vi.fn((_isOpen: boolean, details: SelectOpenChangeDetails) => {
+      if (details.reason === 'select') details.cancel();
+    });
+    await open({ value, onValueChange, onOpenChange });
+    onOpenChange.mockClear();
+    // A tap moves no highlight: it is still on the first option.
+    fireEvent.click(screen.getByRole('option', { name: 'Pasta' }));
+    await gone();
+    expect(reasonsOf(onValueChange)).toEqual([['Pasta', 'user']]);
+    expect(reasonsOf(onOpenChange)).toEqual([
+      [false, 'select'],
+      [false, 'blur'],
+    ]);
+  });
+
+  it('tells a refused choice once', async () => {
+    const onValueChange = vi.fn((_value: unknown, details: { cancel: () => void }) => {
+      details.cancel();
+      moveOut();
+    });
+    await open({ onValueChange });
+    fireEvent.click(screen.getByRole('option', { name: 'Pasta' }));
+    await gone();
+    expect(reasonsOf(onValueChange)).toEqual([['Pasta', 'user']]);
   });
 
   it('closes a multiple Select whose handler moves the focus out', async () => {

@@ -265,16 +265,18 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
           passFocus(triggerRef.current, contentRef.current);
         },
       };
-      const send = (sent: SelectEvent): boolean => {
+      const send = (sent: SelectEvent, chosen = false): boolean => {
         if (heldDismissals.current && sent.type === 'LIST.DISMISS') {
           heldDismissals.current.push(sent);
           return true;
         }
         const { state: current, model: currentModel } = latest.current;
-        const next = transitionSelect(current, sent);
+        // The user has chosen already: the highlight of a held dismissal chooses nothing more.
+        const next = transitionSelect(chosen ? { ...current, highlighted: undefined } : current, sent);
         if (!next) return true;
+        const resend = (held: SelectEvent): boolean => send(held, next.open?.reason === 'select');
         const apply = (): boolean => applySelectTransition(next, sent, currentModel, effects);
-        return next.open?.open === false ? applySelectClose(heldDismissals, apply, send) : apply();
+        return next.open?.open === false ? applySelectClose(heldDismissals, apply, resend) : apply();
       };
       return send(event);
     },

@@ -59,7 +59,7 @@ export function applySelectTransition<T>(
  *
  * @param held - The dismissals that came while a close is told, else `null`. The caller adds them.
  * @param apply - Applies the transition that closes, and returns whether it was accepted.
- * @param send - Sends an event.
+ * @param send - Sends a held dismissal. After a choice it only closes the list.
  * @returns `false` when the close was refused, `true` otherwise.
  */
 export function applySelectClose(
