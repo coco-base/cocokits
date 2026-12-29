@@ -184,6 +184,7 @@ describe('emitted modules keep their "use client"', () => {
       'internal/autocomplete-host.js',
       'internal/button-kind.js',
       'internal/calendar-config.js',
+      'internal/calendar-host.js',
       'internal/checkbox-group-context.js',
       'internal/chip-list-context.js',
       'internal/date-field-config.js',
