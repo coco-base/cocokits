@@ -383,7 +383,7 @@ export abstract class CckMenuBase {
         getContent: () => resolveMenuFocusContent(this._content()?.element ?? null),
       }),
     );
-    const cancelFocus = scheduleFocus(trigger.ownerDocument, () => {
+    const cancelFocus = this.outlet.layer.scheduleFocus(trigger.ownerDocument, () => {
       if (this.open()) this.focusInitial();
     });
     return () => {

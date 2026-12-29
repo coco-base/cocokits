@@ -11,6 +11,12 @@ const EXCEPTIONS = [
       'listenLast runs an overlay trigger or Close activation after the consumer listeners so their preventDefault vetoes it; listenFirst runs a disabled link click guard before them (RouterLink). Host listeners can do neither.',
   },
   {
+    files: ['packages/angular/core/src/overlay-layer.ts'],
+    rules: ['no-restricted-properties'],
+    reason:
+      'An open overlay renders what is waiting before any listener of the document hears a key. That needs a capture listener on the window, only while it is open; a host listener cannot capture.',
+  },
+  {
     files: ['packages/angular/button/tests/button-anchor.test.ts', 'packages/angular/button/tests/button-rtl.test.ts'],
     rules: ['no-restricted-properties'],
     reason: 'The test registers a consumer click listener on the host element, as a consumer would.',

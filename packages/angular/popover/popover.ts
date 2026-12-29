@@ -371,7 +371,7 @@ export class CckPopover {
     // Everything outside the content is inert (the guards are inside) and the page does not scroll, until it closes.
     const releaseInert = modal ? makeOutsideInert(() => [content, start, end]) : undefined;
     const unlockScroll = modal ? lockScroll(trigger.ownerDocument) : undefined;
-    const cancelFocus = scheduleFocus(trigger.ownerDocument, () => {
+    const cancelFocus = this.outlet.layer.scheduleFocus(trigger.ownerDocument, () => {
       const current = this._content()?.element;
       if (!this.open() || !current || childKeepsFocus(this.dismissLayer)) return;
       const custom = this._openFocus();

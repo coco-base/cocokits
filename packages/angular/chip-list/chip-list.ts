@@ -54,6 +54,7 @@ import {
   focusAfterRender,
   isTypedDelimiter,
   pastedPieces,
+  renderNow,
   warnWithoutName,
   warnWrittenCount,
   watchChipFocus,
@@ -392,13 +393,8 @@ export class CckChipList<T extends ChipListEntry = string>
     const text = (event.target as HTMLInputElement).value;
     this.draft.set(text);
     const delimiter = this.config().delimiter;
-    if (
-      !isTypedDelimiter(event, delimiter) ||
-      this.parts().chipDisabled ||
-      isChipListFull(this.items(), this.limit())
-    ) {
-      return;
-    }
+    if (!isTypedDelimiter(event, delimiter) || this.parts().chipDisabled) return;
+    if (isChipListFull(this.items(), this.limit())) return;
     const pieces = splitChipListText(text, delimiter);
     const last = pieces.length - 1;
     const next = addPieces(this.items(), pieces.slice(0, last), this.limit());
@@ -417,6 +413,8 @@ export class CckChipList<T extends ChipListEntry = string>
   }
 
   protected onKeyDown(event: KeyboardEvent): void {
+    // A chip that was just added may not be there yet.
+    if (this.draft() === '') renderNow(this.injector);
     const last = getChipListBackspaceTarget(event, this.draft(), this.rendered());
     if (last !== null && !this.parts().chipDisabled) {
       event.preventDefault();

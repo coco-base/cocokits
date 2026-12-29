@@ -1,6 +1,7 @@
 import {
   afterEveryRender,
   afterNextRender,
+  ApplicationRef,
   DestroyRef,
   inject,
   untracked,
@@ -94,7 +95,7 @@ export function addPieces<T extends ChipListEntry>(
   return pieces.reduce<ChipListValue<T>>((list, piece) => addChipListValue(list, piece, max), value);
 }
 
-/** Focuses a chip, or the text box, once the list has rendered the removal. */
+/** Renders the removal at once, so that the next key finds the focus there, and focuses a chip or the text box. */
 export function focusAfterRender(
   injector: Injector,
   host: HTMLElement,
@@ -108,6 +109,12 @@ export function focusAfterRender(
     },
     { injector },
   );
+  renderNow(injector);
+}
+
+/** Renders what is waiting. Without a zone the next key can come before that. */
+export function renderNow(injector: Injector): void {
+  injector.get(ApplicationRef).tick();
 }
 
 /**
