@@ -1,4 +1,5 @@
 import {
+  ApplicationRef,
   DestroyRef,
   afterEveryRender,
   afterNextRender,
@@ -20,7 +21,7 @@ import {
   injectZoneBoundary,
 } from '@cocokits/angular-core';
 import { handleHiddenInputInvalid } from '@cocokits/angular/form-control';
-import { deepActiveElement, scheduleFocus } from '@cocokits/cdk/focus';
+import { deepActiveElement } from '@cocokits/cdk/focus';
 import { trackLabelActivation, type LabelActivation } from '@cocokits/cdk/form-control';
 import {
   selectAnatomy,
@@ -81,6 +82,7 @@ export interface SelectController<V> extends SelectStateController<V> {
   readonly close: () => void;
   readonly toggle: () => void;
   readonly restoreMount: (event: Event) => void;
+  readonly onTriggerPress: (event: MouseEvent) => void;
   readonly onTriggerClick: (event: MouseEvent) => void;
   readonly onTriggerKeyDown: (event: KeyboardEvent) => void;
   readonly onTriggerBlur: (event: FocusEvent) => void;
@@ -100,12 +102,14 @@ export interface SelectController<V> extends SelectStateController<V> {
 export function createSelectController<V>(o: SelectControllerOptions<V>): SelectController<V> {
   const portal = inject(CckPortal);
   const layer = inject(CckOverlayLayer);
+  const app = inject(ApplicationRef);
   const model = createSelectState<V>({ ...o, send: (event) => send(event) });
   const validationMessage = signal('');
   const revealTick = signal(0);
   let labelActivation: LabelActivation | undefined;
   let mountValue: V | null | undefined;
   let labelSnapshot = '';
+  let searchWantsFocus = false;
 
   const overlay = createSelectOverlay({
     isOpen: model.isOpen,
@@ -114,6 +118,10 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
       model.mounted.set(mounted);
     },
     trigger: o.trigger,
+    focusHolder: () => leave.focusHolder(),
+    holdFocusOut: (held) => {
+      leave.holdFocusOut(held);
+    },
     listbox: o.listbox,
     content: o.content,
     fieldAnchor: o.fieldAnchor,
@@ -130,9 +138,10 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     parentLayer: inject(CckOverlayLayer, { optional: true, skipSelf: true }),
   });
 
-  const { contentFocus, staysInside, returnFocus } = createSelectLeave({
+  const leave = createSelectLeave({
     trigger: o.trigger,
     content: o.content,
+    search: o.search,
     isOpen: model.isOpen,
     isReadOnly: () => !model.interactive() && !model.parts().trigger.disabled,
     onFocus: () => {
@@ -140,6 +149,9 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     },
     onLeave: () => {
       if (o.focused()) o.onBlur();
+    },
+    onSearchBlur: (event) => {
+      send({ type: 'LIST.DISMISS', reason: 'blur', event });
     },
   });
 
@@ -175,6 +187,17 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
         const entry = entries.at(index);
         if (entry !== undefined && input.nativeElement.value !== entry) input.nativeElement.value = entry;
       });
+    },
+  });
+
+  // In the render that shows the list, not a frame later: the letters that the user types at once are for the search.
+  afterRenderEffect({
+    write: () => {
+      const [open, content, search] = [model.isOpen(), o.content(), o.search()];
+      if (!open || !content || !searchWantsFocus) return;
+      searchWantsFocus = false;
+      // The list has no place yet, so the page must not scroll to it.
+      untracked(() => search?.focus({ preventScroll: true }));
     },
   });
 
@@ -251,6 +274,8 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     if (!refused) applyOpen(next);
     if (next.query !== undefined) model.query.set(next.query);
     if (next.focus !== undefined) moveFocus(next.focus, event.event?.type === 'keydown');
+    // A Tab or a press outside moves the focus on after this event.
+    if (closing === 'blur' || closing === 'outside-press') leave.passFocus();
     if (next.reveal) revealTick.update((tick) => tick + 1);
     if (next.value !== undefined) commit(next.value, event.event);
     return !refused;
@@ -258,15 +283,8 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
 
   // The search input takes the focus when the list opens; the trigger gets it back when the list closes.
   function moveFocus(target: 'search' | 'trigger', byKey: boolean): void {
-    const trigger = o.trigger()?.nativeElement;
-    if (!trigger) return;
-    if (target === 'trigger') returnFocus(byKey);
-    else {
-      scheduleFocus(trigger.ownerDocument, () => {
-        // The Select can be locked by then, and its list is about to go.
-        if (model.isOpen()) o.search()?.focus();
-      });
-    }
+    searchWantsFocus = target === 'search';
+    if (target === 'trigger') leave.returnFocus(byKey);
   }
 
   function open(): void {
@@ -280,7 +298,7 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
 
   return {
     ...model,
-    contentFocus,
+    contentFocus: leave.contentFocus,
     validationMessage,
     dropdownIconName: injectPartIconName(selectAnatomy.block, 'dropdownIcon'),
     open,
@@ -295,6 +313,7 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
       model.blockedSubmit.set(false);
       o.emitChange(value, 'form-reset', event);
     },
+    onTriggerPress: leave.onTriggerPress,
     onTriggerClick: (event) => {
       // A click on the label of a field forwards a click to the trigger: it takes the focus and does not open.
       if (labelActivation?.consume()) {
@@ -313,15 +332,22 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     onTriggerKeyDown: (event) => {
       // The dismiss layer answers Escape while the list is open, so that one intent reaches the refusals.
       if (event.key === 'Escape' && model.isOpen() && overlay.hasDismissLayer()) return;
+      // The key came before the render that shows the list. It is for the search: a focus that moves in `keydown` takes
+      // the letter with it.
+      if (searchWantsFocus && model.isOpen()) app.tick();
+      if (o.search()?.matches(':focus')) {
+        model.parts().search.onKeyDown(event);
+        return;
+      }
       model.parts().trigger.onKeyDown(event);
     },
     onTriggerBlur: (event) => {
       // A `fieldset` can take the focus before the Select knows that it is disabled: no choice and no report then.
       if (o.trigger()?.nativeElement.matches(':disabled')) model.openState.set(false);
       // A press outside is being decided: the focus move it causes must not close the list on its own.
-      else if (!overlay.focusOutHeld()) model.parts().trigger.onBlur(event);
+      else if (!leave.focusOutHeld()) model.parts().trigger.onBlur(event);
       model.typeahead().reset();
-      if (!staysInside(event)) o.onBlur();
+      if (!leave.staysInside(event)) o.onBlur();
     },
     /**
      * An invalid hidden input (a required, empty Select) sends the focus to the trigger. The event must not be

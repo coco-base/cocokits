@@ -24,6 +24,10 @@ export interface SelectOverlayOptions {
   readonly setMounted: (mounted: boolean) => void;
   /** The trigger button. */
   readonly trigger: Signal<ElementRef<HTMLButtonElement> | undefined>;
+  /** The element of the Select that holds the focus while the list is open: the trigger, or the search. */
+  readonly focusHolder: () => HTMLElement | null;
+  /** Told while a press outside is being decided: the focus move it causes must not close the list on its own. */
+  readonly holdFocusOut: (held: boolean) => void;
   /** The portal template of the list. */
   readonly listbox: Signal<TemplateRef<void> | undefined>;
   /** The list element, once it rendered. */
@@ -54,8 +58,6 @@ export interface SelectOverlay {
   readonly stopDismissLayer: () => void;
   /** Whether the dismiss layer is registered. */
   readonly hasDismissLayer: () => boolean;
-  /** Whether a press outside is being decided: the focus move it causes must not close the list on its own. */
-  readonly focusOutHeld: () => boolean;
   /** Stops the presence. */
   readonly destroy: () => void;
 }
@@ -70,7 +72,6 @@ export interface SelectOverlay {
  */
 export function createSelectOverlay(o: SelectOverlayOptions): SelectOverlay {
   let dismissal: { readonly layer: DismissLayer; readonly stop: () => void } | null = null;
-  let focusOutHeld = false;
   const injector = inject(Injector);
 
   const presence = createPresence({
@@ -84,7 +85,7 @@ export function createSelectOverlay(o: SelectOverlayOptions): SelectOverlay {
     if (dismissal || !o.trigger()) return;
     const created = o.zone.outside(() =>
       createTriggerDismissLayer({
-        trigger: () => o.trigger()?.nativeElement ?? null,
+        trigger: o.focusHolder,
         inside: () => [o.trigger()?.nativeElement ?? null, o.fieldAnchor(), o.content()],
         parent: () => o.parentLayer?.current ?? null,
         escape: (intent) =>
@@ -95,7 +96,7 @@ export function createSelectOverlay(o: SelectOverlayOptions): SelectOverlay {
           ),
         holdFocusOut: (held) => {
           o.zone.inside(() => {
-            focusOutHeld = held;
+            o.holdFocusOut(held);
           });
         },
       }),
@@ -191,7 +192,6 @@ export function createSelectOverlay(o: SelectOverlayOptions): SelectOverlay {
     startDismissLayer,
     stopDismissLayer,
     hasDismissLayer: () => dismissal !== null,
-    focusOutHeld: () => focusOutHeld,
     destroy: () => {
       presence.destroy();
     },
