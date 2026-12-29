@@ -30,6 +30,7 @@ import {
   type AutocompleteHost,
   type AutocompleteHostSlot,
 } from '../internal/autocomplete-host';
+import { createCloseHold } from '../internal/close-hold';
 import { useFormFieldContext, type FormFieldContextValue } from '../internal/form-field-context';
 import { formHiddenEntries, formHiddenInputs } from '../internal/form-hidden-inputs';
 import { liveElementRef } from '../internal/live-element';
@@ -271,11 +272,7 @@ const baseState = computed<AutocompleteState<T>>(() =>
     ...hostedState<T>(host.value),
   }),
 );
-const { highlighted, reveal, begin } = useAutocompleteHighlight<T>({
-  isOpen,
-  registry,
-  state: () => baseState.value,
-});
+const { highlighted, reveal, begin } = useAutocompleteHighlight<T>({ isOpen, registry, state: () => baseState.value });
 const state = computed<AutocompleteState<T>>(() => ({
   ...baseState.value,
   highlighted: isOpen.value ? highlighted.value : undefined,
@@ -301,8 +298,7 @@ function hostedChoose(value: unknown): boolean {
 /** The value and the text a transition changes; each reports its change once, and only when it differs. */
 function applyChange(next: AutocompleteTransition<T>, previousText: string): void {
   if (next.value !== undefined && next.valueReason !== undefined) {
-    const choice = hostedChoose(next.value);
-    if (!choice) {
+    if (!hostedChoose(next.value)) {
       userValue = { value: next.value };
       dirty.value = true;
       blockedMessage.value = null;
@@ -324,15 +320,18 @@ function applyView(next: AutocompleteTransition<T>, event: AutocompleteEvent): v
   if (next.focus === 'input') inputElement.value?.focus();
 }
 
+const hold = createCloseHold();
+
 function send(event: AutocompleteEvent): void {
+  if (hold.skips(event)) return;
   const next = transitionAutocomplete(state.value, event);
   if (!next) return;
   const previousText = text.value;
-  if (event.type === 'OPTION.CLICK' || event.type === 'LIST.CHOOSE') {
-    chosenOption(event)?.chosen(event.event);
-  }
-  applyChange(next, previousText);
-  applyView(next, event);
+  if (event.type === 'OPTION.CLICK' || event.type === 'LIST.CHOOSE') chosenOption(event)?.chosen(event.event);
+  hold.run(next.open?.open === false, () => {
+    applyChange(next, previousText);
+    applyView(next, event);
+  });
 }
 
 const parts = computed(() => getAutocompleteProps<T>(state.value, send, fieldFacts.value));

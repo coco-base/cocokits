@@ -27,6 +27,7 @@ import {
 import { visuallyHiddenStyle } from '@cocokits/utils';
 import { Primitive, provideDirection, useDirection, useFormParticipation, useThemeAttrs } from '@cocokits/vue-core';
 import { useFormFieldContext } from '../internal/form-field-context';
+import { createCloseHold } from '../internal/close-hold';
 import { formHiddenEntries, formHiddenInputs } from '../internal/form-hidden-inputs';
 import { liveElementRef } from '../internal/live-element';
 import { omit } from '../internal/record';
@@ -41,7 +42,6 @@ import {
   type SelectTriggerHandlers,
 } from './select.context';
 import type { SelectRootEmits, SelectRootProps, SelectValueOf } from './select.types';
-import { createCloseHold } from './select-close-hold';
 import { rejectSubmit, watchRejectionReset } from './use-rejection-reset';
 import { useSelectHighlight } from './use-select-highlight';
 import { useSelectLabelPress } from './use-select-label-press';
@@ -275,15 +275,13 @@ function send(event: SelectEvent): void {
   if (next.open?.open) begin(event.type === 'TRIGGER.OPEN' ? event.initial : 'selected');
   if (next.highlight !== undefined) highlighted.value = next.highlight ?? undefined;
   if (next.reveal) reveal();
-  const tell = (): void => {
+  hold.run(next.open?.open === false, () => {
     if (value !== undefined) {
       dirty.value = true;
       write(value);
     }
     if (next.open) setOpen(next.open.open);
-  };
-  if (next.open?.open === false) hold.run(tell);
-  else tell();
+  });
   applySearch(next, event);
 }
 
