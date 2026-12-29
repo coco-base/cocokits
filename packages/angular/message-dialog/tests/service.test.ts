@@ -218,8 +218,7 @@ describe('first focus', () => {
     const host = await setup();
     const ref = host.dialogs.confirm({ title: 'x', description: 'y', autoFocus: 'dialog' });
     const dialog = await dialogElement();
-    // The native focusing steps focus the dialog itself: it carries `autofocus` (jsdom's stub focuses a child).
-    expect(dialog.hasAttribute('autofocus')).toBe(true);
+    expect(document.activeElement).toBe(dialog);
     ref.close();
     await closed(ref);
     expect(document.activeElement).toBe(document.getElementById('opener'));

@@ -242,6 +242,11 @@ describe('Dialog autoFocus and restoreFocus', () => {
     render(<Configured autoFocus={autoFocus} />);
     await open();
     expect(document.activeElement).toBe(content());
+    // The window goes to the background: the focus stays on the dialog, so it must stay focusable.
+    content()?.dispatchEvent(new FocusEvent('blur'));
+    expect(content()?.getAttribute('tabindex')).toBe('-1');
+    screen.getByRole('button', { name: 'Close dialog' }).focus();
+    expect(content()?.hasAttribute('tabindex')).toBe(false);
   });
 
   it.each<[string, (other: HTMLElement) => DialogRootProps['restoreFocus'], string]>([

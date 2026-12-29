@@ -96,16 +96,10 @@ export class CckDialogContent {
     const renderer = inject(Renderer2);
     effect(() => {
       const attrs = this.attrs();
-      const values: Record<string, string | null> = {
-        // The native focusing steps focus the `<dialog>` itself.
-        autofocus: this.root._autoFocusDialog() ? '' : null,
-      };
-      if (attrs) {
-        values['aria-label'] = attrs.label ?? null;
-        values['aria-modal'] = attrs.ariaModal ? 'true' : null;
-      }
+      if (!attrs) return;
+      const values = { 'aria-label': attrs.label, 'aria-modal': attrs.ariaModal ? 'true' : null };
       for (const [name, value] of Object.entries(values)) {
-        if (value === null) renderer.removeAttribute(element, name);
+        if (value == null) renderer.removeAttribute(element, name);
         else renderer.setAttribute(element, name, value);
       }
     });

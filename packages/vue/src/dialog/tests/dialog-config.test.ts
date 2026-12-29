@@ -216,11 +216,18 @@ describe('Dialog restoreFocus and autoFocus (dialog-03)', () => {
     expect(document.activeElement).toBe(target);
   });
 
-  it('focuses the dialog itself with autoFocus "dialog" and a heading with "first-heading"', async () => {
-    mountView(dialogView({ rootProps: { autoFocus: 'dialog' } }));
+  it.each(['dialog', false] as const)('focuses the dialog itself with autoFocus %s', async (autoFocus) => {
+    mountView(dialogView({ rootProps: { autoFocus } }));
     await open();
-    expect(dialog()?.hasAttribute('autofocus')).toBe(true);
-    cleanup();
+    expect(document.activeElement).toBe(dialog());
+    // The window goes to the background: the focus stays on the dialog, so it must stay focusable.
+    dialog()?.dispatchEvent(new FocusEvent('blur'));
+    expect(dialog()?.getAttribute('tabindex')).toBe('-1');
+    button('Cancel').focus();
+    expect(dialog()?.hasAttribute('tabindex')).toBe(false);
+  });
+
+  it('focuses a heading with autoFocus "first-heading" and the match of a selector', async () => {
     mountView(dialogView({ rootProps: { autoFocus: 'first-heading' } }));
     await open();
     expect(document.activeElement?.tagName).toBe('H2');
@@ -242,7 +249,6 @@ describe('Dialog restoreFocus and autoFocus (dialog-03)', () => {
   it('leaves the browser focusing steps with the default and with "first-tabbable"', async () => {
     mountView(dialogView({ rootProps: { autoFocus: 'first-tabbable' } }));
     await open();
-    expect(dialog()?.hasAttribute('autofocus')).toBe(false);
     expect(document.activeElement?.textContent).toBe('First');
   });
 });
