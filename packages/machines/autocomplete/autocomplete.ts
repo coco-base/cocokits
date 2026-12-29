@@ -1,3 +1,4 @@
+import { isFocused } from '@cocokits/cdk/focus';
 import { dataAttr } from '@cocokits/utils';
 import { getFormFieldControlProps, mergeDescribedBy, type FormFieldControlContext } from '../form-field';
 import {
@@ -38,8 +39,7 @@ export function autocompleteIds(id: string, controlId?: string): AutocompleteIds
 /** A blur of the open input dismisses, except when the window lost focus or the focus moves into the list. */
 function shouldDismissOnBlur<T>(state: AutocompleteState<T>, contentId: string, event: FocusEvent): boolean {
   type Node = { readonly id?: string; readonly parentElement?: Node | null } | null | undefined;
-  const target = event.target as { ownerDocument?: { activeElement: unknown } } | null;
-  if (!state.open || target?.ownerDocument?.activeElement === target) return false;
+  if (!state.open || (event.target !== null && isFocused(event.target as Element))) return false;
   for (let node = event.relatedTarget as Node; node; node = node.parentElement) {
     if (node.id === contentId) return false;
   }

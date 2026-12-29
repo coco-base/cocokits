@@ -28,15 +28,19 @@ describe('handlers', () => {
     ]);
   });
 
-  it('ignore a blur that is the window losing focus: the trigger is still the active element', () => {
+  it.each([
+    ['page', 'trigger'],
+    ['shadow root, which the page sees as its host', 'host'],
+  ])('ignore a blur that is the window losing focus: the trigger is still the active element of its %s', (_, seen) => {
     const send = vi.fn();
-    const trigger: { ownerDocument?: { activeElement: unknown } } = {};
-    trigger.ownerDocument = { activeElement: trigger };
+    const trigger: Record<string, unknown> = {};
+    trigger['ownerDocument'] = { activeElement: seen === 'trigger' ? trigger : {} };
+    trigger['getRootNode'] = () => ({ activeElement: trigger });
     const stay = Object.defineProperty(new Event('blur'), 'target', { value: trigger });
     getSelectProps(opened(), send).trigger.onBlur(stay as FocusEvent);
     expect(send).not.toHaveBeenCalled();
     const moved = Object.defineProperty(new Event('blur'), 'target', {
-      value: { ownerDocument: { activeElement: {} } },
+      value: { getRootNode: () => ({ activeElement: {} }) },
     });
     getSelectProps(opened(), send).trigger.onBlur(moved as FocusEvent);
     expect(send).toHaveBeenCalledTimes(1);

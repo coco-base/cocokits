@@ -127,9 +127,10 @@ describe('input (criterion 10)', () => {
 
   it('dismisses on blur only while open and when focus does not move into the list', () => {
     const blur = (related: unknown, windowLostFocus = false): FocusEvent => {
-      const doc: { activeElement: unknown } = { activeElement: 'other' };
-      const target = { ownerDocument: doc };
-      if (windowLostFocus) doc.activeElement = target;
+      // In a shadow root the page sees the host as its active element, so the root of the input is asked.
+      const root: { activeElement: unknown } = { activeElement: null };
+      const target = { ownerDocument: { activeElement: 'host' }, getRootNode: () => root };
+      if (windowLostFocus) root.activeElement = target;
       return { target, relatedTarget: related } as unknown as FocusEvent;
     };
     const send = vi.fn();

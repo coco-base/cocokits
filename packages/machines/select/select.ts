@@ -1,3 +1,4 @@
+import { isFocused } from '@cocokits/cdk/focus';
 import { toIdSegment, dataAttr } from '@cocokits/utils';
 import {
   getFormFieldControlProps,
@@ -123,12 +124,11 @@ export function getSelectOptionProps<T>(
 }
 
 /**
- * Whether a blur is the window losing focus: the element is still the document's active element. Focus did not
- * leave the trigger, so the list stays open and nothing is chosen.
+ * Whether a blur is the window losing focus: the element is still the active element of its document or shadow root.
+ * Focus did not leave the trigger, so the list stays open and nothing is chosen.
  */
-function windowLostFocus(event: FocusEvent): boolean {
-  const target = event.target as { ownerDocument?: { activeElement: unknown } } | null;
-  return target?.ownerDocument?.activeElement === target;
+function windowLostFocus({ target }: FocusEvent): boolean {
+  return target !== null && isFocused(target as Element);
 }
 
 /** The list is named by the author's id, else by `aria-label`, else by the Label of the field. An empty name counts as not given. */
