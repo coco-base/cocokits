@@ -13,8 +13,11 @@ export interface FocusReturnOptions {
   /**
    * Where focus goes back to.
    * `'trigger'` is the trigger, and `'opener'` is the element that had focus when {@link captureFocusReturn} ran.
-   * Use `'opener'` for a dialog without a trigger. When nothing had focus then, it is the opener of an overlay that this
-   * one replaced, else the trigger.
+   * Use `'opener'` for a dialog without a trigger.
+   *
+   * @remarks
+   * When nothing had focus as the overlay opened, `'opener'` is the opener of an overlay that this one replaced, else
+   * the trigger.
    *
    * @cckValue trigger - Focus goes back to the trigger.
    * @cckValue opener - Focus goes back to the element that had focus when the function ran.
