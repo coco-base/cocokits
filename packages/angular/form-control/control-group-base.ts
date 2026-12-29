@@ -1,4 +1,5 @@
 import { Directive, input } from '@angular/core';
+import { watchLostFocus } from './lost-focus';
 
 /**
  * The inputs that identify, name and describe a group of controls (the Radio, Checkbox and Toggle group). The group
@@ -8,7 +9,12 @@ import { Directive, input } from '@angular/core';
  * points and cannot share a relative file.
  * @internal
  */
-@Directive()
+@Directive({
+  host: {
+    '(focusin)': 'lostFocus.focusIn($event)',
+    '(focusout)': 'lostFocus.focusOut()',
+  },
+})
 export abstract class CckControlGroupBase {
   /**
    * The `id` of the group. When not set, the group gets `<fieldId>-control` inside a form field, or no id outside one.
@@ -40,4 +46,7 @@ export abstract class CckControlGroupBase {
    * @cckParity Declared as an input.
    */
   readonly ariaDescribedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });
+
+  /** Sends the blur that Firefox and WebKit do not report, for a control of the group that was disabled. */
+  protected readonly lostFocus = watchLostFocus((element) => element.matches(':disabled'));
 }

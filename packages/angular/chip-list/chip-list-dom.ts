@@ -1,7 +1,8 @@
 import {
   afterEveryRender,
   afterNextRender,
-  effect,
+  DestroyRef,
+  inject,
   untracked,
   type ElementRef,
   type Injector,
@@ -19,7 +20,6 @@ import { hasAccessibleName } from '@cocokits/utils';
 import type { CckChip } from '@cocokits/angular/chip';
 
 const chipSelector = '.' + chipAnatomy.classes.root;
-const removeSelector = '.' + chipAnatomy.classes.remove;
 
 /** The chips of a list, in the order of the document: the direct children of the list with the chip class. */
 export function chipElements(host: HTMLElement): Element[] {
@@ -65,22 +65,6 @@ export function isTypedDelimiter(event: Event, delimiter: string | RegExp | unde
 /** The pieces of a pasted text: split by the delimiter, line breaks taken out of each, as a text input does. */
 export function pastedPieces(text: string, delimiter: string | RegExp | undefined): string[] {
   return splitChipListText(text, delimiter).map((piece) => piece.replace(/[\r\n]+/g, ''));
-}
-
-/**
- * Moves the focus to the text box when the focused remove button goes away: its position is no longer in the value, or
- * the list turned read-only. Runs before the view updates, while the button is still in the document.
- */
-export function focusInputWhenRemoveGoes(
-  host: HTMLElement,
-  input: () => HTMLElement,
-  state: { readonly length: number; readonly disabled?: boolean | undefined; readonly readOnly?: boolean | undefined },
-): void {
-  const active = host.ownerDocument.activeElement;
-  const position = active?.matches(removeSelector)
-    ? Array.from(host.querySelectorAll(removeSelector)).indexOf(active)
-    : -1;
-  if (position >= 0 && !state.disabled && (state.readOnly || position >= state.length)) input().focus();
 }
 
 /** Warns when written chips and values differ; the caller runs it in development, after a render has settled. Returns whether it warned. */
@@ -143,28 +127,58 @@ export function warnWrittenCount(values: Signal<readonly unknown[]>, written: Si
   });
 }
 
+/** What {@link watchChipFocus} hears: the focus events of the list. */
+export interface ChipFocusWatch {
+  focusIn(event: FocusEvent): void;
+  focusOut(event: FocusEvent): void;
+}
+
 /**
- * Runs {@link focusInputWhenRemoveGoes} before the view updates, whenever the number of values or the state of the
- * list changes. Call it in an injection context.
+ * Tells when the focus leaves a Chip list. It does not leave when it moves inside the list, or when the chip that has
+ * it is removed and another chip or the text box takes it. Call it in an injection context.
  *
  * @param host - The list element.
- * @param input - The text box.
- * @param values - The values of the list.
- * @param parts - The props of the list: its control facts say disabled and read-only.
+ * @param takeFocus - Moves the focus to the text box. A disabled list has nothing that takes it.
+ * @param leave - Called once when the focus left.
  */
-export function keepFocusWhenRemoveGoes(
-  host: HTMLElement,
-  input: Signal<ElementRef<HTMLElement>>,
-  values: Signal<readonly unknown[]>,
-  parts: Signal<{
-    readonly control: { readonly disabled?: boolean | undefined; readonly readOnly?: boolean | undefined };
-  }>,
-): void {
-  effect(() => {
-    const length = values().length;
-    const { disabled, readOnly } = parts().control;
-    untracked(() => {
-      focusInputWhenRemoveGoes(host, () => input().nativeElement, { length, disabled, readOnly });
-    });
-  });
+export function watchChipFocus(host: HTMLElement, takeFocus: () => void, leave: () => void): ChipFocusWatch {
+  /** The button of a chip that has the focus. */
+  let held: Element | null = null;
+  const holdsFocus = (): boolean => host.contains((host.getRootNode() as Document | ShadowRoot).activeElement);
+  const destroyRef = inject(DestroyRef);
+
+  /** Finds a new place for the focus of a button that is gone. */
+  const moveOn = (): void => {
+    if (held === null || held.isConnected) return;
+    held = null;
+    if (!holdsFocus()) takeFocus();
+    if (!holdsFocus()) leave();
+  };
+  // Firefox and WebKit send no event for a removed element. The focus after a removal by key has moved before this.
+  afterEveryRender({ read: moveOn });
+  return {
+    focusIn: (event) => {
+      held = chipIndexOf(host, event.target) < 0 ? null : (event.target as Element);
+    },
+    focusOut: (event) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && host.contains(next)) return;
+      const button = held;
+      if (next !== null || button === null) {
+        held = null;
+        leave();
+        return;
+      }
+      // Chromium sends the event of a removal while the button is still in the document: ask once the render is over.
+      queueMicrotask(() => {
+        if (held !== button || destroyRef.destroyed) return;
+        if (!button.isConnected) {
+          moveOn();
+          return;
+        }
+        held = null;
+        leave();
+      });
+    },
+  };
 }

@@ -109,7 +109,6 @@ export function createSelectState<V>(inputs: SelectStateInputs<V>): SelectStateC
     canSelectNullableOptions: inputs.canSelectNullableOptions(),
   }));
   const typeahead = computed(() => createTypeahead({ timeoutMs: config().typeaheadDebounceInterval }));
-  const openState = signal(false);
   const mounted = signal(false);
   const placement = signal<{ side: OverlaySide; align: OverlayAlign } | null>(null);
   const labelVersion = signal(0);
@@ -119,6 +118,11 @@ export function createSelectState<V>(inputs: SelectStateInputs<V>): SelectStateC
     const field = inputs.fieldContext()?.state;
     const facts = inputs.facts();
     return ![facts.disabled, facts.readOnly, field?.disabled, field?.readOnly].some(Boolean);
+  });
+  /** A lock closes the list with no report, and the list stays closed when the lock ends. */
+  const openState = linkedSignal<boolean, boolean>({
+    source: interactive,
+    computation: (canOpen, previous) => canOpen && (previous?.value ?? false),
   });
   const isOpen = computed(() => openState() && interactive());
   const items = computed<readonly SelectItem<CckSelectItem<V>>[]>(() => {

@@ -30,7 +30,9 @@ import {
   type SelectTransition,
 } from '@cocokits/machines/select';
 import { hasAccessibleName } from '@cocokits/utils';
+import type { SelectContentFocus } from './select-content';
 import { mayClose, sortOptionsByDom } from './select-helpers';
+import { createSelectLeave } from './select-leave';
 import { createSelectOverlay } from './select-overlay';
 import { createSelectState, type SelectStateController, type SelectStateInputs } from './select-state';
 import type {
@@ -61,12 +63,16 @@ export interface SelectControllerOptions<V> extends Omit<SelectStateInputs<V>, '
   readonly emitChange: (value: V | null, reason: SelectValueChangeReason, event: Event | null) => void;
   /** Writes `openedChange` and `opened` or `closed`. */
   readonly emitOpen: (open: boolean) => void;
+  /** Whether the user is in the control. */
+  readonly focused: WritableSignal<boolean>;
   /** Reports that the user left the control. */
   readonly onBlur: () => void;
 }
 
 /** What {@link createSelectController} gives the Select and its template. @internal */
 export interface SelectController<V> extends SelectStateController<V> {
+  /** Hears the focus events of the list. */
+  readonly contentFocus: SelectContentFocus;
   /** The text of the validation message of a blocked submit. */
   readonly validationMessage: Signal<string>;
   /** The icon of the dropdown icon part: the theme's icon when registered, else the default; the part shows it always. */
@@ -122,6 +128,19 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     direction: inject(CckDirection),
     layer,
     parentLayer: inject(CckOverlayLayer, { optional: true, skipSelf: true }),
+  });
+
+  const { contentFocus, staysInside, returnFocus } = createSelectLeave({
+    trigger: o.trigger,
+    content: o.content,
+    isOpen: model.isOpen,
+    isReadOnly: () => !model.interactive() && !model.parts().trigger.disabled,
+    onFocus: () => {
+      o.focused.set(true);
+    },
+    onLeave: () => {
+      if (o.focused()) o.onBlur();
+    },
   });
 
   inject(DestroyRef).onDestroy(() => {
@@ -241,9 +260,13 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
   function moveFocus(target: 'search' | 'trigger'): void {
     const trigger = o.trigger()?.nativeElement;
     if (!trigger) return;
-    scheduleFocus(trigger.ownerDocument, () => {
-      (target === 'search' ? o.search() : trigger)?.focus();
-    });
+    if (target === 'trigger') returnFocus();
+    else {
+      scheduleFocus(trigger.ownerDocument, () => {
+        // The Select can be locked by then, and its list is about to go.
+        if (model.isOpen()) o.search()?.focus();
+      });
+    }
   }
 
   function open(): void {
@@ -257,6 +280,7 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
 
   return {
     ...model,
+    contentFocus,
     validationMessage,
     dropdownIconName: injectPartIconName(selectAnatomy.block, 'dropdownIcon'),
     open,
@@ -292,10 +316,12 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
       model.parts().trigger.onKeyDown(event);
     },
     onTriggerBlur: (event) => {
+      // A `fieldset` can take the focus before the Select knows that it is disabled: no choice and no report then.
+      if (o.trigger()?.nativeElement.matches(':disabled')) model.openState.set(false);
       // A press outside is being decided: the focus move it causes must not close the list on its own.
-      if (!overlay.focusOutHeld()) model.parts().trigger.onBlur(event);
+      else if (!overlay.focusOutHeld()) model.parts().trigger.onBlur(event);
       model.typeahead().reset();
-      o.onBlur();
+      if (!staysInside(event)) o.onBlur();
     },
     /**
      * An invalid hidden input (a required, empty Select) sends the focus to the trigger. The event must not be

@@ -7,14 +7,17 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  effect,
   inject,
   input,
   model,
   output,
+  untracked,
   type Signal,
 } from '@angular/core';
 import { CckAttrs, IdGenerator, injectComponentConfig, injectPartIconName, themeAttrs } from '@cocokits/angular-core';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
+import { isFocused } from '@cocokits/cdk/focus';
 import {
   chipAnatomy,
   chipLabels,
@@ -38,6 +41,8 @@ export interface CckChipListLink {
   remove(chip: HTMLElement): void;
   /** The toggle of a selectable chip was pressed; the chip has emitted `selectedChange` already. */
   toggle(chip: HTMLElement): void;
+  /** The remove button that has the focus is about to go away. The list moves the focus to its text box. */
+  readonly takeFocus: () => void;
 }
 
 /**
@@ -222,6 +227,15 @@ export class CckChip {
   );
 
   constructor() {
+    const { list } = this;
+    if (list) {
+      // Runs before the view of the chip updates: the button is still there, so the focus never leaves the list.
+      effect(() => {
+        if (this.parts().remove) return;
+        const button = this.element.querySelector('.' + chipAnatomy.classes.remove);
+        if (button && isFocused(button)) untracked(list.takeFocus);
+      });
+    }
     // The element may be detached already when this runs (an `@if` view), so the place was recorded before.
     inject(DestroyRef).onDestroy(() => {
       const place = this.place;

@@ -314,6 +314,7 @@ export class CckSelect<V = string> extends CckSelectInputs<V> implements FormVal
     fieldContext: this.fieldContext,
     fieldAnchor: this.fieldAnchor,
     dirty: this.dirtyState,
+    focused: this.focused,
     options: this._options,
     content: this._contentElement,
     trigger: this.triggerRef,
@@ -338,6 +339,8 @@ export class CckSelect<V = string> extends CckSelectInputs<V> implements FormVal
   readonly _contentProps = computed(() => this.parts().content);
   /** @internal */
   readonly _contentTheme = computed(() => this._theme().content);
+  /** @internal */
+  readonly _contentFocus = this.ctl.contentFocus;
 
   /**
    * Whether the list is open.

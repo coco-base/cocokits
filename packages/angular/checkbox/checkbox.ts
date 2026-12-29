@@ -129,12 +129,14 @@ export class CckCheckbox extends CckCheckControlBase {
     if (!group) return getCheckboxProps(state, this.fieldContext());
     const key = this.submitValue();
     const { name, disabled } = group._parts().checkbox;
+    const isDisabled = state.disabled === true || disabled === true;
     return getCheckboxProps(
       {
         ...state,
         checked: key !== undefined && group._checked().includes(key),
         name: (state.name ?? '') === '' ? name : state.name,
-        disabled: state.disabled === true || disabled === true,
+        disabled: isDisabled,
+        focused: state.focused === true && !isDisabled,
       },
       this.fieldContext(),
     );

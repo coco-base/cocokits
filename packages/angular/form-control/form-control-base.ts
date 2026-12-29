@@ -23,6 +23,7 @@ import type {
   FormFieldControlState,
 } from '@cocokits/machines/form-field';
 import { watchBoundControl } from './bound-control';
+import { watchLostFocus } from './lost-focus';
 
 /**
  * What a form control needs from its machine: the facts on its root, and the report for the field.
@@ -97,6 +98,8 @@ export type FormControlFacts = Omit<FormFieldControlProps, 'id' | 'filled'>;
     '[attr.submitted]': 'null',
     '[attr.errors]': 'null',
     '[attr.disabledreasons]': 'null',
+    '(focusin)': 'lostFocus.focusIn($event)',
+    '(focusout)': 'lostFocus.focusOut()',
   },
 })
 export abstract class CckFormControlBase {
@@ -219,7 +222,7 @@ export abstract class CckFormControlBase {
    */
   readonly disabledReasons = input<readonly WithOptionalFieldTree<DisabledReason>[]>([]);
 
-  /** Whether the control has focus. */
+  /** Whether the focus is in the control. It stays set while the control is disabled and the browser keeps the focus. */
   protected readonly focused = signal(false);
   protected readonly touchedState = linkedSignal(() => this.touched());
   protected readonly dirtyState = linkedSignal(() => this.dirty());
@@ -239,7 +242,8 @@ export abstract class CckFormControlBase {
     touched: this.touchedState(),
     dirty: this.dirtyState(),
     submitted: this.submittedFact(),
-    focused: this.focused(),
+    // A disabled control shows no focus, also before the browser takes it.
+    focused: this.focused() && !this.isDisabled(),
     hidden: this.hidden(),
   }));
 
@@ -257,6 +261,14 @@ export abstract class CckFormControlBase {
         }
       : undefined;
   });
+
+  /** Whether the control is disabled: by itself, by a `fieldset` or by its field. */
+  private readonly isDisabled = computed(
+    () => this.disabled() || this.participation.fieldsetDisabled() || this.fieldContext()?.state?.disabled === true,
+  );
+
+  /** Sends the blur that Firefox and WebKit do not report, for a control that was disabled. */
+  protected readonly lostFocus = watchLostFocus((element) => this.isDisabled() || element.matches(':disabled'));
 
   /** The result of the subclass's machine call, from its state and `fieldContext()`. */
   protected abstract readonly parts: Signal<FormControlParts>;

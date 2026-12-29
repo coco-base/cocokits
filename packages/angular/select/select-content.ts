@@ -11,6 +11,12 @@ import { bindAttrs } from '@cocokits/angular-core';
 import type { SelectContentProps } from '@cocokits/machines/select';
 import type { ThemeAttrs } from '@cocokits/shared';
 
+/** What hears the focus events of the list. The list is portaled, so the Select does not hear them. @internal */
+export interface SelectContentFocus {
+  readonly focusIn: () => void;
+  readonly focusOut: (event: FocusEvent) => void;
+}
+
 /**
  * What the content part needs from the Select. A token, not the `CckSelect` class: the Select imports this
  * file for its template, so importing the class here would be a cycle.
@@ -24,6 +30,8 @@ export interface SelectContentHost {
   readonly _contentTheme: Signal<ThemeAttrs>;
   /** The element of the content while it is rendered. */
   readonly _contentElement: WritableSignal<HTMLElement | null>;
+  /** Hears the focus events of the content. */
+  readonly _contentFocus: SelectContentFocus;
 }
 
 /** Provided by `CckSelect` for the content in its portal template. @internal */
@@ -50,11 +58,14 @@ export const CCK_SELECT_CONTENT_HOST = new InjectionToken<SelectContentHost>('CC
     '[attr.data-side]': 'props()["data-side"]',
     '[attr.data-align]': 'props()["data-align"]',
     '(mousedown)': 'props().onMouseDown($event)',
+    '(focusin)': 'focus.focusIn()',
+    '(focusout)': 'focus.focusOut($event)',
   },
 })
 export class CckSelectContent {
   private readonly host = inject(CCK_SELECT_CONTENT_HOST);
   protected readonly props = this.host._contentProps;
+  protected readonly focus = this.host._contentFocus;
 
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

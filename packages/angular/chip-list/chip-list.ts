@@ -50,11 +50,11 @@ import {
   chipIndexOf,
   chipStopOf,
   focusAfterRender,
-  keepFocusWhenRemoveGoes,
   isTypedDelimiter,
   pastedPieces,
   warnWithoutName,
   warnWrittenCount,
+  watchChipFocus,
   writtenChipFacts,
 } from './chip-list-dom';
 import { createChipListSuggestions } from './chip-list-suggestions';
@@ -114,8 +114,8 @@ export type ChipListChangeDetails<T extends ChipListEntry = string> = ValueChang
     '[attr.max]': 'null',
     '[attr.cckautocomplete]': 'null',
     '[attr.data-filled]': 'parts().root["data-filled"]',
-    '(focusin)': 'focused.set(true)',
-    '(focusout)': 'onFocusOut($event)',
+    '(focusin)': 'focused.set(true); chipFocus.focusIn($event)',
+    '(focusout)': 'chipFocus.focusOut($event)',
     '(click)': 'onChipClick($event)',
     '(keydown)': 'onChipKeyDown($event)',
   },
@@ -326,7 +326,16 @@ export class CckChipList<T extends ChipListEntry = string>
     disabled: computed(() => this.parts().chipDisabled),
     remove: this.onChipAction.bind(this, 'remove'),
     toggle: this.onChipAction.bind(this, 'toggle'),
+    takeFocus: () => {
+      if (!this.parts().control.disabled) this.inputRef().nativeElement.focus();
+    },
   };
+
+  /** Ends the visit when the focus left the list. The watch for a disabled control then tells nothing more. */
+  protected readonly chipFocus = watchChipFocus(this.element, this._link.takeFocus, () => {
+    this.lostFocus.focusOut();
+    this.onBlur();
+  });
 
   constructor() {
     super();
@@ -341,7 +350,6 @@ export class CckChipList<T extends ChipListEntry = string>
       },
     );
     warnWrittenCount(this.items, this.written);
-    keepFocusWhenRemoveGoes(this.element, this.inputRef, this.items, this.parts);
   }
 
   /**
@@ -421,12 +429,6 @@ export class CckChipList<T extends ChipListEntry = string>
   /** Not `chipDisabled`: a list that lost the focus because it was disabled still adds its text, as after Tab. */
   protected onInputBlur(event: FocusEvent): void {
     if (this.config().addOnBlur && this.parts().control.readOnly !== true) this.add(event);
-  }
-
-  /** Focus left the list when it goes to nothing or to an element outside it; it stays while it moves inside. */
-  protected onFocusOut(event: FocusEvent): void {
-    const next = event.relatedTarget;
-    if (!(next instanceof Node && this.element.contains(next))) this.onBlur();
   }
 
   /**

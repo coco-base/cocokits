@@ -43,7 +43,7 @@ import {
 import { hasAccessibleName } from '@cocokits/utils';
 import type { CckAutocomplete } from './autocomplete';
 import { createAutocompleteOverlay } from './autocomplete-overlay';
-import { autocompleteTextOf, createAutocompleteStateSignals } from './autocomplete-state';
+import { autocompleteTextOf, createAutocompleteStateSignals, createOpenState } from './autocomplete-state';
 import { attachHost, hostedChoose, hostedParts, hostedTheme, hostedZone, injectHost } from './autocomplete-host';
 import { chosenOption, findAutofillMatch, keepOptionsInSync, linkPanel, revealHighlighted } from './autocomplete-sync';
 import type { AutocompleteLink, CckAutocompleteItem } from './autocomplete-types';
@@ -201,7 +201,6 @@ export class CckAutocompleteTrigger<V = string>
   private readonly layer = inject(CckOverlayLayer);
   private readonly stateId = inject(IdGenerator).getId(autocompleteAnatomy.classes.root);
 
-  private readonly openState = signal(false);
   private readonly mounted = signal(false);
   private readonly placement = signal<{ side: OverlaySide; align: OverlayAlign } | null>(null);
   private readonly revealTick = signal(0);
@@ -218,7 +217,7 @@ export class CckAutocompleteTrigger<V = string>
     const facts = this.facts();
     return ![facts.disabled, facts.readOnly, field?.disabled, field?.readOnly].some(Boolean);
   });
-  private readonly isOpen = computed(() => this.openState() && this.interactive());
+  private readonly isOpen = createOpenState(this.interactive);
 
   /** The text of the input: the text of the value until the user, or an outside change of the text, moves it. */
   protected readonly text = linkedSignal<{ value: unknown; text: string }, string>({
@@ -436,8 +435,9 @@ export class CckAutocompleteTrigger<V = string>
   }
 
   protected onInputBlur(event: FocusEvent): void {
-    // A press outside is being decided: the focus move it causes must not close the list on its own.
-    if (!this.overlay.focusOutHeld()) this.ap().input.onBlur(event);
+    // A `fieldset` took the focus: no choice and no report. A press outside that is being decided closes nothing here.
+    if (this.element.matches(':disabled')) this.isOpen.set(false);
+    else if (!this.overlay.focusOutHeld()) this.ap().input.onBlur(event);
     this.onBlur();
   }
 
@@ -473,8 +473,8 @@ export class CckAutocompleteTrigger<V = string>
   }
 
   private setOpen(open: boolean): void {
-    if (this.openState() === open) return;
-    this.openState.set(open);
+    if (this.isOpen() === open) return;
+    this.isOpen.set(open);
     if (open && this.isOpen()) this.overlay.startDismissLayer();
     else this.overlay.stopDismissLayer();
     const panel = untracked(this.cckAutocomplete);

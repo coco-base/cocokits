@@ -1,4 +1,4 @@
-import { computed, type Signal } from '@angular/core';
+import { computed, linkedSignal, type Signal, type WritableSignal } from '@angular/core';
 import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
 import type { FormFieldControlContext, FormFieldControlProps } from '@cocokits/machines/form-field';
 import {
@@ -119,4 +119,18 @@ export function autocompleteTextOf(panel: AutocompletePanelView, value: unknown)
     { itemToStringLabel: panel.displayWith() as ((value: unknown) => string) | undefined },
     value,
   );
+}
+
+/**
+ * The open state of the list. A lock closes the list with no report, and the list stays closed when the lock ends.
+ *
+ * @param interactive - Whether the input reacts to the user.
+ * @returns The state. Set it only while the input reacts.
+ * @internal
+ */
+export function createOpenState(interactive: Signal<boolean>): WritableSignal<boolean> {
+  return linkedSignal<boolean, boolean>({
+    source: interactive,
+    computation: (canOpen, previous) => canOpen && (previous?.value ?? false),
+  });
 }
