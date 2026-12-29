@@ -129,7 +129,7 @@ export function useLostFocus(
  * @param elementRef - The element that has or holds the focus.
  * @param selfDisabled - Whether the control is disabled by its own prop, its group or a `fieldset`.
  * @param field - The FormField of the control, if any. A disabled field disables the control.
- * @returns The fact. Set it from the focus and blur handlers.
+ * @returns The fact. Set it from the focus and blur handlers. A blur leaves it when the focus is back in the element.
  */
 export function useFocusedFact(
   elementRef: Readonly<Ref<Element | null>>,
@@ -142,7 +142,11 @@ export function useFocusedFact(
   return computed({
     get: () => isInside.value && !isHeldLocked.value && !isDisabled(),
     set: (next) => {
-      isInside.value = next;
+      const element = elementRef.value;
+      // A blur handler of the app can enable the control and focus it again before the `focusout`. In a window that
+      // loses the focus the element only stays the active one.
+      const isBack = element?.ownerDocument.hasFocus() === true && element.matches(':focus-within');
+      isInside.value = next || isBack;
     },
   });
 }
