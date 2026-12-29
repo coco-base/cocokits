@@ -36,7 +36,7 @@ import {
 } from '@cocokits/vue-core';
 import { withoutAuthorIds } from '../internal/author-ids';
 import { dismissRefused } from '../internal/dismiss-handlers';
-import { applyAutoFocus, restoreTarget } from './dialog-focus';
+import { applyAutoFocus, searchFrom } from './dialog-focus';
 import { DISMISS_LAYER_KEY } from '../internal/dismiss-layer';
 import { rootElementOf } from '../internal/root-element';
 import { useScopeAttrs } from '../internal/scope-attrs';
@@ -194,6 +194,8 @@ function releaseModal(): void {
 // Where focus goes back to: the Trigger that opened the dialog, else the element that has focus before the content attaches. An open that comes while the
 // closed dialog is still exiting keeps the first one.
 let openerReturn: FocusReturn | null = null;
+// Finds the element of a `restoreFocus` selector, from the opener out.
+let findPlace: ReturnType<typeof searchFrom> | null = null;
 // The element that had focus when the dialog opened. A dialog without a trigger finds its container from it.
 const opener = shallowRef<Element | null>(null);
 /** The node of the component in the page: the Teleport leaves one there. */
@@ -205,6 +207,7 @@ function ownerDocument(): Document {
 function makeOpener(): void {
   const doc = ownerDocument();
   opener.value = focusedElement(doc, [ctx.triggerElement.value, placeInPage()]);
+  findPlace = searchFrom(doc, ctx.triggerElement.value ?? opener.value, placeInPage());
   // Of an open that ended before the content was there.
   openerReturn?.destroy();
   openerReturn = captureFocusReturn({
@@ -244,7 +247,8 @@ function returnFocus(pending: { readonly doc: Document; readonly focusReturn: Fo
   if (event.defaultPrevented || leftOutside) return;
   const restore = ctx.restoreFocus.value;
   if (restore === undefined || restore === true) pending.focusReturn.restore();
-  else if (restore !== false) pending.focusReturn.restore(restoreTarget(restore, pending.doc));
+  else if (typeof restore === 'string') pending.focusReturn.restore(findPlace?.(restore) ?? null);
+  else if (restore !== false) pending.focusReturn.restore(restore);
 }
 
 const presence = createPresence({
