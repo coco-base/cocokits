@@ -84,8 +84,8 @@ export function returnFocus(trigger: HTMLElement | null, content: HTMLElement | 
  * move between them is no leave.
  *
  * A lock closes the list. No user caused it, so nobody is told, and the list does not open again by itself when the
- * lock ends. A read-only Select gives the focus of its search to the trigger. The trigger of a disabled Select cannot
- * take it, so the visit ends, as it does when the owner closes the list.
+ * lock ends. The focus of the search goes to the trigger, also when the owner closes the list. The trigger of a
+ * disabled Select cannot take it, so the visit ends.
  *
  * @param options - The lock, the elements and what to change.
  * @returns The handlers of the list and what its dismiss layer needs.
@@ -106,8 +106,8 @@ export function useSelectLeave(options: SelectLeaveOptions): SelectLeave {
     // The list is still in the document in the commit that closes it.
     const active = isOpen ? null : focusInList(contentRef.current);
     if (!active) return;
-    // Its blur ends the visit. A list that opens again during its exit animation gets the focus back.
-    if (!locked || disabled || field?.own.disabled === true) active.blur();
+    // Its blur ends the visit.
+    if (disabled || field?.own.disabled === true) active.blur();
     else {
       moveFocusInFrame(triggerRef.current, () => {
         focusAfterClose(triggerRef.current, false);

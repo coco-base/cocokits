@@ -221,13 +221,15 @@ describe('Select with a search, one place for the focus', () => {
     expect(isTouched()).toBe(false);
   });
 
-  it('is left once when the owner closes the list', async () => {
-    const { rerender, leaves } = await setup({ open: true });
-    rerender(<Page open={false} />);
+  it('gives the focus to the trigger and is not left when the owner closes the list', async () => {
+    const { rerender, leaves, onValueChange } = await setup({ open: true });
+    rerender(<Page open={false} onValueChange={onValueChange} />);
     await gone();
     await settle();
-    expect(leaves()).toBe(1);
-    expect(isTouched()).toBe(true);
+    expect(document.activeElement).toBe(trigger());
+    expect(leaves()).toBe(0);
+    expect(isTouched()).toBe(false);
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it('keeps the visit when the owner opens the list again during its exit animation', async () => {
@@ -243,7 +245,8 @@ describe('Select with a search, one place for the focus', () => {
     rerender(<Page open={false} />);
     await settle();
     expect(input.isConnected).toBe(true);
-    expect(isMarked()).toBe(false);
+    expect(document.activeElement).toBe(trigger());
+    expect(isMarked()).toBe(true);
     rerender(<Page open />);
     await settle();
     expect(document.activeElement).toBe(search());
