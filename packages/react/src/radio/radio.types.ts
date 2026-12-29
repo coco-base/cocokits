@@ -51,6 +51,12 @@ export interface RadioProps extends Omit<
    */
   readonly name?: string | undefined;
   /**
+   * Whether one radio of the group must be checked before the form can submit. It sets the native `required`.
+   *
+   * @defaultValue false
+   */
+  readonly required?: boolean | undefined;
+  /**
    * Whether the Radio is hidden. It sets the native `hidden` on the root. When not set, the Radio shows.
    *
    * @cckSemantic none

@@ -82,6 +82,8 @@ describe('DatePicker value', () => {
     expect(
       dayButton('2026-12-02').closest('[data-disabled]') ?? dayButton('2026-12-02').hasAttribute('data-disabled'),
     ).toBeTruthy();
+    // The focus moves to the day in a later frame.
+    await frames();
     expect(document.activeElement).toBe(dayButton('2026-12-10'));
   });
 

@@ -15,7 +15,7 @@ import { CckSlider, type SliderThumbRegistration } from './slider';
 /**
  * One thumb of a slider: the native `<input type="range">` you write inside `cck-slider`. Use `cckSliderThumb` for the one thumb of a slider with a number, and `cckSliderStartThumb` and `cckSliderEndThumb` for the two thumbs of a range.
  *
- * The thumb has no value of its own: the value is the `value` of the slider. The slider sets the `min`, `max`, `step` and `value` of the input, so a thumb never passes its neighbour. Name a thumb with `aria-label` or `aria-labelledby`; a thumb of a range with no name is named "Minimum" or "Maximum".
+ * The thumb has no value of its own: the value is the `value` of the slider. The slider sets the `min`, `max`, `step` and `value` of the input, so a thumb never passes its neighbor. Name a thumb with `aria-label` or `aria-labelledby`; a thumb of a range with no name is named "Minimum" or "Maximum".
  *
  * @example
  * <cck-slider [(value)]="range" aria-label="Price">

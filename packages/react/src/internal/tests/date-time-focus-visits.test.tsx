@@ -169,11 +169,13 @@ describe.each(pickerRows.filter(({ name }) => name.startsWith('Date')))(
       expectVisits(2, 1);
     });
 
-    it('a move of the focus from the day to an element outside reports nothing', async () => {
+    it('a move of the focus to an element outside reports nothing, also with a late event of the day', async () => {
       const { day, unlock } = await closeByLock();
-      expect(document.activeElement).toBe(day);
+      // The disabled trigger cannot take the focus back.
+      expect(document.activeElement).toBe(document.body);
       act(() => {
         after().focus();
+        day.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: after() }));
       });
       await unlock();
       expectVisits(1, 1);

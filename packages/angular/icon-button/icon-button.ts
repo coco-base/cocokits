@@ -2,7 +2,7 @@ import { Directive } from '@angular/core';
 import { CckIconButtonBase } from './icon-button-base';
 
 /**
- * A button with only an icon, on a native `<button>`. It takes the inputs and behaviour of the Button: its `type` is `button` unless you write `type="submit"` or `type="reset"`. The theme gives it its look.
+ * A button with only an icon, on a native `<button>`. It takes the inputs and behavior of the Button: its `type` is `button` unless you write `type="submit"` or `type="reset"`. The theme gives it its look.
  *
  * Put one icon inside, a `cck-svg-icon` or your own `<svg>` with `aria-hidden="true"`, and no text. Name the button with `aria-label` or `aria-labelledby`; in development a missing name logs an error. For a toggle, write your own `aria-pressed`.
  *

@@ -36,7 +36,7 @@ import {
 } from '@cocokits/vue-core';
 import { withoutAuthorIds } from '../internal/author-ids';
 import { dismissRefused } from '../internal/dismiss-handlers';
-import { applyAutoFocus, focusesDialog, restoreTarget } from './dialog-focus';
+import { applyAutoFocus, restoreTarget } from './dialog-focus';
 import { DISMISS_LAYER_KEY } from '../internal/dismiss-layer';
 import { rootElementOf } from '../internal/root-element';
 import { useScopeAttrs } from '../internal/scope-attrs';
@@ -117,8 +117,6 @@ const bound = computed(() =>
     attrs,
     scopeAttrs,
     omitUnset({ ...withoutAuthorIds(machine.value, attrs), onClose }),
-    // The native focusing steps focus the dialog itself when it has `autofocus`.
-    focusesDialog(ctx.autoFocus.value) ? { autofocus: true } : {},
   ),
 );
 const priorityAttrs = ['id', 'data-state'];

@@ -171,7 +171,7 @@ export interface PaginatorRootProps extends Omit<
    */
   readonly pageSizeOptions?: readonly number[] | undefined;
   /**
-   * Sizes the window of page items: it holds `2 * siblingCount + 1` pages, centred on the current page on the first
+   * Sizes the window of page items: it holds `2 * siblingCount + 1` pages, centered on the current page on the first
    * draw. It moves only when the current page leaves it.
    *
    * @defaultValue 2

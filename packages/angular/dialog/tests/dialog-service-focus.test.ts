@@ -49,17 +49,21 @@ describe('autoFocus', () => {
     expect(activeId()).toBe('only');
   });
 
-  it("'dialog' and false render the dialog with autofocus so the browser focuses the dialog itself", async () => {
+  it.each(['dialog', false] as const)('%s focuses the dialog itself', async (autoFocus) => {
+    const { host } = await setup();
+    host.service.open(FocusBody, { autoFocus });
+    const dialog = await dialogElement();
+    expect(document.activeElement).toBe(dialog);
+    must(document.getElementById('first')).focus();
+    expect(dialog.hasAttribute('tabindex')).toBe(false);
+  });
+
+  it('keeps the focus on the dialog while the window is in the background', async () => {
     const { host } = await setup();
     host.service.open(FocusBody, { autoFocus: 'dialog' });
     const dialog = await dialogElement();
-    expect(dialog.hasAttribute('autofocus')).toBe(true);
-    host.service.closeAll();
-    await vi.waitFor(() => {
-      expect(document.querySelector('dialog')).toBeNull();
-    });
-    host.service.open(FocusBody, { autoFocus: false });
-    expect((await dialogElement()).hasAttribute('autofocus')).toBe(true);
+    dialog.dispatchEvent(new FocusEvent('blur'));
+    expect(dialog.getAttribute('tabindex')).toBe('-1');
   });
 
   it("'first-heading' focuses the heading with a temporary tabindex", async () => {

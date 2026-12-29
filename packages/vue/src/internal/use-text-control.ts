@@ -80,7 +80,7 @@ export interface TextControl {
 const unchangedText = (text: string): string => text;
 
 /**
- * The behaviour of a native text control (`input` or `textarea`) in a FormField: the `v-model` text, the
+ * The behavior of a native text control (`input` or `textarea`) in a FormField: the `v-model` text, the
  * tracked facts, form participation, the registration with the field and the development warnings. The
  * Input and the Textarea call it and render their own element. Call it in `setup` of a component with
  * `inheritAttrs: false`.

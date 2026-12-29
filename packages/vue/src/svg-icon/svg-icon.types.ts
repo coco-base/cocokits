@@ -13,7 +13,7 @@
  * error. It never throws. Native attributes and listeners fall through to the root `<span>`. It takes no slot.
  *
  * Trusted content only: the markup of a registered icon and an `svg` string is inserted as it is, with no
- * sanitising. Never register or pass text from users or other untrusted sources.
+ * sanitizing. Never register or pass text from users or other untrusted sources.
  *
  * Unstyled, the browser sizes an `<svg>` that has a `viewBox` and no size to its default. The icons draw in
  * `currentColor`, so the icon takes the text color. Size `.cck-svg-icon__svg`.
@@ -67,7 +67,7 @@ export interface SvgIconProps {
    * It is read once after mount, so it is not in the server HTML. A string that is not an `<svg>` element renders
    * an empty icon and, in development, logs a `CocoKits:` error.
    *
-   * Trusted content only: the markup is inserted as it is, with no sanitising. Never pass text from users or other
+   * Trusted content only: the markup is inserted as it is, with no sanitizing. Never pass text from users or other
    * untrusted sources.
    *
    * @example

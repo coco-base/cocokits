@@ -47,7 +47,8 @@
         { "name": "close-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#text/3}" } },
         { "name": "close-hover-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#text/1}" } },
         { "name": "close-hover-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#surface/2}" } },
-        { "name": "close-active-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#surface/3}" } }
+        { "name": "close-active-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#surface/3}" } },
+        { "name": "close-disabled-opacity", "type": "number", "unit": "%", "valuesByMode": { "Default": "{Theme / Opacity#opacity-50}" } }
       ]
     }
   ]

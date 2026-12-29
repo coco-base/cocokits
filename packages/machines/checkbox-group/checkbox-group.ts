@@ -23,7 +23,7 @@ export function toggleCheckboxGroupValue(value: readonly string[], item: string,
 
 /**
  * Computes the props of the group and what it gives each checkbox, and the state it reports to its field. Pure:
- * no DOM, same result on the server and the client. The group is the labelled element of its field: it reports
+ * no DOM, same result on the server and the client. The group is the labeled element of its field: it reports
  * `group`, and its `aria-labelledby` is the Label of the field unless the author named it.
  *
  * @param state - The author's props and the tracked facts.

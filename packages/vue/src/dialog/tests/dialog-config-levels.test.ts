@@ -39,7 +39,7 @@ const readers: Record<string, () => Promise<string>> = {
     return state();
   },
   role: () => Promise.resolve(String(document.querySelector('dialog')?.getAttribute('role'))),
-  autoFocus: () => Promise.resolve(String(dialog()?.hasAttribute('autofocus'))),
+  autoFocus: () => Promise.resolve(String(document.activeElement === dialog())),
   restoreFocus: async () => {
     await userEvent.click(button('Cancel'));
     await settle();

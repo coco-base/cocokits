@@ -451,7 +451,7 @@ export class CckChipList<T extends ChipListEntry = string>
     if (next !== value) this.commit(next, action.kind, event);
   }
 
-  /** Backspace or Delete on a focused chip removes it, and the focus moves to a neighbour or the text box. */
+  /** Backspace or Delete on a focused chip removes it, and the focus moves to a neighbor or the text box. */
   protected onChipKeyDown(event: KeyboardEvent): void {
     const index = chipIndexOf(this.element, event.target);
     const key = getChipListRemoveKey(event);

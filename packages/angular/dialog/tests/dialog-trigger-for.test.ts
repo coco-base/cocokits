@@ -57,7 +57,7 @@ describe('Dialog trigger with a template', () => {
     const dialog = await screen.findByRole('alertdialog', { name: 'Confirm delete' });
     expect(dialog.style.width).toBe('40rem');
     expect(dialog.style.maxHeight).toBe('80vh');
-    expect(dialog.hasAttribute('autofocus')).toBe(true);
+    expect(document.activeElement).toBe(dialog);
     await user.keyboard('{Escape}');
     expect(screen.getByRole('alertdialog', { name: 'Confirm delete' })).toBe(dialog);
   });

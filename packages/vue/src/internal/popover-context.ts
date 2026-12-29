@@ -12,7 +12,7 @@ export interface PopoverContextValue {
   readonly modal: ComputedRef<boolean>;
   /** Whether the content is in the document: open, or closed with its exit animation still running. */
   readonly mounted: ShallowRef<boolean>;
-  /** How many PopoverTitles are mounted; the content is labelled by the title while there is one. */
+  /** How many PopoverTitles are mounted; the content is labeled by the title while there is one. */
   readonly titles: ShallowRef<number>;
   /** How many PopoverDescriptions are mounted. */
   readonly descriptions: ShallowRef<number>;

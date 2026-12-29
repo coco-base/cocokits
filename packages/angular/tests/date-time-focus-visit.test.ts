@@ -233,10 +233,12 @@ describe.each(datePickers)('$tag: a visit that the popup starts or ends', (contr
       expect(log).toEqual(['focus', 'touch', 'blur']);
     });
 
-    it('a move of the focus from the day to another element reports nothing', async () => {
+    it('a move of the focus to another element reports nothing, also with a late event of the day', async () => {
       const { log, day, unlock } = await closeByLock();
-      expect(document.activeElement).toBe(day);
+      // The locked trigger cannot take the focus back.
+      expect(document.activeElement).toBe(document.body);
       sendButton().focus();
+      day.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: sendButton() }));
       await unlock();
       expect(log).toEqual([]);
     });

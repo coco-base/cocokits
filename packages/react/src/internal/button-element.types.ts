@@ -16,17 +16,17 @@ export interface ButtonState {
 
 /**
  * The props that the function form of `render` receives: the native button props merged with the props of the
- * Button. Pass all of them, `ref` included, to one element. The event handlers take any `HTMLElement`, so they also
- * fit an `<a>`.
+ * component. Pass all of them, `ref` included, to one element. The event handlers take any `HTMLElement`, so they
+ * also fit an `<a>`.
  */
 export interface ButtonRenderProps extends Omit<ButtonHTMLAttributes<HTMLElement>, 'color' | 'disabled' | 'onClick'> {
   /** Any `data-*` attribute, such as `data-disabled` and the theme options. */
   readonly [attribute: `data-${string}`]: string | undefined;
   /** The native `disabled`. Only a disabled `<button>` has it. */
   readonly disabled?: true;
-  /** The merged ref: the `ref` of the Button, the `ref` of the rendered element and the `ref` of the Button itself. */
+  /** The merged ref: the `ref` you pass, the `ref` of the rendered element and the `ref` the component needs itself. */
   readonly ref: RefCallback<HTMLElement>;
-  /** Your `onClick`. A disabled link never calls it, because the Button stops the click first. */
+  /** Your `onClick`. A disabled link never calls it, because the component stops the click first. */
   readonly onClick?: MouseEventHandler<HTMLElement>;
 }
 

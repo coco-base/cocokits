@@ -123,11 +123,13 @@ describe.each(dateTimeControls.filter(({ name }) => /^Date.*Picker$/.test(name))
       expect(host.report().slice(0, 2)).toEqual([2, 1]);
     });
 
-    it('reports nothing when the focus moves from the day to an element outside', async () => {
+    it('reports nothing when the focus moves to an element outside, also with a late event of the day', async () => {
       const { host, day, unlock } = await closeByLock();
       const outside = document.body.appendChild(document.createElement('button'));
-      expect(document.activeElement).toBe(day);
+      // The disabled trigger cannot take the focus back.
+      expect(document.activeElement).toBe(document.body);
       outside.focus();
+      day.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }));
       await unlock();
       expect(host.report().slice(0, 2)).toEqual([1, 1]);
       host.segment().focus();

@@ -2,7 +2,7 @@ import type { Component } from 'vue';
 import type { AsTag } from '@cocokits/vue-core';
 
 /**
- * A button that stays pressed: bold, favourite, mute. It renders a native `<button type="button">` with
+ * A button that stays pressed: bold, favorite, mute. It renders a native `<button type="button">` with
  * `aria-pressed`. Bind the state with `v-model`; the content you write is the label or the icon.
  *
  * @remarks A click, Enter or Space flips the state. A `@click` that calls `preventDefault()` keeps it.

@@ -36,7 +36,7 @@ export interface CalendarSlotState {
 }
 
 /**
- * The props that choose the element of a part. A part whose element the behaviour fixes, such as the grid, takes
+ * The props that choose the element of a part. A part whose element the behavior fixes, such as the grid, takes
  * neither.
  */
 export interface CalendarElementProps {

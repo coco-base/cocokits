@@ -32,7 +32,7 @@ export interface PopoverState {
   readonly side?: PopoverSide | undefined;
   /** The resolved alignment, from the adapter's placement state. @defaultValue 'center' */
   readonly align?: PopoverAlign | undefined;
-  /** Whether a Title is mounted; the content is labelled by it. @defaultValue false */
+  /** Whether a Title is mounted; the content is labeled by it. @defaultValue false */
   readonly hasTitle?: boolean | undefined;
   /** Whether a Description is mounted; the content is described by it. @defaultValue false */
   readonly hasDescription?: boolean | undefined;

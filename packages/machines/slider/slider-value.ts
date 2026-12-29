@@ -100,7 +100,7 @@ export function snapSliderValue(value: number, scale: SliderScale): number {
 }
 
 /**
- * The lowest and highest value one thumb may take now: its neighbour, plus or minus the gap, limits it in a range.
+ * The lowest and highest value one thumb may take now: its neighbor, plus or minus the gap, limits it in a range.
  * These are the `min` and `max` of its native input.
  *
  * @param values - The shown values, one or two.
@@ -117,7 +117,7 @@ export function getSliderLimits(values: readonly number[], index: SliderThumbInd
 }
 
 /**
- * Moves one thumb to the allowed value closest to `desired`, inside the limits its neighbour sets. The thumbs
+ * Moves one thumb to the allowed value closest to `desired`, inside the limits its neighbor sets. The thumbs
  * never cross. Pure: the list is not changed.
  *
  * @param values - The shown values, one or two.

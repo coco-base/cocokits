@@ -316,6 +316,7 @@ describe('emitted modules keep their "use client"', () => {
       'select/select-trigger.js',
       'select/select-value.js',
       'select/use-select-highlight.js',
+      'select/use-select-lock.js',
       'select/use-select-model.js',
       'select/use-select-registry.js',
       'select/use-select-trigger.js',

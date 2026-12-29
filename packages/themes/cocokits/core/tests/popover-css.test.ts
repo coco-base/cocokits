@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { declarationsOf, outsideReducedMotion, read, reducedMotionBlocks, tokensCss } from './css-test-helpers';
+import {
+  declarationsOf,
+  outsideReducedMotion,
+  read,
+  reducedMotionBlocks,
+  structureTokenOf,
+  tokensCss,
+} from './css-test-helpers';
 
 const css = read('dist', 'components', 'popover.css');
 /** The plain Close: a Button or an IconButton used as Close keeps its own look. */
@@ -102,6 +109,17 @@ describe('popover output', () => {
   it('restates [hidden] on the arrow and the description, which set a display', () => {
     expect(css).toMatch(/\.cck-popover__arrow\[hidden\]\s*\{\s*display: none/);
     expect(css).toMatch(/\.cck-popover__description\[hidden\]\s*\{\s*display: none/);
+  });
+
+  it('fades a disabled plain Close, with no hover and no press look', () => {
+    const disabled = declarationsOf(css, `${CLOSE}:disabled`) ?? '';
+    expect(disabled).toContain('opacity: var(--cck-popover-close-disabled-opacity)');
+    expect(disabled).toContain('cursor: not-allowed');
+    expect(structureTokenOf('.cck-popover__content', 'popover-close-disabled-opacity')).toBe('var(--cck-opacity-50)');
+    expect(css).toContain(`${CLOSE}:hover:not(:disabled)`);
+    expect(css).toContain(`${CLOSE}:active:not(:disabled)`);
+    const forced = css.split('@media (forced-colors: active)')[1] ?? '';
+    expect(declarationsOf(forced, `${CLOSE}:disabled`)).toMatch(/color: GrayText;\s*opacity: 1/);
   });
 
   it('lays the plain Close out as an inline flex box and restates [hidden] after it', () => {

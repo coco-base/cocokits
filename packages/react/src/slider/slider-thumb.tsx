@@ -107,7 +107,7 @@ function SliderThumbImpl({
  * sets `--slider-thumb-position`, in percent of the track.
  *
  * With one thumb, write one `Slider.Thumb`. A range needs two, with `index` `0` and `1`, so that the server render
- * puts each thumb in place. The thumb of a range stops at its neighbour.
+ * puts each thumb in place. The thumb of a range stops at its neighbor.
  *
  * `className`, `style` and `render` go to the thumb element. Every other prop and `ref` go to the input, which has
  * the keys, the focus and the form value. The theme hides the input and shows the thumb in its place.

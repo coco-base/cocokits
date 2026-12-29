@@ -82,7 +82,7 @@ const nonEmpty = (value: string | undefined): string | undefined => (value === '
 /**
  * Computes the props of every File upload part and the state it reports to its field. Pure: no DOM, same result
  * on the server and the client. The ten facts go to the root; `name`, `form`, `required`, `disabled`, `multiple`
- * and `accept` go to the native input. The root is the labelled element of its field: it reports `group`, and its
+ * and `accept` go to the native input. The root is the labeled element of its field: it reports `group`, and its
  * `aria-labelledby` is the Label of the field unless the author named it. Required with an empty value is invalid.
  *
  * @param state - The author's props, the tracked facts and the drag state of one dropzone.

@@ -59,6 +59,6 @@ export const toggleGroupMeta: ComponentMeta<'root'> = {
     'Hidden native inputs under `name`: one per pressed value, none when nothing is pressed, and one empty required ' +
     'input while `required` and empty, so the browser blocks the submit. The Toggles are buttons and carry no form ' +
     'value. After a reset of the owner form the group restores the value it had at mount. Inside a FormField the ' +
-    'group is the labelled element: the Label names it through `aria-labelledby`, and the hints and errors describe it. ' +
+    'group is the labeled element: the Label names it through `aria-labelledby`, and the hints and errors describe it. ' +
     'The `role` is `radiogroup` while single and `group` while `multiple`.',
 };

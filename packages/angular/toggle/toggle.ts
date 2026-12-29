@@ -22,7 +22,7 @@ import { getToggleProps, toggleAnatomy } from '@cocokits/machines/toggle';
 import { hasAccessibleName } from '@cocokits/utils';
 
 /**
- * A button that stays pressed, such as bold, favourite or mute. It sits on a native `<button>`. A click, Enter or Space presses it or releases it.
+ * A button that stays pressed, such as bold, favorite or mute. It sits on a native `<button>`. A click, Enter or Space presses it or releases it.
  *
  * @remarks Its `type` is `button`. It has `aria-pressed`, always `true` or `false`. The label must not change with the state; change an icon instead. For a button with only an icon, write `aria-label`. In development a Toggle with no accessible name logs an error.
  *

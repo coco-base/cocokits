@@ -153,7 +153,7 @@ export interface SliderRootProps extends Omit<
    */
   readonly largeStep?: number | undefined;
   /**
-   * How many steps two thumbs of a range keep between them. A thumb stops at its neighbour. It has no effect with one
+   * How many steps two thumbs of a range keep between them. A thumb stops at its neighbor. It has no effect with one
    * thumb.
    *
    * @defaultValue 0

@@ -34,7 +34,7 @@ export type CckDialogRestoreFocus = boolean | string | HTMLElement;
 export type CckDialogRole = 'dialog' | 'alertdialog';
 
 /**
- * The options of a dialog: the behaviour and the accessibility. The look, like the size and the place, belongs to the theme.
+ * The options of a dialog: the behavior and the accessibility. The look, like the size and the place, belongs to the theme.
  *
  * The values of a new `CckDialogConfig` are the built-in defaults. `CckDialog.open` merges your config over the
  * Dialog config of the providers (`provideCckDialogConfig()`, `CCK_DIALOG_CONFIG` or the `dialog` key of `provideCckConfig()`),

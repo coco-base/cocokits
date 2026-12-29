@@ -46,7 +46,7 @@ export interface DialogState extends DialogSize {
    * @defaultValue the value of `open`
    */
   readonly mounted?: boolean | undefined;
-  /** Whether a Title is mounted; the content is labelled by it. @defaultValue false */
+  /** Whether a Title is mounted; the content is labeled by it. @defaultValue false */
   readonly hasTitle?: boolean | undefined;
   /**
    * The id of the Title, when the author sets one. The Title's `id` and the content's `aria-labelledby` both come from it.

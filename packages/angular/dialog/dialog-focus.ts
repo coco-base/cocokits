@@ -1,5 +1,5 @@
 import type { Renderer2 } from '@angular/core';
-import { deepActiveElement, focusFirst, scheduleFocus } from '@cocokits/cdk/focus';
+import { deepActiveElement, focusFirst, isFocused, scheduleFocus } from '@cocokits/cdk/focus';
 import type { CckDialogAutoFocus, CckDialogRestoreFocus } from './dialog-config';
 
 /** The focused element of the document, looking through open shadow roots, else its body. */
@@ -16,9 +16,11 @@ export function deepActiveOrBody(doc: Document): HTMLElement {
  */
 function forceFocus(element: HTMLElement, renderer: Renderer2): void {
   element.focus();
-  if (element.ownerDocument.activeElement === element) return;
+  if (isFocused(element)) return;
   renderer.setAttribute(element, 'tabindex', '-1');
   const stop = renderer.listen(element, 'blur', () => {
+    // The window went to the background: the element keeps the focus.
+    if (isFocused(element)) return;
     stop();
     renderer.removeAttribute(element, 'tabindex');
   });
@@ -26,9 +28,10 @@ function forceFocus(element: HTMLElement, renderer: Renderer2): void {
 }
 
 /**
- * Places focus in a dialog that `showModal()` has just opened. The
- * native focusing steps have already run. `'dialog'` and `false` need nothing here: the `<dialog>` is rendered
- * with `autofocus`, so the native steps focus it. `undefined` leaves focus where the native steps put it.
+ * Places focus in a dialog that `showModal()` has just opened. The native focusing steps have already run.
+ * `'dialog'` and `false` move the focus to the dialog: with an `autofocus` attribute on the dialog the browsers do
+ * not agree, and a dialog that replaces another one does not get the focus. `undefined` leaves focus where the
+ * native steps put it.
  * `'first-tabbable'` and `true` move it on to the first Tab stop, and look again in the next frame, once the controls
  * have their state, so a checked radio wins over the first radio of its group. The page does not scroll to it.
  *
@@ -41,7 +44,11 @@ export function applyAutoFocus(
   autoFocus: CckDialogAutoFocus | undefined,
   renderer: Renderer2,
 ): void {
-  if (autoFocus === undefined || autoFocus === false || autoFocus === 'dialog') return;
+  if (autoFocus === undefined) return;
+  if (autoFocus === false || autoFocus === 'dialog') {
+    forceFocus(dialog, renderer);
+    return;
+  }
   if (autoFocus === true || autoFocus === 'first-tabbable') {
     focusFirst(dialog);
     // The controls of the content may not have their state yet (a radio its group's value): look again a frame

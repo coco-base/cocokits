@@ -15,7 +15,7 @@ export interface ArrowData {
   readonly x?: number;
   /** The arrow's top edge in the content, in px; set for a `left` or `right` side. */
   readonly y?: number;
-  /** `0` when the arrow sits at the anchor's centre; otherwise how far the content shifted it away. */
+  /** `0` when the arrow sits at the anchor's center; otherwise how far the content shifted it away. */
   readonly centerOffset: number;
   /** Whether the arrow cannot point at the anchor and the options say to hide it. */
   readonly hidden: boolean;
@@ -42,7 +42,7 @@ function sideOf(placement: string): PhysicalSide {
 }
 
 /**
- * The arrow's place along the content's edge that faces the anchor: centred on the anchor's centre,
+ * The arrow's place along the content's edge that faces the anchor: centered on the anchor's center,
  * `padding` px from the content's corners. The size is the one measured at the start, so hiding the
  * arrow (which collapses its box) does not change the result. The algorithm is Floating UI's `arrow`
  * middleware with a fixed size.

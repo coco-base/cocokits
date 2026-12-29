@@ -20,7 +20,7 @@ export interface TooltipHostOptions {
 /**
  * The host is the trigger, in both forms. It gets the trigger's class, id, `aria-describedby`, `data-state`, theme
  * attributes and handlers with `Renderer2`, so nothing is written when another overlay trigger on the element
- * (`CCK_OVERLAY_TRIGGER`) owns the `id` and `data-state`: its content stays labelled by that id. The effect also runs
+ * (`CCK_OVERLAY_TRIGGER`) owns the `id` and `data-state`: its content stays labeled by that id. The effect also runs
  * on the server, so the markup matches. Call it in an injection context.
  *
  * @param options - The host and the signals to read.

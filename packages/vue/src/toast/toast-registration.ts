@@ -2,7 +2,7 @@ import { onBeforeUnmount, onMounted, onUpdated, type ShallowRef } from 'vue';
 
 /**
  * Counts a part in its root while the part renders: a Title or Description adds one to the counter of the root, so
- * the root is labelled by it. The count follows each render and is taken back on unmount. Call it in `setup`.
+ * the root is labeled by it. The count follows each render and is taken back on unmount. Call it in `setup`.
  *
  * @internal
  * @param counter - The counter of the root.

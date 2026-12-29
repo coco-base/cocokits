@@ -1,4 +1,4 @@
-import { focusFirst, type FocusReturn } from '@cocokits/cdk/focus';
+import { focusFirst, isFocused, type FocusReturn } from '@cocokits/cdk/focus';
 import type { DialogAutoFocus, DialogRestoreFocus } from './dialog.types';
 
 const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
@@ -6,15 +6,15 @@ const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
 /** Focuses an element that may not be focusable: it gets `tabindex="-1"` until it loses focus. */
 function forceFocus(element: HTMLElement): void {
   element.focus();
-  if (element.ownerDocument.activeElement === element) return;
+  if (isFocused(element)) return;
   element.setAttribute('tabindex', '-1');
-  element.addEventListener(
-    'blur',
-    () => {
-      element.removeAttribute('tabindex');
-    },
-    { once: true },
-  );
+  const onBlur = (): void => {
+    // The window went to the background: the element keeps the focus.
+    if (isFocused(element)) return;
+    element.removeEventListener('blur', onBlur);
+    element.removeAttribute('tabindex');
+  };
+  element.addEventListener('blur', onBlur);
   element.focus();
 }
 

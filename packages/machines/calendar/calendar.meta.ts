@@ -54,7 +54,7 @@ export const calendarMeta: ComponentMeta<CalendarPartName> = {
     'data-range-start': { setWhen: 'The day is the first day of the shown range.' },
     'data-range-end': { setWhen: 'The day is the last day of the shown range.' },
     'data-today': { setWhen: 'The cell holds today. Set only after mount, so the server marks no wrong day.' },
-    'data-outside-month': { setWhen: 'The day belongs to the neighbouring month.' },
+    'data-outside-month': { setWhen: 'The day belongs to the neighboring month.' },
     'data-unavailable': { setWhen: 'The blocking function or the day config blocks the day. It stays focusable.' },
   },
   roles: {

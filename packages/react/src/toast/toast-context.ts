@@ -40,7 +40,7 @@ export interface ToastRootContextValue {
   readonly toast: ToastObject;
   /** Sends an event of a part to the store. */
   readonly send: (event: ToastEvent) => void;
-  /** Counts a mounted Title, so the root is labelled by it. */
+  /** Counts a mounted Title, so the root is labeled by it. */
   readonly countTitle: (delta: 1 | -1) => void;
   /** Counts a mounted Description. */
   readonly countDescription: (delta: 1 | -1) => void;

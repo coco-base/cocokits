@@ -33,6 +33,6 @@ export const checkboxGroupMeta: ComponentMeta<'root'> = {
   defaultElements: { root: 'div' },
   form:
     'Native: each checkbox is its own form control and shares the `name` of the group (`name=value` for each ' +
-    'checked one). No hidden input. Inside a FormField the group is the labelled element: the Label names it ' +
+    'checked one). No hidden input. Inside a FormField the group is the labeled element: the Label names it ' +
     'through `aria-labelledby`, and the hints and errors describe it.',
 };

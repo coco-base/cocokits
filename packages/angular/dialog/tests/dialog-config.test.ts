@@ -13,13 +13,13 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-/** Opens a dialog with the providers and the call's config; reads where the focus goes: `'dialog'` (autofocus on the dialog) or the first tabbable. */
+/** Opens a dialog with the providers and the call's config; reads where the focus goes: `'dialog'` (the dialog itself) or the first tabbable. */
 async function focusAfterOpen(providers: unknown[], call?: CckDialogConfig): Promise<'dialog' | 'first-tabbable'> {
   TestBed.configureTestingModule({ providers: providers as never[] });
   const { host } = await setup();
   host.service.open(ServicePlain, call);
   const dialog = await dialogElement();
-  return dialog.hasAttribute('autofocus') ? 'dialog' : 'first-tabbable';
+  return document.activeElement === dialog ? 'dialog' : 'first-tabbable';
 }
 
 describe('Dialog config levels', () => {

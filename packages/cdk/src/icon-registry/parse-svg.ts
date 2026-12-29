@@ -22,7 +22,7 @@ function readViewBox(root: Element): string | undefined {
  *
  * @remarks
  * The `viewBox` is the one of the `<svg>`, else `0 0 <width> <height>` when it has a numeric `width` and `height`.
- * The `body` is the markup inside the `<svg>`. Trusted content only: the markup is not sanitised.
+ * The `body` is the markup inside the `<svg>`. Trusted content only: the markup is not sanitized.
  *
  * @param svg - A string whose root element is an `<svg>`.
  * @returns The icon, or `undefined` when the string is not an SVG element or gives no `viewBox`.

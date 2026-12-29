@@ -142,7 +142,7 @@ function rootProps(
  * no DOM, same result on the server and the client. The key handler sends events; it computes nothing while the
  * props are computed.
  *
- * Inside a FormField the group is the labelled element of the field: the Label names it through
+ * Inside a FormField the group is the labeled element of the field: the Label names it through
  * `aria-labelledby` unless the author named it, the hints and errors describe it, and the disabled, required and
  * invalid facts of the field reach it by OR. It reports `group`, so the Label renders no `for`.
  *

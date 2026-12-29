@@ -16,7 +16,7 @@ export interface ResolvedSlider {
 }
 
 /**
- * Repairs the scale and normalises the value of the props. Every transition and every part starts from it.
+ * Repairs the scale and normalizes the value of the props. Every transition and every part starts from it.
  *
  * @param state - The author's props.
  * @returns The scale, the shown value and the issues.

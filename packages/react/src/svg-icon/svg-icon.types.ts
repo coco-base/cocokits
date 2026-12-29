@@ -27,7 +27,7 @@ export interface SvgIconProps extends Omit<ComponentPropsWithRef<'span'>, 'color
    * the server and the first client render, and drawn after mount. Use `iconName` for an icon that must be in the
    * server HTML.
    *
-   * Trusted content only: the markup is inserted as it is, with no sanitising. Never pass text from users or other
+   * Trusted content only: the markup is inserted as it is, with no sanitizing. Never pass text from users or other
    * untrusted sources.
    * @example
    * import logoSvg from './logo.svg?raw';

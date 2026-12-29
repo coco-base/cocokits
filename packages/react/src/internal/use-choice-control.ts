@@ -50,7 +50,7 @@ export interface ChoiceControl<P> {
 }
 
 /**
- * The behaviour of a Checkbox or a Switch in a FormField: the checked value (controlled or uncontrolled), the
+ * The behavior of a Checkbox or a Switch in a FormField: the checked value (controlled or uncontrolled), the
  * tracked facts, the input id, form participation, the registration with the field and the development
  * warning. The two components call it and render their own parts.
  *

@@ -85,7 +85,7 @@ export class CckThemedMessageDialog {
    *
    * @typeParam F - The field; the type of the answer follows its `type`, `multiple` and `options`.
    * @param options - The options of `CckMessageDialog.prompt` and `tone`.
-   * @returns The ref. `afterClosed()` emits the value of the field, or `undefined` when the dialog was cancelled.
+   * @returns The ref. `afterClosed()` emits the value of the field, or `undefined` when the dialog was canceled.
    * @example
    * this.dialogs.prompt({ title: 'Rename', field: { type: 'input', label: 'Name' }, tone: 'info' });
    */

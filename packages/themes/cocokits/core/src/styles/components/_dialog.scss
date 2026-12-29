@@ -287,14 +287,19 @@ $phone-max-width: 599.98px;
       padding-inline: var(--cck-dialog-close-label-padding-inline);
     }
 
-    &:hover {
+    &:hover:not(:disabled) {
       background-color: var(--cck-dialog-close-hover-bg);
       color: var(--cck-dialog-close-hover-color);
     }
 
-    &:active {
+    &:active:not(:disabled) {
       background-color: var(--cck-dialog-close-active-bg);
       color: var(--cck-dialog-close-hover-color);
+    }
+
+    &:disabled {
+      opacity: var(--cck-dialog-close-disabled-opacity);
+      cursor: not-allowed;
     }
 
     // A direct SvgIcon child without its own `size` takes the icon size; an icon of another kind keeps its own.
@@ -342,6 +347,11 @@ $phone-max-width: 599.98px;
     .cck-dialog__header[data-header-divider],
     .cck-dialog__footer[data-footer-divider] {
       border-color: CanvasText;
+    }
+
+    .cck-dialog__close:not(.cck-button, .cck-icon-button):disabled {
+      color: GrayText;
+      opacity: 1;
     }
 
     .cck-dialog__content:focus-visible,

@@ -41,7 +41,7 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactElement {
 
 /**
  * A Prompt in a template: one field with Cancel and Confirm. `onClose` is called once per open period with the value of
- * the field, or `undefined` when the user cancelled. The dialog closes only with a value that passed `required` and
+ * the field, or `undefined` when the user canceled. The dialog closes only with a value that passed `required` and
  * `validate`.
  *
  * @example
