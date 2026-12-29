@@ -142,8 +142,7 @@ function PopoverContentLayer({
     if (!open || !content || !trigger) return undefined;
     const doc = content.ownerDocument;
     const focusReturn = captureFocusReturn({ getTrigger: () => trigger, getContent: () => contentRef.current });
-    // The guards listen first: a focus on a guard closes the popover (it is outside), and the close removes the guard in
-    // the same event, so a listener that ran after the layer's would find no guard to forward the focus from.
+    // The guards listen first, so the focus has moved on before the layer hears of it.
     const guards = connectFocusGuards({
       getContent: () => contentRef.current,
       getTrigger: () => trigger,

@@ -95,8 +95,7 @@ function MenuContentLayer({
             getContent: () => resolveMenuFocusContent(contentRef.current),
           })
         : null;
-    // The guards listen first: a focus on a guard closes the menu (it is outside), and the close removes the guard in
-    // the same event, so a listener that ran after the layer's would find no guard to forward the focus from. Tab in
+    // The guards listen first, so the focus has moved on before the layer hears of it. Tab in
     // a submenu leaves for the element after the trigger of the root menu, and closes the whole menu.
     const guards = connectFocusGuards({
       getContent: () => contentRef.current,

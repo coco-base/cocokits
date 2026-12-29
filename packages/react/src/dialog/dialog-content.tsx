@@ -6,6 +6,7 @@ import {
   captureFocusReturn,
   closeNativeDialog,
   deepActiveElement,
+  focusedElement,
   scheduleFocus,
   showModalDialog,
   type FocusReturn,
@@ -253,10 +254,10 @@ function DialogContentImpl(props: DialogContentProps): ReactElement {
 /** A press on the backdrop leaves focus on the element that had it; if the browser moved it, it goes back. */
 function keepFocus(dialog: HTMLDialogElement, isOpen: () => boolean): void {
   const doc = dialog.ownerDocument;
-  const had = deepActiveElement(doc);
+  const had = focusedElement(doc, [dialog]);
   if (!had) return;
   scheduleFocus(doc, () => {
-    if (isOpen() && dialog.isConnected && had.isConnected && deepActiveElement(doc) !== had)
+    if (isOpen() && dialog.isConnected && had.isConnected && focusedElement(doc, [dialog]) !== had)
       (had as HTMLElement).focus();
   });
 }
