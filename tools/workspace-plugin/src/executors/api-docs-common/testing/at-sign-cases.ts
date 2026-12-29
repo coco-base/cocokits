@@ -145,7 +145,7 @@ export const SOURCE_ROWS: readonly PackageRow[] = [
     file: 'packages/vue/src/popover/popover.types.ts',
     line: 282,
     comment:
-      '/**\n * Emits before the focus moves into the popover on open. Call `preventDefault()` to keep the focus where it is,\n * or to move it yourself.\n *\n * @example\n * <PopoverContent @open-auto-focus="(event) => { event.preventDefault(); nameInput?.focus(); }">...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
+      '/**\n * Emits before the focus moves into the popover on open. Call `preventDefault()` to keep the focus where it is,\n * or to move it yourself. It does not emit when an inner popover is already open: that one keeps the focus.\n *\n * @example\n * <PopoverContent @open-auto-focus="(event) => { event.preventDefault(); nameInput?.focus(); }">...</PopoverContent>\n *\n * @cckSemantic none\n * @cckParity The Content part emits it.\n */',
     example:
       '<PopoverContent @open-auto-focus="(event) => { event.preventDefault(); nameInput?.focus(); }">...</PopoverContent>',
     others: ['cckSemantic', 'cckParity'],
