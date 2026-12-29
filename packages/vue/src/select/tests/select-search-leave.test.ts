@@ -214,4 +214,57 @@ describe('Select with a search, one place for the focus', () => {
     expect(log).toEqual(['blur']);
     expect(isMarked()).toBe(false);
   });
+
+  it('keeps the focus in the search on a press beside it in the header', async () => {
+    await setup();
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    search().parentElement?.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(search());
+  });
+});
+
+describe.each([true, false])('Select (filter %s), a handler of the app that moves the focus', (filter) => {
+  const moveOut = (): void => {
+    outside().focus();
+  };
+
+  it.each([
+    ['a choice, from the value', '{ArrowDown}{Enter}', 'value', ['value Pasta', 'open false']],
+    ['a choice, from the close', '{ArrowDown}{Enter}', 'open', ['value Pasta', 'open false']],
+    ['Escape', '{ArrowDown}{Escape}', 'open', ['open false']],
+  ])('reports %s once and leaves the focus there', async (_name, keys, from, reports) => {
+    const user = userEvent.setup();
+    const log: string[] = [];
+    mountView(() => [
+      h(FormField, null, () =>
+        selectRoot(
+          {
+            filter,
+            onBlur: () => log.push('blur'),
+            'onUpdate:modelValue': (value: unknown) => {
+              log.push(`value ${String(value)}`);
+              if (from === 'value') moveOut();
+            },
+            'onUpdate:open': (isOpen: boolean) => {
+              if (isOpen) return;
+              log.push('open false');
+              if (from === 'open') moveOut();
+            },
+          },
+          { items },
+        ),
+      ),
+      h('button', { type: 'button' }, 'Outside'),
+    ]);
+    await user.click(trigger());
+    await settle();
+    await user.keyboard(keys);
+    await gone();
+    await settle();
+    expect(log.filter((line) => line !== 'blur')).toEqual(reports);
+    expect(log.filter((line) => line === 'blur')).toHaveLength(1);
+    expect(document.activeElement).toBe(outside());
+    expect(isMarked()).toBe(false);
+  });
 });

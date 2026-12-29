@@ -38,6 +38,12 @@ export interface SelectLeave {
    * to what the user pressed.
    */
   readonly passFocus: () => void;
+  /**
+   * Moves the focus to the trigger when the list closes, while the search is still in the document: Chromium reports a
+   * leave for a focused element that is removed. A handler of the app that has moved it to another element keeps it
+   * there. `byKey` is whether a key closed the list.
+   */
+  readonly returnFocus: (byKey: boolean) => void;
   /** The element of the Select that holds the focus, else the one that gets it back when a press is refused. */
   readonly focusHolder: () => HTMLElement | null;
   /** Waits with the report of a leave while a press outside is being decided: a refused press gives the focus back. */
@@ -133,6 +139,11 @@ export function useSelectLeave(options: SelectLeaveOptions): SelectLeave {
     },
     passFocus: () => {
       if (focusInList()) focusAfterClose(triggerElement.value, false);
+    },
+    returnFocus: (byKey) => {
+      const trigger = triggerElement.value;
+      const active = trigger && deepActiveElement(trigger.ownerDocument);
+      if (!active || active === trigger.ownerDocument.body || focusInList()) focusAfterClose(trigger, byKey);
     },
     focusHolder: () => {
       const trigger = triggerElement.value;

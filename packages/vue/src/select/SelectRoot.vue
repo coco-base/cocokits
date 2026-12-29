@@ -168,10 +168,9 @@ const isOpen = computed(() => openState.value && interactive.value);
 const { registry, items, registerItem, closed, registerClosedItem } = useSelectRegistry<T>(isOpen);
 // A closed list holds no items; a Select that can select a nullish option still needs the one it shows.
 const nullableClosed = useClosedNullableItems(() => config.value.canSelectNullableOptions === true, closed, entries);
-const { query, searchElement, focusTrigger } = useSelectSearch({
+const { query, searchElement } = useSelectSearch({
   isOpen,
   filter: () => props.filter === true,
-  triggerElement,
 });
 const leave = useSelectLeave({
   triggerElement,
@@ -257,7 +256,7 @@ function refusedByItem(event: SelectEvent): boolean {
 /** The search part of a transition: the new query, and the focus back on the trigger after a choice, Escape or the trigger. */
 function applySearch(next: SelectTransition<T>, event: SelectEvent): void {
   if (next.query !== undefined) query.value = next.query;
-  if (next.focus === 'trigger') focusTrigger(event.event?.type === 'keydown');
+  if (next.focus === 'trigger') leave.returnFocus(event.event?.type === 'keydown');
   // A Tab or a press outside moves the focus on after this event.
   if (next.open?.reason === 'blur' || next.open?.reason === 'outside-press') leave.passFocus();
 }

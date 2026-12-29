@@ -1,5 +1,4 @@
 import { ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
-import { focusAfterClose } from '@cocokits/cdk/focus';
 
 /** What {@link useSelectSearch} reads. */
 export interface SelectSearchOptions {
@@ -7,8 +6,6 @@ export interface SelectSearchOptions {
   readonly isOpen: Readonly<Ref<boolean>>;
   /** Whether the Select has a search (`filter`). */
   readonly filter: () => boolean;
-  /** The trigger element. */
-  readonly triggerElement: Readonly<ShallowRef<HTMLElement | null>>;
 }
 
 /** What {@link useSelectSearch} returns. */
@@ -17,11 +14,6 @@ export interface SelectSearch {
   readonly query: Ref<string>;
   /** The search input; `null` while it is not rendered. */
   readonly searchElement: ShallowRef<HTMLElement | null>;
-  /**
-   * Moves the focus to the trigger now, while the search is still in the document: Chromium reports a leave for a
-   * focused element that is removed. `byKey` is whether a key asked for it.
-   */
-  readonly focusTrigger: (byKey: boolean) => void;
 }
 
 /**
@@ -30,10 +22,10 @@ export interface SelectSearch {
  * list closes.
  *
  * @internal
- * @param options - Whether it is open, whether there is a search, and the trigger.
- * @returns The query, the search element and how to move the focus back to the trigger.
+ * @param options - Whether it is open and whether there is a search.
+ * @returns The query and the search element.
  */
-export function useSelectSearch({ isOpen, filter, triggerElement }: SelectSearchOptions): SelectSearch {
+export function useSelectSearch({ isOpen, filter }: SelectSearchOptions): SelectSearch {
   const query = ref('');
   const searchElement = shallowRef<HTMLElement | null>(null);
   let focusPending = false;
@@ -61,11 +53,5 @@ export function useSelectSearch({ isOpen, filter, triggerElement }: SelectSearch
     { flush: 'post' },
   );
 
-  return {
-    query,
-    searchElement,
-    focusTrigger: (byKey) => {
-      focusAfterClose(triggerElement.value, byKey);
-    },
-  };
+  return { query, searchElement };
 }
