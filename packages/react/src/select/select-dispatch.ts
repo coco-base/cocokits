@@ -15,6 +15,8 @@ export interface SelectTransitionEffects {
   readonly query: (text: string) => void;
   /** Moves the DOM focus: into the search input, or back to the trigger. `byKey` is whether a key asked for it. */
   readonly focus: (target: 'search' | 'trigger', byKey: boolean) => void;
+  /** Moves a focus in the list to the trigger, before a Tab or a press outside moves it on. */
+  readonly passFocus: () => void;
 }
 
 /**
@@ -63,4 +65,5 @@ function applyViewEffects<T>(next: SelectTransition<T>, event: SelectEvent, effe
   if (next.reveal) effects.reveal();
   if (next.query !== undefined) effects.query(next.query);
   if (next.focus) effects.focus(next.focus, event.event?.type === 'keydown');
+  if (next.open?.reason === 'blur' || next.open?.reason === 'outside-press') effects.passFocus();
 }
