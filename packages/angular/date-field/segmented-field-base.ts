@@ -38,6 +38,7 @@ import {
 import type { ValueChangeDetails } from '@cocokits/shared';
 import { CckFieldHiddenInput } from './field-segment';
 import { asBound, sameTime, toShownState, toSyncedState, warnWithoutName } from './segmented-field-helpers';
+import { settleWhenEnabled } from './settle-when-enabled';
 import type { SegmentedFieldHiddenProps, SegmentedFieldHost } from './segmented-field-host';
 
 /** The props of a segmented field that the base collects; the block adds its anatomy, units and texts to them. */
@@ -268,9 +269,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   protected readonly hiddenEntries = computed(() => hiddenInputEntries(this.parts().formInput, false));
 
   protected readonly participation = injectFormParticipation({
-    element: () => {
-      return this.hiddenInput()?.nativeElement as HTMLInputElement | undefined;
-    },
+    element: () => this.hiddenInput()?.nativeElement as HTMLInputElement | undefined,
     getValue: () => this.parts().formInput.values[0] ?? '',
     onReset: (event) => {
       this.onNativeReset(event);
@@ -296,6 +295,9 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
         this.focused.set(false);
         this.dispatch({ type: 'FIELD.BLUR', today: new Date() }, null);
       });
+    });
+    settleWhenEnabled(this, () => {
+      this.visit.settle(this.element, this.isInside);
     });
     checkNameWhenAttached(
       () => this.element,

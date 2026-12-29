@@ -133,6 +133,28 @@ describe.each(dateTimeControls)('$tag: a lock while a segment has the focus', (c
       expect(facts()).toEqual({ focused: true, touched: true });
       expect(log).toEqual(['focus', 'touch', 'blur', 'focus']);
     });
+
+    it('ends the visit once when the window had lost the focus and no event told the loss', async () => {
+      const { log, lock, settle, facts, mute } = await setup(control);
+      const segment = segments()[0];
+      segment.focus();
+      // The window loses the focus: the segment reports its blur and stays the active element.
+      segment.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true, relatedTarget: null }));
+      await settle();
+      expect(log).toEqual(['focus']);
+      await lock(source, true);
+      const unmute = mute();
+      outside().focus();
+      outside().blur();
+      unmute();
+      await settle();
+      await lock(source, false);
+      expect(facts()).toEqual(left);
+      expect(log).toEqual(['focus', 'touch', 'blur']);
+      segments()[0].focus();
+      await settle();
+      expect(log).toEqual(['focus', 'touch', 'blur', 'focus']);
+    });
   });
 
   it('keeps no focus after a fieldset that is disabled and enabled in one tick', async () => {
