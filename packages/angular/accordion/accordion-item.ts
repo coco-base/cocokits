@@ -19,7 +19,7 @@ import {
 } from '@angular/core';
 import { CckAttrs, IdGenerator, bindAttrs, injectPartIconName } from '@cocokits/angular-core';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
-import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
+import { focusedElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
 import { writeContentSize } from '@cocokits/cdk/content-size';
 import {
@@ -399,7 +399,7 @@ export class CckAccordionItem implements CckAccordionItemRegistration {
 
   /** Focus is inside the closing content: it moves to a trigger before the content is hidden. */
   private refocus(content: HTMLElement): void {
-    if (!containsDeep(content, deepActiveElement(content.ownerDocument))) return;
+    if (!containsDeep(content, focusedElement(content.ownerDocument, [content]))) return;
     const target = this.root._focusTargetOnClose(this._key());
     if (target !== undefined) this.root._focusTrigger(target);
   }

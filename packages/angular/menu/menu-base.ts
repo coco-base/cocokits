@@ -19,7 +19,13 @@ import {
   themeAttrs,
 } from '@cocokits/angular-core';
 import { childKeepsFocus, createDismissLayer, type DismissLayer } from '@cocokits/cdk/dismissal';
-import { captureFocusReturn, connectFocusGuards, moveFocusInFrame, scheduleFocus } from '@cocokits/cdk/focus';
+import {
+  captureFocusReturn,
+  connectFocusGuards,
+  isFocused,
+  moveFocusInFrame,
+  scheduleFocus,
+} from '@cocokits/cdk/focus';
 import { startOverlayPosition, type OverlayPositionOptions } from '@cocokits/cdk/positioning';
 import { createPresence } from '@cocokits/cdk/presence';
 import { createTypeahead } from '@cocokits/cdk/roving-focus';
@@ -332,10 +338,9 @@ export abstract class CckMenuBase {
 
   /** A removed item that had the focus sends it to the content, so the keyboard stays in the menu. */
   private focusContentAfterRemoval(key: string, element: HTMLElement): void {
-    const content = this._content()?.element;
-    if (!this.open() || !content || this.activeKey() !== key) return;
-    const active = element.ownerDocument.activeElement;
-    if (active === element || active === null || active === element.ownerDocument.body) moveFocusInFrame(content);
+    const content = this.open() && this.activeKey() === key ? this._content()?.element : undefined;
+    const { activeElement: active, body } = element.ownerDocument;
+    if (content && (isFocused(element) || active === null || active === body)) moveFocusInFrame(content);
   }
 
   private itemElement(key: string): HTMLElement | undefined {

@@ -19,7 +19,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { IdGenerator, injectLocale, themeAttrs } from '@cocokits/angular-core';
-import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
+import { focusedElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { coerceDate, type DateRange, type DayOfWeek } from '@cocokits/cdk/date';
 import {
   calendarAnatomy,
@@ -402,7 +402,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   protected abstract setValue(value: Date | DateRange, event: Event | null): void;
 
   private cellHasFocus(): boolean {
-    const active = deepActiveElement(this.element.ownerDocument);
+    const active = focusedElement(this.element.ownerDocument, [this.element]);
     return (
       active !== null &&
       containsDeep(this.element, active) &&

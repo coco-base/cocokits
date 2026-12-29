@@ -14,7 +14,7 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { bindAttrs, sortByDomOrderOf } from '@cocokits/angular-core';
 import { writeContentSize } from '@cocokits/cdk/content-size';
-import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
+import { focusedElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { createPresence } from '@cocokits/cdk/presence';
 import {
   collapsibleContentSizeVariables,
@@ -115,7 +115,7 @@ export class CckCollapsibleContent {
 
   /** Focus is inside the closing content: the machine says whether it moves to the first trigger outside. */
   private refocus(): void {
-    if (!containsDeep(this.element, deepActiveElement(this.doc))) return;
+    if (!containsDeep(this.element, focusedElement(this.doc, [this.element]))) return;
     const target = sortByDomOrderOf(
       [...this.root._triggers].filter((trigger) => !this.element.contains(trigger)),
       (trigger) => trigger,
