@@ -22,7 +22,12 @@ import {
   themeAttrs,
   type FormParticipationBinding,
 } from '@cocokits/angular-core';
-import { CckFormControlBase, handleHiddenInputInvalid, reportRequiredList } from '@cocokits/angular/form-control';
+import {
+  CckFormControlBase,
+  handleHiddenInputInvalid,
+  holdsFocus,
+  reportRequiredList,
+} from '@cocokits/angular/form-control';
 import {
   FILE_UPLOAD_CONFIG_DEFAULTS,
   FILE_UPLOAD_NAME_WARNING,
@@ -419,7 +424,9 @@ export class CckFileUpload extends CckFormControlBase implements FormValueContro
   /** Focus left the control when it goes to nothing or to an element outside it; it stays while it moves inside. */
   protected onFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget;
-    if (!(next instanceof Node && this.element.contains(next))) this.onBlur();
+    if (next instanceof Node && this.element.contains(next)) return;
+    this.onBlur();
+    this.focused.set(holdsFocus(this.element));
   }
 
   /** Writes the list into the native input when it holds something else. Browser only. */

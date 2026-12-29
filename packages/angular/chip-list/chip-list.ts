@@ -22,6 +22,7 @@ import {
   CckFormControlBase,
   handleHiddenInputInvalid,
   hiddenInputEntries,
+  holdsFocus,
   reportRequiredList,
 } from '@cocokits/angular/form-control';
 import { moveFocusInFrame } from '@cocokits/cdk/focus';
@@ -336,6 +337,7 @@ export class CckChipList<T extends ChipListEntry = string>
   protected readonly chipFocus = watchChipFocus(this.element, this._link.takeFocus, () => {
     this.lostFocus.focusOut();
     this.onBlur();
+    this.focused.set(holdsFocus(this.element));
   });
 
   constructor() {
