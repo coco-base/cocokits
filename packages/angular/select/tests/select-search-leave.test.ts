@@ -17,6 +17,7 @@ import { stubOverlayApis } from './overlay-stubs';
         aria-label="Dish"
         [multiple]="multiple()"
         [disableClose]="refuse()"
+        [closePredicate]="mayClose"
         (touch)="log.push('blur')"
         (openedChange)="tell('open ' + $event)"
         (selectionChange)="tell('value ' + $event.value)"
@@ -36,6 +37,9 @@ class Host {
   readonly filter = signal(true);
   readonly log: string[] = [];
   readonly select = viewChild.required<CckSelect>(CckSelect);
+  /** The reason of the closes the app refuses. */
+  refusedReason = '';
+  readonly mayClose = ({ reason }: { reason: string }): boolean => reason !== this.refusedReason;
   /** The app moves the focus out when it hears this report. */
   movesOn = '';
   /** The app closes the list when it hears this report. */
@@ -319,5 +323,21 @@ describe('Select with a search, one place for the focus', () => {
     expect(host.log.filter((line) => line === 'blur')).toHaveLength(1);
     expect(document.activeElement).toBe(outside());
     expect(isMarked()).toBe(false);
+  });
+
+  it.each([true, false])('filter %s: keeps the chosen value when the close is refused', async (filter) => {
+    const { fixture } = await render(Host);
+    const host = fixture.componentInstance;
+    host.filter.set(filter);
+    host.movesOn = 'value Pasta';
+    host.refusedReason = 'select';
+    await fixture.whenStable();
+    await userEvent.click(trigger());
+    await nextTask(60);
+    host.log.length = 0;
+    // A tap moves no highlight: it is still on the first option.
+    fireEvent.click(screen.getByRole('option', { name: 'A Pasta' }));
+    await gone();
+    expect(host.log.filter((report) => report !== 'blur')).toEqual(['value Pasta', 'open false']);
   });
 });

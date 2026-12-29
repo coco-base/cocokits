@@ -29,6 +29,7 @@ import {
   transitionSelect,
   valueToFormString,
   type SelectEvent,
+  type SelectState,
   type SelectTransition,
 } from '@cocokits/machines/select';
 import { hasAccessibleName } from '@cocokits/utils';
@@ -273,7 +274,8 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
 
   /**
    * Commits a choice before its close is told. A handler that hears the value can move the focus out: that dismissal
-   * belongs to the same close and chooses nothing. When the close is refused, the list stays open and it counts.
+   * belongs to the same close and chooses nothing. When the close is refused, the list stays
+   * open. The dismissal then closes it, and the choice stays as the user made it.
    */
   function commitChoice(next: SelectTransition<CckSelectItem<V>>, event: Event | null, refused: boolean): void {
     if (next.value === undefined) return;
@@ -285,7 +287,7 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
       heldDismissals = null;
     }
     const dismissal = dismissals.at(0);
-    if (refused && dismissal) send(dismissal);
+    if (refused && dismissal) apply(dismissal, { ...model.state(), highlighted: undefined });
   }
 
   /**
@@ -293,11 +295,11 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
    * and the open state changes. A refused close in the list (`select`) still writes the value.
    *
    * @param event - What happened.
+   * @param state - The state it happened in.
    * @returns Whether the event took effect, so that a refused Escape stays with the layer.
    */
-  function send(event: SelectEvent): boolean {
-    if (isHeld(event)) return true;
-    const next = transitionSelect(model.state(), event);
+  function apply(event: SelectEvent, state: SelectState<CckSelectItem<V>>): boolean {
+    const next = transitionSelect(state, event);
     if (!next) return false;
     const closing = next.open && !next.open.open ? next.open.reason : undefined;
     const refused = closing !== undefined && !allowClose(closing, event.event);
@@ -311,6 +313,10 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     if (closing === 'blur' || closing === 'outside-press') leave.passFocus();
     if (next.reveal) revealTick.update((tick) => tick + 1);
     return !refused;
+  }
+
+  function send(event: SelectEvent): boolean {
+    return isHeld(event) || apply(event, model.state());
   }
 
   // The search input takes the focus when the list opens; the trigger gets it back when the list closes.
