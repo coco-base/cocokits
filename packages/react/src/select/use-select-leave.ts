@@ -132,6 +132,8 @@ export function useSelectLeave(options: SelectLeaveOptions): SelectLeave {
       },
       onContentBlur: ({ nativeEvent }) => {
         const { target } = nativeEvent;
+        // The window lost the focus and the element keeps it: no part of the Select was left.
+        if (nativeEvent.relatedTarget === null && target instanceof Element && isFocused(target)) return;
         whenFocusLeaves(nativeEvent, isInside, () => {
           if (held.current) {
             leftWhileHeld.current = true;
