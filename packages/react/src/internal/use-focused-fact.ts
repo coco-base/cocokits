@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type RefObject } from 'react';
 import { isFocused, scheduleFocus } from '@cocokits/cdk/focus';
 import type { FormFieldContextValue } from './form-field-context';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
@@ -164,7 +164,7 @@ export function useMissedBlur(
  * @param rule - What a missed blur is, for a control made of segments.
  * @param endsWithElement - A focused element that a commit removes also ends the visit of an enabled control, when the
  *   focus does not move on. A disabled control always does this.
- * @returns The fact, and the setter for the focus and blur handlers.
+ * @returns The fact, and the setter for the focus and blur handlers. A blur leaves the fact when the focus is back.
  */
 export function useFocusedFact(
   field: FormFieldContextValue | null,
@@ -192,5 +192,15 @@ export function useFocusedFact(
     rule,
     endsWithElement || (disabled && rule === undefined),
   );
-  return [reported && !disabled, setReported];
+  const setFocused = useCallback(
+    (next: boolean): void => {
+      const element = elementRef.current;
+      // A blur handler of the app runs first: it can enable the control and focus it again. In a window that loses the
+      // focus the element only stays the active one.
+      const isBack = element !== null && element.ownerDocument.hasFocus() && hasFocus(element);
+      setReported(next || isBack);
+    },
+    [elementRef, hasFocus],
+  );
+  return [reported && !disabled, setFocused];
 }
