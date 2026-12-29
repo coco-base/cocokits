@@ -1,5 +1,6 @@
 import { containsDeep, isShadowRoot, sortByDomOrder } from '@cocokits/utils';
 import { closestModalDialog } from '../modal-dialog';
+import { addPassingGuards } from '../passing-guards';
 import { shadowRootsAround } from '../shadow-roots';
 import { isFocused } from '../is-focused';
 import { getTabbables, tabbablesWith } from './tabbables';
@@ -117,8 +118,10 @@ export function connectFocusGuards(options: FocusGuardsOptions): FocusGuards {
     if (!taken) end?.blur();
   };
   source.addEventListener('focusin', onFocusIn as EventListener, true);
+  const remove = options.loop ? undefined : addPassingGuards(options.getGuards);
   return {
     destroy() {
+      remove?.();
       source.removeEventListener('focusin', onFocusIn as EventListener, true);
     },
   };
