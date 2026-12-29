@@ -156,6 +156,13 @@
     }
   }
 
+  // A heading without a view button, between the two buttons: its lines are centred and it keeps off the buttons as
+  // the view button does.
+  .cck-calendar__header > .cck-calendar__heading:not(:first-child, :last-child) {
+    padding-inline: var(--cck-calendar-view-padding-inline);
+    text-align: center;
+  }
+
   .cck-calendar__view-trigger-icon {
     box-sizing: border-box;
     display: inline-flex;

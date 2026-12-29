@@ -124,6 +124,12 @@ describe('calendar look', () => {
     expect(rule('.cck-calendar__heading')).toContain('overflow-wrap: anywhere');
   });
 
+  it('centres the lines of a plain heading and keeps it off the buttons as the view button does', () => {
+    const heading = rule('.cck-calendar__header > .cck-calendar__heading:not(:first-child, :last-child)');
+    expect(heading).toContain('text-align: center');
+    expect(heading).toContain('padding-inline: var(--cck-calendar-view-padding-inline)');
+  });
+
   it('spaces the header and wrapped months with one row gap, so a wrapped month never touches the first', () => {
     expect(rule('.cck-calendar')).toContain('row-gap: var(--cck-calendar-header-margin-bottom)');
     expect(rule('.cck-calendar__header')).not.toContain('margin-block-end');
