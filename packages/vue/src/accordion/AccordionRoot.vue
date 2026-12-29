@@ -11,7 +11,7 @@ import {
   useAttrs,
   watch,
 } from 'vue';
-import { deepActiveElement, moveFocusInFrame, trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus';
+import { focusedElement, moveFocusInFrame, trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus';
 import {
   accordionAnatomy,
   getAccordionProps,
@@ -120,7 +120,9 @@ function find(key: string): AccordionRegistration | undefined {
 
 /** The key of the item whose content holds the focus, read from the DOM when an event is sent. */
 function focusedKey(): string | undefined {
-  const active = typeof document === 'undefined' ? null : deepActiveElement(document);
+  if (typeof document === 'undefined') return undefined;
+  const contents = [...registry].map((entry) => entry.content());
+  const active = focusedElement(document, contents);
   if (!active) return undefined;
   for (const entry of registry) {
     const content = entry.content();

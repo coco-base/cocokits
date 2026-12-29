@@ -1,4 +1,4 @@
-import { deepActiveElement } from '../deep-active-element';
+import { focusedElement } from '../deep-active-element';
 import { openModals } from '../modal-dialog';
 import { scheduleFocus } from './schedule-focus';
 
@@ -20,7 +20,7 @@ function mayBeAround(doc: Document): boolean {
     try {
       const outer = view.document;
       // Firefox keeps the frame as the active element after a press on a button of the page, so ask for the focus too.
-      const active = deepActiveElement(outer) as HTMLIFrameElement | null;
+      const active = focusedElement(outer, [frame.frameElement]) as HTMLIFrameElement | null;
       if (outer.hasFocus() || active?.contentWindow !== frame) return true;
     } catch {
       return true;
@@ -35,8 +35,8 @@ export function dropWaitingMove(doc: Document): void {
 }
 
 /** Runs the move once the frame gets the focus and no element of it was focused or pressed. */
-function waitForFocus(doc: Document, view: Window, move: () => void): void {
-  const before = deepActiveElement(doc);
+function waitForFocus(doc: Document, view: Window, move: () => void, known: readonly (Node | null)[]): void {
+  const before = focusedElement(doc, known);
   let cancelFrame: (() => void) | undefined;
   const stop = (): void => {
     view.removeEventListener('focus', onFocus, true);
@@ -49,7 +49,7 @@ function waitForFocus(doc: Document, view: Window, move: () => void): void {
     cancelFrame?.();
     cancelFrame = scheduleFocus(doc, () => {
       stop();
-      const active = deepActiveElement(doc);
+      const active = focusedElement(doc, known);
       if (active === null || active === doc.body || active === before) move();
     });
   };
@@ -71,6 +71,7 @@ function waitForFocus(doc: Document, view: Window, move: () => void): void {
  * @param target - The element that gets the focus, or an element of its document when `move` finds it. Nothing moves
  *   without one.
  * @param move - Moves the focus, when a plain `focus()` is not enough. It may run later, so it reads the state again.
+ * @param known - Nodes in the closed shadow roots that can hold the focus. The target is always one.
  * @example
  * moveFocusInFrame(document.querySelector('button'));
  * @internal
@@ -78,12 +79,13 @@ function waitForFocus(doc: Document, view: Window, move: () => void): void {
 export function moveFocusInFrame(
   target: HTMLElement | null | undefined,
   move: () => void = () => target?.focus(),
+  known: readonly (Node | null)[] = [],
 ): void {
   if (!target) return;
   const doc = target.ownerDocument;
   dropWaitingMove(doc);
   const view = doc.defaultView;
-  if (view && mayBeAround(doc)) waitForFocus(doc, view, move);
+  if (view && mayBeAround(doc)) waitForFocus(doc, view, move, [target, ...known]);
   else move();
 }
 

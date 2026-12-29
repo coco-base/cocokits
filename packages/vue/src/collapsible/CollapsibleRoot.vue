@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, mergeProps, onBeforeUnmount, provide, shallowRef, useAttrs, useId, watch } from 'vue';
 import { createPresence, type PresenceState } from '@cocokits/cdk/presence';
-import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
+import { focusedElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import {
   collapsibleAnatomy,
   getCollapsibleProps,
@@ -87,7 +87,7 @@ function enabledTrigger(): HTMLElement | null {
 
 /** The facts the machine cannot read, taken from the DOM when an event is sent. */
 function facts(): CollapsibleState {
-  const active = typeof document === 'undefined' ? null : deepActiveElement(document);
+  const active = typeof document === 'undefined' ? null : focusedElement(document, [content.value]);
   return {
     ...state.value,
     focusInContent: active !== null && content.value !== null && containsDeep(content.value, active),

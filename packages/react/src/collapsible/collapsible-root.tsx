@@ -2,7 +2,7 @@
 
 import { isValidElement, useCallback, useId, useMemo, useRef, useState, type ReactElement, type Ref } from 'react';
 import { writeContentSize } from '@cocokits/cdk/content-size';
-import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
+import { focusedElement, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { createPresence, type Presence } from '@cocokits/cdk/presence';
 import {
   collapsibleAnatomy,
@@ -123,7 +123,7 @@ function CollapsibleRootImpl({
     previousFocusOpen.current = open;
     if (!before || open) return;
     const content = contentRef.current;
-    const active = deepActiveElement(document);
+    const active = focusedElement(document, [content]);
     const focusInContent = content !== null && active !== null && containsDeep(content, active);
     const found = sortByDomOrder(
       [...triggers.current].flatMap((read) => read() ?? []).filter((element) => !content?.contains(element)),

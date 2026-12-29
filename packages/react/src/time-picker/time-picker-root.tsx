@@ -1,7 +1,7 @@
 'use client';
 
 import { isValidElement, useCallback, useEffect, useRef, useState, type ReactElement, type Ref } from 'react';
-import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
+import { isFocused, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { TIME_FIELD_DEFAULT_LABELS, getTimeFieldUnits } from '@cocokits/machines/time-field';
 import {
   createTimePickerState,
@@ -274,12 +274,7 @@ function TimePickerRootImpl({
   useIsomorphicLayoutEffect(() => {
     if (wasInteractive.current === interactive) return;
     wasInteractive.current = interactive;
-    if (
-      !interactive &&
-      trigger !== null &&
-      deepActiveElement(trigger.ownerDocument) === trigger &&
-      rootProps['data-readonly'] !== undefined
-    ) {
+    if (!interactive && trigger !== null && isFocused(trigger) && rootProps['data-readonly'] !== undefined) {
       const segment = root?.querySelector<HTMLElement>('[role="spinbutton"]');
       moveFocusInFrame(segment, () => segment?.focus({ focusVisible: true }));
     }

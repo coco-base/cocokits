@@ -6,6 +6,7 @@ import {
   captureFocusReturn,
   closeNativeDialog,
   deepActiveElement,
+  focusedElement,
   scheduleFocus,
   showModalDialog,
   type FocusReturn,
@@ -21,7 +22,7 @@ import { mergeProps, withoutEmptyName, withoutReserved } from '../internal/merge
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { useModalAtOpen } from '../internal/use-modal-at-open';
-import { applyAutoFocus, restoreFocusTo } from './dialog-focus';
+import { applyAutoFocus, restoreFocusTo, searchFrom } from './dialog-focus';
 import { useDialogContext } from './dialog-context';
 import type { DialogContentProps, DialogPart } from './dialog.types';
 
@@ -53,6 +54,7 @@ function DialogContentLayer({
   const forceMountNow = useRef(forceMount);
   const triggerRef = useRef(trigger);
   const focusReturn = useRef<FocusReturn | null>(null);
+  const findPlace = useRef<ReturnType<typeof searchFrom> | null>(null);
 
   const mergedRef = useMergedRef<HTMLElement>(ref, undefined, contentRef);
 
@@ -105,6 +107,11 @@ function DialogContentLayer({
       getContent: () => contentRef.current,
       restoreTo: openedByTrigger.current ? 'trigger' : 'opener',
     });
+    findPlace.current ??= searchFrom(
+      dialog.ownerDocument,
+      triggerRef.current ?? focusedElement(dialog.ownerDocument, [dialog]),
+      dialog,
+    );
     if (!dialog.open) {
       if (modal) showModalDialog(dialog);
       else dialog.show();
@@ -124,10 +131,11 @@ function DialogContentLayer({
         // StrictMode ran the cleanup of a dialog that stays open. One that was removed while open returns no focus.
         if (isOpen() && dialog.isConnected) return;
         if (!isOpen() && allowsAutoFocus('focus-close', handlers.current.onCloseAutoFocus)) {
-          restoreFocusTo(doc, handlers.current.restoreFocus, focusReturn.current);
+          restoreFocusTo(handlers.current.restoreFocus, focusReturn.current, findPlace.current);
         }
         focusReturn.current?.destroy();
         focusReturn.current = null;
+        findPlace.current = null;
       });
     };
   }, [contentRef, keepMounted, modal, isOpen, openedByTrigger]);
@@ -253,10 +261,10 @@ function DialogContentImpl(props: DialogContentProps): ReactElement {
 /** A press on the backdrop leaves focus on the element that had it; if the browser moved it, it goes back. */
 function keepFocus(dialog: HTMLDialogElement, isOpen: () => boolean): void {
   const doc = dialog.ownerDocument;
-  const had = deepActiveElement(doc);
+  const had = focusedElement(doc, [dialog]);
   if (!had) return;
   scheduleFocus(doc, () => {
-    if (isOpen() && dialog.isConnected && had.isConnected && deepActiveElement(doc) !== had)
+    if (isOpen() && dialog.isConnected && had.isConnected && focusedElement(doc, [dialog]) !== had)
       (had as HTMLElement).focus();
   });
 }

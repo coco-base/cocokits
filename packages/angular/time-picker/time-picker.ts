@@ -37,7 +37,7 @@ import {
   CckSegmentedFieldBase,
 } from '@cocokits/angular/date-field';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
-import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
+import { isFocused, moveFocusInFrame } from '@cocokits/cdk/focus';
 import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
 import {
   createTimePickerState,
@@ -369,7 +369,7 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
       if (!this.cannotOpen()) return;
       untracked(() => {
         const trigger = this.triggerRef()?.nativeElement;
-        if (!trigger || deepActiveElement(trigger.ownerDocument) !== trigger) return;
+        if (!trigger || !isFocused(trigger)) return;
         if (this.parts().root['data-readonly'] === undefined) return;
         const segment = this.controlElement();
         moveFocusInFrame(segment, () => segment?.focus({ focusVisible: true }));

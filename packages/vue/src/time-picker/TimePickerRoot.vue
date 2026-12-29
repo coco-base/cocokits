@@ -10,7 +10,7 @@ import {
   type ComponentPublicInstance,
   type ComputedRef,
 } from 'vue';
-import { deepActiveElement, moveFocusInFrame } from '@cocokits/cdk/focus';
+import { isFocused, moveFocusInFrame } from '@cocokits/cdk/focus';
 import { TIME_FIELD_DEFAULT_LABELS, getTimeFieldUnits } from '@cocokits/machines/time-field';
 import { resolveFormFieldState } from '@cocokits/machines/form-field';
 import {
@@ -275,11 +275,7 @@ watch(
 /** Read only moves the focus off the trigger it disables. A read-only segment shows it only when asked to. */
 function leaveTrigger(): void {
   const trigger = triggerElement.value;
-  if (
-    trigger !== null &&
-    deepActiveElement(trigger.ownerDocument) === trigger &&
-    handle.parts.value.root['data-readonly'] !== undefined
-  ) {
+  if (trigger !== null && isFocused(trigger) && handle.parts.value.root['data-readonly'] !== undefined) {
     const segment = rootElement.value?.querySelector<HTMLElement>('[role="spinbutton"]');
     moveFocusInFrame(segment, () => segment?.focus({ focusVisible: true }));
   }

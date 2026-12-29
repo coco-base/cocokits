@@ -177,7 +177,7 @@ export class CckDialog {
       ...parentOption(content instanceof TemplateRef ? (merged.injector ?? viewContainerRef?.injector) : outer),
     });
     const opened = this.createView(content, ref, merged, view);
-    const opener = deepActiveOrBody(this.document);
+    const opener = deepActiveOrBody(this.document, [viewContainerRef?.element.nativeElement as Node | undefined]);
     session.set(
       startDialogSession<D, T, R>({
         container,

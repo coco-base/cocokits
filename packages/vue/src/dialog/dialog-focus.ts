@@ -1,4 +1,5 @@
 import { focusFirst, isFocused } from '@cocokits/cdk/focus';
+import { isShadowRoot } from '@cocokits/utils';
 import type { DialogAutoFocus, DialogCloseOnNavigation } from './dialog.types';
 
 /** Focuses an element that may not be focusable: it gets `tabindex="-1"` until it loses focus. */
@@ -42,15 +43,34 @@ export function applyAutoFocus(dialog: HTMLDialogElement, autoFocus: DialogAutoF
 }
 
 /**
- * The element that gets the focus on close, when it is not the opener.
+ * Prepares the search for the selector of `restoreFocus`: in the shadow roots around the opener, from the closest out,
+ * then in the document. Call it when the dialog opens, because the opener can be gone when it closes.
  *
  * @internal
- * @param restoreFocus - The `restoreFocus` prop of the root.
  * @param doc - The document of the dialog.
- * @returns The element, or `null` when the selector matches nothing.
+ * @param opener - The trigger, else the element that had the focus as the dialog opened.
+ * @param place - A node next to the dialog. It takes the place of the opener when nothing had the focus.
+ * @returns A function that finds the first element that matches a selector.
  */
-export function restoreTarget(restoreFocus: string | HTMLElement, doc: Document): HTMLElement | null {
-  return typeof restoreFocus === 'string' ? doc.querySelector<HTMLElement>(restoreFocus) : restoreFocus;
+export function searchFrom(
+  doc: Document,
+  opener: Node | null | undefined,
+  place: Node | null | undefined,
+): (selector: string) => HTMLElement | null {
+  const roots: ParentNode[] = [];
+  let root = (opener && opener !== doc.body ? opener : place)?.getRootNode() ?? null;
+  while (isShadowRoot(root)) {
+    roots.push(root);
+    root = root.host.getRootNode();
+  }
+  roots.push(doc);
+  return (selector) => {
+    for (const scope of roots) {
+      const found = scope.querySelector<HTMLElement>(selector);
+      if (found?.isConnected) return found;
+    }
+    return null;
+  };
 }
 
 /**

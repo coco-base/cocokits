@@ -14,6 +14,7 @@ describe('@cocokits/cdk/focus import safety', () => {
       'focusAfterClose',
       'focusFirst',
       'focusOnPress',
+      'focusedElement',
       'getTabbables',
       'isFocused',
       'leaveOnEmptyPress',

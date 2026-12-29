@@ -2,6 +2,7 @@ import { isScrollbarPress } from '../scrollbar-press';
 import { shadowRootsAround } from '../shadow-roots';
 import { createIntent } from './dismiss-intent';
 import type { DismissReason } from './dismiss-reason';
+import { createFocusMoves } from './focus-moves';
 import { eventTarget, orderLayers } from './layer';
 import type { Layer } from './layer';
 import { collectLayers } from './press';
@@ -71,7 +72,8 @@ export function watchPressAndFocus(
   let stale: ReturnType<typeof setTimeout> | undefined;
 
   const roots = new Set<ShadowRoot>();
-  let lastFocusIn: FocusEvent | null = null;
+  const heard = new WeakSet<FocusEvent>();
+  const moves = createFocusMoves();
 
   const known = (): (Element | null)[] => layers.flatMap((layer) => layer.getInside());
   const targetOf = (event: Event): Node | null => eventTarget(event, known());
@@ -191,8 +193,8 @@ export function watchPressAndFocus(
 
   const onFocusIn = (event: FocusEvent): void => {
     // A move that crosses a root is heard by the document and by the root.
-    if (event === lastFocusIn) return;
-    lastFocusIn = event;
+    if (heard.has(event)) return;
+    heard.add(event);
     sync();
     if (press?.isStale) press = null;
     const current = press;
@@ -200,13 +202,11 @@ export function watchPressAndFocus(
     const target = targetOf(event);
     let found = collectFocusOut(target);
     if (current && !current.isDecided) found = hold(current, found, target, event);
-    if (found.length === 0) return;
     const moved = current?.isDecided && current.isActive ? current : null;
-    // An element can take the focus as it mounts, before its overlay adds its own layer in the same task. So a layer
-    // gets an intent only when the target is still outside it once that task has finished.
-    queueMicrotask(() => {
-      raiseFocusOut(moved ? notAsked(moved, found) : found, target, event);
-    });
+    const ask = (left: readonly Layer[]): void => {
+      raiseFocusOut(moved ? notAsked(moved, left) : left, target, event);
+    };
+    moves.hear({ target, event, layers: found, ask });
   };
 
   // The document hears no focus that moves inside one shadow root, so the roots around the layers listen too. An
@@ -243,6 +243,7 @@ export function watchPressAndFocus(
     stop() {
       for (const root of roots) root.removeEventListener('focusin', onFocusIn as EventListener, true);
       roots.clear();
+      moves.stop();
       clearTimeout(inactive);
       clearTimeout(stale);
       doc.removeEventListener('pointerdown', onPointerDown, true);
