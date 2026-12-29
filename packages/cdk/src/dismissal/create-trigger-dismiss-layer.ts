@@ -1,5 +1,5 @@
 import { containsDeep } from '@cocokits/utils';
-import { deepActiveElement } from '../deep-active-element';
+import { isFocused } from '../focus/is-focused';
 import { createDismissLayer } from './create-dismiss-layer';
 import { eventTarget } from './layer';
 import { CLICK_WAIT } from './press-and-focus';
@@ -92,7 +92,7 @@ export function createTriggerDismissLayer(host: TriggerDismissHost): {
   let finger: number | null = null;
   const onPressStart = (event: PointerEvent): void => {
     finger = null;
-    if (isInside(eventTarget(event))) return;
+    if (isInside(eventTarget(event, host.inside()))) return;
     host.holdFocusOut(true);
     clearTimeout(fallback);
     if (event.pointerType === 'touch') finger = event.pointerId;
@@ -132,7 +132,7 @@ export function createTriggerDismissLayer(host: TriggerDismissHost): {
     const trigger = host.trigger();
     const press = intent.event as PointerEvent;
     const touch = press.pointerType === 'touch';
-    const focusLeft = !touch || !doc || deepActiveElement(doc) !== trigger;
+    const focusLeft = !touch || !trigger || !isFocused(trigger);
     if (host.press(intent, focusLeft)) return;
     intent.preventDefault();
     if (trigger && doc) keepFocus(press, trigger, doc);

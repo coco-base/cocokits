@@ -1,4 +1,5 @@
 import { containsDeep } from '@cocokits/utils';
+import { shadowRootsAround } from '../shadow-roots';
 import type { DismissIntent } from './dismiss-intent';
 import type { DismissReason } from './dismiss-reason';
 
@@ -68,7 +69,24 @@ export function isInside(
   return layers.some((other) => parentOf(other) === layer && isInside(other, target, layers, seen));
 }
 
-/** @internal The deepest target of an event, looking through open shadow roots. */
-export function eventTarget(event: Event): Node | null {
-  return (event.composedPath()[0] ?? event.target) as Node | null;
+/** What the focus or the press reached in a shadow root, or `null` when the root cannot tell. */
+function reachedIn(root: ShadowRoot, event: Event): Element | null {
+  if (event.type === 'focusin') return root.activeElement;
+  const { clientX, clientY } = event as MouseEvent;
+  // A script can send a press without a point; the corner of the page then says nothing.
+  if (!event.isTrusted && clientX === 0 && clientY === 0) return null;
+  const found = (root as Partial<ShadowRoot>).elementFromPoint?.(clientX, clientY) ?? null;
+  return found?.getRootNode() === root ? found : null;
+}
+
+/**
+ * @internal The deepest target of a focus or a press. An event shows what is in an open shadow root. Of a closed one it
+ * shows only the host, so the roots around the known elements are asked.
+ */
+export function eventTarget(event: Event, known: readonly (Element | null)[]): Node | null {
+  let target = (event.composedPath()[0] ?? event.target) as Node | null;
+  for (const root of known.flatMap((element) => shadowRootsAround(element).reverse())) {
+    if (root.host === target) target = reachedIn(root, event) ?? target;
+  }
+  return target;
 }

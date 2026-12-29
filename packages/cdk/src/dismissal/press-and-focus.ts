@@ -60,6 +60,11 @@ export function watchPressAndFocus(doc: Document, layers: readonly Layer[]): { e
   let inactive: ReturnType<typeof setTimeout> | undefined;
   let stale: ReturnType<typeof setTimeout> | undefined;
 
+  const targetOf = (event: Event): Node | null =>
+    eventTarget(
+      event,
+      layers.flatMap((layer) => layer.getInside()),
+    );
   const collectFocusOut = (target: Node | null): Layer[] => collectLayers(orderLayers(layers), 'focus-out', target);
   const raiseFocusOut = (found: readonly Layer[], target: Node | null, event: Event): void => {
     const still = collectFocusOut(target);
@@ -116,7 +121,7 @@ export function watchPressAndFocus(doc: Document, layers: readonly Layer[]): { e
   const onPointerDown = (event: PointerEvent): void => {
     end();
     if (event.defaultPrevented) return;
-    const target = eventTarget(event);
+    const target = targetOf(event);
     if (isScrollbarPress(doc, event, target)) return;
     const order = orderLayers(layers);
     const asked = collectLayers(order, 'outside-press', target, event);
@@ -177,7 +182,7 @@ export function watchPressAndFocus(doc: Document, layers: readonly Layer[]): { e
     if (press?.isStale) press = null;
     const current = press;
     // Read now: after the event its path is empty.
-    const target = eventTarget(event);
+    const target = targetOf(event);
     let found = collectFocusOut(target);
     if (current && !current.isDecided) found = hold(current, found, target, event);
     if (found.length === 0) return;
