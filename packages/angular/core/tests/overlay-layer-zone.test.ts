@@ -27,6 +27,23 @@ describe('CckOverlayLayer, a key while the overlay is open', () => {
     press();
     expect(tick).not.toHaveBeenCalled();
     expect(run).toHaveBeenCalledTimes(1);
+    layer.renderSoon();
+    expect(run).toHaveBeenCalledTimes(1);
     layer.current = null;
+  });
+
+  it('renders an opened overlay without a zone after the event, and not when it closed again', async () => {
+    TestBed.configureTestingModule({ providers: [CckOverlayLayer] });
+    const layer = TestBed.inject(CckOverlayLayer);
+    const tick = vi.spyOn(TestBed.inject(ApplicationRef), 'tick');
+    layer.current = {} as DismissLayer;
+    layer.renderSoon();
+    expect(tick).not.toHaveBeenCalled();
+    await Promise.resolve();
+    expect(tick).toHaveBeenCalledTimes(1);
+    layer.renderSoon();
+    layer.current = null;
+    await Promise.resolve();
+    expect(tick).toHaveBeenCalledTimes(1);
   });
 });

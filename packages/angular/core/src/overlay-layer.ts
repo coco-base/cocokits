@@ -64,10 +64,26 @@ export class CckOverlayLayer {
     return cancel;
   }
 
-  private readonly onKeyDown = (): void => {
-    // A zone has rendered after the last event. The question itself makes it render, so it is asked once.
+  /**
+   * Renders an overlay that has just opened when the listeners of the event are done, not in a later task. So the next
+   * key finds the content, and the focus is in it as early as in an app with a zone.
+   */
+  renderSoon(): void {
+    if (this.isZoned()) return;
+    queueMicrotask(() => {
+      if (this.layer) this.app.tick();
+    });
+  }
+
+  /** Whether a zone renders after each event. The question itself makes it render, so it is asked once. */
+  private isZoned(): boolean {
     this.zoned ??= this.zone.inside(() => NgZone.isInAngularZone());
-    if (!this.zoned) this.app.tick();
+    return this.zoned;
+  }
+
+  private readonly onKeyDown = (): void => {
+    // A zone has rendered after the last event.
+    if (!this.isZoned()) this.app.tick();
     this.waitingFocus?.();
   };
 }

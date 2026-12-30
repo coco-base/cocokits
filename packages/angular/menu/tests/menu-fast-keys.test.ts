@@ -33,4 +33,13 @@ describe('Menu keys that follow the opening click at once', () => {
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift', bubbles: true, cancelable: true }));
     expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Rename' }));
   });
+
+  it('renders the menu before the next event, so the next key goes to its first item', async () => {
+    await render(Host);
+    const trigger = screen.getByRole('button', { name: 'Actions' });
+    trigger.focus();
+    trigger.click();
+    await Promise.resolve();
+    expect(screen.queryByRole('menuitem', { name: 'Rename' })).not.toBeNull();
+  });
 });

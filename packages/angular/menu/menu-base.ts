@@ -94,8 +94,7 @@ export abstract class CckMenuBase {
   protected initial: MenuInitialFocus | null = 'first';
 
   private itemCount = 0;
-  /** Whether the content is in the document: open, or closed with an exit animation still running. */
-  /** @internal */
+  /** Whether the content is in the document: open, or closed with an exit animation still running. @internal */
   readonly _mounted = signal(false);
   private readonly placement = signal<{ side: MenuSide; align: MenuAlign } | null>(null);
   /** The key of the item that has or last had focus. */
@@ -421,7 +420,7 @@ export abstract class CckMenuBase {
 
   /**
    * Registers the dismiss layer if it is not registered yet. The trigger starts it as soon as the user opens the
-   * menu, so an Escape that comes before the content has rendered still closes it.
+   * menu, so an Escape that comes before the content has rendered still closes it. The content renders at once too.
    */
   protected startDismissLayer(): void {
     if (this.dismissLayer) return;
@@ -441,6 +440,7 @@ export abstract class CckMenuBase {
     );
     this.dismissLayer = layer;
     this.outlet.layer.current = layer;
+    this.outlet.layer.renderSoon();
   }
 
   /** Removes the dismiss layer; safe to call when there is none. */
