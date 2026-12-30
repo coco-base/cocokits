@@ -22,9 +22,9 @@ function Bound({ bound }: { readonly bound: boolean }) {
   return (
     <Example
       {...(bound ? { value, inputValue: text, open } : { defaultValue: 'Cherry' })}
-      onValueChange={(next: string | null) => {
+      onValueChange={(next) => {
         log.push(`value ${String(next)}`);
-        setValue(next);
+        setValue(next as string | null);
         input().blur();
       }}
       onInputValueChange={(next: string) => {
