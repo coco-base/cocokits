@@ -15,8 +15,14 @@
   // A range of two dates needs more than a phone column: the second date and the trigger go to a new line instead of
   // overflowing the box. The segments keep their 24px targets. Only a range has a separator; a single picker stays on
   // one line, so a column that takes its width from the content gives it room for the field and the trigger.
+  // The block padding is the space one line has in the box, so two lines keep it too and one line is as high as before.
+  // In a Form field, where the wrapper draws the box, it is the same space.
   .cck-date-picker:has(> .cck-date-picker__separator) {
     flex-wrap: wrap;
+    padding-block: max(
+      0px,
+      (var(--cck-date-picker-height) - var(--cck-date-picker-trigger-size)) / 2 - var(--cck-date-picker-border-width)
+    );
   }
 
   .cck-date-picker__field {
