@@ -18,6 +18,10 @@ const TOGGLE_DEFAULT_COLOR: ThemeActiveColorMode = 'neutral';
 
 /** The options of the Toggle. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type ToggleOptions = Readonly<{
+  /**
+   * @cckValue outline - A border.
+   * @cckValue basic - No border, and no fill until it is hovered or pressed.
+   */
   variant: RootOption<typeof TOGGLE_VARIANTS>;
   color: RootOption<typeof themeActiveColorModes>;
   size: RootOption<typeof toggleSizeModes>;
@@ -28,6 +32,10 @@ export type ToggleOptions = Readonly<{
  * the Toggle `variant` has other values). The box and the layout are CSS on its own attributes.
  */
 export type ToggleGroupOptions = Readonly<{
+  /**
+   * @cckValue joined - The buttons touch, with no box around them.
+   * @cckValue segmented - The buttons are in one box.
+   */
   variant: RootOption<typeof TOGGLE_GROUP_VARIANTS>;
   color: OptionalOption<typeof themeActiveColorModes>;
   size: OptionalOption<typeof toggleSizeModes>;

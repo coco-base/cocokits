@@ -11,6 +11,10 @@ import {
 export type RadioOptions = Readonly<{
   size: RootOption<typeof radioSizeModes>;
   color: RootOption<typeof themeActiveColorModes>;
+  /**
+   * @cckValue after - The label follows the control.
+   * @cckValue before - The label comes before the control.
+   */
   labelPosition: RootOption<typeof LABEL_POSITIONS>;
 }>;
 
@@ -18,6 +22,10 @@ export type RadioOptions = Readonly<{
 export type RadioGroupOptions = Readonly<{
   size: OptionalOption<typeof radioSizeModes>;
   color: OptionalOption<typeof themeActiveColorModes>;
+  /**
+   * @cckValue after - The label follows the control.
+   * @cckValue before - The label comes before the control.
+   */
   labelPosition: OptionalOption<typeof LABEL_POSITIONS>;
 }>;
 

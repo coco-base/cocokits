@@ -27,12 +27,26 @@ export type AvatarComponentsConfig = Readonly<{
   readonly avatar: {
     readonly size: RootOption<typeof avatarSizeModes>;
     readonly color: RootOption<typeof themeActiveColorModes>;
+    /**
+     * @cckValue circle - A circle.
+     * @cckValue square - A square with rounded corners.
+     */
     readonly shape: RootOption<typeof AVATAR_SHAPES>;
   };
   readonly 'avatar-group': { readonly size: RootOption<typeof avatarGroupSizeModes> };
   readonly 'avatar-label': {
     readonly size: RootOption<typeof avatarLabelSizeModes>;
+    /**
+     * @cckValue left - The avatar is on the left of the text.
+     * @cckValue top - The avatar is above the text.
+     * @cckValue right - The avatar is on the right of the text.
+     * @cckValue bottom - The avatar is below the text.
+     */
     readonly avatarPosition: RootOption<typeof AVATAR_POSITIONS>;
+    /**
+     * @cckValue horizontal - Name and description are side by side.
+     * @cckValue vertical - Name and description are on two lines.
+     */
     readonly labelAlignment: RootOption<typeof LABEL_ALIGNMENTS>;
   };
 }>;

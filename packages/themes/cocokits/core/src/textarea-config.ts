@@ -8,6 +8,13 @@ const TEXTAREA_RESIZES = [true, false, 'vertical', 'horizontal', 'both'] as cons
 /** The options of the Textarea. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type TextareaOptions = Readonly<{
   size: RootOption<typeof textareaSizeModes>;
+  /**
+   * @cckValue true - The user can change the height.
+   * @cckValue false - The user cannot change the size.
+   * @cckValue vertical - The user can change the height.
+   * @cckValue horizontal - The user can change the width.
+   * @cckValue both - The user can change the height and the width.
+   */
   resize: RootOption<typeof TEXTAREA_RESIZES>;
   autoResize: RootOption<typeof BOOLEAN_VALUES>;
 }>;

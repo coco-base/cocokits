@@ -9,6 +9,10 @@ const TIME_PICKER_INDICATORS = ['checkmark', 'none'] as const;
 /** The options of the Time picker. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type TimePickerOptions = Readonly<{
   size: RootOption<typeof timePickerSizeModes>;
+  /**
+   * @cckValue checkmark - A check after the text.
+   * @cckValue none - No mark; the selected option has a fill.
+   */
   indicator: ContentOption<typeof TIME_PICKER_INDICATORS>;
   icons: { readonly triggerIcon: ThemeIconName; readonly optionIndicator: ThemeIconName };
 }>;

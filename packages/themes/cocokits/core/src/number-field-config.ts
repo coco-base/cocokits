@@ -8,6 +8,10 @@ const NUMBER_FIELD_STEPPER_LAYOUTS = ['split', 'stacked'] as const;
 /** The options of the Number field. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type NumberFieldOptions = Readonly<{
   size: RootOption<typeof numberFieldSizeModes>;
+  /**
+   * @cckValue split - One button on each side of the input.
+   * @cckValue stacked - Both buttons at the end of the input, one above the other.
+   */
   stepperLayout: RootOption<typeof NUMBER_FIELD_STEPPER_LAYOUTS>;
 }>;
 

@@ -6,6 +6,10 @@ const COLLAPSIBLE_TOGGLE_POSITIONS = ['after', 'before'] as const;
 
 /** The options of the Collapsible. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type CollapsibleOptions = Readonly<{
+  /**
+   * @cckValue after - The icon follows the label.
+   * @cckValue before - The icon comes before the label.
+   */
   togglePosition: RootOption<typeof COLLAPSIBLE_TOGGLE_POSITIONS>;
   icons: { readonly indicator: ThemeIconName };
 }>;

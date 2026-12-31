@@ -10,8 +10,17 @@ const ACCORDION_TOGGLE_POSITIONS = ['after', 'before'] as const;
 
 /** The options of the Accordion. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type AccordionOptions = Readonly<{
+  /**
+   * @cckValue default - Separate items, each with a border.
+   * @cckValue group - One box with a line between the items.
+   * @cckValue basic - No box; only a line below each item.
+   */
   variant: RootOption<typeof ACCORDION_VARIANTS>;
   size: RootOption<typeof accordionSizeModes>;
+  /**
+   * @cckValue after - The icon follows the label.
+   * @cckValue before - The icon comes before the label.
+   */
   togglePosition: RootOption<typeof ACCORDION_TOGGLE_POSITIONS>;
   hideToggle: RootOption<typeof BOOLEAN_VALUES>;
   icons: { readonly indicator: ThemeIconName };

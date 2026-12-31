@@ -12,6 +12,12 @@ export const BUTTON_VARIANTS = ['primary', 'soft', 'outline', 'basic'] as const;
 
 /** The options of the Button. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type ButtonOptions = Readonly<{
+  /**
+   * @cckValue primary - A full fill.
+   * @cckValue soft - A light fill.
+   * @cckValue outline - A border.
+   * @cckValue basic - Only the text, with no fill and no border at rest.
+   */
   variant: RootOption<typeof BUTTON_VARIANTS>;
   color: RootOption<typeof themeActiveColorModes>;
   size: RootOption<typeof buttonSizeModes>;

@@ -12,6 +12,10 @@ import type { ThemeIconName } from './theme-icons';
 export type CheckboxOptions = Readonly<{
   size: RootOption<typeof checkboxSizeModes>;
   color: RootOption<typeof themeActiveColorModes>;
+  /**
+   * @cckValue after - The label follows the control.
+   * @cckValue before - The label comes before the control.
+   */
   labelPosition: RootOption<typeof LABEL_POSITIONS>;
   icons: { readonly background: ThemeIconName };
 }>;

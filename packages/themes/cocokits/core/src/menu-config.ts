@@ -13,6 +13,10 @@ const MENU_ITEM_PARTS = ['item', 'checkboxItem', 'radioItem', 'subTrigger'] as c
  */
 export type MenuOptions = Readonly<{
   size: Option<typeof menuContentSizeModes, readonly ['content', 'subContent']>;
+  /**
+   * @cckValue default - The text color.
+   * @cckValue danger - The danger color, for an action such as Delete.
+   */
   color: Option<typeof MENU_ITEM_COLORS, typeof MENU_ITEM_PARTS>;
   icons: { readonly itemIndicator: ThemeIconName };
 }>;

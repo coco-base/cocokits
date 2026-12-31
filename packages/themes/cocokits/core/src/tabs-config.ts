@@ -18,9 +18,21 @@ const TABS_DEFAULT_COLOR: ThemeActiveColorMode = 'neutral';
  * signature, which `ThemeConfig` needs.
  */
 export type TabsOptions = Readonly<{
+  /**
+   * @cckValue border - A list with a border.
+   * @cckValue fill - A list with a fill.
+   * @cckValue line - A line below the list.
+   * @cckValue basic - No box around the list; only the selected tab has a fill.
+   */
   variant: RootOption<typeof TABS_VARIANTS>;
   color: RootOption<typeof themeActiveColorModes>;
   size: RootOption<typeof tabsSizeModes>;
+  /**
+   * @cckValue start - The list is at the start.
+   * @cckValue center - The list is in the middle.
+   * @cckValue end - The list is at the end.
+   * @cckValue stretch - The list fills the whole width.
+   */
   headerAlign: RootOption<typeof TABS_HEADER_ALIGNS>;
 }>;
 

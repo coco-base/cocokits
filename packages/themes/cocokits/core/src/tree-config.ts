@@ -9,6 +9,10 @@ const TREE_ITEM_COLORS = ['default', 'danger'] as const;
 /** The options of the Tree. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type TreeOptions = Readonly<{
   size: RootOption<typeof treeSizeModes>;
+  /**
+   * @cckValue default - The text color.
+   * @cckValue danger - The danger color, for an action such as Delete.
+   */
   color: Option<typeof TREE_ITEM_COLORS, readonly ['item']>;
   icons: { readonly itemIndicator: ThemeIconName; readonly itemCheckbox: ThemeIconName };
 }>;

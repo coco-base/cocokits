@@ -9,9 +9,17 @@ const SWITCH_COLORS = ['brand', 'info', 'success', 'warning', 'danger', 'contras
 
 /** The options of the Switch. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type SwitchOptions = Readonly<{
+  /**
+   * @cckValue contained - The thumb is inside the track.
+   * @cckValue rail - The thumb sits on a thin track.
+   */
   variant: RootOption<typeof SWITCH_VARIANTS>;
   size: RootOption<typeof switchSizeModes>;
   color: RootOption<typeof SWITCH_COLORS>;
+  /**
+   * @cckValue after - The label follows the control.
+   * @cckValue before - The label comes before the control.
+   */
   labelPosition: RootOption<typeof LABEL_POSITIONS>;
 }>;
 

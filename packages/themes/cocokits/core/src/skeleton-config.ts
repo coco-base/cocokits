@@ -8,7 +8,17 @@ const SKELETON_ANIMATIONS = ['pulse', 'wave', 'none'] as const;
 
 /** The options of the Skeleton. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type SkeletonOptions = Readonly<{
+  /**
+   * @cckValue text - One line of text.
+   * @cckValue rectangle - A block.
+   * @cckValue circle - A circle.
+   */
   shape: RootOption<typeof SKELETON_SHAPES>;
+  /**
+   * @cckValue pulse - It fades in and out.
+   * @cckValue wave - A light band moves over it.
+   * @cckValue none - It does not move.
+   */
   animation: RootOption<typeof SKELETON_ANIMATIONS>;
 }>;
 

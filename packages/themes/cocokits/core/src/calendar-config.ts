@@ -10,6 +10,9 @@ const CALENDAR_DAY_TONES = ['holiday'] as const;
  * `ThemeConfig` needs.
  */
 export type CalendarOptions = Readonly<{
+  /**
+   * @cckValue holiday - The day has the holiday color.
+   */
   dayTone: OptionalOption<typeof CALENDAR_DAY_TONES, readonly ['cellTrigger']>;
   icons: {
     readonly prevTrigger: ThemeIconName;

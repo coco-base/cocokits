@@ -10,6 +10,11 @@ const ALERT_VARIANTS = ['soft', 'solid', 'outline'] as const;
  * the root. Not an interface: an interface has no index signature, which `ThemeConfig` needs.
  */
 export type AlertOptions = Readonly<{
+  /**
+   * @cckValue soft - A light fill.
+   * @cckValue solid - A full fill.
+   * @cckValue outline - A border and no fill.
+   */
   variant: RootOption<typeof ALERT_VARIANTS>;
   color: RootOption<typeof themeActiveColorModes>;
   size: RootOption<typeof alertSizeModes>;

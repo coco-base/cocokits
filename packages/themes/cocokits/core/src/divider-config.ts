@@ -8,6 +8,11 @@ const DIVIDER_COLORS = ['light', 'default', 'dark'] as const;
 /** The options of the Divider. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type DividerOptions = Readonly<{
   size: RootOption<typeof dividerSizeModes>;
+  /**
+   * @cckValue light - A weak line.
+   * @cckValue default - The normal line.
+   * @cckValue dark - A strong line.
+   */
   color: RootOption<typeof DIVIDER_COLORS>;
 }>;
 

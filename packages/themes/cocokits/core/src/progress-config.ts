@@ -18,10 +18,24 @@ const SHAPE_PARTS = ['root', 'track', 'indicator', 'label', 'value'] as const;
 
 /** The options of the Progress. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type ProgressOptions = Readonly<{
+  /**
+   * @cckValue bar - A bar.
+   * @cckValue circle - A ring; without a value it is a spinner.
+   */
   shape: Option<typeof PROGRESS_SHAPES, typeof SHAPE_PARTS>;
   size: RootOption<typeof progressSizeModes>;
   color: RootOption<typeof PROGRESS_COLORS>;
+  /**
+   * @cckValue loop - Moves at one speed.
+   * @cckValue elastic - Grows and shrinks while it moves.
+   * @cckValue pulse - Fades in place.
+   */
   animation: Option<typeof PROGRESS_ANIMATIONS, readonly ['indicator']>;
+  /**
+   * @cckValue normal - The usual speed of the movement.
+   * @cckValue slow - Slower than normal.
+   * @cckValue fast - Faster than normal.
+   */
   speed: RootOption<typeof progressSpeedModes>;
 }>;
 

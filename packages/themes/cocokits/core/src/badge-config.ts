@@ -11,6 +11,10 @@ const BADGE_VARIANTS = ['rounded', 'rectangle'] as const;
 
 /** The options of the Badge. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type BadgeOptions = Readonly<{
+  /**
+   * @cckValue rounded - Fully round ends.
+   * @cckValue rectangle - Small round corners.
+   */
   variant: RootOption<typeof BADGE_VARIANTS>;
   color: RootOption<typeof themeActiveColorModes>;
   size: RootOption<typeof badgeSizeModes>;

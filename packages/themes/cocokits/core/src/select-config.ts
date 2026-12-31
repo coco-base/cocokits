@@ -9,6 +9,11 @@ const SELECT_INDICATORS = ['checkmark', 'checkbox', 'none'] as const;
 /** The options of the Select. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type SelectOptions = Readonly<{
   size: RootOption<typeof selectSizeModes>;
+  /**
+   * @cckValue checkmark - A check after the text.
+   * @cckValue checkbox - A box before the text.
+   * @cckValue none - No mark; the selected option has a fill.
+   */
   indicator: OptionalOption<typeof SELECT_INDICATORS, readonly ['content']>;
   icons: { readonly dropdownIcon: ThemeIconName; readonly optionIndicator: ThemeIconName };
 }>;

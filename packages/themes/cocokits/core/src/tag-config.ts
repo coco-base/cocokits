@@ -10,6 +10,11 @@ const TAG_VARIANTS = ['soft', 'solid', 'outline'] as const;
  * interface has no index signature, which `ThemeConfig` needs.
  */
 export type TagOptions = Readonly<{
+  /**
+   * @cckValue soft - A light fill.
+   * @cckValue solid - A full fill.
+   * @cckValue outline - A border and no fill.
+   */
   variant: RootOption<typeof TAG_VARIANTS>;
   color: RootOption<typeof themeActiveColorModes>;
   size: RootOption<typeof tagSizeModes>;

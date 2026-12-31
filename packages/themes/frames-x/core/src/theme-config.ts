@@ -17,6 +17,10 @@ export interface FramesThemeConfig extends ThemeConfig {
   readonly name: 'frames-x';
   readonly components: {
     readonly button: {
+      /**
+       * @cckValue solid - A full fill.
+       * @cckValue outline - A border.
+       */
       readonly variant: RootOption<typeof BUTTON_VARIANTS>;
     };
   };

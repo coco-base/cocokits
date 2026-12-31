@@ -12,7 +12,17 @@ const DIALOG_SIZES: readonly [...typeof dialogContentSizeModes, 'full'] = [...di
 
 /** The options of the Dialog: each is set on the themed root and drawn on the part named by `partNames`. */
 export type DialogOptions = Readonly<{
+  /**
+   * @cckValue full - Covers the whole screen.
+   */
   size: ContentOption<typeof DIALOG_SIZES>;
+  /**
+   * @cckValue center - The middle of the screen.
+   * @cckValue start - A panel at the start edge of the screen.
+   * @cckValue end - A panel at the end edge of the screen.
+   * @cckValue top - A panel at the top edge of the screen.
+   * @cckValue bottom - A panel at the bottom edge of the screen.
+   */
   placement: ContentOption<typeof DIALOG_PLACEMENTS>;
   headerDivider: Option<typeof BOOLEAN_VALUES, readonly ['header']>;
   footerDivider: Option<typeof BOOLEAN_VALUES, readonly ['footer']>;

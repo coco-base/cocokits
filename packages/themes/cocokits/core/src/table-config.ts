@@ -14,6 +14,11 @@ const TABLE_ROW_COLORS = ['success', 'warning', 'danger'] as const;
  */
 export type TableOptions = Readonly<{
   size: RootOption<typeof tableSizeModes>;
+  /**
+   * @cckValue rows - Lines between the rows.
+   * @cckValue full - Lines between the rows and between the columns.
+   * @cckValue none - No lines.
+   */
   gridLines: RootOption<typeof TABLE_GRID_LINES>;
   hoverEffect: RootOption<typeof BOOLEAN_VALUES>;
   striped: RootOption<typeof BOOLEAN_VALUES>;
@@ -21,6 +26,11 @@ export type TableOptions = Readonly<{
   stickyFooter: RootOption<typeof BOOLEAN_VALUES>;
   stickyFirstColumn: RootOption<typeof BOOLEAN_VALUES>;
   stickyLastColumn: RootOption<typeof BOOLEAN_VALUES>;
+  /**
+   * @cckValue success - A light fill in the success color.
+   * @cckValue warning - A light fill in the warning color.
+   * @cckValue danger - A light fill in the danger color.
+   */
   color: OptionalOption<typeof TABLE_ROW_COLORS, readonly ['row']>;
   icons: { readonly sortIndicator: ThemeIconName; readonly expandTrigger: ThemeIconName };
 }>;

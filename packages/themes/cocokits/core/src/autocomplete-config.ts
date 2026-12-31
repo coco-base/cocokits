@@ -8,6 +8,11 @@ const AUTOCOMPLETE_INDICATORS = ['checkmark', 'checkbox', 'none'] as const;
 /** The options of the Autocomplete. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type AutocompleteOptions = Readonly<{
   size: Option<typeof autocompleteInputSizeModes, readonly ['input']>;
+  /**
+   * @cckValue checkmark - A check after the text.
+   * @cckValue checkbox - A box before the text.
+   * @cckValue none - No mark; the selected option has a fill.
+   */
   indicator: OptionalOption<typeof AUTOCOMPLETE_INDICATORS, readonly ['content']>;
   icons: { readonly clear: ThemeIconName; readonly optionIndicator: ThemeIconName };
 }>;

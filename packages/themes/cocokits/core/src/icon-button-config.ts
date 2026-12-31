@@ -10,6 +10,12 @@ import {
 
 /** The options of the Icon Button. Not an interface: an interface has no index signature, which `ThemeConfig` needs. */
 export type IconButtonOptions = Readonly<{
+  /**
+   * @cckValue primary - A full fill.
+   * @cckValue soft - A light fill.
+   * @cckValue outline - A border.
+   * @cckValue basic - Only the icon, with no fill and no border at rest.
+   */
   variant: RootOption<typeof BUTTON_VARIANTS>;
   color: RootOption<typeof themeActiveColorModes>;
   size: RootOption<typeof iconButtonSizeModes>;

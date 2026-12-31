@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadBuiltModule } from '../load-module';
+import { posix } from '../posix-path';
 import type { JsonFile } from '../write-json';
 import { themeSourceFiles } from './theme-sources';
+import { withValueTexts } from './theme-value-texts';
 
 type Fields = Record<string, unknown>;
 
@@ -118,25 +120,25 @@ export function modeCollectionsOf(exported: Fields, entry: string): unknown[] {
 }
 
 /** The options of every component, without the part icons (`icons` is no option and stays out of `theme.json`). */
-function optionsOnly(components: Fields): Fields {
+function optionsOnly(components: Fields): Parameters<typeof withValueTexts>[0] {
   return Object.fromEntries(
     Object.entries(components).map(([component, options]) => [
       component,
       Object.fromEntries(Object.entries(options as Fields).filter(([name]) => name !== 'icons')),
     ]),
-  );
+  ) as Parameters<typeof withValueTexts>[0];
 }
 
 /**
  * `ThemeDocData` of a theme: the options of its built `ThemeConfig` (never its part icons) and its `modeCollections`,
- * all from its built entry, and the source file of each theme component per framework (`sourceFiles`).
+ * all from its built entry, the text of each option value from its declaration file (`valueTexts`), and the source file of each theme component per framework (`sourceFiles`).
  *
  * @param root - The workspace root.
  * @param projectRoot - The absolute folder of the theme core package.
  */
 export function themeDocsData(root: string, projectRoot: string): JsonFile[] {
   const packageJson = JSON.parse(readFileSync(join(projectRoot, 'package.json'), 'utf8')) as {
-    exports?: Record<string, { default?: string } | string>;
+    exports?: Record<string, { types?: string; default?: string } | string>;
   };
   const entry = packageJson.exports?.['.'];
   const file = typeof entry === 'string' ? entry : entry?.default;
@@ -144,13 +146,16 @@ export function themeDocsData(root: string, projectRoot: string): JsonFile[] {
   const exported = loadBuiltModule(root, join(projectRoot, file), 'run the build first');
   const config = themeConfigOf(exported, file);
   const modeCollections = modeCollectionsOf(exported, file);
+  const types = typeof entry === 'string' ? undefined : entry?.types;
+  const typesFile = types === undefined ? undefined : posix(join(projectRoot, types));
+  const configName = Object.keys(exported).find((name) => exported[name] === config) ?? '';
   return [
     {
       name: 'theme.json',
       data: {
         kind: 'theme',
         name: config.name,
-        components: optionsOnly(config.components),
+        components: withValueTexts(optionsOnly(config.components), typesFile, configName),
         modeCollections,
         sourceFiles: themeSourceFiles(root, projectRoot, Object.keys(config.components)),
       },
