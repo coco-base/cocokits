@@ -29,7 +29,7 @@ export type SelectOpenReason = 'trigger' | 'escape' | 'outside-press' | 'select'
  */
 export type SelectValueReason = 'user' | 'form-reset';
 
-/** The side of the trigger (or field box) the list sits on. `start` and `end` follow the direction. */
+/** The side of the trigger (or field box) the list sits on. `left` and `right` are physical. */
 export type SelectSide = OverlaySide;
 
 /** How the list lines up along the anchor's edge. */

@@ -4,7 +4,7 @@ import { createMenuContentKeyDown, createMenuTriggerKeyDown } from './menu-keybo
 import { getMenuItemContentParts } from './menu-parts';
 import { getMenuSubTriggerProps } from './menu-sub';
 import { menuAnatomy } from './menu.anatomy';
-import type { MenuEvent, MenuParts, MenuState, MenuTransition } from './menu.types';
+import type { MenuEvent, MenuParts, MenuSide, MenuState, MenuTransition } from './menu.types';
 
 /**
  * Decides the open change an event asks for. Pure. Only the trigger events act while the menu is closed.
@@ -24,6 +24,12 @@ export function transitionMenu(state: MenuState, event: MenuEvent): MenuTransiti
   if (event.type === 'CONTENT.DISMISS') return { open: false, reason: event.reason };
   if (event.type === 'ITEM.RUN') return event.disabled || event.prevented ? null : { open: false, reason: 'item' };
   return null;
+}
+
+/** The side in `data-side`. A submenu below its sub-trigger opens past the end edge of it, so it says that side. */
+function resolveMenuSide({ side = 'bottom', sub, dir }: MenuState): MenuSide {
+  if (sub !== true || side !== 'bottom') return side;
+  return dir === 'rtl' ? 'left' : 'right';
 }
 
 /**
@@ -62,7 +68,7 @@ export function getMenuProps(state: MenuState, send: (event: MenuEvent) => void)
       tabIndex: -1,
       'aria-labelledby': state.named ? undefined : triggerId,
       'data-state': dataState,
-      'data-side': state.side ?? 'bottom',
+      'data-side': resolveMenuSide(state),
       'data-align': state.align ?? 'start',
       onKeyDown: createMenuContentKeyDown(state, send),
     },

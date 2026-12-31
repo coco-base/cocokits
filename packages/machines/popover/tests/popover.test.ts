@@ -58,8 +58,8 @@ describe('content', () => {
 
   it('renders the resolved side and align, defaulting to bottom and center', () => {
     expect(getPopoverProps(open, vi.fn()).content).toMatchObject({ 'data-side': 'bottom', 'data-align': 'center' });
-    expect(getPopoverProps({ ...open, side: 'end', align: 'start' }, vi.fn()).content).toMatchObject({
-      'data-side': 'end',
+    expect(getPopoverProps({ ...open, side: 'right', align: 'start' }, vi.fn()).content).toMatchObject({
+      'data-side': 'right',
       'data-align': 'start',
     });
   });

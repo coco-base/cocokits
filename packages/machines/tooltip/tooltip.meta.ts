@@ -18,13 +18,13 @@ export const tooltipMeta: ComponentMeta<'root' | 'trigger' | 'content' | 'title'
         "Always set: `open` while the tooltip is shown, `closed` otherwise. Not written on an element that is also a Menu, sub-menu, Popover or Dialog trigger: there the overlay trigger's `data-state` stays.",
     },
     'data-side': {
-      values: ['top', 'bottom', 'start', 'end'],
+      values: ['top', 'bottom', 'left', 'right'],
       default: 'top',
       setWhen:
         'Always set: the side of the trigger the content sits on, the `side` asked for until positioning flips the content to fit.',
     },
     'data-align': {
-      values: ['start', 'center', 'end'],
+      values: ['start', 'center', 'end', 'stretch'],
       default: 'center',
       setWhen:
         'Always set: how the content lines up with the trigger, the `align` asked for until positioning shifts the content to fit.',

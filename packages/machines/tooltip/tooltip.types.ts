@@ -24,7 +24,7 @@ export type TooltipChangeReason =
  */
 export type TooltipDescription = 'described' | 'suppressed' | 'none';
 
-/** The side of the trigger the content sits on. `start` and `end` follow the direction. */
+/** The side of the trigger the content sits on. `left` and `right` are physical. */
 export type TooltipSide = OverlaySide;
 
 /** How the content lines up along the trigger's edge. */

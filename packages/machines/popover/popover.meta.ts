@@ -24,13 +24,13 @@ export const popoverMeta: ComponentMeta<
       setWhen: 'Always set: `open` while the popover is open, `closed` otherwise.',
     },
     'data-side': {
-      values: ['top', 'bottom', 'start', 'end'],
+      values: ['top', 'bottom', 'left', 'right'],
       default: 'bottom',
       setWhen:
         'Always set: the side of the anchor the content sits on, the `side` asked for until positioning flips the content to fit.',
     },
     'data-align': {
-      values: ['start', 'center', 'end'],
+      values: ['start', 'center', 'end', 'stretch'],
       default: 'center',
       setWhen:
         'Always set: how the content lines up with the anchor, the `align` asked for until positioning shifts the content to fit.',

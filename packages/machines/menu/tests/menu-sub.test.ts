@@ -108,7 +108,7 @@ describe('sub-trigger props (menu-07)', () => {
 describe('sub-content props (menu-07)', () => {
   it('is a menu named by the sub-trigger, with the sub-content class and the placement', () => {
     const { content } = getMenuProps(
-      base({ id: 's1', open: true, sub: true, triggerId: 'sub-trigger-id', side: 'start', align: 'end' }),
+      base({ id: 's1', open: true, sub: true, triggerId: 'sub-trigger-id', side: 'left', align: 'end' }),
       vi.fn(),
     );
     expect(content).toMatchObject({
@@ -117,10 +117,22 @@ describe('sub-content props (menu-07)', () => {
       id: 's1-content',
       'aria-labelledby': 'sub-trigger-id',
       'data-state': 'open',
-      'data-side': 'start',
+      'data-side': 'left',
       'data-align': 'end',
     });
     expect(dataKeys(content)).toEqual([...menuMeta.dataAttrs.subContent].sort());
+  });
+
+  it.each([
+    { dir: 'ltr', side: undefined, expected: 'right' },
+    { dir: 'ltr', side: 'bottom', expected: 'right' },
+    { dir: 'ltr', side: 'left', expected: 'left' },
+    { dir: 'rtl', side: 'bottom', expected: 'left' },
+    { dir: 'rtl', side: 'right', expected: 'right' },
+    { dir: 'rtl', side: 'top', expected: 'top' },
+  ] as const)('says $expected in data-side for $side in $dir', ({ dir, side, expected }) => {
+    const { content } = getMenuProps(base({ open: true, sub: true, side, dir }), vi.fn());
+    expect(content['data-side']).toBe(expected);
   });
 
   it('keeps the content class for a menu that is not a submenu', () => {
@@ -303,21 +315,25 @@ describe('submenu keys (menu-07)', () => {
 
 describe('submenu placement (menu-07)', () => {
   it('puts the top-start corner of the content at the bottom-end corner of the sub-trigger', () => {
-    expect(getMenuSubPlacement(180)).toEqual({
+    expect(getMenuSubPlacement(180, 'ltr')).toEqual({
       side: 'bottom',
       align: 'start',
       alignOffset: 180,
-      fallbackSides: ['start', 'top'],
+      fallbackSides: ['left', 'top'],
       prioritizePosition: true,
     });
   });
 
+  it('flips to the right side first in rtl, where it opens to the left', () => {
+    expect(getMenuSubPlacement(180, 'rtl').fallbackSides).toEqual(['right', 'top']);
+  });
+
   it('flips before it shifts, so a submenu with no room at the end never slides onto its parent', () => {
-    expect(getMenuSubPlacement(220).prioritizePosition).toBe(true);
+    expect(getMenuSubPlacement(220, 'ltr').prioritizePosition).toBe(true);
   });
 
   it('moves the content by the width of the sub-trigger, whatever it is', () => {
-    expect(getMenuSubPlacement(0).alignOffset).toBe(0);
-    expect(getMenuSubPlacement(96.5).alignOffset).toBe(96.5);
+    expect(getMenuSubPlacement(0, 'ltr').alignOffset).toBe(0);
+    expect(getMenuSubPlacement(96.5, 'rtl').alignOffset).toBe(96.5);
   });
 });

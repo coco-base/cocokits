@@ -21,13 +21,13 @@ const attrDetails: Readonly<Record<string, DataAttrDetail>> = {
     setWhen: 'A range picker only: which date the field holds.',
   },
   'data-side': {
-    values: ['top', 'bottom', 'start', 'end'],
+    values: ['top', 'bottom', 'left', 'right'],
     default: 'bottom',
     setWhen:
       'Always set on the content: the side of the trigger the popup sits on, the `side` asked for until positioning flips it to fit.',
   },
   'data-align': {
-    values: ['start', 'center', 'end'],
+    values: ['start', 'center', 'end', 'stretch'],
     default: 'start',
     setWhen:
       'Always set on the content: how the popup lines up with the picker, the `align` asked for until positioning shifts it to fit.',

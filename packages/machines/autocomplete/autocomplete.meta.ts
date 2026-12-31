@@ -46,13 +46,13 @@ export const autocompleteMeta: ComponentMeta<
     'data-required': { setWhen: 'The input is required.' },
     'data-invalid': { setWhen: 'The input is invalid, also before any error shows.' },
     'data-side': {
-      values: ['top', 'bottom', 'start', 'end'],
+      values: ['top', 'bottom', 'left', 'right'],
       default: 'bottom',
       setWhen:
         'Always set: the side of the input the content sits on, the `side` asked for until positioning flips the content to fit.',
     },
     'data-align': {
-      values: ['start', 'center', 'end'],
+      values: ['start', 'center', 'end', 'stretch'],
       default: 'start',
       setWhen:
         'Always set: how the content lines up with the input, the `align` asked for until positioning shifts the content to fit.',
