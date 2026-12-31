@@ -70,10 +70,10 @@ describe('Autocomplete native participation', () => {
     expect(dataOf(handler, 1).has('fruit')).toBe(false);
   });
 
-  it('submits the typed text as the value with requireSelection off', async () => {
+  it('submits the typed text as the value', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const handler = submitHandler();
-    const { container } = mountView(inForm(handler, { name: 'fruit', requireSelection: false }));
+    const { container } = mountView(inForm(handler, { name: 'fruit' }));
     await user.click(input());
     await user.keyboard('Kiwi');
     formOf(container).requestSubmit();

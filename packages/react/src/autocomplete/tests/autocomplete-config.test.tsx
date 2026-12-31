@@ -39,31 +39,31 @@ function Tree({ levels, children }: { readonly levels: Levels; readonly children
 
 describe('Autocomplete config: requireSelection', () => {
   const rows: readonly { readonly name: string; readonly levels: Levels; readonly kept: boolean }[] = [
-    { name: 'the built-in default (true)', levels: {}, kept: false },
-    { name: 'the app-wide key', levels: { app: { requireSelection: false } }, kept: true },
+    { name: 'the built-in default (false)', levels: {}, kept: true },
+    { name: 'the app-wide key', levels: { app: { requireSelection: true } }, kept: false },
     {
       name: 'a provider over the app-wide key',
-      levels: { app: { requireSelection: false }, nearest: { requireSelection: true } },
-      kept: false,
+      levels: { app: { requireSelection: true }, nearest: { requireSelection: false } },
+      kept: true,
     },
     {
       name: 'the nearest provider over an outer one',
-      levels: { outer: { requireSelection: true }, nearest: { requireSelection: false } },
-      kept: true,
+      levels: { outer: { requireSelection: false }, nearest: { requireSelection: true } },
+      kept: false,
     },
     {
       name: 'an outer provider that the nearest leaves out',
-      levels: { outer: { requireSelection: false }, nearest: {} },
-      kept: true,
+      levels: { outer: { requireSelection: true }, nearest: {} },
+      kept: false,
     },
     {
       name: 'the instance over every level',
       levels: {
-        app: { requireSelection: true },
-        nearest: { requireSelection: true },
-        instance: { requireSelection: false },
+        app: { requireSelection: false },
+        nearest: { requireSelection: false },
+        instance: { requireSelection: true },
       },
-      kept: true,
+      kept: false,
     },
   ];
 

@@ -11,8 +11,10 @@ export interface AutocompleteTransitionEffects<T> {
   readonly highlight: (key: string | undefined) => void;
   /** Scrolls the highlighted option into view. */
   readonly reveal: () => void;
-  /** Sets the text typed since the list opened (`''` when the list closes). */
+  /** Sets the text typed since the list opened. */
   readonly query: (text: string) => void;
+  /** Sets the typed texts among the values. */
+  readonly typed: (texts: readonly string[]) => void;
   /** Moves the DOM focus into the input. */
   readonly focus: () => void;
 }
@@ -48,5 +50,6 @@ export function applyAutocompleteTransition<T>(
   if (next.highlight !== undefined) effects.highlight(next.highlight ?? undefined);
   if (next.reveal) effects.reveal();
   if (next.query !== undefined) effects.query(next.query);
+  if (next.typed !== undefined) effects.typed(next.typed);
   if (next.focus === 'input') effects.focus();
 }

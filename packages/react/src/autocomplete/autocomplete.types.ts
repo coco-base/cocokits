@@ -12,7 +12,7 @@ export type { AutocompleteLabels, AutocompleteOptionConfig };
  * Why the value changed.
  *
  * @cckValue option - The user chose or toggled an option.
- * @cckValue input - The user typed: free text with `requireSelection` off, or an emptied text.
+ * @cckValue input - The user typed: the text is the value, or names an option, or was emptied.
  * @cckValue clear - The user pressed the clear part.
  * @cckValue form-reset - The owner form was reset.
  */
@@ -23,11 +23,15 @@ export type AutocompleteChangeDetails = ChangeDetails<AutocompleteChangeReason>;
 
 /**
  * The value of an Autocomplete. A single one holds a `T`, or `null` for nothing. One with `multiple` holds a list of `T`.
+ * A text the user typed is a value too, so a `string` joins the type unless `requireSelection` is `true`.
  *
  * @typeParam T - The type of the value of an option. The default is `string`.
  * @typeParam M - Whether the Autocomplete is `multiple`: the type of the `multiple` prop. `true` makes the value a list.
+ * @typeParam R - Whether the value must be an option: the type of the `requireSelection` prop. Without `true` the value can be a typed text.
  */
-export type AutocompleteValueOf<T = string, M extends boolean = false> = M extends true ? readonly T[] : T | null;
+export type AutocompleteValueOf<T = string, M extends boolean = false, R extends boolean = false> = M extends true
+  ? readonly (R extends true ? T : T | string)[]
+  : (R extends true ? T : T | string) | null;
 
 /**
  * The props that the function form of `render` receives: the native props merged with the props of the part. Pass all of them, `ref` included, to one element.
@@ -58,8 +62,9 @@ export interface AutocompletePart<P> {
  *
  * @typeParam T - The type of an option's value. Defaults to `string`.
  * @typeParam M - The type of `multiple`: `true` makes the value a list. Defaults to `false`.
+ * @typeParam R - The type of `requireSelection`: `true` takes the typed text out of the value type. Defaults to `false`.
  */
-export interface AutocompleteRootProps<T = string, M extends boolean = false> {
+export interface AutocompleteRootProps<T = string, M extends boolean = false, R extends boolean = false> {
   /**
    * The input and the list: an `Autocomplete.Input`, an optional `Autocomplete.Clear` and an `Autocomplete.Content`. When not set, nothing shows.
    *
@@ -83,18 +88,18 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false> {
    * </Autocomplete.Root>
    * @cckSemantic autocomplete.value
    */
-  readonly value?: AutocompleteValueOf<T, M> | undefined;
+  readonly value?: AutocompleteValueOf<T, M, R> | undefined;
   /**
    * The start value of an Autocomplete that you do not control with `value`.
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
    * @defaultValue null (an empty list with `multiple`)
    */
-  readonly defaultValue?: AutocompleteValueOf<T, M> | undefined;
+  readonly defaultValue?: AutocompleteValueOf<T, M, R> | undefined;
   /**
    * Called after the user changes the value, and after a form reset. It receives the new value and the details: the `reason` and the `event` behind the change. It is never called when you change `value` yourself.
    *
-   * The `reason` tells a choice (`'option'`), typing (`'input'`), the clear part (`'clear'`) and a form reset (`'form-reset'`) apart. With `multiple`, the new value is a list.
+   * The `reason` tells a choice (`'option'`), typing (`'input'`, also when the text names an option), the clear part (`'clear'`) and a form reset (`'form-reset'`) apart. With `multiple`, the new value is a list.
    *
    * @example
    * <Autocomplete.Root onValueChange={(value, details) => console.log(value, details.reason)}>
@@ -103,7 +108,8 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false> {
    * @cckSemantic autocomplete.valueChange
    * @cckParity The change callback of this component.
    */
-  readonly onValueChange?: ((value: AutocompleteValueOf<T, M>, details: AutocompleteChangeDetails) => void) | undefined;
+  readonly onValueChange?:
+    ((value: AutocompleteValueOf<T, M, R>, details: AutocompleteChangeDetails) => void) | undefined;
   /**
    * The text of the input. Setting it makes the text controlled, which is what a search against a server needs. When not set, the text starts as `defaultInputValue`, else as the label of the value, and the Autocomplete keeps it.
    *
@@ -127,7 +133,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false> {
    * Called after the user changes the text of the input. It is never called when you change `inputValue` yourself.
    *
    * @remarks
-   * The text changes by typing, by a choice, by the clear part, or when the list closes without a choice.
+   * The text changes by typing, by a choice, by the clear part, or when the list closes.
    *
    * @example
    * <Autocomplete.Root onInputValueChange={(text) => search(text)}>
@@ -183,21 +189,23 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false> {
    */
   readonly multiple?: M | undefined;
   /**
-   * Whether the text of the input must match an option. When it is on, typing does not change the value. When it is off, the typed text is the value.
+   * Whether the value must be one of the options. By default a text that is no option is a value too. The value is then that text as a string, and it stays in the input.
    *
-   * When not set, the value of the nearest `AutocompleteConfigProvider`, then of the app-wide `autocomplete` config, then `true`.
+   * When not set, the value of the nearest `AutocompleteConfigProvider`, then of the app-wide `autocomplete` config, then `false`.
    *
    * @remarks
-   * With it on, a list that closes without a choice puts the label of the value back in the input.
+   * When the user leaves the input or presses Enter with no option highlighted, the typed text becomes the option with that text. Upper and lower case do not matter. When no option has the text, it stays as typed. With `multiple` it is added to the list.
+   *
+   * With `requireSelection`, typing does not change the value. A list that closes without a choice puts the label of the value back in the input.
    *
    * @example
-   * <Autocomplete.Root<string> requireSelection={false}>
+   * <Autocomplete.Root requireSelection>
    *   ...
    * </Autocomplete.Root>
    * @cckSemantic autocomplete.requireSelection
-   * @defaultValue true
+   * @defaultValue false
    */
-  readonly requireSelection?: boolean | undefined;
+  readonly requireSelection?: R | undefined;
   /**
    * Whether the first enabled option that matches is highlighted when the list opens and after each change of the text. When not set, no option is highlighted until a key or the pointer moves to one.
    * When not set, the value of the nearest `AutocompleteConfigProvider`, then of the app-wide `autocomplete` config, then `false`.
@@ -235,7 +243,10 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false> {
    */
   readonly isItemEqualToValue?: ((itemValue: T, value: T) => boolean) | undefined;
   /**
-   * A function that turns a value into the text of the input. The text of a value is never read from its option, because the options are not in the page while the list is closed. When not set, the text is `String(value)`.
+   * A function that turns a value into the text of the input. The text of a value is never read from its option, because the options are not in the page while the list is closed. When not set, the text is `String(value)`. A typed text is its own text.
+   *
+   * @remarks
+   * A value you set yourself can be a typed text, for example from a saved form. The function can get that string. When it gives no text for it, the string itself is shown.
    *
    * @example
    * <Autocomplete.Root itemToStringLabel={(user) => user.name}>
@@ -247,7 +258,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false> {
    */
   readonly itemToStringLabel?: ((value: T) => string) | undefined;
   /**
-   * A function that turns a value into the text that the hidden form input sends. When not set, the value is turned into text with `String`.
+   * A function that turns a value into the text that the hidden form input sends. When not set, the value is turned into text with `String`. A typed text is sent as it is.
    *
    * @example
    * <Autocomplete.Root name="user" itemToStringValue={(user) => String(user.id)}>
@@ -332,8 +343,10 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false> {
   readonly form?: string | undefined;
 }
 
-/** The {@link AutocompleteRoot}: a generic function component, `Autocomplete.Root<T, M>`, with its `displayName`. */
+/** The {@link AutocompleteRoot}: a generic function component, `Autocomplete.Root<T, M, R>`, with its `displayName`. */
 export interface AutocompleteRootComponent {
-  <T = string, M extends boolean = false>(props: AutocompleteRootProps<T, M>): ReactElement;
+  <T = string, M extends boolean = false, R extends boolean = boolean>(
+    props: AutocompleteRootProps<T, M, R>,
+  ): ReactElement;
   displayName: string;
 }

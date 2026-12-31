@@ -7,7 +7,8 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
-import { sortByDomOrderOf } from '@cocokits/angular-core';
+import { checkNameWhenAttached, sortByDomOrderOf } from '@cocokits/angular-core';
+import { hasAccessibleName } from '@cocokits/utils';
 import type { AutocompleteLink, AutocompleteOptionRegistration } from './autocomplete-types';
 
 /** The link a panel keeps to the input that owns it. @internal */
@@ -96,6 +97,25 @@ export function linkPanel(panel: Signal<AutocompletePanelLink>, link: Autocomple
       current._link.update((candidate) => (candidate === link ? null : candidate));
     });
   });
+}
+
+/**
+ * Warns in development about an input without an accessible name. Call it in an injection context.
+ *
+ * @param element - The input.
+ * @internal
+ */
+export function warnWithoutName(element: HTMLElement): void {
+  checkNameWhenAttached(
+    () => element,
+    (input) => {
+      if (hasAccessibleName(input)) return;
+      console.warn(
+        'CocoKits: an Autocomplete has no accessible name. Add a <label cckLabel> with text to its FormField, ' +
+          'or an aria-label, or an aria-labelledby that points to an element with text, to the input.',
+      );
+    },
+  );
 }
 
 /**

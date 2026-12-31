@@ -24,9 +24,14 @@ export type AutocompleteIndicator = AutocompleteOptions['indicator']['values'][n
  *
  * @typeParam T - The type of an option's value. Defaults to `string`.
  * @typeParam M - The type of `multiple`: `true` makes the value a list. Defaults to `false`.
+ * @typeParam R - The type of `requireSelection`: `true` takes the typed text out of the value type. Defaults to `false`.
  * @cckPart root
  */
-export interface AutocompleteRootProps<T = string, M extends boolean = false> extends BaseAutocompleteRootProps<T, M> {
+export interface AutocompleteRootProps<
+  T = string,
+  M extends boolean = false,
+  R extends boolean = false,
+> extends BaseAutocompleteRootProps<T, M, R> {
   /**
    * Height, padding and text of the input. Inside a `FormField` it takes the size of the field.
    */

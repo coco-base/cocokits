@@ -78,7 +78,9 @@ function useNameWarning(inputRef: RefObject<HTMLElement | null>, inField: boolea
   }, [inputRef, inField, hosted]);
 }
 
-function AutocompleteRootImpl<T = string, M extends boolean = false>(props: AutocompleteRootProps<T, M>): ReactElement {
+function AutocompleteRootImpl<T = string, M extends boolean = false, R extends boolean = boolean>(
+  props: AutocompleteRootProps<T, M, R>,
+): ReactElement {
   const { multiple, filter, itemToStringLabel, itemToStringValue, isItemEqualToValue, children } = props;
   const { disabled, readOnly, required, invalid, touched, dirty, submitted, name, form } = props;
   const { host, slot: hostSlot, hostedRef, highlightRef } = useAutocompleteHost(props);
@@ -94,8 +96,11 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
     labels: props.labels,
     optionConfig: props.optionConfig as AutocompleteRootProps['optionConfig'],
   });
-  const labelOf = (value: T): string => autocompleteValueText<T>({ itemToStringLabel }, value);
-  const model = useAutocompleteModel<T, M>(props, labelOf);
+  // The typed texts among the values: the functions of the author never get them.
+  const [typed, setTyped] = useState<readonly string[]>([]);
+  const labelOf = (value: T): string =>
+    autocompleteValueText<T>({ itemToStringLabel, requireSelection: config.requireSelection, typed }, value);
+  const model = useAutocompleteModel<T, M, R>(props, labelOf);
   const [input, setInput] = useState<HTMLInputElement | null>(null);
   const [inputAria, setInputAriaState] = useState<AutocompleteInputAria>(NO_ARIA);
   // The browser's message after a blocked submit; the input takes the focus then, which hides its bubble.
@@ -123,6 +128,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
     onReset: (event) => {
       setTouched(false);
       setDirty(false);
+      setTyped([]);
       setBlockedMessage(null);
       // The list restores its own value and text; the suggestions close.
       if (hostedRef.current) {
@@ -157,6 +163,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
     value: model.value,
     multiple: isMultiple,
     requireSelection: config.requireSelection,
+    typed,
     autoHighlight: config.autoHighlight,
     isItemEqual: same,
     itemToStringLabel,
@@ -217,6 +224,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
             highlight: setHighlight,
             reveal,
             query: setQuery,
+            typed: setTyped,
             focus: () => {
               inputRef.current?.focus();
             },
@@ -232,10 +240,11 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
     [begin, setHighlight, reveal],
   );
 
-  // A list that closes from outside (a controlled `open`) clears the query too.
+  // The query goes once the list is gone: before that the options must not change.
+  const { mounted } = presence;
   useIsomorphicLayoutEffect(() => {
-    if (!isOpen) setQuery('');
-  }, [isOpen]);
+    if (!isOpen && !mounted) setQuery('');
+  }, [isOpen, mounted]);
 
   // A value that changes from outside (a controlled `value`) moves the text to its label; nobody is told. A value the
   // user set has moved the text already.
@@ -318,7 +327,10 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
     layerActiveRef,
     registerEmpty,
     optionDisabled: (value) =>
-      (config.optionConfig as AutocompleteRootProps<T>['optionConfig'])?.({ value, label: labelOf(value) }).disabled,
+      (config.optionConfig as AutocompleteRootProps<T>['optionConfig'])?.({
+        value,
+        label: autocompleteValueText<T>({ itemToStringLabel }, value),
+      }).disabled,
     groupItemKeys: registry.groupItemKeys,
     registerItem: registry.registerItem,
   };
@@ -344,7 +356,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
  *
  * Write the parts inside it: an `Autocomplete.Input`, an optional `Autocomplete.Clear` and an `Autocomplete.Content` with `Autocomplete.Item` elements. The options mount with the list, so the list renders nothing while closed, on the server and in the first client render. The text of a value comes from `itemToStringLabel`, else `String(value)`, never from an option.
  *
- * The value is a `T` or `null`, or a list of `T` with `multiple`. Control it with `value` and `onValueChange`, or leave it uncontrolled and set `defaultValue`. The text is its own state: control it with `inputValue` and `onInputValueChange`.
+ * The value is a `T` or `null`, or a list of `T` with `multiple`. A text the user typed that is no option is a value too, as a string. Set `requireSelection` to take options only. Control it with `value` and `onValueChange`, or leave it uncontrolled and set `defaultValue`. The text is its own state: control it with `inputValue` and `onInputValueChange`.
  *
  * With `name` or `required`, the Autocomplete renders hidden native inputs. Then `FormData`, constraint validation, `form` and a form reset work. The visible input never has a `name`.
  *
@@ -372,6 +384,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false>(props: Auto
  * </Autocomplete.Root>
  * @typeParam T - The type of the value of an option. The default is `string`.
  * @typeParam M - The type of `multiple`. `true` makes the value a list. The default is `false`.
+ * @typeParam R - The type of `requireSelection`. `true` takes the typed text out of the type of the value. The default is `boolean`.
  * @cckPart root
  * @param props - The Root props.
  * @returns The parts, the hidden inputs and the message of a blocked submit.

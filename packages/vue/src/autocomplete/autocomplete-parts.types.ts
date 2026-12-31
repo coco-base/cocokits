@@ -60,7 +60,10 @@ export interface AutocompleteInputProps<T = string> extends AutocompletePartProp
    */
   readonly modelModifiers?: Record<string, true> | undefined;
   /**
-   * A function that turns a value into the text of the input. The text of a value is never read from its option, because the options are not in the page while the list is closed. When not set, the text is `String(value)`.
+   * A function that turns a value into the text of the input. The text of a value is never read from its option, because the options are not in the page while the list is closed. When not set, the text is `String(value)`. A typed text is its own text.
+   *
+   * @remarks
+   * A value you set yourself can be a typed text, for example from a saved form. The function can get that string. When it gives no text for it, the string itself is shown.
    *
    * @example
    * <AutocompleteInput :display-value="(user) => user.name" aria-label="User" />

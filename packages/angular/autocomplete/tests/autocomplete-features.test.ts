@@ -118,11 +118,11 @@ describe('Autocomplete features', () => {
     expect(input().hasAttribute('aria-activedescendant')).toBe(false);
   });
 
-  it('takes the typed text as the value when requireSelection is off', async () => {
+  it('takes the typed text as the value', async () => {
     const user = userEvent.setup();
     const { fixture } = await render(
       `<input [cckAutocomplete]="auto" aria-label="Mail" [(value)]="value" />
-       <cck-autocomplete #auto="cckAutocomplete" [requireSelection]="false">${options}</cck-autocomplete>`,
+       <cck-autocomplete #auto="cckAutocomplete">${options}</cck-autocomplete>`,
       { imports, componentProperties: { value: null as string | null } },
     );
     await user.type(input(), 'me@x');

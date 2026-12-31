@@ -5,7 +5,7 @@ import type { AutocompleteRootProps } from './autocomplete.types';
  * not set. The keys are props of `Autocomplete.Root` and mean the same there.
  */
 export type AutocompleteConfig = Pick<
-  AutocompleteRootProps,
+  AutocompleteRootProps<string, false, boolean>,
   'requireSelection' | 'autoHighlight' | 'labels' | 'optionConfig'
 >;
 

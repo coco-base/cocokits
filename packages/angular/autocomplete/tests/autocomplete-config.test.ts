@@ -39,24 +39,24 @@ describe('Autocomplete requireSelection by level', () => {
     <button>after</button>`;
 
   const rows: readonly Row[] = [
-    { name: 'built-in true', providers: [], result: true },
-    { name: 'app-wide key', providers: [appWide({ requireSelection: false })], result: false },
-    { name: 'provider', providers: [provider({ requireSelection: false })], result: false },
+    { name: 'built-in false', providers: [], result: false },
+    { name: 'app-wide key', providers: [appWide({ requireSelection: true })], result: true },
+    { name: 'provider', providers: [provider({ requireSelection: true })], result: true },
     {
       name: 'provider over app-wide',
-      providers: [appWide({ requireSelection: false }), provider({ requireSelection: true })],
-      result: true,
+      providers: [appWide({ requireSelection: true }), provider({ requireSelection: false })],
+      result: false,
     },
     {
       name: 'raw token value is the whole level',
-      providers: [{ provide: CCK_AUTOCOMPLETE_CONFIG, useValue: { requireSelection: false } }],
-      result: false,
+      providers: [{ provide: CCK_AUTOCOMPLETE_CONFIG, useValue: { requireSelection: true } }],
+      result: true,
     },
     {
       name: 'instance over the provider',
-      providers: [provider({ requireSelection: true })],
-      attribute: '[requireSelection]="false"',
-      result: false,
+      providers: [provider({ requireSelection: false })],
+      attribute: '[requireSelection]="true"',
+      result: true,
     },
   ];
 

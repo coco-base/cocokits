@@ -3,19 +3,21 @@ import { useDefaultModel } from '../internal/use-default-model';
 import type { AutocompleteRootProps, AutocompleteValueOf } from './autocomplete.types';
 
 /** What {@link useAutocompleteModel} returns. */
-export interface AutocompleteModel<T, M extends boolean> {
+export interface AutocompleteModel<T, M extends boolean, R extends boolean> {
   /** The value: bound with `v-model`, or kept by the Autocomplete when it is not bound. */
-  readonly model: ModelRef<AutocompleteValueOf<T, M> | undefined>;
+  readonly model: ModelRef<AutocompleteValueOf<T, M, R> | undefined>;
   /** The value at mount, which a form reset restores: the bound or default value, else `null` or an empty list. */
-  readonly mountValue: AutocompleteValueOf<T, M>;
+  readonly mountValue: AutocompleteValueOf<T, M, R>;
   /** Whether several options can be chosen. */
   readonly multiple: ComputedRef<boolean>;
   /** The value as a part gets it: never `undefined`, an unbound Autocomplete is `null` or an empty list. */
-  readonly current: ComputedRef<AutocompleteValueOf<T, M>>;
+  readonly current: ComputedRef<AutocompleteValueOf<T, M, R>>;
   /** The value of a single Autocomplete, `null` while it has none. */
   readonly single: () => T | null;
+  /** The value as the machine reads it, which knows a typed text by itself. */
+  readonly stateValue: () => T | readonly T[] | null | undefined;
   /** Writes a value the machine accepted; the model emits `update:modelValue`. */
-  readonly write: (value: T | readonly T[] | null) => void;
+  readonly write: (value: T | string | readonly (T | string)[] | null) => void;
   /** How two values are compared: `by` as a field name or a function, else `Object.is`. */
   readonly same: (a: T, b: T) => boolean;
 }
@@ -27,12 +29,12 @@ export interface AutocompleteModel<T, M extends boolean> {
  * @param props - The props of the AutocompleteRoot.
  * @returns The model, the value at mount and the helpers around the value.
  */
-export function useAutocompleteModel<T, M extends boolean>(
-  props: AutocompleteRootProps<T, M>,
-): AutocompleteModel<T, M> {
+export function useAutocompleteModel<T, M extends boolean, R extends boolean>(
+  props: AutocompleteRootProps<T, M, R>,
+): AutocompleteModel<T, M, R> {
   const model = useDefaultModel(props, 'modelValue', props.defaultValue);
   // The model reads `defaultValue` only while the prop is unbound, so a bound `null` stays `null`.
-  const mountValue = (model.value ?? (props.multiple ? [] : null)) as AutocompleteValueOf<T, M>;
+  const mountValue = (model.value ?? (props.multiple ? [] : null)) as AutocompleteValueOf<T, M, R>;
   const same = (a: T, b: T): boolean => {
     const { by } = props;
     if (by === undefined) return Object.is(a, b);
@@ -44,10 +46,11 @@ export function useAutocompleteModel<T, M extends boolean>(
     model,
     mountValue,
     multiple: computed(() => !!props.multiple),
-    current: computed(() => (model.value ?? (props.multiple ? [] : null)) as AutocompleteValueOf<T, M>),
+    current: computed(() => (model.value ?? (props.multiple ? [] : null)) as AutocompleteValueOf<T, M, R>),
     single: () => (model.value ?? null) as T | null,
+    stateValue: () => model.value as T | readonly T[] | null | undefined,
     write: (value) => {
-      model.value = value as AutocompleteValueOf<T, M>;
+      model.value = value as AutocompleteValueOf<T, M, R>;
     },
     same,
   };

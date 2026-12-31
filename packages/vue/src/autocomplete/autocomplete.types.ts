@@ -4,11 +4,15 @@ export type { AutocompleteLabels, AutocompleteOptionConfig };
 
 /**
  * The value of an Autocomplete. A single one holds a `T`, or `null` for nothing. One with `multiple` holds a list of `T`.
+ * A text the user typed is a value too, so a `string` joins the type unless `requireSelection` is `true`.
  *
  * @typeParam T - The type of the value of an option. The default is `string`.
  * @typeParam M - Whether the Autocomplete is `multiple`: the type of the `multiple` prop. `true` makes the value a list.
+ * @typeParam R - Whether the value must be an option: the type of the `requireSelection` prop. Without `true` the value can be a typed text.
  */
-export type AutocompleteValueOf<T = string, M extends boolean = false> = M extends true ? readonly T[] : T | null;
+export type AutocompleteValueOf<T = string, M extends boolean = false, R extends boolean = false> = M extends true
+  ? readonly (R extends true ? T : T | string)[]
+  : (R extends true ? T : T | string) | null;
 
 /**
  * Props of the {@link AutocompleteRoot}. The root renders no element: it holds the state and gives it to its parts.
@@ -35,9 +39,10 @@ export type AutocompleteValueOf<T = string, M extends boolean = false> = M exten
  * </AutocompleteRoot>
  * @typeParam T - The type of an option's value. Defaults to `string`.
  * @typeParam M - The type of `multiple`: `true` makes the value a list. Defaults to `false`.
+ * @typeParam R - The type of `requireSelection`: `true` takes the typed text out of the value type. Defaults to `false`.
  * @cckPart root
  */
-export interface AutocompleteRootProps<T = string, M extends boolean = false> {
+export interface AutocompleteRootProps<T = string, M extends boolean = false, R extends boolean = false> {
   /**
    * The chosen value, bound with `v-model`. A single Autocomplete holds one value, or `null` for nothing. One with `multiple` holds a list.
    *
@@ -51,7 +56,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false> {
    * @cckSemantic autocomplete.value
    * @cckParity Bound with `v-model`.
    */
-  readonly modelValue?: AutocompleteValueOf<T, M> | undefined;
+  readonly modelValue?: AutocompleteValueOf<T, M, R> | undefined;
   /**
    * The modifiers of `v-model`, as in `v-model.trim`. Vue fills it. The component declares it so the modifiers do not reach the DOM.
    * @internal
@@ -66,7 +71,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false> {
    * @cckParity The value the component starts with.
    * @defaultValue null (an empty list with `multiple`)
    */
-  readonly defaultValue?: AutocompleteValueOf<T, M> | undefined;
+  readonly defaultValue?: AutocompleteValueOf<T, M, R> | undefined;
   /**
    * Whether the list is open, bound with `v-model:open`. A disabled or read-only Autocomplete never opens. When not set, the Autocomplete keeps its own open state, which starts as `defaultOpen`.
    * @cckSemantic autocomplete.open
@@ -104,21 +109,23 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false> {
    */
   readonly multiple?: (M & boolean) | undefined;
   /**
-   * Whether the text of the input must match an option. When it is on, typing does not change the value. When it is off, the typed text is the value.
+   * Whether the value must be one of the options. By default a text that is no option is a value too. The value is then that text as a string, and it stays in the input.
    *
-   * When not set, the value of the nearest `provideAutocompleteConfig`, then of the app-wide `autocomplete` config, then `true`.
+   * When not set, the value of the nearest `provideAutocompleteConfig`, then of the app-wide `autocomplete` config, then `false`.
    *
    * @remarks
-   * With it on, a list that closes without a choice puts the label of the value back in the input.
+   * When the user leaves the input or presses Enter with no option highlighted, the typed text becomes the option with that text. Upper and lower case do not matter. When no option has the text, it stays as typed. With `multiple` it is added to the list.
+   *
+   * With `requireSelection`, typing does not change the value. A list that closes without a choice puts the label of the value back in the input.
    *
    * @example
-   * <AutocompleteRoot v-model="email" :require-selection="false">
+   * <AutocompleteRoot v-model="country" require-selection>
    *   ...
    * </AutocompleteRoot>
    * @cckSemantic autocomplete.requireSelection
-   * @defaultValue true
+   * @defaultValue false
    */
-  readonly requireSelection?: boolean | undefined;
+  readonly requireSelection?: (R & boolean) | undefined;
   /**
    * Whether the first enabled option that matches is highlighted when the list opens and after each change of the text. When not set, no option is highlighted until a key or the pointer moves to one.
    *
@@ -155,7 +162,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false> {
    */
   readonly by?: string | ((a: T, b: T) => boolean) | undefined;
   /**
-   * A function that turns a value into the text that the hidden form input sends. When not set, the value is turned into text with `String`.
+   * A function that turns a value into the text that the hidden form input sends. When not set, the value is turned into text with `String`. A typed text is sent as it is.
    *
    * @example
    * <AutocompleteRoot name="user" :item-to-string-value="(user) => String(user.id)">
@@ -241,12 +248,12 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false> {
 /**
  * The events of the `AutocompleteRoot`.
  */
-export interface AutocompleteRootEmits<T = string, M extends boolean = false> {
+export interface AutocompleteRootEmits<T = string, M extends boolean = false, R extends boolean = false> {
   /**
    * Emits with the new value after the user changes it. `v-model` listens to it. It is never emitted when you change the value yourself.
    *
    * @remarks
-   * The user changes the value by a choice, by typing with `requireSelection` off, by emptying the text, or by the clear part. A form reset changes it too.
+   * The user changes the value by a choice, by typing, by emptying the text, or by the clear part. A form reset changes it too.
    *
    * @example
    * <AutocompleteRoot :model-value="fruit" @update:model-value="(value) => console.log(value)">
@@ -255,7 +262,7 @@ export interface AutocompleteRootEmits<T = string, M extends boolean = false> {
    * @cckSemantic autocomplete.valueChange
    * @cckParity The `update:modelValue` event is the only change event; it carries no reason.
    */
-  'update:modelValue': [value: AutocompleteValueOf<T, M>];
+  'update:modelValue': [value: AutocompleteValueOf<T, M, R>];
   /**
    * Emits with the new open state after the user opens or closes the list. `v-model:open` listens to it. It is never emitted when you change `open` yourself.
    *

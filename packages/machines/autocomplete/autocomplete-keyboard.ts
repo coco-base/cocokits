@@ -31,6 +31,16 @@ interface KeyResult {
   readonly stop?: boolean;
 }
 
+/**
+ * Enter with no highlight does what leaving the input does, and the browser submits the form after it. A text that a
+ * `multiple` list takes in stops the submit, so the user can add the next one. A host takes its text itself.
+ */
+function acceptText(state: AutocompleteState<unknown>, event: KeyboardEvent): KeyResult | null {
+  if (state.keepTextOnClose === true) return null;
+  const adds = state.multiple === true && state.requireSelection !== true && state.inputValue.trim() !== '';
+  return { send: { type: 'LIST.DISMISS', reason: 'blur', event }, prevent: adds };
+}
+
 function result(
   state: AutocompleteState<unknown>,
   binding: AutocompleteKeyBinding,
@@ -51,8 +61,8 @@ function result(
       };
     }
     case 'choose':
-      // Enter with no highlight is left to the browser: a form submits.
-      return state.highlighted === undefined ? null : { send: { type: 'LIST.CHOOSE', event }, prevent: true };
+      if (state.highlighted !== undefined) return { send: { type: 'LIST.CHOOSE', event }, prevent: true };
+      return acceptText(state, event);
     case 'close':
       return { send: { type: 'LIST.DISMISS', reason: 'escape', event }, prevent: true, stop: true };
     case 'tab':

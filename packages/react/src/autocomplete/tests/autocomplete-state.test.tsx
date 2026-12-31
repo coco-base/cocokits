@@ -121,10 +121,10 @@ describe('Autocomplete value and text', () => {
     expect(screen.getAllByRole('option').map((item) => item.textContent)).toEqual(['Banana split']);
   });
 
-  it('takes the typed text as the value with requireSelection off, and keeps it on close', async () => {
+  it('takes the typed text as the value, and keeps it on close', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<Example requireSelection={false} onValueChange={onValueChange} />);
+    render(<Example onValueChange={onValueChange} />);
     await user.click(input());
     await user.keyboard('Kiwi');
     expect(reasonsOf(onValueChange).at(-1)).toEqual(['Kiwi', 'input']);

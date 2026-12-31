@@ -72,17 +72,16 @@ export function hostedFacts(host: AutocompleteHost | null): { readonly disabled:
 }
 
 /**
- * The query the list filters by. A hosted text is the list's: after a typed delimiter or a choice the filter follows
+ * The query the list filters by. A closed list keeps its last one, so its options stay as they are until it is gone. A hosted text is the list's: after a typed delimiter or a choice the filter follows
  * it.
  *
  * @param open - Whether the list is open.
- * @param query - The text typed since the list opened.
+ * @param query - The text typed since the list opened, or the query a close kept.
  * @param host - The host, if there is one.
  * @returns The query.
  */
 export function hostedQuery(open: boolean, query: string, host: AutocompleteHost | null): string {
-  if (!open) return '';
-  return host && query !== '' ? host.text : query;
+  return open && host && query !== '' ? host.text : query;
 }
 
 /**

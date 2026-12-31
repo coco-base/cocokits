@@ -100,9 +100,8 @@ export interface AutocompleteLink {
  */
 export interface CckAutocompleteConfig {
   /**
-   * Whether a close without a choice puts the text of the value back, and an emptied text empties the value. When
-   * not set, it is `true`.
-   * @defaultValue true
+   * Whether the value must be one of the options. When not set, it is `false`: a text the user typed is a value too.
+   * @defaultValue false
    */
   requireSelection?: boolean | undefined;
   /**
@@ -141,7 +140,7 @@ declare module '@cocokits/angular-core' {
  * use `provideCckAutocompleteConfig()` to merge with the config above.
  * @example
  * @Component({
- *   providers: [{ provide: CCK_AUTOCOMPLETE_CONFIG, useValue: { requireSelection: false } }],
+ *   providers: [{ provide: CCK_AUTOCOMPLETE_CONFIG, useValue: { requireSelection: true } }],
  * })
  * export class AddressForm {}
  */

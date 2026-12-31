@@ -21,7 +21,6 @@ import {
   CckPortal,
   IdGenerator,
   bindAttrs,
-  checkNameWhenAttached,
   injectFormParticipation,
   injectZoneBoundary,
   themeAttrs,
@@ -40,13 +39,18 @@ import {
   type AutocompleteEvent,
   type AutocompleteParts,
 } from '@cocokits/machines/autocomplete';
-import { hasAccessibleName } from '@cocokits/utils';
 import type { CckAutocomplete } from './autocomplete';
 import { createAutocompleteOverlay } from './autocomplete-overlay';
 import { autocompleteTextOf, createAutocompleteStateSignals, createOpenState } from './autocomplete-state';
 import { createChoiceHold, tellChoice } from './autocomplete-choice';
 import { attachHost, hostedParts, hostedTheme, hostedZone, injectHost } from './autocomplete-host';
-import { findAutofillMatch, keepOptionsInSync, linkPanel, revealHighlighted } from './autocomplete-sync';
+import {
+  findAutofillMatch,
+  keepOptionsInSync,
+  linkPanel,
+  revealHighlighted,
+  warnWithoutName,
+} from './autocomplete-sync';
 import type { AutocompleteLink, CckAutocompleteItem } from './autocomplete-types';
 
 /**
@@ -125,15 +129,16 @@ export class CckAutocompleteTrigger<V = string>
   >();
 
   /**
-   * The selected value. A single Autocomplete holds the value of one option, or the typed text when the panel has
-   * `requireSelection` off. With `multiple` it holds a list of values.
+   * The value. A single Autocomplete holds the value of one option, or the text the user typed. With `multiple` it holds
+   * a list of values and typed texts. Set `requireSelection` on the panel to take options only.
    *
    * When not set, nothing is selected.
    *
    * @remarks `null` means nothing is selected. Changing the value from code moves the text to the label of the new value.
+   * @remarks A typed text is a `string`, also when the options hold objects. Give the signal a type with `string` then.
    * @example
    * <input [cckAutocomplete]="auto" aria-label="Dish" [(value)]="dish" />
-   * <!-- In the class: readonly dish = signal<string | null>('Pizza'); -->
+   * <!-- In the class: readonly dish = signal<Dish | string | null>(null); -->
    * @cckSemantic autocomplete.value
    */
   readonly value = model<V | null | undefined>(undefined);
@@ -148,7 +153,7 @@ export class CckAutocompleteTrigger<V = string>
   readonly inputValue = model('');
 
   /**
-   * A function that turns a value into the text that a hidden form input sends. When not set, the value is turned into text with `String`.
+   * A function that turns a value into the text that a hidden form input sends. When not set, the value is turned into text with `String`. A typed text is sent as it is.
    * @cckSemantic autocomplete.itemToStringValue
    * @defaultValue String
    */
@@ -207,6 +212,7 @@ export class CckAutocompleteTrigger<V = string>
   private readonly placement = signal<{ side: OverlaySide; align: OverlayAlign } | null>(null);
   private readonly revealTick = signal(0);
   private readonly query = signal('');
+  private readonly typed = signal<readonly string[]>([]);
   private readonly validationMessage = signal('');
   private readonly blockedSubmit = linkedSignal<unknown, boolean>({
     source: () => this.value(),
@@ -247,6 +253,7 @@ export class CckAutocompleteTrigger<V = string>
     value: this.value,
     text: this.text,
     query: this.query,
+    typed: this.typed,
     host: this.host,
     itemToStringValue: this.itemToStringValue,
     ariaLabel: this.ariaLabel,
@@ -342,7 +349,7 @@ export class CckAutocompleteTrigger<V = string>
     // The panel and the input find each other through the `[cckAutocomplete]` binding.
     linkPanel(this.cckAutocomplete, link);
     attachHost(this.host, { hasHighlight: () => this.isOpen() && this.highlighted() !== undefined });
-    // The text and the `inputValue` model say the same thing: an outside change of the value moves both.
+    // An outside change of the value moves both the text and the `inputValue` model.
     effect(() => {
       const text = this.text();
       untracked(() => {
@@ -358,18 +365,7 @@ export class CckAutocompleteTrigger<V = string>
       this.mountText = this.text();
       this.labelActivation = trackLabelActivation(this.element);
     });
-    checkNameWhenAttached(
-      () => this.element,
-      (input) => {
-        if (!this.host && !hasAccessibleName(input)) {
-          console.warn(
-            'CocoKits: an Autocomplete has no accessible name. Add a <label cckLabel> with text to its FormField, ' +
-              'or an aria-label, or an aria-labelledby that points to an element with text, to the input.',
-          );
-        }
-      },
-    );
-
+    if (!this.host) warnWithoutName(this.element);
     revealHighlighted(
       this.revealTick,
       this.placement,
@@ -392,7 +388,7 @@ export class CckAutocompleteTrigger<V = string>
   }
 
   /**
-   * Closes the list. It counts as a close without a choice: the text of the value comes back.
+   * Closes the list. It counts as a close with Escape: the text stays, or empties with `multiple`. With `requireSelection` the text of the value comes back.
    * @example
    * // trigger = viewChild.required(CckAutocompleteTrigger)
    * this.trigger().closePanel();
@@ -415,6 +411,7 @@ export class CckAutocompleteTrigger<V = string>
     }
     const panel = this.cckAutocomplete();
     const value = (this.mountValue ?? (panel.multiple() ? [] : null)) as V | null;
+    this.typed.set([]);
     this.value.set(value);
     this.inputValue.set(this.mountText);
     this.element.value = this.mountText;
@@ -434,6 +431,8 @@ export class CckAutocompleteTrigger<V = string>
     // The dismiss layer answers Escape while the list is open, so that one intent reaches the layers below.
     if (event.key === 'Escape' && this.isOpen() && this.overlay.hasDismissLayer()) return;
     this.ap().input.onKeyDown(event);
+    // Enter can submit the form before the next render: the hidden input must hold the new value by then.
+    if (event.key === 'Enter') this.cckAutocomplete()._writeHiddenInputs();
   }
 
   protected onInputBlur(event: FocusEvent): void {
@@ -444,7 +443,7 @@ export class CckAutocompleteTrigger<V = string>
   }
 
   private valueText(value: unknown): string {
-    return autocompleteTextOf(this.cckAutocomplete(), value);
+    return autocompleteTextOf(this.cckAutocomplete(), value, this.typed());
   }
 
   /** Applies an event. It tells the value, a text that differs and the chosen option before the open state. */
@@ -455,7 +454,8 @@ export class CckAutocompleteTrigger<V = string>
     if (!next) return false;
     const panel = untracked(this.cckAutocomplete);
     const options = untracked(panel._options);
-    this.hold.run(next.open?.reason === 'select', () => {
+    if (next.typed) this.typed.set(next.typed);
+    this.hold.run(next.open?.open === false, () => {
       if (next.value !== undefined) {
         this.dirtyState.set(true);
         this.value.set(next.value as V | null);

@@ -69,6 +69,11 @@ function listNaming<T>(
   return state.ariaLabel ? { 'aria-label': state.ariaLabel } : { 'aria-labelledby': field?.ids?.label };
 }
 
+/** Whether a mounted list has nothing to show. It stays so while it goes away. */
+function isListHidden<T>(state: AutocompleteState<T>, empty: boolean): boolean {
+  return (state.mounted ?? state.open) && empty && state.hasEmpty !== true;
+}
+
 function inputProps<T>(
   state: AutocompleteState<T>,
   send: (event: AutocompleteEvent) => void,
@@ -167,7 +172,7 @@ export function getAutocompleteProps<T = string>(
       role: 'listbox',
       'aria-multiselectable': state.multiple ? 'true' : undefined,
       ...listName,
-      hidden: state.open && !shown ? true : undefined,
+      hidden: isListHidden(state, empty) ? true : undefined,
       'data-state': state.open ? 'open' : 'closed',
       'data-multiple': dataAttr(state.multiple),
       'data-empty': dataAttr(empty),

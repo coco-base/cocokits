@@ -25,6 +25,8 @@ export interface AutocompleteStateInputs {
   readonly value: Signal<unknown>;
   readonly text: Signal<string>;
   readonly query: Signal<string>;
+  /** The typed texts among the values: the functions of the author never get them. */
+  readonly typed: Signal<readonly string[]>;
   readonly itemToStringValue: Signal<(value: never) => string>;
   readonly ariaLabel: Signal<string | undefined>;
   readonly ariaLabelledBy: Signal<string | undefined>;
@@ -85,9 +87,10 @@ export function createAutocompleteStateSignals(o: AutocompleteStateInputs): {
       itemToStringLabel: panel.displayWith() as ((value: unknown) => string) | undefined,
       itemToStringValue: o.itemToStringValue() as (value: unknown) => string,
       filter: panel.filter(),
-      query: host && o.query() !== '' ? host.text() : o.query(),
+      query: host && o.isOpen() && o.query() !== '' ? host.text() : o.query(),
       inputValue: o.text(),
       requireSelection: config.requireSelection,
+      typed: o.typed(),
       autoHighlight: config.autoActiveFirstOption,
       hasEmpty: panel._empties() > 0,
       labels: config.labels,
@@ -110,13 +113,18 @@ export function createAutocompleteStateSignals(o: AutocompleteStateInputs): {
  *
  * @param panel - The panel of the input.
  * @param value - The value.
+ * @param typed - The typed texts among the values.
  * @returns The text.
  * @internal
  */
-export function autocompleteTextOf(panel: AutocompletePanelView, value: unknown): string {
+export function autocompleteTextOf(panel: AutocompletePanelView, value: unknown, typed: readonly string[]): string {
   if (panel.multiple()) return '';
   return autocompleteValueText(
-    { itemToStringLabel: panel.displayWith() as ((value: unknown) => string) | undefined },
+    {
+      itemToStringLabel: panel.displayWith() as ((value: unknown) => string) | undefined,
+      requireSelection: panel._config().requireSelection,
+      typed,
+    },
     value,
   );
 }

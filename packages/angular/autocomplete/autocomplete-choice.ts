@@ -27,13 +27,13 @@ export function tellChoice(
 }
 
 /**
- * Holds back the dismissals that come while a choice is told. A handler that hears it can move the focus out: that
- * belongs to the close of the choice, which is told last.
+ * Holds back the dismissals that come while a close tells its value. A handler that hears it can move the focus out:
+ * that belongs to the same close, which is told last.
  *
  * @internal
  */
 export function createChoiceHold(): {
-  /** Whether the event is a dismissal that belongs to the choice. */
+  /** Whether the event is a dismissal that belongs to the close. */
   readonly skips: (event: AutocompleteEvent) => boolean;
   /** Tells a change. `closes` is whether a close follows. */
   readonly run: (closes: boolean, tell: () => void) => void;

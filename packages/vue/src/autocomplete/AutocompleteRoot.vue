@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T, M extends boolean = false">
+<script setup lang="ts" generic="T, M extends boolean = false, R extends boolean = boolean">
 import {
   computed,
   h,
@@ -22,10 +22,9 @@ import {
   type AutocompleteTransition,
 } from '@cocokits/machines/autocomplete';
 import { visuallyHiddenStyle } from '@cocokits/utils';
-import { isDevelopment, useFormParticipation } from '@cocokits/vue-core';
+import { useFormParticipation } from '@cocokits/vue-core';
 import {
   AUTOCOMPLETE_HOST_KEY,
-  HOSTED_BINDING_WARNING,
   hostedChoice,
   type AutocompleteHost,
   type AutocompleteHostSlot,
@@ -46,7 +45,7 @@ import {
   type AutocompleteItemRegistration,
 } from './autocomplete.context';
 import type { AutocompleteOptionConfig, AutocompleteRootEmits, AutocompleteRootProps } from './autocomplete.types';
-import { hostedQuery, hostedState } from './use-autocomplete-host';
+import { hostedQuery, hostedState, useHostedBindingWarning } from './use-autocomplete-host';
 import { useAutocompleteHighlight } from './use-autocomplete-highlight';
 import { useAutocompleteModel } from './use-autocomplete-model';
 import { useAutocompleteRegistry } from './use-autocomplete-registry';
@@ -54,7 +53,7 @@ import { useAutocompleteRegistry } from './use-autocomplete-registry';
 defineOptions({ name: 'CckAutocompleteRoot', inheritAttrs: false });
 
 // A Boolean prop that is absent would be `false`; `undefined` lets the config, the field and the fieldset decide.
-const props = withDefaults(defineProps<AutocompleteRootProps<T, M>>(), {
+const props = withDefaults(defineProps<AutocompleteRootProps<T, M, R>>(), {
   modelValue: undefined,
   defaultValue: undefined,
   open: undefined,
@@ -77,7 +76,7 @@ const props = withDefaults(defineProps<AutocompleteRootProps<T, M>>(), {
   name: undefined,
   form: undefined,
 });
-defineEmits<AutocompleteRootEmits<T, M>>();
+defineEmits<AutocompleteRootEmits<T, M, R>>();
 defineSlots<{
   /**
    * The input and the list. The slot gives you the value and the open state. When not set, nothing shows.
@@ -119,7 +118,7 @@ const config = useAutocompleteConfig(() => ({
   labels: props.labels,
   optionConfig: props.optionConfig as AutocompleteOptionConfig | undefined,
 }));
-const { model, mountValue, multiple, current, single, write, same } = useAutocompleteModel<T, M>(props);
+const { model, mountValue, multiple, current, single, stateValue, write, same } = useAutocompleteModel<T, M, R>(props);
 
 // The Chip list that hosts the input, if there is one: it gives the Root its entries, text, field facts and anchor.
 const hostSource = shallowRef<(() => AutocompleteHost) | null>(null);
@@ -142,6 +141,8 @@ const dirty = ref(false);
 const empties = ref(0);
 // The text typed since the list opened; it drives the filter.
 const query = ref('');
+// The typed texts among the values: the functions of the author never get them.
+const typed = shallowRef<readonly string[]>([]);
 // The browser's message after a blocked submit; the input takes the focus then, which hides its bubble.
 const blockedMessage = ref<string | null>(null);
 // A new key makes the hidden inputs again, so the browser's reset (which clears them) cannot leave one empty.
@@ -154,7 +155,8 @@ let userValue: { readonly value: unknown } | null = null;
 /** The text of a value: the label function of the input, else `String`; never the content of an option. */
 function labelOf(value: unknown): string {
   const itemToStringLabel = binding.value?.displayValue() as ((value: unknown) => string) | undefined;
-  return autocompleteValueText<unknown>({ itemToStringLabel }, value);
+  const { requireSelection } = config.value;
+  return autocompleteValueText<unknown>({ itemToStringLabel, requireSelection, typed: typed.value }, value);
 }
 
 // The text the user typed or chose; until then the text of the value, which follows it when it changes from outside.
@@ -185,6 +187,7 @@ const participation = useFormParticipation({
   onReset: () => {
     touched.value = false;
     dirty.value = false;
+    typed.value = [];
     blockedMessage.value = null;
     inputsKey.value += 1;
     // The list restores its own value and text; the suggestions close.
@@ -244,9 +247,10 @@ const baseState = computed<AutocompleteState<T>>(() =>
     open: isOpen.value,
     mounted: mounted.value,
     items: items.value,
-    value: model.value,
+    value: stateValue(),
     multiple: multiple.value,
     requireSelection: config.value.requireSelection,
+    typed: typed.value,
     autoHighlight: config.value.autoHighlight,
     isItemEqual: same,
     itemToStringLabel: binding.value?.displayValue() as ((value: T) => string) | undefined,
@@ -297,6 +301,7 @@ function hostedChoose(value: unknown): boolean {
 
 /** The value and the text a transition changes; each reports its change once, and only when it differs. */
 function applyChange(next: AutocompleteTransition<T>, previousText: string): void {
+  if (next.typed) typed.value = next.typed;
   if (next.value !== undefined && next.valueReason !== undefined) {
     if (!hostedChoose(next.value)) {
       userValue = { value: next.value };
@@ -336,9 +341,9 @@ function send(event: AutocompleteEvent): void {
 
 const parts = computed(() => getAutocompleteProps<T>(state.value, send, fieldFacts.value));
 
-// A list that closes from outside (a controlled `open`) clears the query too.
-watch(isOpen, (open) => {
-  if (!open) query.value = '';
+// The query goes once the list is gone: before that the options must not change.
+watch([isOpen, mounted], ([open, shown]) => {
+  if (!open && !shown) query.value = '';
 });
 
 // A value that changes from outside (a bound `v-model`) moves the text to its label; nobody is told. A value the user
@@ -361,16 +366,8 @@ watch(
   },
 );
 
-// A hosted Root takes its value and text from the list: binding either logs once, in development.
-let warnedHosted = false;
-watch(
+useHostedBindingWarning(
   () => host.value !== null && (props.modelValue !== undefined || binding.value?.boundText() !== undefined),
-  (bound) => {
-    if (!bound || warnedHosted || !isDevelopment()) return;
-    warnedHosted = true;
-    console.warn(HOSTED_BINDING_WARNING);
-  },
-  { immediate: true },
 );
 
 // A hosted input has the name of the list, which warns for itself.

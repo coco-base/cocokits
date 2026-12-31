@@ -17,7 +17,11 @@ export type AutocompleteSize = AutocompleteOptions['size']['values'][number];
 export type AutocompleteIndicator = AutocompleteOptions['indicator']['values'][number];
 
 /** Props of the themed {@link Autocomplete.Root}: the base props plus the two cocokits options. */
-export interface AutocompleteRootProps<T = string, M extends boolean = false> extends BaseAutocompleteRootProps<T, M> {
+export interface AutocompleteRootProps<
+  T = string,
+  M extends boolean = false,
+  R extends boolean = false,
+> extends BaseAutocompleteRootProps<T, M, R> {
   /**
    * Height, padding and text of the input. Inside a `FormField` it takes the size of the field.
    */
@@ -29,25 +33,27 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false> ex
   readonly indicator?: AutocompleteIndicator | null | undefined;
 }
 
-function ThemedAutocompleteRoot<T = string, M extends boolean = false>({
+function ThemedAutocompleteRoot<T = string, M extends boolean = false, R extends boolean = boolean>({
   size,
   indicator,
   ...props
-}: AutocompleteRootProps<T, M>): ReactElement {
+}: AutocompleteRootProps<T, M, R>): ReactElement {
   const field = useContext(FormFieldThemeContext);
   return (
     <ThemeOptionsProvider
       componentName="autocomplete"
       options={{ size: resolveInheritedValue(size, field.size), indicator }}
     >
-      <BaseAutocomplete.Root<T, M> {...props} />
+      <BaseAutocomplete.Root<T, M, R> {...props} />
     </ThemeOptionsProvider>
   );
 }
 
 /** The themed {@link Autocomplete.Root}: a generic function component with its `displayName`. */
 export interface AutocompleteRootComponent {
-  <T = string, M extends boolean = false>(props: AutocompleteRootProps<T, M>): ReactElement;
+  <T = string, M extends boolean = false, R extends boolean = boolean>(
+    props: AutocompleteRootProps<T, M, R>,
+  ): ReactElement;
   displayName: string;
 }
 
@@ -66,6 +72,7 @@ export interface AutocompleteRootComponent {
  * </Autocomplete.Root>
  * @typeParam T - The type of an option's value. Defaults to `string`.
  * @typeParam M - The type of `multiple`: `true` makes the value a list. Defaults to `false`.
+ * @typeParam R - The type of `requireSelection`. `true` takes the typed text out of the type of the value. The default is `boolean`.
  * @cckPart root
  */
 export const AutocompleteRoot: AutocompleteRootComponent = Object.assign(ThemedAutocompleteRoot, {

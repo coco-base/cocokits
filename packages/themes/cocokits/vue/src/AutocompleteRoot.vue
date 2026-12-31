@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T, M extends boolean = false">
+<script setup lang="ts" generic="T, M extends boolean = false, R extends boolean = boolean">
 import { inject, useTemplateRef } from 'vue';
 import { AutocompleteRoot as BaseAutocompleteRoot, type AutocompleteRootEmits } from '@cocokits/vue/autocomplete';
 import { provideThemeOptions } from '@cocokits/vue-core';
@@ -10,7 +10,7 @@ import type { AutocompleteRootProps } from './autocomplete.types';
 defineOptions({ name: 'AutocompleteRoot' });
 
 // `undefined` lets the base decide each default.
-const props = withDefaults(defineProps<AutocompleteRootProps<T, M>>(), {
+const props = withDefaults(defineProps<AutocompleteRootProps<T, M, R>>(), {
   modelValue: undefined,
   defaultValue: undefined,
   open: undefined,
@@ -35,7 +35,7 @@ const props = withDefaults(defineProps<AutocompleteRootProps<T, M>>(), {
   size: undefined,
   indicator: undefined,
 });
-const emit = defineEmits<AutocompleteRootEmits<T, M>>();
+const emit = defineEmits<AutocompleteRootEmits<T, M, R>>();
 
 defineSlots<{
   /** The input and the list. It receives `modelValue` and `open`. */
@@ -62,7 +62,7 @@ defineSlots<{
 // The base root decides between controlled, local state and the `default*` props: it gets the models only as the
 // consumer wrote them.
 const models = forwardModels(props, {
-  modelValue: (value: AutocompleteRootEmits<T, M>['update:modelValue'][0]) => {
+  modelValue: (value: AutocompleteRootEmits<T, M, R>['update:modelValue'][0]) => {
     emit('update:modelValue', value);
   },
   open: (value: boolean) => {

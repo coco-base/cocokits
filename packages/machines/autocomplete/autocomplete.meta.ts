@@ -101,16 +101,23 @@ export const autocompleteMeta: ComponentMeta<
         'Chooses the highlighted option and prevents the default action. A single value closes the list; `multiple` toggles it and stays open.',
     },
     {
+      key: 'Enter',
+      context: 'open, no option highlighted',
+      action:
+        'Closes the list and takes the typed text over, as Tab does. The form then submits, except when `multiple` adds the text to the list.',
+    },
+    {
       key: 'Escape',
       context: 'open',
       action:
-        'Closes the list without a choice and stops the event. The text returns to the label of the value, or is emptied with `multiple`.',
+        'Closes the list without a choice and stops the event. The text stays, or is emptied with `multiple`. With `requireSelection` it returns to the label of the value.',
     },
     { key: 'Alt+ArrowUp', context: 'open', action: 'Closes the list, as Escape does.' },
     {
       key: 'Tab, Shift+Tab',
       context: 'open',
-      action: 'Closes the list without choosing, as Escape does; focus moves on.',
+      action:
+        'Closes the list and takes the typed text over: the option with that text, without regard to case, else the text itself. Focus moves on.',
     },
   ],
   defaultElements: {
@@ -129,7 +136,7 @@ export const autocompleteMeta: ComponentMeta<
   },
   form:
     'The visible input has no `name`. The value goes in hidden native inputs (`itemToStringValue(value)`, default ' +
-    '`String(value)`; `multiple`: one input per value) with `name`, `form`, `required` and `disabled`, so FormData, ' +
+    '`String(value)`; `multiple`: one input per value; a typed text is sent as it is) with `name`, `form`, `required` and `disabled`, so FormData, ' +
     'constraint validation, reset and fieldsets work. An invalid submit marks the input invalid and adds the ' +
     "browser's message to its description until the value changes or the form is reset. A reset restores the default " +
     'value and its text.',

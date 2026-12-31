@@ -31,9 +31,9 @@ function tree<V>(key: string, values: KeyCase<V>['values'], level: (typeof LEVEL
 }
 
 describe('Autocomplete config: requireSelection', () => {
-  const values = { app: false, provider: true, instance: false };
+  const values = { app: true, provider: false, instance: true };
   // After typing and Escape the text stays with `requireSelection` off and returns to the label with it on.
-  const expected = { default: 'Cherry', 'app-wide': 'Cherryxy', 'per-component': 'Cherry', instance: 'Cherryxy' };
+  const expected = { default: 'Cherryxy', 'app-wide': 'Cherry', 'per-component': 'Cherryxy', instance: 'Cherry' };
 
   it.each(LEVELS)('reads the value of the %s level', async (level) => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });

@@ -6,7 +6,7 @@ import type { AutocompleteConfig } from './autocomplete-config.types';
 
 /** The built-in config of an Autocomplete. */
 const AUTOCOMPLETE_DEFAULTS = {
-  requireSelection: true,
+  requireSelection: false,
   autoHighlight: false,
   labels: DEFAULT_AUTOCOMPLETE_LABELS,
 } satisfies AutocompleteConfig;
@@ -20,7 +20,7 @@ const { ConfigProvider, useConfig } = createComponentConfig('autocomplete', AUTO
  * A provider inside another one takes each key it leaves out from the one above, and `labels` merge one text at a time. The props of the Autocomplete win over it, and it wins over the app-wide `autocomplete` key of `ConfigProvider`.
  *
  * @example
- * <AutocompleteConfigProvider requireSelection={false} labels={{ clear: 'Leeren' }}>
+ * <AutocompleteConfigProvider requireSelection labels={{ clear: 'Leeren' }}>
  *   <Autocomplete.Root>...</Autocomplete.Root>
  * </AutocompleteConfigProvider>
  * @cckProvider

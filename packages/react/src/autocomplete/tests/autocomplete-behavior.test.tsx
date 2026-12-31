@@ -295,7 +295,7 @@ describe('Autocomplete closing without a choice', () => {
   it.each(closes)('single with requireSelection puts the label of the value back on %s', async (_name, close) => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<Example defaultValue="Cherry" onValueChange={onValueChange} />);
+    render(<Example defaultValue="Cherry" requireSelection onValueChange={onValueChange} />);
     await user.click(input());
     await user.keyboard('xy');
     expect(input().value).toBe('Cherryxy');
@@ -305,10 +305,10 @@ describe('Autocomplete closing without a choice', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
-  it.each(closes)('single without requireSelection keeps the text and the value on %s', async (_name, close) => {
+  it.each(closes)('single keeps the text and the value on %s', async (_name, close) => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<Example defaultValue="Cherry" requireSelection={false} onValueChange={onValueChange} />);
+    render(<Example defaultValue="Cherry" onValueChange={onValueChange} />);
     await user.click(input());
     await user.keyboard('xy');
     await close(user);
@@ -317,10 +317,10 @@ describe('Autocomplete closing without a choice', () => {
     expect(reasonsOf(onValueChange).at(-1)).toEqual(['Cherryxy', 'input']);
   });
 
-  it.each(closes)('multiple empties the text and keeps the value on %s', async (_name, close) => {
+  it.each(closes)('multiple with requireSelection empties the text and keeps the value on %s', async (_name, close) => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<Example multiple defaultValue={['Cherry']} onValueChange={onValueChange} />);
+    render(<Example multiple requireSelection defaultValue={['Cherry']} onValueChange={onValueChange} />);
     await user.click(input());
     await user.keyboard('xy');
     await close(user);

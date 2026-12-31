@@ -39,7 +39,7 @@ import {
 
 /** The built-in config of an Autocomplete. */
 const AUTOCOMPLETE_DEFAULTS: AutocompleteConfigState = {
-  requireSelection: true,
+  requireSelection: false,
   autoActiveFirstOption: false,
   labels: DEFAULT_AUTOCOMPLETE_LABELS,
 };
@@ -81,7 +81,9 @@ export interface CckAutocompleteSelectedEvent<V = string> {
  * with `[filter]="false"` when you filter yourself, for example on a server.
  *
  * With `multiple` the value is a list. Choosing an option adds it or removes it, the text empties and the list stays
- * open. Without `requireSelection`, the text the user typed is the value.
+ * open.
+ *
+ * A text the user typed is a value too, and it stays in the input. Set `requireSelection` to take options only.
  *
  * @remarks The panel renders nothing but the hidden inputs a form needs, so its host stays `hidden`. The option
  * indicator draws the icon your theme names in `components.autocomplete.icons.optionIndicator`, else `check`.
@@ -133,7 +135,8 @@ export interface CckAutocompleteSelectedEvent<V = string> {
 })
 export class CckAutocomplete<V = string> {
   /**
-   * A function that turns a value into the text the input shows. Use it when the values are objects. When not set, the text is `String(value)`.
+   * A function that turns a value into the text the input shows. Use it when the values are objects. When not set, the text is `String(value)`. A typed text is its own text.
+   * @remarks A value you set yourself can be a typed text, for example from a saved form. The function can get that string. When it gives no text for it, the string itself is shown.
    * @remarks The text of a value never comes from the content of an option, so the input shows it while the list is closed.
    * @example
    * <cck-autocomplete #auto="cckAutocomplete" [displayWith]="dishName">...</cck-autocomplete>
@@ -144,10 +147,11 @@ export class CckAutocomplete<V = string> {
   readonly displayWith = input<((value: CckAutocompleteItem<V>) => string) | undefined>(undefined);
 
   /**
-   * Whether the value must be one of the options. A close without a choice then puts the text of the value back, and emptying the text empties the value. When not set, the config decides, then it is `true`.
-   * @remarks Without it, the text the user typed is the value.
+   * Whether the value must be one of the options. By default a text that is no option is a value too. The value is then that text as a string, and it stays in the input. When not set, the config decides, then it is `false`.
+   * @remarks When the user leaves the input or presses Enter with no option highlighted, the typed text becomes the option with that text. Upper and lower case do not matter. When no option has the text, it stays as typed. With `multiple` it is added to the list.
+   * @remarks With `requireSelection`, typing does not change the value. A list that closes without a choice puts the text of the value back in the input.
    * @cckSemantic autocomplete.requireSelection
-   * @defaultValue true
+   * @defaultValue false
    */
   readonly requireSelection = input<boolean | undefined, unknown>(undefined, {
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
@@ -296,12 +300,20 @@ export class CckAutocomplete<V = string> {
     // The browser's autofill makes the `value` of a hidden input its own: the attribute no longer shows it.
     afterRenderEffect({
       write: () => {
-        const entries = this._link()?.formInputs() ?? [];
-        this.hiddenInputs().forEach((hidden, index) => {
-          const entry = entries.at(index);
-          if (entry !== undefined && hidden.nativeElement.value !== entry) hidden.nativeElement.value = entry;
-        });
+        this._writeHiddenInputs();
       },
+    });
+  }
+
+  /**
+   * Writes the current value into the hidden inputs.
+   * @internal
+   */
+  _writeHiddenInputs(): void {
+    const entries = this._link()?.formInputs() ?? [];
+    this.hiddenInputs().forEach((hidden, index) => {
+      const entry = entries.at(index);
+      if (entry !== undefined && hidden.nativeElement.value !== entry) hidden.nativeElement.value = entry;
     });
   }
 

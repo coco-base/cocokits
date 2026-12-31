@@ -78,6 +78,8 @@ describe('input (criterion 10)', () => {
     const withEmpty = props(opened({ query: 'qq', hasEmpty: true }));
     expect(withEmpty.input['aria-expanded']).toBe('true');
     expect(withEmpty.content.hidden).toBeUndefined();
+    // An empty list stays hidden while it goes away.
+    expect(props(closed({ mounted: true, query: 'qq' })).content.hidden).toBe(true);
     expect(withEmpty.content['data-empty']).toBe('');
     expect(withEmpty.empty).toMatchObject({ role: 'status', class: 'cck-autocomplete__empty' });
   });

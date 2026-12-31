@@ -27,7 +27,7 @@ export type AutocompleteAlign = OverlayAlign;
  * @cckValue select - The user chose an option.
  * @cckValue escape - The user pressed Escape or Alt+ArrowUp.
  * @cckValue outside-press - The user pressed outside the list.
- * @cckValue blur - The focus left the input.
+ * @cckValue blur - The focus left the input, or the user pressed Enter with no option highlighted.
  */
 export type AutocompleteOpenReason = 'input' | 'select' | 'escape' | 'outside-press' | 'blur';
 
@@ -35,7 +35,7 @@ export type AutocompleteOpenReason = 'input' | 'select' | 'escape' | 'outside-pr
  * Why the value changed.
  *
  * @cckValue option - The user chose or toggled an option.
- * @cckValue input - The user typed: free text with `requireSelection` off, or an emptied text.
+ * @cckValue input - The user typed: the text is the value, or names an option, or was emptied.
  * @cckValue clear - The user pressed the clear part.
  */
 export type AutocompleteValueReason = 'option' | 'input' | 'clear';
@@ -70,16 +70,23 @@ export interface AutocompleteState<T = string>
   /** The text of the input. */
   readonly inputValue: string;
   /**
-   * The text typed since the list opened; it drives the filter. `''` while the list is closed and after a press
-   * or an arrow key opened it.
+   * The text typed since the list opened; it drives the filter. `''` after a press or an arrow key opened the list. A
+   * close keeps it, so the options stay as they are while the list goes away.
    * @defaultValue ''
    */
   readonly query?: string | undefined;
   /**
-   * The text of the input must match an option: closing without a choice puts the text of the value back, and
-   * typing does not change the value. With `false` the typed text is the value. @defaultValue true
+   * The value must be one of the options: closing without a choice puts the text of the value back, and typing does
+   * not change the value. With `false` a typed text is a value too. @defaultValue false
    */
   readonly requireSelection?: boolean | undefined;
+  /**
+   * The typed texts among the values. They stand for themselves: the functions of the author never get them. The
+   * adapter keeps the list a transition returns.
+   * @internal
+   * @defaultValue undefined: no text was typed yet
+   */
+  readonly typed?: readonly string[] | undefined;
   /**
    * A close (Escape, Tab, blur, outside press) leaves the text of the input as it is, whatever `multiple` and
    * `requireSelection` say. Set only by a Chip list that hosts the Autocomplete, whose text is a tag in progress.
@@ -131,7 +138,7 @@ export type AutocompleteEvent =
   | { readonly type: 'LIST.MOVE'; readonly key: string; readonly event: Event }
   /** Enter chose the highlighted option. */
   | { readonly type: 'LIST.CHOOSE'; readonly event: Event }
-  /** The list closes without a choice. */
+  /** The list closes without a choice. Enter with no highlight has the reason `blur`: it does what leaving does. */
   | {
       readonly type: 'LIST.DISMISS';
       readonly reason: 'escape' | 'outside-press' | 'blur';
@@ -148,14 +155,22 @@ export interface AutocompleteTransition<T = string> {
   readonly highlight?: string | null;
   /** Scroll the highlighted option into view at the nearest edge. */
   readonly reveal?: boolean;
-  /** The new value: a `T`, a list with `multiple`, or `null` when emptied. Only set when it differs. */
-  readonly value?: T | readonly T[] | null;
+  /**
+   * The new value: a `T`, a list with `multiple`, or `null` when emptied. A typed text is a string. Only set when it
+   * differs.
+   */
+  readonly value?: T | string | readonly (T | string)[] | null;
   /** Why the value changes; present with `value`. */
   readonly valueReason?: AutocompleteValueReason;
   /** The new text of the input; the adapter reports a text change only when it differs from the current one. */
   readonly inputValue?: string;
   /** The new query. */
   readonly query?: string;
+  /**
+   * The typed texts among the values, for `typed` of the state.
+   * @internal
+   */
+  readonly typed?: readonly string[];
   /** Move DOM focus to the input (the clear part). */
   readonly focus?: 'input';
 }
@@ -264,7 +279,7 @@ export interface AutocompleteContentProps extends AutocompletePartProps {
   readonly 'aria-labelledby'?: string | undefined;
   /** The label text. */
   readonly 'aria-label'?: string | undefined;
-  /** Native `hidden` while the list is open with no visible option and no `empty` part. */
+  /** Native `hidden` while the list is mounted with no visible option and no `empty` part. */
   readonly hidden?: true | undefined;
   /** `open` or `closed`. */
   readonly 'data-state': 'open' | 'closed';

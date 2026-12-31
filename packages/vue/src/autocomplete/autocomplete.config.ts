@@ -7,7 +7,7 @@ import type { AutocompleteRootProps } from './autocomplete.types';
  * over the app-wide `autocomplete` key. The keys are props of `AutocompleteRoot` and mean the same there.
  */
 export type AutocompleteConfig = Pick<
-  AutocompleteRootProps,
+  AutocompleteRootProps<string, false, boolean>,
   'requireSelection' | 'autoHighlight' | 'labels' | 'optionConfig'
 >;
 
@@ -19,7 +19,7 @@ declare module '@cocokits/vue-core' {
 }
 
 const DEFAULTS = {
-  requireSelection: true,
+  requireSelection: false,
   autoHighlight: false,
   labels: DEFAULT_AUTOCOMPLETE_LABELS,
 } satisfies AutocompleteConfig;
@@ -32,7 +32,7 @@ const autocomplete = createComponentConfig('autocomplete', DEFAULTS);
  *
  * @param config - The defaults, a ref or a getter (a changed value reaches the mounted Autocompletes).
  * @example
- * provideAutocompleteConfig({ requireSelection: false, labels: { clear: 'Leeren' } });
+ * provideAutocompleteConfig({ requireSelection: true, labels: { clear: 'Leeren' } });
  */
 export const provideAutocompleteConfig = autocomplete.provideConfig;
 

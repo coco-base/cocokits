@@ -62,12 +62,12 @@ describe('Autocomplete native participation', () => {
     expect(dataOf(handler, 1).has('fruit')).toBe(false);
   });
 
-  it('submits the typed text as the value with requireSelection off', async () => {
+  it('submits the typed text as the value', async () => {
     const user = userEvent.setup();
     const handler = submitHandler();
     const { container } = render(
       <form onSubmit={handler}>
-        <Example name="fruit" requireSelection={false} />
+        <Example name="fruit" />
       </form>,
     );
     await user.click(input());

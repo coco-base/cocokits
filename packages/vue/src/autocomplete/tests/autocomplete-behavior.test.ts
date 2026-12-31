@@ -336,7 +336,7 @@ describe('Autocomplete closing without a choice', () => {
   it.each(closes)('single with requireSelection puts the label of the value back on %s', async (_name, close) => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
-    mountView(autocompleteView({ defaultValue: 'Cherry', ...recorder.props }));
+    mountView(autocompleteView({ defaultValue: 'Cherry', requireSelection: true, ...recorder.props }));
     await user.click(input());
     await user.keyboard('xy');
     expect(input().value).toBe('Cherryxy');
@@ -346,10 +346,10 @@ describe('Autocomplete closing without a choice', () => {
     expect(recorder.values).toEqual([]);
   });
 
-  it.each(closes)('single without requireSelection keeps the text and the value on %s', async (_name, close) => {
+  it.each(closes)('single keeps the text and the value on %s', async (_name, close) => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
-    mountView(autocompleteView({ defaultValue: 'Cherry', requireSelection: false, ...recorder.props }));
+    mountView(autocompleteView({ defaultValue: 'Cherry', ...recorder.props }));
     await user.click(input());
     await user.keyboard('xy');
     await close(user);
@@ -358,10 +358,12 @@ describe('Autocomplete closing without a choice', () => {
     expect(recorder.values.at(-1)).toBe('Cherryxy');
   });
 
-  it.each(closes)('multiple empties the text and keeps the value on %s', async (_name, close) => {
+  it.each(closes)('multiple with requireSelection empties the text and keeps the value on %s', async (_name, close) => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
-    mountView(autocompleteView({ multiple: true, defaultValue: ['Cherry'], ...recorder.props }));
+    mountView(
+      autocompleteView({ multiple: true, requireSelection: true, defaultValue: ['Cherry'], ...recorder.props }),
+    );
     await user.click(input());
     await user.keyboard('xy');
     await close(user);

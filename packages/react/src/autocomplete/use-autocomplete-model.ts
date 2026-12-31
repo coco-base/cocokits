@@ -40,8 +40,8 @@ export interface AutocompleteModel<T> {
  * @param labelOf - The text of a single value.
  * @returns The three models, their setters and the value and text at mount.
  */
-export function useAutocompleteModel<T, M extends boolean>(
-  props: AutocompleteRootProps<T, M>,
+export function useAutocompleteModel<T, M extends boolean, R extends boolean>(
+  props: AutocompleteRootProps<T, M, R>,
   labelOf: (value: T) => string,
 ): AutocompleteModel<T> {
   const { value: valueProp, defaultValue, onValueChange, inputValue, defaultInputValue, onInputValueChange } = props;
@@ -55,7 +55,7 @@ export function useAutocompleteModel<T, M extends boolean>(
     () => inputValue ?? defaultInputValue ?? (props.multiple || start === null ? '' : labelOf(start as T)),
   );
   const [value, setValue] = useControllableState<AutocompleteModelValue<T>, AutocompleteChangeDetails>({
-    value: valueProp,
+    value: valueProp as AutocompleteModelValue<T> | undefined,
     defaultValue: (defaultValue as AutocompleteModelValue<T> | undefined) ?? empty,
     onChange: (next, details) => {
       (onValueChange as ((value: AutocompleteModelValue<T>, details: AutocompleteChangeDetails) => void) | undefined)?.(

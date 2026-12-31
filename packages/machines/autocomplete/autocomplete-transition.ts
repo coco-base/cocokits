@@ -7,11 +7,12 @@ import type {
   AutocompleteTransition,
 } from './autocomplete.types';
 import {
+  autocompleteOptionText,
   autocompleteStateText,
-  autocompleteValueText,
   firstEnabled,
   hasAutocompleteValue,
   selectedOrEdge,
+  typedOption,
 } from './autocomplete-values';
 
 type Dismiss = Extract<AutocompleteEvent, { type: 'LIST.DISMISS' }>;
@@ -51,19 +52,18 @@ function openByKey<T>(
   return openedBy(selectedOrEdge(query, initial === 'selected-or-first' ? 'first' : 'last'));
 }
 
-/** The value a typed text stands for, when it changes the value: `null` for an emptied text, the text with free text. */
+/** The value a typed text stands for, when it changes the value: `null` for an emptied text, the text unless `requireSelection`. */
 function typedValue<T>(
   state: AutocompleteState<T>,
   text: string,
-): Pick<AutocompleteTransition<T>, 'value' | 'valueReason'> {
+): Pick<AutocompleteTransition<T>, 'value' | 'valueReason' | 'typed'> {
   if (state.multiple === true) return {};
-  const next = text === '' ? null : state.requireSelection === false ? (text as T) : undefined;
+  const next = text === '' ? null : state.requireSelection === true ? undefined : text;
   if (next === undefined) return {};
-  const same =
-    next === null
-      ? !hasAutocompleteValue(state)
-      : state.value !== null && state.value !== undefined && isSameValue(state, state.value as T, next);
-  return same ? {} : { value: next, valueReason: 'input' };
+  // Two texts are compared as texts: the comparison of the author knows only the values of options.
+  const same = next === null ? !hasAutocompleteValue(state) : (state.value as unknown) === next;
+  const typed = { typed: next === null ? [] : [next] };
+  return same ? typed : { value: next, valueReason: 'input', ...typed };
 }
 
 function type<T>(state: AutocompleteState<T>, text: string): AutocompleteTransition<T> | null {
@@ -85,16 +85,55 @@ function type<T>(state: AutocompleteState<T>, text: string): AutocompleteTransit
 function closedText<T>(state: AutocompleteState<T>): Pick<AutocompleteTransition<T>, 'inputValue'> {
   if (state.keepTextOnClose === true) return {};
   if (state.multiple === true) return { inputValue: '' };
-  return state.requireSelection === false ? {} : { inputValue: autocompleteStateText(state) };
+  return state.requireSelection === true ? { inputValue: autocompleteStateText(state) } : {};
 }
 
 function closedBy<T>(state: AutocompleteState<T>, reason: AutocompleteOpenReason): AutocompleteTransition<T> {
-  return { open: { open: false, reason }, highlight: null, query: '', ...closedText(state) };
+  return { open: { open: false, reason }, highlight: null, query: state.query ?? '', ...closedText(state) };
+}
+
+/** What a `multiple` value becomes with the option a typed text names, else with the text itself. */
+function added<T>(
+  state: AutocompleteState<T>,
+  option: SelectItem<T> | undefined,
+  text: string,
+): AutocompleteTransition<T> {
+  const current = selectedValues(state);
+  if (option) {
+    if (current.some((selected) => isSameValue(state, selected, option.value))) return {};
+    return { value: [...current, option.value], valueReason: 'input' };
+  }
+  if (state.requireSelection === true || current.some((selected) => (selected as unknown) === text)) return {};
+  return { value: [...current, text], valueReason: 'input', typed: [...(state.typed ?? []), text] };
+}
+
+/**
+ * What the typed text becomes when the user leaves the input or presses Enter: the option it names, else the text
+ * itself unless `requireSelection`. A single typed text is the value already, from the typing.
+ */
+function acceptedText<T>(state: AutocompleteState<T>): AutocompleteTransition<T> {
+  const text = state.inputValue.trim();
+  if (state.keepTextOnClose === true || (state.query ?? '') === '' || text === '') return {};
+  const option = typedOption(state, text);
+  if (state.multiple === true) return added(state, option, text);
+  if (!option) return {};
+  const same = hasAutocompleteValue(state) && isSameValue(state, state.value as T, option.value);
+  return {
+    ...(same ? {} : { value: option.value, valueReason: 'input' as const }),
+    inputValue: autocompleteOptionText(state, option.value),
+    ...forgetTyped(state),
+  };
 }
 
 function dismiss<T>(state: AutocompleteState<T>, event: Dismiss): AutocompleteTransition<T> | null {
-  return state.open ? closedBy(state, event.reason) : null;
+  if (!state.open) return null;
+  // Escape takes nothing over: it only closes the list.
+  return { ...closedBy(state, event.reason), ...(event.reason === 'escape' ? {} : acceptedText(state)) };
 }
+
+/** Drops the typed text of a single value that something else replaces. */
+const forgetTyped = <T>(state: AutocompleteState<T>): Pick<AutocompleteTransition<T>, 'typed'> =>
+  state.typed?.length ? { typed: [] } : {};
 
 /** Chooses one option: a single value closes the list and takes the label; `multiple` toggles and stays open. */
 function choose<T>(state: AutocompleteState<T>, item: SelectItem<T> | undefined): AutocompleteTransition<T> | null {
@@ -111,8 +150,9 @@ function choose<T>(state: AutocompleteState<T>, item: SelectItem<T> | undefined)
     ...(same ? {} : { value: item.value, valueReason: 'option' as const }),
     open: { open: false, reason: 'select' },
     highlight: null,
-    query: '',
-    inputValue: autocompleteValueText(state, item.value),
+    query: state.query ?? '',
+    inputValue: autocompleteOptionText(state, item.value),
+    ...forgetTyped(state),
   };
 }
 
@@ -129,6 +169,7 @@ function clear<T>(state: AutocompleteState<T>): AutocompleteTransition<T> | null
     ...(hasAutocompleteValue(state) ? { value: empty, valueReason: 'clear' as const } : {}),
     inputValue: '',
     query: '',
+    ...forgetTyped(state),
     focus: 'input',
   };
 }
@@ -139,12 +180,15 @@ function clear<T>(state: AutocompleteState<T>): AutocompleteTransition<T> | null
  *
  * - A press, typing or an arrow key opens the list; a disabled or read-only Autocomplete never opens.
  * - Typing sets the text and the query and highlights the first enabled option with auto highlight, or drops a
- *   highlight the query hides. By `requireSelection` and `multiple`, an emptied text clears a single value and
- *   the text with `requireSelection` off is the value.
+ *   highlight the query hides. An emptied text clears a single value, and a typed text is the single value unless
+ *   `requireSelection`.
  * - Choosing an option sets the text to its label and closes (single), or toggles it, empties the text and stays
  *   open (`multiple`).
- * - A close without a choice puts the label of the value back (single, `requireSelection`), empties the text
- *   (`multiple`) or leaves it (free text); with `keepTextOnClose` it always leaves it.
+ * - Leaving the input, or Enter with no highlight, takes the typed text over: an enabled option with that text,
+ *   without regard to case, else the text itself unless `requireSelection`. With `multiple` it is added to the list.
+ * - A close without a choice leaves the text (single), empties it (`multiple`) or puts the label of the value back
+ *   (single, `requireSelection`); with `keepTextOnClose` it always leaves it.
+ * - A close keeps the query, so the options stay as they are until the list is out of the document.
  *
  * @param state - The state, from `createAutocompleteState`.
  * @param event - The event a handler sent.

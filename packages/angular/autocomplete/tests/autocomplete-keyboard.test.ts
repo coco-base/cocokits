@@ -59,7 +59,7 @@ describe('Autocomplete: keyboard', () => {
     expect(open()).toBe(true);
   });
 
-  it('leaves Enter to the browser while closed, and while open with no highlight', async () => {
+  it('leaves Enter to the browser while closed, and closes with no highlight', async () => {
     const user = userEvent.setup();
     const { fixture } = await render(Host);
     input().focus();
@@ -70,7 +70,7 @@ describe('Autocomplete: keyboard', () => {
     await screen.findByRole('listbox');
     expect(press('Enter')).toBe(false);
     await fixture.whenStable();
-    expect(open()).toBe(true);
+    expect(open()).toBe(false);
   });
 
   it('stops at the ends of the list: no wrap', async () => {

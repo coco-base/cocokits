@@ -41,7 +41,7 @@ export function stubTopLayer(): ReturnType<typeof vi.fn> {
 }
 
 /** Props of {@link Fruits}: the Root props and what the parts add. */
-export type FruitsProps<T, M extends boolean> = AutocompleteRootProps<T, M> & {
+export type FruitsProps<T, M extends boolean> = AutocompleteRootProps<T, M, boolean> & {
   /** The `aria-label` of the input; `null` leaves the input unnamed. @defaultValue 'Fruit' */
   readonly label?: string | null;
   /** More props for the input. */
@@ -85,7 +85,10 @@ export function Opt<T = string>({
 
 /** An Autocomplete with four fruits (the second is disabled) and an empty part, between a button and a paragraph. */
 export function Example(
-  props: Partial<AutocompleteRootProps<string, boolean>> & { readonly clear?: boolean; readonly empty?: boolean },
+  props: Partial<AutocompleteRootProps<string, boolean, boolean>> & {
+    readonly clear?: boolean;
+    readonly empty?: boolean;
+  },
 ): ReactElement {
   const { clear = false, empty = true, ...root } = props;
   return (

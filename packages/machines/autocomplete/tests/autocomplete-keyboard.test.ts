@@ -65,8 +65,21 @@ describe('keyboard: open', () => {
     expect(run.event.defaultPrevented).toBe(true);
   });
 
-  it('leaves Enter to the browser with no highlight', () => {
-    const run = keyOn(opened(), 'Enter');
+  it('leaves the text with Enter when no option is highlighted, and lets the form submit', () => {
+    for (const over of [{ inputValue: 'x' }, { inputValue: 'x', multiple: true, requireSelection: true }]) {
+      const run = keyOn(opened(over), 'Enter');
+      expect(run.sent).toMatchObject({ type: 'LIST.DISMISS', reason: 'blur' });
+      expect(run.event.defaultPrevented).toBe(false);
+    }
+  });
+
+  it('stops the submit when multiple adds the typed text with Enter, not with an empty text', () => {
+    expect(keyOn(opened({ multiple: true, inputValue: 'x' }), 'Enter').event.defaultPrevented).toBe(true);
+    expect(keyOn(opened({ multiple: true, inputValue: ' ' }), 'Enter').event.defaultPrevented).toBe(false);
+  });
+
+  it('leaves Enter with no highlight to the host that keeps the text', () => {
+    const run = keyOn(opened({ keepTextOnClose: true, multiple: true, inputValue: 'x' }), 'Enter');
     expect(run.send).not.toHaveBeenCalled();
     expect(run.event.defaultPrevented).toBe(false);
   });

@@ -125,7 +125,7 @@ describe('choose (criterion 5)', () => {
       valueReason: 'option',
       open: { open: false, reason: 'select' },
       highlight: null,
-      query: '',
+      query: 'bu',
       inputValue: 'Burger',
     });
   });
@@ -180,9 +180,8 @@ describe('typing and closing (criteria 3 and 4)', () => {
 
   it.each<[string, Partial<AutocompleteState>, string]>([
     ['requireSelection, single', { requireSelection: true, value: 'Cake' }, 'Cake'],
-    ['default (requireSelection on)', { value: 'Cake' }, 'Cake'],
-    ['free text, single', { requireSelection: false, value: 'Cake' }, 'ca'],
-    ['multiple', { multiple: true, value: ['Cake'] }, ''],
+    ['default (free text), single', { value: 'ca' }, 'ca'],
+    ['multiple', { multiple: true, requireSelection: true, value: ['Cake'] }, ''],
   ])('close without a choice, %s', (_name, over, text) => {
     const typed = 'ca';
     const state = opened({ ...over, inputValue: typed, query: typed });
@@ -190,7 +189,8 @@ describe('typing and closing (criteria 3 and 4)', () => {
       const result = run(state, close);
       expect(result?.open).toEqual({ open: false, reason: close.reason });
       expect(result).not.toHaveProperty('value');
-      expect(result?.query).toBe('');
+      // The query stays: the options must not change while the list goes away.
+      expect(result?.query).toBe('ca');
       expect(result?.highlight).toBeNull();
       // Free text leaves the text where it is: no inputValue in the transition.
       expect(result?.inputValue ?? typed).toBe(text);
@@ -208,7 +208,7 @@ describe('typing and closing (criteria 3 and 4)', () => {
       expect(result?.open).toEqual({ open: false, reason: close.reason });
       expect(result).not.toHaveProperty('inputValue');
       expect(result).not.toHaveProperty('value');
-      expect(result?.query).toBe('');
+      expect(result?.query).toBe('ca');
     }
   });
 
@@ -222,17 +222,17 @@ describe('typing and closing (criteria 3 and 4)', () => {
   });
 
   it('changes the text only while requireSelection is on, and empties the value when the text is emptied', () => {
-    const state = opened({ value: 'Cake' });
+    const state = opened({ value: 'Cake', requireSelection: true });
     expect(run(state, type('ca'))).not.toHaveProperty('value');
     expect(run(state, type(''))).toMatchObject({ value: null, valueReason: 'input', inputValue: '' });
     expect(run(opened({ value: null }), type(''))).not.toHaveProperty('value');
   });
 
-  it('makes the typed text the value with requireSelection off', () => {
-    const state = opened({ value: 'Cake', requireSelection: false });
+  it('makes the typed text the value by default', () => {
+    const state = opened({ value: 'Cake' });
     expect(run(state, type('cat'))).toMatchObject({ value: 'cat', valueReason: 'input', inputValue: 'cat' });
     expect(run(state, type(''))).toMatchObject({ value: null, valueReason: 'input' });
-    expect(run(opened({ value: 'cat', requireSelection: false }), type('cat'))).not.toHaveProperty('value');
+    expect(run(opened({ value: 'cat' }), type('cat'))).not.toHaveProperty('value');
   });
 
   it('keeps the array of multiple when the text is typed or emptied', () => {
