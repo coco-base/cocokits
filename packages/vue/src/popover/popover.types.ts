@@ -158,20 +158,20 @@ export interface PopoverContentProps extends OverlayPositioningProps, OverlayArr
   readonly sideOffset?: number | undefined;
   /**
    * How far, in pixels, the content moves along the edge of the trigger, away from the aligned edge. It has no effect
-   * with `align="center"`. When not set, the content is not moved.
+   * with `align="center"` and `align="stretch"`. When not set, the content is not moved.
    *
    * @defaultValue 0
    */
   readonly alignOffset?: number | undefined;
   /**
-   * The side of the trigger the content opens on. `start` and `end` follow the direction. The content moves to the
+   * The side of the trigger the content opens on. `left` and `right` are the same in a right-to-left app. The content moves to the
    * opposite side when there is no room, and `data-side` gives the side it ended on.
    *
    * @defaultValue 'bottom'
    */
   readonly side?: OverlaySide | undefined;
   /**
-   * How the content lines up along the edge of the trigger. It moves to stay in view, and `data-align` gives the
+   * How the content lines up along the edge of the trigger. It moves the popup, not its text. It moves to stay in view, and `data-align` gives the
    * result.
    *
    * @defaultValue 'center'
@@ -208,7 +208,7 @@ export interface PopoverContentProps extends OverlayPositioningProps, OverlayArr
    */
   readonly as?: AsTag | Component | undefined;
   /**
-   * The text direction of the content. The `start` and `end` sides, the overlay container and the nested components
+   * The text direction of the content. The `start` and `end` alignment, the overlay container and the nested components
    * follow it. When not set, the nearest direction provider applies, and then `'ltr'`.
    *
    * @cckSemantic none

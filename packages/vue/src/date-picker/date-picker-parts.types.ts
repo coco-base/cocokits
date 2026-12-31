@@ -141,7 +141,7 @@ export interface DatePickerContentProps extends PopoverContentProps {
   readonly sideOffset?: number | undefined;
   /**
    * How far, in pixels, the popup moves along the edge of the box, away from the aligned edge. It has no effect with
-   * `align="center"`.
+   * `align="center"` and `align="stretch"`.
    *
    * @cckSemantic none
    * @cckParity Not available in every framework.
@@ -149,7 +149,7 @@ export interface DatePickerContentProps extends PopoverContentProps {
    */
   readonly alignOffset?: number | undefined;
   /**
-   * How the popup lines up along the edge of the box. It moves to stay in view, and `data-align` gives the result.
+   * How the popup lines up along the edge of the box. It moves the popup, not its text. It moves to stay in view, and `data-align` gives the result.
    * The `align` of a popover config does not change it.
    *
    * @defaultValue 'start'

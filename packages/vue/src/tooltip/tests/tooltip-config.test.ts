@@ -188,8 +188,8 @@ describe('Tooltip side and align levels (Content prop, app-wide, default; no pro
     {
       key: 'side',
       level: 'Content prop',
-      expected: 'start',
-      options: { app: { side: 'bottom' }, content: { side: 'start' } },
+      expected: 'left',
+      options: { app: { side: 'bottom' }, content: { side: 'left' } },
     },
     { key: 'align', level: 'default', expected: 'center', options: {} },
     { key: 'align', level: 'app-wide', expected: 'end', options: { app: { align: 'end' } } },

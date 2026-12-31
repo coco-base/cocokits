@@ -21,13 +21,13 @@ import type { OverlayPositioningProps } from '../internal/overlay-positioning.ty
  */
 export interface SelectContentProps extends OverlayPositioningProps {
   /**
-   * The side of the trigger (or the field box) where the list prefers to open. `start` and `end` follow the text direction. The list opens on the other side when there is no room.
+   * The side of the trigger (or the field box) where the list prefers to open. `left` and `right` are the same in a right-to-left app. The list opens on the other side when there is no room.
    * @cckSemantic select.content.side
    * @defaultValue 'bottom'
    */
   readonly side?: OverlaySide | undefined;
   /**
-   * How the list lines up with the edge of the trigger.
+   * How the list lines up with the edge of the trigger. It moves the popup, not its text.
    * @cckSemantic select.content.align
    * @defaultValue 'start'
    */
@@ -43,7 +43,7 @@ export interface SelectContentProps extends OverlayPositioningProps {
    */
   readonly forceMount?: boolean | undefined;
   /**
-   * The text direction of the list. The `start` and `end` placement and the overlay container follow it. When not set, the direction of the root applies.
+   * The text direction of the list. The `start` and `end` alignment and the overlay container follow it. When not set, the direction of the root applies.
    * @cckSemantic none
    * @cckParity Not available in every framework.
    */

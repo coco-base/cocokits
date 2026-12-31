@@ -31,7 +31,7 @@ describe('Select dir', () => {
     });
     return mountView(() =>
       h(Provide, null, () =>
-        selectRoot(rootProps, { items: () => [item('Cake'), item('Pizza')], content: { side: 'start', ...content } }),
+        selectRoot(rootProps, { items: () => [item('Cake'), item('Pizza')], content: { side: 'left', ...content } }),
       ),
     );
   }
@@ -48,19 +48,20 @@ describe('Select dir', () => {
   });
 
   it.each([
-    { dir: 'rtl' as const, provided: 'ltr' as const, right: true },
-    { dir: 'ltr' as const, provided: 'rtl' as const, right: false },
+    { dir: 'rtl' as const, provided: 'ltr' as const, side: 'left' as const },
+    { dir: 'ltr' as const, provided: 'rtl' as const, side: 'left' as const },
+    { dir: 'rtl' as const, provided: 'ltr' as const, side: 'right' as const },
   ])(
-    'places side="start" $dir of the trigger by the own dir inside a $provided provider',
-    async ({ dir, provided, right }) => {
+    'places side="$side" on that side with the own dir $dir inside a $provided provider',
+    async ({ dir, provided, side }) => {
       stubLayout(() => document.querySelector('[role="combobox"]'));
       const user = userEvent.setup();
-      mountSelect({ dir }, provided);
+      mountSelect({ dir }, provided, { side });
       await user.tab();
       await user.keyboard('{ArrowDown}');
       const list = await screen.findByRole('listbox');
       await waitFor(() => {
-        expect(placedRightOfAnchor(list)).toBe(right);
+        expect(placedRightOfAnchor(list)).toBe(side === 'right');
       });
     },
   );

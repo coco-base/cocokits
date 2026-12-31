@@ -13,7 +13,7 @@ export interface PopoverConfig {
    */
   readonly side?: OverlaySide | undefined;
   /**
-   * How the content lines up along the edge of the trigger.
+   * How the content lines up along the edge of the trigger. It moves the popup, not its text.
    *
    * @defaultValue 'center'
    */

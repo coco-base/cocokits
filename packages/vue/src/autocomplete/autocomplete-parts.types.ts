@@ -114,13 +114,13 @@ export type AutocompleteCancelProps = AutocompletePartProps;
  */
 export interface AutocompleteContentProps extends AutocompletePartProps {
   /**
-   * The side of the input (or the field box) where the list prefers to open. `start` and `end` follow the text direction. The list opens on the other side when there is no room.
+   * The side of the input (or the field box) where the list prefers to open. `left` and `right` are the same in a right-to-left app. The list opens on the other side when there is no room.
    * @cckSemantic autocomplete.content.side
    * @defaultValue 'bottom'
    */
   readonly side?: OverlaySide | undefined;
   /**
-   * How the list lines up with the edge of the input.
+   * How the list lines up with the edge of the input. It moves the popup, not its text.
    * @cckSemantic autocomplete.content.align
    * @defaultValue 'start'
    */

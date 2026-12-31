@@ -73,11 +73,12 @@ describe('Popover dir', () => {
   });
 
   it.each([
-    { dir: 'rtl' as const, provided: 'ltr' as const, right: true },
-    { dir: 'ltr' as const, provided: 'rtl' as const, right: false },
+    { dir: 'rtl' as const, provided: 'ltr' as const, side: 'left' as const },
+    { dir: 'ltr' as const, provided: 'rtl' as const, side: 'left' as const },
+    { dir: 'rtl' as const, provided: 'ltr' as const, side: 'right' as const },
   ])(
-    'places side="start" $dir of the trigger by the own dir inside a $provided provider',
-    async ({ dir, provided, right }) => {
+    'places side="$side" on that side with the own dir $dir inside a $provided provider',
+    async ({ dir, provided, side }) => {
       stubLayout(() => screen.queryByTestId('trigger'));
       const Inside = defineComponent({
         setup(_props, { slots }) {
@@ -89,13 +90,13 @@ describe('Popover dir', () => {
         h(Inside, null, () =>
           h(PopoverRoot, { open: true }, () => [
             h(PopoverTrigger, { 'data-testid': 'trigger' }, () => 'Share'),
-            h(PopoverContent, { dir, side: 'start', 'aria-label': 'Share' }, () => 'Body'),
+            h(PopoverContent, { dir, side, 'aria-label': 'Share' }, () => 'Body'),
           ]),
         ),
       ]);
       await settle();
       await waitFor(() => {
-        expect(placedRightOfAnchor(screen.getByRole('dialog'))).toBe(right);
+        expect(placedRightOfAnchor(screen.getByRole('dialog'))).toBe(side === 'right');
       });
     },
   );
