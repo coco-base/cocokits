@@ -94,6 +94,15 @@ describe('textRuleProblems', () => {
     ]);
   });
 
+  it('asks the word null in the text of a member that takes null', () => {
+    const problem = 'react/thing Thing.size: takes null; say what `null` means';
+    expect(problemsOf({ props: [member({ type: 'Date | null | undefined' })] })).toEqual([problem]);
+    expect(problemsOf({ props: [member({ type: '(() => Date) | null' })] })).toEqual([problem]);
+    expect(problemsOf({ props: [member({ type: 'Date | null', remarks: '`null` means no day.' })] })).toEqual([]);
+    for (const type of ['() => Date | null', '(day: Date | null) => void', '{ day: Date | null }'])
+      expect(problemsOf({ props: [member({ type })] })).toEqual([]);
+  });
+
   it('asks a @cckValue for each literal of a union member or alias', () => {
     expect(problemsOf({ props: [member({ type: "'sm' | 'md' | undefined" })] })).toEqual([
       "react/thing Thing.size: no @cckValue for 'sm', 'md'",

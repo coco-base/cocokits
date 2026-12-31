@@ -26,7 +26,7 @@ export function sentencesOf(text: string): string[] {
 const wordsOf = (sentence: string): number => sentence.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
 
 /** Adds a problem for each sentence over {@link MAX_WORDS} words and for a word that is not allowed. */
-function checkProse(label: string, text: string | undefined, problems: string[]): void {
+export function checkProse(label: string, text: string | undefined, problems: string[]): void {
   if (text === undefined) return;
   for (const sentence of sentencesOf(text)) {
     const words = wordsOf(sentence);
@@ -80,6 +80,23 @@ function checkValues(label: string, type: string, values: ApiMemberJson['values'
   if (missing.length > 0) problems.push(`${label}: no @cckValue for ${missing.map((m) => `'${m}'`).join(', ')}`);
 }
 
+/** Whether a type is a function that no parentheses close: a union after its arrow belongs to what it returns. */
+function isBareFunction(type: string): boolean {
+  let rest = type;
+  for (let last = ''; last !== rest;) {
+    last = rest;
+    rest = rest.replace(/\([^()]*\)|\{[^{}]*\}|\[[^[\]]*\]/g, '');
+  }
+  return rest.includes('=>');
+}
+
+/** Adds a problem when a member takes `null` (at the top level of its type) and its text does not say what it means. */
+function checkNull(label: string, member: ApiMemberJson, problems: string[]): void {
+  const takesNull = topLevelMembers(member.type).some((item) => item.trim() === 'null') && !isBareFunction(member.type);
+  if (takesNull && !/\bnull\b/.test(`${member.description}\n${member.remarks ?? ''}`))
+    problems.push(`${label}: takes null; say what \`null\` means`);
+}
+
 const NOT_SET = /(^|[.!?]\s+)When not set\b/;
 const saysNotSet = (member: ApiMemberJson): boolean => NOT_SET.test(`${member.description}\n\n${member.remarks ?? ''}`);
 const needsExample = (label: string, member: { examples?: readonly string[] }, problems: string[]): void => {
@@ -125,6 +142,7 @@ function checkMember(
   checkProseDefault(label, member, framework, problems);
   checkProse(`${label} (deprecated)`, member.deprecated, problems);
   checkValues(label, member.type, member.values, problems);
+  checkNull(label, member, problems);
 }
 
 function checkSlot(label: string, slot: ApiSlotJson, framework: ApiDocJson['framework'], problems: string[]): void {
@@ -225,7 +243,7 @@ function themeTextProblems(doc: ApiDocJson): string[] {
 /**
  * The text rules of the API text an extractor read (style guide `tsdoc.md`): sentence length, first paragraph,
  * words that are not allowed, required examples, a `@cckValue` per literal, the "When not set, …" sentence of an
- * optional prop and of a slot, and no slot `@defaultValue`. In a `ts` module also an example, a `@param` text and a
+ * optional prop and of a slot, the word `null` for a type that takes it, and no slot `@defaultValue`. In a `ts` module also an example, a `@param` text and a
  * `@returns` text of every function, and no default written as prose. One problem per broken rule, naming the item.
  * A theme doc has its own, smaller set ({@link themeTextProblems}).
  */
