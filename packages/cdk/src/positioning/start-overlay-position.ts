@@ -278,7 +278,7 @@ function prepareContent(content: HTMLElement, align: OverlayAlign | undefined): 
  * sets `top` and `left`.
  *
  * It also writes the custom properties `--anchor-width`, `--anchor-height`, `--available-width` and
- * `--available-height`, which hold the measured geometry in whole px; the two available values are rounded down.
+ * `--available-height`. They hold the measured geometry in whole px, and the two available values are rounded down.
  * Your CSS can use them to size the content. It writes `--transform-origin` too, which is the point where the content meets its anchor, or the tip of
  * the arrow when there is an arrow.
  *
