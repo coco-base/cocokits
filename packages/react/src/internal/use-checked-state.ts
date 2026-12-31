@@ -5,6 +5,7 @@ import { toReactProps, useFormParticipation, type FormParticipationBinding } fro
 import type { ChoiceControlChangeDetails } from './choice-control.types';
 import { withoutReserved } from './merge-props';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
+import { useValueBeforeReset } from './use-value-before-reset';
 
 /** What {@link useCheckedState} needs from the control. */
 export interface CheckedStateOptions {
@@ -24,6 +25,8 @@ export interface CheckedStateOptions {
   readonly onUserChange?: (() => void) | undefined;
   /** Called after an uncanceled reset of the owner form, for the facts the control tracks. */
   readonly onReset?: (() => void) | undefined;
+  /** Inside a group: called for the reset in place of `onCheckedChange`, because the group owns the value. */
+  readonly onGroupReset?: ((event: Event) => void) | undefined;
   /** Called with the input after the user's change was reported, for what the browser clears (the mixed state). */
   readonly onChangeReported?: ((element: HTMLInputElement) => void) | undefined;
 }
@@ -100,6 +103,7 @@ export function useCheckedState(options: CheckedStateOptions): CheckedState {
   }, [elementRef]);
   useIsomorphicLayoutEffect(restore, [controlled, checked]);
 
+  const checkedBefore = useValueBeforeReset(elementRef, (element) => element.checked);
   const participation = useFormParticipation({
     elementRef,
     getChecked: () => (controlled ? checked === true : (elementRef.current?.checked ?? false)),
@@ -107,7 +111,12 @@ export function useCheckedState(options: CheckedStateOptions): CheckedState {
       const next = controlled ? mountChecked : (elementRef.current?.checked ?? false);
       setDomChecked(next);
       options.onReset?.();
-      options.onCheckedChange?.(next, { reason: 'form-reset', event });
+      if (options.onGroupReset) {
+        options.onGroupReset(event);
+        return;
+      }
+      const before = controlled ? checked === true : checkedBefore(event);
+      if (next !== before) options.onCheckedChange?.(next, { reason: 'form-reset', event });
     },
     onUncheckedByGroup: followGroup
       ? (event) => {

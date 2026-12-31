@@ -64,8 +64,8 @@ export interface RadioProps extends Omit<
    */
   readonly hidden?: boolean | undefined;
   /**
-   * Called after the user checks the Radio, or checks another radio of its group, and after a reset of its form. It
-   * receives the new state and a details object with the `reason` and the `event`.
+   * Called after the user checks the Radio, or checks another radio of its group, and after a reset of its form
+   * that changes the state. It receives the new state and a details object with the `reason` and the `event`.
    *
    * The `event` is the native `change` event. In a group, the radio that lost the check calls it before the one that
    * gained it. It is never called when you change `checked` yourself, and never inside a `RadioGroup`.

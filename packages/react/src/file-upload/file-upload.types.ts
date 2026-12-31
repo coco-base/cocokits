@@ -87,9 +87,9 @@ export interface FileUploadRootProps extends Omit<
    */
   readonly value?: readonly File[] | undefined;
   /**
-   * Called after the user picks or drops files that change the list, and after a form reset. It receives the new
-   * list and a details object with the `reason` (`'pick'`, `'drop'` or `'form-reset'`) and the `event`. It is never
-   * called when you change `value` yourself, and not when every file was refused.
+   * Called after the user picks or drops files that change the list, and after a form reset that changes it. It
+   * receives the new list and a details object with the `reason` (`'pick'`, `'drop'` or `'form-reset'`) and the
+   * `event`. It is never called when you change `value` yourself, and not when every file was refused.
    *
    * @example
    * const [files, setFiles] = useState<readonly File[]>([]);

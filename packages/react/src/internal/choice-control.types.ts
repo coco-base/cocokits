@@ -59,8 +59,8 @@ export interface ChoiceBaseProps<S> extends Omit<ComponentPropsWithRef<'input'>,
    */
   readonly defaultChecked?: boolean | undefined;
   /**
-   * Called after the user checks or unchecks the control, and after a reset of its form. It receives the new state
-   * and a details object with the `reason` and the `event`.
+   * Called after the user checks or unchecks the control, and after a reset of its form that
+   * changes the state. It receives the new state and a details object with the `reason` and the `event`.
    *
    * The `event` is the native `change` event, or the `reset` event after a reset. It is never called when you
    * change `checked` yourself.

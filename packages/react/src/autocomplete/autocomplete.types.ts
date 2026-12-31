@@ -99,7 +99,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    */
   readonly defaultValue?: AutocompleteValueOf<T, M, R> | undefined;
   /**
-   * Called after the user changes the value, and after a form reset. It receives the new value and the details: the `reason` and the `event` behind the change. It is never called when you change `value` yourself.
+   * Called after the user changes the value, and after a form reset that changes the value. It receives the new value and the details: the `reason` and the `event` behind the change. It is never called when you change `value` yourself.
    *
    * The `reason` tells a choice (`'option'`), typing (`'input'`, also when the text names an option), the clear part (`'clear'`) and a form reset (`'form-reset'`) apart. With `multiple`, the new value is a list.
    *
