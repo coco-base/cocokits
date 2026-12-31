@@ -88,7 +88,7 @@ describe('startOverlayPosition', () => {
     expect(content.style.left).toBe('0px');
   });
 
-  it('writes the coordinates and reports the logical placement', async () => {
+  it('writes the coordinates and reports the placement', async () => {
     const { placements } = start();
     await flush();
     expect(content.style.left).toBe('10px');
@@ -97,7 +97,7 @@ describe('startOverlayPosition', () => {
   });
 
   it('asks Floating UI for the fixed strategy and the mapped placement', async () => {
-    start({ side: 'start', align: 'center', dir: 'rtl' });
+    start({ side: 'right', align: 'center', dir: 'rtl' });
     await flush();
     expect(floating.computePosition).toHaveBeenCalledWith(
       anchor,
@@ -149,8 +149,9 @@ describe('startOverlayPosition', () => {
 
   it('writes the measured geometry as unprefixed variables', () => {
     start();
-    floating.apply?.({ availableHeight: 300.4, rects: { reference: { width: 120.2 } } });
+    floating.apply?.({ availableHeight: 300.4, rects: { reference: { width: 120.2, height: 40.4 } } });
     expect(content.style.getPropertyValue('--anchor-width')).toBe('120px');
+    expect(content.style.getPropertyValue('--anchor-height')).toBe('40px');
     expect(content.style.getPropertyValue('--available-height')).toBe('300px');
   });
 
@@ -177,14 +178,14 @@ describe('startOverlayPosition', () => {
     expect(content.style.position).toBe('');
   });
 
-  it('measures again by itself when dir changes while open, and reports the new placement', async () => {
+  it('measures again by itself when dir changes while open, and stays on its physical side', async () => {
     document.documentElement.removeAttribute('dir');
     let dir: 'ltr' | 'rtl' = 'ltr';
     const placements: { side: OverlaySide; align: OverlayAlign }[] = [];
     const stop = startOverlayPosition({
       getAnchor: () => anchor,
       getContent: () => content,
-      side: 'start',
+      side: 'left',
       align: 'start',
       getDirection: () => dir,
       onPlacementChange: (placement) => placements.push(placement),
@@ -195,16 +196,16 @@ describe('startOverlayPosition', () => {
       content,
       expect.objectContaining({ placement: 'left-start' }),
     );
-    floating.computePosition.mockResolvedValue({ x: 0, y: 0, placement: 'right-start', middlewareData: {} });
+    const before = floating.computePosition.mock.calls.length;
     dir = 'rtl';
     document.documentElement.setAttribute('dir', 'rtl');
     await flush();
     expect(floating.computePosition).toHaveBeenLastCalledWith(
       anchor,
       content,
-      expect.objectContaining({ placement: 'right-start' }),
+      expect.objectContaining({ placement: 'left-start' }),
     );
-    expect(placements.at(-1)).toEqual({ side: 'start', align: 'start' });
+    expect(floating.computePosition.mock.calls.length).toBeGreaterThan(before);
     stop();
     // Earlier tests leave their observers on the shared document, so count this anchor's measures only.
     const measures = (): number => floating.computePosition.mock.calls.filter((call) => call[0] === anchor).length;
@@ -267,7 +268,11 @@ describe('positioning options', () => {
 
   it('writes --available-width with --available-height', () => {
     start();
-    floating.apply?.({ availableWidth: 410.6, availableHeight: 300.4, rects: { reference: { width: 120.2 } } });
+    floating.apply?.({
+      availableWidth: 410.6,
+      availableHeight: 300.4,
+      rects: { reference: { width: 120.2, height: 40.4 } },
+    });
     expect(content.style.getPropertyValue('--available-width')).toBe('410px');
     expect(content.style.getPropertyValue('--available-height')).toBe('300px');
   });
@@ -395,19 +400,19 @@ describe('startOverlayPosition defaults', () => {
     );
   });
 
-  it('with no getDirection and an rtl anchor, the start side is the right edge', async () => {
+  it('keeps a physical side with an rtl anchor', async () => {
     anchor.setAttribute('dir', 'rtl');
     startOverlayPosition({
       getAnchor: () => anchor,
       getContent: () => content,
-      side: 'start',
+      side: 'left',
       onPlacementChange: () => undefined,
     });
     await flush();
     expect(floating.computePosition).toHaveBeenCalledWith(
       anchor,
       content,
-      expect.objectContaining({ placement: 'right' }),
+      expect.objectContaining({ placement: 'left' }),
     );
   });
 });
