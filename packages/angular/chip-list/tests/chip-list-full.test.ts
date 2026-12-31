@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CckChipListImports } from '../index';
 import { must } from './fixtures';
 
-const imports = [CckChipListImports, CckFormFieldImports, CckLabelImports];
+const imports = [...CckChipListImports, ...CckFormFieldImports, ...CckLabelImports];
 const textbox = (): HTMLInputElement => screen.getByRole<HTMLInputElement>('textbox');
 const removeOf = (text: string): HTMLElement => screen.getByRole('button', { name: `Remove ${text}` });
 const after = (): HTMLElement => screen.getByRole('button', { name: 'after' });
