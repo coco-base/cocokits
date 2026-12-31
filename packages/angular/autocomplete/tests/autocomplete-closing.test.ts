@@ -61,7 +61,7 @@ describe('Autocomplete: typing and closing', () => {
   });
 
   describe.each(CLOSES)('a close without a choice by %s', (how) => {
-    it('puts the label of the value back with requireSelection', async () => {
+    it('gives null and keeps the text with requireSelection', async () => {
       const user = userEvent.setup();
       const { fixture } = await render(Host);
       expect(input().value).toBe('Cake');
@@ -69,8 +69,21 @@ describe('Autocomplete: typing and closing', () => {
       await user.type(input(), 'zz');
       expect(input().value).toBe('Cakezz');
       await close(user, how);
-      expect(input().value).toBe('Cake');
-      expect(fixture.componentInstance.value()).toBe('Cake');
+      expect(input().value).toBe('Cakezz');
+      expect(fixture.componentInstance.value()).toBeNull();
+      expect(fixture.componentInstance.text()).toBe('Cakezz');
+    });
+
+    it('keeps the values with multiple and requireSelection, and the text except on Escape', async () => {
+      const user = userEvent.setup();
+      const { fixture } = await render(Host);
+      fixture.componentInstance.multiple.set(true);
+      fixture.componentInstance.value.set(['Cake']);
+      await user.click(input());
+      await user.type(input(), 'zz');
+      await close(user, how);
+      expect(input().value).toBe(how === 'Escape' || how === 'Alt+ArrowUp' ? '' : 'zz');
+      expect(fixture.componentInstance.value()).toEqual(['Cake']);
     });
 
     it('keeps the text and the value without requireSelection', async () => {
@@ -84,16 +97,18 @@ describe('Autocomplete: typing and closing', () => {
       expect(fixture.componentInstance.value()).toBe('Cakezz');
     });
 
-    it('empties the search text and keeps the values with multiple', async () => {
+    it('empties the search text with multiple, and adds it unless on Escape', async () => {
       const user = userEvent.setup();
       const { fixture } = await render(Host);
+      fixture.componentInstance.requireSelection.set(false);
       fixture.componentInstance.multiple.set(true);
       fixture.componentInstance.value.set(['Cake']);
       await user.click(input());
       await user.type(input(), 'zz');
       await close(user, how);
       expect(input().value).toBe('');
-      expect(fixture.componentInstance.value()).toEqual(['Cake']);
+      const added = how === 'Escape' || how === 'Alt+ArrowUp' ? [] : ['zz'];
+      expect(fixture.componentInstance.value()).toEqual(['Cake', ...added]);
     });
   });
 

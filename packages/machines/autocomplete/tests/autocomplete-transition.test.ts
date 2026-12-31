@@ -179,9 +179,9 @@ describe('typing and closing (criteria 3 and 4)', () => {
   ] as const;
 
   it.each<[string, Partial<AutocompleteState>, string]>([
-    ['requireSelection, single', { requireSelection: true, value: 'Cake' }, 'Cake'],
+    ['requireSelection, single', { requireSelection: true, value: null }, 'ca'],
     ['default (free text), single', { value: 'ca' }, 'ca'],
-    ['multiple', { multiple: true, requireSelection: true, value: ['Cake'] }, ''],
+    ['multiple', { multiple: true, value: ['ca'] }, ''],
   ])('close without a choice, %s', (_name, over, text) => {
     const typed = 'ca';
     const state = opened({ ...over, inputValue: typed, query: typed });

@@ -29,7 +29,7 @@ function Tree({ levels, children }: { readonly levels: Levels; readonly children
     <ConfigProvider autocomplete={levels.app}>
       <AutocompleteConfigProvider {...levels.outer}>
         <AutocompleteConfigProvider {...levels.nearest}>
-          <Example clear defaultValue="Cherry" {...levels.instance} />
+          <Example clear name="fruit" defaultValue="Cherry" {...levels.instance} />
           {children}
         </AutocompleteConfigProvider>
       </AutocompleteConfigProvider>
@@ -73,7 +73,9 @@ describe('Autocomplete config: requireSelection', () => {
     await user.click(input());
     await user.keyboard('xy');
     await user.keyboard('{Escape}');
-    expect(input().value).toBe(kept ? 'Cherryxy' : 'Cherry');
+    // The text stays. With the selection required, it is no value.
+    expect(input().value).toBe('Cherryxy');
+    expect(document.querySelector<HTMLInputElement>('input[name="fruit"]')?.value ?? '').toBe(kept ? 'Cherryxy' : '');
   });
 });
 

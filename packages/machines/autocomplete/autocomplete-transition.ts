@@ -78,18 +78,33 @@ function type<T>(state: AutocompleteState<T>, text: string): AutocompleteTransit
   };
 }
 
+/** Whether two texts are the same, without regard to case and to spaces around them. */
+const sameText = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 /**
- * The text a close leaves in the input: as it is with `keepTextOnClose`, the text of the value (single,
- * `requireSelection`), `''` (multiple), else as it is.
+ * The text a close leaves in the input: as it is, or `''` with `multiple`. With `requireSelection` a text that names
+ * no option stays with `multiple` too, so the app can show an error; Escape empties it.
  */
-function closedText<T>(state: AutocompleteState<T>): Pick<AutocompleteTransition<T>, 'inputValue'> {
-  if (state.keepTextOnClose === true) return {};
-  if (state.multiple === true) return { inputValue: '' };
-  return state.requireSelection === true ? { inputValue: autocompleteStateText(state) } : {};
+function closedText<T>(
+  state: AutocompleteState<T>,
+  reason: AutocompleteOpenReason,
+): Pick<AutocompleteTransition<T>, 'inputValue'> {
+  if (state.keepTextOnClose === true || state.multiple !== true) return {};
+  const refused =
+    state.requireSelection === true && reason !== 'escape' && !typedOption(state, state.inputValue.trim());
+  return refused ? {} : { inputValue: '' };
 }
 
 function closedBy<T>(state: AutocompleteState<T>, reason: AutocompleteOpenReason): AutocompleteTransition<T> {
-  return { open: { open: false, reason }, highlight: null, query: state.query ?? '', ...closedText(state) };
+  return { open: { open: false, reason }, highlight: null, query: state.query ?? '', ...closedText(state, reason) };
+}
+
+/** With `requireSelection`, a typed text that is not the text of the single value takes the value away and stays. */
+function refusedText<T>(state: AutocompleteState<T>): AutocompleteTransition<T> {
+  if (state.requireSelection !== true || state.multiple === true || state.keepTextOnClose === true) return {};
+  if ((state.query ?? '') === '' || !hasAutocompleteValue(state)) return {};
+  if (sameText(state.inputValue, autocompleteStateText(state))) return {};
+  return { value: null, valueReason: 'input', inputValue: state.inputValue };
 }
 
 /** What a `multiple` value becomes with the option a typed text names, else with the text itself. */
@@ -113,10 +128,10 @@ function added<T>(
  */
 function acceptedText<T>(state: AutocompleteState<T>): AutocompleteTransition<T> {
   const text = state.inputValue.trim();
-  if (state.keepTextOnClose === true || (state.query ?? '') === '' || text === '') return {};
-  const option = typedOption(state, text);
-  if (state.multiple === true) return added(state, option, text);
-  if (!option) return {};
+  if (state.keepTextOnClose === true || (state.query ?? '') === '') return {};
+  const option = text === '' ? undefined : typedOption(state, text);
+  if (state.multiple === true) return text === '' ? {} : added(state, option, text);
+  if (!option) return refusedText(state);
   const same = hasAutocompleteValue(state) && isSameValue(state, state.value as T, option.value);
   return {
     ...(same ? {} : { value: option.value, valueReason: 'input' as const }),
@@ -127,8 +142,11 @@ function acceptedText<T>(state: AutocompleteState<T>): AutocompleteTransition<T>
 
 function dismiss<T>(state: AutocompleteState<T>, event: Dismiss): AutocompleteTransition<T> | null {
   if (!state.open) return null;
-  // Escape takes nothing over: it only closes the list.
-  return { ...closedBy(state, event.reason), ...(event.reason === 'escape' ? {} : acceptedText(state)) };
+  // Escape takes no option over.
+  return {
+    ...closedBy(state, event.reason),
+    ...(event.reason === 'escape' ? refusedText(state) : acceptedText(state)),
+  };
 }
 
 /** Drops the typed text of a single value that something else replaces. */
@@ -186,8 +204,9 @@ function clear<T>(state: AutocompleteState<T>): AutocompleteTransition<T> | null
  *   open (`multiple`).
  * - Leaving the input, or Enter with no highlight, takes the typed text over: an enabled option with that text,
  *   without regard to case, else the text itself unless `requireSelection`. With `multiple` it is added to the list.
- * - A close without a choice leaves the text (single), empties it (`multiple`) or puts the label of the value back
- *   (single, `requireSelection`); with `keepTextOnClose` it always leaves it.
+ * - With `requireSelection`, a close with a typed text that is not the text of the value makes a single value `null`.
+ * - A close without a choice leaves the text (single) or empties it (`multiple`). With `requireSelection` and
+ *   `multiple`, a text that names no option stays, except on Escape. `keepTextOnClose` always leaves it.
  * - A close keeps the query, so the options stay as they are until the list is out of the document.
  *
  * @param state - The state, from `createAutocompleteState`.

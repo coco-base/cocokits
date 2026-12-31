@@ -110,14 +110,14 @@ export const autocompleteMeta: ComponentMeta<
       key: 'Escape',
       context: 'open',
       action:
-        'Closes the list without a choice and stops the event. The text stays, or is emptied with `multiple`. With `requireSelection` it returns to the label of the value.',
+        'Closes the list without a choice and stops the event. The text stays, or is emptied with `multiple`. With `requireSelection` a single value becomes `null` when the typed text is not its text.',
     },
     { key: 'Alt+ArrowUp', context: 'open', action: 'Closes the list, as Escape does.' },
     {
       key: 'Tab, Shift+Tab',
       context: 'open',
       action:
-        'Closes the list and takes the typed text over: the option with that text, without regard to case, else the text itself. Focus moves on.',
+        'Closes the list and takes the typed text over: the option with that text, without regard to case, else the text itself. With `requireSelection` a text without an option stays, and a single value becomes `null`. Focus moves on.',
     },
   ],
   defaultElements: {

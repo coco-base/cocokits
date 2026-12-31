@@ -26,14 +26,16 @@ function tree<V>(key: string, values: KeyCase<V>['values'], level: (typeof LEVEL
     provide: provideAutocompleteConfig,
     app: pick(key, set.app),
     provider: pick(key, set.provider),
-    content: () => [autocompleteRoot({ defaultValue: 'Cherry', ...pick(key, set.instance) }, { clear: true })],
+    content: () => [
+      autocompleteRoot({ name: 'fruit', defaultValue: 'Cherry', ...pick(key, set.instance) }, { clear: true }),
+    ],
   });
 }
 
 describe('Autocomplete config: requireSelection', () => {
   const values = { app: true, provider: false, instance: true };
-  // After typing and Escape the text stays with `requireSelection` off and returns to the label with it on.
-  const expected = { default: 'Cherryxy', 'app-wide': 'Cherry', 'per-component': 'Cherryxy', instance: 'Cherry' };
+  // After typing and Escape the text stays. It is the value with `requireSelection` off, and no value with it on.
+  const expected = { default: 'Cherryxy', 'app-wide': '', 'per-component': 'Cherryxy', instance: '' };
 
   it.each(LEVELS)('reads the value of the %s level', async (level) => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -41,7 +43,8 @@ describe('Autocomplete config: requireSelection', () => {
     await user.click(input());
     await user.keyboard('xy');
     await user.keyboard('{Escape}');
-    expect(input().value).toBe(expected[level]);
+    expect(input().value).toBe('Cherryxy');
+    expect(document.querySelector<HTMLInputElement>('input[name="fruit"]')?.value ?? '').toBe(expected[level]);
   });
 });
 

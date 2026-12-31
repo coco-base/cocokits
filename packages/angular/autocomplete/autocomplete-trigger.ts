@@ -260,9 +260,7 @@ export class CckAutocompleteTrigger<V = string>
     ariaLabelledBy: this.ariaLabelledBy,
     placement: this.placement,
     blockedSubmit: this.blockedSubmit,
-    send: (event) => {
-      this.send(event);
-    },
+    send: (event) => void this.send(event),
   });
   private readonly state = this.model.state;
 
@@ -388,7 +386,7 @@ export class CckAutocompleteTrigger<V = string>
   }
 
   /**
-   * Closes the list. It counts as a close with Escape: the text stays, or empties with `multiple`. With `requireSelection` the text of the value comes back.
+   * Closes the list. It counts as a close with Escape: the text stays, or empties with `multiple`. With `requireSelection` a typed text that is not the text of the value sets a single value to `null`.
    * @example
    * // trigger = viewChild.required(CckAutocompleteTrigger)
    * this.trigger().closePanel();
@@ -459,6 +457,8 @@ export class CckAutocompleteTrigger<V = string>
       if (next.value !== undefined) {
         this.dirtyState.set(true);
         this.value.set(next.value as V | null);
+        // A text that the value does not have stays: the text follows only a value from outside.
+        if (next.inputValue !== undefined && !this.host) this.text.set(next.inputValue);
       }
       if (next.inputValue !== undefined) this.inputValue.set(next.inputValue);
       if (next.valueReason === 'option' || next.open?.reason === 'select')

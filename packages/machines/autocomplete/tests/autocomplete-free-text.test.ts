@@ -55,12 +55,23 @@ describe('leaving with a typed text, single', () => {
     expect(run(typed('burger', { query: '' }), leave)).not.toHaveProperty('value');
   });
 
-  it('takes the option also with requireSelection, and puts the label back without one', () => {
+  it('takes the option also with requireSelection, and gives null without one, with the text as it is', () => {
     const required = { requireSelection: true, value: 'Cake' };
     expect(run(typed('burger', required), leave)).toMatchObject({ value: 'Burger', inputValue: 'Burger' });
-    const none = run(typed('bu', required), leave);
-    expect(none).toMatchObject({ inputValue: 'Cake' });
-    expect(none).not.toHaveProperty('value');
+    const escape = { type: 'LIST.DISMISS', reason: 'escape', event } as const;
+    for (const close of [leave, escape]) {
+      const none = run(typed('bu', required), close);
+      expect(none).toMatchObject({ value: null, valueReason: 'input', inputValue: 'bu', open: { open: false } });
+    }
+    expect(run(typed('burger', required), escape)).toMatchObject({ value: null, inputValue: 'burger' });
+    expect(run(typed('  ', required), leave)).toMatchObject({ value: null });
+  });
+
+  it('keeps the value with requireSelection when the text is its own text, was not typed, or there is no value', () => {
+    const required = { requireSelection: true, value: 'Pie' };
+    expect(run(typed('pie', required), leave)).not.toHaveProperty('value');
+    expect(run(typed('bu', { ...required, query: '' }), leave)).not.toHaveProperty('value');
+    expect(run(typed('bu', { ...required, value: null }), leave)).not.toHaveProperty('value');
   });
 
   it('finds an option by its label when its value has another text', () => {
@@ -89,6 +100,22 @@ describe('leaving with a typed text, multiple', () => {
     expect(run(many('apple'), { type: 'LIST.DISMISS', reason: 'escape', event })).not.toHaveProperty('value');
     expect(run(many('apple', { requireSelection: true }), leave)).not.toHaveProperty('value');
     expect(run(many('apple', { keepTextOnClose: true }), leave)).not.toHaveProperty('value');
+  });
+});
+
+describe('leaving with a typed text, multiple with requireSelection', () => {
+  const state = (text: string): AutocompleteState =>
+    typed(text, { multiple: true, requireSelection: true, value: ['Cake'] });
+
+  it('keeps the options and a text that names none', () => {
+    const next = run(state('plum'), leave);
+    expect(next).not.toHaveProperty('value');
+    expect(next).not.toHaveProperty('inputValue');
+  });
+
+  it('adds the named option, and empties the text then and on Escape', () => {
+    expect(run(state('burger'), leave)).toMatchObject({ value: ['Cake', 'Burger'], inputValue: '' });
+    expect(run(state('plum'), { type: 'LIST.DISMISS', reason: 'escape', event })).toMatchObject({ inputValue: '' });
   });
 });
 

@@ -333,7 +333,7 @@ describe('Autocomplete closing without a choice', () => {
     ['Alt+ArrowUp', (user) => user.keyboard('{Alt>}{ArrowUp}{/Alt}')],
   ];
 
-  it.each(closes)('single with requireSelection puts the label of the value back on %s', async (_name, close) => {
+  it.each(closes)('single with requireSelection gives null once and keeps the text on %s', async (_name, close) => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const recorder = record();
     mountView(autocompleteView({ defaultValue: 'Cherry', requireSelection: true, ...recorder.props }));
@@ -342,8 +342,8 @@ describe('Autocomplete closing without a choice', () => {
     expect(input().value).toBe('Cherryxy');
     await close(user);
     await gone();
-    expect(input().value).toBe('Cherry');
-    expect(recorder.values).toEqual([]);
+    expect(input().value).toBe('Cherryxy');
+    expect(recorder.values).toEqual([null]);
   });
 
   it.each(closes)('single keeps the text and the value on %s', async (_name, close) => {
@@ -358,19 +358,22 @@ describe('Autocomplete closing without a choice', () => {
     expect(recorder.values.at(-1)).toBe('Cherryxy');
   });
 
-  it.each(closes)('multiple with requireSelection empties the text and keeps the value on %s', async (_name, close) => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    const recorder = record();
-    mountView(
-      autocompleteView({ multiple: true, requireSelection: true, defaultValue: ['Cherry'], ...recorder.props }),
-    );
-    await user.click(input());
-    await user.keyboard('xy');
-    await close(user);
-    await gone();
-    expect(input().value).toBe('');
-    expect(recorder.values).toEqual([]);
-  });
+  it.each(closes)(
+    'multiple with requireSelection keeps the value, and the text except on Escape, on %s',
+    async (name, close) => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const recorder = record();
+      mountView(
+        autocompleteView({ multiple: true, requireSelection: true, defaultValue: ['Cherry'], ...recorder.props }),
+      );
+      await user.click(input());
+      await user.keyboard('xy');
+      await close(user);
+      await gone();
+      expect(input().value).toBe(name === 'Escape' || name === 'Alt+ArrowUp' ? '' : 'xy');
+      expect(recorder.values).toEqual([]);
+    },
+  );
 
   it('sets the value to null when the user empties the text of a single value', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });

@@ -83,13 +83,13 @@ describe('Autocomplete, the order of the events', () => {
     expect(host.events).toEqual(chosen);
   });
 
-  it.each(['{Escape}', '{Tab}', '{Alt>}{ArrowUp}{/Alt}'])('tells the text before the close by %s', async (keys) => {
+  it.each(['{Escape}', '{Tab}', '{Alt>}{ArrowUp}{/Alt}'])('tells the value before the close by %s', async (keys) => {
     const { host, user } = await open();
     await user.type(input(), 'z');
     host.events = [];
     await user.keyboard(keys);
     await gone();
-    expect(host.events).toEqual(['text Cake', 'closed']);
+    expect(host.events).toEqual(['value null', 'closed']);
   });
 
   it('tells one close when the value handler moves the focus away', async () => {

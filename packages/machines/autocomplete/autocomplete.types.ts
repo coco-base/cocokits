@@ -76,8 +76,8 @@ export interface AutocompleteState<T = string>
    */
   readonly query?: string | undefined;
   /**
-   * The value must be one of the options: closing without a choice puts the text of the value back, and typing does
-   * not change the value. With `false` a typed text is a value too. @defaultValue false
+   * The value must be one of the options: typing does not change the value, and closing with a typed text that names
+   * no option makes a single value `null`. That text stays. With `false` a typed text is a value too. @defaultValue false
    */
   readonly requireSelection?: boolean | undefined;
   /**

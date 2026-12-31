@@ -34,7 +34,7 @@ const options = `<cck-autocomplete-option value="Cake">Cake</cck-autocomplete-op
 
 describe('Autocomplete requireSelection by level', () => {
   const template = (attribute: string): string => `
-    <input [cckAutocomplete]="auto" aria-label="Dish" />
+    <input [cckAutocomplete]="auto" aria-label="Dish" name="dish" value="Cake" />
     <cck-autocomplete #auto="cckAutocomplete" ${attribute}>${options}</cck-autocomplete>
     <button>after</button>`;
 
@@ -65,8 +65,9 @@ describe('Autocomplete requireSelection by level', () => {
     await render(template(attribute), { imports, providers: providers as never[] });
     await user.type(input(), 'xyz');
     await user.keyboard('{Escape}');
-    // With the selection required, the text goes back to the label of the (empty) value.
-    expect(input().value).toBe(result ? '' : 'xyz');
+    // The text stays. With the selection required, it is no value.
+    expect(input().value).toBe('Cakexyz');
+    expect(document.querySelector<HTMLInputElement>('input[name="dish"]')?.value ?? '').toBe(result ? '' : 'Cakexyz');
   });
 });
 
