@@ -124,9 +124,10 @@ describe('menu parts', () => {
   it.each(['leading', 'trailing', 'indicator'])(
     'sizes the item %s part from the icon size of the size mode (C13), so its icon follows it',
     (part) => {
-      const css = rule(`.cck-menu__item-${part}`);
-      expect(css).toContain('font-size: var(--cck-menu-item-icon-size)');
-      expect(css).toContain('box-sizing: border-box');
+      // The trailing part can hold a text, so its icon has the size and not the part.
+      const sized = part === 'trailing' ? 'trailing > .cck-svg-icon:not([data-size])' : part;
+      expect(rule(`.cck-menu__item-${sized}`)).toContain('font-size: var(--cck-menu-item-icon-size)');
+      expect(rule(`.cck-menu__item-${part}`)).toContain('box-sizing: border-box');
       expect(rule(`.cck-menu__item-${part}[hidden]`)).toContain('display: none');
     },
   );
