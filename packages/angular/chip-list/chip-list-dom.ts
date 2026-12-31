@@ -5,13 +5,13 @@ import {
   DestroyRef,
   inject,
   untracked,
-  type ElementRef,
   type Injector,
   type Signal,
 } from '@angular/core';
 import { chipAnatomy } from '@cocokits/machines/chip';
 import {
   addChipListValue,
+  getChipListBackspaceTarget,
   splitChipListText,
   type ChipListEntry,
   type ChipListFocusTarget,
@@ -36,6 +36,25 @@ export function chipIndexOf(host: HTMLElement, target: EventTarget | null): numb
 /** The element of a chip that takes focus: its first enabled button, the toggle or the remove button. */
 export function chipStopOf(host: HTMLElement, index: number): HTMLElement | null {
   return chipElements(host).at(index)?.querySelector<HTMLElement>('button:not(:disabled)') ?? null;
+}
+
+/**
+ * Backspace with no text moves the focus to the last chip that takes it. The key comes from the text box, or from the
+ * root of a full list.
+ *
+ * @returns Whether the key moved the focus.
+ */
+export function focusLastChip(
+  host: HTMLElement,
+  event: KeyboardEvent,
+  text: string,
+  rendered: readonly ChipListEntry[],
+): boolean {
+  const last = getChipListBackspaceTarget(event, text, rendered);
+  if (last === null) return false;
+  event.preventDefault();
+  chipStopOf(host, last)?.focus();
+  return true;
 }
 
 /** The facts of the written chips as rendered, in the shape of entries, for the keys. */
@@ -95,16 +114,16 @@ export function addPieces<T extends ChipListEntry>(
   return pieces.reduce<ChipListValue<T>>((list, piece) => addChipListValue(list, piece, max), value);
 }
 
-/** Renders the removal at once, so that the next key finds the focus there, and focuses a chip or the text box. */
+/** Renders the removal at once, so that the next key finds the focus there, and focuses a chip, or what `home` returns. */
 export function focusAfterRender(
   injector: Injector,
   host: HTMLElement,
-  input: Signal<ElementRef<HTMLElement>>,
+  home: () => HTMLElement | null,
   target: ChipListFocusTarget,
 ): void {
   afterNextRender(
     () => {
-      const element = target === 'input' ? input().nativeElement : chipStopOf(host, target);
+      const element = target === 'input' ? home() : chipStopOf(host, target);
       element?.focus();
     },
     { injector },

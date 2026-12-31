@@ -131,14 +131,13 @@ describe('ChipList addOnPaste', () => {
     expect(box().value).toBe('draft');
   });
 
-  it('adds until max, and leaves a full list to the browser', async () => {
+  it('adds until max', async () => {
     const changes: string[][] = [];
     mountView(() => controlled({ delimiter: ',', addOnPaste: true, max: 2 }, ['a'], changes));
     await paste('b,c,d');
     expect(chipTexts()).toEqual(['a', 'b']);
     expect(changes).toHaveLength(1);
-    expect(await paste('e')).toBe(true);
-    expect(changes).toHaveLength(1);
+    expect(screen.queryByRole('textbox')).toBeNull();
   });
 
   it('reports nothing when no piece is new', async () => {
@@ -156,34 +155,15 @@ describe('ChipList addOnPaste', () => {
 });
 
 describe('ChipList max', () => {
-  it('adds nothing on a full list, keeps the text, and does not submit on Enter', async () => {
-    const user = userEvent.setup();
-    const submit = vi.fn((event: Event) => {
-      event.preventDefault();
-    });
-    mountView(() => h('form', { onSubmit: submit }, [controlled({ max: 1, addOnBlur: true, delimiter: ',' }, ['a'])]));
-    await user.type(box(), 'b');
-    await user.keyboard('{Enter}');
-    expect(submit).not.toHaveBeenCalled();
-    expect(chipTexts()).toEqual(['a']);
-    expect(box().value).toBe('b');
-    await user.type(box(), ',');
-    expect(box().value).toBe('b,');
-    await user.tab();
-    expect(chipTexts()).toEqual(['a']);
-    expect(box().value).toBe('b,');
-  });
-
-  it('shows a value above max from code, and removing a chip makes room', async () => {
+  it('shows a value above max from code, and the text box comes back when there is room', async () => {
     const user = userEvent.setup();
     mountView(() => controlled({ max: 1 }, ['a', 'b']));
     expect(chipTexts()).toEqual(['a', 'b']);
     await user.click(screen.getByRole('button', { name: 'Remove a' }));
-    await user.type(box(), 'c{Enter}');
     expect(chipTexts()).toEqual(['b']);
-    expect(box().value).toBe('c');
+    expect(screen.queryByRole('textbox')).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Remove b' }));
-    await user.type(box(), '{Enter}');
+    await user.type(box(), 'c{Enter}');
     expect(chipTexts()).toEqual(['c']);
   });
 });
@@ -292,10 +272,10 @@ describe('ChipList config', () => {
     );
     await paste('a,b,c');
     expect(chipTexts()).toEqual(['a', 'b']);
-    await user.click(box());
-    await user.keyboard('z');
+    await user.click(screen.getByRole('button', { name: 'Remove b' }));
+    await user.type(box(), 'z');
     await user.tab();
-    expect(chipTexts()).toEqual(['a', 'b']);
+    expect(chipTexts()).toEqual(['a', 'z']);
   });
 
   it('names the remove button from the Chip config, also for the chips the list draws', () => {

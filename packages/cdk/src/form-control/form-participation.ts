@@ -36,7 +36,23 @@ function listenToForms(root: Document | ShadowRoot, listener: FormListener): () 
   };
 }
 
-/** Options shared by both modes of {@link createFormParticipation}. */
+/**
+ * Returns the form an element inside a control would belong to: the form with the given id, else the form around it.
+ *
+ * @param element - The element in the document.
+ * @param formId - The id of a form, as in the `form` attribute. When not set, the closest form counts.
+ * @returns The form, or `null` when there is none.
+ * @example
+ * const list = document.querySelector<HTMLElement>('.list')!;
+ * console.log(findFormOwner(list), findFormOwner(list, 'order'));
+ */
+export function findFormOwner(element: Element, formId?: string): HTMLFormElement | null {
+  if (formId === undefined) return element.closest('form');
+  const form = (element.getRootNode() as Document | ShadowRoot).getElementById(formId);
+  return form?.localName === 'form' ? (form as HTMLFormElement) : null;
+}
+
+/** Options shared by all modes of {@link createFormParticipation}. */
 export interface FormParticipationBaseOptions {
   /** Called after a reset of the owner form that nobody canceled, once the browser has reset the element. */
   readonly onReset?: ((event: Event) => void) | undefined;
@@ -79,8 +95,21 @@ export interface FormParticipationCheckedOptions extends FormParticipationBaseOp
   readonly onUncheckedByGroup?: ((event: Event) => void) | undefined;
 }
 
+/** Container mode: the element holds a control that can come and go. `syncValue()` does nothing. */
+export interface FormParticipationContainerOptions extends FormParticipationBaseOptions {
+  /** The element around the control, after it is in the document. It stays while the control comes and goes. */
+  readonly element: HTMLElement;
+  /** Returns the form the control belongs to. It is read when a form resets or submits. */
+  readonly getForm: () => HTMLFormElement | null;
+  /** Not used in container mode. Leave it out; it is a key that tells the modes apart. */
+  readonly getValue?: undefined;
+  /** Not used in container mode. Leave it out; it is a key that tells the modes apart. */
+  readonly getChecked?: undefined;
+}
+
 /** Options of {@link createFormParticipation}. */
-export type FormParticipationOptions = FormParticipationTextOptions | FormParticipationCheckedOptions;
+export type FormParticipationOptions =
+  FormParticipationTextOptions | FormParticipationCheckedOptions | FormParticipationContainerOptions;
 
 /** The handle {@link createFormParticipation} returns. */
 export interface FormParticipation {
@@ -103,6 +132,8 @@ export interface FormParticipation {
  *
  * A reset is reported in a later task, after the browser has reset the element and every listener has run.
  * A canceled reset reports nothing.
+ *
+ * For a control that comes and goes, give the element around it and `getForm`.
  *
  * In checked mode it also reports a radio that another radio of its group unchecked. It listens for `change`
  * on the root node of the radio, which is the document or its shadow root, because `change` is not composed.
@@ -130,19 +161,21 @@ export function createFormParticipation(options: FormParticipationOptions): Form
   const timers = new Set<ReturnType<typeof setTimeout>>();
   let destroyed = false;
 
+  const ownerForm = (): HTMLFormElement | null => ('getForm' in options ? options.getForm() : options.element.form);
+
   const syncValue = (): void => {
     if (destroyed) return;
-    if (options.getChecked === undefined) {
+    if (options.getValue !== undefined) {
       const value = options.getValue();
       if (options.element.value !== value) options.element.value = value;
-    } else {
+    } else if (options.getChecked !== undefined) {
       const checked = options.getChecked();
       if (options.element.checked !== checked) options.element.checked = checked;
     }
   };
 
   const onFormEvent = (event: Event): void => {
-    if (destroyed || event.target === null || event.target !== element.form) return;
+    if (destroyed || event.target === null || event.target !== ownerForm()) return;
     if (event.type === 'submit') {
       options.onSubmittedChange?.(true);
       return;

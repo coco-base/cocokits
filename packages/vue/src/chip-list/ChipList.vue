@@ -30,6 +30,7 @@ import {
   toggleChipListItem,
   type ChipListEntry,
 } from '@cocokits/machines/chip-list';
+import { findFormOwner } from '@cocokits/cdk/form-control';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
 import { Primitive, useFormParticipation, useThemeAttrs } from '@cocokits/vue-core';
 import { CHIP_LIST_LINK_KEY, type ChipListLink } from '../internal/chip-in-list';
@@ -120,7 +121,7 @@ const input = shallowRef<HTMLInputElement | null>(null);
 
 const draft = ref('');
 const isDisabled = (): boolean => props.disabled === true || participation.fieldsetDisabled.value;
-const element = computed(() => rootElementOf(root.value));
+const element = computed(() => rootElementOf(root.value) as HTMLElement | null);
 const focused = useFocusedFact(element, isDisabled, field);
 const touchedState = ref(false);
 const dirtyState = ref(false);
@@ -138,18 +139,21 @@ function write(next: readonly ChipListEntry[]): void {
 
 const primary = useFieldControl(
   field,
-  input,
+  // The root holds the claim: the text box of the list comes and goes.
+  element,
   () => parts.value.control,
   'gets no generated id and no description from the field, and its state does not reach the field',
+  () => input.value,
 );
 const participation = useFormParticipation({
-  elementRef: input,
-  getValue: () => draft.value,
+  elementRef: element,
+  getForm: () => element.value && findFormOwner(element.value, props.form),
   onReset: () => {
     touchedState.value = false;
     dirtyState.value = false;
     rejected.value = false;
     draft.value = '';
+    showDraft();
     inputsKey.value += 1;
     if (!isSameChipListValue(current.value, mountValue)) model.value = [...mountValue];
   },
@@ -168,6 +172,9 @@ const parts = computed(() =>
       readOnly: props.readonly,
       required: props.required,
       form: props.form,
+      max: config.value.max,
+      ariaLabel: props.ariaLabel,
+      ariaLabelledBy: props.ariaLabelledby,
       invalid: rejected.value ? true : props.invalid,
       pending: props.pending,
       touched: props.touched ?? touchedState.value,
@@ -176,26 +183,28 @@ const parts = computed(() =>
       focused: focused.value,
       hidden: props.hidden,
     },
-    field ? { ids: primary.value ? field.ids.value : undefined, state: field.own.value } : undefined,
+    field
+      ? { ids: primary.value ? field.ids.value : undefined, state: field.own.value, hasLabel: field.hasLabel.value }
+      : undefined,
   ),
 );
 
-useUnnamedWarning('Chip list', input, {
+// A full list carries its name on the root.
+const named = computed(() => input.value ?? element.value);
+useUnnamedWarning('Chip list', named, {
   level: 'error',
   fix: 'Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text.',
 });
 
-/** The root element of the list, once mounted. */
-const listElement = (): HTMLElement | null => rootElementOf(root.value) as HTMLElement | null;
-
-const { focusInput, takeFocus, focusAfterRemove } = useChipListFocus({
-  root: listElement,
+const { hasTextBox, focusInput, takeFocus, focusAfterRemove } = useChipListFocus({
+  root: () => element.value,
   input,
   isDisabled: () => parts.value.control.disabled === true,
+  isFull: () => parts.value.full,
 });
 
 /** The chips as rendered, written or drawn: the keys read what the user sees. */
-const readEntries = (): readonly ChipListEntry[] => getRenderedEntries(listElement());
+const readEntries = (): readonly ChipListEntry[] => getRenderedEntries(element.value);
 
 // The values changed: the parent set them, or the user did.
 watch(current, () => {
@@ -205,27 +214,26 @@ watch(current, () => {
 watch(
   () => parts.value.control.readOnly === true,
   (readOnly) => {
-    if (readOnly) getListChips(listElement()).forEach(takeFocus);
+    if (readOnly) getListChips(element.value).forEach(takeFocus);
   },
 );
 
-/** Syncs the form value once the draft is in the box. */
-function syncParticipation(): void {
-  void nextTick(() => {
-    participation.syncValue();
-  });
+/** Writes the draft to the text box: the browser can show another text while the draft did not change. */
+function showDraft(): void {
+  if (input.value && input.value.value !== draft.value) input.value.value = draft.value;
 }
+const showDraftLater = (): void => void nextTick(showDraft);
 
 // An AutocompleteRoot around the list turns the text box into its input and asks the list for value, text and facts.
 const suggestions = useChipListSuggestions({
   list: () => current.value,
   draft,
   facts: () => parts.value.input,
-  root: listElement,
+  root: () => element.value,
   field,
   max: () => config.value.max,
   write,
-  sync: syncParticipation,
+  sync: showDraftLater,
   element: input,
 });
 
@@ -235,16 +243,20 @@ function commit(): void {
   const next = addChipListValue(current.value, draft.value, config.value.max);
   if (next !== current.value) write(next);
   draft.value = '';
-  syncParticipation();
+  showDraftLater();
+}
+
+/** Backspace with no text moves the focus to the last chip. Returns whether it did. */
+function focusLastChip(event: KeyboardEvent, text: string): boolean {
+  const target = getChipListBackspaceTarget(event, text, readEntries());
+  if (target === null) return false;
+  event.preventDefault();
+  focusChipAt(element.value, target);
+  return true;
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  const target = getChipListBackspaceTarget(event, draft.value, readEntries());
-  if (target !== null) {
-    event.preventDefault();
-    focusChipAt(listElement(), target);
-    return;
-  }
+  if (focusLastChip(event, draft.value)) return;
   if (!isChipListAddKey(event) || parts.value.chipDisabled || draft.value.trim() === '') return;
   if (suggestions.takesEnter(event)) return;
   event.preventDefault();
@@ -271,7 +283,7 @@ function onInput(event: Event): void {
   draft.value = rest;
   const next = addChipListPieces(current.value, pieces.slice(0, -1), max);
   if (next !== current.value) write(next);
-  syncParticipation();
+  showDraftLater();
 }
 
 /** A paste into a list that can add is split into chips, as one change; the text in the box stays. */
@@ -289,6 +301,8 @@ function removeAt(index: number): void {
   const next = removeChipListValue(current.value, index);
   if (next !== current.value) write(next);
   focusInput();
+  // A full list gets its text box back with the render.
+  if (input.value === null) focusAfterRemove('input');
 }
 
 /** The press of a selectable chip flips the `selected` of its item. */
@@ -316,9 +330,11 @@ provide(CHIP_LIST_LINK_KEY, link);
  * chip, else the text box. The keys read the chips as rendered, in both modes.
  */
 function onChipKeydown(event: KeyboardEvent): void {
+  // The root of a full list takes the place of its text box.
+  if (event.target === element.value) focusLastChip(event, '');
   if (!(event.target instanceof HTMLButtonElement)) return;
   const key = getChipListRemoveKey(event);
-  const chips = getListChips(listElement());
+  const chips = getListChips(element.value);
   const index = chips.findIndex((chip) => chip.contains(event.target as Node));
   if (key === null || index < 0 || !hasRemoveButton(chips[index])) return;
   const next = removeChipListValue(current.value, index);
@@ -340,10 +356,7 @@ function onFocusout(event: FocusEvent): void {
   emit('blur', event);
 }
 
-/**
- * A blocked submit: the list shows the invalid and submitted facts and the text box takes the focus; the event is not
- * canceled.
- */
+/** A blocked submit: the list shows the invalid and submitted facts and takes the focus. */
 function onInvalid(): void {
   rejected.value = true;
   // The browser focuses the invalid input right after the event, so the text box takes the focus back after it.
@@ -374,20 +387,21 @@ let written = false;
 function tree(content?: VNode[]): VNode[] {
   const { input: inputParts, formInput } = parts.value;
   written = !isEmptyContent(content);
+  const box = {
+    ...themeAttrs.value.input,
+    ...omit(inputParts, 'class'),
+    'aria-label': props.ariaLabel,
+    'aria-labelledby': props.ariaLabelledby,
+    class: inputParts.class,
+    value: draft.value,
+    onInput,
+    onKeydown,
+    onPaste,
+    onBlur,
+  };
   return [
     ...(written ? (content ?? []) : drawChips(current.value, parts.value.chip)),
-    suggestions.textBox({
-      ...themeAttrs.value.input,
-      ...omit(inputParts, 'class'),
-      'aria-label': props.ariaLabel,
-      'aria-labelledby': props.ariaLabelledby,
-      class: inputParts.class,
-      value: draft.value,
-      onInput,
-      onKeydown,
-      onPaste,
-      onBlur,
-    }),
+    ...(hasTextBox.value ? [suggestions.textBox(box)] : []),
     ...formHiddenInputs({
       entries: formEntries.value,
       formInput,
@@ -400,7 +414,10 @@ function tree(content?: VNode[]): VNode[] {
 }
 
 // Development only, after the render has settled: written chips must match the values in number.
-const warnOnMismatch = createChipCountWarning(listElement, () => current.value.length);
+const warnOnMismatch = createChipCountWarning(
+  () => element.value,
+  () => current.value.length,
+);
 onMounted(() => {
   warnOnMismatch(written);
 });
@@ -410,7 +427,7 @@ onUpdated(() => {
 
 defineExpose({
   /**
-   * Moves the focus to the text box. Does nothing before mount.
+   * Moves the focus to the text box, or to the root of a full list. Does nothing before mount.
    *
    * @example
    * <ChipList ref="list" v-model="toppings" aria-label="Toppings" />
@@ -419,7 +436,7 @@ defineExpose({
    * @cckSemantic chip-list.focus
    */
   focus(options?: FocusOptions): void {
-    input.value?.focus(options);
+    focusInput(options);
   },
   /**
    * Clears the touched, dirty and submitted state that the list keeps itself. The chips do not change.
@@ -451,7 +468,7 @@ defineExpose({
     return rootElementOf(root.value);
   },
   /**
-   * The native text box. It is `null` before mount.
+   * The native text box. It is `null` before mount and while the list is full.
    *
    * @example
    * <ChipList ref="list" v-model="toppings" aria-label="Toppings" />

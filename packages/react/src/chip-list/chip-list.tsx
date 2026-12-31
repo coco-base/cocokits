@@ -2,6 +2,7 @@
 
 import {
   isValidElement,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -29,6 +30,7 @@ import {
   type ChipListValue,
 } from '@cocokits/machines/chip-list';
 import { formFieldStateAttrs } from '@cocokits/machines/form-field';
+import { findFormOwner } from '@cocokits/cdk/form-control';
 import { toReactProps, useFormParticipation, useThemeAttrs } from '@cocokits/react-core';
 import { Chip } from '../chip';
 import type { AutocompleteHostInput } from '../internal/autocomplete-host';
@@ -55,7 +57,7 @@ import type {
   ChipListRenderProps,
 } from './chip-list.types';
 import { ChipListTextBox } from './chip-list-text-box';
-import { useChipListFocus } from './use-chip-list-focus';
+import { useChipListFocus, useTextBoxPresence } from './use-chip-list-focus';
 import { useChipListSuggestions } from './use-chip-list-suggestions';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
@@ -121,10 +123,13 @@ function ChipListImpl<T extends ChipListEntry = string>({
   const [dirtyState, setDirtyState] = useState(false);
   // A blocked submit: the browser found a hidden input invalid. The list then counts as invalid and submitted.
   const [blocked, setBlocked] = useState(false);
+  const pressTarget = useCallback(() => inputRef.current, []);
+  // The root holds the claim: the text box of the list comes and goes.
   const primary = useControlClaim(
     field,
-    inputRef,
+    rootElement,
     'This list gets no generated id and no description from the field, and its state does not reach the field.',
+    pressTarget,
   );
 
   const updateDraft = (text: string): void => {
@@ -133,10 +138,12 @@ function ChipListImpl<T extends ChipListEntry = string>({
   };
 
   const participation = useFormParticipation({
-    elementRef: inputRef,
-    getValue: () => draftRef.current,
+    elementRef: rootElement,
+    getForm: () => rootElement.current && findFormOwner(rootElement.current, form),
     onReset: (event) => {
       updateDraft('');
+      // The browser may have put an older text back.
+      if (inputRef.current !== null) inputRef.current.value = '';
       setTouchedState(false);
       setDirtyState(false);
       setBlocked(false);
@@ -151,18 +158,6 @@ function ChipListImpl<T extends ChipListEntry = string>({
     setBlocked(false);
     participation.clearSubmitted();
   };
-  const handleRef = useControlHandle({
-    reset,
-    focus: (options) => {
-      inputRef.current?.focus(options);
-    },
-  });
-  const rootRef = useMergedRef<HTMLElement>(
-    ref,
-    elementRef,
-    useMergedRef<HTMLElement>(rootElement, handleRef, undefined),
-  );
-
   const isDisabled = disabled === true || participation.fieldsetDisabled;
   // A removed chip can hold the focus. The text box takes it, or the visit ends when the text box cannot.
   const [focused, setFocused] = useFocusedFact(field, isDisabled, rootElement, undefined, true);
@@ -179,6 +174,9 @@ function ChipListImpl<T extends ChipListEntry = string>({
       readOnly,
       required,
       form,
+      max,
+      ariaLabel,
+      ariaLabelledBy,
       invalid: invalid === true || blocked,
       pending,
       touched: touched ?? touchedState,
@@ -187,9 +185,10 @@ function ChipListImpl<T extends ChipListEntry = string>({
       focused,
       hidden,
     },
-    field ? { ids: primary ? field.ids : undefined, state: field.own } : undefined,
+    field ? { ids: primary ? field.ids : undefined, state: field.own, hasLabel: field.hasLabel } : undefined,
   );
-  useControlReport(field, inputRef, primary, parts.control);
+  const [hasTextBox, namedRef] = useTextBoxPresence(parts.full, inputRef, rootElement);
+  useControlReport(field, rootElement, primary, parts.control);
   const hostedInput: AutocompleteHostInput = {
     id: parts.input.id,
     'aria-required': parts.input['aria-required'],
@@ -198,7 +197,7 @@ function ChipListImpl<T extends ChipListEntry = string>({
     disabled: parts.input.disabled,
     readOnly: parts.input.readonly,
   };
-  useUnnamedWarning('ChipList', inputRef, {
+  useUnnamedWarning('ChipList', namedRef, {
     level: 'error',
     fix: NAME_FIX,
     key: [ariaLabel, ariaLabelledBy].join('|'),
@@ -209,6 +208,12 @@ function ChipListImpl<T extends ChipListEntry = string>({
     rootElement,
     parts.control.readOnly === true && parts.control.disabled !== true,
   );
+  const handleRef = useControlHandle({ reset, focus: focus.focusInput });
+  const rootRef = useMergedRef<HTMLElement>(
+    ref,
+    elementRef,
+    useMergedRef<HTMLElement>(rootElement, handleRef, undefined),
+  );
 
   const commit = (next: ChipListValue<T>, event: Event | null, reason: ChipListChangeReason): void => {
     if (next === list) return;
@@ -217,7 +222,7 @@ function ChipListImpl<T extends ChipListEntry = string>({
     setList(next, { reason, event });
   };
 
-  // A full list adds nothing and keeps the text.
+  // A full list adds nothing and keeps the text for when there is room again.
   const add = (text: string, event: Event): void => {
     if (isChipListFull(list, max)) return;
     updateDraft('');
@@ -226,7 +231,9 @@ function ChipListImpl<T extends ChipListEntry = string>({
 
   const remove = (chip: HTMLElement): void => {
     const event = focus.takeActivation();
-    focus.focusInput();
+    // A full list gets its text box back with the commit.
+    if (hasTextBox) focus.focusInput();
+    else focus.focusAfterCommit('input');
     commit(removeChipListValue(list, getChipPosition(chip)), event, 'remove');
   };
 
@@ -263,14 +270,18 @@ function ChipListImpl<T extends ChipListEntry = string>({
     commit,
   });
 
+  /** Backspace with no text moves the focus to the last chip. Returns whether it did. */
+  const focusLastChip = (event: KeyboardEvent<HTMLElement>, text: string): boolean => {
+    const last = getChipListBackspaceTarget(event.nativeEvent, text, focus.readEntries());
+    if (last === null) return false;
+    event.preventDefault();
+    focus.focusChip(last);
+    return true;
+  };
+
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     const text = event.currentTarget.value;
-    const last = getChipListBackspaceTarget(event.nativeEvent, text, focus.readEntries());
-    if (last !== null) {
-      event.preventDefault();
-      focus.focusChip(last);
-      return;
-    }
+    if (focusLastChip(event, text)) return;
     if (!isChipListAddKey(event.nativeEvent) || parts.chipDisabled || text.trim() === '') return;
     if (suggestions.takesEnter(event)) return;
     event.preventDefault();
@@ -336,6 +347,10 @@ function ChipListImpl<T extends ChipListEntry = string>({
         setFocused(true);
         focus.rememberFocus(event.target);
       },
+      // The root of a full list takes the place of its text box.
+      onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+        if (event.target === event.currentTarget) focusLastChip(event, '');
+      },
       onBlur: (event: FocusEvent<HTMLElement>) => {
         focus.forgetFocus(event.target, event.relatedTarget);
         if (event.currentTarget.contains(event.relatedTarget)) return;
@@ -355,22 +370,24 @@ function ChipListImpl<T extends ChipListEntry = string>({
                   </Chip>
                 );
               })}
-          <ChipListTextBox
-            hosted={suggestions.hosted ? hostedInput : null}
-            field={field}
-            props={{
-              ...themeAttrs.input,
-              ...toReactProps(parts.input),
-              'aria-label': ariaLabel,
-              'aria-labelledby': ariaLabelledBy,
-              value: draft,
-              onChange: onInput,
-              onKeyDown,
-              onPaste,
-              onBlur: onInputBlur,
-            }}
-            inputRef={inputRef}
-          />
+          {hasTextBox && (
+            <ChipListTextBox
+              hosted={suggestions.hosted ? hostedInput : null}
+              field={field}
+              props={{
+                ...themeAttrs.input,
+                ...toReactProps(parts.input),
+                'aria-label': ariaLabel,
+                'aria-labelledby': ariaLabelledBy,
+                value: draft,
+                onChange: onInput,
+                onKeyDown,
+                onPaste,
+                onBlur: onInputBlur,
+              }}
+              inputRef={inputRef}
+            />
+          )}
           <FormHiddenInputs input={parts.formInput} multiple form={form} onInvalid={onInvalid} />
         </ChipListContext>
       ),
@@ -402,7 +419,8 @@ interface ChipListComponent {
  *
  * The list draws one chip per value itself. To write the chips yourself, give it one `Chip` per value as `children`, in
  * the order of the value, and bind the value. `delimiter` makes a typed separator add a chip, `addOnPaste` splits pasted
- * text into chips, and `max` limits the values the user can add.
+ * text into chips, and `max` limits the values the user can add. A full list has no text
+ * box until a chip is removed.
  *
  * Control the values with `value` and `onValueChange`, or set `defaultValue` and let the list keep them. A change
  * that you do not take is undone.

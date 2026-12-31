@@ -337,3 +337,35 @@ describe('createFormParticipation: destroy', () => {
     remove.mockRestore();
   });
 });
+
+describe('createFormParticipation: a container', () => {
+  it('follows the given form and the fieldset while its control comes and goes', async () => {
+    host.innerHTML = '<form id="f"></form><fieldset><div id="list"><input /></div></fieldset>';
+    const form = must(host.querySelector('form'));
+    const list = must(host.querySelector<HTMLElement>('#list'));
+    const onReset = vi.fn();
+    const onSubmittedChange = vi.fn();
+    const onFieldsetDisabledChange = vi.fn();
+    const participation = track(
+      createFormParticipation({
+        element: list,
+        getForm: () => form,
+        onReset,
+        onSubmittedChange,
+        onFieldsetDisabledChange,
+      }),
+    );
+    must(list.querySelector('input')).remove();
+    form.dispatchEvent(new Event('submit'));
+    expect(onSubmittedChange).toHaveBeenLastCalledWith(true);
+    form.reset();
+    await nextTask();
+    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(onSubmittedChange).toHaveBeenLastCalledWith(false);
+    must(host.querySelector('fieldset')).disabled = true;
+    await nextTask();
+    expect(onFieldsetDisabledChange).toHaveBeenLastCalledWith(true);
+    participation.syncValue();
+    expect('value' in list).toBe(false);
+  });
+});

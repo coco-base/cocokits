@@ -17,6 +17,7 @@ export type {
   FormParticipationBinding,
   InjectFormParticipationBaseOptions,
   InjectFormParticipationCheckedOptions,
+  InjectFormParticipationContainerOptions,
   InjectFormParticipationOptions,
   InjectFormParticipationTextOptions,
 } from './form-participation';

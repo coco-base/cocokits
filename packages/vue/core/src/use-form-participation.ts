@@ -1,7 +1,12 @@
 import { ref, watchEffect, type Ref } from 'vue';
-import { createFormParticipation, type FormParticipation } from '@cocokits/cdk/form-control';
+import {
+  createFormParticipation,
+  type FormParticipation,
+  type FormParticipationBaseOptions,
+  type FormParticipationOptions,
+} from '@cocokits/cdk/form-control';
 
-/** Options shared by both modes of {@link useFormParticipation}. */
+/** Options shared by all modes of {@link useFormParticipation}. */
 export interface UseFormParticipationBaseOptions {
   /** Called after an uncanceled reset of the owner form, once the browser has reset the element. */
   readonly onReset?: ((event: Event) => void) | undefined;
@@ -32,8 +37,19 @@ export interface UseFormParticipationCheckedOptions extends UseFormParticipation
   readonly onUncheckedByGroup?: ((event: Event) => void) | undefined;
 }
 
+/** Container mode: the element holds a control that can come and go. The sync does nothing. */
+export interface UseFormParticipationContainerOptions extends UseFormParticipationBaseOptions {
+  /** Template ref of the element around the control; `null` or `undefined` until mount. */
+  readonly elementRef: Readonly<Ref<HTMLElement | null | undefined>>;
+  /** The form the control belongs to; read when a form resets or submits. */
+  readonly getForm: () => HTMLFormElement | null;
+  readonly getValue?: undefined;
+  readonly getChecked?: undefined;
+}
+
 /** Options of {@link useFormParticipation}. */
-export type UseFormParticipationOptions = UseFormParticipationTextOptions | UseFormParticipationCheckedOptions;
+export type UseFormParticipationOptions =
+  UseFormParticipationTextOptions | UseFormParticipationCheckedOptions | UseFormParticipationContainerOptions;
 
 /** What {@link useFormParticipation} returns. */
 export interface FormParticipationBinding {
@@ -49,6 +65,19 @@ export interface FormParticipationBinding {
   readonly clearSubmitted: () => void;
   /** Writes the model value (or `checked`) to the element when the two differ; does nothing before mount and after unmount. */
   readonly syncValue: () => void;
+}
+
+/** The options of the cdk instance for the mode of the binding. */
+function toCdkOptions(
+  options: UseFormParticipationOptions,
+  element: HTMLElement,
+  shared: FormParticipationBaseOptions,
+): FormParticipationOptions {
+  if ('getForm' in options) return { ...shared, element, getForm: options.getForm };
+  const control = element as HTMLInputElement;
+  if (options.getChecked === undefined) return { ...shared, element: control, getValue: options.getValue };
+  const { getChecked, onUncheckedByGroup } = options;
+  return { ...shared, element: control, getChecked, onUncheckedByGroup };
 }
 
 /**
@@ -77,15 +106,7 @@ export function useFormParticipation(options: UseFormParticipationOptions): Form
           submitted.value = value;
         },
       };
-      const participation =
-        options.getChecked === undefined
-          ? createFormParticipation({ ...shared, element, getValue: options.getValue })
-          : createFormParticipation({
-              ...shared,
-              element: element as HTMLInputElement,
-              getChecked: options.getChecked,
-              onUncheckedByGroup: options.onUncheckedByGroup,
-            });
+      const participation = createFormParticipation(toCdkOptions(options, element, shared));
       instance = participation;
       onCleanup(() => {
         participation.destroy();

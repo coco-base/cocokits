@@ -35,7 +35,8 @@ export type { ChipListEntry, ChipListItem, ChipListValue };
  * The list draws one chip per value itself. To write the chips yourself, put one `Chip` per value in the default
  * slot, in the order of `v-model`, and bind `v-model`. The list finds the value of a chip by its position. Each chip
  * says for itself whether it is `removable` or `disabled`. `delimiter` makes a typed separator add a chip. `addOnPaste`
- * splits pasted text into chips. `max` limits the values the user can add.
+ * splits pasted text into chips. `max` limits the values the user can add. A full list has no text
+ * box until a chip is removed.
  *
  * @typeParam T - The type of the entries you give: `string`, or `ChipListItem` or a type that extends it. Vue takes it
  * from the state you bind. The value also holds the texts the user types, as strings. When not set, it is `string`.
@@ -102,7 +103,7 @@ export interface ChipListProps<T extends ChipListEntry = string> {
   /**
    * Whether leaving the text box adds the text as a chip, as Enter does.
    *
-   * @remarks A full list (see `max`) adds nothing.
+   * @remarks A full list (see `max`) adds nothing and has no text box.
    *
    * @cckSemantic chip-list.addOnBlur
    * @defaultValue false
@@ -113,7 +114,7 @@ export interface ChipListProps<T extends ChipListEntry = string> {
    * the text after the last one stays in the text box. When not set, only Enter (and `addOnBlur`) adds.
    *
    * @remarks Only typing splits. A pasted text that holds the delimiter stays until the user types it or presses
-   * Enter. With a RegExp, any match counts. An empty string counts as not set. A full list keeps the typed text.
+   * Enter. With a RegExp, any match counts. An empty string counts as not set. The text after the last delimiter stays.
    *
    * @example
    * <ChipList v-model="tags" delimiter="," aria-label="Tags" />
@@ -126,7 +127,7 @@ export interface ChipListProps<T extends ChipListEntry = string> {
    * Whether a paste into the text box is split into chips by the `delimiter` (with none, the whole text is one chip).
    * The text already in the box stays. The list reports one change for a paste.
    *
-   * @remarks A full, disabled or read-only list leaves the paste to the browser. Line breaks are taken out of each
+   * @remarks A disabled or read-only list leaves the paste to the browser. Line breaks are taken out of each
    * piece, as a text box does.
    *
    * @example
@@ -139,7 +140,9 @@ export interface ChipListProps<T extends ChipListEntry = string> {
   /**
    * The largest number of values the user can add. When not set, there is no limit.
    *
-   * @remarks A full list adds nothing and keeps the typed text. A value you set from code above it is shown as it is.
+   * @remarks A full list has no text box, and the list itself holds the focus then. Backspace on it moves the focus to the last
+   * chip. Removing a chip brings the text box back, with the text it had. A value you set from code above `max` is shown
+   * as it is.
    * Removing a chip makes room again.
    *
    * @example

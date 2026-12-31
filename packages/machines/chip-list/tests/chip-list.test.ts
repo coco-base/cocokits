@@ -300,3 +300,29 @@ describe('form on the text box', () => {
     expect(getChipListProps({ value: [] }).input.form).toBeUndefined();
   });
 });
+
+describe('a full list', () => {
+  const field = { ids: { control: 'f-control', feedback: 'f-feedback', label: 'f-label' }, hasLabel: true };
+
+  it('has no group props while there is room', () => {
+    const { root, control, full } = getChipListProps({ value: ['a'], max: 2, ariaLabel: 'Tags' });
+    expect(full).toBe(false);
+    expect(root).not.toHaveProperty('role');
+    expect(root).not.toHaveProperty('tabindex');
+    expect(root).not.toHaveProperty('aria-label');
+    expect(control.group).toBeUndefined();
+  });
+
+  it('is a group with the name and the description of its text box', () => {
+    const { root, full } = getChipListProps({ value: ['a'], max: 1, ariaLabel: 'Tags', ariaDescribedBy: 'help' });
+    expect(full).toBe(true);
+    expect(root).toMatchObject({ role: 'group', tabindex: -1, 'aria-label': 'Tags', 'aria-describedby': 'help' });
+    expect(root['aria-labelledby']).toBeUndefined();
+  });
+
+  it('takes its name from the Label of its field, which points at no control', () => {
+    const { root, control } = getChipListProps({ value: ['a'], max: 1, id: 'own' }, field);
+    expect(root['aria-labelledby']).toBe('f-label');
+    expect(control).toMatchObject({ id: undefined, group: true, filled: true });
+  });
+});

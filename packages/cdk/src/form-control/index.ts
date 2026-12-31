@@ -1,8 +1,9 @@
-export { createFormParticipation } from './form-participation';
+export { createFormParticipation, findFormOwner } from './form-participation';
 export type {
   FormParticipation,
   FormParticipationBaseOptions,
   FormParticipationCheckedOptions,
+  FormParticipationContainerOptions,
   FormParticipationOptions,
   FormParticipationTextOptions,
 } from './form-participation';

@@ -11,7 +11,7 @@ export const chipListMeta: ComponentMeta<'root' | 'input'> = {
       key: 'Enter',
       context: 'text box with text',
       action:
-        'Adds the text, trimmed, as a chip unless it is already there, clears the text box and keeps the form from submitting. Ignored while an IME composition runs or a modifier is held.',
+        'Adds the text, trimmed, as a chip unless it is already there, clears the text box and keeps the form from submitting. The chip that fills the list takes the text box away, and the focus moves to the last chip. Ignored while an IME composition runs or a modifier is held.',
     },
     {
       key: 'Enter',
@@ -21,7 +21,7 @@ export const chipListMeta: ComponentMeta<'root' | 'input'> = {
     {
       key: 'Enter, Space',
       context: 'remove button',
-      action: 'Removes the chip (native button activation) and moves focus to the text box.',
+      action: 'Removes the chip (native button activation) and moves focus to the text box, else to the last chip.',
     },
     {
       key: 'Enter, Space',
@@ -38,12 +38,12 @@ export const chipListMeta: ComponentMeta<'root' | 'input'> = {
       key: 'Backspace, Delete',
       context: 'focused chip',
       action:
-        'Removes the chip only when it shows its remove button, as rendered, unless the entry is not removable or is disabled. Focus goes to the previous chip with a focus stop (Delete: the next one), else to the text box.',
+        'Removes the chip only when it shows its remove button, as rendered, unless the entry is not removable or is disabled. Focus goes to the previous chip with a focus stop (Delete: the next one), else to the text box, else to the last chip.',
     },
     {
       key: 'Tab, Shift+Tab',
       context: 'chip list',
-      action: 'Native order: each enabled remove button, then the text box.',
+      action: 'Native order: each enabled remove button, then the text box. A full list has no text box.',
     },
     {
       key: 'The delimiter',
@@ -76,6 +76,6 @@ export const chipListMeta: ComponentMeta<'root' | 'input'> = {
   form:
     'Native through hidden inputs, as the multiple Select: `name` and `form` go to one hidden input per value, ' +
     'and to one empty input while required and empty, so FormData, constraint validation and the `form` attribute ' +
-    'work as plain HTML. The text box has no `name`, but carries the `form` attribute, so a list outside its form ' +
-    "follows that form's reset and submit. A reset restores the default value.",
+    'work as plain HTML. The text box has no `name`. It carries the `form` attribute, so a list outside its form ' +
+    "follows that form's reset and submit. A list with `max` entries has no text box: its root is then a group with the name, and it still follows the form. A reset restores the default value.",
 };

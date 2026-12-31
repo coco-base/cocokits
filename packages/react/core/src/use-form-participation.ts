@@ -1,9 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { createFormParticipation, type FormParticipation } from '@cocokits/cdk/form-control';
+import {
+  createFormParticipation,
+  type FormParticipation,
+  type FormParticipationBaseOptions,
+  type FormParticipationOptions,
+} from '@cocokits/cdk/form-control';
 
-/** Options both modes of {@link useFormParticipation} share. */
+/** Options all modes of {@link useFormParticipation} share. */
 interface UseFormParticipationBaseOptions {
   /** Called after an uncanceled reset of the owner form, once the browser has reset the element. */
   readonly onReset?: ((event: Event) => void) | undefined;
@@ -36,8 +41,19 @@ export interface UseFormParticipationCheckedOptions extends UseFormParticipation
   readonly onUncheckedByGroup?: ((event: Event) => void) | undefined;
 }
 
+/** Container mode: the element holds a control that can come and go. The sync does nothing. */
+export interface UseFormParticipationContainerOptions extends UseFormParticipationBaseOptions {
+  /** Ref of the element around the control. */
+  readonly elementRef: RefObject<HTMLElement | null>;
+  /** The form the control belongs to; read when a form resets or submits. */
+  readonly getForm: () => HTMLFormElement | null;
+  readonly getValue?: undefined;
+  readonly getChecked?: undefined;
+}
+
 /** Options of {@link useFormParticipation}. */
-export type UseFormParticipationOptions = UseFormParticipationTextOptions | UseFormParticipationCheckedOptions;
+export type UseFormParticipationOptions =
+  UseFormParticipationTextOptions | UseFormParticipationCheckedOptions | UseFormParticipationContainerOptions;
 
 /** What {@link useFormParticipation} returns. */
 export interface FormParticipationBinding {
@@ -49,6 +65,32 @@ export interface FormParticipationBinding {
   readonly clearSubmitted: () => void;
   /** Writes the model value to the element when the two differ; does nothing before mount and after unmount. */
   readonly syncValue: () => void;
+}
+
+/** The options of the cdk instance: the mode is read once, the functions follow the latest render. */
+function toCdkOptions(
+  latest: RefObject<UseFormParticipationOptions>,
+  element: HTMLElement,
+  callbacks: FormParticipationBaseOptions,
+): FormParticipationOptions {
+  const { current } = latest;
+  if ('getForm' in current) {
+    const getForm = (): HTMLFormElement | null => ('getForm' in latest.current ? latest.current.getForm() : null);
+    return { ...callbacks, element, getForm };
+  }
+  if (current.getChecked === undefined) {
+    const control = element as HTMLInputElement;
+    return { ...callbacks, element: control, getValue: () => latest.current.getValue?.() ?? '' };
+  }
+  const onUncheckedByGroup = (event: Event): void => {
+    if (latest.current.getChecked !== undefined) latest.current.onUncheckedByGroup?.(event);
+  };
+  return {
+    ...callbacks,
+    element: element as HTMLInputElement,
+    getChecked: () => latest.current.getChecked?.() ?? false,
+    onUncheckedByGroup: current.onUncheckedByGroup === undefined ? undefined : onUncheckedByGroup,
+  };
 }
 
 /**
@@ -80,18 +122,7 @@ export function useFormParticipation(options: UseFormParticipationOptions): Form
       onFieldsetDisabledChange: setFieldsetDisabled,
       onSubmittedChange: setSubmitted,
     };
-    const checkedMode = latest.current.getChecked !== undefined;
-    const participation = checkedMode
-      ? createFormParticipation({
-          ...callbacks,
-          element: element as HTMLInputElement,
-          getChecked: () => latest.current.getChecked?.() ?? false,
-          onUncheckedByGroup:
-            latest.current.onUncheckedByGroup === undefined
-              ? undefined
-              : (event) => latest.current.onUncheckedByGroup?.(event),
-        })
-      : createFormParticipation({ ...callbacks, element, getValue: () => latest.current.getValue?.() ?? '' });
+    const participation = createFormParticipation(toCdkOptions(latest, element, callbacks));
     instance.current = participation;
     return () => {
       participation.destroy();

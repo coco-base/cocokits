@@ -84,14 +84,17 @@ describe('Chip list typing a delimiter', () => {
     expect(textbox().value).toBe('a,');
   });
 
-  it('keeps the text and the delimiter in a full list', async () => {
+  it('keeps the text after the delimiter for when a full list gets room again', async () => {
     const { fixture } = await render(Host, { imports });
     fixture.componentInstance.max.set(1);
-    fixture.componentInstance.value.set(['x']);
     await fixture.whenStable();
-    typeText('a,', ',');
-    expect(fixture.componentInstance.value()).toEqual(['x']);
-    expect(textbox().value).toBe('a,');
+    typeText('a,b', ',');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.value()).toEqual(['a']);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fixture.componentInstance.value.set([]);
+    await fixture.whenStable();
+    expect(textbox().value).toBe('b');
   });
 });
 
@@ -103,35 +106,27 @@ describe('Chip list paste and max', () => {
     expect(fixture.componentInstance.seen).toHaveLength(1);
   });
 
-  it('leaves the paste to the browser without addOnPaste, in a full list, and adds nothing new silently', async () => {
+  it('leaves the paste to the browser without addOnPaste, and adds nothing new silently', async () => {
     const { fixture } = await render(Host, { imports });
     fixture.componentInstance.addOnPaste.set(false);
     await fixture.whenStable();
     expect(paste('a,b')).toBe(true);
     fixture.componentInstance.addOnPaste.set(true);
-    fixture.componentInstance.max.set(1);
     fixture.componentInstance.value.set(['x']);
-    await fixture.whenStable();
-    expect(paste('a,b')).toBe(true);
-    fixture.componentInstance.max.set(undefined);
     await fixture.whenStable();
     expect(paste('x')).toBe(false);
     expect(fixture.componentInstance.seen).toHaveLength(0);
   });
 
-  it('adds until max, with one change, and Enter keeps the text of a full list without submitting', async () => {
+  it('adds until max, with one change, and takes the text box away', async () => {
     const { fixture } = await render(Host, { imports });
     fixture.componentInstance.max.set(2);
     await fixture.whenStable();
     paste('a,b,c');
     expect(fixture.componentInstance.value()).toEqual(['a', 'b']);
     expect(fixture.componentInstance.seen).toHaveLength(1);
-    textbox().value = 'z';
-    fireEvent.input(textbox());
-    const notCanceled = fireEvent.keyDown(textbox(), { key: 'Enter' });
-    expect(notCanceled).toBe(false);
-    expect(textbox().value).toBe('z');
-    expect(fixture.componentInstance.value()).toEqual(['a', 'b']);
+    await fixture.whenStable();
+    expect(screen.queryByRole('textbox')).toBeNull();
   });
 
   it('a value above max from code is shown, and removing one makes room', async () => {
@@ -233,8 +228,7 @@ describe('Chip list and chip config', () => {
       'max',
       { max: 1 },
       () => {
-        typeText('a', 'a');
-        fireEvent.keyDown(textbox(), { key: 'Enter' });
+        expect(screen.queryByRole('textbox')).toBeNull();
       },
       ['x'],
     ],

@@ -10,6 +10,7 @@ export { useFormParticipation } from './use-form-participation';
 export type {
   FormParticipationBinding,
   UseFormParticipationCheckedOptions,
+  UseFormParticipationContainerOptions,
   UseFormParticipationOptions,
   UseFormParticipationTextOptions,
 } from './use-form-participation';

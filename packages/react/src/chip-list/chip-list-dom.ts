@@ -15,6 +15,13 @@ export function getChipPosition(chip: HTMLElement): number {
   return getListChips(chip.parentElement).indexOf(chip);
 }
 
+/** Moves the focus to the text box, else to the root of a full list. A disabled root takes no focus. */
+export function focusHome(input: HTMLElement | null, root: HTMLElement | null, options?: FocusOptions): void {
+  if (input !== null) input.focus(options);
+  // The handle of the list replaces `focus` of the root element, so the native one is called.
+  else if (root?.hasAttribute('data-disabled') === false) HTMLElement.prototype.focus.call(root, options);
+}
+
 /** Whether the chip shows its remove button. */
 export function hasRemoveButton(chip: HTMLElement): boolean {
   return chip.querySelector(`:scope > .${classes.remove}`) !== null;

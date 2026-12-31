@@ -1,7 +1,7 @@
 import { afterNextRender, DestroyRef, ElementRef, inject, signal, type Signal } from '@angular/core';
 import { createFormParticipation, type FormParticipation } from '@cocokits/cdk/form-control';
 
-/** Options both modes of {@link injectFormParticipation} take. */
+/** Options all modes of {@link injectFormParticipation} take. */
 export interface InjectFormParticipationBaseOptions {
   /** Called after an uncanceled reset of the owner form, once the browser has reset the element. */
   readonly onReset?: ((event: Event) => void) | undefined;
@@ -35,8 +35,17 @@ export interface InjectFormParticipationCheckedOptions extends InjectFormPartici
   readonly element?: (() => HTMLInputElement | undefined) | undefined;
 }
 
+/** Container mode: the host holds a control that can come and go. `syncValue()` does nothing. */
+export interface InjectFormParticipationContainerOptions extends InjectFormParticipationBaseOptions {
+  /** The form the control belongs to; read when a form resets or submits. */
+  readonly getForm: () => HTMLFormElement | null;
+  readonly getValue?: undefined;
+  readonly getChecked?: undefined;
+}
+
 /** Options of {@link injectFormParticipation}. */
-export type InjectFormParticipationOptions = InjectFormParticipationTextOptions | InjectFormParticipationCheckedOptions;
+export type InjectFormParticipationOptions =
+  InjectFormParticipationTextOptions | InjectFormParticipationCheckedOptions | InjectFormParticipationContainerOptions;
 
 /** What {@link injectFormParticipation} returns. */
 export interface FormParticipationBinding {
@@ -78,7 +87,9 @@ export function injectFormParticipation(options: InjectFormParticipationOptions)
         submitted.set(value);
       },
     };
-    if (options.getChecked) {
+    if ('getForm' in options) {
+      participation = createFormParticipation({ ...callbacks, element: host, getForm: options.getForm });
+    } else if (options.getChecked) {
       const element = options.element?.() ?? (host as HTMLInputElement);
       participation = createFormParticipation({
         ...callbacks,

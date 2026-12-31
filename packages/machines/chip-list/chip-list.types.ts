@@ -85,12 +85,28 @@ export interface ChipListProps extends Omit<FormFieldControlProps, 'filled'> {
   readonly placeholder?: string | undefined;
   /** The id of the form the text box belongs to, so reset and submit tracking follow that form. */
   readonly form?: string | undefined;
+  /** The largest number of entries the user may add; `undefined` means no limit. */
+  readonly max?: number | undefined;
+  /** The author's `aria-label`. A full list puts it on the root. */
+  readonly ariaLabel?: string | undefined;
+  /** The author's `aria-labelledby`. A full list puts it on the root. */
+  readonly ariaLabelledBy?: string | undefined;
 }
 
 /** Props of the root part: the class and the ten facts of the FormField root, with native `hidden`. */
 export interface ChipListRootProps extends Omit<FormFieldRootProps, 'class'> {
   /** The `cck-chip-list` block class. */
   readonly class: string;
+  /** `'group'` while the list is full: it has no text box then, so the root carries the name. Else not set. */
+  readonly role?: 'group' | undefined;
+  /** `-1` while the list is full, so the root can hold the focus when no chip can. Else not set. */
+  readonly tabindex?: -1 | undefined;
+  /** The author's name of a full list. */
+  readonly 'aria-label'?: string | undefined;
+  /** The ids of the elements that name a full list: the author's, else the Label of the field. */
+  readonly 'aria-labelledby'?: string | undefined;
+  /** The ids that describe a full list, as on the text box. */
+  readonly 'aria-describedby'?: string | undefined;
 }
 
 /** Props of the text box part. Absent keys are `undefined`. */
@@ -129,6 +145,8 @@ export interface ChipListParts {
   readonly chip: (entry: ChipListEntry) => ChipListChipFacts;
   /** What the hidden native inputs carry: `name`, `disabled`, `required` and one string per value. */
   readonly formInput: FormHiddenInputProps;
+  /** Whether the list holds as many entries as `max` allows or more. A full list has no text box. */
+  readonly full: boolean;
   /** Whether the chips the list renders are disabled: the list is disabled or read-only. */
   readonly chipDisabled: boolean;
   /** What the list reports to its FormField: the effective id and facts, with `filled` = a value or draft text. */

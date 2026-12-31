@@ -60,8 +60,8 @@ $wrapper: '> .cck-form-field__wrapper > .cck-form-field__input-wrapper';
 $box: '.cck-form-field__input-wrapper:has(#{$controls})';
 // The text box of the control has the focus (or the picker's popup is open); a button inside the box shows its own ring.
 $focused: ':has(> :is(#{join($text-controls)}):focus-visible,' +
-  ' > .cck-chip-list > .cck-chip-list__input:focus-visible,' + " > .cck-date-picker[data-state='open']," +
-  ' > :is(#{join($focus-fact-controls)})[data-focused],' +
+  ' > .cck-chip-list:focus-visible, > .cck-chip-list > .cck-chip-list__input:focus-visible,' +
+  " > .cck-date-picker[data-state='open']," + ' > :is(#{join($focus-fact-controls)})[data-focused],' +
   ' > .cck-number-field > .cck-number-field__input:focus-visible)';
 // The field is disabled by the fact its root renders, or natively: its control sits in a `<fieldset disabled>`, which
 // the root does not tell.

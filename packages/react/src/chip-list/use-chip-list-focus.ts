@@ -1,16 +1,16 @@
 'use client';
 
-import { useCallback, useRef, type RefObject } from 'react';
+import { useCallback, useRef, useState, type RefObject } from 'react';
 import { deepActiveElement, isFocused, moveFocusInFrame } from '@cocokits/cdk/focus';
 import type { ChipListFocusTarget, ChipListItem } from '@cocokits/machines/chip-list';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
-import { getListChips, getRenderedEntries } from './chip-list-dom';
+import { focusHome, getListChips, getRenderedEntries } from './chip-list-dom';
 
 /** What {@link useChipListFocus} returns. */
 export interface ChipListFocus {
-  /** Moves focus to the text box. */
-  readonly focusInput: () => void;
-  /** Moves focus to the first enabled button of the chip at a position, or to the text box when it has none. */
+  /** Moves focus to the text box, or to the root of a full list. */
+  readonly focusInput: (options?: FocusOptions) => void;
+  /** Moves focus to the first enabled button of the chip at a position, or as `focusInput` when it has none. */
   readonly focusChip: (position: number) => void;
   /** The facts of the chips as rendered, so the keys read what the user sees. */
   readonly readEntries: () => ChipListItem[];
@@ -49,7 +49,8 @@ export function useChipListFocus(
   const focusChip = useCallback(
     (position: number) => {
       const target = getListChips(rootRef.current)[position]?.querySelector<HTMLElement>('button:not(:disabled)');
-      (target ?? inputRef.current)?.focus();
+      if (target) target.focus();
+      else focusHome(inputRef.current, rootRef.current);
     },
     [rootRef, inputRef],
   );
@@ -67,7 +68,7 @@ export function useChipListFocus(
     if (target !== null) {
       pending.current = null;
       focusedButton.current = null;
-      if (target === 'input') inputRef.current?.focus();
+      if (target === 'input') focusHome(inputRef.current, rootRef.current);
       else focusChip(target);
       return;
     }
@@ -78,12 +79,19 @@ export function useChipListFocus(
     const isElsewhere = active !== null && active !== button && active !== button.ownerDocument.body;
     if (!isElsewhere && button.isConnected && !readOnly) return;
     focusedButton.current = null;
-    if (!isElsewhere) moveFocusInFrame(inputRef.current);
+    if (!isElsewhere) {
+      moveFocusInFrame(rootRef.current, () => {
+        focusHome(inputRef.current, rootRef.current);
+      });
+    }
   });
 
-  const focusInput = useCallback(() => {
-    inputRef.current?.focus();
-  }, [inputRef]);
+  const focusInput = useCallback(
+    (options?: FocusOptions) => {
+      focusHome(inputRef.current, rootRef.current, options);
+    },
+    [inputRef, rootRef],
+  );
   const rememberActivation = useCallback((event: Event) => {
     activation.current = event;
   }, []);
@@ -115,4 +123,31 @@ export function useChipListFocus(
     rememberFocus,
     forgetFocus,
   };
+}
+
+/**
+ * Whether the list renders its text box: while it is not full. A text box with the focus stays for one more commit, so
+ * the focus moves to the root before it goes and never leaves the list.
+ *
+ * @param isFull - Whether the list is full.
+ * @param inputRef - The text box.
+ * @param rootRef - The root of the list.
+ * @returns Whether to render the text box, and the ref of the element that has the name after mount.
+ */
+export function useTextBoxPresence(
+  isFull: boolean,
+  inputRef: RefObject<HTMLInputElement | null>,
+  rootRef: RefObject<HTMLElement | null>,
+): readonly [hasTextBox: boolean, namedRef: RefObject<HTMLElement | null>] {
+  const [namedRef] = useState<RefObject<HTMLElement | null>>(() => (isFull ? rootRef : inputRef));
+  const [isHeld, setIsHeld] = useState(!isFull);
+  useIsomorphicLayoutEffect(() => {
+    if (isHeld !== isFull) return;
+    const input = inputRef.current;
+    if (isFull && input !== null && deepActiveElement(input.ownerDocument) === input) {
+      focusHome(null, rootRef.current);
+    }
+    setIsHeld(!isFull);
+  }, [isFull, isHeld, inputRef, rootRef]);
+  return [!isFull || isHeld, namedRef];
 }

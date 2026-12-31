@@ -21,6 +21,7 @@ export type {
   FormParticipationBinding,
   UseFormParticipationBaseOptions,
   UseFormParticipationCheckedOptions,
+  UseFormParticipationContainerOptions,
   UseFormParticipationOptions,
   UseFormParticipationTextOptions,
 } from './use-form-participation';

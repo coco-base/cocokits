@@ -69,7 +69,12 @@
     }
 
     // The box shows the focus of the text box inside it; a chip shows its own ring.
-    &:has(> .cck-chip-list__input:focus-visible) {
+    // The box draws the focus of the root, which a full list can hold.
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:is(:focus-visible, :has(> .cck-chip-list__input:focus-visible)) {
       border-color: var(--_focus);
       box-shadow: 0 0 0 var(--cck-chip-list-focus-ring-width)
         state.tint(var(--_focus), var(--cck-chip-list-focus-ring-mix));
@@ -90,7 +95,7 @@
     box-shadow: none;
     opacity: 1;
 
-    &:has(> .cck-chip-list__input:focus-visible) {
+    &:is(:focus-visible, :has(> .cck-chip-list__input:focus-visible)) {
       box-shadow: none;
     }
   }
@@ -207,13 +212,13 @@
       }
 
       // The halo is a shadow, which forced colors drop: an outline takes its place.
-      &:has(> .cck-chip-list__input:focus-visible) {
+      &:is(:focus-visible, :has(> .cck-chip-list__input:focus-visible)) {
         border-color: Highlight;
         outline: var(--cck-chip-list-focus-ring-width) solid Highlight;
       }
     }
 
-    .cck-form-field__input-wrapper > .cck-chip-list:has(> .cck-chip-list__input:focus-visible) {
+    .cck-form-field__input-wrapper > .cck-chip-list:is(:focus-visible, :has(> .cck-chip-list__input:focus-visible)) {
       outline: none;
     }
 

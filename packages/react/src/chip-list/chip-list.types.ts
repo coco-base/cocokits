@@ -22,7 +22,7 @@ export interface ChipListRenderProps extends Omit<HTMLAttributes<HTMLElement>, '
 /** The element that `ref` reaches, with the two methods of the ChipList: `focus()` and `reset()`. */
 export interface ChipListElement extends HTMLElement {
   /**
-   * Moves the focus to the text box of the list.
+   * Moves the focus to the text box of the list, or to the root of a full list.
    *
    * @example
    * ref.current?.focus();
@@ -156,11 +156,12 @@ export interface ChipListProps<T extends ChipListEntry = string> extends Omit<
    */
   readonly addOnPaste?: boolean | undefined;
   /**
-   * The largest number of values the user can add. A full list adds nothing and keeps the text in the text box.
-   * When not set, the config decides, else there is no limit.
+   * The largest number of values the user can add. A full list has no text box, and the list
+   * itself holds the focus then. When not set, the config decides, else there is no limit.
    *
    * @remarks
-   * Removing a chip makes room again. A value you set from code above `max` is shown as it is.
+   * Removing a chip brings the text box back, with the text it had. Backspace on a full list moves the focus to the
+   * last chip. A value you set from code above `max` is shown as it is.
    *
    * @cckSemantic chip-list.max
    * @defaultValue not set

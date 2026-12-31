@@ -127,8 +127,8 @@ const rows: readonly Row[] = [
     },
   },
   {
-    name: '8 a full list adds nothing and the option stays not chosen',
-    start: ['a', 'b', 'c'],
+    name: '8 the option that fills the list closes the suggestions and takes the text box away',
+    start: ['a', 'b'],
     props: { max: 3 },
     text: '',
     highlight: 'Apple',
@@ -136,8 +136,10 @@ const rows: readonly Row[] = [
       await user.keyboard('{Enter}');
     },
     check: (seen) => {
-      expect(seen).toHaveLength(0);
-      expect(option('Apple').getAttribute('aria-selected')).not.toBe('true');
+      expect(seen).toEqual([['a', 'b', 'Apple']]);
+      expect(screen.queryByRole('combobox')).toBeNull();
+      expect(screen.queryByRole('listbox')).toBeNull();
+      expect(document.activeElement?.getAttribute('role')).toBe('group');
     },
   },
   {

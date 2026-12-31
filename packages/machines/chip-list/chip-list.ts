@@ -1,4 +1,4 @@
-import { getFormFieldControlProps, isFilledText, type FormFieldControlContext } from '../form-field';
+import { getFormFieldControlProps, groupLabelledBy, isFilledText, type FormFieldControlContext } from '../form-field';
 import { chipListAnatomy } from './chip-list.anatomy';
 import type {
   ChipListChipFacts,
@@ -7,6 +7,7 @@ import type {
   ChipListKeyEvent,
   ChipListParts,
   ChipListProps,
+  ChipListRootProps,
   ChipListValue,
 } from './chip-list.types';
 
@@ -234,6 +235,21 @@ export function isChipListAddKey(event: ChipListKeyEvent): boolean {
   return event.key === 'Enter' && !composing && !modified;
 }
 
+/** What the root of a full list carries in place of the text box: the name, the description and a place for the focus. */
+function getGroupProps(
+  state: ChipListProps,
+  described: string | undefined,
+  field: FormFieldControlContext | undefined,
+): Omit<ChipListRootProps, 'class'> {
+  return {
+    role: 'group',
+    tabindex: -1,
+    'aria-label': state.ariaLabel === '' ? undefined : state.ariaLabel,
+    'aria-labelledby': groupLabelledBy(state, field),
+    'aria-describedby': described,
+  };
+}
+
 /**
  * Computes the props of every Chip list part and the state it reports to its field. Pure: no DOM, same result on
  * the server and the client. The ten facts go to the root (the box); the input gets the id, the description, the
@@ -259,8 +275,9 @@ export function getChipListProps(state: ChipListProps, field?: FormFieldControlC
     ...facts
   } = control;
   const chipDisabled = reported.disabled === true || reported.readOnly === true;
+  const full = isChipListFull(state.value, state.max);
   return {
-    root: { class: chipListAnatomy.classes.root, ...facts },
+    root: { class: chipListAnatomy.classes.root, ...facts, ...(full ? getGroupProps(state, described, field) : {}) },
     input: {
       class: chipListAnatomy.classes.input,
       type: 'text',
@@ -276,7 +293,9 @@ export function getChipListProps(state: ChipListProps, field?: FormFieldControlC
     },
     formInput: { name, disabled, required, values: state.value.map(textOf) },
     chip: (entry) => getChipListChipFacts(entry, chipDisabled),
+    full,
     chipDisabled,
-    control: reported,
+    // The Label has no text box to point at then: it names the root.
+    control: full ? { ...reported, id: undefined, group: true } : reported,
   };
 }
