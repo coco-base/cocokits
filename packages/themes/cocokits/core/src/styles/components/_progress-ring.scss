@@ -1,0 +1,76 @@
+@use '../state';
+
+// The ring of the Progress and of every `loading-indicator`: one owner for the ring mask and the turn keyframes.
+// An entry that shows a ring includes `rules` next to its own rules, inside `@layer cocokits`; `styles.scss` includes
+// it once. It is not included by the rules mixins of the components: a mixin emits its CSS on every include.
+// `indeterminate` draws the ring of a wait on one empty element. It reads no token: a component passes its own, whose
+// defaults alias the Progress ring tokens (circle size, ring thickness, colors, motion duration).
+
+/// The mask that cuts a disc down to the ring. The caller sets `--_ring` to the inner radius. A mask reads only alpha,
+/// so the opaque stop fixes the alpha of `$color` at 1: a see-through color must not thin the ring.
+@function mask($color) {
+  @return radial-gradient(
+    farthest-side,
+    transparent var(--_ring),
+    rgb(from #{$color} r g b / 1) calc(var(--_ring) + 0.5px)
+  );
+}
+
+@mixin rules {
+  // Outside the media query: without motion the ring still shows late, at once.
+  @keyframes cck-progress-ring-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes cck-progress-turn {
+      to {
+        rotate: 360deg;
+      }
+    }
+  }
+}
+
+/// A ring that turns until it is removed. The arguments are CSS values. It shows after `$delay`, so a short wait shows
+/// nothing; without motion it rests as the full ring.
+@mixin indeterminate($size, $thickness, $color, $track-color, $duration, $delay: 200ms) {
+  --_ring: calc(100% - #{$thickness});
+  --_ring-arc: 100%;
+
+  box-sizing: border-box;
+  display: inline-block;
+  flex-shrink: 0;
+  inline-size: $size;
+  block-size: $size;
+  vertical-align: middle;
+  border-radius: 50%;
+  background-image: conic-gradient(#{$color} var(--_ring-arc), #{$track-color} 0);
+  mask: mask($track-color);
+  animation-name: cck-progress-ring-fade-in;
+  animation-duration: 0s;
+  animation-delay: $delay;
+  animation-fill-mode: backwards;
+
+  // The theme sets `display`, so it restates the native `hidden`.
+  &[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    --_ring-arc: 25%;
+
+    animation-name: cck-progress-turn, cck-progress-ring-fade-in;
+    animation-duration: $duration, state.$duration;
+    animation-delay: 0s, $delay;
+    animation-timing-function: linear, state.$easing;
+    animation-iteration-count: infinite, 1;
+  }
+
+  // The ring is a drawn graphic, so it keeps its drawing, in system colors.
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-image: conic-gradient(Highlight var(--_ring-arc), Canvas 0);
+  }
+}

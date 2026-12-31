@@ -1,4 +1,5 @@
 @use '../state';
+@use '_progress-ring' as ring;
 
 // Progress rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
 // Reads only its own --cck-progress-* tokens. The base writes `--progress-percent` on the root and
@@ -135,13 +136,8 @@ $wait: '[data-indeterminate]';
     inline-size: var(--cck-progress-circle-size);
     block-size: var(--cck-progress-circle-size);
     border-radius: 50%;
-    // A mask reads only alpha, so its opaque stop fixes the alpha at 1: a see-through track color must not thin the
-    // done arc, a child of the track.
-    mask: radial-gradient(
-      farthest-side,
-      transparent var(--_ring),
-      rgb(from var(--cck-progress-track-bg) r g b / 1) calc(var(--_ring) + 0.5px)
-    );
+    // The mask also cuts the done arc, a child of the track.
+    mask: ring.mask(var(--cck-progress-track-bg));
   }
 
   #{$indicator}#{$ring} {
@@ -256,12 +252,6 @@ $wait: '[data-indeterminate]';
 
       to {
         opacity: 1;
-      }
-    }
-
-    @keyframes cck-progress-turn {
-      to {
-        rotate: 360deg;
       }
     }
 
