@@ -203,7 +203,7 @@ describe('Tooltip skipDelayDuration, read by the Provider, from each level', () 
 
 describe('Tooltip side and align, read by the Content: the prop, the app-wide key, the built-in value', () => {
   const keys = [
-    { key: 'side', attribute: 'data-side', builtIn: 'top', x: 'bottom', y: 'end' },
+    { key: 'side', attribute: 'data-side', builtIn: 'top', x: 'bottom', y: 'right' },
     { key: 'align', attribute: 'data-align', builtIn: 'center', x: 'start', y: 'end' },
   ] as const;
   for (const { key, attribute, builtIn, x, y } of keys) {

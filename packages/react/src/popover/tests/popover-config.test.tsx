@@ -41,7 +41,7 @@ function Tree({ levels }: { readonly levels: Levels }): ReactElement {
 }
 
 const keys = [
-  { key: 'side', attribute: 'data-side', builtIn: 'bottom', x: 'top', y: 'end' },
+  { key: 'side', attribute: 'data-side', builtIn: 'bottom', x: 'top', y: 'right' },
   { key: 'align', attribute: 'data-align', builtIn: 'center', x: 'start', y: 'end' },
 ] as const;
 

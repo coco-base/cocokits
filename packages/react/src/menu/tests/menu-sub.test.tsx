@@ -307,7 +307,10 @@ describe('Menu submenu and its parent', () => {
 });
 
 describe('Menu submenu placement', () => {
-  it('puts its top-start corner at the bottom-end corner of the sub-trigger', async () => {
+  it.each([
+    { dir: 'ltr' as const, side: 'right' },
+    { dir: 'rtl' as const, side: 'left' },
+  ])('puts its top-start corner at the bottom-end corner of the sub-trigger ($dir)', async ({ dir, side }) => {
     const box = { left: 300, top: 100, width: 100, height: 20 };
     const boxOf = (element: Element): typeof box =>
       element.classList.contains('cck-menu__sub-trigger') ? box : { left: 0, top: 0, width: 50, height: 40 };
@@ -323,14 +326,16 @@ describe('Menu submenu placement', () => {
     });
     vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(1000);
     vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(800);
-    render(<Nested />);
+    render(<Nested dir={dir} />);
     await openMenu();
     await userEvent.click(subTrigger());
     await waitFor(() => {
-      expect(subMenu()?.getAttribute('data-side')).toBe('bottom');
+      expect(subMenu()?.getAttribute('data-side')).toBe(side);
     });
     await waitFor(() => {
-      expect(Number.parseFloat(subMenu()?.style.left ?? 'NaN')).toBe(box.left + box.width);
+      expect(Number.parseFloat(subMenu()?.style.left ?? 'NaN')).toBe(
+        dir === 'rtl' ? box.left - 50 : box.left + box.width,
+      );
     });
     expect(subMenu()?.getAttribute('data-align')).toBe('start');
   });

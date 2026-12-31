@@ -268,7 +268,7 @@ export interface TooltipContentProps
    */
   readonly forceMount?: boolean | undefined;
   /**
-   * The side of the trigger that the content should sit on. `start` and `end` follow the text direction.
+   * The side of the trigger that the content should sit on. `left` and `right` are the same in a right-to-left app.
    *
    * The content flips to the other side when it does not fit, and `data-side` says where it is. When not set, the
    * value of the app-wide `tooltip` config, then `'top'`.
@@ -277,7 +277,7 @@ export interface TooltipContentProps
    */
   readonly side?: OverlaySide | undefined;
   /**
-   * The alignment of the content along the edge of the trigger. The content shifts to stay in view, and
+   * The alignment of the content along the edge of the trigger. It moves the popup, not its text. The content shifts to stay in view, and
    * `data-align` says where it is. When not set, the value of the app-wide `tooltip` config, then `'center'`.
    *
    * @defaultValue 'center'

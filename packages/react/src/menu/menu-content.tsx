@@ -161,7 +161,7 @@ function MenuContentLayer({
       getDirection: () => direction,
       onPlacementChange: setPlacement,
       ...positioning,
-      ...(sub === null ? {} : getMenuSubPlacement(trigger.offsetWidth)),
+      ...(sub === null ? {} : getMenuSubPlacement(trigger.offsetWidth, direction)),
     });
   }, [open, trigger, sub, side, align, positioning, direction, contentRef]);
 
@@ -205,7 +205,7 @@ function MenuContentLayer({
     children,
   };
   const props = mergeProps(ours, withoutEmptyName(withoutReserved(rest, RESERVED))) as unknown as MenuRenderProps;
-  const state: MenuContentState = { open, side: resolved.side, align: resolved.align };
+  const state: MenuContentState = { open, side: content['data-side'], align: resolved.align };
 
   return (
     <DismissLayerContext.Provider value={layerRef}>

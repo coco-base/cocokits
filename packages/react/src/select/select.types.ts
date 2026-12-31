@@ -324,7 +324,7 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
    */
   readonly form?: string | undefined;
   /**
-   * The text direction of the Select and its list. The `start` and `end` placement follows it. When not set, the nearest direction provider applies, and then `'ltr'`.
+   * The text direction of the Select and its list. The `start` and `end` alignment follows it. When not set, the nearest direction provider applies, and then `'ltr'`.
    *
    * Only a `dir` you pass is written on the root element.
    *
