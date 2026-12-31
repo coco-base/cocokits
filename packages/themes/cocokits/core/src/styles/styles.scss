@@ -48,6 +48,7 @@
 @use 'components/_calendar' as calendar;
 @use 'components/_skeleton' as skeleton;
 @use 'components/_progress' as progress;
+@use 'components/_progress-ring' as progress-ring;
 @use 'components/_alert' as alert;
 @use 'components/_breadcrumb' as breadcrumb;
 @use 'components/_message-dialog' as message-dialog;
@@ -106,6 +107,7 @@
   @include calendar.rules;
   @include skeleton.rules;
   @include progress.rules;
+  @include progress-ring.rules;
   @include alert.rules;
   @include breadcrumb.rules;
   @include message-dialog.rules;
