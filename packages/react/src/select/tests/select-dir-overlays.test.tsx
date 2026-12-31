@@ -22,11 +22,11 @@ afterEach(() => {
 });
 
 describe('Select right to left', () => {
-  it('flips start and end placement, and leaves the vertical keys alone', async () => {
+  it('keeps the physical side, and leaves the vertical keys alone', async () => {
     const user = userEvent.setup();
     render(
       <DirectionProvider dir="rtl">
-        <Dishes contentProps={{ side: 'start' }}>
+        <Dishes contentProps={{ side: 'left' }}>
           <Opt value="Cake">Cake</Opt>
           <Opt value="Pizza">Pizza</Opt>
         </Dishes>
@@ -36,7 +36,7 @@ describe('Select right to left', () => {
     await user.keyboard('{ArrowDown}');
     const list = await screen.findByRole('listbox');
     await waitFor(() => {
-      expect(list.getAttribute('data-side')).toBe('start');
+      expect(list.getAttribute('data-side')).toBe('left');
     });
     await user.keyboard('{ArrowDown}');
     expect(active()).toBe('Pizza');
@@ -48,7 +48,7 @@ describe('Select right to left', () => {
 describe('Select dir', () => {
   const dishes = (dir?: 'ltr' | 'rtl'): ReactElement => (
     <DirectionProvider dir="ltr">
-      <Dishes contentProps={{ side: 'start' }} dir={dir}>
+      <Dishes contentProps={{ side: 'left' }} dir={dir}>
         <Opt value="Cake">Cake</Opt>
       </Dishes>
     </DirectionProvider>
@@ -62,20 +62,22 @@ describe('Select dir', () => {
     await user.keyboard('{ArrowDown}');
     const list = await screen.findByRole('listbox');
     await waitFor(() => {
-      expect(list.getAttribute('data-side')).toBe('start');
+      expect(list.getAttribute('data-side')).toBe('left');
     });
     expect(list.closest('[popover]')?.getAttribute('dir')).toBe('rtl');
   });
 
   it.each([
-    { dir: 'rtl' as const, right: true },
-    { dir: 'ltr' as const, right: false },
-  ])('places side="start" on the $dir side of the trigger by the own dir', async ({ dir, right }) => {
+    { dir: 'rtl' as const, side: 'left' as const, right: false },
+    { dir: 'ltr' as const, side: 'left' as const, right: false },
+    { dir: 'rtl' as const, side: 'right' as const, right: true },
+    { dir: 'ltr' as const, side: 'right' as const, right: true },
+  ])('places side="$side" on that side of the trigger with the own dir $dir', async ({ dir, side, right }) => {
     stubLayout(() => document.querySelector('[role="combobox"]'));
     const user = userEvent.setup();
     render(
       <DirectionProvider dir={dir === 'rtl' ? 'ltr' : 'rtl'}>
-        <Dishes contentProps={{ side: 'start' }} dir={dir}>
+        <Dishes contentProps={{ side }} dir={dir}>
           <Opt value="Cake">Cake</Opt>
         </Dishes>
       </DirectionProvider>,

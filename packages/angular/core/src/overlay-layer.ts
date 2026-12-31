@@ -1,4 +1,4 @@
-import { ApplicationRef, DestroyRef, DOCUMENT, Injectable, NgZone, inject } from '@angular/core';
+import { ApplicationRef, DestroyRef, DOCUMENT, ErrorHandler, Injectable, NgZone, inject } from '@angular/core';
 import type { DismissLayer } from '@cocokits/cdk/dismissal';
 import { scheduleFocus } from '@cocokits/cdk/focus';
 import { injectZoneBoundary } from './zone-boundary';
@@ -17,6 +17,7 @@ import { injectZoneBoundary } from './zone-boundary';
 @Injectable()
 export class CckOverlayLayer {
   private readonly app = inject(ApplicationRef);
+  private readonly errors = inject(ErrorHandler);
   private readonly zone = injectZoneBoundary();
   private readonly view = inject(DOCUMENT).defaultView;
   private layer: DismissLayer | null = null;
@@ -71,8 +72,17 @@ export class CckOverlayLayer {
   renderSoon(): void {
     if (this.isZoned()) return;
     queueMicrotask(() => {
-      if (this.layer) this.app.tick();
+      if (this.layer) this.render();
     });
+  }
+
+  /** Renders the app now. An error of a template goes to the error handler of the app, as in a render by Angular. */
+  private render(): void {
+    try {
+      this.app.tick();
+    } catch (error) {
+      this.errors.handleError(error);
+    }
   }
 
   /** Whether a zone renders after each event. The question itself makes it render, so it is asked once. */
@@ -83,7 +93,7 @@ export class CckOverlayLayer {
 
   private readonly onKeyDown = (): void => {
     // A zone has rendered after the last event.
-    if (!this.isZoned()) this.app.tick();
+    if (!this.isZoned()) this.render();
     this.waitingFocus?.();
   };
 }

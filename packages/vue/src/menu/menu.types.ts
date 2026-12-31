@@ -151,7 +151,7 @@ export interface MenuTriggerProps {
  * nothing: the user can still Tab out of the menu.
  *
  * @example
- * <MenuContent side="end" align="start">
+ * <MenuContent side="right" align="start">
  *   <MenuItem>Rename</MenuItem>
  * </MenuContent>
  *
@@ -159,7 +159,7 @@ export interface MenuTriggerProps {
  */
 export interface MenuContentProps {
   /**
-   * The side of the trigger the content opens on. `start` and `end` follow the direction. The content moves to the
+   * The side of the trigger the content opens on. `left` and `right` are the same in a right-to-left app. The content moves to the
    * opposite side when there is no room, and `data-side` gives the side it ended on.
    *
    * @cckSemantic menu.content.side
@@ -168,7 +168,7 @@ export interface MenuContentProps {
    */
   readonly side?: OverlaySide | undefined;
   /**
-   * How the content lines up along the edge of the trigger. It moves to stay in view, and `data-align` gives the
+   * How the content lines up along the edge of the trigger. It moves the popup, not its text. It moves to stay in view, and `data-align` gives the
    * result.
    *
    * @cckSemantic menu.content.align
@@ -186,7 +186,7 @@ export interface MenuContentProps {
   readonly sideOffset?: number | undefined;
   /**
    * How far, in pixels, the content moves along the edge of the trigger, away from the aligned edge. It has no
-   * effect with `align="center"`.
+   * effect with `align="center"` and `align="stretch"`.
    *
    * @cckSemantic none
    * @cckParity Not available in every framework.

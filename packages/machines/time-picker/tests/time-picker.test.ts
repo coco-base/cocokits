@@ -41,8 +41,8 @@ describe('@cocokits/machines/time-picker', () => {
   });
 
   it('lists the four sides and the three alignments of the list', () => {
-    expect(timePickerMeta.dataAttrDetails?.['data-side']?.values).toEqual(['top', 'bottom', 'start', 'end']);
-    expect(timePickerMeta.dataAttrDetails?.['data-align']?.values).toEqual(['start', 'center', 'end']);
+    expect(timePickerMeta.dataAttrDetails?.['data-side']?.values).toEqual(['top', 'bottom', 'left', 'right']);
+    expect(timePickerMeta.dataAttrDetails?.['data-align']?.values).toEqual(['start', 'center', 'end', 'stretch']);
   });
 
   it('records the roles, the pattern and the default elements', () => {

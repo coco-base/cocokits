@@ -89,7 +89,7 @@ describe.each(pickers)('$name side of the popup', ({ parts: { Root, Field, Trigg
     readonly side: string;
   }>([
     { name: 'the app-wide popover config moves it', popover: { side: 'top' }, side: 'top' },
-    { name: 'the side of Content wins', popover: { side: 'top' }, own: { side: 'end' }, side: 'end' },
+    { name: 'the side of Content wins', popover: { side: 'top' }, own: { side: 'right' }, side: 'right' },
     { name: 'without both it is bottom', popover: {}, side: 'bottom' },
     { name: 'a config align does not move it from start', popover: { align: 'end' }, side: 'bottom' },
   ])('$name', async ({ popover, own, side }) => {

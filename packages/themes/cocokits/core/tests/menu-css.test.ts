@@ -202,19 +202,18 @@ describe('menu motion', () => {
     }
   });
 
-  it('slides away from the anchor on each side, with RTL counterparts for start and end', () => {
+  it('slides away from the anchor on each side, the same in RTL', () => {
     const distance = 'var(--cck-menu-motion-distance)';
     const away = `calc(-1 * ${distance})`;
     expect(declarationsOf(motion, `${PANEL}[data-side=top]`)).toContain(`--_slide-y: ${distance}`);
     expect(declarationsOf(motion, `${PANEL}[data-side=bottom]`)).toContain(`--_slide-y: ${away}`);
-    expect(declarationsOf(motion, `${PANEL}[data-side=start]`)).toContain(`--_slide-x: ${distance}`);
-    expect(declarationsOf(motion, `${PANEL}[data-side=start]:dir(rtl)`)).toContain(`--_slide-x: ${away}`);
-    expect(declarationsOf(motion, `${PANEL}[data-side=end]`)).toContain(`--_slide-x: ${away}`);
-    expect(declarationsOf(motion, `${PANEL}[data-side=end]:dir(rtl)`)).toContain(`--_slide-x: ${distance}`);
+    expect(declarationsOf(motion, `${PANEL}[data-side=left]`)).toContain(`--_slide-x: ${distance}`);
+    expect(declarationsOf(motion, `${PANEL}[data-side=right]`)).toContain(`--_slide-x: ${away}`);
+    expect(motion).not.toMatch(/data-side=(left|right)\]:dir/);
   });
 
-  it('slides a sub-content on top or bottom in from the inline end of its sub-trigger', () => {
-    const selector = '.cck-menu__sub-content:is([data-side=top], [data-side=bottom])';
+  it('slides a sub-content on top in from the inline end of its sub-trigger', () => {
+    const selector = '.cck-menu__sub-content[data-side=top]';
     expect(declarationsOf(motion, selector)).toContain('--_slide-x: calc(-1 * var(--cck-menu-motion-distance))');
     expect(declarationsOf(motion, `${selector}:dir(rtl)`)).toContain('--_slide-x: var(--cck-menu-motion-distance)');
   });

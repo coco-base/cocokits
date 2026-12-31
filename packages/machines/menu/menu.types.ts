@@ -15,7 +15,7 @@ import type { MenuSubEvent, MenuSubState, MenuSubTriggerProps } from './menu-sub
  */
 export type MenuChangeReason = 'trigger' | 'item' | 'escape' | 'outside-press' | 'focus-out';
 
-/** The side of the trigger the content sits on. `start` and `end` follow the direction. */
+/** The side of the trigger the content sits on. `left` and `right` are physical. */
 export type MenuSide = OverlaySide;
 
 /** How the content lines up along the trigger's edge. */
@@ -88,7 +88,11 @@ export interface MenuState {
    * @defaultValue the value of `open`
    */
   readonly mounted?: boolean | undefined;
-  /** The resolved side, from the adapter's placement state. @defaultValue 'bottom' */
+  /**
+   * The resolved side, from the adapter's placement state. In a submenu, `bottom` shows as `right` (`left` in rtl)
+   * in `data-side`, because the submenu opens past that edge of its sub-trigger.
+   * @defaultValue 'bottom'
+   */
   readonly side?: MenuSide | undefined;
   /** The resolved alignment, from the adapter's placement state. @defaultValue 'start' */
   readonly align?: MenuAlign | undefined;

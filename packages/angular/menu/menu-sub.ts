@@ -113,7 +113,7 @@ export class CckMenuSub extends CckMenuBase implements MenuSubHandle {
   ): Partial<OverlayPositionOptions> {
     const sideOffset = content.sideOffset();
     return {
-      ...getMenuSubPlacement(trigger.getBoundingClientRect().width),
+      ...getMenuSubPlacement(trigger.getBoundingClientRect().width, this.direction.dir()),
       ...(sideOffset === undefined ? {} : { sideOffset }),
     };
   }

@@ -280,10 +280,10 @@ describe('Select features', () => {
   });
 
   describe('right to left', () => {
-    it('flips start and end placement, and leaves the vertical keys alone', async () => {
+    it('keeps the physical side, and leaves the vertical keys alone', async () => {
       const user = userEvent.setup();
       await render(
-        `<div cckDir dir="rtl"><cck-select aria-label="Dish" side="start">
+        `<div cckDir dir="rtl"><cck-select aria-label="Dish" side="left">
           <cck-select-option value="Cake">Cake</cck-select-option><cck-select-option value="Pizza">Pizza</cck-select-option></cck-select></div>`,
         { imports },
       );
@@ -291,7 +291,7 @@ describe('Select features', () => {
       await user.keyboard('{ArrowDown}');
       const list = await screen.findByRole('listbox');
       await waitFor(() => {
-        expect(list.getAttribute('data-side')).toBe('start');
+        expect(list.getAttribute('data-side')).toBe('left');
       });
       await user.keyboard('{ArrowDown}');
       expect(trigger().getAttribute('aria-activedescendant')).toBe(screen.getByRole('option', { name: 'Pizza' }).id);

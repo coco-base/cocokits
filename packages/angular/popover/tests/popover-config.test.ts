@@ -35,9 +35,9 @@ describe('CCK_POPOVER_CONFIG', () => {
   });
 
   it('lets an input on the element win over the provided value', async () => {
-    await render(template('side="end" align="end"'), { imports, providers: provided });
+    await render(template('side="right" align="end"'), { imports, providers: provided });
     const dialog = await screen.findByRole('dialog');
-    expect(dialog.getAttribute('data-side')).toBe('end');
+    expect(dialog.getAttribute('data-side')).toBe('right');
     expect(dialog.getAttribute('data-align')).toBe('end');
   });
 });
@@ -51,13 +51,13 @@ describe('Popover config levels', () => {
   }[] = [
     {
       name: 'app-wide key',
-      providers: [provideCckConfig({ popover: { side: 'start' } })],
-      expected: ['start', 'center'],
+      providers: [provideCckConfig({ popover: { side: 'left' } })],
+      expected: ['left', 'center'],
     },
     {
       name: 'provider over app-wide, other key from app-wide',
       providers: [
-        provideCckConfig({ popover: { side: 'start', align: 'end' } }),
+        provideCckConfig({ popover: { side: 'left', align: 'end' } }),
         provideCckPopoverConfig({ side: 'top' }),
       ],
       expected: ['top', 'end'],
@@ -78,8 +78,8 @@ describe('Popover config levels', () => {
     {
       name: 'input over provider',
       providers: [provideCckPopoverConfig({ side: 'top', align: 'start' })],
-      attrs: 'side="end"',
-      expected: ['end', 'start'],
+      attrs: 'side="right"',
+      expected: ['right', 'start'],
     },
   ];
 

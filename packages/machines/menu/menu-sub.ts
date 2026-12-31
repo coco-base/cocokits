@@ -1,4 +1,5 @@
 import { focusedElement } from '@cocokits/cdk/focus';
+import type { Direction } from '@cocokits/shared';
 import { containsDeep, dataAttr } from '@cocokits/utils';
 import { menuIds } from './menu-ids';
 import { createMenuSubTriggerKeyDown, resolveMenuActiveKey } from './menu-keyboard';
@@ -29,18 +30,19 @@ export function menuSubIds(id: string, triggerId?: string): { readonly trigger: 
 
 /**
  * Where the sub-content goes: its top-start corner at the bottom-end corner of the sub-trigger, then the menu gap
- * (`--side-offset`). With no room at the end it flips to the start side of the sub-trigger, then above it, before
+ * (`--side-offset`). With no room there it flips to the opposite side of the sub-trigger, then above it, before
  * any shift: the content never slides over the menu it opens from.
  *
  * @param anchorWidth - The width of the sub-trigger in px.
+ * @param dir - The text direction: the submenu opens to the right in ltr and to the left in rtl.
  * @returns The side, the alignment, the offset along the edge and the fallback sides.
  */
-export function getMenuSubPlacement(anchorWidth: number): MenuSubPlacement {
+export function getMenuSubPlacement(anchorWidth: number, dir: Direction): MenuSubPlacement {
   return {
     side: 'bottom',
     align: 'start',
     alignOffset: anchorWidth,
-    fallbackSides: ['start', 'top'],
+    fallbackSides: [dir === 'rtl' ? 'right' : 'left', 'top'],
     prioritizePosition: true,
   };
 }

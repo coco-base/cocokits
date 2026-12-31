@@ -22,8 +22,8 @@ interface KeyCase {
 const cases: readonly KeyCase[] = [
   {
     key: 'side',
-    values: { app: 'top', provider: 'end', instance: 'start' },
-    expected: { default: 'bottom', 'app-wide': 'top', 'per-component': 'end', instance: 'start' },
+    values: { app: 'top', provider: 'right', instance: 'left' },
+    expected: { default: 'bottom', 'app-wide': 'top', 'per-component': 'right', instance: 'left' },
   },
   {
     key: 'align',

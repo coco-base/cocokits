@@ -1,24 +1,24 @@
 import type { Placement } from '@floating-ui/dom';
-import type { Direction } from '@cocokits/shared';
 
 /**
- * The side of the anchor the content sits on. `start` and `end` follow the text direction.
+ * The side of the anchor the content sits on. The sides are physical: they stay the same in a right-to-left app.
  *
- * @cckValue top - Above the anchor.
- * @cckValue bottom - Below the anchor.
- * @cckValue start - Before the anchor, in the text direction.
- * @cckValue end - After the anchor, in the text direction.
+ * @cckValue top - The popup opens above the anchor.
+ * @cckValue bottom - The popup opens below the anchor.
+ * @cckValue left - The popup opens to the left of the anchor.
+ * @cckValue right - The popup opens to the right of the anchor.
  */
-export type OverlaySide = 'top' | 'bottom' | 'start' | 'end';
+export type OverlaySide = 'top' | 'bottom' | 'left' | 'right';
 
 /**
- * How the content lines up along the edge of the anchor.
+ * How the content lines up along the edge of the anchor. It moves the popup, not the text in it.
  *
- * @cckValue start - Lines up with the start edge of the anchor.
- * @cckValue center - Centered on the anchor.
- * @cckValue end - Lines up with the end edge of the anchor.
+ * @cckValue start - The popup lines up with the start edge of the anchor, or with its top edge on the left and right sides.
+ * @cckValue center - The middle of the popup is at the middle of the anchor.
+ * @cckValue end - The popup lines up with the end edge of the anchor, or with its bottom edge on the left and right sides.
+ * @cckValue stretch - The popup is exactly as wide as the anchor, or as high as it on the left and right sides.
  */
-export type OverlayAlign = 'start' | 'center' | 'end';
+export type OverlayAlign = 'start' | 'center' | 'end' | 'stretch';
 
 /**
  * An anchor that is not an element: any object that can measure itself.
@@ -52,39 +52,31 @@ export type OverlayCollisionPadding = number | Partial<Record<'top' | 'right' | 
  */
 export type OverlaySticky = 'partial' | 'always';
 
-type PhysicalSide = 'top' | 'bottom' | 'left' | 'right';
-
-const PHYSICAL: Record<Direction, Record<'start' | 'end', PhysicalSide>> = {
-  ltr: { start: 'left', end: 'right' },
-  rtl: { start: 'right', end: 'left' },
-};
-
 /**
- * Turns a logical side and alignment into a placement string such as `top` or `left-end`. It is a pure function.
+ * Turns a side and an alignment into a placement string such as `top` or `left-end`. It is a pure function.
  *
  * @remarks
- * The sides `start` and `end` become `left` and `right`, depending on the direction. The alignment stays logical.
- * Floating UI mirrors it for `top` and `bottom` from the direction of the content, which inherits `dir` from the portal host.
+ * The side is physical. The alignment stays logical: Floating UI mirrors it for `top` and `bottom` from the direction
+ * of the content, which inherits `dir` from the portal host. `stretch` starts at the start edge, because a content
+ * that is as long as the anchor lines up with both edges.
  *
- * @param side - The logical side.
- * @param align - The logical alignment.
- * @param dir - The text direction of the overlay.
+ * @param side - The side.
+ * @param align - The alignment.
  * @returns The placement string.
  * @example
- * toFloatingPlacement('start', 'center', 'rtl'); // 'right'
- * toFloatingPlacement('bottom', 'end', 'ltr'); // 'bottom-end'
+ * toFloatingPlacement('left', 'center'); // 'left'
+ * toFloatingPlacement('bottom', 'end'); // 'bottom-end'
  */
-export function toFloatingPlacement(side: OverlaySide, align: OverlayAlign, dir: Direction): Placement {
-  const physical = side === 'start' || side === 'end' ? PHYSICAL[dir][side] : side;
-  return align === 'center' ? physical : `${physical}-${align}`;
+export function toFloatingPlacement(side: OverlaySide, align: OverlayAlign): Placement {
+  if (align === 'center') return side;
+  return `${side}-${align === 'stretch' ? 'start' : align}`;
 }
 
-/** @internal The inverse of {@link toFloatingPlacement}: the logical side and alignment of a resolved placement. */
-export function fromFloatingPlacement(placement: string, dir: Direction): { side: OverlaySide; align: OverlayAlign } {
-  const [physical, alignment] = placement.split('-');
-  const align: OverlayAlign = alignment === 'start' || alignment === 'end' ? alignment : 'center';
-  if (physical === 'left' || physical === 'right') {
-    return { side: PHYSICAL[dir].start === physical ? 'start' : 'end', align };
-  }
-  return { side: physical === 'top' ? 'top' : 'bottom', align };
+/** @internal The inverse of {@link toFloatingPlacement}: the side and alignment of a resolved placement. `stretch` stays. */
+export function fromFloatingPlacement(
+  placement: Placement,
+  wanted: OverlayAlign,
+): { side: OverlaySide; align: OverlayAlign } {
+  const [side, alignment = 'center'] = placement.split('-') as [OverlaySide, ('start' | 'end')?];
+  return { side, align: wanted === 'stretch' ? 'stretch' : alignment };
 }

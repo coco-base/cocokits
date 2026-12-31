@@ -31,7 +31,7 @@ export interface TooltipConfig {
    */
   readonly side?: OverlaySide | undefined;
   /**
-   * How the content lines up along the edge of the trigger. A `TooltipContent` prop wins over it.
+   * How the content lines up along the edge of the trigger. It moves the popup, not its text. A `TooltipContent` prop wins over it.
    *
    * @defaultValue 'center'
    */

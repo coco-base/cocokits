@@ -2,9 +2,10 @@
 import { cleanup } from '@testing-library/vue';
 import { defineComponent, h } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MenuItem, MenuSub, MenuSubContent, MenuSubTrigger } from '../index';
 import { provideDirection } from '@cocokits/vue-core';
 import { placedRightOfAnchor, stubLayout } from '../../internal/tests/stub-layout';
-import { menu, menuView, mountView, settle, stubOverlayBrowser, trigger } from './fixtures';
+import { item, menu, menuView, mountView, settle, stubOverlayBrowser, trigger } from './fixtures';
 
 beforeEach(stubOverlayBrowser);
 afterEach(() => {
@@ -24,8 +25,9 @@ describe('Menu placement', () => {
 
   it.each([
     ['top', 'end'],
-    ['end', 'center'],
-    ['start', 'start'],
+    ['right', 'center'],
+    ['left', 'start'],
+    ['bottom', 'stretch'],
   ] as const)('renders the requested side %s and alignment %s', async (side, align) => {
     mountView(menuView({ rootProps: { defaultOpen: true }, contentProps: { side, align } }));
     await settle();
@@ -57,21 +59,58 @@ describe('Menu placement', () => {
 });
 
 describe.each([
-  ['ltr', false],
-  ['rtl', true],
-] as const)('Menu direction (%s)', (dir, startIsRight) => {
-  it(`puts side="start" ${startIsRight ? 'right' : 'left'} of the trigger`, async () => {
+  ['ltr', 'left'],
+  ['rtl', 'left'],
+  ['ltr', 'right'],
+  ['rtl', 'right'],
+] as const)('Menu direction (%s)', (dir, side) => {
+  it(`puts side="${side}" ${side} of the trigger`, async () => {
     stubLayout(() => document.querySelector('.cck-menu__trigger'));
     const Page = defineComponent({
       setup() {
         provideDirection(dir);
-        return menuView({ rootProps: { defaultOpen: true }, contentProps: { side: 'start' } });
+        return menuView({ rootProps: { defaultOpen: true }, contentProps: { side } });
       },
     });
     mountView(() => [h(Page)]);
     await settle();
     const content = menu();
-    expect(content?.getAttribute('data-side')).toBe('start');
-    expect(content === null ? undefined : placedRightOfAnchor(content)).toBe(startIsRight);
+    expect(content?.getAttribute('data-side')).toBe(side);
+    expect(content === null ? undefined : placedRightOfAnchor(content)).toBe(side === 'right');
+  });
+});
+
+describe.each([
+  ['ltr', 'right'],
+  ['rtl', 'left'],
+] as const)('Submenu side (%s)', (dir, side) => {
+  it(`opens at the end side and says ${side} in data-side`, async () => {
+    stubLayout(() => document.querySelector('.cck-menu__sub-trigger'));
+    const items = () => [
+      h(MenuSub, { defaultOpen: true }, () => [
+        h(MenuSubTrigger, null, () => 'Share'),
+        h(MenuSubContent, null, () => h(MenuItem, null, () => 'Email')),
+      ]),
+    ];
+    const Page = defineComponent({
+      setup() {
+        provideDirection(dir);
+        return menuView({ rootProps: { defaultOpen: true }, items });
+      },
+    });
+    mountView(() => [h(Page)]);
+    await settle();
+    expect(item('Email').closest('[role="menu"]')?.getAttribute('data-side')).toBe(side);
+  });
+});
+
+describe('Menu align stretch', () => {
+  it('makes the content as wide as the trigger', async () => {
+    stubLayout(() => document.querySelector('.cck-menu__trigger'));
+    mountView(menuView({ rootProps: { defaultOpen: true }, contentProps: { align: 'stretch' } }));
+    await settle();
+    expect(menu()?.getAttribute('data-align')).toBe('stretch');
+    expect(menu()?.style.minWidth).toBe('var(--anchor-width)');
+    expect(menu()?.style.maxWidth).toBe('var(--anchor-width)');
   });
 });

@@ -1,4 +1,4 @@
-import { ApplicationRef, NgZone } from '@angular/core';
+import { ApplicationRef, ErrorHandler, NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DismissLayer } from '@cocokits/cdk/dismissal';
@@ -45,5 +45,24 @@ describe('CckOverlayLayer, a key while the overlay is open', () => {
     layer.current = null;
     await Promise.resolve();
     expect(tick).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives an error of a render to the error handler of the app', async () => {
+    const handleError = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [CckOverlayLayer, { provide: ErrorHandler, useValue: { handleError } }],
+    });
+    const layer = TestBed.inject(CckOverlayLayer);
+    const error = new Error('render failed');
+    vi.spyOn(TestBed.inject(ApplicationRef), 'tick').mockImplementation(() => {
+      throw error;
+    });
+    layer.current = {} as DismissLayer;
+    layer.renderSoon();
+    await Promise.resolve();
+    expect(handleError.mock.calls).toEqual([[error]]);
+    press();
+    expect(handleError.mock.calls).toEqual([[error], [error]]);
+    layer.current = null;
   });
 });

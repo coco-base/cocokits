@@ -83,8 +83,8 @@ export function arrowMiddleware(size: ArrowSize, padding: number, hideShifted: b
   };
 }
 
-/** The point where the content meets its anchor, as the value of `transform-origin`. */
-export function transformOriginMiddleware(size: ArrowSize | null, dir: () => Direction): Middleware {
+/** The point where the content meets its anchor, as the value of `transform-origin`; the middle when it is stretched. */
+export function transformOriginMiddleware(size: ArrowSize | null, dir: () => Direction, stretched = false): Middleware {
   return {
     name: 'cckTransformOrigin',
     fn({ placement, rects, middlewareData }) {
@@ -92,7 +92,7 @@ export function transformOriginMiddleware(size: ArrowSize | null, dir: () => Dir
       const shown = size !== null && arrow !== undefined && !arrow.hidden;
       const arrowSize = shown ? size : { width: 0, height: 0 };
       const side = sideOf(placement);
-      const alignment = placement.split('-')[1];
+      const alignment = stretched ? undefined : placement.split('-')[1];
       // On a `top` or `bottom` side `start` is the inline start, which is the right edge in RTL.
       const flipped = dir() === 'rtl' && (side === 'top' || side === 'bottom');
       const start = flipped ? '100%' : '0%';

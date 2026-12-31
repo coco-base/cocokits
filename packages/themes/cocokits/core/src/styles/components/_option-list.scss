@@ -288,22 +288,14 @@
       --cck-#{$block}-slide-y: calc(-1 * var(--cck-#{$block}-content-motion-distance));
     }
 
-    .cck-#{$block}__content[data-side='start'] {
+    .cck-#{$block}__content[data-side='left'] {
       --cck-#{$block}-slide-x: var(--cck-#{$block}-content-motion-distance);
       --cck-#{$block}-slide-y: 0px;
-
-      &:dir(rtl) {
-        --cck-#{$block}-slide-x: calc(-1 * var(--cck-#{$block}-content-motion-distance));
-      }
     }
 
-    .cck-#{$block}__content[data-side='end'] {
+    .cck-#{$block}__content[data-side='right'] {
       --cck-#{$block}-slide-x: calc(-1 * var(--cck-#{$block}-content-motion-distance));
       --cck-#{$block}-slide-y: 0px;
-
-      &:dir(rtl) {
-        --cck-#{$block}-slide-x: var(--cck-#{$block}-content-motion-distance);
-      }
     }
   }
 

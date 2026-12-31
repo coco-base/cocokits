@@ -308,14 +308,14 @@ export interface TooltipContentProps extends OverlayPositioningProps, OverlayArr
    */
   readonly ariaLabel?: string | undefined;
   /**
-   * The side of the trigger the content opens on. `start` and `end` follow the direction. The content moves to the
+   * The side of the trigger the content opens on. `left` and `right` are the same in a right-to-left app. The content moves to the
    * opposite side when there is no room, and `data-side` gives the side it ended on.
    *
    * @defaultValue 'top'
    */
   readonly side?: OverlaySide | undefined;
   /**
-   * How the content lines up along the edge of the trigger. It moves to stay in view, and `data-align` gives the
+   * How the content lines up along the edge of the trigger. It moves the popup, not its text. It moves to stay in view, and `data-align` gives the
    * result.
    *
    * @defaultValue 'center'

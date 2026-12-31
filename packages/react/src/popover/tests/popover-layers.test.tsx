@@ -171,7 +171,7 @@ describe('Popover direction', () => {
         <DirectionProvider dir={dir}>
           <Popover.Root defaultOpen>
             <Popover.Trigger>Share</Popover.Trigger>
-            <Popover.Content aria-label="Share link" side="start">
+            <Popover.Content aria-label="Share link" side="left">
               <button
                 onClick={() => {
                   document.documentElement.setAttribute('dir', 'rtl');
@@ -195,7 +195,7 @@ describe('Popover direction', () => {
     await waitFor(() => {
       expect(host?.getAttribute('dir')).toBe('rtl');
     });
-    expect(popover()?.getAttribute('data-side')).toBe('start');
+    expect(popover()?.getAttribute('data-side')).toBe('left');
   });
 });
 

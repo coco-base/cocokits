@@ -5,8 +5,8 @@
 // module adds the height of an arrow to it, so the tip of the arrow keeps the same distance. The bubble is
 // an inverse surface (the contrast family as its fill), so it reads in light and dark. It is never
 // focusable and holds no control, so it has no focus ring; the trigger is the author's (usually a Button) and keeps
-// its own. Motion keys off `data-state` and `data-side` (logical sides, so RTL needs a counterpart only for the
-// inline slide) and runs only with `prefers-reduced-motion: no-preference`; the end state is right without it.
+// its own. Motion keys off `data-state` and `data-side` (physical sides, so the slide is the same
+// in RTL) and runs only with `prefers-reduced-motion: no-preference`; the end state is right without it.
 @mixin rules {
   .cck-tooltip__content {
     --side-offset: var(--cck-tooltip-side-offset);
@@ -99,22 +99,14 @@
       --cck-tooltip-slide-y: calc(-1 * var(--cck-tooltip-motion-distance));
     }
 
-    .cck-tooltip__content[data-side='start'] {
+    .cck-tooltip__content[data-side='left'] {
       --cck-tooltip-slide-x: var(--cck-tooltip-motion-distance);
       --cck-tooltip-slide-y: 0px;
-
-      &:dir(rtl) {
-        --cck-tooltip-slide-x: calc(-1 * var(--cck-tooltip-motion-distance));
-      }
     }
 
-    .cck-tooltip__content[data-side='end'] {
+    .cck-tooltip__content[data-side='right'] {
       --cck-tooltip-slide-x: calc(-1 * var(--cck-tooltip-motion-distance));
       --cck-tooltip-slide-y: 0px;
-
-      &:dir(rtl) {
-        --cck-tooltip-slide-x: var(--cck-tooltip-motion-distance);
-      }
     }
   }
 

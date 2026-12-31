@@ -46,10 +46,10 @@ describe.each(['cck-date-picker', 'cck-date-range-picker'])('%s: the side of the
   });
 
   it('is the side of the nearest Popover config over the app-wide one', async () => {
-    const providers = [...app, provideCckPopoverConfig({ side: 'end' })];
+    const providers = [...app, provideCckPopoverConfig({ side: 'right' })];
     await render(`<${tag} aria-label="Visit" />`, { imports, providers });
     await openPopup();
-    expect(asked()).toMatchObject({ side: 'end' });
+    expect(asked()).toMatchObject({ side: 'right' });
   });
 
   it('is the side of the picker over the config', async () => {

@@ -11,7 +11,7 @@ import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
  */
 export type PopoverChangeReason = 'trigger' | 'close' | 'escape' | 'outside-press' | 'focus-out';
 
-/** The side of the trigger the content sits on. `start` and `end` follow the direction. */
+/** The side of the trigger the content sits on. `left` and `right` are physical. */
 export type PopoverSide = OverlaySide;
 
 /** How the content lines up along the trigger's edge. */

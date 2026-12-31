@@ -271,27 +271,18 @@ $secondary: '.cck-menu__item-supporting-text, .cck-menu__item-shortcut';
       --_slide-y: calc(-1 * var(--cck-menu-motion-distance));
     }
 
-    :is(.cck-menu__content, .cck-menu__sub-content)[data-side='start'] {
+    :is(.cck-menu__content, .cck-menu__sub-content)[data-side='left'] {
       --_slide-x: var(--cck-menu-motion-distance);
       --_slide-y: 0px;
-
-      &:dir(rtl) {
-        --_slide-x: calc(-1 * var(--cck-menu-motion-distance));
-      }
     }
 
-    :is(.cck-menu__content, .cck-menu__sub-content)[data-side='end'] {
+    :is(.cck-menu__content, .cck-menu__sub-content)[data-side='right'] {
       --_slide-x: calc(-1 * var(--cck-menu-motion-distance));
       --_slide-y: 0px;
-
-      &:dir(rtl) {
-        --_slide-x: var(--cck-menu-motion-distance);
-      }
     }
 
-    // A submenu on the bottom or the top side still sits past the inline end of its sub-trigger, so it slides in
-    // from there.
-    .cck-menu__sub-content:is([data-side='top'], [data-side='bottom']) {
+    // A submenu above its sub-trigger slides in from the inline end, like one beside it.
+    .cck-menu__sub-content[data-side='top'] {
       --_slide-x: calc(-1 * var(--cck-menu-motion-distance));
       --_slide-y: 0px;
 

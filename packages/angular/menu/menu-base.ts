@@ -109,7 +109,7 @@ export abstract class CckMenuBase {
   private readonly outlet = createOverlayOutlet(CckMenuBase, this);
   /** The portal of the content; the trigger gives it its view container. @internal */
   readonly _portal = this.outlet.portal;
-  private readonly direction = inject(CckDirection);
+  protected readonly direction = inject(CckDirection);
   private readonly renderer = inject(Renderer2);
   protected readonly zone = injectZoneBoundary();
   private dismissLayer: DismissLayer | null = null;

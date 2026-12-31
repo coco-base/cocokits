@@ -36,7 +36,7 @@ export function Example({
   readonly delayDuration?: number;
   readonly disableHoverableContent?: boolean;
   readonly disabled?: boolean;
-  readonly side?: 'top' | 'bottom' | 'start' | 'end';
+  readonly side?: 'top' | 'bottom' | 'left' | 'right';
 }): ReactElement {
   return (
     <StrictMode>

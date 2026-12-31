@@ -6,6 +6,7 @@ import { computedDirection } from '../direction';
 import { arrowMiddleware, transformOriginMiddleware, writeArrow } from './arrow';
 import type { ArrowData, ArrowSize } from './arrow';
 import { fromFloatingPlacement, toFloatingPlacement } from './placement';
+import { clearStretch, stretchMiddleware } from './stretch';
 import type {
   OverlayAlign,
   OverlayCollisionPadding,
@@ -43,7 +44,7 @@ export interface OverlayPositionOptions {
    */
   readonly sideOffset?: number;
   /**
-   * Moves the content along the edge of the anchor, away from the aligned edge, in px. It has no effect with `align: 'center'`.
+   * Moves the content along the edge of the anchor, away from the aligned edge, in px. It has no effect with `align: 'center'` and `align: 'stretch'`.
    * @defaultValue 0
    */
   readonly alignOffset?: number;
@@ -202,13 +203,32 @@ function measureArrow(arrow: HTMLElement | null): ArrowSize | null {
  * The offset of the content. With `fallbackSides`, `alignOffset` belongs to the preferred side only: on a fallback
  * side the content lines up with the anchor without it.
  */
-function offsetValue(options: OverlayPositionOptions, gap: number, getDirection: () => Direction): OffsetOptions {
-  const alignmentAxis = options.alignOffset ?? 0;
+function offsetValue(options: OverlayPositionOptions, gap: number): OffsetOptions {
+  const alignmentAxis = options.align === 'stretch' ? 0 : (options.alignOffset ?? 0);
   if (!options.fallbackSides?.length || alignmentAxis === 0) return { mainAxis: gap, alignmentAxis };
-  return ({ placement }) => {
-    const preferred = toFloatingPlacement(options.side ?? 'bottom', 'center', getDirection());
-    return { mainAxis: gap, alignmentAxis: placement.split('-')[0] === preferred ? alignmentAxis : 0 };
-  };
+  return ({ placement }) => ({
+    mainAxis: gap,
+    alignmentAxis: placement.split('-')[0] === (options.side ?? 'bottom') ? alignmentAxis : 0,
+  });
+}
+
+/** The flip and shift that keep the content in view; nothing with `avoidCollisions: false`. */
+function collisionMiddleware(options: OverlayPositionOptions, detect: DetectOverflowOptions): Middleware[] {
+  if (options.avoidCollisions === false) return [];
+  const sides = options.fallbackSides ?? [];
+  const flipping = flip({
+    ...detect,
+    ...(options.sideFlip === undefined ? {} : { mainAxis: options.sideFlip }),
+    ...(options.alignFlip === undefined ? {} : { crossAxis: options.alignFlip }),
+    ...(sides.length === 0
+      ? {}
+      : { fallbackPlacements: sides.map((side) => toFloatingPlacement(side, options.align ?? 'center')) }),
+  });
+  const limiter = (options.sticky ?? 'partial') === 'partial' ? limitShift() : undefined;
+  const shifting = shift({ ...detect, limiter, ...(options.prioritizePosition ? { crossAxis: true } : {}) });
+  // Shift first, then flip; `prioritizePosition` flips first, so the content stays in view even where it covers
+  // the anchor.
+  return options.prioritizePosition ? [flipping, shifting] : [shifting, flipping];
 }
 
 /** The Floating UI middlewares for the options, built once per start. The `size` one writes the measured geometry. */
@@ -219,56 +239,33 @@ function buildMiddleware(
   getDirection: () => Direction,
 ): Middleware[] {
   const detect = detectOptions(options);
-  const limiter = (options.sticky ?? 'partial') === 'partial' ? limitShift() : undefined;
-  const flipAxes = {
-    ...(options.sideFlip === undefined ? {} : { mainAxis: options.sideFlip }),
-    ...(options.alignFlip === undefined ? {} : { crossAxis: options.alignFlip }),
-  };
-  const flipping = (): Middleware => {
-    const sides = options.fallbackSides ?? [];
-    if (sides.length === 0) return flip({ ...detect, ...flipAxes });
-    // The sides `start` and `end` depend on the direction, which is read on every update: one flip per direction.
-    const align = options.align ?? 'center';
-    const byDirection: Partial<Record<Direction, Middleware>> = {};
-    return {
-      name: 'flip',
-      async fn(state) {
-        const dir = getDirection();
-        byDirection[dir] ??= flip({
-          ...detect,
-          ...flipAxes,
-          fallbackPlacements: sides.map((side) => toFloatingPlacement(side, align, dir)),
-        });
-        return byDirection[dir].fn(state);
-      },
-    };
-  };
-  const shifting = (): Middleware =>
-    shift({ ...detect, limiter, ...(options.prioritizePosition ? { crossAxis: true } : {}) });
+  const stretched = options.align === 'stretch';
   return [
-    offset(
-      offsetValue(options, (options.sideOffset ?? readSideOffset(content)) + (arrowSize?.height ?? 0), getDirection),
-    ),
-    ...(options.avoidCollisions === false
-      ? []
-      : // Shift first, then flip; `prioritizePosition` flips first, so the content
-        // stays in view even where it covers the anchor.
-        options.prioritizePosition
-        ? [flipping(), shifting()]
-        : [shifting(), flipping()]),
+    ...(stretched ? [stretchMiddleware()] : []),
+    offset(offsetValue(options, (options.sideOffset ?? readSideOffset(content)) + (arrowSize?.height ?? 0))),
+    ...collisionMiddleware(options, detect),
     size({
       ...detect,
       apply({ availableWidth, availableHeight, rects }) {
         content.style.setProperty('--anchor-width', `${String(Math.round(rects.reference.width))}px`);
+        content.style.setProperty('--anchor-height', `${String(Math.round(rects.reference.height))}px`);
         // Rounded down: content sized to the room never passes the edge by a part of a pixel.
         content.style.setProperty('--available-width', `${String(Math.max(0, Math.floor(availableWidth)))}px`);
         content.style.setProperty('--available-height', `${String(Math.max(0, Math.floor(availableHeight)))}px`);
       },
     }),
     ...(arrowSize ? [arrowMiddleware(arrowSize, options.arrowPadding ?? 0, options.hideShiftedArrow ?? true)] : []),
-    transformOriginMiddleware(arrowSize, getDirection),
+    transformOriginMiddleware(arrowSize, getDirection, stretched),
     ...(options.hideWhenDetached ? [hide({ strategy: 'referenceHidden', ...detect })] : []),
   ];
+}
+
+/** Takes the content out of flow before the first measure, without the size of an earlier `stretch`. */
+function prepareContent(content: HTMLElement, align: OverlayAlign | undefined): void {
+  content.style.position = 'fixed';
+  content.style.top = '0';
+  content.style.left = '0';
+  if (align !== 'stretch') clearStretch(content);
 }
 
 /**
@@ -280,10 +277,13 @@ function buildMiddleware(
  * `top: 0` and `left: 0`, so the content never takes space or flashes before the first measure. Each update then
  * sets `top` and `left`.
  *
- * It also writes the custom properties `--anchor-width`, `--available-width` and `--available-height`, which hold the
- * measured geometry in whole px; the two available values are rounded down. Your CSS can use them to size the
- * content. It writes `--transform-origin` too, which is the point where the content meets its anchor, or the tip of
+ * It also writes the custom properties `--anchor-width`, `--anchor-height`, `--available-width` and
+ * `--available-height`. They hold the measured geometry in whole px, and the two available values are rounded down.
+ * Your CSS can use them to size the content. It writes `--transform-origin` too, which is the point where the content meets its anchor, or the tip of
  * the arrow when there is an arrow.
+ *
+ * With `align: 'stretch'`, it also sets `box-sizing` and the smallest and largest width of the content to the width
+ * of the anchor. On the `left` and `right` sides it sets the height instead. These sizes win over your CSS.
  *
  * The gap between anchor and content is `sideOffset` when you set it. Otherwise it is the computed
  * `--side-offset` of the content, read once when the position starts. Your theme can set `--side-offset` as a length
@@ -295,7 +295,7 @@ function buildMiddleware(
  * `position: absolute`, its edge, its offset and a turn as inline styles. When it cannot point at the anchor,
  * `onArrowHiddenChange` reports it. The function never writes `display` or `visibility`, so you hide the arrow yourself.
  *
- * The side and alignment that were used are reported as logical values through `onPlacementChange`. You can write
+ * The side and alignment that were used are reported through `onPlacementChange`. You can write
  * them as `data-side` and `data-align`. A change of `dir` on an ancestor places the content again.
  *
  * @param options - The anchor, the content, the placement, the optional settings and the callbacks.
@@ -322,9 +322,7 @@ export function startOverlayPosition(options: OverlayPositionOptions): () => voi
   const content = options.getContent();
   if (!anchor || !content) return () => undefined;
 
-  content.style.position = 'fixed';
-  content.style.top = '0';
-  content.style.left = '0';
+  prepareContent(content, options.align);
 
   const arrow = (options.getArrow?.() ?? null) as HTMLElement | null;
   // Out of flow before the measure, so a bare inline part shrinks to its content instead of the content's width.
@@ -340,10 +338,9 @@ export function startOverlayPosition(options: OverlayPositionOptions): () => voi
   let reported: { side: OverlaySide; align: OverlayAlign } | null = null;
 
   const update = (): void => {
-    const dir = getDirection();
     void computePosition(anchor, content, {
       strategy: 'fixed',
-      placement: toFloatingPlacement(side, align, dir),
+      placement: toFloatingPlacement(side, align),
       middleware,
     }).then(({ x, y, placement, middlewareData }) => {
       if (stopped) return;
@@ -366,7 +363,7 @@ export function startOverlayPosition(options: OverlayPositionOptions): () => voi
           options.onArrowHiddenChange?.(arrowHidden);
         }
       }
-      const next = fromFloatingPlacement(placement, dir);
+      const next = fromFloatingPlacement(placement, align);
       if (reported?.side === next.side && reported.align === next.align) return;
       reported = next;
       options.onPlacementChange(next);

@@ -14,7 +14,7 @@ import type {
   SelectValidationMessageProps,
 } from '../select';
 
-/** The side of the input (or field box) the list sits on. `start` and `end` follow the direction. */
+/** The side of the input (or field box) the list sits on. `left` and `right` are physical. */
 export type AutocompleteSide = OverlaySide;
 
 /** How the list lines up along the anchor's edge. */

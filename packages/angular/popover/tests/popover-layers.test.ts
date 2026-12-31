@@ -104,7 +104,7 @@ describe('Tooltip over a Popover', () => {
     <div cckDir [dir]="dir()">
       <button [cckPopoverTriggerFor]="popover" [open]="true">Share</button>
       <ng-template #popover>
-        <cck-popover-content aria-label="Share link" side="start">
+        <cck-popover-content aria-label="Share link" side="left">
           <button (click)="dir.set('rtl')">flip</button>
         </cck-popover-content>
       </ng-template>
@@ -127,7 +127,7 @@ describe('Popover direction', () => {
     await waitFor(() => {
       expect(host?.getAttribute('dir')).toBe('rtl');
     });
-    expect(content.getAttribute('data-side')).toBe('start');
+    expect(content.getAttribute('data-side')).toBe('left');
   });
 });
 

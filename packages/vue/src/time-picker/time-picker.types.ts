@@ -281,7 +281,7 @@ export interface TimePickerContentProps extends TimePickerPartProps {
    */
   readonly side?: OverlaySide | undefined;
   /**
-   * How the list lines up with the edge of the field box.
+   * How the list lines up with the edge of the field box. It moves the popup, not its text.
    *
    * @cckSemantic time-picker.content.align
    * @defaultValue 'start'

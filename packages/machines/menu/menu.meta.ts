@@ -50,13 +50,13 @@ export const menuMeta: ComponentMeta<
       setWhen: 'The checkbox item, radio item or sub-trigger is the active item of an open menu.',
     },
     'data-side': {
-      values: ['top', 'bottom', 'start', 'end'],
+      values: ['top', 'bottom', 'left', 'right'],
       default: 'bottom',
       setWhen:
         'Always set: the side of the trigger the content sits on, the `side` asked for until positioning flips the content to fit.',
     },
     'data-align': {
-      values: ['start', 'center', 'end'],
+      values: ['start', 'center', 'end', 'stretch'],
       default: 'start',
       setWhen:
         'Always set: how the content lines up with the trigger, the `align` asked for until positioning shifts the content to fit.',

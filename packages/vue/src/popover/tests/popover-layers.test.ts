@@ -88,7 +88,7 @@ describe('Popover direction', () => {
         return () => [
           h(PopoverRoot, { open: true }, () => [
             h(PopoverTrigger, null, () => 'Share'),
-            h(PopoverContent, { 'aria-label': 'Share link', side: 'start' }, () =>
+            h(PopoverContent, { 'aria-label': 'Share link', side: 'left' }, () =>
               h(
                 'button',
                 {
@@ -111,7 +111,7 @@ describe('Popover direction', () => {
     await userEvent.click(screen.getByRole('button', { name: 'flip' }));
     await settle();
     expect(host?.getAttribute('dir')).toBe('rtl');
-    expect(popover()?.getAttribute('data-side')).toBe('start');
+    expect(popover()?.getAttribute('data-side')).toBe('left');
   });
 });
 

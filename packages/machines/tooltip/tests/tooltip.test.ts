@@ -72,9 +72,9 @@ describe('classes and ARIA', () => {
     const parts = getTooltipProps(open, vi.fn());
     expect(parts.trigger['data-state']).toBe('open');
     expect(parts.content).toMatchObject({ 'data-state': 'open', 'data-side': 'top', 'data-align': 'center' });
-    expect(getTooltipProps({ ...closed, side: 'end', align: 'start' }, vi.fn()).content).toMatchObject({
+    expect(getTooltipProps({ ...closed, side: 'right', align: 'start' }, vi.fn()).content).toMatchObject({
       'data-state': 'closed',
-      'data-side': 'end',
+      'data-side': 'right',
       'data-align': 'start',
     });
   });

@@ -60,11 +60,22 @@ describe('Menu placement', () => {
     expect(left()).toBe(BOX.left + 7);
   });
 
+  it('makes the content as wide as the trigger with align stretch', async () => {
+    stubLayout(BOX);
+    render(<Example content={{ align: 'stretch' }} />);
+    await userEvent.click(trigger());
+    await waitFor(() => {
+      expect(menu()?.style.minWidth).toBe('var(--anchor-width)');
+    });
+    expect(menu()?.style.maxWidth).toBe('var(--anchor-width)');
+    expect(menu()?.getAttribute('data-align')).toBe('stretch');
+  });
+
   it.each([
-    { dir: 'ltr' as const, side: 'start' as const, right: false },
-    { dir: 'rtl' as const, side: 'start' as const, right: true },
-    { dir: 'ltr' as const, side: 'end' as const, right: true },
-    { dir: 'rtl' as const, side: 'end' as const, right: false },
+    { dir: 'ltr' as const, side: 'left' as const, right: false },
+    { dir: 'rtl' as const, side: 'left' as const, right: false },
+    { dir: 'ltr' as const, side: 'right' as const, right: true },
+    { dir: 'rtl' as const, side: 'right' as const, right: true },
   ])('puts side $side on the right of the trigger: $right (dir $dir)', async ({ dir, side, right }) => {
     stubLayout(BOX);
     render(

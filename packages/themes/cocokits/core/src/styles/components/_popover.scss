@@ -176,22 +176,14 @@
       --cck-popover-slide-y: calc(-1 * var(--cck-popover-motion-distance));
     }
 
-    .cck-popover__content[data-side='start'] {
+    .cck-popover__content[data-side='left'] {
       --cck-popover-slide-x: var(--cck-popover-motion-distance);
       --cck-popover-slide-y: 0px;
-
-      &:dir(rtl) {
-        --cck-popover-slide-x: calc(-1 * var(--cck-popover-motion-distance));
-      }
     }
 
-    .cck-popover__content[data-side='end'] {
+    .cck-popover__content[data-side='right'] {
       --cck-popover-slide-x: calc(-1 * var(--cck-popover-motion-distance));
       --cck-popover-slide-y: 0px;
-
-      &:dir(rtl) {
-        --cck-popover-slide-x: var(--cck-popover-motion-distance);
-      }
     }
   }
 

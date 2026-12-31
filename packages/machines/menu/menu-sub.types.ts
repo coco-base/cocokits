@@ -68,8 +68,8 @@ export interface MenuSubPlacement {
   readonly align: 'start';
   /** The width of the sub-trigger in px: it moves the start edge of the content to the end edge of the sub-trigger. */
   readonly alignOffset: number;
-  /** The sides the content flips to, in order, when there is no room below: before the sub-trigger, then above it. */
-  readonly fallbackSides: readonly ['start', 'top'];
+  /** The sides the content flips to, in order, when there is no room: the start side of the sub-trigger, then above it. */
+  readonly fallbackSides: readonly ['left' | 'right', 'top'];
   /** Always `true`: the content flips to a fallback side before it shifts, so it never slides over the sub-trigger's menu. */
   readonly prioritizePosition: true;
 }

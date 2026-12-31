@@ -75,8 +75,8 @@ describe.each(kinds)('the popup of a $kind', ({ make, ends, value }) => {
   });
 
   it('opens on its own side, which wins over the Popover config', async () => {
-    await open(inConfig({ side: 'top' }, { side: 'end' }));
-    expect(placed()).toEqual(['end', 'start']);
+    await open(inConfig({ side: 'top' }, { side: 'right' }));
+    expect(placed()).toEqual(['right', 'start']);
   });
 
   it('opens at the bottom without a side and without a config', async () => {

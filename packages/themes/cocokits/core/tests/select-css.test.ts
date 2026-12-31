@@ -179,9 +179,14 @@ describe('select output', () => {
     expect(outsideReducedMotion(css)).not.toMatch(/animation:|transition/);
   });
 
-  it('mirrors the inline slide in right-to-left on the part itself', () => {
-    expect(css).toContain('[data-side=start]:dir(rtl)');
-    expect(css).toContain('[data-side=end]:dir(rtl)');
+  it('slides from the physical side, the same in right-to-left', () => {
+    expect(declarationsOf(css, '.cck-select__content[data-side=left]')).toContain(
+      '--cck-select-slide-x: var(--cck-select-content-motion-distance)',
+    );
+    expect(declarationsOf(css, '.cck-select__content[data-side=right]')).toContain(
+      '--cck-select-slide-x: calc(-1 * var(--cck-select-content-motion-distance))',
+    );
+    expect(css).not.toMatch(/data-side=(left|right|start|end)\]:dir/);
   });
 
   it('uses system colors in forced colors', () => {

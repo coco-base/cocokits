@@ -412,17 +412,17 @@ describe('Select dynamic items', () => {
 });
 
 describe('Select right to left', () => {
-  it('flips start and end placement, and leaves the vertical keys alone', async () => {
+  it('keeps the physical side, and leaves the vertical keys alone', async () => {
     const user = userEvent.setup();
     mountView(() => {
       provideDirection('rtl');
-      return selectRoot({}, { items: () => [item('Cake'), item('Pizza')], content: { side: 'start' } });
+      return selectRoot({}, { items: () => [item('Cake'), item('Pizza')], content: { side: 'left' } });
     });
     await user.tab();
     await user.keyboard('{ArrowDown}');
     const list = await screen.findByRole('listbox');
     await waitFor(() => {
-      expect(list.getAttribute('data-side')).toBe('start');
+      expect(list.getAttribute('data-side')).toBe('left');
     });
     await user.keyboard('{ArrowDown}');
     expect(active()).toBe('Pizza');

@@ -78,8 +78,8 @@ const machine = computed(
     getMenuProps(
       {
         ...menu.state.value,
-        side: placement.value?.side ?? 'bottom',
-        align: placement.value?.align ?? 'start',
+        side: placement.value?.side,
+        align: placement.value?.align,
         named: named.value,
       },
       menu.send,
@@ -166,10 +166,10 @@ const positioning = useOverlayPositioning(props, () => undefined);
 // Positioning restarts when a placement option changes. The content starts at the bottom-end corner of the
 // sub-trigger; with no room it flips to the start side, then above. An unset offset is not passed, so the theme's applies.
 watch(
-  [menu.open, menu.contentElement, menu.triggerElement, ...positioning.sources],
+  [menu.open, menu.contentElement, menu.triggerElement, direction, ...positioning.sources],
   ([open, element, anchor], _previous, onCleanup) => {
     if (!open || !element || !anchor) return;
-    const placing = getMenuSubPlacement(anchor.getBoundingClientRect().width);
+    const placing = getMenuSubPlacement(anchor.getBoundingClientRect().width, direction.value);
     onCleanup(
       startOverlayPosition({
         getAnchor: () => menu.triggerElement.value,

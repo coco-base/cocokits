@@ -12,7 +12,7 @@ export interface OverlayPositioningProps {
    */
   readonly sideOffset?: number | undefined;
   /**
-   * How far, in pixels, the list moves along the edge of the trigger, away from the aligned edge. It has no effect with `align="center"`.
+   * How far, in pixels, the list moves along the edge of the trigger, away from the aligned edge. It has no effect with `align="center"` and `align="stretch"`.
    * @cckSemantic none
    * @cckParity Not available in every framework.
    * @defaultValue 0

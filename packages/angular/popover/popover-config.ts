@@ -14,7 +14,7 @@ export interface CckPopoverConfig {
    */
   readonly side?: OverlaySide | undefined;
   /**
-   * How the content lines up with the edge of the trigger.
+   * How the content lines up with the edge of the trigger. It moves the popup, not its text.
    * @defaultValue 'center'
    */
   readonly align?: OverlayAlign | undefined;
