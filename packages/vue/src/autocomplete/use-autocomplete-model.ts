@@ -38,7 +38,8 @@ export function useAutocompleteModel<T, M extends boolean, R extends boolean>(
   const same = (a: T, b: T): boolean => {
     const { by } = props;
     if (by === undefined) return Object.is(a, b);
-    if (typeof by === 'function') return by(a, b);
+    // The `T` of a state that can hold `null` has the `null` in it; `by` compares the values of options.
+    if (typeof by === 'function') return (by as (a: T, b: T) => boolean)(a, b);
     const isObject = (value: unknown): value is object => typeof value === 'object' && value !== null;
     return isObject(a) && isObject(b) ? Object.is(Reflect.get(a, by), Reflect.get(b, by)) : Object.is(a, b);
   };

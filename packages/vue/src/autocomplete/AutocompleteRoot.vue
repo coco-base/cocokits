@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T, M extends boolean = false, R extends boolean = boolean">
+<script setup lang="ts" generic="T = string, M extends boolean = false, R extends boolean = boolean">
 import {
   computed,
   h,
@@ -254,7 +254,7 @@ const baseState = computed<AutocompleteState<T>>(() =>
     autoHighlight: config.value.autoHighlight,
     isItemEqual: same,
     itemToStringLabel: binding.value?.displayValue() as ((value: T) => string) | undefined,
-    itemToStringValue: props.itemToStringValue,
+    itemToStringValue: props.itemToStringValue as ((value: T) => string) | undefined,
     hasEmpty: empties.value > 0,
     labelledBy: inputAria.value.labelledby,
     ariaLabel: inputAria.value.label,

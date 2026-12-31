@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T, M extends boolean = false, R extends boolean = boolean">
+<script setup lang="ts" generic="T = string, M extends boolean = false, R extends boolean = boolean">
 import { inject, useTemplateRef } from 'vue';
 import { AutocompleteRoot as BaseAutocompleteRoot, type AutocompleteRootEmits } from '@cocokits/vue/autocomplete';
 import { provideThemeOptions } from '@cocokits/vue-core';

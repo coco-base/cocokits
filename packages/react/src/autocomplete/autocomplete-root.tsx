@@ -9,6 +9,7 @@ import {
   transitionAutocomplete,
   type AutocompleteEvent,
   type AutocompleteLabels,
+  type AutocompleteOptionConfig,
   type AutocompleteParts,
   type AutocompleteState,
 } from '@cocokits/machines/autocomplete';
@@ -81,7 +82,11 @@ function useNameWarning(inputRef: RefObject<HTMLElement | null>, inField: boolea
 function AutocompleteRootImpl<T = string, M extends boolean = false, R extends boolean = boolean>(
   props: AutocompleteRootProps<T, M, R>,
 ): ReactElement {
-  const { multiple, filter, itemToStringLabel, itemToStringValue, isItemEqualToValue, children } = props;
+  const { multiple, filter, children } = props;
+  // The `T` of a state that can hold `null` has the `null` in it; the machine gives these functions the value of an option.
+  const itemToStringLabel = props.itemToStringLabel as ((value: T) => string) | undefined;
+  const itemToStringValue = props.itemToStringValue as ((value: T) => string) | undefined;
+  const isItemEqualToValue = props.isItemEqualToValue as ((itemValue: T, value: T) => boolean) | undefined;
   const { disabled, readOnly, required, invalid, touched, dirty, submitted, name, form } = props;
   const { host, slot: hostSlot, hostedRef, highlightRef } = useAutocompleteHost(props);
   const isMultiple = multiple === true;
@@ -327,7 +332,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
     layerActiveRef,
     registerEmpty,
     optionDisabled: (value) =>
-      (config.optionConfig as AutocompleteRootProps<T>['optionConfig'])?.({
+      (config.optionConfig as AutocompleteOptionConfig<T> | undefined)?.({
         value,
         label: autocompleteValueText<T>({ itemToStringLabel }, value),
       }).disabled,

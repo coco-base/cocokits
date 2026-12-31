@@ -13,7 +13,7 @@ export type { AutocompleteLabels, AutocompleteOptionConfig };
  * @typeParam R - Whether the value must be an option: the type of the `requireSelection` prop. Without `true` the value can be a typed text.
  */
 export type AutocompleteValueOf<T = string, M extends boolean = false, R extends boolean = false> = M extends true
-  ? readonly (R extends true ? T : T | string)[]
+  ? readonly (T | (R extends true ? never : string))[]
   : (R extends true ? T : T | string) | null;
 
 /**
@@ -68,6 +68,8 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
   readonly modelModifiers?: Record<string, true> | undefined;
   /**
    * The start value of an Autocomplete whose `v-model` is not bound. It is read once, when the Autocomplete is created. A form reset restores it.
+   *
+   * `null` starts with nothing chosen.
    *
    * @cckSemantic none
    * @cckParity The value the component starts with.
@@ -162,7 +164,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    * @cckParity A field name or a function of the two values.
    * @defaultValue Object.is
    */
-  readonly by?: string | ((a: T, b: T) => boolean) | undefined;
+  readonly by?: string | ((a: NonNullable<T>, b: NonNullable<T>) => boolean) | undefined;
   /**
    * A function that turns a value into the text that the hidden form input sends. When not set, the value is turned into text with `String`. A typed text is sent as it is.
    *
@@ -174,7 +176,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    * @cckParity A function of the option value that returns a string.
    * @defaultValue String
    */
-  readonly itemToStringValue?: ((value: T) => string) | undefined;
+  readonly itemToStringValue?: ((value: NonNullable<T>) => string) | undefined;
   /**
    * A function that gives the state of an option from its value and label. It can disable an option. An option that sets its own `disabled` keeps it.
    *
@@ -186,7 +188,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    * </AutocompleteRoot>
    * @cckSemantic autocomplete.optionConfig
    */
-  readonly optionConfig?: AutocompleteOptionConfig<T> | undefined;
+  readonly optionConfig?: AutocompleteOptionConfig<NonNullable<T>> | undefined;
   /**
    * The built-in texts, one at a time. `clear` is the accessible name of the clear part. When not set, the value of the nearest `provideAutocompleteConfig`, then of the app-wide `autocomplete` config, then English.
    *
