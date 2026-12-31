@@ -135,6 +135,24 @@ describe('Autocomplete forms', () => {
     });
   });
 
+  it.each([
+    ['one value', '', 'Cake'],
+    ['several values and nothing chosen', 'multiple', undefined],
+  ])('reports nothing on a reset that changes nothing: %s', async (_name, multiple, value) => {
+    const seen: unknown[] = [];
+    const { container, fixture } = await render(
+      `<form>
+        <input [cckAutocomplete]="auto" aria-label="Dish" [value]="value" (valueChange)="seen.push($event)" />
+        <cck-autocomplete #auto="cckAutocomplete" ${multiple}>${OPTIONS}</cck-autocomplete>
+      </form>`,
+      { imports, componentProperties: { value, seen } },
+    );
+    container.querySelector('form')?.reset();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await fixture.whenStable();
+    expect(seen).toEqual([]);
+  });
+
   describe('forms libraries', () => {
     it('works with a reactive form control and writes only the user choice', async () => {
       const user = userEvent.setup();
