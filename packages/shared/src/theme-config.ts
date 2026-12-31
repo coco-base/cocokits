@@ -19,7 +19,8 @@ export type ReservedDataName =
   | 'pending'
   | 'submitted'
   | 'focused'
-  | 'filled';
+  | 'filled'
+  | 'loading';
 
 /** One visual option of a component. It renders as `data-<attrName>`. */
 export interface ThemeOption {
