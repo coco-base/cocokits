@@ -380,7 +380,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
 
   /** @internal */
   _openFromField(): void {
-    if (!this.cannotOpen() && !this.openState()) this._onPopoverOpen(true);
+    if (!this.cannotOpen() && !this.openState()) this.popover()?._show();
   }
 
   /** @internal */

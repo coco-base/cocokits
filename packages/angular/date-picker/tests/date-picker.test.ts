@@ -148,6 +148,18 @@ describe('DatePicker open and close', () => {
     expect(segment('day').textContent).toBe('4');
   });
 
+  it('renders the popup before the next event after Alt+ArrowDown in a segment, so the next key goes to it', async () => {
+    const onOpened = vi.fn();
+    await render(`<cck-date-picker aria-label="Visit" (openedChange)="onOpened($event)" />`, {
+      imports,
+      componentProperties: { onOpened },
+    });
+    segment('day').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true }));
+    await Promise.resolve();
+    expect(content()).not.toBeNull();
+    expect(onOpened.mock.calls).toEqual([[true]]);
+  });
+
   it('closes on Escape, and focus returns to the trigger', async () => {
     const user = userEvent.setup();
     const onOpened = vi.fn();

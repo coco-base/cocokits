@@ -399,6 +399,12 @@ export class CckPopover {
     };
   }
 
+  /** Opens the Popover for a key outside its trigger, as early as the trigger does. It reports `openChange` only. @internal */
+  _show(): void {
+    this.open.set(true);
+    this.startDismissLayer();
+  }
+
   /**
    * Registers the dismiss layer if it is not registered yet. The trigger starts it as soon as the user opens the
    * Popover, so an Escape that comes before the content has rendered still closes it. The content renders at once too, so the
