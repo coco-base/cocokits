@@ -133,7 +133,7 @@ export interface DatePickerContentProps extends PopoverContentProps {
    */
   readonly children?: ReactNode | undefined;
   /**
-   * The alignment of the content along the edge of the field box. It moves the popup, not its text. The content shifts to stay in view, and
+   * The alignment of the content along the edge of the field box; it moves the popup, not its text. The content shifts to stay in view, and
    * `data-align` says where it is. When not set, it is `'start'`: the `align` of a Popover config does not apply.
    *
    * @defaultValue 'start'
