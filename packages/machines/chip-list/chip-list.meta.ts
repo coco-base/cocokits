@@ -11,7 +11,7 @@ export const chipListMeta: ComponentMeta<'root' | 'input'> = {
       key: 'Enter',
       context: 'text box with text',
       action:
-        'Adds the text, trimmed, as a chip unless it is already there, clears the text box and keeps the form from submitting. The chip that fills the list takes the text box away, and the focus moves to the last chip. Ignored while an IME composition runs or a modifier is held.',
+        'Adds the text, trimmed, as a chip unless it is already there, clears the text box and keeps the form from submitting. The chip that fills the list takes the text box away, and the focus moves to the list itself. Ignored while an IME composition runs or a modifier is held.',
     },
     {
       key: 'Enter',
@@ -21,7 +21,7 @@ export const chipListMeta: ComponentMeta<'root' | 'input'> = {
     {
       key: 'Enter, Space',
       context: 'remove button',
-      action: 'Removes the chip (native button activation) and moves focus to the text box, else to the last chip.',
+      action: 'Removes the chip (native button activation) and moves focus to the text box, else to the list itself.',
     },
     {
       key: 'Enter, Space',
@@ -35,10 +35,15 @@ export const chipListMeta: ComponentMeta<'root' | 'input'> = {
         'Focuses the last chip, as rendered, that holds a focus stop. With text in the box, or during an IME composition, it deletes a character as usual.',
     },
     {
+      key: 'Backspace',
+      context: 'full list that has the focus itself',
+      action: 'Focuses the last chip, as rendered, that holds a focus stop.',
+    },
+    {
       key: 'Backspace, Delete',
       context: 'focused chip',
       action:
-        'Removes the chip only when it shows its remove button, as rendered, unless the entry is not removable or is disabled. Focus goes to the previous chip with a focus stop (Delete: the next one), else to the text box, else to the last chip.',
+        'Removes the chip only when it shows its remove button, as rendered, unless the entry is not removable or is disabled. Focus goes to the previous chip with a focus stop (Delete: the next one), else to the text box, else to the list itself.',
     },
     {
       key: 'Tab, Shift+Tab',
