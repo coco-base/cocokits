@@ -83,6 +83,7 @@ export interface TableRootProps extends Omit<ComponentPropsWithRef<'table'>, 'co
   readonly sort?: TableSort | null | undefined;
   /**
    * The start sort of a table that you do not control with `sort`. Pass it to render a sorted column on the server.
+   * `null` starts with no sorted column.
    *
    * @defaultValue null
    * @cckSemantic none

@@ -70,7 +70,8 @@ export interface RadioGroupProps extends Omit<ComponentPropsWithRef<'div'>, 'col
    * and a details object with the `reason` and the `event`.
    *
    * The user can check a radio with a click, a click on its label, Space or an arrow key. It is never called when you
-   * change `value` yourself. The radios inside call no change of their own.
+   * change `value` yourself. The radios inside call no change of their own. The value is `null` when no radio is
+   * checked, for example after a form reset.
    *
    * @example
    * const [plan, setPlan] = useState<string | null>('free');

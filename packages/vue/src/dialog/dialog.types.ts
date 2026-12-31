@@ -38,7 +38,10 @@ export type DialogCloseOnNavigation = boolean | 'pop-state' | 'url-change';
 export interface DialogCloseDetails {
   /** Why the dialog asks to close. */
   readonly reason: DialogChangeReason;
-  /** The event behind the request: the click, the key, the press or the platform close event. */
+  /**
+   * The event behind the request: the click, the key, the press or the platform close event. `null` means no event
+   * caused the close.
+   */
   readonly event: Event | null;
 }
 

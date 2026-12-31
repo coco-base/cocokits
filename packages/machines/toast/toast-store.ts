@@ -19,7 +19,11 @@ const isServer = (): boolean => typeof document === 'undefined';
 
 /** Options of {@link createToastStore}. */
 export interface ToastStoreOptions {
-  /** How long a toast stays, in milliseconds, when it sets no `duration`. `0` keeps it. @defaultValue 5000 */
+  /**
+   * How long a toast stays, in milliseconds, when it sets no `duration`. `0` keeps it. A number below 0 works like `0`.
+   *
+   * @defaultValue 5000
+   */
   readonly duration?: number | undefined;
   /** How many toasts are shown; the oldest ones over it are limited. @defaultValue 3 */
   readonly limit?: number | undefined;

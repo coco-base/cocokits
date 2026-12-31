@@ -139,6 +139,7 @@ export interface PaginatorRootProps {
    * Sizes the window of page items: it holds `2 * siblingCount + 1` pages, centered on the current page on the first
    * draw. It moves only when the current page leaves it. When not set, the `siblingCount` of the config applies, else 2.
    *
+   * @remarks `siblingCount` is a whole number, 0 or more; with `0` the window holds one page.
    * @defaultValue 2
    * @cckSemantic paginator.siblingCount
    */

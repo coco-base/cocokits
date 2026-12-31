@@ -185,7 +185,7 @@ export class CckSlider extends CckFormControlBase {
   readonly valueCommit = output<SliderValue>();
 
   /**
-   * The lowest value.
+   * The lowest value. It must be below `max`; if not, `max` becomes `min` + 1.
    * @defaultValue 0
    */
   readonly min = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
@@ -203,7 +203,7 @@ export class CckSlider extends CckFormControlBase {
   readonly step = input<number, unknown>(1, { transform: numberAttribute });
 
   /**
-   * The step of the Page Up and Page Down keys, and of an arrow key with Shift.
+   * The step of the Page Up and Page Down keys, and of an arrow key with Shift. It must be above 0; if not, the default is used.
    * @defaultValue 10 times the step
    */
   readonly largeStep = input<number | undefined, unknown>(undefined, { transform: optionalNumber });

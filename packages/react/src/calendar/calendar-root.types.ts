@@ -107,7 +107,7 @@ export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>
    * The first day that can be picked, as a `Date` or an ISO 8601 string. A day before it is disabled, and so is the
    * previous button when the previous page is before it.
    *
-   * When not set, there is no first day.
+   * When not set, there is no first day. `null` means there is no first day.
    *
    * @cckSemantic calendar.min
    */
@@ -116,7 +116,7 @@ export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>
    * The last day that can be picked, as a `Date` or an ISO 8601 string. A day after it is disabled, and so is the
    * next button when the next page is after it.
    *
-   * When not set, there is no last day.
+   * When not set, there is no last day. `null` means there is no last day.
    *
    * @cckSemantic calendar.max
    */
@@ -138,6 +138,7 @@ export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>
    * Tone, unavailable and description of a day. The function runs for each drawn day on every render and must be
    * pure. When not set, the nearest `CalendarConfigProvider`, then the app-wide `calendar` config applies.
    *
+   * @remarks It gets the day and returns its config, or `undefined` for none.
    * @example
    * <Calendar.Root dayConfig={(day) => (day.iso === '2026-12-25' ? { description: 'Holiday' } : undefined)} />
    * @param day - The day: its date, its ISO text, its weekday and whether it is a weekend day.
@@ -172,7 +173,7 @@ export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>
   readonly weekdayFormat?: CalendarWeekdayFormat | undefined;
   /**
    * Whether every month shows six weeks. When not set, the nearest `CalendarConfigProvider`, then the app-wide
-   * `calendar` config applies.
+   * `calendar` config applies. With `false`, a month shows only the weeks it needs.
    *
    * @defaultValue false
    * @cckSemantic calendar.fixedWeeks
@@ -189,7 +190,7 @@ export interface CalendarRootBaseProps extends Omit<ComponentPropsWithRef<'div'>
    */
   readonly locale?: string | undefined;
   /**
-   * How many months the day view shows side by side.
+   * How many months the day view shows side by side. It is a whole number, 1 or more; a smaller number counts as 1.
    *
    * @defaultValue 1
    * @cckSemantic calendar.numberOfMonths
@@ -254,7 +255,7 @@ export interface CalendarRootProps extends CalendarRootBaseProps {
   /**
    * The start value of a calendar that you do not control with `value`. It takes a `Date` or an ISO 8601 string.
    *
-   * When not set, no day is selected.
+   * When not set, no day is selected. `null` starts with no day selected.
    *
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
@@ -307,7 +308,7 @@ export interface RangeCalendarRootProps extends CalendarRootBaseProps {
    * The start value of a calendar that you do not control with `value`. Both days take a `Date` or an ISO 8601
    * string.
    *
-   * When not set, no range is selected.
+   * When not set, no range is selected. `null` starts with no day selected.
    *
    * @cckSemantic none
    * @cckParity The uncontrolled start value.

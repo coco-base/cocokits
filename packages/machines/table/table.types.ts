@@ -230,7 +230,11 @@ export type TableSortValueGetter<Row> = (row: Row, column: string) => unknown;
 
 /** Options of {@link sortRows}. */
 export interface TableSortRowsOptions<Row> {
-  /** Reads the value of a row for a column. @defaultValue reads the property named by the column */
+  /**
+   * Reads the value of a row for a column. It gets the row and the column name, and returns the value.
+   *
+   * @defaultValue reads the property named by the column
+   */
   readonly getValue?: TableSortValueGetter<Row> | undefined;
   /** Orders two values ascending; the direction is applied after it. @defaultValue compareValues */
   readonly compare?: TableComparator | undefined;
@@ -256,7 +260,7 @@ export interface TableColumnFilter {
 
 /** What the user asked of the rows. Every field is JSON, so a query can be saved and restored. */
 export interface TableQuery {
-  /** The sort value. */
+  /** The sort value. `null` means no column is sorted. */
   readonly sort: TableSort | null;
   /** The search text. */
   readonly filterText: string;
@@ -270,7 +274,11 @@ export interface TableQuery {
 
 /** What one column adds to sorting, filtering and search. */
 export interface TableColumnOptions<Row> {
-  /** Reads the value of a row for this column. @defaultValue the property named by the column */
+  /**
+   * Reads the value of a row for this column. It gets the row and returns the value of this column.
+   *
+   * @defaultValue the property named by the column
+   */
   readonly getValue?: ((row: Row) => unknown) | undefined;
   /** Orders this column: a function, or the name of a comparator. @defaultValue compareValues */
   readonly compare?: TableComparator | string | undefined;
@@ -290,7 +298,7 @@ export interface TableQueryOptions<Row> {
   readonly matchers?: Readonly<Record<string, TableMatcher<Row>>> | undefined;
   /** Named comparators for `compare` of a column. */
   readonly comparators?: Readonly<Record<string, TableComparator>> | undefined;
-  /** Replaces the built-in search. */
+  /** Replaces the built-in search. It gets a row and the trimmed search text, and returns `true` to keep the row. */
   readonly filterPredicate?: ((row: Row, filterText: string) => boolean) | undefined;
 }
 
@@ -326,7 +334,11 @@ export interface TableCsvColumn<Row> {
   readonly header: string;
   /** The property the value is read from. */
   readonly column?: string | undefined;
-  /** Reads the value of a row. @defaultValue the property named by `column` */
+  /**
+   * Reads the value of a row. It gets the row and returns the value of this column.
+   *
+   * @defaultValue the property named by `column`
+   */
   readonly getValue?: ((row: Row) => unknown) | undefined;
 }
 

@@ -41,7 +41,11 @@ export interface ToastAddOptions<TData = unknown> {
   readonly icon?: string | undefined;
   /** The kind of message. */
   readonly type?: ToastType | undefined;
-  /** How long the toast stays, in milliseconds. `0` keeps it until it is closed. @defaultValue the `duration` of the store */
+  /**
+   * How long the toast stays, in milliseconds. `0` keeps it until it is closed. A number below 0 works like `0`.
+   *
+   * @defaultValue the `duration` of the store
+   */
   readonly duration?: number | undefined;
   /** How urgent the message is for a screen reader. @defaultValue 'low' */
   readonly priority?: ToastPriority | undefined;

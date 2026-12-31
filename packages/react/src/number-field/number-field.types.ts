@@ -93,7 +93,8 @@ export interface NumberFieldRootProps
    */
   readonly value?: number | null | undefined;
   /**
-   * The start number of a field that you do not control with `value`. A form reset restores it.
+   * The start number of a field that you do not control with `value`. A form reset restores it. `null` starts with an
+   * empty input.
    *
    * @defaultValue null
    *
@@ -107,6 +108,7 @@ export interface NumberFieldRootProps
    * `'increment-press'`, `'decrement-press'` or `'form-reset'`) and the `event`. A held button calls it for every
    * step.
    *
+   * @remarks The number is `null` when the input is empty.
    * @remarks
    * It is never called when you change `value` yourself, and never while the user types. A field that you disable while
    * the user types commits the text, and this is called right after the disable.

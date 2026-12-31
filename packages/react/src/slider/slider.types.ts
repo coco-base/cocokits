@@ -129,7 +129,7 @@ export interface SliderRootProps extends Omit<
    */
   readonly onValueCommit?: ((value: SliderValueType) => void) | undefined;
   /**
-   * The lowest value.
+   * The lowest value. It must be below `max`; if not, `max` becomes `min` + 1.
    *
    * @defaultValue 0
    */
@@ -147,7 +147,8 @@ export interface SliderRootProps extends Omit<
    */
   readonly step?: number | undefined;
   /**
-   * The step of the Page Up and Page Down keys, and of Shift with an arrow key.
+   * The step of the Page Up and Page Down keys, and of Shift with an arrow key. It must be above 0; if not, the default
+   * is used.
    *
    * @defaultValue 10 times the step
    */

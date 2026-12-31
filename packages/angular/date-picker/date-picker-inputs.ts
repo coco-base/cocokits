@@ -109,6 +109,7 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
 
   /**
    * Whether picking a day closes the popup. A range closes after the second day. When not set, the nearest `provideCckDatePickerConfig()`, then the app-wide `datePicker` key applies.
+   * @remarks With `false`, the popup stays open after a pick.
    * @example
    * <cck-date-picker [closeOnSelect]="false" aria-label="Birthday" />
    * @cckSemantic date-picker.closeOnSelect
@@ -168,6 +169,7 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
 
   /**
    * A function that sets the tone, the unavailable state and a description of a day in the calendar. It wins over the `dayConfig` of the Calendar config as a whole. When not set, the Calendar config decides.
+   * @remarks It gets the day and returns its config, or `undefined` for none.
    * @remarks The function runs for each drawn day on each render, so it must be pure.
    * @example
    * <cck-date-picker [dayConfig]="holidays" aria-label="Visit" />
@@ -178,6 +180,7 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
 
   /**
    * The day the calendar starts on each time it opens, when the picker has no value (a range: no start). It takes a `Date` or an ISO 8601 text. When not set, the calendar starts on the value, else on today.
+   * @remarks `null` is the same as not set.
    * @example
    * <cck-date-picker defaultFocusedValue="1990-06-01" defaultView="year" aria-label="Birthday" />
    * @cckSemantic date-picker.startDate
@@ -194,7 +197,7 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
   readonly defaultView: InputSignal<CckCalendarView> = input<CckCalendarView>('day');
 
   /**
-   * How many months the calendar shows side by side.
+   * How many months the calendar shows side by side. It is a whole number, 1 or more; a smaller number counts as 1.
    * @example
    * <cck-date-range-picker [numberOfMonths]="2" aria-label="Trip" />
    * @cckSemantic date-picker.numberOfMonths

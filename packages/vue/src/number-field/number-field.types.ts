@@ -78,7 +78,7 @@ export interface NumberFieldRootProps extends NumberFieldElementOptions {
   readonly modelModifiers?: Record<string, true> | undefined;
   /**
    * The start number of a field whose `v-model` is not bound. It is read once, when the field is created, and a form
-   * reset restores it.
+   * reset restores it. `null` starts with an empty input.
    *
    * @cckSemantic none
    * @cckParity The value the component starts with.

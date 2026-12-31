@@ -7,7 +7,8 @@ import { toastDefaultHotkey, toastDefaults, toastLabels, type ToastLabels } from
  */
 export interface ToastConfig {
   /**
-   * How long a toast stays, in milliseconds, when it sets no `duration` of its own. `0` keeps it until it is closed.
+   * How long a toast stays, in milliseconds, when it sets no `duration` of its own. `0` keeps it until it is closed. A
+   * number below 0 works like `0`.
    *
    * @defaultValue 5000
    */

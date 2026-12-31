@@ -48,7 +48,7 @@ export interface TableDataOptions<Row> {
   readonly columns?: Readonly<Record<string, TableColumnOptions<Row>>> | undefined;
   /** Named filter rules. They win over the `matchers` of the config and the built-in rules of the same name. */
   readonly matchers?: Readonly<Record<string, TableMatcher<Row>>> | undefined;
-  /** Replaces the built-in search. It receives the row and the trimmed search text. */
+  /** Replaces the built-in search. It gets a row and the trimmed search text, and returns `true` to keep the row. */
   readonly filterPredicate?: ((row: Row, filterText: string) => boolean) | undefined;
   /**
    * How long, in milliseconds, a server data source waits after the last change of `filterText` or `columnFilters`
@@ -63,7 +63,10 @@ export interface TableDataOptions<Row> {
 export interface TableData<Row> {
   /** The sorted column and its direction; `null` means no sort. Give it to `Table.Root` as `sort`. */
   readonly sort: TableSort | null;
-  /** Sets `sort` and sends `pageIndex` back to 0. Give it to `Table.Root` as `onSortChange`. */
+  /**
+   * Sets `sort` and sends `pageIndex` back to 0. Give it to `Table.Root` as `onSortChange`. Pass `null` to clear the
+   * sort.
+   */
   readonly setSort: (sort: TableSort | null) => void;
   /** The search text. */
   readonly filterText: string;

@@ -14,7 +14,10 @@ import { toastDefaultHotkey, toastDefaults, toastLabels, type ToastLabels } from
  * providers: [provideCckToastConfig({ duration: 8000, limit: 5 })]
  */
 export class CckToastConfig {
-  /** How long a toast stays, in milliseconds. `0` keeps it until it is closed. A toast can set its own. */
+  /**
+   * How long a toast stays, in milliseconds. `0` keeps it until it is closed. A toast can set its own.
+   * @remarks A number below 0 works like `0`.
+   */
   duration?: number | undefined = toastDefaults.duration;
 
   /** How many toasts are shown at once. The oldest ones over the limit are hidden and show again when a newer one goes. */

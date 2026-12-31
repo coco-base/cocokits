@@ -250,7 +250,7 @@ export class CckPaginator {
   readonly pageSizeOptions = input<readonly number[] | undefined>(undefined);
 
   /**
-   * Sizes the window of page items: it holds `2 * siblingCount + 1` pages.
+   * Sizes the window of page items: it holds `2 * siblingCount + 1` pages. `siblingCount` is a whole number, 0 or more; with `0` the window holds one page.
    * @remarks On the first draw the window is centered on the current page, so `siblingCount` pages sit on each side. Then
    * it stays still while the current page is one of its pages. A press on a visible page does not move the items.
    * @cckSemantic paginator.siblingCount

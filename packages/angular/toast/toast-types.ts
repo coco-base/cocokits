@@ -22,7 +22,7 @@ export interface CckToastOptions<D = unknown> {
   readonly icon?: string | undefined;
   /** The kind of message; the theme draws one look per value. */
   readonly type?: ToastType | undefined;
-  /** How long the toast stays, in milliseconds. `0` keeps it until it is closed. @defaultValue the Toast config */
+  /** How long the toast stays, in milliseconds. `0` keeps it until it is closed. A number below 0 works like `0`. @defaultValue the Toast config */
   readonly duration?: number | undefined;
   /** `'high'` is read at once by a screen reader; `'low'` waits until it is idle. @defaultValue 'low' */
   readonly priority?: ToastPriority | undefined;
@@ -46,7 +46,7 @@ export interface CckToastUpdateOptions<D = unknown> {
   readonly icon?: string | undefined;
   /** The kind of message. */
   readonly type?: ToastType | undefined;
-  /** How long the toast stays, in milliseconds; it restarts the timer. */
+  /** How long the toast stays, in milliseconds; it restarts the timer. `0` keeps it until it is closed. A number below 0 works like `0`. */
   readonly duration?: number | undefined;
   /** How urgent the message is for a screen reader. */
   readonly priority?: ToastPriority | undefined;

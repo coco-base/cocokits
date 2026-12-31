@@ -117,6 +117,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
 
   /**
    * The day the calendar starts on when it has no value and `focusedValue` is not set. It takes a `Date` or an ISO 8601 string. When not set, the calendar starts on today.
+   * @remarks `null` is the same as not set.
    * @remarks A calendar that is rendered ahead of time must set it (or a value), so the server and the browser show the same month.
    * @example
    * <cck-calendar defaultFocusedValue="2026-12-05" />
@@ -147,6 +148,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
 
   /**
    * The first day the user can pick. It takes a `Date` or an ISO 8601 string. When not set, there is no first day.
+   * @remarks `null` means there is no first day.
    * @remarks Days before it are disabled, and so are the months and years that end before it.
    * @example
    * <cck-calendar min="2026-12-01" />
@@ -156,6 +158,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
 
   /**
    * The last day the user can pick. It takes a `Date` or an ISO 8601 string. When not set, there is no last day.
+   * @remarks `null` means there is no last day.
    * @remarks Days after it are disabled, and so are the months and years that start after it.
    * @example
    * <cck-calendar max="2026-12-31" />
@@ -174,7 +177,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   readonly isDateUnavailable = input<((date: Date) => boolean) | undefined>(undefined);
 
   /**
-   * A function that sets the tone, the unavailable state and a description of a day. It gets the day and returns an object, or `undefined` for a day with no config. When not set, the config gives the function.
+   * A function that sets the tone, the unavailable state and a description of a day. It gets the day and returns its config, or `undefined` for none. When not set, the config gives the function.
    * @remarks The function runs for each drawn day on each render, so it must be pure. A `description` is hidden text that the day points at, and a `tone` goes to the theme. This input wins over the config.
    * @example
    * <cck-calendar [dayConfig]="holidays" />
@@ -209,7 +212,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   readonly weekdayFormat = input<CalendarWeekdayFormat | undefined>(undefined);
 
   /**
-   * Whether every month has six weeks. When not set, the config gives the value.
+   * Whether every month has six weeks. When not set, the config gives the value. With `false`, a month shows only the weeks it needs.
    * @example
    * <cck-calendar fixedWeeks />
    * @cckSemantic calendar.fixedWeeks
@@ -226,7 +229,7 @@ export abstract class CckCalendarBase<V extends Date | DateRange> {
   readonly locale = input<string | undefined>(undefined);
 
   /**
-   * How many months the day view shows side by side.
+   * How many months the day view shows side by side. It is a whole number, 1 or more; a smaller number counts as 1.
    * @example
    * <cck-calendar [numberOfMonths]="2" />
    * @cckSemantic calendar.numberOfMonths

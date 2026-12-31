@@ -106,19 +106,22 @@ export class CckDialogConfig<D = unknown> {
   /** One class or a list of classes added to the `<dialog>`. When not set, no class is added. */
   panelClass?: string | readonly string[] | undefined;
 
-  /** The data for the opened view. A component reads it with `inject(CCK_DIALOG_DATA)`, and a template gets it as its `$implicit` value. */
+  /** The data for the opened view. A component reads it with `inject(CCK_DIALOG_DATA)`, and a template gets it as its `$implicit` value. `null` means the view gets no data. */
   data?: D | null | undefined = null;
 
   /** The text direction of the content of the dialog. It wins over the direction of the parent injector. When not set, the content takes the direction of the parent injector. */
   direction?: Direction | undefined;
 
-  /** The ids of the elements that describe the dialog. They are added to the id of the `cck-dialog-description`. */
+  /** The ids of the elements that describe the dialog. They are added to the id of the `cck-dialog-description`. With `null`, only the `cck-dialog-description` describes the dialog. */
   ariaDescribedBy?: string | null | undefined = null;
 
-  /** The ids of the elements that name the dialog. They are added to the id of the `cckDialogTitle`. With `ariaLabel`, they do nothing. */
+  /**
+   * The ids of the elements that name the dialog. They are added to the id of the `cckDialogTitle`. With `ariaLabel`, they do nothing.
+   * @remarks With `null`, only the title names the dialog.
+   */
   ariaLabelledBy?: string | null | undefined = null;
 
-  /** The accessible name of the dialog. With it, the dialog has no `aria-labelledby`, and the title does not name it. */
+  /** The accessible name of the dialog. With it, the dialog has no `aria-labelledby`, and the title does not name it. With `null`, `ariaLabelledBy` and the title name the dialog. */
   ariaLabel?: string | null | undefined = null;
 
   /** Whether the dialog gets `aria-modal="true"`. A native modal dialog is modal already. */

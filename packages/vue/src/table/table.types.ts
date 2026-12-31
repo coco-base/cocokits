@@ -114,6 +114,7 @@ export interface TableRootProps {
    * The start sort of a table whose `sort` is not bound. It is read once, when the table is created. Pass it to
    * render a sorted column on the server.
    *
+   * @remarks `null` starts with no sorted column.
    * @defaultValue null
    * @cckSemantic none
    * @cckParity The value the component starts with.

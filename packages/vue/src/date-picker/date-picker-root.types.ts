@@ -84,6 +84,7 @@ export interface DatePickerBaseRootProps {
    * Whether picking a day closes the popup. A range closes after the second day. When not set, the nearest
    * `provideDatePickerConfig`, then the app-wide `datePicker` config applies.
    *
+   * @remarks With `false`, the popup stays open after a pick.
    * @cckSemantic date-picker.closeOnSelect
    * @defaultValue true
    */
@@ -92,6 +93,7 @@ export interface DatePickerBaseRootProps {
    * The first day that is valid, as a `Date` or an ISO 8601 text. The calendar disables the days before it, and a
    * typed day before it is kept but the picker is invalid. When not set, there is no first day.
    *
+   * @remarks `null` means there is no first day.
    * @cckSemantic date-picker.min
    */
   readonly min?: CalendarDateInput | null | undefined;
@@ -99,6 +101,7 @@ export interface DatePickerBaseRootProps {
    * The last day that is valid, as a `Date` or an ISO 8601 text. The calendar disables the days after it, and a typed
    * day after it is kept but the picker is invalid. When not set, there is no last day.
    *
+   * @remarks `null` means there is no last day.
    * @cckSemantic date-picker.max
    */
   readonly max?: CalendarDateInput | null | undefined;
@@ -120,6 +123,7 @@ export interface DatePickerBaseRootProps {
    * Tone, unavailable and description of a day in the calendar. It wins over the `dayConfig` of the Calendar config as
    * a whole. When not set, the Calendar config decides.
    *
+   * @remarks It gets the day and returns its config, or `undefined` for none.
    * @remarks
    * The function runs for each drawn day on every render and must be pure.
    *
@@ -145,7 +149,7 @@ export interface DatePickerBaseRootProps {
    */
   readonly defaultView?: CalendarView | undefined;
   /**
-   * How many months the calendar shows side by side.
+   * How many months the calendar shows side by side. It is a whole number, 1 or more; a smaller number counts as 1.
    *
    * @cckSemantic date-picker.numberOfMonths
    * @defaultValue 1

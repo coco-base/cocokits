@@ -50,7 +50,7 @@ export class CckTooltipTrigger {
   readonly cckTooltipTriggerFor = input.required<TemplateRef<unknown>>();
 
   /**
-   * The `id` of the trigger. When not set, the trigger gets a generated id.
+   * The `id` of the trigger. When not set, the trigger gets a generated id. `null` is the same as not set.
    * @remarks A menu, popover or dialog trigger on the same element owns the `id`, so the tooltip then leaves it alone.
    * @cckParity Declared as an input; the directive forwards it to the element.
    * @cckSemantic none
@@ -59,6 +59,7 @@ export class CckTooltipTrigger {
 
   /**
    * The ids of the elements that describe the trigger. The tooltip adds its own id after them. When not set, only the tooltip describes the trigger.
+   * @remarks `null` is the same as not set.
    * @cckParity Declared as an input; the directive forwards it to the element.
    * @cckSemantic none
    */

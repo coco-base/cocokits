@@ -69,7 +69,7 @@ import { CckAutocompleteOptionGroup } from './autocomplete-option-group';
 })
 export class CckAutocompleteOption<T = string> implements OnInit {
   /**
-   * The value of the option. The input holds it when the user chooses the option.
+   * The value of the option. The input holds it when the user chooses the option. `null` stands for no value: choosing the option leaves the input empty.
    * @cckSemantic autocomplete.option.value
    */
   readonly value = input.required<T | null | undefined>();

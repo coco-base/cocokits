@@ -56,7 +56,7 @@ export interface TableDataOptions<Row> {
   readonly columns?: Readonly<Record<string, TableColumnOptions<Row>>> | undefined;
   /** Named filter rules. They win over the `matchers` of the config and the built-in rules of the same name. */
   readonly matchers?: Readonly<Record<string, TableMatcher<Row>>> | undefined;
-  /** Replaces the built-in search. It receives the row and the trimmed search text. */
+  /** Replaces the built-in search. It gets a row and the trimmed search text, and returns `true` to keep the row. */
   readonly filterPredicate?: ((row: Row, filterText: string) => boolean) | undefined;
   /**
    * How long, in milliseconds, a server data source waits after the last change of `filterText` or `columnFilters`

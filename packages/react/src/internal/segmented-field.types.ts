@@ -104,6 +104,7 @@ export interface SegmentedFieldBaseProps extends Omit<ComponentPropsWithRef<'div
    * The start value of a field that you do not control with `value`. A form reset restores it. When not set, the
    * field starts empty.
    *
+   * @remarks `null` starts with an empty field.
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
    */

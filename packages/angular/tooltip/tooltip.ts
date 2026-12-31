@@ -194,7 +194,7 @@ export class CckTooltip {
   readonly disableClose = input(false, { alias: 'cckTooltipDisableClose', transform: booleanAttribute });
 
   /**
-   * The `id` of the trigger. When not set, the trigger gets a generated id.
+   * The `id` of the trigger. When not set, the trigger gets a generated id. `null` is the same as not set.
    * @remarks In the rich form, set `id` on the `cckTooltipTriggerFor`. A menu, popover or dialog trigger on the same element owns the `id`, so the tooltip then leaves it alone.
    * @cckParity Declared as an input; the directive forwards it to the element.
    * @cckSemantic none
@@ -204,6 +204,7 @@ export class CckTooltip {
 
   /**
    * The ids of the elements that describe the trigger. The tooltip adds its own id after them. When not set, only the tooltip describes the trigger.
+   * @remarks `null` is the same as not set.
    * @remarks In the rich form, set it on the `cckTooltipTriggerFor`.
    * @cckParity Declared as an input; the directive forwards it to the element.
    * @cckSemantic none

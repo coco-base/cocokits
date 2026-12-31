@@ -70,7 +70,7 @@ import { CckSelectOptionGroup } from './select-option-group';
 })
 export class CckSelectOption<T = string> implements OnInit {
   /**
-   * The value of the option. The Select holds it when the user chooses the option.
+   * The value of the option. The Select holds it when the user chooses the option. In a single Select, an option with `null` clears the value, unless `canSelectNullableOptions` is set.
    * @cckSemantic select.option.value
    */
   readonly value = input.required<T | null | undefined>();

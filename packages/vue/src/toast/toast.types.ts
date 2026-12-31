@@ -70,6 +70,7 @@ export interface ToastProviderProps {
    * How long a toast stays, in milliseconds, when it sets no `duration` of its own. `0` keeps it until it is closed.
    * When not set, it takes the value of `provideToastConfig`, then of the app-wide `toast` config.
    *
+   * @remarks A number below 0 works like `0`.
    * @cckSemantic none
    * @cckParity Not available in every framework.
    * @defaultValue 5000

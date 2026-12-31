@@ -132,6 +132,7 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
    * Whether picking a day closes the popup. A range closes after the second day. When not set, the nearest
    * `DatePickerConfigProvider`, then the app-wide `datePicker` config applies.
    *
+   * @remarks With `false`, the popup stays open after a pick.
    * @defaultValue true
    * @cckSemantic date-picker.closeOnSelect
    */
@@ -140,6 +141,7 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
    * The first day that is valid, as a `Date` or an ISO 8601 text. The calendar disables the days before it, and a
    * typed day before it is kept but the picker is invalid. When not set, there is no first day.
    *
+   * @remarks `null` means there is no first day.
    * @cckSemantic date-picker.min
    */
   readonly min?: CalendarDateInput | null | undefined;
@@ -147,6 +149,7 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
    * The last day that is valid, as a `Date` or an ISO 8601 text. The calendar disables the days after it, and a
    * typed day after it is kept but the picker is invalid. When not set, there is no last day.
    *
+   * @remarks `null` means there is no last day.
    * @cckSemantic date-picker.max
    */
   readonly max?: CalendarDateInput | null | undefined;
@@ -168,6 +171,7 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
    * Tone, unavailable and description of a day in the calendar. It wins over the `dayConfig` of the Calendar config
    * as a whole. When not set, the Calendar config decides.
    *
+   * @remarks It gets the day and returns its config, or `undefined` for none.
    * @remarks
    * The function runs for each drawn day on every render and must be pure.
    *
@@ -193,7 +197,7 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
    */
   readonly defaultView?: CalendarView | undefined;
   /**
-   * How many months the calendar shows side by side.
+   * How many months the calendar shows side by side. It is a whole number, 1 or more; a smaller number counts as 1.
    *
    * @defaultValue 1
    * @cckSemantic date-picker.numberOfMonths
@@ -378,6 +382,7 @@ export interface DatePickerRootProps extends DatePickerBaseRootProps {
    * The start value of a picker that you do not control with `value`. A form reset restores it. When not set, the
    * picker starts empty.
    *
+   * @remarks `null` starts with an empty picker.
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
    */
@@ -444,6 +449,7 @@ export interface DateRangePickerRootProps extends DatePickerBaseRootProps {
    * The start value of a picker that you do not control with `value`. A form reset restores it. When not set, the
    * picker starts empty.
    *
+   * @remarks `null` starts with an empty picker.
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
    */

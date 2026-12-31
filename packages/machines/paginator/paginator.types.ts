@@ -56,9 +56,9 @@ export interface PaginatorLabels {
   readonly nextPage: string;
   /** The name of the last-page control. @defaultValue 'Last page' */
   readonly lastPage: string;
-  /** The name of a page item. @defaultValue 'Page 3' */
+  /** The name of a page item. It gets the details of the page and returns the text. @defaultValue 'Page 3' */
   readonly page: (details: PaginatorPageDetails) => string;
-  /** The range text. @defaultValue '1–10 of 237' */
+  /** The range text. It gets the details of the range and returns the text. @defaultValue '1–10 of 237' */
   readonly range: (details: PaginatorRangeDetails) => string;
 }
 

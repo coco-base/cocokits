@@ -43,7 +43,7 @@ export interface DatePickerLabels {
 
 /** The config of the Date picker and the Date range picker, merged from the three levels. */
 export interface DatePickerConfig {
-  /** A picked day closes the popup. @defaultValue true */
+  /** A picked day closes the popup. With `false`, the popup stays open after a pick. @defaultValue true */
   readonly closeOnSelect?: boolean | undefined;
   /** The texts of the picker, merged one text at a time. When not set, the English texts apply. */
   readonly labels?: { readonly [Key in keyof DatePickerLabels]?: DatePickerLabels[Key] | undefined } | undefined;

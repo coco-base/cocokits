@@ -68,11 +68,17 @@ export interface CalendarLabels {
   readonly startDate: string;
   /** Description of the last day of a range. */
   readonly endDate: string;
-  /** Name of the view trigger in the day view; `period` is the heading text. */
+  /** Name of the view trigger in the day view; `period` is the heading text. It returns the text that is read out. */
   readonly chooseMonthAndYear: (period: string) => string;
-  /** Name of the view trigger in the month and year views; `period` is the heading text. */
+  /**
+   * Name of the view trigger in the month and year views; `period` is the heading text. It returns the text that is read
+   * out.
+   */
   readonly chooseDate: (period: string) => string;
-  /** The heading of several months or of a page of years; `start` and `end` are the first and last period. */
+  /**
+   * The heading of several months or of a page of years; `start` and `end` are the first and last period. It returns the
+   * text that is shown.
+   */
   readonly periodRange: (start: string, end: string) => string;
 }
 
@@ -82,12 +88,13 @@ export interface CalendarConfig {
   readonly firstDayOfWeek?: DayOfWeek | undefined;
   /** The length of the weekday names. @defaultValue 'narrow' */
   readonly weekdayFormat?: CalendarWeekdayFormat | undefined;
-  /** Draw six weeks for every month. @defaultValue false */
+  /** Draw six weeks for every month. With `false`, a month shows only the weeks it needs. @defaultValue false */
   readonly fixedWeeks?: boolean | undefined;
   /** The texts of the calendar, merged key by key. When not set, the English texts apply. */
   readonly labels?: { readonly [Key in keyof CalendarLabels]?: CalendarLabels[Key] | undefined } | undefined;
   /**
-   * Tone, unavailable and description of a day. When not set, no day has a config.
+   * Tone, unavailable and description of a day. When not set, no day has a config. It gets the day and returns its
+   * config, or `undefined` for none.
    *
    * @remarks It can run more than once for one day in one render: for the drawn cell, the unavailable check and the
    * range limits. So it must be pure and fast.
