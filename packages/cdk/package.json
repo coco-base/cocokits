@@ -18,6 +18,10 @@
       "types": "./dist/active-indicator/index.d.ts",
       "default": "./dist/active-indicator/index.js"
     },
+    "./async-data": {
+      "types": "./dist/async-data/index.d.ts",
+      "default": "./dist/async-data/index.js"
+    },
     "./content-size": {
       "types": "./dist/content-size/index.d.ts",
       "default": "./dist/content-size/index.js"
