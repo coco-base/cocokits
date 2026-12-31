@@ -274,7 +274,7 @@ export type TimePickerTriggerIconProps = TimePickerPartProps;
  */
 export interface TimePickerContentProps extends TimePickerPartProps {
   /**
-   * The side of the field box where the list prefers to open. It opens on the other side when there is no room.
+   * The side of the field box where the list prefers to open. It opens on the other side when there is no room. When neither `left` nor `right` has room, it opens below, or above.
    *
    * @cckSemantic time-picker.content.side
    * @defaultValue 'bottom'

@@ -6,6 +6,7 @@ import { computedDirection } from '../direction';
 import { arrowMiddleware, transformOriginMiddleware, writeArrow } from './arrow';
 import type { ArrowData, ArrowSize } from './arrow';
 import { fromFloatingPlacement, toFloatingPlacement } from './placement';
+import { isHorizontal, sideRoomMiddleware } from './side-room';
 import { clearStretch, stretchMiddleware } from './stretch';
 import type {
   OverlayAlign,
@@ -23,6 +24,7 @@ export interface OverlayPositionOptions {
   readonly getContent: () => HTMLElement | null;
   /**
    * The side of the anchor that you want the content on. It can flip to the opposite side when there is no room.
+   * With no room on the `left` and on the `right`, the content goes below the anchor, or above it when below has no room.
    * @defaultValue 'bottom'
    */
   readonly side?: OverlaySide | undefined;
@@ -107,7 +109,7 @@ export interface OverlayPositionOptions {
    */
   readonly updatePositionStrategy?: 'optimized' | 'always';
   /**
-   * Whether the content may flip to the opposite side.
+   * Whether the content may leave `side` when there is no room.
    * @defaultValue true
    */
   readonly sideFlip?: boolean;
@@ -117,7 +119,7 @@ export interface OverlayPositionOptions {
    * @remarks
    * When the list is set, the content does not flip to the opposite side unless you list it.
    * With none of them fitting, the content takes the one with the most room. `sideFlip: false` turns the list off.
-   * @defaultValue [] (the content flips to the opposite side)
+   * @defaultValue [] (the content flips as `side` says)
    */
   readonly fallbackSides?: readonly OverlaySide[];
   /**
@@ -212,23 +214,40 @@ function offsetValue(options: OverlayPositionOptions, gap: number): OffsetOption
   });
 }
 
-/** The flip and shift that keep the content in view; nothing with `avoidCollisions: false`. */
-function collisionMiddleware(options: OverlayPositionOptions, detect: DetectOverflowOptions): Middleware[] {
-  if (options.avoidCollisions === false) return [];
+/** Whether the content may go below or above the anchor when the left and the right have no room. */
+function leavesSides({ side, sideFlip, fallbackSides }: OverlayPositionOptions): boolean {
+  return (side === 'left' || side === 'right') && sideFlip !== false && !fallbackSides?.length;
+}
+
+/** The flip to another side. A content that left the left and right sides has only above to flip to. */
+function flipMiddleware(
+  options: OverlayPositionOptions,
+  detect: DetectOverflowOptions,
+  align: OverlayAlign,
+): Middleware {
   const sides = options.fallbackSides ?? [];
-  const flipping = flip({
+  const flipOptions = {
     ...detect,
     ...(options.sideFlip === undefined ? {} : { mainAxis: options.sideFlip }),
     ...(options.alignFlip === undefined ? {} : { crossAxis: options.alignFlip }),
-    ...(sides.length === 0
-      ? {}
-      : { fallbackPlacements: sides.map((side) => toFloatingPlacement(side, options.align ?? 'center')) }),
-  });
+    ...(sides.length === 0 ? {} : { fallbackPlacements: sides.map((side) => toFloatingPlacement(side, align)) }),
+  };
+  if (!leavesSides(options)) return flip(flipOptions);
+  const above = { ...flipOptions, fallbackPlacements: [toFloatingPlacement('top', align)] };
+  return flip(({ placement }) => (isHorizontal(placement) ? flipOptions : above));
+}
+
+/** The flip and shift that keep the content in view; nothing with `avoidCollisions: false`. */
+function collisionMiddleware(options: OverlayPositionOptions, detect: DetectOverflowOptions): Middleware[] {
+  if (options.avoidCollisions === false) return [];
+  const align = options.align ?? 'center';
+  const flipping = flipMiddleware(options, detect, align);
+  const sideRoom = leavesSides(options) ? [sideRoomMiddleware(detect, toFloatingPlacement('bottom', align))] : [];
   const limiter = (options.sticky ?? 'partial') === 'partial' ? limitShift() : undefined;
   const shifting = shift({ ...detect, limiter, ...(options.prioritizePosition ? { crossAxis: true } : {}) });
   // Shift first, then flip; `prioritizePosition` flips first, so the content stays in view even where it covers
   // the anchor.
-  return options.prioritizePosition ? [flipping, shifting] : [shifting, flipping];
+  return [...sideRoom, ...(options.prioritizePosition ? [flipping, shifting] : [shifting, flipping])];
 }
 
 /** The Floating UI middlewares for the options, built once per start. The `size` one writes the measured geometry. */
@@ -294,6 +313,9 @@ function prepareContent(content: HTMLElement, align: OverlayAlign | undefined): 
  * With an arrow element, the gap grows by the height of the arrow, measured once at the start. The arrow gets
  * `position: absolute`, its edge, its offset and a turn as inline styles. When it cannot point at the anchor,
  * `onArrowHiddenChange` reports it. The function never writes `display` or `visibility`, so you hide the arrow yourself.
+ *
+ * The content flips to the opposite side when there is no room on `side`. When neither `left` nor `right` has room, it goes
+ * below the anchor, or above it. It comes back to `side` when there is room again.
  *
  * The side and alignment that were used are reported through `onPlacementChange`. You can write
  * them as `data-side` and `data-align`. A change of `dir` on an ancestor places the content again.

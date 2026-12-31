@@ -208,6 +208,7 @@ export interface MenuContentProps extends Omit<ComponentPropsWithRef<'div'>, 'co
    * The side of the trigger that the content should sit on. `left` and `right` are the same in a right-to-left app.
    *
    * The content flips to the other side when it does not fit, and `data-side` says where it is.
+   * When neither `left` nor `right` has room, it opens below, or above.
    *
    * @defaultValue 'bottom'
    * @cckSemantic menu.content.side

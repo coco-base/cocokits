@@ -66,7 +66,7 @@ export interface OverlayPositioningProps {
    */
   readonly updatePositionStrategy?: 'optimized' | 'always' | undefined;
   /**
-   * Whether the list may flip to the opposite side when there is no room. It has no effect when `avoidCollisions` is off.
+   * Whether the list may leave its side when there is no room. It has no effect when `avoidCollisions` is off.
    * @cckSemantic none
    * @cckParity Only this framework has this member.
    * @defaultValue true

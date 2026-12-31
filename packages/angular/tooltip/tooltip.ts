@@ -153,7 +153,7 @@ export class CckTooltip {
   readonly disabled = input(false, { alias: 'cckTooltipDisabled', transform: booleanAttribute });
 
   /**
-   * The side of the trigger where the tooltip prefers to open. `left` and `right` are the same in a right-to-left app. The tooltip opens on the other side when there is no room.
+   * The side of the trigger where the tooltip prefers to open. `left` and `right` are the same in a right-to-left app. The tooltip opens on the other side when there is no room. When neither `left` nor `right` has room, it opens below, or above.
    * @defaultValue 'top', from the Tooltip config
    * @remarks In the rich form, set `side` on the `cck-tooltip-content`.
    * @cckSemantic none

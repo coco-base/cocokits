@@ -116,7 +116,7 @@ export abstract class CckMenuContentBase {
 })
 export class CckMenuContent extends CckMenuContentBase {
   /**
-   * The side of the trigger where the content prefers to open. `left` and `right` are the same in a right-to-left app. The content opens on the other side when there is no room.
+   * The side of the trigger where the content prefers to open. `left` and `right` are the same in a right-to-left app. The content opens on the other side when there is no room. When neither `left` nor `right` has room, it opens below, or above.
    * @defaultValue 'bottom'
    */
   readonly side = input<OverlaySide>('bottom');

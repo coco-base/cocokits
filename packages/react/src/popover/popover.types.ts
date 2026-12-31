@@ -343,7 +343,8 @@ export interface PopoverContentProps
   /**
    * The side of the trigger that the content should sit on. `left` and `right` are the same in a right-to-left app.
    *
-   * The content flips to the other side when it does not fit, and `data-side` says where it is. When not set, the value
+   * The content flips to the other side when it does not fit, and `data-side` says where it is.
+   * When neither `left` nor `right` has room, it opens below, or above. When not set, the value
    * of the nearest `PopoverConfigProvider`, then of the app-wide `popover` config, then `'bottom'`.
    *
    * @defaultValue 'bottom'

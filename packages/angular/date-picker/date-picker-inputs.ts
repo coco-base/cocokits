@@ -260,7 +260,7 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
   readonly ariaLabelledBy = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
 
   /**
-   * The side of the picker where the popup prefers to open. The popup opens on the other side when there is no room. When not set, the value of the nearest Popover config, then of the app-wide `popover` config, then `'bottom'`.
+   * The side of the picker where the popup prefers to open. The popup opens on the other side when there is no room. When neither `left` nor `right` has room, it opens below, or above. When not set, the value of the nearest Popover config, then of the app-wide `popover` config, then `'bottom'`.
    * @example
    * <cck-date-picker side="top" aria-label="Birthday" />
    * @cckSemantic date-picker.content.side

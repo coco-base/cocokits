@@ -204,7 +204,7 @@ export class CckAutocomplete<V = string> {
   readonly labels = input<Partial<AutocompleteLabels> | undefined>(undefined);
 
   /**
-   * The side of the input where the list prefers to open. `left` and `right` are the same in a right-to-left app. The list opens on the other side when there is no room.
+   * The side of the input where the list prefers to open. `left` and `right` are the same in a right-to-left app. The list opens on the other side when there is no room. When neither `left` nor `right` has room, it opens below, or above.
    * @cckSemantic autocomplete.content.side
    * @defaultValue 'bottom'
    */
