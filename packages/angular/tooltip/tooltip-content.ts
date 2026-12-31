@@ -36,7 +36,7 @@ import { injectCckTooltip } from './tooltip';
 })
 export class CckTooltipContent {
   /**
-   * The side of the trigger where the content prefers to open. `left` and `right` are the same in a right-to-left app. The content opens on the other side when there is no room. When neither `left` nor `right` has room, it opens below, or above.
+   * The side of the trigger where the content prefers to open. `left` and `right` are the same in a right-to-left app. The content opens on the other side when there is no room, or below or above when `left` and `right` have none.
    * @defaultValue 'top'
    */
   readonly side = input<OverlaySide>('top');

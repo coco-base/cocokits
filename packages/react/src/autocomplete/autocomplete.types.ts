@@ -198,7 +198,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    * @remarks
    * When the user leaves the input or presses Enter with no option highlighted, the typed text becomes the option with that text. Upper and lower case do not matter. When no option has the text, it stays as typed. With `multiple` it is added to the list.
    *
-   * With `requireSelection`, typing does not change the value. A list that closes with a typed text that names no option sets the value to `null` and keeps the text, so you can show an error. With `multiple`, the chosen options stay.
+   * With `requireSelection`, typing does not change the value. A list that closes with a typed text that names no option sets the value to `null`. The text stays, so you can show an error. With `multiple`, the chosen options stay.
    *
    * @example
    * <Autocomplete.Root requireSelection>

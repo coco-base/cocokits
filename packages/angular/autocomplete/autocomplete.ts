@@ -149,7 +149,7 @@ export class CckAutocomplete<V = string> {
   /**
    * Whether the value must be one of the options. By default a text that is no option is a value too. When not set, the config decides, then it is `false`.
    * @remarks A text that is no option is a string in the value, and it stays in the input. When the user leaves the input or presses Enter with no option highlighted, the typed text becomes the option with that text. Upper and lower case do not matter. When no option has the text, it stays as typed. With `multiple` it is added to the list.
-   * @remarks With `requireSelection`, typing does not change the value. A list that closes with a typed text that names no option sets the value to `null` and keeps the text, so you can show an error. With `multiple`, the chosen options stay.
+   * @remarks With `requireSelection`, typing does not change the value. A list that closes with a typed text that names no option sets the value to `null`. The text stays, so you can show an error. With `multiple`, the chosen options stay.
    * @cckSemantic autocomplete.requireSelection
    * @defaultValue false
    */
@@ -204,7 +204,7 @@ export class CckAutocomplete<V = string> {
   readonly labels = input<Partial<AutocompleteLabels> | undefined>(undefined);
 
   /**
-   * The side of the input where the list prefers to open. `left` and `right` are the same in a right-to-left app. The list opens on the other side when there is no room. When neither `left` nor `right` has room, it opens below, or above.
+   * The side of the input where the list prefers to open. `left` and `right` are the same in a right-to-left app. The list opens on the other side when there is no room, or below or above when `left` and `right` have none.
    * @cckSemantic autocomplete.content.side
    * @defaultValue 'bottom'
    */

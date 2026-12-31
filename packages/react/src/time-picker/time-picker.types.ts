@@ -337,7 +337,7 @@ export interface TimePickerContentProps extends Omit<ComponentPropsWithRef<'div'
    */
   readonly children?: ReactNode | undefined;
   /**
-   * The side of the field box where the list prefers to open. It opens on the other side when there is no room. When neither `left` nor `right` has room, it opens below, or above.
+   * The side of the field box where the list prefers to open. It opens on the other side when there is no room, or below or above when `left` and `right` have none.
    *
    * @cckSemantic time-picker.content.side
    * @defaultValue 'bottom'

@@ -117,7 +117,7 @@ export type AutocompleteCancelProps = AutocompletePartProps;
  */
 export interface AutocompleteContentProps extends AutocompletePartProps {
   /**
-   * The side of the input (or the field box) where the list prefers to open. `left` and `right` are the same in a right-to-left app. The list opens on the other side when there is no room. When neither `left` nor `right` has room, it opens below, or above.
+   * The side of the input (or the field box) where the list prefers to open. `left` and `right` are the same in a right-to-left app. The list opens on the other side when there is no room, or below or above when `left` and `right` have none.
    * @cckSemantic autocomplete.content.side
    * @defaultValue 'bottom'
    */

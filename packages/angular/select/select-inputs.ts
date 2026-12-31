@@ -80,7 +80,7 @@ export abstract class CckSelectInputs<V> extends CckFormControlBase {
   readonly autocomplete = input<string | undefined>(undefined);
 
   /**
-   * The side of the trigger where the list prefers to open. `left` and `right` are the same in a right-to-left app. The list opens on the other side when there is no room. When neither `left` nor `right` has room, it opens below, or above.
+   * The side of the trigger where the list prefers to open. `left` and `right` are the same in a right-to-left app. The list opens on the other side when there is no room, or below or above when `left` and `right` have none.
    * @cckSemantic select.content.side
    * @defaultValue 'bottom'
    */
