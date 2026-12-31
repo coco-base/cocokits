@@ -10,8 +10,8 @@ import {
 /** No token collection holds the variants, so they are written by hand. */
 const TOGGLE_VARIANTS = ['outline', 'basic'] as const;
 
-/** The look of the group itself: the Toggles in one box, or outline buttons that touch with no box. */
-const TOGGLE_GROUP_VARIANTS = ['segmented', 'joined'] as const;
+/** The look of the group itself: outline buttons that touch with no box, or the Toggles in one box. */
+const TOGGLE_GROUP_VARIANTS = ['joined', 'segmented'] as const;
 
 /** A Toggle is neutral until the author picks a family; the type makes a value that is not a mode an error. */
 const TOGGLE_DEFAULT_COLOR: ThemeActiveColorMode = 'neutral';
@@ -57,9 +57,9 @@ export const toggleGroupOptions: ToggleGroupOptions = {
   variant: {
     attrName: 'variant',
     values: TOGGLE_GROUP_VARIANTS,
-    default: 'segmented',
+    default: 'joined',
     partNames: ['root'],
-    description: 'Look of the group: the Toggles in one box, or outline buttons that touch with no box.',
+    description: 'Look of the group: outline buttons that touch with no box, or the Toggles in one box.',
   },
   color: inheritable('cck-color', themeActiveColorModes, 'Color family of its Toggles that set none of their own.'),
   size: inheritable('size', toggleSizeModes, 'Size of its box and of its Toggles that set none of their own.'),

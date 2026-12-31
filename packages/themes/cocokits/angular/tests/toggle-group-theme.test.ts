@@ -42,7 +42,7 @@ const root = (container: Element): Element => {
 describe('theme directive on the toggle group', () => {
   it('renders the config default variant on the host root', async () => {
     const { container } = await render(Host, themed);
-    expect(root(container).getAttribute('data-variant')).toBe('segmented');
+    expect(root(container).getAttribute('data-variant')).toBe('joined');
   });
 
   it.each([
@@ -70,20 +70,20 @@ describe('theme directive on the toggle group', () => {
     expect(root(container).hasAttribute('data-variant')).toBe(false);
     fixture.componentInstance.variant.set(undefined);
     await fixture.whenStable();
-    expect(root(container).getAttribute('data-variant')).toBe('segmented');
+    expect(root(container).getAttribute('data-variant')).toBe('joined');
   });
 
-  const overrides = { providers: [provideCckTheme(cocokitsThemeConfig, { 'toggle-group': { variant: 'joined' } })] };
+  const overrides = { providers: [provideCckTheme(cocokitsThemeConfig, { 'toggle-group': { variant: 'segmented' } })] };
 
   it('lets a provider override win over the config default', async () => {
     const { container } = await render(Host, overrides);
-    expect(root(container).getAttribute('data-variant')).toBe('joined');
+    expect(root(container).getAttribute('data-variant')).toBe('segmented');
   });
 
   it('lets the own input win over a provider override', async () => {
     const { container } = await render(Fixed, overrides);
     expect(root(container).getAttribute('data-size')).toBe('sm');
-    expect(root(container).getAttribute('data-variant')).toBe('joined');
+    expect(root(container).getAttribute('data-variant')).toBe('segmented');
   });
 
   it('renders no theme data-* without a theme provider', async () => {

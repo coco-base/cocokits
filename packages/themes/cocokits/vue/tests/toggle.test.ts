@@ -42,10 +42,10 @@ describe('theme Toggle', () => {
 });
 
 describe('theme ToggleGroup', () => {
-  it('renders data-variant segmented and no size or color until it is given an option', () => {
+  it('renders data-variant joined and no size or color until it is given an option', () => {
     render(themed(() => h(ToggleGroup, { 'aria-label': 'Style' })));
     const group = screen.getByRole('radiogroup');
-    expect(group.getAttribute('data-variant')).toBe('segmented');
+    expect(group.getAttribute('data-variant')).toBe('joined');
     expect(group.hasAttribute('data-size')).toBe(false);
     expect(group.hasAttribute('data-cck-color')).toBe(false);
   });

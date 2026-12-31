@@ -29,8 +29,8 @@ export interface ToggleGroupProps<T extends string = string, M extends boolean =
   M
 > {
   /**
-   * Look of the group: `segmented` (the Toggles in one box, default) or `joined` (outline buttons that touch, with
-   * no box). Its Toggles do not take it.
+   * Look of the group: `joined` (outline buttons that touch with no box, default) or `segmented` (the Toggles in
+   * one box). Its Toggles do not take it.
    */
   readonly variant?: ToggleGroupVariant | null | undefined;
   /**
@@ -69,7 +69,7 @@ interface ToggleGroupComponent {
  * The cocokits ToggleGroup. It renders the base group and supplies `variant`, `size` and `color` to it, which render the
  * `data-*` attributes on the root. `size` and `color` are inherited: a `Toggle` that sets none of its own takes the
  * one of its group; `variant` is the group's own look. Each option resolves in order: the prop, then the
- * `ThemeProvider` override, then the config default (`segmented` for `variant`, none for the others); `null` removes
+ * `ThemeProvider` override, then the config default (`joined` for `variant`, none for the others); `null` removes
  * the attribute. The theme needs a `ThemeProvider`.
  *
  * @example

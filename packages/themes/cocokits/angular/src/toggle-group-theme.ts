@@ -15,12 +15,12 @@ export type CckToggleGroupColor = ToggleGroupOptions['color']['values'][number];
  * The cocokits theme options of the Toggle group. It sits on the same element as the base component
  * (`cck-toggle-group`) and provides the values to it; the base renders the `data-*` attributes on the root. `size`
  * and `color` exist to be inherited: a `cckToggle` that sets no `size` or `color` of its own takes the one of its
- * group. `variant` is the look of the group itself (the Toggles in one box, or outline buttons that touch with no
+ * group. `variant` is the look of the group itself (outline buttons that touch with no box, or the Toggles in one
  * box); a `cckToggle` never reads it. Each option resolves in order: the input, then the `provideCckTheme` override, then the config default
- * (`segmented` for `variant`, none for the others); `null` removes the attribute. The theme needs `provideCckTheme`; without it no theme attribute renders.
+ * (`joined` for `variant`, none for the others); `null` removes the attribute. The theme needs `provideCckTheme`; without it no theme attribute renders.
  *
  * @example
- * <cck-toggle-group variant="joined" size="lg" color="info" aria-label="Text style">
+ * <cck-toggle-group variant="segmented" size="lg" color="info" aria-label="Text style">
  *   <button cckToggle value="bold">Bold</button>
  *   <button cckToggle value="italic">Italic</button>
  * </cck-toggle-group>
@@ -43,7 +43,7 @@ export type CckToggleGroupColor = ToggleGroupOptions['color']['values'][number];
 })
 export class CckToggleGroupTheme {
   /**
-   * Look of the group: the Toggles in one box, or outline buttons that touch with no box.
+   * Look of the group: `joined` (default) is outline buttons that touch, `segmented` puts the Toggles in one box.
    */
   readonly variant = input<CckToggleGroupVariant | null>();
   /**
