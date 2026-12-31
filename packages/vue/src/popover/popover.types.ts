@@ -165,8 +165,7 @@ export interface PopoverContentProps extends OverlayPositioningProps, OverlayArr
   readonly alignOffset?: number | undefined;
   /**
    * The side of the trigger the content opens on. `left` and `right` are the same in a right-to-left app. The content moves to the
-   * opposite side when there is no room, and `data-side` gives the side it ended on.
-   * When neither `left` nor `right` has room, it opens below, or above.
+   * opposite side when there is no room, and `data-side` gives the side it ended on. When neither `left` nor `right` has room, it opens below, or above.
    *
    * @defaultValue 'bottom'
    */
