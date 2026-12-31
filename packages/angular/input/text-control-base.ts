@@ -74,7 +74,7 @@ export abstract class CckTextControlBase<R extends Reason = Reason>
   readonly value = model<string | null | undefined>('');
 
   /**
-   * Emits after the user changes the text, and after a form reset. It sends the new `value`, the `reason` and the `event`.
+   * Emits after the user changes the text, and after a form reset that changes the text. It sends the new `value`, the `reason` and the `event`.
    * @remarks It never emits when the parent or a forms library changes the value.
    * @example
    * <!-- A textarea[cckTextarea] takes the same binding. -->
@@ -158,6 +158,7 @@ export abstract class CckTextControlBase<R extends Reason = Reason>
   }
 
   protected restoreMount(event: Event): void {
+    if (this.text() === this.mountValue) return;
     this.value.set(this.mountValue);
     this.valueChangeDetails.emit({ value: this.mountValue, reason: 'form-reset' as R, event });
   }

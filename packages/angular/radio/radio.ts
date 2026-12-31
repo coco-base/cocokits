@@ -132,6 +132,7 @@ export class CckRadio {
         this.group._formReset(event);
         return;
       }
+      if (this.parts().input.checked === this.mountValue) return;
       this.checked.set(this.mountValue);
       this.checkedChangeDetails.emit({ value: this.mountValue, reason: 'form-reset', event });
     },
@@ -152,7 +153,7 @@ export class CckRadio {
   readonly checked = model(false);
 
   /**
-   * Emits after the user checks this radio or another radio with the same `name`, and after a form reset. It sends the new `value`, the `reason` and the `event`.
+   * Emits after the user checks this radio or another radio with the same `name`, and after a form reset that changes the state. It sends the new `value`, the `reason` and the `event`.
    * @remarks It never emits when the parent changes `checked`. Inside a `cck-radio-group`, it never emits; the group emits the change.
    * @example
    * <cck-radio name="plan" submitValue="free" (checkedChangeDetails)="onChange($event.value, $event.reason)">Free</cck-radio>

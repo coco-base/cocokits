@@ -146,7 +146,7 @@ export class CckSelect<V = string> extends CckSelectInputs<V> implements FormVal
   readonly value = model<V | null | undefined>(undefined);
 
   /**
-   * Emits after the user changes the value, and after a form reset. It sends a `CckSelectChange` object with the Select, the new value, the reason and the event.
+   * Emits after the user changes the value, and after a form reset that changes the value. It sends a `CckSelectChange` object with the Select, the new value, the reason and the event.
    * @remarks It never emits when the parent or a forms library changes the value. With `multiple`, the new value is a list. It is `null` when the user chose a clearing option.
    * @example
    * <cck-select (selectionChange)="onChange($event)" aria-label="Dish">

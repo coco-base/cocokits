@@ -407,10 +407,10 @@ export class CckAutocompleteTrigger<V = string>
       this.closePanel();
       return;
     }
-    const panel = this.cckAutocomplete();
     this.typed.set([]);
-    if (this.value() !== this.mountValue)
-      this.value.set((this.mountValue ?? (panel.multiple() ? [] : null)) as V | null);
+    // Kept in `mountValue`, so the next reset finds the same empty list and changes nothing.
+    if ((this.value() ?? null) !== (this.mountValue ?? null))
+      this.value.set((this.mountValue ??= (this.cckAutocomplete().multiple() ? [] : null) as V | null));
     this.inputValue.set(this.mountText);
     this.element.value = this.mountText;
     this.blockedSubmit.set(false);
