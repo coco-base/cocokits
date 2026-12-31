@@ -77,6 +77,7 @@ export function useCheckControl<P extends CheckControlMachine>(
 
   const { inputRef, participation, change } = useCheckedState({
     model,
+    inGroup: group !== undefined && props.value !== undefined,
     onReset: () => {
       touchedState.value = false;
       dirtyState.value = false;

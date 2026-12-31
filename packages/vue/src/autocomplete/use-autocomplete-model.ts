@@ -1,4 +1,5 @@
 import { computed, type ComputedRef, type ModelRef } from 'vue';
+import { useModelRestore } from '../internal/model-restore';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { AutocompleteRootProps, AutocompleteValueOf } from './autocomplete.types';
 
@@ -8,6 +9,8 @@ export interface AutocompleteModel<T, M extends boolean, R extends boolean> {
   readonly model: ModelRef<AutocompleteValueOf<T, M, R> | undefined>;
   /** The value at mount, which a form reset restores: the bound or default value, else `null` or an empty list. */
   readonly mountValue: AutocompleteValueOf<T, M, R>;
+  /** Writes the value at mount back for a form reset, when the value differs from it. */
+  readonly restore: () => void;
   /** Whether several options can be chosen. */
   readonly multiple: ComputedRef<boolean>;
   /** The value as a part gets it: never `undefined`, an unbound Autocomplete is `null` or an empty list. */
@@ -34,7 +37,7 @@ export function useAutocompleteModel<T, M extends boolean, R extends boolean>(
 ): AutocompleteModel<T, M, R> {
   const model = useDefaultModel(props, 'modelValue', props.defaultValue);
   // The model reads `defaultValue` only while the prop is unbound, so a bound `null` stays `null`.
-  const mountValue = (model.value ?? (props.multiple ? [] : null)) as AutocompleteValueOf<T, M, R>;
+  const { mountValue, restore } = useModelRestore(model, (props.multiple ? [] : null) as AutocompleteValueOf<T, M, R>);
   const same = (a: T, b: T): boolean => {
     const { by } = props;
     if (by === undefined) return Object.is(a, b);
@@ -46,6 +49,7 @@ export function useAutocompleteModel<T, M extends boolean, R extends boolean>(
   return {
     model,
     mountValue,
+    restore,
     multiple: computed(() => !!props.multiple),
     current: computed(() => (model.value ?? (props.multiple ? [] : null)) as AutocompleteValueOf<T, M, R>),
     single: () => (model.value ?? null) as T | null,

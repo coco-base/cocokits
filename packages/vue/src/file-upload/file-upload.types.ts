@@ -210,8 +210,8 @@ export interface FileUploadRootProps {
 /** The events of the FileUploadRoot. */
 export interface FileUploadRootEmits {
   /**
-   * Emits the new files for `v-model` after a pick or a drop that changes the value, and after a form reset. It is the
-   * only change event and carries the files only. It never fires when your code sets the value.
+   * Emits the new files for `v-model` after a pick or a drop that changes the value, and after a form reset that
+   * changes it. It is the only change event and carries the files only. It never fires when your code sets the value.
    *
    * @example
    * <FileUploadRoot v-model="files" aria-label="Photos" />

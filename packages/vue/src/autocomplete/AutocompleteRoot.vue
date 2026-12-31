@@ -118,7 +118,11 @@ const config = useAutocompleteConfig(() => ({
   labels: props.labels,
   optionConfig: props.optionConfig as AutocompleteOptionConfig | undefined,
 }));
-const { model, mountValue, multiple, current, single, stateValue, write, same } = useAutocompleteModel<T, M, R>(props);
+const { model, mountValue, restore, multiple, current, single, stateValue, write, same } = useAutocompleteModel<
+  T,
+  M,
+  R
+>(props);
 
 // The Chip list that hosts the input, if there is one: it gives the Root its entries, text, field facts and anchor.
 const hostSource = shallowRef<(() => AutocompleteHost) | null>(null);
@@ -196,7 +200,7 @@ const participation = useFormParticipation({
       return;
     }
     userValue = { value: mountValue };
-    model.value = mountValue;
+    restore();
     setText(mountText);
   },
 });
