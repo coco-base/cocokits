@@ -401,7 +401,8 @@ export class CckPopover {
 
   /**
    * Registers the dismiss layer if it is not registered yet. The trigger starts it as soon as the user opens the
-   * Popover, so an Escape that comes before the content has rendered still closes it.
+   * Popover, so an Escape that comes before the content has rendered still closes it. The content renders at once too, so the
+   * next key finds it.
    */
   private startDismissLayer(): void {
     if (this.dismissLayer) return;
@@ -426,6 +427,7 @@ export class CckPopover {
     );
     this.dismissLayer = layer;
     this.outlet.layer.current = layer;
+    this.outlet.layer.renderSoon();
   }
 
   /** Removes the dismiss layer; safe to call when there is none. */

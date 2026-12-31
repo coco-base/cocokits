@@ -49,6 +49,13 @@ describe('Popover keys that follow another action at once', () => {
     });
   });
 
+  it('renders the content before the next event, so the next key goes to it', async () => {
+    await render(Host);
+    screen.getByRole('button', { name: 'Write a note' }).click();
+    await Promise.resolve();
+    expect(screen.queryByRole('dialog')).not.toBeNull();
+  });
+
   it('has the focus in the content when a key follows the opening click', async () => {
     await render(Host);
     const trigger = screen.getByRole('button', { name: 'Write a note' });
