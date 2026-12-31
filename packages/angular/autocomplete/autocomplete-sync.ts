@@ -130,10 +130,10 @@ export function warnWithoutName(element: HTMLElement): void {
 export function findAutofillMatch(
   options: readonly AutocompleteOptionRegistration[],
   text: string,
-  toString: (value: unknown) => string,
+  toString: (value: never) => string,
 ): AutocompleteOptionRegistration | undefined {
   return options.find((option) => {
     const value = option.value();
-    return !option.disabled() && value != null && toString(value) === text;
+    return !option.disabled() && value != null && toString(value as never) === text;
   });
 }

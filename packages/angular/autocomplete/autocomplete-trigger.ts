@@ -464,6 +464,8 @@ export class CckAutocompleteTrigger<V = string>
       if (next.valueReason === 'option' || next.open?.reason === 'select')
         tellChoice(this.host, panel, options, event, state.highlighted);
     });
+    // The next key can come before the next render: the element must hold the new text by then.
+    if (next.inputValue !== undefined && event.type !== 'INPUT.CHANGE') this.element.value = this.text();
     if (next.highlight !== undefined) this.highlighted.set(next.highlight ?? undefined);
     if (next.open) this.setOpen(next.open.open);
     if (next.query !== undefined) this.query.set(next.query);
@@ -483,13 +485,11 @@ export class CckAutocompleteTrigger<V = string>
 
   /** The browser wrote into a hidden input (autofill): a single Autocomplete chooses the option that matches, any other write is undone. */
   private autofill(event: Event, current: string): void {
-    const input = event.target as HTMLInputElement;
-    const panel = untracked(this.cckAutocomplete);
-    const toString = untracked(this.itemToStringValue) as (value: unknown) => string;
+    const [input, panel] = [event.target as HTMLInputElement, untracked(this.cckAutocomplete)];
     const match =
       panel.multiple() || !untracked(this.interactive)
         ? undefined
-        : findAutofillMatch(untracked(panel._options), input.value, toString);
+        : findAutofillMatch(untracked(panel._options), input.value, untracked(this.itemToStringValue));
     if (!match) {
       input.value = current;
       return;

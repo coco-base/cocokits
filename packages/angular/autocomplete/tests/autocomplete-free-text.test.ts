@@ -121,6 +121,20 @@ describe('Autocomplete: the typed text is a value', () => {
     expect(fixture.componentInstance.log.slice(-2)).toEqual(['Cherry', false]);
   });
 
+  it.each(['Enter', 'click'])('adds the keys typed right after a choice with %s to the label', async (choice) => {
+    const user = userEvent.setup();
+    const { fixture } = await render(Fruits);
+    await user.type(input(), 'ch{ArrowDown}');
+    await fixture.whenStable();
+    // No render between the choice and the next key: a fast typist, or a paste, comes before it.
+    if (choice === 'click') must(document.querySelector<HTMLElement>('[role=option]:not([hidden])')).click();
+    else input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    input().value += '!';
+    input().dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(input().value).toBe('Cherry!');
+  });
+
   it('adds the text to a multiple value, with Enter without a submit and when the user leaves', async () => {
     const user = userEvent.setup();
     const { fixture } = await render(Fruits);
