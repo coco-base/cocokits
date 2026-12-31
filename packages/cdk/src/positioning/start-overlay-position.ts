@@ -265,9 +265,7 @@ function buildMiddleware(
     ...collisionMiddleware(options, detect),
     size({
       ...detect,
-      apply({ availableWidth, availableHeight, rects }) {
-        content.style.setProperty('--anchor-width', `${String(Math.round(rects.reference.width))}px`);
-        content.style.setProperty('--anchor-height', `${String(Math.round(rects.reference.height))}px`);
+      apply({ availableWidth, availableHeight }) {
         // Rounded down: content sized to the room never passes the edge by a part of a pixel.
         content.style.setProperty('--available-width', `${String(Math.max(0, Math.floor(availableWidth)))}px`);
         content.style.setProperty('--available-height', `${String(Math.max(0, Math.floor(availableHeight)))}px`);
@@ -277,6 +275,13 @@ function buildMiddleware(
     transformOriginMiddleware(arrowSize, getDirection, stretched),
     ...(options.hideWhenDetached ? [hide({ strategy: 'referenceHidden', ...detect })] : []),
   ];
+}
+
+/** Writes the size of the anchor before the measure: a content that is as wide as its anchor needs it to have its own size. */
+function writeAnchorSize({ style }: HTMLElement, anchor: Element | OverlayVirtualAnchor): void {
+  const { width, height } = anchor.getBoundingClientRect();
+  style.setProperty('--anchor-width', `${String(Math.round(width))}px`);
+  style.setProperty('--anchor-height', `${String(Math.round(height))}px`);
 }
 
 /** Takes the content out of flow before the first measure, without the size of an earlier `stretch`. */
@@ -360,6 +365,7 @@ export function startOverlayPosition(options: OverlayPositionOptions): () => voi
   let reported: { side: OverlaySide; align: OverlayAlign } | null = null;
 
   const update = (): void => {
+    writeAnchorSize(content, anchor);
     void computePosition(anchor, content, {
       strategy: 'fixed',
       placement: toFloatingPlacement(side, align),

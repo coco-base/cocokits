@@ -148,8 +148,10 @@ describe('startOverlayPosition', () => {
   });
 
   it('writes the measured geometry as unprefixed variables', () => {
+    anchor.getBoundingClientRect = () => new DOMRect(0, 0, 120.2, 40.4);
     start();
-    floating.apply?.({ availableHeight: 300.4, rects: { reference: { width: 120.2, height: 40.4 } } });
+    (floating.autoUpdate.mock.calls[0]?.[2] as () => void)();
+    floating.apply?.({ availableHeight: 300.4 });
     expect(content.style.getPropertyValue('--anchor-width')).toBe('120px');
     expect(content.style.getPropertyValue('--anchor-height')).toBe('40px');
     expect(content.style.getPropertyValue('--available-height')).toBe('300px');
@@ -278,8 +280,10 @@ describe('positioning options', () => {
   });
 
   it('rounds the available room down, so content sized by it never passes the edge', () => {
+    anchor.getBoundingClientRect = () => new DOMRect(0, 0, 120.6, 40);
     start();
-    floating.apply?.({ availableWidth: 300.6, availableHeight: 300.6, rects: { reference: { width: 120.6 } } });
+    (floating.autoUpdate.mock.calls[0]?.[2] as () => void)();
+    floating.apply?.({ availableWidth: 300.6, availableHeight: 300.6 });
     expect(content.style.getPropertyValue('--available-width')).toBe('300px');
     expect(content.style.getPropertyValue('--available-height')).toBe('300px');
     expect(content.style.getPropertyValue('--anchor-width')).toBe('121px');

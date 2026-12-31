@@ -8,6 +8,7 @@ const VIEW = { width: 400, height: 800 };
 let anchor: HTMLElement;
 let content: HTMLElement;
 let box: DOMRect;
+let wideAsAnchor: boolean;
 const stops: (() => void)[] = [];
 
 beforeEach(() => {
@@ -17,8 +18,13 @@ beforeEach(() => {
   content = document.createElement('div');
   document.body.append(anchor, content);
   anchor.getBoundingClientRect = () => box;
-  // jsdom has no layout: the content is 100 by 200, and as wide as the anchor with `stretch` above or below.
-  const width = (): number => (content.style.minWidth === 'var(--anchor-width)' ? box.width : 100);
+  // jsdom has no layout: the content is 100 by 200, and as wide as the anchor with `stretch` above or below. In the
+  // tests with `wideAsAnchor`, the theme makes it as wide as the anchor with the custom property.
+  wideAsAnchor = false;
+  const width = (): number => {
+    if (wideAsAnchor) return Math.max(100, Number.parseFloat(content.style.getPropertyValue('--anchor-width')) || 0);
+    return content.style.minWidth === 'var(--anchor-width)' ? box.width : 100;
+  };
   const height = (): number => (content.style.minHeight === 'var(--anchor-height)' ? box.height : 200);
   Object.defineProperty(content, 'offsetWidth', { get: width });
   Object.defineProperty(content, 'offsetHeight', { get: height });
@@ -58,6 +64,13 @@ describe.each<OverlaySide>(['left', 'right'])('side %s without room on the left 
     box = new DOMRect(20, 700, 360, 40);
     expect(await start({ side, align: 'start' })).toEqual(['top start']);
     expect(content.style.top).toBe('500px');
+  });
+
+  it('measures a list that is as wide as its anchor with that width', async () => {
+    // The own width of the list fits beside the anchor, the width of the anchor does not.
+    wideAsAnchor = true;
+    box = side === 'left' ? new DOMRect(8, 700, 236, 40) : new DOMRect(156, 700, 236, 40);
+    expect(await start({ side, align: 'start' })).toEqual(['top start']);
   });
 
   it('takes the one of below and above with the most room when none has enough', async () => {
