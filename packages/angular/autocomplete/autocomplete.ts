@@ -135,8 +135,8 @@ export interface CckAutocompleteSelectedEvent<V = string> {
 })
 export class CckAutocomplete<V = string> {
   /**
-   * A function that turns a value into the text the input shows. Use it when the values are objects. When not set, the text is `String(value)`. A typed text is its own text.
-   * @remarks A value you set yourself can be a typed text, for example from a saved form. The function can get that string. When it gives no text for it, the string itself is shown.
+   * A function that turns a value into the text the input shows. Use it when the values are objects. When not set, the text is `String(value)`.
+   * @remarks A typed text is its own text. A value you set yourself can be a typed text, for example from a saved form. The function can get that string. When it gives no text for it, the string itself is shown.
    * @remarks The text of a value never comes from the content of an option, so the input shows it while the list is closed.
    * @example
    * <cck-autocomplete #auto="cckAutocomplete" [displayWith]="dishName">...</cck-autocomplete>
@@ -147,8 +147,8 @@ export class CckAutocomplete<V = string> {
   readonly displayWith = input<((value: CckAutocompleteItem<V>) => string) | undefined>(undefined);
 
   /**
-   * Whether the value must be one of the options. By default a text that is no option is a value too. The value is then that text as a string, and it stays in the input. When not set, the config decides, then it is `false`.
-   * @remarks When the user leaves the input or presses Enter with no option highlighted, the typed text becomes the option with that text. Upper and lower case do not matter. When no option has the text, it stays as typed. With `multiple` it is added to the list.
+   * Whether the value must be one of the options. By default a text that is no option is a value too. When not set, the config decides, then it is `false`.
+   * @remarks A text that is no option is a string in the value, and it stays in the input. When the user leaves the input or presses Enter with no option highlighted, the typed text becomes the option with that text. Upper and lower case do not matter. When no option has the text, it stays as typed. With `multiple` it is added to the list.
    * @remarks With `requireSelection`, typing does not change the value. A list that closes without a choice puts the text of the value back in the input.
    * @cckSemantic autocomplete.requireSelection
    * @defaultValue false

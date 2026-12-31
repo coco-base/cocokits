@@ -4,6 +4,8 @@ export type { AutocompleteLabels, AutocompleteOptionConfig };
 
 /**
  * The value of an Autocomplete. A single one holds a `T`, or `null` for nothing. One with `multiple` holds a list of `T`.
+ *
+ * @remarks
  * A text the user typed is a value too, so a `string` joins the type unless `requireSelection` is `true`.
  *
  * @typeParam T - The type of the value of an option. The default is `string`.

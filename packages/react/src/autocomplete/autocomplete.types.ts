@@ -23,6 +23,8 @@ export type AutocompleteChangeDetails = ChangeDetails<AutocompleteChangeReason>;
 
 /**
  * The value of an Autocomplete. A single one holds a `T`, or `null` for nothing. One with `multiple` holds a list of `T`.
+ *
+ * @remarks
  * A text the user typed is a value too, so a `string` joins the type unless `requireSelection` is `true`.
  *
  * @typeParam T - The type of the value of an option. The default is `string`.
@@ -243,10 +245,10 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    */
   readonly isItemEqualToValue?: ((itemValue: T, value: T) => boolean) | undefined;
   /**
-   * A function that turns a value into the text of the input. The text of a value is never read from its option, because the options are not in the page while the list is closed. When not set, the text is `String(value)`. A typed text is its own text.
+   * A function that turns a value into the text of the input. The text of a value is never read from its option, because the options are not in the page while the list is closed. When not set, the text is `String(value)`.
    *
    * @remarks
-   * A value you set yourself can be a typed text, for example from a saved form. The function can get that string. When it gives no text for it, the string itself is shown.
+   * A typed text is its own text. A value you set yourself can be a typed text, for example from a saved form. The function can get that string. When it gives no text for it, the string itself is shown.
    *
    * @example
    * <Autocomplete.Root itemToStringLabel={(user) => user.name}>
