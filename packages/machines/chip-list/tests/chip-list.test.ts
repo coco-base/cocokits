@@ -224,6 +224,7 @@ describe('chipListMeta', () => {
       'Enter, Space | remove button',
       'Enter, Space | selectable chip',
       'Backspace | empty text box',
+      'Backspace | full list that has the focus itself',
       'Backspace, Delete | focused chip',
       'Tab, Shift+Tab | chip list',
       'The delimiter | text box, list not full',
