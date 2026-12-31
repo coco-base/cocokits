@@ -245,6 +245,8 @@ export interface PromptDialogEmits<
    * Emits once per open period, after the dialog has closed and the focus is back. The result is the value of the
    * field, or `undefined` when the user canceled. Setting `open` to `false` from outside gives `undefined`.
    *
+   * For a Select, Autocomplete or radio field, `null` means that the user chose nothing.
+   *
    * @example
    * <PromptDialog v-model:open="open" title="Rename" :field="field" @close="(name) => name !== undefined && rename(name)" />
    * @cckSemantic message-dialog.closed
@@ -280,6 +282,7 @@ export interface MessageDialogApi {
    * Opens a Prompt: one field with Cancel and Confirm.
    * @param options - The title and the field.
    * @returns A Promise of the value of the field, or `undefined` when the user canceled.
+   * For a Select, Autocomplete or radio field, `null` means that the user chose nothing.
    */
   prompt<F extends MessageDialogField<unknown>>(
     options: PromptDialogOptions<F>,

@@ -93,6 +93,8 @@ export abstract class CckMessageDialogTemplate<R> implements OnDestroy {
    * Emits the answer once after the dialog has closed and the focus is back.
    * @remarks A close without an answer gives `false` for a Confirm, and `undefined` for an Alert and a Prompt. This is
    * a navigation, the parent that sets `open` to false, or the template that leaves the page.
+   *
+   * For a Select, Autocomplete or radio field of a Prompt, `null` means that the user chose nothing.
    * @example
    * <ng-template cckConfirmDialog title="Delete?" description="Gone." [(open)]="asking" (closed)="onAnswer($event)" />
    * <!-- In the class: onAnswer(confirmed: boolean) { if (confirmed) this.remove(); } -->
@@ -248,7 +250,8 @@ export class CckConfirmDialog extends CckMessageDialogTemplate<boolean> {
 
 /**
  * A dialog with one field, a Cancel button and a Confirm button, written in a template. `closed` carries the value of
- * the field, or `undefined` when the dialog was canceled.
+ * the field, or `undefined` when the dialog was canceled. For a Select, Autocomplete or radio field, `null` means that
+ * the user chose nothing.
  *
  * @typeParam F - The field; the answer type follows its `type`, `multiple` and `options`.
  * @example

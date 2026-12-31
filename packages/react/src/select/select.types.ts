@@ -106,7 +106,7 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
    */
   readonly value?: SelectValueOf<T, M> | undefined;
   /**
-   * The start value of a Select that you do not control with `value`.
+   * The start value of a Select that you do not control with `value`. `null` starts with nothing chosen.
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
    * @defaultValue null (an empty list with `multiple`)
@@ -162,7 +162,7 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
    * Whether the user can choose more than one item. The value is then a list, in the order of the choices. Choosing an item adds it or removes it, and the list stays open.
    *
    * @example
-   * const [dishes, setDishes] = useState<string[]>(['Cake']);
+   * const [dishes, setDishes] = useState<readonly string[]>(['Cake']);
    * <Select.Root multiple value={dishes} onValueChange={setDishes}>
    *   ...
    * </Select.Root>

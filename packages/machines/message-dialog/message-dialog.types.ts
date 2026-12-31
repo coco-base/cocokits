@@ -75,7 +75,10 @@ export type MessageDialogField<T = string> =
 
 type OptionValue<F> = F extends { readonly options: readonly MessageDialogOption<infer T>[] } ? T : never;
 
-/** The value a confirmed Prompt gives for the field `F`, read from its `type`, `multiple` and `options`. */
+/**
+ * The value a confirmed Prompt gives for the field `F`, read from its `type`, `multiple` and `options`. For a Select,
+ * Autocomplete or radio field, `null` means that the user chose nothing.
+ */
 export type MessageDialogFieldValue<F> = F extends { readonly type: 'input' | 'textarea' }
   ? string
   : F extends { readonly type: 'checkbox' }
