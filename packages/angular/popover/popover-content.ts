@@ -43,14 +43,14 @@ export class CckPopoverContent {
   private readonly config = injectPopoverConfig();
 
   /**
-   * The side of the trigger where the content prefers to open. `start` and `end` follow the text direction. The content opens on the other side when there is no room.
+   * The side of the trigger where the content prefers to open. `left` and `right` are the same in a right-to-left app. The content opens on the other side when there is no room.
    * @defaultValue 'bottom'
    * @remarks The Popover config can change the default; it is read once, when the content is created.
    */
   readonly side = input<OverlaySide>(this.config().side);
 
   /**
-   * How the content lines up with the edge of the trigger.
+   * How the content lines up with the edge of the trigger. It moves the popup, not its text.
    * @defaultValue 'center'
    * @remarks The Popover config can change the default; it is read once, when the content is created.
    */
@@ -63,7 +63,7 @@ export class CckPopoverContent {
   readonly sideOffset = input<number | undefined>(undefined);
 
   /**
-   * How far, in px, the content moves along the edge of the trigger, away from the aligned edge. It has no effect with `align="center"`. When not set, the content is not moved.
+   * How far, in px, the content moves along the edge of the trigger, away from the aligned edge. It has no effect with `align="center"` and `align="stretch"`. When not set, the content is not moved.
    * @defaultValue 0
    */
   readonly alignOffset = input<number | undefined>(undefined);

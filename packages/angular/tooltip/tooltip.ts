@@ -153,7 +153,7 @@ export class CckTooltip {
   readonly disabled = input(false, { alias: 'cckTooltipDisabled', transform: booleanAttribute });
 
   /**
-   * The side of the trigger where the tooltip prefers to open. `start` and `end` follow the text direction. The tooltip opens on the other side when there is no room.
+   * The side of the trigger where the tooltip prefers to open. `left` and `right` are the same in a right-to-left app. The tooltip opens on the other side when there is no room.
    * @defaultValue 'top', from the Tooltip config
    * @remarks In the rich form, set `side` on the `cck-tooltip-content`.
    * @cckSemantic none
@@ -163,7 +163,7 @@ export class CckTooltip {
   readonly side = input<TooltipSide | undefined>(undefined, { alias: 'cckTooltipSide' });
 
   /**
-   * How the tooltip lines up with the edge of the trigger.
+   * How the tooltip lines up with the edge of the trigger. It moves the popup, not its text.
    * @defaultValue 'center', from the Tooltip config
    * @remarks In the rich form, set `align` on the `cck-tooltip-content`.
    * @cckSemantic none

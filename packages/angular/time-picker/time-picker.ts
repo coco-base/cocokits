@@ -247,7 +247,7 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   readonly side = input<OverlaySide>('bottom');
 
   /**
-   * How the list lines up with the field along its edge.
+   * How the list lines up with the field along its edge. It moves the popup, not its text.
    * @defaultValue 'start'
    * @cckSemantic time-picker.content.align
    */

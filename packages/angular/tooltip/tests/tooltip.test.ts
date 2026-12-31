@@ -33,7 +33,7 @@ class Host {
   readonly delay = signal(700);
   readonly closeDelay = signal(0);
   readonly disabled = signal(false);
-  readonly side = signal<'top' | 'bottom' | 'start' | 'end'>('top');
+  readonly side = signal<'top' | 'bottom' | 'left' | 'right'>('top');
   readonly align = signal<'start' | 'center' | 'end'>('center');
 }
 

@@ -26,7 +26,7 @@ const SHARE = `
 @Component({ imports, template: SHARE })
 class Host {
   readonly open = signal(false);
-  readonly side = signal<'top' | 'bottom' | 'start' | 'end'>('bottom');
+  readonly side = signal<'top' | 'bottom' | 'left' | 'right'>('bottom');
   readonly align = signal<'start' | 'center' | 'end'>('center');
   readonly details: (PopoverChangeDetails & { value: boolean })[] = [];
 }
@@ -392,19 +392,19 @@ describe('Popover', () => {
   });
 
   describe('RTL', () => {
-    it('resolves start to the right side in a right-to-left subtree: data-side stays logical', async () => {
+    it('keeps the left side in a right-to-left subtree', async () => {
       const user = userEvent.setup();
       await render(
         `<div cckDir dir="rtl">
           <button [cckPopoverTriggerFor]="popover">Open</button>
-          <ng-template #popover><cck-popover-content aria-label="L" side="start"><button>x</button></cck-popover-content></ng-template>
+          <ng-template #popover><cck-popover-content aria-label="L" side="left"><button>x</button></cck-popover-content></ng-template>
         </div>`,
         { imports },
       );
       await user.click(screen.getByRole('button', { name: 'Open' }));
       const dialog = await screen.findByRole('dialog');
       expect(dialog.closest('[popover="manual"]')?.getAttribute('dir')).toBe('rtl');
-      expect(dialog.getAttribute('data-side')).toBe('start');
+      expect(dialog.getAttribute('data-side')).toBe('left');
     });
   });
 

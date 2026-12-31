@@ -269,7 +269,7 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
   readonly side = input<PopoverSide | undefined>(undefined);
 
   /**
-   * How the popup lines up with the edge of the picker.
+   * How the popup lines up with the edge of the picker. It moves the popup, not its text.
    * @example
    * <cck-date-picker align="end" aria-label="Birthday" />
    * @cckSemantic date-picker.content.align

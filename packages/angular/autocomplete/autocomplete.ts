@@ -200,14 +200,14 @@ export class CckAutocomplete<V = string> {
   readonly labels = input<Partial<AutocompleteLabels> | undefined>(undefined);
 
   /**
-   * The side of the input where the list prefers to open. `start` and `end` follow the text direction. The list opens on the other side when there is no room.
+   * The side of the input where the list prefers to open. `left` and `right` are the same in a right-to-left app. The list opens on the other side when there is no room.
    * @cckSemantic autocomplete.content.side
    * @defaultValue 'bottom'
    */
   readonly side = input<OverlaySide>('bottom');
 
   /**
-   * How the list lines up with the edge of the input, or of its form field.
+   * How the list lines up with the edge of the input, or of its form field. It moves the popup, not its text.
    * @cckSemantic autocomplete.content.align
    * @defaultValue 'start'
    */

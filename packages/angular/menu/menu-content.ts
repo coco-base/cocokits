@@ -36,7 +36,7 @@ export abstract class CckMenuContentBase {
   readonly sideOffset = input<number | undefined>(undefined);
 
   /**
-   * How far, in px, the content moves along the edge of the trigger, away from the aligned edge. It has no effect with `align="center"`. When not set, the content is not moved.
+   * How far, in px, the content moves along the edge of the trigger, away from the aligned edge. It has no effect with `align="center"` and `align="stretch"`. When not set, the content is not moved.
    * @cckSemantic none
    * @cckParity Not available in every framework.
    */
@@ -116,13 +116,13 @@ export abstract class CckMenuContentBase {
 })
 export class CckMenuContent extends CckMenuContentBase {
   /**
-   * The side of the trigger where the content prefers to open. `start` and `end` follow the text direction. The content opens on the other side when there is no room.
+   * The side of the trigger where the content prefers to open. `left` and `right` are the same in a right-to-left app. The content opens on the other side when there is no room.
    * @defaultValue 'bottom'
    */
   readonly side = input<OverlaySide>('bottom');
 
   /**
-   * How the content lines up with the edge of the trigger.
+   * How the content lines up with the edge of the trigger. It moves the popup, not its text.
    * @defaultValue 'start'
    */
   readonly align = input<OverlayAlign>('start');

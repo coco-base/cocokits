@@ -8,7 +8,8 @@ import { stubOverlayApis } from './overlay-stubs';
 
 const start = vi.hoisted(() => vi.fn());
 const placement = vi.hoisted(() => ({
-  flip: undefined as undefined | { side: 'top' | 'bottom' | 'start' | 'end'; align: 'start' | 'center' | 'end' },
+  flip: undefined as
+    undefined | { side: 'top' | 'bottom' | 'left' | 'right'; align: 'start' | 'center' | 'end' | 'stretch' },
 }));
 vi.mock('@cocokits/cdk/positioning', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@cocokits/cdk/positioning')>();
@@ -37,8 +38,8 @@ vi.mock('@cocokits/cdk/positioning', async (importOriginal) => {
   `,
 })
 class Host {
-  readonly side = signal<'top' | 'bottom' | 'start' | 'end'>('bottom');
-  readonly align = signal<'start' | 'center' | 'end'>('start');
+  readonly side = signal<'top' | 'bottom' | 'left' | 'right'>('bottom');
+  readonly align = signal<'start' | 'center' | 'end' | 'stretch'>('start');
   readonly dir = signal<'ltr' | 'rtl'>('ltr');
 }
 
@@ -79,16 +80,28 @@ describe('Menu placement', () => {
     expect(menu.getAttribute('data-align')).toBe('end');
   });
 
-  it('gives the positioning module the direction of the trigger ancestors, so start and end follow dir', async () => {
+  it('gives the positioning module the direction of the trigger ancestors, and leaves the side alone', async () => {
     const { fixture } = await render(Host);
-    fixture.componentInstance.side.set('start');
+    fixture.componentInstance.side.set('left');
     fixture.componentInstance.dir.set('rtl');
     await fixture.whenStable();
     await screen.findByRole('menu');
     const options = start.mock.lastCall?.[0] as { getDirection: () => string; side: string };
-    expect(options.side).toBe('start');
+    expect(options.side).toBe('left');
     expect(options.getDirection()).toBe('rtl');
     expect(screen.getByRole('menu').closest('[popover]')?.getAttribute('dir')).toBe('rtl');
+  });
+
+  it('makes the content as wide as the trigger with align stretch', async () => {
+    const { fixture } = await render(Host);
+    fixture.componentInstance.align.set('stretch');
+    await fixture.whenStable();
+    const menu = await screen.findByRole('menu');
+    await waitFor(() => {
+      expect(menu.style.minWidth).toBe('var(--anchor-width)');
+    });
+    expect(menu.style.maxWidth).toBe('var(--anchor-width)');
+    expect(menu.getAttribute('data-align')).toBe('stretch');
   });
 
   it('has the class and the theme attributes of the content when the positioning module starts', async () => {
@@ -98,6 +111,37 @@ describe('Menu placement', () => {
     for (const [options] of start.mock.calls as [{ getContent: () => HTMLElement }][]) {
       expect(options.getContent().classList.contains(menuAnatomy.classes.content)).toBe(true);
     }
+  });
+});
+
+describe('Submenu placement', () => {
+  beforeEach(() => {
+    start.mockClear();
+    placement.flip = undefined;
+    stubOverlayApis();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    { dir: 'ltr', side: 'right', opposite: 'left' },
+    { dir: 'rtl', side: 'left', opposite: 'right' },
+  ] as const)('opens at the end side and says $side in data-side ($dir)', async ({ dir, side, opposite }) => {
+    placement.flip = { side: 'bottom', align: 'start' };
+    await render(
+      `<div cckDir dir="${dir}"><button [cckMenuTriggerFor]="menu" [open]="true">Actions</button>
+        <ng-template #menu><cck-menu-content>
+          <cck-menu-sub-trigger [cckMenuTriggerFor]="sub" [open]="true">Share</cck-menu-sub-trigger>
+          <ng-template #sub><cck-menu-sub-content><cck-menu-item>Email</cck-menu-item></cck-menu-sub-content></ng-template>
+        </cck-menu-content></ng-template></div>`,
+      { imports: [...CckMenuImports, CckDir] },
+    );
+    const sub = await screen.findByRole('menu', { name: 'Share' });
+    await waitFor(() => {
+      expect(start.mock.lastCall?.[0]).toMatchObject({ side: 'bottom', fallbackSides: [opposite, 'top'] });
+    });
+    expect(sub.getAttribute('data-side')).toBe(side);
   });
 });
 

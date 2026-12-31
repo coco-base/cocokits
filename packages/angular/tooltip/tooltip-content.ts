@@ -36,13 +36,13 @@ import { injectCckTooltip } from './tooltip';
 })
 export class CckTooltipContent {
   /**
-   * The side of the trigger where the content prefers to open. `start` and `end` follow the text direction. The content opens on the other side when there is no room.
+   * The side of the trigger where the content prefers to open. `left` and `right` are the same in a right-to-left app. The content opens on the other side when there is no room.
    * @defaultValue 'top'
    */
   readonly side = input<OverlaySide>('top');
 
   /**
-   * How the content lines up with the edge of the trigger.
+   * How the content lines up with the edge of the trigger. It moves the popup, not its text.
    * @defaultValue 'center'
    */
   readonly align = input<OverlayAlign>('center');
