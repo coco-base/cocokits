@@ -112,6 +112,16 @@ describe('defineThemeConfig types', () => {
     });
   });
 
+  it('rejects the data loading fact name in attrName', () => {
+    defineThemeConfig({
+      name: 'bad',
+      components: {
+        // @ts-expect-error `loading` is a reserved base name
+        button: { x: { attrName: 'loading', values: ['a'], default: null } },
+      },
+    });
+  });
+
   it('rejects the form state fact names in attrName', () => {
     defineThemeConfig({
       name: 'bad',
