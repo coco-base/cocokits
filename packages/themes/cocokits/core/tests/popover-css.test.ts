@@ -54,9 +54,14 @@ describe('popover output', () => {
     expect(outsideReducedMotion(css)).not.toMatch(/animation:|transition/);
   });
 
-  it('mirrors the inline slide in right-to-left on the part itself', () => {
-    expect(css).toContain('[data-side=start]:dir(rtl)');
-    expect(css).toContain('[data-side=end]:dir(rtl)');
+  it('slides from the physical side, the same in right-to-left', () => {
+    expect(declarationsOf(css, '.cck-popover__content[data-side=left]')).toContain(
+      '--cck-popover-slide-x: var(--cck-popover-motion-distance)',
+    );
+    expect(declarationsOf(css, '.cck-popover__content[data-side=right]')).toContain(
+      '--cck-popover-slide-x: calc(-1 * var(--cck-popover-motion-distance))',
+    );
+    expect(css).not.toMatch(/data-side=(left|right|start|end)\]:dir/);
   });
 
   it('is CanvasText with a Highlight ring in forced colors', () => {

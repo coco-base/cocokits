@@ -49,9 +49,14 @@ describe('tooltip output', () => {
     expect(outside).not.toMatch(/animation:/);
   });
 
-  it('mirrors the inline slide in right-to-left on the part itself', () => {
-    expect(css).toContain('[data-side=start]:dir(rtl)');
-    expect(css).toContain('[data-side=end]:dir(rtl)');
+  it('slides from the physical side, the same in right-to-left', () => {
+    expect(declarationsOf(css, '.cck-tooltip__content[data-side=left]')).toContain(
+      '--cck-tooltip-slide-x: var(--cck-tooltip-motion-distance)',
+    );
+    expect(declarationsOf(css, '.cck-tooltip__content[data-side=right]')).toContain(
+      '--cck-tooltip-slide-x: calc(-1 * var(--cck-tooltip-motion-distance))',
+    );
+    expect(css).not.toMatch(/data-side=(left|right|start|end)\]:dir/);
   });
 
   it('is Canvas and CanvasText with a border in forced colors', () => {
