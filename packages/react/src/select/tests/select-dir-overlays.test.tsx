@@ -7,7 +7,8 @@ import { DirectionProvider } from '@cocokits/react-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Dialog } from '../../dialog';
 import { Popover } from '../../popover';
-import { active, ANCHOR_BOX, Dishes, gone, nextTask, Opt, stubLayout, stubTopLayer, trigger } from './fixtures';
+import { ANCHOR_BOX, stubLayout } from '../../internal/tests/stub-layout';
+import { active, Dishes, gone, nextTask, Opt, stubTopLayer, trigger } from './fixtures';
 
 const { classes } = selectAnatomy;
 

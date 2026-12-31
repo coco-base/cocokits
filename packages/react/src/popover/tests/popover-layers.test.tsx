@@ -8,7 +8,7 @@ import { Dialog } from '../../dialog';
 import { Menu } from '../../menu';
 import { Tooltip } from '../../tooltip';
 import { Popover } from '../index';
-import { stubLayout } from '../../select/tests/fixtures';
+import { stubLayout } from '../../internal/tests/stub-layout';
 import { button, nextFrame, popover, stubTopLayer } from './fixtures';
 
 beforeEach(stubTopLayer);

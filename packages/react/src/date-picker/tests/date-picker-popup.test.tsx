@@ -5,7 +5,7 @@ import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigProvider, type ConfigProviderProps } from '@cocokits/react-core';
 import { DatePicker, DateRangePicker, type DatePickerContentProps } from '../index';
-import { stubLayout } from '../../select/tests/fixtures';
+import { stubLayout } from '../../internal/tests/stub-layout';
 import { content, dayButton, frames, must, Picker, root, segment, stubTopLayer, trigger } from './fixtures';
 
 beforeEach(() => {
