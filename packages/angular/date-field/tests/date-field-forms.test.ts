@@ -116,6 +116,33 @@ describe('Date field in a real form', () => {
     expect(last?.value).toEqual(new Date(2026, 11, 5));
   });
 
+  it('restores the mount value on a native reset without a name, and reports it once', async () => {
+    const onChange = vi.fn<(details: DateFieldChangeDetails) => void>();
+    const { container } = await render(
+      `<form><cck-date-field aria-label="Day" locale="en-US" [value]="value" (valueChangeDetails)="onChange($event)" /></form>`,
+      { imports, componentProperties: { value: new Date(2026, 11, 5), onChange } },
+    );
+    segment('day').focus();
+    await userEvent.keyboard('{ArrowUp}');
+    onChange.mockClear();
+    must(container.querySelector('form')).reset();
+    await waitFor(() => {
+      expect(segment('day').textContent).toBe('5');
+    });
+    expect(onChange.mock.calls).toMatchObject([[{ value: new Date(2026, 11, 5), reason: 'form-reset' }]]);
+  });
+
+  it('keeps the value in the form after a reset that changes nothing', async () => {
+    const { container } = await render(
+      `<form><cck-date-field aria-label="Day" locale="en-US" name="day" [value]="value" /></form>`,
+      { imports, componentProperties: { value: new Date(2026, 11, 5) } },
+    );
+    const form = must(container.querySelector('form'));
+    form.reset();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(new FormData(form).get('day')).toBe('2026-12-05');
+  });
+
   it('is disabled by a disabling fieldset and sends nothing', async () => {
     const handler = onSubmit();
     const { container } = await render(

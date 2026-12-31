@@ -99,6 +99,8 @@ export class CckFieldSegment {
     '[attr.form]': 'props().form ?? null',
     '[attr.required]': 'props().required ? "" : null',
     '[attr.disabled]': 'props().disabled ? "" : null',
+    // A form reset gives the input the value of its attribute.
+    '[attr.value]': 'text()',
     '[value]': 'text()',
     '(invalid)': 'field._onHiddenInvalid($event)',
   },

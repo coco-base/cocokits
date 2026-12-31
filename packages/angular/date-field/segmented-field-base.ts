@@ -11,13 +11,13 @@ import {
   model,
   output,
   untracked,
-  viewChild,
   type Signal,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { IdGenerator, checkNameWhenAttached, injectFormParticipation, injectLocale } from '@cocokits/angular-core';
 import { coerceDate } from '@cocokits/cdk/date';
 import { createFocusVisit, deepActiveElement, focusOnPress, leaveOnEmptyPress } from '@cocokits/cdk/focus';
+import { findFormOwner } from '@cocokits/cdk/form-control';
 import { handleHiddenInputInvalid, hiddenInputEntries, CckFormControlBase } from '@cocokits/angular/form-control';
 import {
   createSegmentedFieldState,
@@ -36,7 +36,6 @@ import {
   type SegmentedFieldState,
 } from '@cocokits/machines/date-field';
 import type { ValueChangeDetails } from '@cocokits/shared';
-import { CckFieldHiddenInput } from './field-segment';
 import { asBound, sameTime, toShownState, toSyncedState, warnWithoutName } from './segmented-field-helpers';
 import { settleWhenEnabled } from './settle-when-enabled';
 import type { SegmentedFieldHiddenProps, SegmentedFieldHost } from './segmented-field-host';
@@ -90,7 +89,6 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   private readonly renderer = inject(Renderer2);
   private readonly idGenerator = inject(IdGenerator);
   private readonly appLocale = injectLocale();
-  private readonly hiddenInput = viewChild(CckFieldHiddenInput, { read: ElementRef<HTMLInputElement> });
   private readonly inside = new Set<Element>();
   private readonly visit = createFocusVisit();
   private mountValue: Date | null = null;
@@ -269,8 +267,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
   protected readonly hiddenEntries = computed(() => hiddenInputEntries(this.parts().formInput, false));
 
   protected readonly participation = injectFormParticipation({
-    element: () => this.hiddenInput()?.nativeElement as HTMLInputElement | undefined,
-    getValue: () => this.parts().formInput.values[0] ?? '',
+    getForm: () => this.formOwner(),
     onReset: (event) => {
       this.onNativeReset(event);
     },
@@ -329,6 +326,9 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
     super.reset();
     this.showValueAgain();
   }
+
+  /** The form whose reset and submit the field follows, also without a `name`. */
+  protected readonly formOwner = (): HTMLFormElement | null => findFormOwner(this.element, this.form());
 
   /** Called for each `edge` effect of the engine: focus stayed because no segment lies further on. A block with two fields moves it. */
   protected handleEdge(edge: SegmentedFieldEdge): void;

@@ -31,6 +31,7 @@ import { handleHiddenInputInvalid } from '@cocokits/angular/form-control';
 import { CckPopover } from '@cocokits/angular/popover';
 import type { DateRange } from '@cocokits/cdk/date';
 import { createFocusVisit, deepActiveElement, focusOnPress } from '@cocokits/cdk/focus';
+import { findFormOwner } from '@cocokits/cdk/form-control';
 import type { SegmentedFieldContext, SegmentedFieldEdge } from '@cocokits/machines/date-field';
 import {
   createRangeDraft,
@@ -104,7 +105,6 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   private readonly popover = viewChild(CckPopover);
   private readonly calendar = viewChild<{ focus(): void }>('calendar');
   private readonly fields = viewChildren(CckDatePickerField);
-  private readonly hiddenElements = viewChildren<string, ElementRef<HTMLInputElement>>('hidden', { read: ElementRef });
   private readonly visit = createFocusVisit();
   private mountValue: DatePickerValue = null;
 
@@ -241,8 +241,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   );
 
   protected readonly participation = injectFormParticipation({
-    element: () => this.hiddenElements()[0]?.nativeElement,
-    getValue: () => this.hiddenInputs()[0]?.text ?? '',
+    getForm: () => findFormOwner(this.element, this.form()),
     onReset: (event) => {
       this.onNativeReset(event);
     },
