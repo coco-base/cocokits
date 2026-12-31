@@ -4,6 +4,7 @@ import { cleanup, screen } from '@testing-library/vue';
 import { defineComponent, h, onMounted, ref, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideDirection } from '@cocokits/vue-core';
+import { stubLayout } from '../../internal/tests/stub-layout';
 import { DialogContent, DialogRoot, DialogTrigger } from '../../dialog';
 import { stubOverlayBrowser as stubDialogBrowser } from '../../internal/tests/stub-overlay-browser';
 import { MenuContent, MenuRoot, MenuTrigger } from '../../menu';
@@ -81,6 +82,7 @@ describe('Tooltip over a Popover', () => {
 
 describe('Popover direction', () => {
   it('follows a dir change on the page while open', async () => {
+    stubLayout(() => document.querySelector('.cck-popover__trigger'));
     const dir = ref<'ltr' | 'rtl'>('ltr');
     const Page = defineComponent({
       setup() {

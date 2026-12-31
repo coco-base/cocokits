@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigProvider, type ConfigProviderProps } from '@cocokits/react-core';
 import { DatePicker, DateRangePicker, type DatePickerContentProps } from '../index';
+import { stubLayout } from '../../select/tests/fixtures';
 import { content, dayButton, frames, must, Picker, root, segment, stubTopLayer, trigger } from './fixtures';
 
 beforeEach(() => {
@@ -93,6 +94,7 @@ describe.each(pickers)('$name side of the popup', ({ parts: { Root, Field, Trigg
     { name: 'without both it is bottom', popover: {}, side: 'bottom' },
     { name: 'a config align does not move it from start', popover: { align: 'end' }, side: 'bottom' },
   ])('$name', async ({ popover, own, side }) => {
+    stubLayout(root);
     const popup = await open(popover, own);
     expect(popup.dataset.side).toBe(side);
     expect(popup.dataset.align).toBe('start');

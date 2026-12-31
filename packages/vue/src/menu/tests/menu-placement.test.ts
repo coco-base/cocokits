@@ -29,6 +29,7 @@ describe('Menu placement', () => {
     ['left', 'start'],
     ['bottom', 'stretch'],
   ] as const)('renders the requested side %s and alignment %s', async (side, align) => {
+    stubLayout(trigger);
     mountView(menuView({ rootProps: { defaultOpen: true }, contentProps: { side, align } }));
     await settle();
     expect(menu()?.getAttribute('data-side')).toBe(side);

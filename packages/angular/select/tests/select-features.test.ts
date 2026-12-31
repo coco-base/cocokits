@@ -8,7 +8,7 @@ import { selectAnatomy } from '@cocokits/machines/select';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckSelectImports, type CckSelectChange } from '../index';
 import { gone, must, trigger } from './helpers';
-import { stubOverlayApis } from './overlay-stubs';
+import { stubLayout, stubOverlayApis } from './overlay-stubs';
 
 const imports = [...CckSelectImports, ...CckPopoverImports, ...CckDialogImports, CckDir];
 const { classes } = selectAnatomy;
@@ -281,6 +281,7 @@ describe('Select features', () => {
 
   describe('right to left', () => {
     it('keeps the physical side, and leaves the vertical keys alone', async () => {
+      stubLayout(trigger);
       const user = userEvent.setup();
       await render(
         `<div cckDir dir="rtl"><cck-select aria-label="Dish" side="left">

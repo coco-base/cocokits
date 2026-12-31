@@ -8,6 +8,7 @@ import { Dialog } from '../../dialog';
 import { Menu } from '../../menu';
 import { Tooltip } from '../../tooltip';
 import { Popover } from '../index';
+import { stubLayout } from '../../select/tests/fixtures';
 import { button, nextFrame, popover, stubTopLayer } from './fixtures';
 
 beforeEach(stubTopLayer);
@@ -165,6 +166,7 @@ describe('Popover with a child that focuses itself, inside another overlay', () 
 
 describe('Popover direction', () => {
   it('follows a dir change on the page while open', async () => {
+    stubLayout(() => document.querySelector('.cck-popover__trigger'));
     function Page(): ReactElement {
       const [dir, setDir] = useState<'ltr' | 'rtl'>('ltr');
       return (

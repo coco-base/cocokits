@@ -5,7 +5,7 @@ import { CckDir } from '@cocokits/angular-core';
 import { popoverAnatomy } from '@cocokits/machines/popover';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckPopoverImports, type PopoverChangeDetails } from '../index';
-import { stubOverlayApis } from './overlay-stubs';
+import { stubOverlayApis, stubLayout } from './overlay-stubs';
 import { frame, trigger } from './queries';
 
 const imports = [...CckPopoverImports, CckDir];
@@ -393,6 +393,7 @@ describe('Popover', () => {
 
   describe('RTL', () => {
     it('keeps the left side in a right-to-left subtree', async () => {
+      stubLayout(() => document.querySelector('.cck-popover__trigger'));
       const user = userEvent.setup();
       await render(
         `<div cckDir dir="rtl">

@@ -16,7 +16,7 @@ import { CckDialogImports } from '@cocokits/angular/dialog';
 import { CckMenuImports } from '@cocokits/angular/menu';
 import { CckTooltip, CckTooltipImports } from '@cocokits/angular/tooltip';
 import { CckPopoverImports, type PopoverChangeDetails } from '../index';
-import { stubOverlayApis } from './overlay-stubs';
+import { stubOverlayApis, stubLayout } from './overlay-stubs';
 
 const imports = [...CckPopoverImports, ...CckTooltipImports, CckDir];
 
@@ -118,6 +118,7 @@ class Flip {
 
 describe('Popover direction', () => {
   it('follows a dir change on the page while open', async () => {
+    stubLayout(() => document.querySelector('.cck-popover__trigger'));
     const user = userEvent.setup();
     await render(Flip);
     const content = await screen.findByRole('dialog', { name: 'Share link' });

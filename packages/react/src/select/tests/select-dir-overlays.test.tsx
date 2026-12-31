@@ -23,6 +23,7 @@ afterEach(() => {
 
 describe('Select right to left', () => {
   it('keeps the physical side, and leaves the vertical keys alone', async () => {
+    stubLayout(() => document.querySelector('[role="combobox"]'));
     const user = userEvent.setup();
     render(
       <DirectionProvider dir="rtl">
@@ -55,6 +56,7 @@ describe('Select dir', () => {
   );
 
   it('renders only the own dir on the root and reaches the portaled list', async () => {
+    stubLayout(() => document.querySelector('[role="combobox"]'));
     const user = userEvent.setup();
     const { container } = render(dishes('rtl'));
     expect(container.querySelector(`.${classes.root}`)?.getAttribute('dir')).toBe('rtl');

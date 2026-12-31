@@ -3,6 +3,7 @@ import { cleanup, screen } from '@testing-library/vue';
 import { h, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideConfig } from '@cocokits/vue-core';
+import { stubLayout } from '../../internal/tests/stub-layout';
 import { providing } from '../../internal/tests/config-levels';
 import { TooltipContent, TooltipProvider, TooltipRoot, TooltipTrigger } from '../index';
 import { elapse, isOpen, mountView, setup, shownContent, stubOverlayBrowser, tooltipView, trigger } from './fixtures';
@@ -200,6 +201,7 @@ describe('Tooltip side and align levels (Content prop, app-wide, default; no pro
       options: { app: { align: 'end' }, content: { align: 'start' } },
     },
   ])('reads $expected for $key at the $level level', async ({ key, expected, options }) => {
+    stubLayout(() => document.querySelector('.cck-tooltip__trigger'));
     mountView(tree({ ...options, root: { open: true } }));
     await elapse(0);
     expect(shownContent().getAttribute(`data-${key}`)).toBe(expected);

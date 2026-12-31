@@ -35,3 +35,25 @@ export function stubOverlayApis(): ReturnType<typeof vi.fn> {
   Element.prototype.scrollIntoView = scrollIntoView;
   return scrollIntoView;
 }
+
+/**
+ * jsdom has no layout: gives the anchor a box with room on every side of a 1000 by 800 px viewport, and every other
+ * element 50 by 40 px. `vi.restoreAllMocks()` undoes the spies.
+ *
+ * @param anchor - Finds the anchor of the overlay.
+ */
+export function stubLayout(anchor: () => Element | null): void {
+  const boxOf = (element: Element): DOMRect =>
+    element === anchor() ? new DOMRect(300, 300, 100, 20) : new DOMRect(0, 0, 50, 40);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    return boxOf(this);
+  });
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+    return boxOf(this).width;
+  });
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return boxOf(this).height;
+  });
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(1000);
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(800);
+}

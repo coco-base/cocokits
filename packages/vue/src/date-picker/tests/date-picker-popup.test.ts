@@ -4,6 +4,7 @@ import { cleanup } from '@testing-library/vue';
 import { h, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideConfig } from '@cocokits/vue-core';
+import { stubLayout } from '../../internal/tests/stub-layout';
 import { providing } from '../../internal/tests/config-levels';
 import type { PopoverConfig } from '../../popover';
 import { DatePickerContent, DatePickerField, DatePickerTrigger, type DateRange } from '../index';
@@ -75,6 +76,7 @@ describe.each(kinds)('the popup of a $kind', ({ make, ends, value }) => {
   });
 
   it('opens on its own side, which wins over the Popover config', async () => {
+    stubLayout(() => document.querySelector('.cck-date-picker'));
     await open(inConfig({ side: 'top' }, { side: 'right' }));
     expect(placed()).toEqual(['right', 'start']);
   });

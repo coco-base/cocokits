@@ -5,6 +5,7 @@ import { h, nextTick, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { selectAnatomy } from '@cocokits/machines/select';
 import { provideDirection } from '@cocokits/vue-core';
+import { stubLayout } from '../../internal/tests/stub-layout';
 import { DialogClose, DialogContent, DialogRoot, DialogTrigger } from '../../dialog';
 import { PopoverContent, PopoverRoot, PopoverTrigger } from '../../popover';
 import { SelectGroup, SelectLabel, SelectSeparator } from '../index';
@@ -413,6 +414,7 @@ describe('Select dynamic items', () => {
 
 describe('Select right to left', () => {
   it('keeps the physical side, and leaves the vertical keys alone', async () => {
+    stubLayout(() => document.querySelector('[role="combobox"]'));
     const user = userEvent.setup();
     mountView(() => {
       provideDirection('rtl');

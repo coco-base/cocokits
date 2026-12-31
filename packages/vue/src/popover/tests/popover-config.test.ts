@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, screen } from '@testing-library/vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stubLayout } from '../../internal/tests/stub-layout';
 import { LEVELS, setAt, withLevels, type Expected, type LevelValues } from '../../internal/tests/config-levels';
 import { providePopoverConfig, type PopoverConfig } from '../index';
 import { mountView, popoverView, settle, stubOverlayBrowser } from './fixtures';
@@ -35,6 +36,7 @@ const cases: readonly KeyCase[] = [
 describe('Popover config levels (read by the content)', () => {
   describe.each(cases)('$key', ({ key, values, expected }) => {
     it.each(LEVELS)('reads the value of the %s level', async (level) => {
+      stubLayout(() => document.querySelector('.cck-popover__trigger'));
       const set = setAt(level, values);
       const contentProps = set.instance === undefined ? {} : { [key]: set.instance };
       mountView(
