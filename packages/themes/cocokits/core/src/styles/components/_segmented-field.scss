@@ -102,6 +102,9 @@
     // The pointer target of a segment is 24px each way at least (WCAG 2.5.8).
     min-block-size: var(#{$token}-segment-min-size);
     min-inline-size: var(#{$token}-segment-min-size);
+    // The line is lower than the target, so the rest of the height is split evenly above and below it. The line
+    // height is a ratio, so it takes the font size of the segment (`1em`).
+    padding-block: max(0px, (var(#{$token}-segment-min-size) - var(#{$token}-line-height) * 1em) / 2);
     padding-inline: var(#{$token}-segment-padding-inline);
     text-align: center;
     border-radius: var(#{$token}-segment-radius);

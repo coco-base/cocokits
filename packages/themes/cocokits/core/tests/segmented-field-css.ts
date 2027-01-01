@@ -117,6 +117,12 @@ export function describeSegmentedFieldCss(block: 'date-field' | 'date-picker' | 
       expect(own('segment-min-size')).toBe(ref('size-24'));
     });
 
+    it('puts the text in the middle of a segment that is higher than its line', () => {
+      expect(declarationsOf(css, segment)).toContain(
+        `padding-block: max(0px, (var(--cck-${block}-segment-min-size) - var(--cck-${block}-line-height) * 1em) / 2)`,
+      );
+    });
+
     it('colors a segment without a value and the separators of an empty field with the placeholder token', () => {
       expect(declarationsOf(css, `${segment}:where([data-placeholder])`)).toContain(
         `color: var(--cck-${block}-placeholder-color)`,
