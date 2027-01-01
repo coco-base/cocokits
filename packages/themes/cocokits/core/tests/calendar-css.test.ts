@@ -124,6 +124,16 @@ describe('calendar look', () => {
     expect(rule('.cck-calendar__heading')).toContain('overflow-wrap: anywhere');
   });
 
+  it('breaks a long heading into lines of about one length, with the icon after its last word', () => {
+    const trigger = rule('.cck-calendar__view-trigger:not(.cck-button, .cck-icon-button)');
+    expect(trigger).toContain('display: inline-block');
+    expect(trigger).toContain('text-align: center');
+    expect(trigger).toContain('text-wrap: balance');
+    const icon = rule('.cck-calendar__view-trigger-icon');
+    expect(icon).toContain('margin-inline-start: var(--cck-calendar-view-gap)');
+    expect(icon).toContain('vertical-align: middle');
+  });
+
   it('centres the lines of a plain heading and keeps it off the buttons as the view button does', () => {
     const heading = rule('.cck-calendar__header > .cck-calendar__heading:not(:first-child, :last-child)');
     expect(heading).toContain('text-align: center');
