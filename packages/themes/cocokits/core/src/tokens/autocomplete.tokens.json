@@ -32,6 +32,7 @@
         { "name": "input-invalid-border-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#danger/color}" } },
         { "name": "input-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#surface/1}" } },
         { "name": "input-readonly-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#surface/2}" } },
+        { "name": "input-readonly-placeholder-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#text/2}" } },
         { "name": "input-shadow", "type": "string", "valuesByMode": { "Default": "{Theme / Shadow#shadow-xs}" } },
         { "name": "input-focus-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#focus/2}" } },
         { "name": "input-focus-ring-width", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-3}" } },

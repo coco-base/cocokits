@@ -128,7 +128,7 @@ export function describeSegmentedFieldCss(block: 'date-field' | 'date-picker' | 
     });
 
     it('uses a stronger placeholder color on the read-only fill, so the contrast stays at 4.5:1', () => {
-      const rule = css.slice(css.indexOf(`${root}:where([data-readonly]) > ${segment}:where([data-placeholder]),`));
+      const rule = css.slice(css.indexOf(`${root}:where([data-readonly]) ${segment}:where([data-placeholder]),`));
       expect(rule.slice(0, rule.indexOf('}'))).toContain(
         `:where(:not([data-filled])) > ${segment}:where([data-type=literal]) {\n    color: var(--cck-${block}-readonly-placeholder-color)`,
       );

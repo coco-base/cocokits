@@ -112,6 +112,12 @@ const STATES: { name: string; from: string; to: string; scope: 'rest' | 'forced'
     scope: 'rest',
   },
   { name: 'read-only', from: `${INPUT}:where([data-readonly])`, to: HOSTED, scope: 'rest' },
+  {
+    name: 'read-only ::placeholder',
+    from: `${INPUT}:where([data-readonly])::placeholder`,
+    to: `${HOSTED}::placeholder`,
+    scope: 'rest',
+  },
   { name: 'disabled', from: `${INPUT}:where([data-disabled], :disabled)`, to: HOSTED, scope: 'rest' },
   { name: ':focus-visible', from: `${INPUT}:focus-visible`, to: `${HOSTED}:focus-visible`, scope: 'rest' },
   { name: 'forced rest', from: INPUT, to: HOSTED, scope: 'forced' },

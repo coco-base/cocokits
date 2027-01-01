@@ -123,6 +123,12 @@
     cursor: default;
   }
 
+  // The placeholder and the count are stronger on the read-only fill, which is darker than the box: the contrast
+  // stays at 4.5:1.
+  .cck-select:where([data-readonly]) > .cck-select__trigger :is(.cck-select__placeholder, .cck-select__count) {
+    color: var(--cck-select-readonly-placeholder-color);
+  }
+
   // The trigger keeps its look and fades.
   .cck-select:where([data-disabled]) > .cck-select__trigger,
   .cck-select__trigger:disabled {

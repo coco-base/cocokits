@@ -34,6 +34,13 @@
     color: var(--cck-time-picker-placeholder-color);
   }
 
+  // On the read-only fill they are stronger, as the empty segments.
+  .cck-time-picker:where([data-readonly]):where(:not([data-filled]))
+    > .cck-time-picker__field
+    > .cck-time-picker__segment:where([data-type='literal']) {
+    color: var(--cck-time-picker-readonly-placeholder-color);
+  }
+
   .cck-time-picker__trigger {
     box-sizing: border-box;
     flex: none;

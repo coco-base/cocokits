@@ -195,6 +195,12 @@
     }
   }
 
+  // The placeholder is stronger on the read-only fill, which is darker than the box: the contrast stays at 4.5:1.
+  // After the hosted reset, which has the same specificity, so it covers the text box of a hosted list too.
+  .cck-chip-list:where([data-readonly]) > .cck-chip-list__input::placeholder {
+    color: var(--cck-chip-list-readonly-placeholder-color);
+  }
+
   @media (forced-colors: active) {
     .cck-chip-list {
       border-color: CanvasText;
