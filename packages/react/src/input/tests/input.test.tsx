@@ -165,6 +165,34 @@ describe('Input value', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it('reports the typed text with its reason, and nothing when the app clears the text', async () => {
+    const calls: unknown[][] = [];
+    function Parent(): ReactElement {
+      const [text, setText] = useState('');
+      const onValueChange = (...args: [string, InputChangeDetails]): void => {
+        calls.push(args);
+        setText(args[0]);
+      };
+      return (
+        <>
+          <Input value={text} onValueChange={onValueChange} />
+          <button
+            onClick={() => {
+              setText('');
+            }}
+          >
+            Clear
+          </button>
+        </>
+      );
+    }
+    render(<Parent />);
+    await userEvent.type(input(), 'x');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(input().value).toBe('');
+    expect(calls).toEqual([['x', { reason: 'user', event: expect.any(InputEvent) as unknown }]]);
+  });
+
   it('controlled: a parent that accepts the change shows the typed text', async () => {
     function Parent(): ReactElement {
       const [text, setText] = useState('');

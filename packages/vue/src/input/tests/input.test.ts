@@ -167,6 +167,25 @@ describe('Input value', () => {
     expect(input().value).toBe('hello');
   });
 
+  it('reports the typed text with no reason, and nothing when the app clears the text', async () => {
+    const calls: unknown[][] = [];
+    const text = ref('');
+    mountView(() => [
+      h(Input, {
+        modelValue: text.value,
+        'onUpdate:modelValue': (...args: unknown[]) => {
+          calls.push(args);
+          text.value = String(args[0]);
+        },
+      }),
+      h('button', { onClick: () => (text.value = '') }, 'Clear'),
+    ]);
+    await userEvent.type(input(), 'x');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(input().value).toBe('');
+    expect(calls).toEqual([['x']]);
+  });
+
   it('v-model: a rejected change is written back to the DOM, and the event still fires', async () => {
     const onUpdate = vi.fn();
     mountView(() => h(Input, { modelValue: 'fixed', 'onUpdate:modelValue': onUpdate }));

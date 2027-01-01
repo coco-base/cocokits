@@ -101,6 +101,21 @@ describe('CckInput', () => {
       expect(isSet(textbox(), 'data-dirty')).toBe(true);
     });
 
+    it('reports the typed text with its reason, and nothing when the app clears the text', async () => {
+      const value = signal('');
+      const calls: unknown[] = [];
+      await render(
+        `<input cckInput aria-label="Name" [(value)]="value" (valueChangeDetails)="calls.push($event)" />
+        <button (click)="value.set('')">Clear</button>`,
+        { imports, componentProperties: { value, calls } },
+      );
+      const user = userEvent.setup();
+      await user.type(textbox(), 'x');
+      await user.click(screen.getByRole('button', { name: 'Clear' }));
+      expect(textbox().value).toBe('');
+      expect(calls).toEqual([{ value: 'x', reason: 'user', event: expect.any(InputEvent) as unknown }]);
+    });
+
     it('shows a parent write with no emit, and renders a nullish value empty without echoing it', async () => {
       const value = signal<string | null | undefined>('first');
       const onDetails = vi.fn();
