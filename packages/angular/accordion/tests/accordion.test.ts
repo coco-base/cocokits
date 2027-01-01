@@ -420,6 +420,25 @@ describe('Accordion animation', () => {
   });
 });
 
+describe('Accordion opened and closed before a render', () => {
+  it.each(['multi', 'collapsible'])('hides the content again: %s', async (mode) => {
+    const { fixture } = await render(
+      `<cck-accordion ${mode}><cck-accordion-item label="A">Body</cck-accordion-item></cck-accordion>`,
+      { imports },
+    );
+    trigger('A').click();
+    trigger('A').click();
+    await fixture.whenStable();
+    expect(expanded('A')).toBe('false');
+    expect(region('A').hidden).toBe(true);
+    expect(region('A').textContent.trim()).toBe('');
+    trigger('A').click();
+    await fixture.whenStable();
+    expect(region('A').hidden).toBe(false);
+    expect(region('A').textContent).toContain('Body');
+  });
+});
+
 describe('Accordion classes', () => {
   it('exports the directives', () => {
     expect(CckAccordion).toBeDefined();
