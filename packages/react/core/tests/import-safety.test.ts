@@ -16,5 +16,6 @@ describe('react-core import safety', () => {
     expect(typeof mod.useItemThemeAttrs).toBe('function');
     expect(typeof mod.useAsyncData).toBe('function');
     expect(typeof mod.useLoadingAnnouncer).toBe('function');
+    expect(typeof mod.isEmptyNode).toBe('function');
   });
 });

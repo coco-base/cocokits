@@ -81,5 +81,6 @@ describe('emitted react-core modules keep their "use client"', () => {
     ]);
     expect(emitted.has('index.js')).toBe(true);
     expect(emitted.has('to-react-props.js')).toBe(true);
+    expect(emitted.has('is-empty-node.js')).toBe(true);
   });
 });

@@ -18,6 +18,7 @@ export { useAsyncData } from './use-async-data';
 export type { AsyncDataBinding, UseAsyncDataOptions } from './use-async-data';
 export { useLoadingAnnouncer } from './use-loading-announcer';
 export type { UseLoadingAnnouncerOptions } from './use-loading-announcer';
+export { isEmptyNode } from './is-empty-node';
 export { DirectionProvider, useDirection } from './direction';
 export type { Direction, DirectionProviderProps } from './direction';
 export { Portal } from './portal';

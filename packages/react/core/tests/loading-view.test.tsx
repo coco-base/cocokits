@@ -1,22 +1,14 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from '@testing-library/react';
-import { Fragment, isValidElement, type ReactElement, type ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { useAsyncData } from '../src/index';
+import { isEmptyNode, useAsyncData } from '../src/index';
 import { nextTask, wrappers } from './helpers';
 
 interface ListHostProps {
   readonly items?: readonly string[] | Promise<readonly string[]> | undefined;
   readonly loading?: boolean | undefined;
   readonly loadingView?: ReactNode;
-}
-
-/** Whether React draws nothing for the node. A Fragment is read through. */
-function isEmptyNode(node: ReactNode): boolean {
-  if (Array.isArray(node)) return node.every((child: ReactNode) => isEmptyNode(child));
-  if (isValidElement<{ readonly children?: ReactNode }>(node))
-    return node.type === Fragment && isEmptyNode(node.props.children);
-  return node === undefined || node === null || typeof node === 'boolean' || node === '';
 }
 
 /** A list with the loading view of the components: after the rows, the prop or else the default. */
