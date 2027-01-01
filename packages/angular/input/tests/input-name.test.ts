@@ -9,7 +9,7 @@ const imports = [...CckInputImports, ...CckTextareaImports, ...CckFormFieldImpor
 const OUTSIDE =
   'Add an aria-label, a title, an aria-labelledby that points to an element with text, or a <label for> with text that points at its id.';
 const INSIDE =
-  'Add a <label cckLabel> with text to the FormField, or an aria-label, a title, or an aria-labelledby that points to an element with text.';
+  'Add a <label cckLabel> with text to the form field, or an aria-label, a title, or an aria-labelledby that points to an element with text.';
 
 describe.each([
   ['an', 'Input', '<input cckInput', '/>'],
@@ -18,7 +18,7 @@ describe.each([
   const warn = () => vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   const control = (attrs = ''): string => `${open}${attrs}${close}`;
   const outsideText = `CocoKits: ${article} ${name} has no accessible name. ${OUTSIDE}`;
-  const insideText = `CocoKits: ${article} ${name} in a FormField has no accessible name. ${INSIDE}`;
+  const insideText = `CocoKits: ${article} ${name} in a form field has no accessible name. ${INSIDE}`;
 
   afterEach(() => {
     vi.restoreAllMocks();

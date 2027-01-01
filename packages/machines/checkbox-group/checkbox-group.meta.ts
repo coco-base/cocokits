@@ -5,8 +5,8 @@ export const checkboxGroupMeta: ComponentMeta<'root'> = {
   apg: 'https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/',
   dataAttrs: { root: ['data-disabled', 'data-required', 'data-invalid', 'data-orientation'] },
   dataAttrDetails: {
-    'data-disabled': { setWhen: 'The group, or its FormField, is disabled.' },
-    'data-required': { setWhen: 'The group, or its FormField, is required.' },
+    'data-disabled': { setWhen: 'The group, or its form field, is disabled.' },
+    'data-required': { setWhen: 'The group, or its form field, is required.' },
     'data-invalid': {
       setWhen:
         'The group is invalid (the `invalid` fact, or required with nothing checked), also before any error shows.',
@@ -33,6 +33,6 @@ export const checkboxGroupMeta: ComponentMeta<'root'> = {
   defaultElements: { root: 'div' },
   form:
     'Native: each checkbox is its own form control and shares the `name` of the group (`name=value` for each ' +
-    'checked one). No hidden input. Inside a FormField the group is the labeled element: the Label names it ' +
+    'checked one). No hidden input. Inside a form field the group is the labeled element: the Label names it ' +
     'through `aria-labelledby`, and the hints and errors describe it.',
 };

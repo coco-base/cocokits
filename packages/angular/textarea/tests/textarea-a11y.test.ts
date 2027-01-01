@@ -92,7 +92,7 @@ describe('Textarea accessibility', () => {
 
 describe('Textarea in a FormField: the accessible name warning', () => {
   const warned = (spy: MockInstance): boolean =>
-    spy.mock.calls.some(([message]) => String(message).includes('a Textarea in a FormField has no accessible name'));
+    spy.mock.calls.some(([message]) => String(message).includes('a Textarea in a form field has no accessible name'));
 
   afterEach(() => {
     vi.restoreAllMocks();

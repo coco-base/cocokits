@@ -22,7 +22,7 @@ export const timePickerOptions: TimePickerOptions = {
   size: rootSize(
     timePickerSizeModes,
     timePickerSizeDefaultMode,
-    'Height, padding and text of the box; inside a FormField it takes the size of the field.',
+    'Height, padding and text of the box; inside a form field it takes the size of the field.',
   ),
   indicator: {
     attrName: 'indicator',

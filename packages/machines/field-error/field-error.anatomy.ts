@@ -8,7 +8,7 @@ export const fieldErrorAnatomy: Anatomy<'field-error', { readonly root: AnatomyP
       name: 'Root',
       description:
         'An error message of the field. It is a polite live region that is always rendered; its content shows ' +
-        'while the field is invalid and was touched or submitted, or always with `force`; outside a FormField ' +
+        'while the field is invalid and was touched or submitted, or always with `force`; outside a form field ' +
         'it always shows.',
     },
   },

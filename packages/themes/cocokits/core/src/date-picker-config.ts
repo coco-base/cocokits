@@ -17,7 +17,7 @@ export const datePickerOptions: DatePickerOptions = {
   size: rootSize(
     datePickerSizeModes,
     datePickerSizeDefaultMode,
-    'Height, padding and text; inside a FormField it takes the size of the field.',
+    'Height, padding and text; inside a form field it takes the size of the field.',
   ),
   icons: { triggerIcon: 'calendar' },
 };

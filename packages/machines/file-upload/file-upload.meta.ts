@@ -12,12 +12,12 @@ export const fileUploadMeta: ComponentMeta<'root' | 'input' | 'trigger' | 'dropz
   },
   dataAttrDetails: {
     'data-disabled': {
-      setWhen: 'The root, or its FormField, is disabled. The trigger and the dropzone follow the root.',
+      setWhen: 'The root, or its form field, is disabled. The trigger and the dropzone follow the root.',
     },
     'data-readonly': {
-      setWhen: 'The root, or its FormField, is read-only. The trigger and the dropzone follow the root.',
+      setWhen: 'The root, or its form field, is read-only. The trigger and the dropzone follow the root.',
     },
-    'data-required': { setWhen: 'The root, or its FormField, is required.' },
+    'data-required': { setWhen: 'The root, or its form field, is required.' },
     'data-invalid': {
       setWhen:
         'The root is invalid (the `invalid` fact, or required with an empty value), also before any error shows.',
@@ -54,6 +54,6 @@ export const fileUploadMeta: ComponentMeta<'root' | 'input' | 'trigger' | 'dropz
   form:
     'Native: the hidden `input type="file"` is the control. `name`, `form`, `required`, `disabled`, `multiple` and ' +
     '`accept` are its attributes, and it takes part in FormData, constraint validation, a disabled fieldset and ' +
-    'reset as plain HTML. A reset empties the value. Inside a FormField the root is the labeled element: the ' +
+    'reset as plain HTML. A reset empties the value. Inside a form field the root is the labeled element: the ' +
     'Label names it through `aria-labelledby`, and the hints and errors describe it.',
 };

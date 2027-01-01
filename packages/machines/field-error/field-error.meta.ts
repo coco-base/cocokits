@@ -6,5 +6,5 @@ export const fieldErrorMeta: ComponentMeta<'root'> = {
   roles: { root: null },
   keyboard: [],
   defaultElements: { root: 'div' },
-  form: 'None: inside a FormField the control lists the error id in `aria-describedby`; the element is empty while the error is hidden.',
+  form: 'None: inside a form field the control lists the error id in `aria-describedby`; the element is empty while the error is hidden.',
 };

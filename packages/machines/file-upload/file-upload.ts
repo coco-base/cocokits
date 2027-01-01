@@ -19,7 +19,7 @@ import type {
 
 /** The development warning for a root that nothing names. */
 export const FILE_UPLOAD_NAME_WARNING =
-  'CocoKits: a file upload has no name. Put it in a FormField with a Label, or give it aria-label or aria-labelledby.';
+  'CocoKits: a file upload has no name. Put it in a form field with a Label, or give it aria-label or aria-labelledby.';
 
 /** The development warning for a root that has a dropzone but no trigger: no keyboard path and no single-pointer path. */
 export const FILE_UPLOAD_NO_TRIGGER_WARNING =

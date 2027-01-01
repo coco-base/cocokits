@@ -8,7 +8,7 @@ export const dateFieldAnatomy: Anatomy<'date-field', { readonly root: AnatomyPar
       root: {
         name: 'Root',
         description:
-          'The `group`. It holds the segments and the hidden form input, and renders the facts of the field as `data-*`. It is the box when the field stands alone; inside a FormField the field wrapper is the box.',
+          'The `group`. It holds the segments and the hidden form input, and renders the facts of the field as `data-*`. It is the box when the field stands alone; inside a form field the field wrapper is the box.',
       },
       segment: {
         name: 'Segment',

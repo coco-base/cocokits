@@ -12,6 +12,6 @@ export const dateFieldOptions: DateFieldOptions = {
   size: rootSize(
     dateFieldSizeModes,
     dateFieldSizeDefaultMode,
-    'Height, padding and text; inside a FormField it takes the size of the field.',
+    'Height, padding and text; inside a form field it takes the size of the field.',
   ),
 };

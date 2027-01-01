@@ -24,7 +24,7 @@ export const textareaOptions: TextareaOptions = {
   size: rootSize(
     textareaSizeModes,
     textareaSizeDefaultMode,
-    'Padding and text; inside a FormField it takes the size of the field.',
+    'Padding and text; inside a form field it takes the size of the field.',
   ),
   resize: {
     attrName: 'resize',

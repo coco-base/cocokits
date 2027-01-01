@@ -46,7 +46,7 @@ export const selectAnatomy: Anatomy<
     },
     content: {
       name: 'Content',
-      description: 'The `listbox`, portaled and positioned under the trigger or the FormField box.',
+      description: 'The `listbox`, portaled and positioned under the trigger or the box of the form field.',
     },
     header: {
       name: 'Header',

@@ -16,7 +16,7 @@ import type {
 
 /** The development warning for a group that nothing names. */
 export const TOGGLE_GROUP_NAME_WARNING =
-  'CocoKits: a toggle group has no name. Put it in a FormField with a Label, or give it aria-label or aria-labelledby.';
+  'CocoKits: a toggle group has no name. Put it in a form field with a Label, or give it aria-label or aria-labelledby.';
 
 /**
  * The handled keys, as data. The meta keyboard table has one row per `row`. Space and Enter are native: they

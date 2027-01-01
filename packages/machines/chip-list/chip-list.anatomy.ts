@@ -13,7 +13,7 @@ export const chipListAnatomy: Anatomy<'chip-list', { readonly root: AnatomyPart;
       input: {
         name: 'Input',
         description:
-          'The text box the user types a new value into; the control of a FormField. The element is always an `input`.',
+          'The text box the user types a new value into; the control of a form field. The element is always an `input`.',
       },
     },
   });
