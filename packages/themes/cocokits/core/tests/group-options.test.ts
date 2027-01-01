@@ -194,6 +194,9 @@ const RESETS: Readonly<Record<string, readonly string[] | undefined>> = {
   'form-field time-field': ['opacity', 'align-self'],
   'form-field time-picker': ['opacity', 'align-self'],
   'form-field number-field': ['opacity'],
+  // The Calendar of a Date picker asks for the width of its months. Its own size option still sets that width, so the
+  // popup overrides no option.
+  'date-picker calendar': ['inline-size'],
   // A Select trigger in a faded zone, or in the box it shares with a Prefix or Suffix, resets its own fade. A
   // Select in a zone drops the fixed width of a standalone Select (`inline-size: auto`), so the zone is as wide as
   // the value.
