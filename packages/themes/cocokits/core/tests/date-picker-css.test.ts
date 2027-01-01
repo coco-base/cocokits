@@ -40,6 +40,15 @@ describe('date-picker theme: the parts of the picker', () => {
     expect(token('trigger-gap')).toBe(ref('spacing-4'));
   });
 
+  it('colors the separators of a field with an empty segment as its placeholders, each field of a range by itself', () => {
+    expect(
+      declarationsOf(
+        css,
+        '.cck-date-picker__field:where(:has(> .cck-date-picker__segment[data-placeholder])) > .cck-date-picker__segment:where([data-type=literal])',
+      ),
+    ).toContain('color: var(--cck-date-picker-placeholder-color)');
+  });
+
   it('draws the focused segment without the backplate in forced colors, so its text shows', () => {
     const shared = css.split('@media (forced-colors: active)')[1] ?? '';
     const rule = declarationsOf(shared, '.cck-date-picker__segment:focus-visible') ?? '';

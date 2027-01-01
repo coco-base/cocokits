@@ -36,6 +36,13 @@
     }
   }
 
+  // The shared rule colors the separators of an empty field that are direct children of the root; here a field is
+  // between them. A range has two fields, and each one is empty or filled by itself.
+  .cck-date-picker__field:where(:has(> .cck-date-picker__segment[data-placeholder]))
+    > .cck-date-picker__segment:where([data-type='literal']) {
+    color: var(--cck-date-picker-placeholder-color);
+  }
+
   // The space before the trigger, which keeps its focus ring and fill off the last segment. The trigger's own start
   // margin is `auto`, which is zero in a box as wide as its content, so the last field holds the space.
   .cck-date-picker__field:not(:has(~ .cck-date-picker__field)) {
