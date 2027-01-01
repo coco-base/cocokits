@@ -37,3 +37,8 @@ export { injectZoneBoundary } from './zone-boundary';
 export type { ZoneBoundary } from './zone-boundary';
 export { CCK_CONFIG, injectComponentConfig, injectLocale, provideCckConfig, provideComponentConfig } from './config';
 export type { CckGlobalConfig } from './config';
+export { injectAsyncData } from './async-data';
+export type { AsyncDataBinding, InjectAsyncDataOptions } from './async-data';
+export { injectLoadingAnnouncer } from './loading-announcer';
+export type { InjectLoadingAnnouncerOptions } from './loading-announcer';
+export { CckLoadingView } from './loading-view';
