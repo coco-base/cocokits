@@ -54,10 +54,13 @@ export interface TabsRootProps extends Omit<ComponentPropsWithRef<'div'>, 'color
   readonly children?: ReactNode | undefined;
   /**
    * The value of the selected tab. Setting it makes the tabs controlled. If you do not update it after
-   * `onValueChange`, the old tab stays selected. When that tab was removed, no tab is selected.
+   * `onValueChange`, the old tab stays selected.
    *
    * When not set, the tabs keep their own value, which starts as `defaultValue`. Without both, the server render
    * selects no tab, and the first enabled tab is selected after mount.
+   *
+   * @remarks
+   * When you remove the selected tab and do not update the value, no tab is selected.
    *
    * @cckSemantic tabs.value
    */
