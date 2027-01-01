@@ -89,8 +89,8 @@ export interface AutocompleteContextValue<T = unknown> {
   readonly bindInput: (binding: AutocompleteInputBinding) => void;
   /** Records whether the input has focus. */
   readonly setFocused: (focused: boolean) => void;
-  /** Closes the list without a report, as a lock does. */
-  readonly closeQuietly: () => void;
+  /** Closes the list and changes nothing else: its `fieldset` is disabled, which the Root does not know yet. */
+  readonly closeByLock: () => void;
   /** Records that the user has left the input. */
   readonly setTouched: () => void;
   /** Whether an outside press is being decided. */

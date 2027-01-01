@@ -2,7 +2,7 @@ import { computed, ref, shallowRef, watch, type ComputedRef, type Ref, type Shal
 import { isSameDateValue } from '@cocokits/cdk/date';
 import { createRangeDraft, type DatePickerValue, type RangeDraft } from '@cocokits/machines/date-picker';
 import { useDefaultModel } from '../internal/use-default-model';
-import { useLockableOpen } from '../internal/use-lockable-open';
+import { useLockableOpen, type LockableOpen } from '../internal/use-lockable-open';
 import { coerceValue, keyOf, type DatePickerRootInput } from './date-picker-values';
 
 /** Why a value was set: the user typed or picked, or the form was reset. */
@@ -99,24 +99,14 @@ export function useDatePickerValue(
   };
 }
 
-/** What {@link useDatePickerOpen} returns. */
-export interface DatePickerOpenState {
-  /** Whether the popup is open: the model, unless the picker cannot open it now. */
-  readonly open: ComputedRef<boolean>;
-  /** Opens or closes the popup as the user asked. An open that the picker cannot do is ignored. */
-  readonly setOpen: (next: boolean) => void;
-}
-
 /**
- * The open state of the popup, bound or not. The popup closes, without an emit, while the picker is disabled or
- * read-only. It stays closed after that until the user opens it again, and that opening emits `update:open`. Only a
- * bound `open` that is `true` when the picker can open again opens it by itself.
+ * The open state of the popup, bound or not. The popup closes when the picker becomes disabled or read-only, and stays
+ * closed after that.
  *
  * @param props - The open props.
  * @param cannotOpen - Whether the picker is disabled or read-only. It must not read the open state.
  * @returns The open state and its setter.
  */
-export function useDatePickerOpen(props: DatePickerRootInput, cannotOpen: ComputedRef<boolean>): DatePickerOpenState {
-  const { open, setOpen } = useLockableOpen(props, () => cannotOpen.value);
-  return { open: computed(() => open.value && !cannotOpen.value), setOpen };
+export function useDatePickerOpen(props: DatePickerRootInput, cannotOpen: ComputedRef<boolean>): LockableOpen {
+  return useLockableOpen(props, () => cannotOpen.value);
 }

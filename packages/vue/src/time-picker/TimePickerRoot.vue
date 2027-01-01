@@ -119,8 +119,7 @@ const contentElement = shallowRef<HTMLElement | null>(null);
 const layerActive = shallowRef(false);
 // A press outside is being decided: the focus move it causes must not close the list on its own.
 let focusOutHeld = false;
-// The open state a request set before its render: a second request of the same key sees it.
-const forcedOpen = shallowRef<boolean | null>(null);
+// The open state a request just set: it has moved the highlight already.
 let expectedOpen: boolean | null = null;
 
 const handle: SegmentedFieldHandle<'option'> = useSegmentedField<'option'>({
@@ -183,10 +182,9 @@ const noOption = computed(
       today: today.value,
     }).listItems().length === 0,
 );
-// A list without an option closes like a locked one: nothing is reported, and a bound `open` opens it once it has one.
+// A list without an option closes like a locked one.
 const cannotOpen = computed(() => locked.value || noOption.value);
-const { open: openState, setOpen } = useLockableOpen(props, () => cannotOpen.value);
-const isOpen = computed(() => !cannotOpen.value && (forcedOpen.value ?? openState.value));
+const { open: isOpen, setOpen } = useLockableOpen(props, () => cannotOpen.value);
 
 const state: ComputedRef<TimePickerState> = computed(() =>
   createTimePickerState(
@@ -222,11 +220,9 @@ function send(event: TimePickerEvent): void {
     const { open } = next.open;
     if (open) today.value = now;
     expectedOpen = open;
-    setOpen(open, isOpen.value);
-    forcedOpen.value = open;
+    setOpen(open);
     // The parent may have written `open` in its handler: after the render the model decides again.
     void nextTick(() => {
-      forcedOpen.value = null;
       expectedOpen = null;
       // The close took the highlight away, so a list that stays open gets one again.
       if (!open && isOpen.value) syncOpen(true);
@@ -282,9 +278,8 @@ function leaveTrigger(): void {
   }
 }
 
-// Opened or closed by code, by a lock or by the end of a lock, which reports nothing. A picker that cannot open is never
-// open here, so the machine is not asked to open it.
-watch([() => openState.value && !cannotOpen.value, locked], ([open, isLocked], [wasOpen]) => {
+// Opened or closed by code or by a lock.
+watch([isOpen, locked], ([open, isLocked], [wasOpen]) => {
   if (isLocked) leaveTrigger();
   if (open === wasOpen || expectedOpen === open) return;
   syncOpen(open);

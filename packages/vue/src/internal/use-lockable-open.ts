@@ -1,4 +1,4 @@
-import { computed, getCurrentInstance, shallowRef, watch, type ComputedRef } from 'vue';
+import { computed, onMounted, watch, type ComputedRef } from 'vue';
 import { useDefaultModel } from './use-default-model';
 
 /** The open props of an overlay root. */
@@ -9,21 +9,19 @@ interface OpenProps {
 
 /** What {@link useLockableOpen} returns. */
 export interface LockableOpen {
-  /** The open state after a close by a lock. A bound `open` of `true` stays `true` here also while locked. */
+  /** Whether the overlay is open. It is `false` at once when the lock comes. */
   readonly open: ComputedRef<boolean>;
-  /**
-   * Opens or closes for the user and emits `update:open`. It does nothing without a change, or for an opening while
-   * locked. `shown` is the state the user sees, when a request before the next render already changed it.
-   */
-  readonly setOpen: (next: boolean, shown?: boolean) => void;
-  /** Closes as a lock does, for a blur that comes before the overlay knows that its `fieldset` is disabled. */
-  readonly closeQuietly: () => void;
+  /** Opens or closes, and emits `update:open`. It does nothing without a change, or for an opening while locked. */
+  readonly setOpen: (next: boolean) => void;
 }
 
 /**
- * The open state of an overlay that a lock (disabled, read-only, nothing to show) closes, bound or not. The lock closes
- * without an emit, because no user caused it. After the lock the overlay stays closed until the user opens it again,
- * and that opening emits `update:open`. Only a bound `open` that is still `true` opens it again by itself.
+ * The open state of an overlay that a lock (disabled, read-only, nothing to show) closes, bound or not. The close emits
+ * `update:open` with `false` once, and so does an `open` that the parent sets to `true` during the lock. An overlay that
+ * is locked in its first render closes without an emit, because it was never shown.
+ *
+ * After the lock the overlay stays closed, also when the parent still passes `true`. The user opens it again, or the
+ * parent does with a changed `open`.
  *
  * @internal
  * @param props - The props of the root.
@@ -31,31 +29,22 @@ export interface LockableOpen {
  * @returns The open state and its setter.
  */
 export function useLockableOpen(props: OpenProps, locked: () => boolean): LockableOpen {
-  const instance = getCurrentInstance();
-  const model = useDefaultModel(props, 'open', props.defaultOpen);
-  // The model still holds `true`, but the lock closed the overlay: a write to the model would emit.
-  const closedByLock = shallowRef(false);
-  const open = computed(() => model.value === true && (props.open === true || !closedByLock.value));
-  const closeQuietly = (): void => {
-    if (model.value === true) closedByLock.value = true;
+  let isMounted = false;
+  const model = useDefaultModel(props, 'open', props.defaultOpen, { isSilent: () => !isMounted });
+  // A bound `open` of `undefined` is closed too, so a write of `false` over it is no change.
+  const isOpen = computed(() => model.value === true);
+  const setOpen = (next: boolean): void => {
+    if (next !== isOpen.value && !(next && locked())) model.value = next;
   };
-  watch(
-    locked,
-    (isLocked) => {
-      if (isLocked) closeQuietly();
-    },
-    { immediate: true, flush: 'sync' },
-  );
-  return {
-    open,
-    closeQuietly,
-    setOpen: (next, shown = open.value) => {
-      if ((next && locked()) || next === shown) return;
-      const stale = closedByLock.value && model.value === next;
-      closedByLock.value = false;
-      // The model holds `next` already, so a write to it would emit nothing.
-      if (stale) instance?.emit('update:open', next);
-      else model.value = next;
-    },
+  const closeWhenLocked = (): void => {
+    if (locked()) setOpen(false);
   };
+  // A disabled `fieldset` is known only after the mount.
+  onMounted(() => {
+    closeWhenLocked();
+    isMounted = true;
+  });
+  // Before the render, so a parent that locks and closes in one render has passed both and gets no report.
+  watch([locked, isOpen], closeWhenLocked);
+  return { open: computed(() => isOpen.value && !locked()), setOpen };
 }

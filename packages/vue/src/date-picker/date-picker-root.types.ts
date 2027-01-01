@@ -58,6 +58,9 @@ export interface DatePickerBaseRootProps {
    * If you listen for changes and do not accept one, the change still shows. The popup mounts after hydration, so a
    * picker that is open on the server renders it closed.
    *
+   * A disabled or read-only picker never opens, and an open popup closes and emits `false`. It stays closed after that,
+   * also when you still pass `true`. The user opens it again, or you pass `false` and then `true`.
+   *
    * @cckSemantic date-picker.open
    * @cckParity Bound with `v-model:open`.
    * @defaultValue false
@@ -427,8 +430,9 @@ export interface DatePickerRootEmits {
    */
   'update:modelValue': [value: Date | null];
   /**
-   * Emits the new open state for `v-model:open` after the user opens or closes the popup. It never fires when your
-   * code sets `open`, and not when the picker becomes disabled or read-only and closes the popup.
+   * Emits the new open state for `v-model:open` after the user opens or closes the popup, and
+   * `false` when the picker becomes disabled or read-only and closes it. A change of `open` by your code does not emit,
+   * except `true` while the picker is disabled or read-only: it answers with `false`.
    *
    * @example
    * <DatePickerRoot aria-label="Birthday" :open="open" @update:open="(next) => (open = next)" />

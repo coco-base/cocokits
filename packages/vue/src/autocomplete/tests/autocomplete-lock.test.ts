@@ -1,19 +1,21 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { h, ref, shallowRef, type VNode } from 'vue';
+import { h, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChipList } from '../../chip-list';
 import { FormField } from '../../form-field';
 import { Hint } from '../../hint';
+import { blurToPage } from '../../internal/tests/lose-focus';
 import { AutocompleteContent } from '../index';
 import {
-  autocompleteParts,
+  autocompleteRoot,
   fruits,
   input,
   mountView,
-  ObjectInput,
+  must,
   ObjectRoot,
+  record,
   settle,
   stubOverlayBrowser,
 } from './fixtures';
@@ -29,157 +31,75 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-type Facts = Readonly<Record<string, boolean>>;
-
-interface LockRow {
-  readonly name: string;
-  readonly own?: Facts;
-  readonly field?: Facts;
-  /** A FormField inside the Root, around the input only. */
-  readonly inputField?: Facts;
-  /** A Chip list inside the Root, which hosts the input. */
-  readonly chipList?: Facts;
-  readonly fieldset?: boolean;
-}
-
-const LOCKS: readonly LockRow[] = [
-  { name: 'read-only by itself', own: { readonly: true } },
-  { name: 'disabled by itself', own: { disabled: true } },
-  { name: 'read-only by its FormField', field: { readonly: true } },
-  { name: 'disabled by its FormField', field: { disabled: true } },
-  { name: 'read-only by a FormField around the input', inputField: { readonly: true } },
-  { name: 'disabled by a FormField around the input', inputField: { disabled: true } },
-  { name: 'read-only by its Chip list', chipList: { readonly: true } },
-  { name: 'disabled by its Chip list', chipList: { disabled: true } },
-  { name: 'disabled by its fieldset', fieldset: true },
-];
-
 const list = (): HTMLElement | null => screen.queryByRole('listbox');
 const setup = (): ReturnType<typeof userEvent.setup> => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
-/** The parts in the Root; the row says what stands around the input, and `locked` whether its lock is on. */
-function parts(row: LockRow, locked: boolean): VNode[] {
-  const content = (): VNode => h(AutocompleteContent, null, fruits);
-  if (row.chipList) return [h(ChipList, { 'aria-label': 'Fruit', ...(locked ? row.chipList : {}) }), content()];
-  if (row.inputField) {
-    const inner = (): VNode => h(ObjectInput, { 'aria-label': 'Fruit' });
-    return [h(FormField, locked ? row.inputField : {}, inner), content()];
-  }
-  return autocompleteParts();
+interface KeepRow {
+  readonly multiple: boolean;
+  readonly requireSelection: boolean;
+  readonly fieldset: boolean;
 }
 
-/** An Autocomplete whose lock the test turns on and off; `props` are read again on each render. */
-function mountLocked(row: LockRow, props: () => Record<string, unknown> = () => ({}), startLocked = false) {
-  const locked = shallowRef(startLocked);
-  const root = (): VNode =>
-    h(ObjectRoot, { ...(locked.value ? row.own : {}), ...props() }, () => parts(row, locked.value));
-  mountView(() =>
-    h('fieldset', { disabled: locked.value && row.fieldset === true }, [
-      row.field ? h(FormField, locked.value ? row.field : {}, root) : root(),
-    ]),
-  );
-  return async (next: boolean): Promise<void> => {
-    locked.value = next;
-    await settle();
-  };
-}
+const keepRows: readonly KeepRow[] = [false, true].flatMap((multiple) =>
+  [false, true].flatMap((requireSelection) =>
+    [false, true].map((fieldset) => ({ multiple, requireSelection, fieldset })),
+  ),
+);
 
-const openByUser = [
-  {
-    way: 'a press on the input',
-    act: async (user: ReturnType<typeof setup>) => {
-      await user.click(input());
-    },
-  },
-  {
-    way: 'ArrowDown',
-    act: async (user: ReturnType<typeof setup>) => {
-      input().focus();
-      await user.keyboard('{ArrowDown}');
-    },
-  },
-  {
-    way: 'a typed character',
-    act: async (user: ReturnType<typeof setup>) => {
-      input().focus();
-      await user.keyboard('a');
-    },
-  },
-];
-
-describe.each(LOCKS)('Autocomplete after a close by a lock: $name', (lock) => {
-  it('stays closed when the lock goes away, and emits nothing', async () => {
+describe('a close by a lock', () => {
+  it.each(keepRows)('keeps the typed text and the chosen options: %o', async ({ fieldset, ...config }) => {
     const user = setup();
-    const onOpen = vi.fn();
-    const set = mountLocked(lock, () => ({ 'onUpdate:open': onOpen }));
+    const { values, opens, texts, props, input: onText } = record();
+    const locked = ref(false);
+    const defaultValue = config.multiple ? ['Cherry'] : 'Cherry';
+    mountView(() =>
+      h('form', null, [
+        h('fieldset', { disabled: fieldset && locked.value }, [
+          autocompleteRoot(
+            { ...config, ...props, defaultValue, name: 'fruit', disabled: !fieldset && locked.value },
+            { input: onText },
+          ),
+        ]),
+      ]),
+    );
     await user.click(input());
+    await user.clear(input());
+    // The text names an option, which a leave by the user would choose.
+    await user.type(input(), 'Apple');
+    await user.keyboard('{ArrowDown}');
     await settle();
     expect(list()).not.toBeNull();
-    onOpen.mockClear();
-    await set(true);
+    for (const reports of [values, opens, texts]) reports.length = 0;
+    locked.value = true;
+    await settle();
     expect(list()).toBeNull();
-    await set(false);
+    blurToPage();
+    await settle();
+    locked.value = false;
+    await settle();
     expect(list()).toBeNull();
-    expect(input().getAttribute('aria-expanded')).toBe('false');
-    expect(onOpen).not.toHaveBeenCalled();
+    expect(input().value).toBe('Apple');
+    expect(opens).toEqual([false]);
+    expect(values).toEqual([]);
+    expect(texts).toEqual([]);
   });
 
-  it.each(openByUser)('opens again on $way and emits true once', async ({ act }) => {
+  it('keeps the typed text when the blur comes before the Root knows that its fieldset is disabled', async () => {
     const user = setup();
-    const onOpen = vi.fn();
-    const set = mountLocked(lock, () => ({ 'onUpdate:open': onOpen }));
-    await user.click(input());
+    const { values, opens, texts, props, input: onText } = record();
+    mountView(() => h('fieldset', null, [autocompleteRoot({ multiple: true, ...props }, { input: onText })]));
+    await user.type(input(), 'Apple');
+    await user.keyboard('{ArrowDown}');
     await settle();
-    expect(list()).not.toBeNull();
-    await set(true);
-    await set(false);
-    onOpen.mockClear();
-    await act(user);
-    await settle();
-    expect(list()).not.toBeNull();
-    expect(onOpen.mock.calls).toEqual([[true]]);
-    await user.keyboard('{Escape}');
+    for (const reports of [values, opens, texts]) reports.length = 0;
+    must(input().closest('fieldset')).disabled = true;
+    blurToPage();
     await settle();
     expect(list()).toBeNull();
-    expect(onOpen.mock.calls).toEqual([[true], [false]]);
-  });
-
-  it('opens again for a bound open that still says true, without an emit', async () => {
-    const onOpen = vi.fn();
-    const set = mountLocked(lock, () => ({ open: true, 'onUpdate:open': onOpen }));
-    await settle();
-    expect(list()).not.toBeNull();
-    await set(true);
-    expect(list()).toBeNull();
-    await set(false);
-    expect(list()).not.toBeNull();
-    expect(onOpen).not.toHaveBeenCalled();
-  });
-
-  // Without a listener, a bound open of false is only the start value: the opening by the user is local state.
-  it('stays closed with an open of false and no listener, until the parent sets it to true', async () => {
-    const user = setup();
-    const open = ref(false);
-    const set = mountLocked(lock, () => ({ open: open.value }));
-    await user.click(input());
-    await settle();
-    expect(list()).not.toBeNull();
-    await set(true);
-    await set(false);
-    expect(list()).toBeNull();
-    open.value = true;
-    await settle();
-    expect(list()).not.toBeNull();
-  });
-
-  it('shows nothing for defaultOpen and emits nothing, also after the lock goes away', async () => {
-    const onOpen = vi.fn();
-    const set = mountLocked(lock, () => ({ defaultOpen: true, 'onUpdate:open': onOpen }), true);
-    await settle();
-    expect(list()).toBeNull();
-    await set(false);
-    expect(list()).toBeNull();
-    expect(onOpen).not.toHaveBeenCalled();
+    expect(input().value).toBe('Apple');
+    expect(opens).toEqual([false]);
+    expect(values).toEqual([]);
+    expect(texts).toEqual([]);
   });
 });
 

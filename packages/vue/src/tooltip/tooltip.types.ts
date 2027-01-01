@@ -49,6 +49,9 @@ export interface TooltipRootProps {
    * If you listen for changes and do not accept one, the change still shows. A tooltip that is open on the server
    * renders its content after hydration.
    *
+   * A disabled tooltip never opens, and an open one closes and emits `false`. It stays closed after that, also when you
+   * still pass `true`. The user opens it again, or you pass `false` and then `true`.
+   *
    * @cckSemantic tooltip.open
    * @cckParity Bound with `v-model:open`.
    * @defaultValue false
@@ -185,7 +188,8 @@ export interface TooltipProviderProps {
 /** The events of the TooltipRoot. */
 export interface TooltipRootEmits {
   /**
-   * Emits the new open state for `v-model:open` after every change the tooltip accepts. It carries no reason.
+   * Emits the new open state for `v-model:open` after every change the tooltip accepts, and `false` when it
+   * becomes disabled and closes. It carries no reason.
    *
    * The change shows at once, also when the parent keeps its own value. To refuse a close, prevent an event of the
    * content.

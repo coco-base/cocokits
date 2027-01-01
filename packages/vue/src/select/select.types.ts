@@ -127,7 +127,11 @@ export interface SelectRootProps<T = string, M extends boolean = false> {
    */
   readonly defaultValue?: SelectValueOf<T, M> | undefined;
   /**
-   * Whether the list is open, bound with `v-model:open`. A disabled or read-only Select never opens. When not set, the Select keeps its own open state, which starts as `defaultOpen`.
+   * Whether the list is open, bound with `v-model:open`. When not set, the Select keeps its own open state, which starts as `defaultOpen`.
+   *
+   * @remarks
+   * A disabled or read-only Select never opens, and an open list closes and emits `false`. It stays closed after that, also when you still pass `true`. The user opens it again, or you pass `false` and then `true`.
+   *
    * @cckSemantic select.open
    * @cckParity Bound with `v-model:open`.
    * @defaultValue false
@@ -334,7 +338,7 @@ export interface SelectRootEmits<T = string, M extends boolean = false> {
   /**
    * Emits with the new open state after the Select accepts a change of it. `v-model:open` listens to it.
    *
-   * It carries the new state only, and no reason.
+   * It carries the new state only, and no reason. It also emits `false` when the Select becomes disabled or read-only and closes the list.
    *
    * @cckSemantic select.openChange
    * @cckParity The `update:open` event is the only change event; it carries no reason.

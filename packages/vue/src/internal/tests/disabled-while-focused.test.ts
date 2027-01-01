@@ -153,23 +153,23 @@ describe('a Time picker with an open list that has the focus', () => {
   }
 
   describe.each(places)('on $place', ({ focused }) => {
-    it.each(LOCKS)('closes with no open change and one blur when it is disabled by $by', async ({ lock }) => {
+    it.each(LOCKS)('reports one close and one blur when it is disabled by $by', async ({ lock }) => {
       const host = await openList(focused);
       await host.lock(lock);
       loseFocus();
       await settle();
       expect(screen.queryByRole('listbox')).toBeNull();
-      expect(host.log).toEqual(['blur']);
+      expect(host.log).toEqual(['open', 'blur']);
       expect(host.report()).toEqual([0, 1, true, false]);
     });
 
-    it('closes with no open change when the browser takes the focus while it disables the fieldset', async () => {
+    it('reports one close when the browser takes the focus while it disables the fieldset', async () => {
       const host = await openList(focused);
       host.fieldset().disabled = true;
       loseFocus();
       await settle();
       expect(screen.queryByRole('listbox')).toBeNull();
-      expect(host.log).toEqual(['blur']);
+      expect(host.log).toEqual(['blur', 'open']);
       expect(host.report()).toEqual([0, 1, true, false]);
     });
   });

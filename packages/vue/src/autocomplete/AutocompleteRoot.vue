@@ -229,11 +229,7 @@ watch(
   },
   { flush: 'post' },
 );
-const {
-  open: openState,
-  setOpen,
-  closeQuietly,
-} = useLockableOpen(
+const { open: openState, setOpen } = useLockableOpen(
   props,
   () =>
     props.disabled === true ||
@@ -435,7 +431,9 @@ provideAutocomplete({
   setFocused: (value: boolean) => {
     focused.value = value;
   },
-  closeQuietly,
+  closeByLock: () => {
+    setOpen(false);
+  },
   setTouched: () => {
     touched.value = true;
   },

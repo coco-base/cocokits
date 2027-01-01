@@ -97,7 +97,8 @@ async function setup(
 
 function expectLeftOnce(): void {
   expect(screen.queryByRole('listbox')).toBeNull();
-  expect(onOpen).not.toHaveBeenCalled();
+  // The lock reports the close, and the blur that it causes does not report it again.
+  expect(onOpen.mock.calls).toEqual([[false]]);
   expect(onValue).not.toHaveBeenCalled();
   expect(onBlur).toHaveBeenCalledTimes(1);
   expect(field().hasAttribute('data-touched')).toBe(true);
@@ -186,6 +187,7 @@ describe('a control that is disabled while its list is open', () => {
       setLocked(true);
       await settle();
       expect(screen.queryByRole('listbox')).toBeNull();
+      expect(onOpen.mock.calls).toEqual([[false]]);
       expect(document.activeElement).toBe(target());
       expect(onBlur).not.toHaveBeenCalled();
       expect(field().hasAttribute('data-touched')).toBe(false);

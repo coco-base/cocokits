@@ -164,8 +164,7 @@ const focused = useFocusedFact(triggerElement, () => isDisabled.value, field);
 const interactive = computed(
   () => ![isDisabled.value, props.readonly, field?.own.value.disabled, field?.own.value.readOnly].some(Boolean),
 );
-const { open: openState, setOpen, closeQuietly } = useLockableOpen(props, () => !interactive.value);
-const isOpen = computed(() => openState.value && interactive.value);
+const { open: isOpen, setOpen } = useLockableOpen(props, () => !interactive.value);
 const { registry, items, registerItem, closed, registerClosedItem } = useSelectRegistry<T>(isOpen);
 // A closed list holds no items; a Select that can select a nullish option still needs the one it shows.
 const nullableClosed = useClosedNullableItems(() => config.value.canSelectNullableOptions === true, closed, entries);
@@ -347,8 +346,8 @@ const triggerHandlers: SelectTriggerHandlers = {
     focused.value = true;
   },
   onBlur(event) {
-    // Chromium can take the focus before the Select knows that its `fieldset` is disabled. No user left the list.
-    if (triggerElement.value?.matches(':disabled')) closeQuietly();
+    // Chromium can take the focus before the Select knows that its `fieldset` is disabled: the lock closes the list.
+    if (triggerElement.value?.matches(':disabled')) setOpen(false);
     // A press outside is being decided: the focus move it causes must not close the list on its own.
     else if (!leave.isFocusOutHeld()) parts.value.trigger.onBlur(event);
     typeahead.value.reset();

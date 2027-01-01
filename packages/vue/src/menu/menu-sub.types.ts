@@ -24,7 +24,9 @@ export interface MenuSubProps {
    * Whether the submenu is open, bound with `v-model:open`. When not set, the submenu keeps its own state, which
    * starts as `defaultOpen`.
    *
-   * If you listen for changes and do not accept one, the change still shows.
+   * If you listen for changes and do not accept one, the change still shows. When the menu around it closes, an open
+   * submenu closes too and emits `false`. If you keep `true` after that, the submenu opens again with the next opening
+   * of the menu.
    *
    * @cckSemantic menu.sub.open
    * @cckParity Bound with `v-model:open`.
@@ -41,7 +43,8 @@ export interface MenuSubProps {
    */
   readonly openModifiers?: Record<string, true> | undefined;
   /**
-   * The start open state of a submenu whose `open` is not bound. It is read once, when the submenu is created.
+   * The start open state of a submenu whose `open` is not bound. It is read each time the menu around it opens, so
+   * with `true` the submenu opens with every opening of the menu.
    *
    * @cckSemantic none
    * @cckParity The value the component starts with.
@@ -53,7 +56,8 @@ export interface MenuSubProps {
 /** The events of the MenuSub. */
 export interface MenuSubEmits {
   /**
-   * Emits the new open state for `v-model:open` after every change the submenu accepts. It carries no reason.
+   * Emits the new open state for `v-model:open` after every change the submenu accepts, and `false` when
+   * the menu around it closes. It carries no reason.
    *
    * @cckSemantic menu.sub.openChange
    * @cckParity The `update:open` event is the only change event; it carries no reason.

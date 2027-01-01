@@ -145,7 +145,7 @@ const bound = computed(() => {
       },
       onBlur: (event: FocusEvent) => {
         // Chromium can take the focus before the Root knows that its `fieldset` is disabled. No user left the list.
-        if ((event.currentTarget as Element).matches(':disabled')) ctx.closeQuietly();
+        if ((event.currentTarget as Element).matches(':disabled')) ctx.closeByLock();
         else if (!ctx.isFocusOutHeld()) machine.onBlur(event);
         ctx.setFocused(false);
         ctx.setTouched();

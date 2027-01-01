@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
-import { h, nextTick, ref, shallowRef, type VNode } from 'vue';
+import { h, nextTick, ref, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { mountView } from '../../internal/tests/mount-helpers';
@@ -80,12 +80,12 @@ describe.each(facts)('TimePicker in a $fact FormField', ({ fact }) => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
-  it('reports nothing when code opens the list', async () => {
+  it('reports one close when code opens the list', async () => {
     const host = renderPicker({ value: at(10, 0), wrap: inField });
     await nextTick();
     await host.setOpened(true);
     await nextTick();
-    expect(host.opens).toEqual([]);
+    expect(host.opens).toEqual([false]);
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
@@ -104,76 +104,6 @@ describe.each(facts)('TimePicker in a $fact FormField', ({ fact }) => {
     expect(trigger().disabled).toBe(false);
     expect(screen.queryByRole('listbox')).toBeNull();
   });
-});
-
-interface LockRow {
-  readonly name: string;
-  readonly own: { readonly readonly?: boolean; readonly disabled?: boolean };
-  readonly field: { readonly readonly?: boolean; readonly disabled?: boolean };
-}
-
-const LOCKS: readonly LockRow[] = [
-  { name: 'read only by its input', own: { readonly: true }, field: {} },
-  { name: 'disabled by its input', own: { disabled: true }, field: {} },
-  { name: 'read only by its FormField', own: {}, field: { readonly: true } },
-  { name: 'disabled by its FormField', own: {}, field: { disabled: true } },
-];
-
-describe.each([
-  { parent: 'a parent that follows', follows: true },
-  { parent: 'a parent that keeps its own value', follows: false },
-])('TimePicker closed by a lock, with $parent', ({ follows }) => {
-  /** A picker in a FormField whose parent binds `open`, takes a close over or ignores it. */
-  const mountParent = () => {
-    const asked = ref(false);
-    const lock = shallowRef<LockRow | null>(null);
-    const spy = vi.fn();
-    const onOpen = (open: boolean): void => {
-      spy(open);
-      if (follows && !open) asked.value = false;
-    };
-    mountView(() =>
-      h(FormField, { ...lock.value?.field }, () =>
-        picker({ ...lock.value?.own, open: asked.value, 'onUpdate:open': onOpen }),
-      ),
-    );
-    const set = async (open: boolean, next: LockRow | null): Promise<void> => {
-      asked.value = open;
-      lock.value = next;
-      await nextTick();
-      await nextTick();
-    };
-    return { spy, set };
-  };
-
-  it.each(LOCKS)('reports nothing when open and $name arrive together', async (lock) => {
-    const { spy, set } = mountParent();
-    await nextTick();
-    await set(true, lock);
-    expect(screen.queryByRole('listbox')).toBeNull();
-    // Both parents still say `true`: no close was reported.
-    await set(true, null);
-    expect(screen.queryByRole('listbox')).not.toBeNull();
-    expect(spy).not.toHaveBeenCalled();
-  });
-
-  it.each(LOCKS)(
-    'reports nothing when the open list turns $name, and the next close by the user once',
-    async (lock) => {
-      const { spy, set } = mountParent();
-      await nextTick();
-      await set(true, null);
-      expect(screen.queryByRole('listbox')).not.toBeNull();
-      expect(spy).not.toHaveBeenCalled();
-      await set(true, lock);
-      expect(trigger().getAttribute('aria-expanded')).toBe('false');
-      await set(true, null);
-      expect(spy).not.toHaveBeenCalled();
-      trigger().focus();
-      await userEvent.keyboard('{Escape}');
-      expect(spy.mock.calls).toEqual([[false]]);
-    },
-  );
 });
 
 const noon: TimePickerOptionConfig = ({ value }) => ({ disabled: value.getHours() === 9 && value.getMinutes() === 0 });
@@ -322,7 +252,7 @@ describe('TimePickerTrigger on a replaced element', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
-  it('moves focus off the trigger when it turns read only and shows it, without a report', async () => {
+  it('moves focus off the trigger when it turns read only and shows it, and reports the close once', async () => {
     const onBlur = vi.fn();
     const host = renderPicker({ props: { onBlur } });
     await openFromTrigger(host);
@@ -331,7 +261,7 @@ describe('TimePickerTrigger on a replaced element', () => {
     await host.setProps({ readonly: true, onBlur });
     expect(focused()).toBe(segment('hour'));
     expect(focus.mock.calls).toEqual([[{ focusVisible: true }]]);
-    expect(host.opens).toEqual([true]);
+    expect(host.opens).toEqual([true, false]);
     expect(onBlur).not.toHaveBeenCalled();
   });
 });

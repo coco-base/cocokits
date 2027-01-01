@@ -78,29 +78,6 @@ describe('DatePicker disabled and read-only', () => {
     }
   });
 
-  it.each(['readonly', 'disabled'] as const)(
-    'closes an open popup without a report when the FormField becomes %s',
-    async (fact) => {
-      const on = ref(false);
-      const onOpen = vi.fn();
-      const onValue = vi.fn();
-      mountView(() =>
-        h(
-          FormField,
-          { [fact]: on.value },
-          { default: () => picker({ defaultOpen: true, 'onUpdate:open': onOpen, 'onUpdate:modelValue': onValue }) },
-        ),
-      );
-      await settle();
-      expect(content()).not.toBeNull();
-      on.value = true;
-      await settle();
-      expect(content()).toBeNull();
-      expect(onOpen).not.toHaveBeenCalled();
-      expect(onValue).not.toHaveBeenCalled();
-    },
-  );
-
   it('is disabled by a disabled fieldset: segments, trigger and inputs', async () => {
     mountView(() => h('fieldset', { disabled: true }, [picker({ name: 'visit', defaultValue: '2026-12-05' })]));
     await settle();

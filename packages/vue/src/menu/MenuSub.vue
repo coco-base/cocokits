@@ -71,6 +71,8 @@ function focusFirst(): void {
 function apply(next: MenuSubTransition): void {
   clearTimeout(timer);
   const run = (): void => {
+    // The menu around it closed during the wait, or plays its exit.
+    if (next.open && !parent.open.value) return;
     if (next.open) focusRequest.value = next.initial ?? null;
     if (next.open !== open.value) model.value = next.open; // emits update:open
     if (next.focus === 'trigger') {
@@ -116,6 +118,13 @@ onBeforeUnmount(() => {
   stop();
   clearTimeout(timer);
   menu.typeahead.reset();
+});
+
+// The submenu closes with the menu around it, whatever closed that one. An item of the submenu has closed both already.
+watch(parent.open, (isParentOpen) => {
+  if (isParentOpen) return;
+  clearTimeout(timer);
+  if (open.value) model.value = false; // emits update:open
 });
 
 // A closed submenu starts the next search and the next tab stop afresh.

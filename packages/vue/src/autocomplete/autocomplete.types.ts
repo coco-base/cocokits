@@ -77,7 +77,11 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    */
   readonly defaultValue?: AutocompleteValueOf<T, M, R> | undefined;
   /**
-   * Whether the list is open, bound with `v-model:open`. A disabled or read-only Autocomplete never opens. When not set, the Autocomplete keeps its own open state, which starts as `defaultOpen`.
+   * Whether the list is open, bound with `v-model:open`. When not set, the Autocomplete keeps its own open state, which starts as `defaultOpen`.
+   *
+   * @remarks
+   * A disabled or read-only Autocomplete never opens, and an open list closes and emits `false`. It stays closed after that, also when you still pass `true`. The user opens it again, or you pass `false` and then `true`.
+   *
    * @cckSemantic autocomplete.open
    * @cckParity Bound with `v-model:open`.
    * @defaultValue false
@@ -268,7 +272,7 @@ export interface AutocompleteRootEmits<T = string, M extends boolean = false, R 
    */
   'update:modelValue': [value: AutocompleteValueOf<T, M, R>];
   /**
-   * Emits with the new open state after the user opens or closes the list. `v-model:open` listens to it. It is never emitted when you change `open` yourself.
+   * Emits with the new open state after the user opens or closes the list, and `false` when the Autocomplete becomes disabled or read-only and closes it. `v-model:open` listens to it. A change of `open` by your code does not emit, except `true` while the Autocomplete is disabled or read-only: it answers with `false`.
    *
    * @cckSemantic autocomplete.openChange
    * @cckParity The `update:open` event is the only change event; it carries no reason.

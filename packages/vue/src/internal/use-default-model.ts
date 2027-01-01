@@ -17,6 +17,8 @@ export interface DefaultModelOptions<V> {
    * before the next render, because the prop stays the same then.
    */
   readonly owner?: Readonly<Ref<V>> | undefined;
+  /** Whether a write is not emitted now. An overlay that is locked from the start closes without a report. */
+  readonly isSilent?: (() => boolean) | undefined;
 }
 
 /**
@@ -41,8 +43,7 @@ export function useDefaultModel<T extends object, K extends keyof T & string>(
   defaultValue: T[K],
   options: DefaultModelOptions<T[K]> = {},
 ): Ref<T[K]> {
-  type Given = Exclude<T[K], undefined>;
-  const { isSameValue = Object.is, owner } = options;
+  const { isSameValue = Object.is, owner, isSilent } = options;
   const instance = getCurrentInstance();
   if (owner) {
     return computed({
@@ -63,8 +64,7 @@ export function useDefaultModel<T extends object, K extends keyof T & string>(
       given = next;
       // An absent prop is no value of the parent.
       if (!isPropWritten(instance, name)) return;
-      const isSame =
-        last === undefined || next === undefined ? last === next : isSameValue(last as Given, next as Given);
+      const isSame = last === undefined || next === undefined ? last === next : isSameValue(last, next);
       if (!isSame) state.value = next;
     },
     // Before the render, and before a handler in the same tick reads the state.
@@ -77,7 +77,7 @@ export function useDefaultModel<T extends object, K extends keyof T & string>(
       if (Object.is(next, state.value)) return;
       // Before the event, so a value that the parent writes in its handler stays.
       state.value = next;
-      instance?.emit(`update:${name}`, next);
+      if (isSilent?.() !== true) instance?.emit(`update:${name}`, next);
     },
   });
 }

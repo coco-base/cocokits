@@ -36,7 +36,7 @@ defineSlots<{
    */
   default?(props: {
     /**
-     * Whether the tooltip is open. A disabled tooltip is never shown, even when this is `true`.
+     * Whether the tooltip is open. It is `false` while the tooltip is disabled.
      *
      * @cckSemantic none
      * @cckParity Slot prop: the state of the root.
@@ -57,7 +57,6 @@ const disabled = computed(() => props.disabled ?? provider?.disabled.value ?? fa
 const group = computed(() => provider?.group.value);
 
 const { open, setOpen } = useLockableOpen(props, () => disabled.value);
-const shown = computed(() => open.value && !disabled.value);
 const id = useId();
 
 const trigger = liveElementRef();
@@ -93,7 +92,7 @@ function send(event: TooltipEvent): void {
     schedule.open && schedule.reason === 'hover' && group.value ? group.value.delayFor(schedule.delay) : schedule.delay;
   const apply = (): void => {
     timer = undefined;
-    if (!disabled.value) setOpen(schedule.open);
+    setOpen(schedule.open);
   };
   if (wait > 0) timer = setTimeout(apply, wait);
   else apply();
@@ -101,7 +100,7 @@ function send(event: TooltipEvent): void {
 
 // The group knows which of its tooltips are shown, and when the last one closed.
 watch(
-  [shown, group],
+  [open, group],
   ([isShown, current], _previous, onCleanup) => {
     if (!isShown || !current) return;
     current.opened();
@@ -114,7 +113,7 @@ watch(
 
 // A scrolling ancestor of the trigger (the document included) moves the trigger away from the content.
 watch(
-  [shown, trigger.element],
+  [open, trigger.element],
   ([isShown, element], _previous, onCleanup) => {
     const view = element?.ownerDocument.defaultView;
     if (!isShown || !element || !view) return;
@@ -174,7 +173,7 @@ watch(disabled, (value) => {
 
 provide(TOOLTIP_KEY, {
   id,
-  open: shown,
+  open,
   disabled,
   // Nothing is mounted on the server or in the first client render, so the markup matches.
   mounted: shallowRef(false),
