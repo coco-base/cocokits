@@ -214,12 +214,22 @@ describe('number field steppers', () => {
         'border: 0',
         'border-radius: 0',
         'color: var(--cck-number-field-stepper-icon-color)',
-        'font-size: var(--cck-number-field-stepper-icon-size)',
+        'font: inherit',
+        'letter-spacing: inherit',
         'user-select: none',
         'touch-action: manipulation',
       ]) {
         expect(rule, stepper).toContain(line);
       }
+    }
+  });
+
+  it('size only the icon with the icon size, so own text keeps the font of the field', () => {
+    for (const stepper of STEPPERS) {
+      expect(declarationsInList(css, `${stepper} > .cck-svg-icon:not([data-size])`), stepper).toContain(
+        'font-size: var(--cck-number-field-stepper-icon-size)',
+      );
+      expect(declarationsInList(css, stepper), stepper).not.toContain('font-size');
     }
   });
 
@@ -337,7 +347,8 @@ describe('number field stacked steppers', () => {
     const rule = css.slice(css.indexOf(list)).split('}')[0];
     expect(css).toContain(list);
     expect(rule).toContain('block-size: calc(var(--_stepper) / 2)');
-    expect(rule).toContain('font-size: var(--cck-number-field-stepper-stacked-icon-size)');
+    const icon = declarationsInList(css, `${STACKED} > ${DEC} > .cck-svg-icon:not([data-size])`) ?? '';
+    expect(icon).toContain('font-size: var(--cck-number-field-stepper-stacked-icon-size)');
     expect(rule).toContain(
       'padding-inline: calc((var(--_stepper) - var(--cck-number-field-stepper-stacked-icon-size)) / 2)',
     );

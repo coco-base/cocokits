@@ -133,7 +133,9 @@
     border-radius: 0;
     background-color: transparent;
     color: var(--cck-number-field-stepper-icon-color);
-    font-size: var(--cck-number-field-stepper-icon-size);
+    // Own text in a stepper has the font of the field; the icon size is for the icon only.
+    font: inherit;
+    letter-spacing: inherit;
     cursor: pointer;
     user-select: none;
     touch-action: manipulation;
@@ -164,6 +166,11 @@
     // The display above beats the user-agent [hidden] rule.
     &[hidden] {
       display: none;
+    }
+
+    // A SvgIcon without its own `size` takes the icon size.
+    > .cck-svg-icon:not([data-size]) {
+      font-size: var(--cck-number-field-stepper-icon-size);
     }
   }
 
@@ -203,7 +210,10 @@
     > .cck-number-field__decrement {
       block-size: calc(var(--_stepper) / 2);
       padding-inline: calc((var(--_stepper) - var(--cck-number-field-stepper-stacked-icon-size)) / 2);
-      font-size: var(--cck-number-field-stepper-stacked-icon-size);
+
+      > .cck-svg-icon:not([data-size]) {
+        font-size: var(--cck-number-field-stepper-stacked-icon-size);
+      }
     }
   }
 
