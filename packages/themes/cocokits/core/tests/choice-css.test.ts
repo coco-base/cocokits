@@ -352,11 +352,11 @@ describe('radio look', () => {
 });
 
 describe('checkbox group look', () => {
-  it('shows an invalid group by the border color of its boxes, once its field shows the error', () => {
+  it('shows an invalid group by the border color of its boxes, once it is touched or submitted', () => {
     const css = cssOf('checkbox');
     const rule = declarationsOf(
       css,
-      '.cck-checkbox:where(.cck-form-field[data-invalid]:is([data-touched], [data-submitted]) .cck-checkbox-group > *) > .cck-checkbox__wrapper > .cck-checkbox__input-wrapper > .cck-checkbox__background',
+      '.cck-checkbox:where(.cck-checkbox-group[data-invalid]:is([data-touched], [data-submitted]) > *) > .cck-checkbox__wrapper > .cck-checkbox__input-wrapper > .cck-checkbox__background',
     );
     expect(rule?.trim()).toBe('border-color: var(--cck-checkbox-box-invalid-border-color);');
   });

@@ -42,8 +42,9 @@ describe('CheckboxGroup contract (checkbox-06)', () => {
   });
 
   it('renders only the data attributes of the meta', () => {
-    // Required with nothing checked is also invalid, so the root carries all four attributes.
-    mountView(() => h(FormField, { required: true }, () => toppings({ disabled: true, orientation: 'horizontal' })));
+    // Required with nothing checked is also invalid, so the root carries every attribute.
+    const facts = { disabled: true, touched: true, submitted: true, orientation: 'horizontal' };
+    mountView(() => h(FormField, { required: true }, () => toppings(facts)));
     expect(
       group()
         .getAttributeNames()

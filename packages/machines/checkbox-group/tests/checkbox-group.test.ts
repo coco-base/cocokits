@@ -79,6 +79,15 @@ describe('required and invalid', () => {
   });
 });
 
+describe('touched and submitted', () => {
+  it('shows the facts on the root, and nothing without them', () => {
+    const own = getCheckboxGroupProps({ touched: true, submitted: true }).root;
+    expect([own['data-touched'], own['data-submitted']]).toEqual(['', '']);
+    const none = getCheckboxGroupProps({}).root;
+    expect([none['data-touched'], none['data-submitted']]).toEqual([undefined, undefined]);
+  });
+});
+
 describe('what the group gives each checkbox', () => {
   it.each([
     ['nothing', {}, {}],

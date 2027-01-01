@@ -51,6 +51,10 @@ export interface CheckboxGroupRootProps {
   readonly 'data-required'?: '' | undefined;
   /** Present (empty) while invalid: the `invalid` fact, or required with nothing checked. */
   readonly 'data-invalid'?: '' | undefined;
+  /** Present (empty) once the user has left the group. */
+  readonly 'data-touched'?: '' | undefined;
+  /** Present (empty) once a submit of the form around the group was attempted. */
+  readonly 'data-submitted'?: '' | undefined;
   /** Always set: `vertical` or `horizontal`. */
   readonly 'data-orientation': CheckboxGroupOrientation;
 }

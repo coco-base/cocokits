@@ -59,10 +59,9 @@ $invalid: ':where([data-invalid]):where([data-touched], [data-submitted])';
     border-color: var(--cck-checkbox-box-invalid-border-color);
   }
 
-  // The boxes of a group in a Form field that shows its error, as the radios of an invalid Radio group. The group is
-  // in `:where()`, so the disabled rule below still wins.
-  .cck-checkbox:where(.cck-form-field[data-invalid]:is([data-touched], [data-submitted]) .cck-checkbox-group > *)
-    #{box.box($block)} {
+  // The boxes of an invalid group, once the user left it or tried to submit, as the radios of an invalid Radio group.
+  // The group is in `:where()`, so the disabled rule below still wins.
+  .cck-checkbox:where(.cck-checkbox-group[data-invalid]:is([data-touched], [data-submitted]) > *) #{box.box($block)} {
     border-color: var(--cck-checkbox-box-invalid-border-color);
   }
 

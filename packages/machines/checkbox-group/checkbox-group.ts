@@ -48,6 +48,8 @@ export function getCheckboxGroupProps(state: CheckboxGroupProps, field?: FormFie
       'data-disabled': dataAttr(root.disabled === true),
       'data-required': root['data-required'],
       'data-invalid': dataAttr(invalid),
+      'data-touched': root['data-touched'],
+      'data-submitted': root['data-submitted'],
       'data-orientation': state.orientation ?? 'vertical',
     },
     checkbox: { name: root.name, disabled: root.disabled },

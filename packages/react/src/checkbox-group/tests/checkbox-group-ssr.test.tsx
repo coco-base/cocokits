@@ -62,6 +62,7 @@ describe('CheckboxGroup on the server', () => {
       </CheckboxGroup>,
     );
     const root = /<div\b[^>]*role="group"[^>]*>/.exec(html)?.[0] ?? '';
-    expect(root).not.toContain(`${prop}=`);
+    expect(root).not.toContain(` ${prop}=`);
+    expect(root).toContain(` data-${prop}=""`);
   });
 });

@@ -3,7 +3,9 @@ import type { ComponentMeta } from '@cocokits/shared';
 /** Checkbox group meta: data for tests and docs, never read at runtime. */
 export const checkboxGroupMeta: ComponentMeta<'root'> = {
   apg: 'https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/',
-  dataAttrs: { root: ['data-disabled', 'data-required', 'data-invalid', 'data-orientation'] },
+  dataAttrs: {
+    root: ['data-disabled', 'data-required', 'data-invalid', 'data-touched', 'data-submitted', 'data-orientation'],
+  },
   dataAttrDetails: {
     'data-disabled': { setWhen: 'The group, or its FormField, is disabled.' },
     'data-required': { setWhen: 'The group, or its FormField, is required.' },
@@ -11,6 +13,8 @@ export const checkboxGroupMeta: ComponentMeta<'root'> = {
       setWhen:
         'The group is invalid (the `invalid` fact, or required with nothing checked), also before any error shows.',
     },
+    'data-touched': { setWhen: 'The user has left the group.' },
+    'data-submitted': { setWhen: 'A submit of the form that holds the group was attempted.' },
     'data-orientation': {
       values: ['vertical', 'horizontal'],
       default: 'vertical',
