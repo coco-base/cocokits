@@ -11,7 +11,7 @@ import type {
   TimePickerOptionConfig,
   TimePickerValueReason,
 } from '@cocokits/machines/time-picker';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import type { CancelableChangeDetails } from '../internal/cancelable-change-details';
 import type {
   SegmentedFieldBaseProps,
@@ -42,7 +42,7 @@ export type {
 export type TimePickerChangeReason = TimePickerValueReason;
 
 /** What `onValueChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type TimePickerChangeDetails = ChangeDetails<TimePickerChangeReason>;
+export type TimePickerChangeDetails = ReasonChangeEvent<TimePickerChangeReason>;
 
 /** What `onOptionSelected` receives: the time that the user chose in the list. */
 export interface TimePickerOptionSelectedDetails {

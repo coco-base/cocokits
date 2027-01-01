@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactElement } from 'react';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import { useControllableState } from '../internal/use-controllable-state';
 import { MessageDialogView, type MessageDialogViewProps } from './message-dialog-view';
 import type {
@@ -26,7 +26,7 @@ export function MessageDialogForm({
   readonly control?: MessageDialogViewProps['control'];
 }): ReactElement {
   const { open: openProp, defaultOpen = false, onOpenChange, onClose, children, ...options } = props;
-  const [open, setOpen] = useControllableState<boolean, ChangeDetails<'close'>>({
+  const [open, setOpen] = useControllableState<boolean, ReasonChangeEvent<'close'>>({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: (next) => {

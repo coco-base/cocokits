@@ -54,7 +54,7 @@ import {
   type DatePickerValue,
   type RangeDraft,
 } from '@cocokits/machines/date-picker';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import { visuallyHiddenStyleText } from '@cocokits/utils';
 import { injectDatePickerConfig, injectPopupSide } from './date-picker-config';
 import { focusFieldSegment, isSegment, warnWithoutName } from './date-picker-dom';
@@ -119,7 +119,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
    * <!-- In the class: onChange(value: Date | null, reason: DatePickerChangeReason) { console.log(value, reason); } -->
    * @cckSemantic *.valueChange
    */
-  readonly valueChangeDetails = output<ValueChangeDetails<V | null, DatePickerChangeReason>>();
+  readonly valueChangeDetails = output<ReasonValueChangeEvent<V | null, DatePickerChangeReason>>();
 
   /** Whether the picker is a range picker. */
   protected abstract readonly range: boolean;
@@ -356,7 +356,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   }
 
   /** A field reported: a reason `form-reset` is the picker's own reset. @internal */
-  _onFieldChange(position: DatePickerPosition, details: ValueChangeDetails<Date | null, string>): void {
+  _onFieldChange(position: DatePickerPosition, details: ReasonValueChangeEvent<Date | null>): void {
     if (details.reason !== 'form-reset') this._onFieldValue(position, details.value, details.event);
   }
 
@@ -390,7 +390,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   }
 
   /** @internal */
-  _onPick({ value, event }: ValueChangeDetails<Date | DateRange, CalendarChangeReason>): void {
+  _onPick({ value, event }: ReasonValueChangeEvent<Date | DateRange, CalendarChangeReason>): void {
     this.commit(value, event);
     this.closeAfterPick(event);
   }

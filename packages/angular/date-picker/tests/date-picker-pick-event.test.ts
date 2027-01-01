@@ -1,12 +1,12 @@
 import { render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import { CckDatePickerImports, type DatePickerChangeReason, type DateRange } from '../index';
 import { dayButton, frames, stubOverlayApis, trigger } from './fixtures';
 
 const imports = [...CckDatePickerImports];
-type Details = ValueChangeDetails<Date | DateRange | null, DatePickerChangeReason>;
+type Details = ReasonValueChangeEvent<Date | DateRange | null, DatePickerChangeReason>;
 
 beforeEach(() => {
   stubOverlayApis();

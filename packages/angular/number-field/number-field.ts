@@ -38,7 +38,7 @@ import {
   type NumberFieldRules,
   type NumberFieldSteps,
 } from '@cocokits/machines/number-field';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import { hasAccessibleName, visuallyHiddenStyleText } from '@cocokits/utils';
 import { CCK_NUMBER_FIELD_CONFIG } from './number-field-config';
 
@@ -47,7 +47,7 @@ export type { NumberFieldChangeReason } from '@cocokits/machines/number-field';
 /**
  * The `value`, the `reason` and the `event` of a change. The `valueChangeDetails` output sends them.
  */
-export type NumberFieldChangeDetails = ValueChangeDetails<number | null, NumberFieldChangeReason>;
+export type NumberFieldChangeDetails = ReasonValueChangeEvent<number | null, NumberFieldChangeReason>;
 
 /**
  * A control for typing a number. The input shows the number in the format of the locale, and optional increase and decrease buttons step it.

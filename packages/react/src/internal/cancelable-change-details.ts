@@ -1,4 +1,4 @@
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 
 /**
  * What an overlay's `onOpenChange` receives besides the open state: the reason and the event behind the change,
@@ -7,7 +7,7 @@ import type { ChangeDetails } from '@cocokits/shared';
  *
  * @typeParam Reason - The reasons of this overlay, such as `'trigger'` or `'escape'`.
  */
-export interface CancelableChangeDetails<Reason extends string> extends ChangeDetails<Reason> {
+export interface CancelableChangeDetails<Reason extends string> extends ReasonChangeEvent<Reason> {
   /** Refuses the change. Call it inside `onOpenChange`; it has no effect later. */
   cancel(): void;
   /** Whether `cancel()` was called. */
@@ -35,7 +35,9 @@ export type PlainDetails<D> = D extends { cancel: unknown } ? Omit<D, 'cancel' |
  * @param details - The reason and the event.
  * @returns The cancelable details; `isCanceled` is read live.
  */
-export function makeCancelable<Reason extends string>(details: ChangeDetails<Reason>): CancelableChangeDetails<Reason> {
+export function makeCancelable<Reason extends string>(
+  details: ReasonChangeEvent<Reason>,
+): CancelableChangeDetails<Reason> {
   let canceled = false;
   return {
     ...details,

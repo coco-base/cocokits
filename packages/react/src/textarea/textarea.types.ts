@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, Ref } from 'react';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 
 /**
  * Why the value of a Textarea changed.
@@ -10,7 +10,7 @@ import type { ChangeDetails } from '@cocokits/shared';
 export type TextareaChangeReason = 'user' | 'form-reset';
 
 /** What `onValueChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type TextareaChangeDetails = ChangeDetails<TextareaChangeReason>;
+export type TextareaChangeDetails = ReasonChangeEvent<TextareaChangeReason>;
 
 /** The textarea element that `ref` reaches, with the two methods of the Textarea: `focus()` and `reset()`. */
 export interface TextareaElement extends HTMLTextAreaElement {

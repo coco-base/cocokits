@@ -1,12 +1,12 @@
 import type { ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, RefCallback } from 'react';
-import type { ChangeDetails, Direction } from '@cocokits/shared';
+import type { ReasonChangeEvent, Direction } from '@cocokits/shared';
 import type { TabsActivationMode, TabsChangeReason, TabsOrientation } from '@cocokits/machines/tabs';
 import type { RenderProp } from '../internal/render-element';
 
 export type { TabsActivationMode, TabsChangeReason, TabsOrientation };
 
 /** What `onValueChange` receives besides the selected value: the `reason` and the `event` behind the change. */
-export type TabsChangeDetails = ChangeDetails<TabsChangeReason>;
+export type TabsChangeDetails = ReasonChangeEvent<TabsChangeReason>;
 
 /** The state of the Root, the List and the Indicator that the function form of `render` receives. */
 export interface TabsState {

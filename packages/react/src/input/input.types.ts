@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, Ref } from 'react';
 import type { InputType } from '@cocokits/machines/input';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 
 /**
  * Why the value of an Input changed.
@@ -11,7 +11,7 @@ import type { ChangeDetails } from '@cocokits/shared';
 export type InputChangeReason = 'user' | 'form-reset';
 
 /** What `onValueChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type InputChangeDetails = ChangeDetails<InputChangeReason>;
+export type InputChangeDetails = ReasonChangeEvent<InputChangeReason>;
 
 /** The input element that `ref` reaches, with the two methods of the Input: `focus()` and `reset()`. */
 export interface InputElement extends HTMLInputElement {

@@ -1,5 +1,17 @@
 export { CCK_PREFIX } from './prefix';
-export type { ChangeDetails, ValueChangeDetails } from './change-details';
+export type {
+  CheckChangeEvent,
+  DateChangeEvent,
+  FilesChangeEvent,
+  NumberChangeEvent,
+  OpenChangeEvent,
+  RangeChangeEvent,
+  ReasonChangeEvent,
+  ReasonValueChangeEvent,
+  SelectionChangeEvent,
+  TextChangeEvent,
+  TimeChangeEvent,
+} from './reason-change-event';
 export { defineAnatomy } from './define-anatomy';
 export type { Anatomy, AnatomyClasses, AnatomyPart } from './define-anatomy';
 export type { ComponentMeta, DataAttrDetail, MetaKeyboardRow } from './component-meta';

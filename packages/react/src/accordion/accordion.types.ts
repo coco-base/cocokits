@@ -1,12 +1,12 @@
 import type { ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, RefCallback } from 'react';
-import type { ChangeDetails, Direction } from '@cocokits/shared';
+import type { ReasonChangeEvent, Direction } from '@cocokits/shared';
 import type { AccordionChangeReason, AccordionOrientation, AccordionType } from '@cocokits/machines/accordion';
 import type { RenderProp } from '../internal/render-element';
 
 export type { AccordionChangeReason, AccordionOrientation, AccordionType };
 
 /** What `onValueChange` receives besides the open value: the `reason` and the `event` behind the change. */
-export type AccordionChangeDetails = ChangeDetails<AccordionChangeReason>;
+export type AccordionChangeDetails = ReasonChangeEvent<AccordionChangeReason>;
 
 /** The state of the Root that the function form of `render` receives. */
 export interface AccordionState {

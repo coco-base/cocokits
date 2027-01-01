@@ -35,7 +35,7 @@ import {
   type SegmentedFieldParts,
   type SegmentedFieldState,
 } from '@cocokits/machines/date-field';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import { asBound, sameTime, toShownState, toSyncedState, warnWithoutName } from './segmented-field-helpers';
 import { settleWhenEnabled } from './settle-when-enabled';
 import type { SegmentedFieldHiddenProps, SegmentedFieldHost } from './segmented-field-host';
@@ -109,7 +109,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
    * <!-- In the class: onChange(value: Date | null, reason: DateFieldChangeReason) { console.log(value, reason); } -->
    * @cckSemantic *.valueChange
    */
-  readonly valueChangeDetails = output<ValueChangeDetails<Date | null, 'user' | 'form-reset' | R>>();
+  readonly valueChangeDetails = output<ReasonValueChangeEvent<Date | null, 'user' | 'form-reset' | R>>();
 
   /**
    * Emits when the focus enters the field from outside, once in each visit. It does not emit while the focus moves between the parts of the field.

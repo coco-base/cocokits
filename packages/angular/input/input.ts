@@ -1,7 +1,7 @@
 import { Directive, computed, input } from '@angular/core';
 import { themeAttrs } from '@cocokits/angular-core';
 import { getInputProps, inputAnatomy, type InputType } from '@cocokits/machines/input';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import { CckTextControlBase } from './text-control-base';
 
 /**
@@ -12,7 +12,7 @@ import { CckTextControlBase } from './text-control-base';
 export type InputChangeReason = 'user' | 'form-reset';
 
 /** The `reason` and the `event` of a change. The `valueChangeDetails` output sends them with the `value`. */
-export type InputChangeDetails = ChangeDetails<InputChangeReason>;
+export type InputChangeDetails = ReasonChangeEvent<InputChangeReason>;
 
 /**
  * A single-line text control on a native `<input>`. Name it with a label, `aria-label` or `aria-labelledby`.

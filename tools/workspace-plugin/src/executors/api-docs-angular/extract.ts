@@ -97,7 +97,7 @@ function escapeRegExp(text: string): string {
 
 /**
  * The directive entry with the types of its members as the class sees them. The docs extractor prints a member
- * of a generic base class with the base's type parameter (`ValueChangeDetails<string, R>`); when a class in the
+ * of a generic base class with the base's type parameter (`ReasonValueChangeEvent<string, R>`); when a class in the
  * chain is generic, the type of a member that names a type parameter is read again from the checker, where the
  * parameter is the subclass's type argument.
  */

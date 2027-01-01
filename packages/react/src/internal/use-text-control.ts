@@ -8,7 +8,7 @@ import {
   type FormFieldControlProps,
   type FormFieldControlState,
 } from '@cocokits/machines/form-field';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import { hasAccessibleName } from '@cocokits/utils';
 import { isDevelopment } from './dev';
 import { useFormFieldContext } from './form-field-context';
@@ -24,7 +24,7 @@ export const textControlReserved: readonly string[] = [...formFieldStateAttrs, '
 export type TextControlChangeReason = 'user' | 'form-reset';
 
 /** What `onValueChange` of a text control receives besides the value. */
-export type TextControlChangeDetails = ChangeDetails<TextControlChangeReason>;
+export type TextControlChangeDetails = ReasonChangeEvent<TextControlChangeReason>;
 
 /** What the machine call of a text control takes: the shared control props and the value. */
 export type TextControlMachineState = Omit<FormFieldControlProps, 'filled'> & {

@@ -1,7 +1,7 @@
 import { Component, ViewEncapsulation, booleanAttribute, forwardRef, input, model, output } from '@angular/core';
 import type { DateRange } from '@cocokits/cdk/date';
 import type { CalendarState } from '@cocokits/machines/calendar';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import { CCK_CALENDAR, CckCalendarBase } from './calendar-base';
 import { provideCckCalendarHost } from './calendar-host';
 import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
@@ -61,7 +61,7 @@ export class CckRangeCalendar extends CckCalendarBase<DateRange> {
    * <!-- In the class: onChange(value: DateRange, event: Event | null) { console.log(value, event); } -->
    * @cckSemantic calendar.valueChange
    */
-  readonly valueChangeDetails = output<ValueChangeDetails<DateRange, CalendarChangeReason>>();
+  readonly valueChangeDetails = output<ReasonValueChangeEvent<DateRange, CalendarChangeReason>>();
 
   /**
    * Whether a range may hold a blocked day. When not set, the days beyond the first blocked day on each side are disabled while the range is picked.

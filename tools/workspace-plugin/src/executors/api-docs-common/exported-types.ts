@@ -231,7 +231,7 @@ const textsOfRow = (row: ApiTypeJson, at: TypeDeclaration): TypeText[] =>
 
 /**
  * The own interface or alias a name stands for: in the scope of `at` when it is given, so a type parameter of the row
- * (`Reason` in `ChangeDetails<Reason>`) is none; else, or when the scope does not know the name, the program's type
+ * (`Reason` in `ReasonChangeEvent<Reason>`) is none; else, or when the scope does not know the name, the program's type
  * of that name ({@link ownTypeNamed}).
  */
 function typeNamed(

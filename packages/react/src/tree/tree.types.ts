@@ -1,12 +1,12 @@
 import type { ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, RefCallback } from 'react';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import type { TreeChangeReason, TreeNode, TreeNodeConfig, TreeSelectionMode } from '@cocokits/machines/tree';
 import type { RenderProp } from '../internal/render-element';
 
 export type { TreeChangeReason, TreeNode, TreeNodeConfig, TreeSelectionMode };
 
 /** What `onValueChange` and `onExpandedKeysChange` receive besides the new keys: the `reason` and the `event`. */
-export type TreeChangeDetails = ChangeDetails<TreeChangeReason>;
+export type TreeChangeDetails = ReasonChangeEvent<TreeChangeReason>;
 
 /** The state of the Root that the function form of `render` receives. */
 export interface TreeState {

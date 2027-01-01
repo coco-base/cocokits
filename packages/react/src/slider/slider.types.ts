@@ -7,7 +7,7 @@ import type {
   SliderThumbIndex,
   SliderValue,
 } from '@cocokits/machines/slider';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import type { RenderProp } from '../internal/render-element';
 
 export type { NumberFormatOptions, SliderChangeReason, SliderLabels, SliderOrientation, SliderThumbIndex, SliderValue };
@@ -16,7 +16,7 @@ export type { NumberFormatOptions, SliderChangeReason, SliderLabels, SliderOrien
 export type SliderValueType = SliderValue;
 
 /** What `onValueChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type SliderChangeDetails = ChangeDetails<SliderChangeReason>;
+export type SliderChangeDetails = ReasonChangeEvent<SliderChangeReason>;
 
 /** The state of the Root, the Track, the Range and the Value that the function form of `render` receives. */
 export interface SliderState {

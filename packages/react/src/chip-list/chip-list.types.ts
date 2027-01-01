@@ -1,12 +1,12 @@
 import type { ComponentPropsWithRef, HTMLAttributes, ReactNode, Ref, RefCallback } from 'react';
 import type { ChipListChangeReason, ChipListEntry, ChipListItem, ChipListValue } from '@cocokits/machines/chip-list';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import type { RenderProp } from '../internal/render-element';
 
 export type { ChipListChangeReason, ChipListEntry, ChipListItem, ChipListValue };
 
 /** What `onValueChange` receives besides the list: the `reason` and the `event` behind the change. */
-export type ChipListChangeDetails = ChangeDetails<ChipListChangeReason>;
+export type ChipListChangeDetails = ReasonChangeEvent<ChipListChangeReason>;
 
 /**
  * The root props that the function form of `render` receives: the native props merged with the props of the list.

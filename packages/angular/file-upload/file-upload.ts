@@ -41,7 +41,7 @@ import {
   type FileUploadProps,
   type FileUploadRejection,
 } from '@cocokits/machines/file-upload';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import { visuallyHiddenStyleText } from '@cocokits/utils';
 import { CCK_FILE_UPLOAD_CONFIG, type CckFileUploadConfig } from './file-upload-config';
 
@@ -52,7 +52,7 @@ export type {
 } from '@cocokits/machines/file-upload';
 
 /** What `valueChangeDetails` sends: the new `value`, the `reason` and the `event`. */
-export type FileUploadChangeDetails = ValueChangeDetails<readonly File[], FileUploadChangeReason>;
+export type FileUploadChangeDetails = ReasonValueChangeEvent<readonly File[], FileUploadChangeReason>;
 
 const configDefaults: CckFileUploadConfig = FILE_UPLOAD_CONFIG_DEFAULTS;
 

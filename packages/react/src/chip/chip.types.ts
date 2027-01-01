@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, HTMLAttributes, ReactNode, RefCallback } from 'react';
 import type { ChipLabels } from '@cocokits/machines/chip';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import type { RenderProp } from '../internal/render-element';
 
 export type { ChipLabels };
@@ -13,7 +13,7 @@ export type { ChipLabels };
 export type ChipChangeReason = 'user';
 
 /** What `onSelectedChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type ChipChangeDetails = ChangeDetails<ChipChangeReason>;
+export type ChipChangeDetails = ReasonChangeEvent<ChipChangeReason>;
 
 /**
  * The root props that the function form of `render` receives: the native props merged with the props of the chip.

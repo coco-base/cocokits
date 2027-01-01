@@ -6,7 +6,7 @@ import {
   getSegmentedFieldProps,
   type DateFieldLabels,
 } from '@cocokits/machines/date-field';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import { injectDateFieldConfig } from './date-field-config';
 import { CckFieldHiddenInput, CckFieldSegment } from './field-segment';
 import { CckSegmentedFieldBase } from './segmented-field-base';
@@ -20,7 +20,7 @@ import { CCK_SEGMENTED_FIELD } from './segmented-field-host';
 export type DateFieldChangeReason = 'user' | 'form-reset';
 
 /** The `reason` and the `event` of a change. The `valueChangeDetails` output sends them with the `value`. */
-export type DateFieldChangeDetails = ChangeDetails<DateFieldChangeReason> & {
+export type DateFieldChangeDetails = ReasonChangeEvent<DateFieldChangeReason> & {
   /** The new value: a new Date, or null when every segment was cleared. */
   readonly value: Date | null;
 };

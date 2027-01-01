@@ -31,7 +31,7 @@ import {
 } from '@cocokits/machines/date-field';
 import { formFieldStateAttrs, type FormFieldIds } from '@cocokits/machines/form-field';
 import { useFormParticipation } from '@cocokits/react-core';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import { useFormFieldContext } from './form-field-context';
 import { FormHiddenInputs } from './form-hidden-inputs';
 import { mergeProps, withoutReserved } from './merge-props';
@@ -99,7 +99,7 @@ export interface SegmentedFieldArgs<R extends string = never> extends Omit<
   readonly defaultValue?: Date | string | null | undefined;
   /** Called with the new value after a user edit, a form reset that changes the value and a `setValue` call. */
   readonly onValueChange?:
-    ((value: Date | null, details: ChangeDetails<'user' | 'form-reset' | R>) => void) | undefined;
+    ((value: Date | null, details: ReasonChangeEvent<'user' | 'form-reset' | R>) => void) | undefined;
   /** The id of the form that owns the hidden input. */
   readonly form?: string | undefined;
   /**
@@ -221,7 +221,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   const hiddenInput = useRef<HTMLInputElement | null>(null);
   const controlledValue = valueProp === undefined ? undefined : coerceDate(valueProp);
   const [mountValue] = useState<Date | null>(() => controlledValue ?? coerceDate(defaultValue ?? null));
-  const [value, setValue] = useControllableState<Date | null, ChangeDetails<'user' | 'form-reset' | R>>({
+  const [value, setValue] = useControllableState<Date | null, ReasonChangeEvent<'user' | 'form-reset' | R>>({
     value: controlledValue,
     defaultValue: mountValue,
     onChange: onValueChange,

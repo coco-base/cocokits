@@ -1,7 +1,7 @@
 import { InjectionToken, type Provider, type Signal } from '@angular/core';
 import { provideComponentConfig } from '@cocokits/angular-core';
 import type { SelectOpenReason, SelectValueReason } from '@cocokits/machines/select';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 
 /**
  * Why the open state of a Select changed. It is one of five values.
@@ -13,7 +13,7 @@ export type SelectOpenChangeReason = SelectOpenReason;
 /**
  * What `closePredicate` receives: an object with the `reason` why the Select is about to close, and the `event` behind it.
  */
-export type SelectOpenChangeDetails = ChangeDetails<SelectOpenChangeReason>;
+export type SelectOpenChangeDetails = ReasonChangeEvent<SelectOpenChangeReason>;
 
 /**
  * Why the value of a Select changed. It is one of two values.

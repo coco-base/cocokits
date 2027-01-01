@@ -2,13 +2,13 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 import type { MenuItemChangeReason, MenuSubChangeReason } from '@cocokits/machines/menu';
 import type { CancelableChangeDetails } from '../internal/cancelable-change-details';
 import type { RenderProp } from '../internal/render-element';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import type { MenuContentProps, MenuItemProps, MenuItemState, MenuRenderProps, MenuState } from './menu.types';
 
 export type { MenuItemChangeReason, MenuSubChangeReason };
 
 /** What `onCheckedChange` and `onValueChange` receive besides the value: the `reason` and the `event`. */
-export type MenuItemChangeDetails = ChangeDetails<MenuItemChangeReason>;
+export type MenuItemChangeDetails = ReasonChangeEvent<MenuItemChangeReason>;
 
 /** What the `onOpenChange` of a `Menu.Sub` receives besides the open state: the `reason`, the `event` and `cancel()`. */
 export type MenuSubChangeDetails = CancelableChangeDetails<MenuSubChangeReason>;

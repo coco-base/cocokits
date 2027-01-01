@@ -43,7 +43,7 @@ import {
   type ToggleGroupState,
   type ToggleGroupToggleFacts,
 } from '@cocokits/machines/toggle-group';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import { visuallyHiddenStyleText } from '@cocokits/utils';
 import { CCK_TOGGLE_GROUP_CONFIG } from './toggle-group-config';
 
@@ -58,7 +58,7 @@ export type ToggleGroupOrientation = MachineOrientation;
  * @typeParam V - The type of the value. It comes from the `value` binding: a text, or a list with `multiple`. When nothing sets it, the value is a text, a list or `null`.
  */
 export type ToggleGroupChangeDetails<V extends string | readonly string[] = string | readonly string[]> =
-  ValueChangeDetails<V | null, ToggleGroupChangeReason>;
+  ReasonValueChangeEvent<V | null, ToggleGroupChangeReason>;
 
 /** What a Toggle tells the group about itself. @internal */
 export interface CckToggleGroupRegistration {

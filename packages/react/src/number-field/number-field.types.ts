@@ -1,12 +1,12 @@
 import type { ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, Ref, RefCallback } from 'react';
 import type { NumberFormatOptions } from '@cocokits/cdk/i18n';
 import type { NumberFieldChangeReason, NumberFieldLabels } from '@cocokits/machines/number-field';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 
 export type { NumberFieldChangeReason, NumberFieldLabels, NumberFormatOptions };
 
 /** What `onValueChange` receives besides the number: the `reason` and the `event` behind the change. */
-export type NumberFieldChangeDetails = ChangeDetails<NumberFieldChangeReason>;
+export type NumberFieldChangeDetails = ReasonChangeEvent<NumberFieldChangeReason>;
 
 /**
  * The props that the function form of `render` receives: the native props merged with the props of the part. Pass all

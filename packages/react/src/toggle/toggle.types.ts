@@ -1,9 +1,9 @@
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import type { ButtonRenderProps } from '../internal/button-element.types';
 
 /** What `onPressedChange` receives besides the new state: the `reason` (always `user`) and the `event` behind it. */
-export type ToggleChangeDetails = ChangeDetails<'user'>;
+export type ToggleChangeDetails = ReasonChangeEvent<'user'>;
 
 /** The state of the Toggle that the function form of `render` receives. */
 export interface ToggleState {

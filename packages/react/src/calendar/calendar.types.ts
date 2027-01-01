@@ -10,7 +10,7 @@ import type {
   CalendarWeekdayFormat,
   CalendarWeekdayState,
 } from '@cocokits/machines/calendar';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import type { RenderProp } from '../internal/render-element';
 
 export type {
@@ -25,7 +25,7 @@ export type {
 };
 
 /** What the change callbacks receive besides the new value: the `reason` and the `event` behind the change. */
-export type CalendarChangeDetails = ChangeDetails<CalendarChangeReason>;
+export type CalendarChangeDetails = ReasonChangeEvent<CalendarChangeReason>;
 
 /** The state of the Root and of the parts that take `render` that the function form of `render` receives. */
 export interface CalendarState {

@@ -14,7 +14,7 @@ import { checkNameWhenAttached, injectFormParticipation } from '@cocokits/angula
 import { CckFormControlBase, type FormControlParts } from '@cocokits/angular/form-control';
 import type { FormFieldControlParts } from '@cocokits/machines/form-field';
 import type { InputProps } from '@cocokits/machines/input';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import { hasAccessibleName } from '@cocokits/utils';
 
 /** What a text control reports to its FormField, and the root props with the control's own class. */
@@ -82,7 +82,7 @@ export abstract class CckTextControlBase<R extends Reason = Reason>
    * <!-- In the class: onChange(text: string, reason: InputChangeReason) { console.log(text, reason); } -->
    * @cckSemantic *.valueChange
    */
-  readonly valueChangeDetails = output<ValueChangeDetails<string, R>>();
+  readonly valueChangeDetails = output<ReasonValueChangeEvent<string, R>>();
 
   /**
    * The `id` of the control. When not set, the control gets `<fieldId>-control` inside a form field, or no id outside one.

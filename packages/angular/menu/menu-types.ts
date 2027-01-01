@@ -1,6 +1,6 @@
 import type { Signal } from '@angular/core';
 import type { MenuAlign, MenuChangeReason, MenuItemChange, MenuItemKind, MenuSide } from '@cocokits/machines/menu';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 
 /** What the content part tells the menu about itself. @internal */
 export interface MenuContentRegistration {
@@ -50,4 +50,4 @@ export interface MenuSubHandle {
 export type MenuOpenChangeReason = MenuChangeReason;
 
 /** What `opened`, `closed` and `closePredicate` receive: the `reason` of the change and the `event` behind it. */
-export type MenuChangeDetails = ChangeDetails<MenuOpenChangeReason>;
+export type MenuChangeDetails = ReasonChangeEvent<MenuOpenChangeReason>;

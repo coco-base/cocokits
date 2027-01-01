@@ -5,7 +5,7 @@ import type { PopoverOpenChangeReason } from '@cocokits/angular/popover';
 import { coerceDate } from '@cocokits/cdk/date';
 import type { DatePickerLabels } from '@cocokits/machines/date-picker';
 import type { PopoverAlign, PopoverSide } from '@cocokits/machines/popover';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 
 /**
  * Why the popup of a picker opens or closes: a reason of the Popover, or `'select'` when the user picked a day.
@@ -21,7 +21,7 @@ export type DatePickerOpenChangeReason = PopoverOpenChangeReason | 'select';
 /**
  * What `closePredicate` receives: an object with the `reason` why the popup is about to close, and the `event` behind it.
  */
-export type DatePickerOpenChangeDetails = ChangeDetails<DatePickerOpenChangeReason>;
+export type DatePickerOpenChangeDetails = ReasonChangeEvent<DatePickerOpenChangeReason>;
 
 /** An optional boolean input: a value that is not set stays `undefined`, so the config levels below can apply. */
 function optionalBoolean(value: unknown): boolean | undefined {

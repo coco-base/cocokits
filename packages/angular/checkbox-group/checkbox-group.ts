@@ -33,7 +33,7 @@ import {
   type CheckboxGroupParts,
 } from '@cocokits/machines/checkbox-group';
 import type { FormFieldControlContext } from '@cocokits/machines/form-field';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 
 /** Why the value of a Checkbox group changed. */
 export type CheckboxGroupChangeReason = MachineChangeReason;
@@ -42,7 +42,7 @@ export type CheckboxGroupChangeReason = MachineChangeReason;
 export type CheckboxGroupOrientation = MachineOrientation;
 
 /** What `valueChangeDetails` sends: the new `value`, the `reason` and the `event`. */
-export type CheckboxGroupChangeDetails = ValueChangeDetails<readonly string[], CheckboxGroupChangeReason>;
+export type CheckboxGroupChangeDetails = ReasonValueChangeEvent<readonly string[], CheckboxGroupChangeReason>;
 
 /**
  * A group of checkboxes with one list of checked values. You write `cck-checkbox` elements inside it, each with a

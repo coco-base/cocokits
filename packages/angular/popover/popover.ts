@@ -38,7 +38,7 @@ import {
   type PopoverSide,
   type PopoverState,
 } from '@cocokits/machines/popover';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import { visuallyHiddenStyle } from '@cocokits/utils';
 import { CckPopoverAnchor } from './popover-anchor';
 
@@ -62,7 +62,7 @@ export interface PopoverContentRegistration {
 export type PopoverOpenChangeReason = PopoverChangeReason;
 
 /** What `opened`, `closed` and `closePredicate` receive: the `reason` of the change and the `event` behind it. */
-export type PopoverChangeDetails = ChangeDetails<PopoverOpenChangeReason>;
+export type PopoverChangeDetails = ReasonChangeEvent<PopoverOpenChangeReason>;
 
 /**
  * A panel that opens next to a button and does not block the page, unless you set `modal`. The trigger applies the root, so it makes no element: write its inputs and outputs on the `cckPopoverTriggerFor` button. It holds the open state and links the trigger, the content and the close button.

@@ -1,4 +1,4 @@
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 
 /**
  * Why the open state changed.
@@ -8,7 +8,7 @@ import type { ChangeDetails } from '@cocokits/shared';
 export type CollapsibleChangeReason = 'trigger';
 
 /** What a change callback receives besides the new value. */
-export type CollapsibleChangeDetails = ChangeDetails<CollapsibleChangeReason>;
+export type CollapsibleChangeDetails = ReasonChangeEvent<CollapsibleChangeReason>;
 
 /** Inputs of `getCollapsibleProps` and `transitionCollapsible`. */
 export interface CollapsibleState {

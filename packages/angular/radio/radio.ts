@@ -22,7 +22,7 @@ import {
 } from '@cocokits/angular-core';
 import { CckRadioGroup } from '@cocokits/angular/radio-group';
 import { getRadioProps, radioAnatomy } from '@cocokits/machines/radio';
-import type { ChangeDetails, ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent, ReasonValueChangeEvent } from '@cocokits/shared';
 import { hasAccessibleName } from '@cocokits/utils';
 
 /**
@@ -33,7 +33,7 @@ import { hasAccessibleName } from '@cocokits/utils';
 export type RadioChangeReason = 'user' | 'form-reset';
 
 /** The `reason` and the `event` of a change. The `checkedChangeDetails` output sends them with the `value`. */
-export type RadioChangeDetails = ChangeDetails<RadioChangeReason>;
+export type RadioChangeDetails = ReasonChangeEvent<RadioChangeReason>;
 
 /**
  * One radio with its label. It wraps a native `<input type="radio">`. The content you write inside it becomes the label.
@@ -160,7 +160,7 @@ export class CckRadio {
    * <!-- In the class: onChange(checked: boolean, reason: RadioChangeReason) { console.log(checked, reason); } -->
    * @cckSemantic *.checkedChange
    */
-  readonly checkedChangeDetails = output<ValueChangeDetails<boolean, RadioChangeReason>>();
+  readonly checkedChangeDetails = output<ReasonValueChangeEvent<boolean, RadioChangeReason>>();
 
   /** The `id` of the native input. When not set, the input gets a generated id. */
   readonly id = input<string | undefined>(undefined);

@@ -46,7 +46,7 @@ import {
   type SliderThumbIndex,
   type SliderValue,
 } from '@cocokits/machines/slider';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import { hasAccessibleName } from '@cocokits/utils';
 import { CCK_SLIDER_CONFIG } from './slider-config';
 
@@ -59,7 +59,7 @@ export type { SliderChangeReason, SliderOrientation, SliderValue };
 export type { NumberFormatOptions };
 
 /** What `valueChangeDetails` sends: the new `value`, the `reason` and the `event`. */
-export type SliderChangeDetails = ValueChangeDetails<SliderValue, SliderChangeReason>;
+export type SliderChangeDetails = ReasonValueChangeEvent<SliderValue, SliderChangeReason>;
 
 /**
  * What the Slider knows about one thumb input, which registers itself.

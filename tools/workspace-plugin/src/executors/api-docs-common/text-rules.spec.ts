@@ -270,7 +270,7 @@ describe('unionLiteralsOf', () => {
 
 describe('hasObjectPayload', () => {
   it('is true for a named type or an object, false for primitives and literals', () => {
-    expect(hasObjectPayload('ValueChangeDetails<boolean, Reason>')).toBe(true);
+    expect(hasObjectPayload('ReasonValueChangeEvent<boolean, Reason>')).toBe(true);
     expect(hasObjectPayload('[event: CustomEvent<{ value: T; }>]')).toBe(true);
     expect(hasObjectPayload('((value: string, details: Details) => void)')).toBe(true);
     expect(hasObjectPayload('void')).toBe(false);

@@ -1,11 +1,11 @@
 import type { ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, RefCallback } from 'react';
 import type { ToggleGroupChangeReason, ToggleGroupOrientation } from '@cocokits/machines/toggle-group';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 
 export type { ToggleGroupChangeReason, ToggleGroupOrientation };
 
 /** What `onValueChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type ToggleGroupChangeDetails = ChangeDetails<ToggleGroupChangeReason>;
+export type ToggleGroupChangeDetails = ReasonChangeEvent<ToggleGroupChangeReason>;
 
 /**
  * The value of a ToggleGroup: the `value` of the pressed Toggle, or `null` while none is pressed. With `multiple`,

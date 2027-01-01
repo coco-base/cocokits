@@ -35,7 +35,7 @@ import {
   type RadioGroupParts,
   type RadioGroupState,
 } from '@cocokits/machines/radio-group';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 
 /** Why the value of a Radio group changed. */
 export type RadioGroupChangeReason = MachineChangeReason;
@@ -44,7 +44,7 @@ export type RadioGroupChangeReason = MachineChangeReason;
 export type RadioGroupOrientation = MachineOrientation;
 
 /** What `valueChangeDetails` sends: the new `value`, the `reason` and the `event`. */
-export type RadioGroupChangeDetails = ValueChangeDetails<string | null, RadioGroupChangeReason>;
+export type RadioGroupChangeDetails = ReasonValueChangeEvent<string | null, RadioGroupChangeReason>;
 
 /** What a radio tells the group about itself. @internal */
 export interface CckRadioGroupRegistration {

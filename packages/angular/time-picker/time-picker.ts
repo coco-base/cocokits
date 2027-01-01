@@ -55,7 +55,7 @@ import {
   type TimePickerValueReason,
 } from '@cocokits/machines/time-picker';
 import type { TimeFieldProps } from '@cocokits/machines/time-field';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import { CCK_TIME_PICKER_CONFIG, type CckTimePickerConfig } from './time-picker-config';
 import { createTimePickerOverlay } from './time-picker-overlay';
 import { CckTimePickerTriggerIcon } from './time-picker-trigger-icon';
@@ -72,7 +72,7 @@ const DEFAULTS: CckTimePickerConfig = {};
 export type TimePickerChangeReason = TimePickerValueReason;
 
 /** The `reason` and the `event` of a change. The `valueChangeDetails` output sends them with the `value`. */
-export type TimePickerChangeDetails = ChangeDetails<TimePickerChangeReason> & {
+export type TimePickerChangeDetails = ReasonChangeEvent<TimePickerChangeReason> & {
   /** The new value: a new Date, or null when every segment was cleared. */
   readonly value: Date | null;
 };
@@ -88,7 +88,7 @@ export type TimePickerChangeDetails = ChangeDetails<TimePickerChangeReason> & {
 export type TimePickerOpenChangeReason = TimePickerOpenReason;
 
 /** What `closePredicate` receives: an object with the `reason` why the list is about to close, and the `event` behind it. */
-export type TimePickerOpenChangeDetails = ChangeDetails<TimePickerOpenChangeReason>;
+export type TimePickerOpenChangeDetails = ReasonChangeEvent<TimePickerOpenChangeReason>;
 
 /** What the `optionSelected` output sends: the time that the user chose in the list. */
 export interface TimePickerOptionSelectedDetails {

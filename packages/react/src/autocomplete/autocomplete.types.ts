@@ -4,7 +4,7 @@ import type {
   AutocompleteOptionConfig,
   AutocompleteValueReason,
 } from '@cocokits/machines/autocomplete';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 
 export type { AutocompleteLabels, AutocompleteOptionConfig };
 
@@ -19,7 +19,7 @@ export type { AutocompleteLabels, AutocompleteOptionConfig };
 export type AutocompleteChangeReason = AutocompleteValueReason | 'form-reset';
 
 /** What `onValueChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type AutocompleteChangeDetails = ChangeDetails<AutocompleteChangeReason>;
+export type AutocompleteChangeDetails = ReasonChangeEvent<AutocompleteChangeReason>;
 
 /**
  * The value of an Autocomplete. A single one holds a `T`, or `null` for nothing. One with `multiple` holds a list of `T`.

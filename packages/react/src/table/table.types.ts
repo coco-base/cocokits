@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, RefCallback } from 'react';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import type {
   TableChangeReason,
   TableExpandMode,
@@ -22,7 +22,7 @@ export type {
 };
 
 /** What `onSortChange` and `onExpandedKeysChange` receive besides the value: the `reason` and the `event`. */
-export type TableChangeDetails = ChangeDetails<TableChangeReason>;
+export type TableChangeDetails = ReasonChangeEvent<TableChangeReason>;
 
 /** The state of the Container that the function form of `render` receives. The Container has no state. */
 export type TableContainerState = Readonly<Record<string, never>>;

@@ -2,7 +2,7 @@ import { Directive, computed } from '@angular/core';
 import { themeAttrs } from '@cocokits/angular-core';
 import { CckTextControlBase } from '@cocokits/angular/input';
 import { getTextareaProps, textareaAnatomy } from '@cocokits/machines/textarea';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 
 /**
  * Why the value of a Textarea changed.
@@ -12,7 +12,7 @@ import type { ChangeDetails } from '@cocokits/shared';
 export type TextareaChangeReason = 'user' | 'form-reset';
 
 /** The `reason` and the `event` of a change. The `valueChangeDetails` output sends them with the `value`. */
-export type TextareaChangeDetails = ChangeDetails<TextareaChangeReason>;
+export type TextareaChangeDetails = ReasonChangeEvent<TextareaChangeReason>;
 
 /**
  * A multi-line text control on a native `<textarea>`. Name it with a label, `aria-label` or `aria-labelledby`. Enter adds a line break and never submits the form.

@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, FocusEvent, HTMLAttributes, ReactNode, Ref, RefCallback } from 'react';
 import type { FieldSegment } from '@cocokits/machines/date-field';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import type { RenderProp } from './render-element';
 
 export type { FieldSegment };
@@ -14,7 +14,7 @@ export type { FieldSegment };
 export type SegmentedFieldChangeReason = 'user' | 'form-reset';
 
 /** What `onValueChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type SegmentedFieldChangeDetails = ChangeDetails<SegmentedFieldChangeReason>;
+export type SegmentedFieldChangeDetails = ReasonChangeEvent<SegmentedFieldChangeReason>;
 
 /**
  * The root props that the function form of `render` receives: the native props merged with the props of the field.

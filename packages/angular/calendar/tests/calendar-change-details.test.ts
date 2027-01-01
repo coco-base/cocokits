@@ -1,14 +1,14 @@
 import { signal } from '@angular/core';
 import { render } from '@testing-library/angular';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { CckCalendarImports, type CalendarChangeReason, type DateRange } from '../index';
 import { cell, header } from './helpers';
 
 const imports = [...CckCalendarImports];
-type DayDetails = ValueChangeDetails<Date, CalendarChangeReason>;
-type RangeDetails = ValueChangeDetails<DateRange, CalendarChangeReason>;
+type DayDetails = ReasonValueChangeEvent<Date, CalendarChangeReason>;
+type RangeDetails = ReasonValueChangeEvent<DateRange, CalendarChangeReason>;
 
 describe('Calendar valueChangeDetails', () => {
   it('a click on a day reports the value, the reason and the click event', async () => {

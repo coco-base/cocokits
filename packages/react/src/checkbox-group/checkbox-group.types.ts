@@ -1,12 +1,12 @@
 import type { ComponentPropsWithRef, HTMLAttributes, ReactNode, RefCallback } from 'react';
 import type { CheckboxGroupChangeReason, CheckboxGroupOrientation } from '@cocokits/machines/checkbox-group';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import type { RenderProp } from '../internal/render-element';
 
 export type { CheckboxGroupChangeReason, CheckboxGroupOrientation };
 
 /** What `onValueChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type CheckboxGroupChangeDetails = ChangeDetails<CheckboxGroupChangeReason>;
+export type CheckboxGroupChangeDetails = ReasonChangeEvent<CheckboxGroupChangeReason>;
 
 /** The state of the CheckboxGroup that the function form of `render` receives. */
 export interface CheckboxGroupState {

@@ -1,11 +1,11 @@
 import type { ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, RefCallback } from 'react';
 import type { RadioGroupChangeReason, RadioGroupOrientation } from '@cocokits/machines/radio-group';
-import type { ChangeDetails, Direction } from '@cocokits/shared';
+import type { ReasonChangeEvent, Direction } from '@cocokits/shared';
 
 export type { RadioGroupChangeReason, RadioGroupOrientation };
 
 /** What `onValueChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type RadioGroupChangeDetails = ChangeDetails<RadioGroupChangeReason>;
+export type RadioGroupChangeDetails = ReasonChangeEvent<RadioGroupChangeReason>;
 
 /** The state of the RadioGroup that the function form of `render` receives. */
 export interface RadioGroupState {

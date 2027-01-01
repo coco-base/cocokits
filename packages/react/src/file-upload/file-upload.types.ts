@@ -4,13 +4,13 @@ import type {
   FileUploadRejectReason,
   FileUploadRejection,
 } from '@cocokits/machines/file-upload';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import type { RenderProp } from '../internal/render-element';
 
 export type { FileUploadChangeReason, FileUploadRejectReason, FileUploadRejection };
 
 /** What `onValueChange` receives besides the list of files: the `reason` and the `event` behind the change. */
-export type FileUploadChangeDetails = ChangeDetails<FileUploadChangeReason>;
+export type FileUploadChangeDetails = ReasonChangeEvent<FileUploadChangeReason>;
 
 /**
  * The props that the function form of `render` receives: the native props merged with the props of the part. Pass

@@ -14,7 +14,7 @@ import type { FormCheckboxControl } from '@angular/forms/signals';
 import { IdGenerator, checkNameWhenAttached, injectFormParticipation } from '@cocokits/angular-core';
 import { CckFormControlBase, type FormControlParts } from '@cocokits/angular/form-control';
 import type { CheckboxParts, CheckboxProps } from '@cocokits/machines/checkbox';
-import type { ChangeDetails, ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent, ReasonValueChangeEvent } from '@cocokits/shared';
 import { hasAccessibleName } from '@cocokits/utils';
 
 /**
@@ -27,7 +27,7 @@ export type CheckControlChangeReason = 'user' | 'form-reset';
 /**
  * The `reason` and the `event` of a change. The `checkedChangeDetails` output sends them with the `value`.
  */
-export type CheckControlChangeDetails = ChangeDetails<CheckControlChangeReason>;
+export type CheckControlChangeDetails = ReasonChangeEvent<CheckControlChangeReason>;
 
 /**
  * What a check control needs from its machine: the root, the input, the label and the report for the field.
@@ -102,7 +102,7 @@ export abstract class CckCheckControlBase extends CckFormControlBase implements 
    * <!-- In the class: onChange(checked: boolean, reason: CheckboxChangeReason) { console.log(checked, reason); } -->
    * @cckSemantic *.checkedChange
    */
-  readonly checkedChangeDetails = output<ValueChangeDetails<boolean, CheckControlChangeReason>>();
+  readonly checkedChangeDetails = output<ReasonValueChangeEvent<boolean, CheckControlChangeReason>>();
 
   /**
    * The `id` of the native input. When not set, the input gets `<fieldId>-control` inside a form field, or a generated id outside one.

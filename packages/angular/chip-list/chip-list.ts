@@ -42,7 +42,7 @@ import {
   type ChipListEntry,
   type ChipListValue,
 } from '@cocokits/machines/chip-list';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import { visuallyHiddenStyleText } from '@cocokits/utils';
 import { injectChipListConfig, maxOf, optionalBoolean } from './chip-list-config';
 import {
@@ -68,7 +68,7 @@ export type { ChipListChangeReason, ChipListEntry, ChipListItem, ChipListValue }
  * The `value`, the `reason` and the `event` of a change. The `valueChangeDetails` output sends them.
  * @typeParam T - The entry type of the list, as in `CckChipList`.
  */
-export type ChipListChangeDetails<T extends ChipListEntry = string> = ValueChangeDetails<
+export type ChipListChangeDetails<T extends ChipListEntry = string> = ReasonValueChangeEvent<
   ChipListValue<T>,
   ChipListChangeReason
 >;

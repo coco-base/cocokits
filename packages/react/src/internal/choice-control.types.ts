@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import type { FormFieldState } from '@cocokits/machines/form-field';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import type { RenderProp } from './render-element';
 
 /**
@@ -12,7 +12,7 @@ import type { RenderProp } from './render-element';
 export type ChoiceControlChangeReason = 'user' | 'form-reset';
 
 /** What `onCheckedChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type ChoiceControlChangeDetails = ChangeDetails<ChoiceControlChangeReason>;
+export type ChoiceControlChangeDetails = ReasonChangeEvent<ChoiceControlChangeReason>;
 
 /** The attributes of the native input that the choice controls take their own typed props for, or never accept. */
 type ChoiceOmitted =

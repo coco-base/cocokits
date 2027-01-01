@@ -1,13 +1,13 @@
 import { Directive, forwardRef, model, output } from '@angular/core';
 import type { MenuItemChange, MenuItemChangeReason } from '@cocokits/machines/menu';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import { CckMenuItemBase } from './menu-item-base';
 
 /** Why the checked state of a menu checkbox item changed. */
 export type MenuCheckboxItemChangeReason = MenuItemChangeReason;
 
 /** What `checkedChangeDetails` sends: the new `value`, the `reason` and the `event`. */
-export type MenuCheckboxItemChangeDetails = ValueChangeDetails<boolean, MenuCheckboxItemChangeReason>;
+export type MenuCheckboxItemChangeDetails = ReasonValueChangeEvent<boolean, MenuCheckboxItemChangeReason>;
 
 /**
  * An item that toggles a state. It has `role="menuitemcheckbox"` and `aria-checked`. Put a `cck-menu-item-indicator` in it to show the mark.

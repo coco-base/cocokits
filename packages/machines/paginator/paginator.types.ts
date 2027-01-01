@@ -1,10 +1,10 @@
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 
 /** Why a Paginator model changed: the user pressed a control or item, or picked a page size. */
 export type PaginatorChangeReason = 'user';
 
 /** What a model change callback receives besides the value. */
-export type PaginatorChangeDetails = ChangeDetails<PaginatorChangeReason>;
+export type PaginatorChangeDetails = ReasonChangeEvent<PaginatorChangeReason>;
 
 /** One entry of the page list: a page or a place where pages are skipped. */
 export type PaginatorPageItem = { readonly type: 'page'; readonly pageIndex: number } | { readonly type: 'ellipsis' };

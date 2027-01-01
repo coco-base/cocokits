@@ -14,7 +14,7 @@ import {
   type TimeFieldLabels,
   type TimeFieldProps,
 } from '@cocokits/machines/time-field';
-import type { ChangeDetails } from '@cocokits/shared';
+import type { ReasonChangeEvent } from '@cocokits/shared';
 import { injectTimeFieldConfig } from './time-field-config';
 
 /**
@@ -25,7 +25,7 @@ import { injectTimeFieldConfig } from './time-field-config';
 export type TimeFieldChangeReason = 'user' | 'form-reset';
 
 /** The `reason` and the `event` of a change. The `valueChangeDetails` output sends them with the `value`. */
-export type TimeFieldChangeDetails = ChangeDetails<TimeFieldChangeReason> & {
+export type TimeFieldChangeDetails = ReasonChangeEvent<TimeFieldChangeReason> & {
   /** The new value: a new Date, or null when every segment was cleared. */
   readonly value: Date | null;
 };

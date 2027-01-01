@@ -1,6 +1,6 @@
 import { Component, ViewEncapsulation, forwardRef, input, model, output } from '@angular/core';
 import type { CalendarView } from '@cocokits/machines/calendar';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import { CCK_CALENDAR, CckCalendarBase } from './calendar-base';
 import { provideCckCalendarHost } from './calendar-host';
 import { CALENDAR_LAYOUT_IMPORTS } from './calendar-layout-imports';
@@ -80,7 +80,7 @@ export class CckCalendar extends CckCalendarBase<Date> {
    * <!-- In the class: onChange(value: Date, event: Event | null) { console.log(value, event); } -->
    * @cckSemantic calendar.valueChange
    */
-  readonly valueChangeDetails = output<ValueChangeDetails<Date, CalendarChangeReason>>();
+  readonly valueChangeDetails = output<ReasonValueChangeEvent<Date, CalendarChangeReason>>();
 
   /**
    * The smallest view, and the view where a pick sets the value: `day` (default), `month` or `year`. With `month` or `year` the user picks a whole month or year and the value is the first day of it.

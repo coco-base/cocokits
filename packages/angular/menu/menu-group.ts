@@ -1,14 +1,14 @@
 import { DestroyRef, Directive, computed, forwardRef, inject, model, output, signal } from '@angular/core';
 import { IdGenerator } from '@cocokits/angular-core';
 import { menuAnatomy, type MenuItemChangeReason } from '@cocokits/machines/menu';
-import type { ValueChangeDetails } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import { injectCckMenu } from './menu-inject';
 
 /** Why the value of a menu radio group changed. */
 export type MenuRadioGroupChangeReason = MenuItemChangeReason;
 
 /** What `valueChangeDetails` sends: the new `value`, the `reason` and the `event`. */
-export type MenuRadioGroupChangeDetails = ValueChangeDetails<string | null, MenuRadioGroupChangeReason>;
+export type MenuRadioGroupChangeDetails = ReasonValueChangeEvent<string | null, MenuRadioGroupChangeReason>;
 
 /**
  * What a group and a radio group share: the id, and the count of group labels that name them. The group label finds
