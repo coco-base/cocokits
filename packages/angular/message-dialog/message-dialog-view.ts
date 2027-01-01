@@ -146,6 +146,8 @@ export class CckMessageDialogView {
   protected readonly closable = computed(() => this.config().closable === true);
   protected readonly value = signal<unknown>(this.data.field ? getInitialFieldValue(this.data.field) : null);
   protected readonly error = signal<string | null>(null);
+  /** The value of the last confirm press. */
+  private answer: unknown;
   private readonly control = viewChild(CckMessageDialogField);
   private readonly pending = signal(false);
   protected readonly parts = computed(() =>
@@ -163,7 +165,7 @@ export class CckMessageDialogView {
 
   protected change(value: unknown): void {
     this.value.set(value);
-    this.error.set(null);
+    if (value !== this.answer) this.error.set(null);
   }
 
   protected cancel(): void {
@@ -181,6 +183,7 @@ export class CckMessageDialogView {
     const { field } = this.message();
     if (!field || this.pending()) return;
     const answer = this.control()?._complete(this.value()) ?? this.value();
+    this.answer = answer;
     const verdict = validateField(field, answer as never, this.labels().required);
     if (verdict instanceof Promise) {
       this.pending.set(true);
@@ -188,7 +191,7 @@ export class CckMessageDialogView {
       void verdict.then(
         (text) => {
           this.pending.set(false);
-          if (this.ref.getState() !== 'open' || this.value() !== asked) return;
+          if (this.ref.getState() !== 'open' || ![asked, answer].includes(this.value())) return;
           this.decide(text ?? null, answer);
         },
         (reason: unknown) => {

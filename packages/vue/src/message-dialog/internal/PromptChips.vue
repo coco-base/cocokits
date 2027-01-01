@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue';
 import { fieldErrorAnatomy } from '@cocokits/machines/field-error';
 import {
   addFieldText,
@@ -65,7 +65,8 @@ const keys = computed(() => chips.value.map((chip) => chip.key));
 
 function change(next: readonly string[]): void {
   const values = readFieldChips(options.value, props.value, next, requireSelection.value);
-  if (values !== props.value) emit('valueChange', values);
+  // The text that the confirm press took is a chip now: the value it asked about, not a new one.
+  if (values !== props.value) emit('valueChange', isFieldEdited(asked, values) ? values : (asked ?? values));
 }
 
 const list = useTemplateRef<{ readonly element: Element | null; readonly inputElement: HTMLInputElement | null }>(
@@ -77,15 +78,16 @@ const complete = (): readonly unknown[] =>
 // The values of the last confirm press.
 let asked: readonly unknown[] | null = null;
 function edited(): void {
-  if (isFieldEdited(asked, complete())) emit('valueChange', props.value);
+  // The text is part of the value, so an edit is a change: a new array tells the dialog.
+  if (isFieldEdited(asked, complete())) emit('valueChange', [...props.value]);
 }
 
 /** Scrolls the body of the dialog, when needed, to the message and then to the text box, which wins without room. */
 function reveal(): void {
-  const nearest = { block: 'nearest' } as const;
-  const form = list.value?.element?.closest('form');
-  form?.querySelector(`.${fieldErrorAnatomy.classes.root}`)?.scrollIntoView(nearest);
-  list.value?.inputElement?.scrollIntoView(nearest);
+  const message = list.value?.element?.closest('form')?.querySelector(`.${fieldErrorAnatomy.classes.root}`);
+  for (const element of [message, list.value?.inputElement])
+    // A test environment may not have the function.
+    (element as Partial<Element> | null | undefined)?.scrollIntoView?.({ block: 'nearest' });
 }
 // A new message is in the document only after the render.
 watch(
@@ -96,17 +98,28 @@ watch(
   { flush: 'post' },
 );
 
+function focus(): void {
+  list.value?.inputElement?.focus({ preventScroll: true });
+  reveal();
+}
+// The Chip list keeps its text to itself, so a new list is the way to an empty text box.
+const round = shallowRef(0);
+
 defineExpose<PromptChipsHandle>({
   complete: () => (asked = complete()),
-  focus: () => {
-    list.value?.inputElement?.focus({ preventScroll: true });
-    reveal();
+  focus,
+  reset: () => {
+    asked = null;
+    const textBox = list.value?.inputElement;
+    if (!textBox?.value) return;
+    if (textBox.matches(':focus')) void nextTick(focus);
+    round.value += 1;
   },
 });
 </script>
 
 <template>
-  <AutocompleteRoot>
+  <AutocompleteRoot :key="round">
     <FormField :required="field.required === true" :invalid="invalid">
       <template #label>
         <Label>{{ field.label }}</Label>

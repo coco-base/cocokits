@@ -115,6 +115,49 @@ describe('A text in the box of a Prompt with a multiple Autocomplete', () => {
     expect(await answered(answer)).toEqual(['Zoey']);
   });
 
+  it('Enter makes a chip of a checked text: the answer of validate still counts', async () => {
+    let settle: (text: null) => void = () => undefined;
+    const validate = vi.fn(() => new Promise<null>((resolve) => (settle = resolve)));
+    const answer = await open({ defaultValue: [ada], validate });
+    await userEvent.type(input(), 'Zoe');
+    await confirm();
+    await userEvent.type(input(), '{Enter}');
+    expect(chips()).toEqual(['Ada', 'Zoe']);
+    settle(null);
+    expect(await answered(answer)).toEqual([ada, 'Zoe']);
+    expect(validate.mock.calls).toEqual([[[ada, 'Zoe']]]);
+  });
+
+  it('Enter makes a chip of a checked text: a later change still makes the answer outdated', async () => {
+    let settle: (text: null) => void = () => undefined;
+    const validate = (): Promise<null> => new Promise((resolve) => (settle = resolve));
+    const answer = await open({ defaultValue: [ada], validate });
+    await userEvent.type(input(), 'Zoe');
+    await confirm();
+    await userEvent.type(input(), '{Enter}');
+    await userEvent.type(input(), 'K');
+    settle(null);
+    await flush();
+    await flush();
+    expect(openDialog()?.open).toBe(true);
+    await confirm();
+    settle(null);
+    expect(await answered(answer)).toEqual([ada, 'Zoe', 'K']);
+  });
+
+  it('Enter makes a chip of a refused text: the message stays until the value changes', async () => {
+    await open({ validate: () => 'Not this one.' });
+    await userEvent.type(input(), 'Zoe');
+    await confirm();
+    await screen.findByText('Not this one.');
+    await userEvent.type(input(), '{Enter}');
+    expect(chips()).toEqual(['Zoe']);
+    expect(screen.queryByText('Not this one.')).not.toBeNull();
+    await userEvent.type(input(), '{Backspace}{Backspace}');
+    expect(chips()).toEqual([]);
+    expect(screen.queryByText('Not this one.')).toBeNull();
+  });
+
   it.each(['Cancel', 'Escape'])('is dropped by %s, without a warning', async (how) => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const answer = await open({ defaultValue: [ada, 'Kim'] });
@@ -141,6 +184,17 @@ describe('The visible part of a Prompt with a multiple Autocomplete', () => {
       expect(document.activeElement).toBe(input());
     });
     expect(scrolled).toContainEqual({ element: input(), options: nearest });
+  });
+
+  it('needs no scrollIntoView, which a test environment may not have', async () => {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    await open({ defaultValue: [ada], validate: () => 'Too few.' });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(input());
+    });
+    await confirm();
+    await screen.findByText('Too few.');
+    expect(chips()).toEqual(['Ada']);
   });
 
   it('holds the message and then the text box after each refused confirm', async () => {

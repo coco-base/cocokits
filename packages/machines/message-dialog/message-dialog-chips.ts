@@ -59,9 +59,10 @@ const withValue = (value: Values, item: unknown): Values =>
  * The options of a `multiple` autocomplete field as the app-wide config of the Autocomplete wants them. The Chip list
  * and its Autocomplete know only keys, so the function of the app is asked here, with the value and the label.
  *
- * @param options - The options of the field.
- * @param optionConfig - The `optionConfig` of the merged config, if there is one.
- * @returns The options; one that the config disables is disabled.
+ * @param options - The options of the field, in the order the keys of {@link getOptionKey} count.
+ * @param optionConfig - The `optionConfig` of the merged config of the Autocomplete; `undefined` when the app sets none.
+ * @returns The options in the same order. One that the config disables is a copy with `disabled`; one that the field
+ * itself disables stays disabled, and the function is not asked about it.
  */
 export function getChipOptions(options: Options, optionConfig: unknown): Options {
   const ask = optionConfig as AutocompleteOptionConfig<unknown> | undefined;
@@ -79,7 +80,7 @@ export function getChipOptions(options: Options, optionConfig: unknown): Options
  *
  * @param options - The options of the field, from {@link getChipOptions}.
  * @param value - The values the field holds.
- * @param text - The typed text.
+ * @param text - The text of the text box; spaces around it do not count, and an empty text adds nothing.
  * @param requireSelection - Whether the config of the Autocomplete takes options only.
  * @returns The new values, or `value` itself when the text adds nothing.
  */
@@ -95,12 +96,12 @@ export function addFieldText(options: Options, value: Values, text: string, requ
 }
 
 /**
- * Whether an edit of the text box changes what the last confirm press asked about: its error and its `validate` then
- * count no more.
+ * Whether an edit of a `multiple` autocomplete field changes what the last confirm press asked about: its error and its
+ * `validate` then count no more. A typed text that becomes a chip changes nothing, because the press took it already.
  *
- * @param asked - The values of the last confirm press; `null` before the first.
+ * @param asked - The values of the last confirm press, with the text of the text box; `null` before the first.
  * @param now - The values a confirm press would give now.
- * @returns `true` when they differ.
+ * @returns `true` when the two lists differ in a value or in the order; `false` before the first confirm press.
  */
 export function isFieldEdited(asked: Values | null, now: Values): boolean {
   return asked !== null && !sameValues(asked, now);

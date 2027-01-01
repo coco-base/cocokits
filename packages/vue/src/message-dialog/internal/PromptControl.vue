@@ -110,6 +110,7 @@ defineExpose<PromptControlHandle>({
     if (chips.value) chips.value.focus();
     else focusFirst(form);
   },
+  reset: () => chips.value?.reset(),
 });
 </script>
 

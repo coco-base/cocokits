@@ -16,6 +16,8 @@ export interface PromptChips {
   readonly complete: () => MessageDialogFieldState;
   /** Moves the focus to the text box and scrolls the dialog to it. */
   readonly focus: () => void;
+  /** The dialog opens again while its field is still there: a text in the text box is gone. */
+  readonly reset: () => void;
 }
 
 /**
@@ -40,7 +42,7 @@ export interface PromptModel {
   readonly formRef: RefObject<HTMLFormElement | null>;
   /** The handle of a field with chips, which sets it; `null` for every other field. */
   readonly chipsRef: RefObject<PromptChips | null>;
-  /** The user changed the value: the error leaves. */
+  /** The user changed the value: the error leaves, unless it is the very value that the confirm press checked. */
   readonly change: (next: MessageDialogFieldState) => void;
   /** The confirm press: the rules of the confirm table. */
   readonly submit: () => void;
@@ -69,8 +71,8 @@ export function usePrompt(
   const [pending, setPending] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);
   const chipsRef = useRef<PromptChips | null>(null);
-  // The version counts value changes: a verdict for an older value is ignored.
-  const version = useRef(0);
+  // The value of the last confirm press, until the user changes it: a verdict for an older value is ignored.
+  const asked = useRef<{ readonly answer: MessageDialogFieldState } | null>(null);
   const running = useRef(false);
   const alive = useRef(true);
   const latest = useRef({ field, requiredText, give, answered });
@@ -93,14 +95,16 @@ export function usePrompt(
       setError(null);
       setPending(false);
       running.current = false;
-      version.current += 1;
+      asked.current = null;
+      chipsRef.current?.reset();
     }
     opened.current = true;
   }, [open]);
 
   const change = useCallback((next: MessageDialogFieldState) => {
-    version.current += 1;
     setValue(next);
+    if (next === asked.current?.answer) return;
+    asked.current = null;
     setError(null);
   }, []);
 
@@ -118,6 +122,7 @@ export function usePrompt(
     const current = latest.current;
     if (!current.field || running.current || current.answered()) return;
     const answer = chipsRef.current ? chipsRef.current.complete() : value;
+    const press = (asked.current = { answer });
     const verdict = validateField(current.field, answer, current.requiredText);
     if (typeof verdict === 'string') {
       fail(verdict);
@@ -129,14 +134,13 @@ export function usePrompt(
     }
     running.current = true;
     setPending(true);
-    const started = version.current;
     // The rejection is not caught: it reaches the page as an unhandled rejection, with the dialog still open.
     void verdict.then(
       (text) => {
         running.current = false;
         if (!alive.current) return;
         setPending(false);
-        if (started !== version.current || latest.current.answered()) return;
+        if (press !== asked.current || latest.current.answered()) return;
         if (text) fail(text);
         else latest.current.give(answer);
       },

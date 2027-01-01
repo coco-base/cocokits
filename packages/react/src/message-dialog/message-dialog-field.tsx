@@ -1,6 +1,14 @@
 'use client';
 
-import { useImperativeHandle, useMemo, useRef, type KeyboardEvent, type ReactElement, type RefObject } from 'react';
+import {
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactElement,
+  type RefObject,
+} from 'react';
 import { fieldErrorAnatomy } from '@cocokits/machines/field-error';
 import {
   addFieldText,
@@ -196,9 +204,10 @@ function AutocompleteControl({ field, value, onValueChange, error }: PromptContr
 
 /** Scrolls the body of the dialog, when needed, to the message and then to the text box, which wins without room. */
 function reveal(list: HTMLElement | null): void {
-  const nearest = { block: 'nearest' } as const;
-  list?.closest('form')?.querySelector(`.${fieldErrorAnatomy.classes.root}`)?.scrollIntoView(nearest);
-  textBoxOf(list)?.scrollIntoView(nearest);
+  const message = list?.closest('form')?.querySelector(`.${fieldErrorAnatomy.classes.root}`);
+  for (const element of [message, textBoxOf(list)])
+    // A test environment may not have the function.
+    (element as Partial<Element> | null | undefined)?.scrollIntoView?.({ block: 'nearest' });
 }
 
 const textBoxOf = (list: HTMLElement | null): HTMLInputElement | null | undefined =>
@@ -223,13 +232,29 @@ function ChipsField({ field, value, onValueChange, error, chipsRef }: PromptCont
   const complete = (): readonly unknown[] =>
     addFieldText(options, held, textBoxOf(listRef.current)?.value ?? '', requireSelection);
 
+  const focus = (): void => {
+    textBoxOf(listRef.current)?.focus({ preventScroll: true });
+    reveal(listRef.current);
+  };
+  // The Chip list keeps its text to itself, so a new list is the way to an empty text box.
+  const [round, setRound] = useState(0);
+  const refocus = useRef(false);
+
   useImperativeHandle(chipsRef, () => ({
     complete: () => (asked.current = complete()),
-    focus: () => {
-      textBoxOf(listRef.current)?.focus({ preventScroll: true });
-      reveal(listRef.current);
+    focus,
+    reset: () => {
+      asked.current = null;
+      const textBox = textBoxOf(listRef.current);
+      if (!textBox?.value) return;
+      refocus.current = textBox.matches(':focus');
+      setRound((count) => count + 1);
     },
   }));
+  useIsomorphicLayoutEffect(() => {
+    if (refocus.current) focus();
+    refocus.current = false;
+  }, [round]);
   // A new message is in the document only now.
   useIsomorphicLayoutEffect(() => {
     if (error !== null) reveal(listRef.current);
@@ -237,6 +262,7 @@ function ChipsField({ field, value, onValueChange, error, chipsRef }: PromptCont
 
   return (
     <Autocomplete.Root
+      key={round}
       itemToStringLabel={(key) => options.find((_, index) => getOptionKey(index) === key)?.label ?? key}
     >
       <FieldFrame field={field} error={error}>
@@ -245,10 +271,12 @@ function ChipsField({ field, value, onValueChange, error, chipsRef }: PromptCont
           value={chips.map((chip) => chip.key)}
           onValueChange={(keys) => {
             const next = readFieldChips(options, held, keys, requireSelection);
-            if (next !== held) onValueChange(next);
+            // The text that the confirm press took is a chip now: the value it asked about, not a new one.
+            if (next !== held) onValueChange(isFieldEdited(asked.current, next) ? next : (asked.current ?? next));
           }}
           onInput={() => {
-            if (isFieldEdited(asked.current, complete())) onValueChange(value);
+            // The text is part of the value, so an edit is a change: a new array tells the dialog.
+            if (isFieldEdited(asked.current, complete())) onValueChange([...held]);
           }}
           // The app-wide config of the Chip list does not change what a Prompt takes.
           addOnBlur={false}

@@ -290,15 +290,17 @@ export class CckMessageDialogField {
   _reveal(): void {
     const textBox = this.textBox();
     if (!textBox) return;
-    this.form.querySelector(`.${fieldErrorAnatomy.classes.root}`)?.scrollIntoView({ block: 'nearest' });
-    textBox.scrollIntoView({ block: 'nearest' });
+    for (const element of [this.form.querySelector(`.${fieldErrorAnatomy.classes.root}`), textBox])
+      // A test environment may not have the function.
+      (element as Partial<Element> | null)?.scrollIntoView?.({ block: 'nearest' });
   }
 
   protected chipsChanged(keys: readonly string[]): void {
     const held = this.values();
     const next = readFieldChips(this.chipOptions(), held, keys, this.requireSelection());
     if (next === held) this.refused.update((count) => count + 1);
-    else this.changed.emit(next);
+    // The text that the confirm press took is a chip now: the value it asked about, not a new one.
+    else this.changed.emit(isFieldEdited(this.asked, next) ? next : (this.asked ?? next));
   }
 
   /** The text is part of the value, so an edit is a change: a new array tells the dialog. */

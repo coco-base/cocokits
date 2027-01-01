@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { StrictMode, useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AlertDialog, ConfirmDialog, PromptDialog } from '../index';
-import { flush, must, openDialog, stubTopLayer } from './fixtures';
+import { cssAnimation, flush, must, openDialog, stubTopLayer } from './fixtures';
 
 beforeEach(() => {
   stubTopLayer();
@@ -150,6 +150,52 @@ describe('The template form', () => {
       expect(onClose).toHaveBeenCalledExactlyOnceWith('ab');
     });
   });
+
+  it.each(['Cancel', 'Escape'])(
+    'opens again with an empty text box after %s, also while the exit animation runs',
+    async (how) => {
+      const onClose = vi.fn();
+      const validate = vi.fn(() => 'No.');
+      const prompt = (open: boolean): ReactElement => (
+        <StrictMode>
+          <PromptDialog
+            open={open}
+            title="Ask"
+            field={{
+              type: 'autocomplete',
+              label: 'People',
+              multiple: true,
+              options: [{ value: 'a', label: 'Ada' }],
+              defaultValue: ['a'],
+              validate,
+            }}
+            onClose={onClose}
+          />
+        </StrictMode>
+      );
+      const box = (): HTMLInputElement => screen.getByRole('combobox');
+      const { rerender } = render(prompt(true));
+      const dialog = await screen.findByRole('dialog', { name: 'Ask' });
+      dialog.getAnimations = () => [cssAnimation(new Promise(() => undefined))];
+      await userEvent.type(box(), 'Zoe');
+      await userEvent.click(must('confirm'));
+      await screen.findByText('No.');
+      if (how === 'Cancel') await userEvent.click(must('cancel'));
+      else await userEvent.keyboard('{Escape}{Escape}');
+      rerender(prompt(false));
+      expect(dialog.isConnected).toBe(true);
+      const focused = document.activeElement === box();
+      expect(focused).toBe(how === 'Escape');
+      rerender(prompt(true));
+      expect(await screen.findByRole('dialog', { name: 'Ask' })).toBe(dialog);
+      expect(box().value).toBe('');
+      expect(document.activeElement === box()).toBe(focused);
+      expect(screen.queryByText('No.')).toBeNull();
+      validate.mockReturnValue(null as never);
+      await userEvent.click(must('confirm'));
+      expect(validate).toHaveBeenLastCalledWith(['a']);
+    },
+  );
 });
 
 describe('The types of the dialogs', () => {

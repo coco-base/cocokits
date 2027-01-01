@@ -321,6 +321,52 @@ describe('the open state during the exit', () => {
   });
 });
 
+@Component({
+  selector: 'asking-host',
+  imports: [CckMessageDialogImports],
+  template: `
+    <ng-template cckPromptDialog title="Ask" [field]="field" [(open)]="open" (closed)="answers.push($event)" />
+  `,
+})
+class AskingHost {
+  readonly open = signal(true);
+  readonly answers: unknown[] = [];
+  readonly field: MessageDialogField<unknown> = {
+    type: 'autocomplete',
+    label: 'People',
+    multiple: true,
+    options: [{ value: 'a', label: 'Ada' }],
+    defaultValue: ['a'],
+  };
+}
+
+describe('a prompt with chips that the parent opens again during the exit', () => {
+  it('starts from the start value, with an empty text box that has the focus', async () => {
+    const { fixture } = await render(AskingHost);
+    const host = fixture.componentInstance;
+    const box = (): HTMLInputElement => must(document.querySelector('input[role="combobox"]'));
+    const first = await dialogElement();
+    const exit = holdExit(first);
+    await userEvent.type(box(), 'Zoe');
+    await userEvent.click(part('cancel'));
+    host.open.set(true);
+    await fixture.whenStable();
+    exit();
+    await vi.waitFor(() => {
+      expect(host.answers).toEqual([undefined]);
+    });
+    expect(await dialogElement()).not.toBe(first);
+    expect(box().value).toBe('');
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(box());
+    });
+    await userEvent.click(part('confirm'));
+    await vi.waitFor(() => {
+      expect(host.answers).toEqual([undefined, ['a']]);
+    });
+  });
+});
+
 describe('type safety', () => {
   it('closed of a Confirm carries a boolean, never undefined', () => {
     expectTypeOf<Parameters<CckConfirmDialog['closed']['emit']>[0]>().toEqualTypeOf<boolean>();
