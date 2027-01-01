@@ -242,7 +242,7 @@ describe('Autocomplete native participation', () => {
           requireSelection
           value={fruit}
           onValueChange={(value) => {
-            setFruit(value ?? '');
+            setFruit(typeof value === 'string' ? value : '');
           }}
         />
       );
