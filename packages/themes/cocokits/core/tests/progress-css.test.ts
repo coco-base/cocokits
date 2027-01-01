@@ -140,6 +140,13 @@ describe('progress bar', () => {
 describe('progress circle', () => {
   const ring = '[data-shape=circle]';
 
+  it('sets a ring without a label or a value in the middle of a line of text', () => {
+    const alone = ':not(:has(> .cck-progress__label)):not(:has(> .cck-progress__value))';
+    expect(rule(`.cck-progress${ring}${alone}`)).toContain(
+      'vertical-align: calc((1cap - var(--cck-progress-circle-size)) / 2)',
+    );
+  });
+
   it('masks the track to a ring of the thickness token and sizes it by the circle size', () => {
     const track = rule(`${part('track')}${ring}`);
     expect(track).toContain('inline-size: var(--cck-progress-circle-size)');
