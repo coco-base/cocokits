@@ -136,7 +136,7 @@ describe('paginator output', () => {
     );
   });
 
-  it('keeps a wrapping root with no container query: labels never break, controls and list wrap, controls keep the end edge', () => {
+  it('keeps a wrapping root with no container query: labels never break, only the pages wrap, controls keep the end edge', () => {
     expect(css).not.toContain('container-type');
     expect(css).not.toContain('@container');
     const root = declarationsOf(css, ROOT) ?? '';
@@ -146,8 +146,13 @@ describe('paginator output', () => {
     const range = declarationsOf(css, `${ROOT}__range-label`) ?? '';
     expect(range).toContain('margin-inline-end: auto');
     expect(range).not.toMatch(/margin-inline(-start)?: auto/);
-    expect(css).toMatch(/\.cck-paginator__controls,\s*\.cck-paginator__list \{[^}]*flex-wrap: wrap/);
-    expect(declarationsOf(css, `${ROOT}__controls`) ?? '').toContain('margin-inline-start: auto');
+    const controls = declarationsOf(css, `${ROOT}__controls`) ?? '';
+    expect(controls).toContain('margin-inline-start: auto');
+    expect(controls).toContain('min-inline-size: 0');
+    expect(css).not.toMatch(/\.cck-paginator__controls[^{}]*\{[^}]*flex-wrap/);
+    const list = declarationsOf(css, `${ROOT}__list`) ?? '';
+    for (const declaration of ['flex-wrap: wrap', 'justify-content: center', 'min-inline-size: 0'])
+      expect(list).toContain(declaration);
   });
 
   it('sizes the page-size Select from the paginator token: 80px at sm, 96px at md', () => {
