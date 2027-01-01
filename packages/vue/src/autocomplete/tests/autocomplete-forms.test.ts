@@ -186,4 +186,23 @@ describe('Autocomplete native participation', () => {
     expect(recorder.values.at(-1)).toBe('Apple');
     expect(container.querySelector<HTMLInputElement>('input[name="fruit"]')?.value).toBe('Apple');
   });
+
+  it.each([
+    ['uncontrolled', {}],
+    ['controlled', { modelValue: '' }],
+  ])('empties a text that is no option on reset: %s', async (_name, props) => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { container } = mountView(() =>
+      h('form', autocompleteView({ name: 'fruit', requireSelection: true, ...props })()),
+    );
+    await user.click(input());
+    await user.keyboard('xyz');
+    await user.tab();
+    await gone();
+    expect(input().value).toBe('xyz');
+    formOf(container).reset();
+    await waitFor(() => {
+      expect(input().value).toBe('');
+    });
+  });
 });
