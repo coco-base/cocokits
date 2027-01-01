@@ -129,13 +129,19 @@ function SelectControl({ field, value, onValueChange, error }: PromptControlProp
   );
 }
 
-function AutocompleteControl({ field, value, onValueChange, error, onEnter }: PromptControlProps): ReactElement {
+/**
+ * The input takes no Enter listener of the Prompt. The Autocomplete chooses the highlighted option or takes the typed
+ * text first, and stops the submit when the list took the key; else the browser submits the form.
+ */
+function AutocompleteControl({ field, value, onValueChange, error }: PromptControlProps): ReactElement {
   const { options, multiple, placeholder } = field as {
     readonly options: Options;
     readonly multiple?: boolean;
     readonly placeholder?: string;
   };
-  const labelOf = (item: unknown): string => options.find((option) => Object.is(option.value, item))?.label ?? '';
+  // A value that is no option is a typed text, which is its own label.
+  const labelOf = (item: unknown): string =>
+    options.find((option) => Object.is(option.value, item))?.label ?? String(item);
   return (
     <Autocomplete.Root<unknown, boolean>
       multiple={multiple === true}
@@ -147,13 +153,7 @@ function AutocompleteControl({ field, value, onValueChange, error, onEnter }: Pr
       invalid={error !== null}
       submitted={error !== null}
     >
-      <Autocomplete.Input
-        placeholder={placeholder}
-        onKeyDown={(event) => {
-          // With the list open, Enter chooses the highlighted option; with it closed, Enter confirms.
-          if (event.currentTarget.getAttribute('aria-expanded') !== 'true') enterConfirms(onEnter)(event);
-        }}
-      />
+      <Autocomplete.Input placeholder={placeholder} />
       <Autocomplete.Content>
         {options.map((option, index) => (
           <Autocomplete.Item key={index} value={option.value} disabled={option.disabled === true}>

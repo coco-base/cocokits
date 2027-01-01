@@ -171,6 +171,9 @@ interface MessageDialogFormProps<R> {
    *
    * For a Select, Autocomplete or radio field of a Prompt, `null` means that the user chose nothing.
    *
+   * An Autocomplete field also takes a typed text that is no option. The value is then that text, a `string`. With
+   * `multiple` the text is one item of the list.
+   *
    * @example
    * <ConfirmDialog open={open} onOpenChange={setOpen} onClose={(sure) => sure && remove()} title="Delete?" description="Sure?" />
    * @cckSemantic message-dialog.closed
@@ -209,6 +212,9 @@ export interface ConfirmDialogProps extends ConfirmDialogOptions, MessageDialogF
  * or `undefined` when the user canceled. For a Select, Autocomplete or radio field, `null` means that the user chose
  * nothing.
  *
+ * An Autocomplete field also takes a typed text that is no option. The value is then that text, a `string`. With
+ * `multiple` the text is one item of the list.
+ *
  * @typeParam F - The field; its `type`, `multiple` and `options` give the type of the answer.
  */
 export interface PromptDialogProps<F extends MessageDialogField<unknown> = MessageDialogField<unknown>>
@@ -245,6 +251,9 @@ export interface MessageDialogApi {
    * @param options - The title and the field.
    * @returns A Promise of the value of the field, or `undefined` when the user canceled.
    * For a Select, Autocomplete or radio field, `null` means that the user chose nothing.
+   *
+   * An Autocomplete field also takes a typed text that is no option. The value is then that text, a `string`. With
+   * `multiple` the text is one item of the list.
    */
   prompt<F extends MessageDialogField<unknown>>(
     options: PromptDialogOptions<F>,
