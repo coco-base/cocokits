@@ -7,6 +7,19 @@ import {
   type MessageDialogFieldState,
 } from '@cocokits/machines/message-dialog';
 
+/**
+ * Moves the focus to the control of the field: the text box of an Autocomplete, which chips can stand before, else the
+ * first control the user can reach.
+ *
+ * @internal
+ * @param form - The `form` of the field.
+ */
+export function focusField(form: HTMLElement): void {
+  const textBox = form.querySelector<HTMLElement>('input[role="combobox"]');
+  if (textBox) textBox.focus({ preventScroll: true });
+  else focusFirst(form);
+}
+
 /** What the Prompt keeps while it is open. */
 export interface PromptModel {
   readonly value: Ref<MessageDialogFieldState>;
@@ -87,7 +100,7 @@ export function usePrompt(
     // The answer of `validate` can come when the user is somewhere else.
     if (form)
       moveFocusInFrame(form, () => {
-        focusFirst(form);
+        focusField(form);
       });
   }
 

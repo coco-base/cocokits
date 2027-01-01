@@ -1,5 +1,7 @@
 export { messageDialogAnatomy } from './message-dialog.anatomy';
 export { messageDialogMeta } from './message-dialog.meta';
+export { getFieldChips, getOptionKey, readFieldChips } from './message-dialog-chips';
+export type { MessageDialogChip } from './message-dialog-chips';
 export {
   getInitialFieldValue,
   getMessageDialogAnswer,

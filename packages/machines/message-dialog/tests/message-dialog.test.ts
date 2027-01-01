@@ -1,12 +1,15 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
+  getFieldChips,
   getInitialFieldValue,
   getMessageDialogAnswer,
   getMessageDialogProps,
+  getOptionKey,
   isFieldEmpty,
   messageDialogAnatomy,
   messageDialogLabels,
   messageDialogMeta,
+  readFieldChips,
   validateField,
   type MessageDialogField,
   type MessageDialogFieldValue,
@@ -320,5 +323,37 @@ describe('getMessageDialogAnswer', () => {
   it('keeps an empty field value apart from a cancel', () => {
     expect(getMessageDialogAnswer('prompt', 'confirm', null)).toBeNull();
     expect(getMessageDialogAnswer('prompt', 'confirm', false)).toBe(false);
+  });
+});
+
+describe('the chips of a multiple autocomplete', () => {
+  const ada = { id: 1 };
+  const grace = { id: 2 };
+  const options = [
+    { value: ada, label: 'Ada' },
+    { value: grace, label: 'Ada' },
+    { value: 'x', label: 'Xenia', disabled: true },
+  ];
+  const keys = (value: readonly unknown[]): string[] => getFieldChips(options, value).map((chip) => chip.key);
+
+  it('gives each value a chip with its own key and its text, also when two options have the same text', () => {
+    const chips = getFieldChips(options, [grace, 'Zoe', ada]);
+    expect(chips.map((chip) => chip.label)).toEqual(['Ada', 'Zoe', 'Ada']);
+    expect(new Set(chips.map((chip) => chip.key)).size).toBe(3);
+    expect(chips[0]?.key).toBe(getOptionKey(1));
+  });
+
+  it('reads the chips back as the values, in their order', () => {
+    expect(readFieldChips(options, [], keys([grace, 'Zoe', ada]))).toEqual([grace, 'Zoe', ada]);
+  });
+
+  it('takes a typed text as the enabled option it names, once, else as the text', () => {
+    expect(readFieldChips(options, [], ['ADA'])).toEqual([ada]);
+    expect(readFieldChips(options, [ada], [...keys([ada]), 'ada'])).toEqual([ada]);
+    expect(readFieldChips(options, [], ['Xenia'])).toEqual(['Xenia']);
+  });
+
+  it('keeps a value that is no option and no text', () => {
+    expect(readFieldChips(options, [7], [...keys([7]), 'Zoe'])).toEqual([7, 'Zoe']);
   });
 });

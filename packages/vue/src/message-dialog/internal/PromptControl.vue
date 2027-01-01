@@ -32,6 +32,7 @@ import {
   SelectValue,
 } from '../../select';
 import { Textarea } from '../../textarea';
+import PromptChips from './PromptChips.vue';
 
 defineOptions({ name: 'CckPromptControl' });
 
@@ -102,7 +103,14 @@ function enterConfirms(event: KeyboardEvent): void {
 </script>
 
 <template>
-  <FormField :required="field.required === true" :invalid="invalid">
+  <PromptChips
+    v-if="field.type === 'autocomplete' && choice.multiple === true"
+    :field="field"
+    :value="value as readonly unknown[]"
+    :error="error"
+    @value-change="emit('valueChange', $event)"
+  />
+  <FormField v-else :required="field.required === true" :invalid="invalid">
     <template v-if="field.type !== 'checkbox'" #label>
       <Label>{{ field.label }}</Label>
     </template>
@@ -191,7 +199,6 @@ function enterConfirms(event: KeyboardEvent): void {
     </CheckboxGroup>
     <AutocompleteRoot
       v-else-if="field.type === 'autocomplete'"
-      :multiple="choice.multiple === true"
       :model-value="value as never"
       :invalid="invalid"
       :submitted="invalid"

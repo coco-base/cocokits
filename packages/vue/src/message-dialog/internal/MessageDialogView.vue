@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, mergeProps, useId, type Component } from 'vue';
-import { focusFirst } from '@cocokits/cdk/focus';
 import {
   getMessageDialogAnswer,
   getMessageDialogProps,
@@ -23,7 +22,7 @@ import type { DialogCloseDetails } from '../../dialog';
 import { SvgIcon } from '../../svg-icon';
 import { useMessageDialogConfig } from '../message-dialog.config';
 import { useAnswer } from '../use-answer';
-import { usePrompt } from '../use-prompt';
+import { focusField, usePrompt } from '../use-prompt';
 import type { MessageDialogViewOptions } from '../message-dialog-view.types';
 
 defineOptions({ name: 'CckMessageDialogView', inheritAttrs: false });
@@ -105,7 +104,7 @@ function onConfirm(): void {
 function onOpenAutoFocus(event: Event): void {
   if (!prompt.value || props.options.autoFocus !== undefined || !formRef.value) return;
   event.preventDefault();
-  focusFirst(formRef.value);
+  focusField(formRef.value);
 }
 function onCloseAutoFocus(): void {
   // After the Dialog has moved the focus back.

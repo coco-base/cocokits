@@ -11,7 +11,6 @@ import {
   type MessageDialogType,
 } from '@cocokits/machines/message-dialog';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
-import { focusFirst } from '@cocokits/cdk/focus';
 import { Dialog, type DialogChangeDetails } from '../dialog';
 import { SvgIcon } from '../svg-icon';
 import { useMessageDialogConfig } from './message-dialog-config';
@@ -19,7 +18,7 @@ import { MessageDialogActions } from './message-dialog-actions';
 import type { PromptControlProps } from './message-dialog-field';
 import type { PromptDialogOptions } from './message-dialog.types';
 import { useAnswer } from './use-answer';
-import { usePrompt } from './use-prompt';
+import { focusField, usePrompt } from './use-prompt';
 
 /** The options the view reads: the plain data of the three calls, with the Dialog members. */
 export type MessageDialogViewOptions = MessageDialogOptions &
@@ -111,7 +110,7 @@ export function MessageDialogView({
         onOpenAutoFocus={(event) => {
           if (!prompt || options.autoFocus !== undefined || !formRef.current) return;
           event.preventDefault();
-          focusFirst(formRef.current);
+          focusField(formRef.current);
         }}
         onCloseAutoFocus={() => {
           // After the Dialog has moved the focus back.
