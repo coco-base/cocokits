@@ -2,6 +2,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type FocusEvent, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Checkbox } from '../../checkbox';
 import { CheckboxGroup } from '../../checkbox-group';
@@ -100,5 +101,26 @@ describe.each(groups)('$name onBlur', ({ draw }) => {
     expect(log).toEqual(['blur']);
     expect(fieldTouched()).toBe(true);
     expect(screen.getByText('Pick one.')).toBeTruthy();
+  });
+});
+
+describe('onBlur of a group with an overlay', () => {
+  it('is called once when the focus goes into the overlay, and not when it leaves the overlay', () => {
+    const log: string[] = [];
+    render(
+      <>
+        <ToggleGroup aria-label="Format" onBlur={() => log.push('blur')}>
+          <Toggle value="a">A</Toggle>
+          {createPortal(<button type="button">in the overlay</button>, document.body)}
+        </ToggleGroup>
+        <button type="button">after</button>
+      </>,
+    );
+    for (const name of ['A', 'in the overlay', 'after']) {
+      act(() => {
+        screen.getByText(name).closest('button')?.focus();
+      });
+    }
+    expect(log).toEqual(['blur']);
   });
 });

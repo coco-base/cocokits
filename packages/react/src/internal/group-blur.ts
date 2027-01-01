@@ -3,7 +3,8 @@ import { composeEventHandlers, type EventHandler } from './compose-event-handler
 
 /**
  * Makes the `onBlur` of a group: it runs when the focus leaves the group, and not when it moves to another control
- * inside. React's `onBlur` also bubbles up for a move inside.
+ * inside. React's `onBlur` also bubbles up for a move inside, and from an overlay that a control in the group opened:
+ * the focus left the group before that, when it moved into the overlay.
  *
  * @param theirs - The consumer's handler, which runs first.
  * @param ours - The handler of the group.
@@ -15,6 +16,7 @@ export function groupBlur(
 ): EventHandler<FocusEvent<HTMLElement>> {
   const onLeave = composeEventHandlers(theirs, ours);
   return (event) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) onLeave?.(event);
+    const { currentTarget, target, relatedTarget } = event;
+    if (currentTarget.contains(target) && !currentTarget.contains(relatedTarget)) onLeave?.(event);
   };
 }
