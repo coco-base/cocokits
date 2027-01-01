@@ -27,7 +27,7 @@ import {
 } from '@cocokits/angular-core';
 import { CCK_CALENDAR_HOST, injectCalendarConfig, type CalendarChangeReason } from '@cocokits/angular/calendar';
 import { injectDateFieldConfig } from '@cocokits/angular/date-field';
-import { handleHiddenInputInvalid } from '@cocokits/angular/form-control';
+import { closeOnLock, handleHiddenInputInvalid } from '@cocokits/angular/form-control';
 import { CckPopover } from '@cocokits/angular/popover';
 import type { DateRange } from '@cocokits/cdk/date';
 import { createFocusVisit, deepActiveElement, focusOnPress } from '@cocokits/cdk/focus';
@@ -154,7 +154,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
     computation: (value) => createRangeDraft(value),
   });
 
-  /** The popup is open. It follows `opened`; a close the picker makes itself is not reported. */
+  /** The popup is open. It follows `opened`, and the picker changes it too. */
   protected readonly openState = linkedSignal(() => this.opened());
 
   /** Whether a submit was blocked because the picker is required and empty. Another time of the value clears it. */
@@ -286,11 +286,14 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
         this.visit.settle(this.element, this.isInside);
       });
     });
-    effect(() => {
-      if (this.openState() && this.cannotOpen())
-        untracked(() => {
-          this.openState.set(false);
-        });
+    closeOnLock({
+      open: this.openState,
+      locked: this.cannotOpen,
+      trigger: () => this.popover()?._trigger(),
+      close: (isReported) => {
+        this.openState.set(false);
+        if (isReported) this.openedChange.emit(false);
+      },
     });
     // A coarser `minView` or a new locale can take the focus off a segment, and a browser may send no `focusout` for it.
     afterRenderEffect(() => {
@@ -300,9 +303,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
         if (this.focused() && !this.isInside(deepActiveElement(this.element.ownerDocument))) this.focused.set(false);
       });
     });
-    inject(CCK_CALENDAR_HOST).pickedAgain.set((event) => {
-      this.closeAfterPick(event);
-    });
+    inject(CCK_CALENDAR_HOST).pickedAgain.set(this.closeAfterPick.bind(this));
     inject(DestroyRef).onDestroy(() => {
       this._triggerIconTemplate.set(null);
     });

@@ -100,7 +100,7 @@ describe('Time picker closes without a choice', () => {
     await openFromTrigger(picker);
     set(picker.host);
     await listGone();
-    expect(picker.host.opens).toEqual([true]);
+    expect(picker.host.opens).toEqual([true, false]);
     expect(picker.host.value()).toEqual(at(10, 0));
   });
 });

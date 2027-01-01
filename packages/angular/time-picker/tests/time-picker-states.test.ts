@@ -105,13 +105,13 @@ describe('Time picker disabled and read only', () => {
 
   it.each(
     locks.flatMap((lock) => [
-      { ...lock, order: 'after the user opened it' },
-      { ...lock, order: 'after `opened` opened it' },
-      { ...lock, order: 'before `opened` becomes true' },
-      { ...lock, order: 'in one update with `opened`' },
-      { ...lock, order: 'from the start, with `opened`' },
+      { ...lock, order: 'after the user opened it', reported: 'reported once' },
+      { ...lock, order: 'after `opened` opened it', reported: 'reported once' },
+      { ...lock, order: 'before `opened` becomes true', reported: 'reported once' },
+      { ...lock, order: 'in one update with `opened`', reported: 'reported once' },
+      { ...lock, order: 'from the start, with `opened`', reported: 'not reported' },
     ]),
-  )('$off from the $source, $order: closed with no report', async ({ source, off, order }) => {
+  )('$off from the $source, $order: closed, and $reported', async ({ source, off, order }) => {
     const user = userEvent.setup();
     const byUser = order === 'after the user opened it';
     const openFirst = byUser || order === 'after `opened` opened it';
@@ -124,8 +124,9 @@ describe('Time picker disabled and read only', () => {
     if (byUser) await user.click(trigger());
     else if (openFirst) host.opened.set(true);
     if (openFirst) await screen.findByRole('listbox');
-    const reports = byUser ? [[true]] : [];
-    expect(host.openedChange.mock.calls).toEqual(reports);
+    const opening = byUser ? [[true]] : [];
+    expect(host.openedChange.mock.calls).toEqual(opening);
+    const reports = fromStart ? opening : [...opening, [false]];
 
     host.off.set(off);
     if (order.startsWith('before')) await fixture.whenStable();
@@ -155,7 +156,7 @@ describe('Time picker disabled and read only', () => {
   });
 
   it.each([{ source: 'own input' }, { source: 'form field' }, { source: 'fieldset' }])(
-    'disabled from the $source: the blur it causes reports nothing',
+    'disabled from the $source: the blur it causes adds no report',
     async ({ source }) => {
       const user = userEvent.setup();
       const { fixture } = await render(Host, { componentProperties: { source } });
@@ -172,7 +173,7 @@ describe('Time picker disabled and read only', () => {
       other.remove();
       await listGone();
       await fixture.whenStable();
-      expect(host.openedChange.mock.calls).toEqual([[true]]);
+      expect(host.openedChange.mock.calls).toEqual([[true], [false]]);
     },
   );
 
@@ -338,9 +339,10 @@ describe('Time picker openedChange', () => {
     held.set(false);
     await fixture.whenStable();
     expect(root().dataset.state).toBe('closed');
+    expect(onOpened.mock.calls).toEqual([[false]]);
     await user.click(trigger());
     expect(root().dataset.state).toBe('open');
-    expect(onOpened.mock.calls).toEqual([[true]]);
+    expect(onOpened.mock.calls).toEqual([[false], [true]]);
   });
 
   it('keeps a two-way bound signal and the list in step', async () => {

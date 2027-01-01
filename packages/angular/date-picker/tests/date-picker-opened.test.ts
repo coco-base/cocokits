@@ -54,60 +54,6 @@ describe.each(['cck-date-picker', 'cck-date-range-picker'])('%s openedChange', (
     expect(onOpened.mock.calls).toEqual([[true], [true]]);
   });
 
-  it.each(['readonly', 'disabled'])('reports the first opening by the user after a time of %s', async (fact) => {
-    const user = userEvent.setup();
-    const onOpened = vi.fn();
-    const locked = signal(false);
-    const view = await render(
-      `<${tag} aria-label="Visit" [opened]="true" [${fact}]="locked()" (openedChange)="onOpened($event)" />`,
-      { imports, componentProperties: { locked, onOpened } },
-    );
-    await frames();
-    expect(content()).not.toBeNull();
-    locked.set(true);
-    view.fixture.detectChanges();
-    await frames();
-    expect(content()).toBeNull();
-    locked.set(false);
-    view.fixture.detectChanges();
-    await frames();
-    expect(onOpened).not.toHaveBeenCalled();
-    await user.click(trigger());
-    await frames();
-    expect(content()).not.toBeNull();
-    expect(onOpened.mock.calls).toEqual([[true]]);
-  });
-
-  it.each(['readonly', 'disabled'])(
-    'after a time of %s, a bound `opened` opens only once it was false',
-    async (fact) => {
-      const [locked, isOpen] = [signal(false), signal(true)];
-      const onOpened = vi.fn();
-      const view = await render(
-        `<${tag} aria-label="Visit" [(opened)]="isOpen" [${fact}]="locked()" (openedChange)="onOpened($event)" />`,
-        { imports, componentProperties: { locked, isOpen, onOpened } },
-      );
-      const isShown = async (): Promise<boolean> => {
-        view.fixture.detectChanges();
-        await frames();
-        return content() !== null;
-      };
-      expect(await isShown()).toBe(true);
-      locked.set(true);
-      expect(await isShown()).toBe(false);
-      locked.set(false);
-      expect(await isShown()).toBe(false);
-      expect(isOpen()).toBe(true);
-      isOpen.set(true);
-      expect(await isShown()).toBe(false);
-      isOpen.set(false);
-      expect(await isShown()).toBe(false);
-      isOpen.set(true);
-      expect(await isShown()).toBe(true);
-      expect(onOpened).not.toHaveBeenCalled();
-    },
-  );
-
   it('keeps a two-way bound signal and the popup in step', async () => {
     const user = userEvent.setup();
     const isOpen = signal(false);

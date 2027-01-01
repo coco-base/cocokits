@@ -41,7 +41,7 @@ import {
 } from '@cocokits/machines/autocomplete';
 import type { CckAutocomplete } from './autocomplete';
 import { createAutocompleteOverlay } from './autocomplete-overlay';
-import { autocompleteTextOf, createAutocompleteStateSignals, createOpenState } from './autocomplete-state';
+import { autocompleteTextOf, createAutocompleteStateSignals } from './autocomplete-state';
 import { createChoiceHold, tellChoice } from './autocomplete-choice';
 import { attachHost, hostedParts, hostedTheme, hostedZone, injectHost } from './autocomplete-host';
 import {
@@ -219,13 +219,7 @@ export class CckAutocompleteTrigger<V = string>
     computation: () => false,
   });
 
-  /** Whether the input reacts to the user: not disabled and not read-only, by itself or by its field. */
-  private readonly interactive = computed(() => {
-    const field = this.fieldContext()?.state;
-    const facts = this.facts();
-    return ![facts.disabled, facts.readOnly, field?.disabled, field?.readOnly].some(Boolean);
-  });
-  private readonly isOpen = createOpenState(this.interactive);
+  private readonly isOpen = signal(false);
 
   /** The text of the input: the text of the value until the user, or an outside change of the text, moves it. */
   protected readonly text = linkedSignal<{ value: unknown; text: string }, string>({
@@ -243,6 +237,7 @@ export class CckAutocompleteTrigger<V = string>
   });
 
   private readonly model = createAutocompleteStateSignals({
+    element: this.element,
     panel: this.cckAutocomplete,
     facts: this.facts,
     fieldContext: this.fieldContext,
@@ -374,7 +369,7 @@ export class CckAutocompleteTrigger<V = string>
   }
 
   /**
-   * Opens the list. A disabled or read-only input never opens it.
+   * Opens the list. A disabled or read-only input never opens it. An open list closes when the input becomes disabled or read-only, and stays closed after that.
    * @example
    * // trigger = viewChild.required(CckAutocompleteTrigger)
    * this.trigger().openPanel();
@@ -434,8 +429,8 @@ export class CckAutocompleteTrigger<V = string>
   }
 
   protected onInputBlur(event: FocusEvent): void {
-    // A `fieldset` took the focus: no choice and no report. A press outside that is being decided closes nothing here.
-    if (this.element.matches(':disabled')) this.isOpen.set(false);
+    // A `fieldset` took the focus: no choice. A press outside that is being decided closes nothing here.
+    if (this.element.matches(':disabled')) this.model.closeByLock();
     else if (!this.overlay.focusOutHeld()) this.ap().input.onBlur(event);
     this.onBlur();
   }
@@ -487,7 +482,7 @@ export class CckAutocompleteTrigger<V = string>
   private autofill(event: Event, current: string): void {
     const [input, panel] = [event.target as HTMLInputElement, untracked(this.cckAutocomplete)];
     const match =
-      panel.multiple() || !untracked(this.interactive)
+      panel.multiple() || !untracked(this.model.interactive)
         ? undefined
         : findAutofillMatch(untracked(panel._options), input.value, untracked(this.itemToStringValue));
     if (!match) {

@@ -1,4 +1,5 @@
-import { computed, linkedSignal, type Signal, type WritableSignal } from '@angular/core';
+import { computed, type Signal } from '@angular/core';
+import { closeOnLock } from '@cocokits/angular/form-control';
 import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
 import type { FormFieldControlContext, FormFieldControlProps } from '@cocokits/machines/form-field';
 import {
@@ -14,6 +15,7 @@ import type { AutocompletePanelView } from './autocomplete-types';
 
 /** What {@link createAutocompleteStateSignals} reads from the input directive. @internal */
 export interface AutocompleteStateInputs {
+  readonly element: HTMLInputElement;
   readonly panel: Signal<AutocompletePanelView>;
   /** The facts every form control tracks: disabled, read-only, required, touched and so on. */
   readonly facts: Signal<Omit<FormFieldControlProps, 'id' | 'filled'>>;
@@ -41,18 +43,26 @@ export interface AutocompleteStateInputs {
   readonly send: (event: AutocompleteEvent) => void;
 }
 
+/** What {@link createAutocompleteStateSignals} gives the input directive. @internal */
+export interface AutocompleteStateSignals {
+  readonly state: Signal<AutocompleteState<unknown>>;
+  /** The props of every part. */
+  readonly parts: Signal<AutocompleteParts<unknown>>;
+  /** Whether the input reacts to the user: not disabled and not read-only, by itself or by its field. */
+  readonly interactive: Signal<boolean>;
+  /** Closes the list and takes nothing over: the typed text and the value stay. */
+  readonly closeByLock: () => void;
+}
+
 /**
- * The machine state of an Autocomplete worked out from its signals, and the props of every part. Call it in an
- * injection context.
+ * The machine state of an Autocomplete worked out from its signals, and the props of every part. An input that no longer
+ * reacts closes its list. Call it in an injection context.
  *
  * @param o - The signals of the input directive and its panel.
- * @returns The state and the props.
+ * @returns The state, the props and the lock.
  * @internal
  */
-export function createAutocompleteStateSignals(o: AutocompleteStateInputs): {
-  readonly state: Signal<AutocompleteState<unknown>>;
-  readonly parts: Signal<AutocompleteParts<unknown>>;
-} {
+export function createAutocompleteStateSignals(o: AutocompleteStateInputs): AutocompleteStateSignals {
   const items = computed(() => {
     const panel = o.panel();
     panel._labelVersion();
@@ -105,7 +115,21 @@ export function createAutocompleteStateSignals(o: AutocompleteStateInputs): {
   });
 
   const parts = computed(() => getAutocompleteProps(state(), o.send, o.fieldContext()));
-  return { state, parts };
+  const interactive = computed(() => {
+    const field = o.fieldContext()?.state;
+    const facts = o.facts();
+    return ![facts.disabled, facts.readOnly, field?.disabled, field?.readOnly].some(Boolean);
+  });
+  const closeByLock = (): void => {
+    o.send({ type: 'LIST.DISMISS', reason: 'disabled', event: null });
+  };
+  closeOnLock({
+    open: o.isOpen,
+    locked: computed(() => !interactive()),
+    trigger: () => o.element,
+    close: closeByLock,
+  });
+  return { state, parts, interactive, closeByLock };
 }
 
 /**
@@ -127,18 +151,4 @@ export function autocompleteTextOf(panel: AutocompletePanelView, value: unknown,
     },
     value,
   );
-}
-
-/**
- * The open state of the list. A lock closes the list with no report, and the list stays closed when the lock ends.
- *
- * @param interactive - Whether the input reacts to the user.
- * @returns The state. Set it only while the input reacts.
- * @internal
- */
-export function createOpenState(interactive: Signal<boolean>): WritableSignal<boolean> {
-  return linkedSignal<boolean, boolean>({
-    source: interactive,
-    computation: (canOpen, previous) => canOpen && (previous?.value ?? false),
-  });
 }

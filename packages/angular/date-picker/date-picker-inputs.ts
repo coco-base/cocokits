@@ -68,7 +68,7 @@ function asBound(value: unknown): Date | undefined {
 export abstract class CckDatePickerInputs extends CckFormControlBase {
   /**
    * Whether the popup is open. Use `[(opened)]` to read and change it.
-   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does. A picker that becomes disabled or read-only closes its popup, and a bound signal can then still say `true`. The popup stays closed afterwards, and `opened` opens it again only after it was `false`.
+   * @remarks A picker that is disabled or read-only never shows its popup. An open popup then closes, `openedChange` emits `false` once, and the popup stays closed after that, also when `opened` still says `true`. The user opens it again, or `opened` changes to `false` and then to `true`.
    * @example
    * <cck-date-picker [(opened)]="isOpen" aria-label="Birthday" />
    * <!-- In the class: readonly isOpen = signal(false); -->
@@ -78,8 +78,8 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
   readonly opened = input(false);
 
   /**
-   * Emits `true` or `false` when the user opens or closes the popup. It never emits when you change `opened` yourself, or call `open()` or `close()`.
-   * @remarks It is its own `output()`, not part of a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does.
+   * Emits `true` or `false` when the user opens or closes the popup. It also emits `false` once when the popup closes because the picker becomes disabled or read-only.
+   * @remarks It does not emit for `open()` and `close()`, or when you change `opened` yourself. One exception is a `true` while the picker is disabled or read-only: the answer is `false`.
    * @cckSemantic date-picker.openChange
    * @cckParity Emits a `boolean`; it carries no reason.
    */

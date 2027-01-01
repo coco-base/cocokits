@@ -136,19 +136,19 @@ describe.each(controls.filter(({ name }) => ['Select', 'Autocomplete'].includes(
       return view;
     };
 
-    it.each(sources)('closes with no report and stays closed, disabled by %s', async (source) => {
+    it.each(sources)('closes with one report and stays closed, disabled by %s', async (source) => {
       const { fixture, log, locks, settle, drop, marks } = await openList();
       locks[source].set(true);
       fixture.detectChanges();
       drop();
       await settle();
       expect(screen.queryByRole('listbox')).toBeNull();
-      expect(log).toEqual(['touch']);
+      expect(log).toEqual(['open false', 'touch']);
       locks[source].set(false);
       await settle();
       expect(screen.queryByRole('listbox')).toBeNull();
       expect(marks()).toEqual([]);
-      expect(log).toEqual(['touch']);
+      expect(log).toEqual(['open false', 'touch']);
     });
 
     it.each(sources)('stays closed when the focus was not lost, disabled by %s', async (source) => {
@@ -160,7 +160,7 @@ describe.each(controls.filter(({ name }) => ['Select', 'Autocomplete'].includes(
       await settle();
       expect(screen.queryByRole('listbox')).toBeNull();
       expect(marks()).toEqual(row.shows);
-      expect(log).toEqual([]);
+      expect(log).toEqual(['open false']);
     });
 
     it('closes with no choice when the fieldset takes the focus at once', async () => {
@@ -170,7 +170,7 @@ describe.each(controls.filter(({ name }) => ['Select', 'Autocomplete'].includes(
       tell(target());
       await settle();
       expect(screen.queryByRole('listbox')).toBeNull();
-      expect(log).toEqual(['touch']);
+      expect(log).toEqual(['open false', 'touch']);
     });
   },
 );

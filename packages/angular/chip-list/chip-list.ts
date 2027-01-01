@@ -54,6 +54,7 @@ import {
   isTypedDelimiter,
   pastedPieces,
   renderNow,
+  selectedEntryOf,
   warnWithoutName,
   warnWrittenCount,
   watchChipFocus,
@@ -332,6 +333,7 @@ export class CckChipList<T extends ChipListEntry = string>
     disabled: computed(() => this.parts().chipDisabled),
     remove: this.onChipAction.bind(this, 'remove'),
     toggle: this.onChipAction.bind(this, 'toggle'),
+    selectedOf: (chip) => selectedEntryOf(this.element, this.items, this.written, chip),
     takeFocus: () => {
       if (!this.parts().control.disabled) this.textBox.takeFocus();
     },
@@ -419,8 +421,7 @@ export class CckChipList<T extends ChipListEntry = string>
     // A chip that was just added may not be there yet.
     if (this.draft() === '') renderNow(this.injector);
     if (this.parts().chipDisabled || focusLastChip(this.element, event, this.draft(), this.rendered())) return;
-    if (!isChipListAddKey(event) || this.draft().trim() === '') return;
-    if (this._suggestions.takesEnter(event)) return;
+    if (!isChipListAddKey(event) || this.draft().trim() === '' || this._suggestions.takesEnter(event)) return;
     event.preventDefault();
     this.add(event);
   }
@@ -462,9 +463,8 @@ export class CckChipList<T extends ChipListEntry = string>
     const rendered = this.rendered();
     // Only a chip that shows its remove button, and an entry that allows it, goes.
     if (removeChipListValue(rendered, index) === rendered) return;
-    const value = this.items();
-    const next = removeChipListValue(value, index);
-    if (next === value) return;
+    const next = removeChipListValue(this.items(), index);
+    if (next === this.items()) return;
     event.preventDefault();
     const target = getChipListFocusAfterRemove(rendered, index, key);
     this.commit(next, 'remove', event);

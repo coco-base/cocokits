@@ -21,7 +21,7 @@ import {
   injectPartIconName,
   injectZoneBoundary,
 } from '@cocokits/angular-core';
-import { handleHiddenInputInvalid } from '@cocokits/angular/form-control';
+import { closeOnLock, handleHiddenInputInvalid } from '@cocokits/angular/form-control';
 import { deepActiveElement } from '@cocokits/cdk/focus';
 import { trackLabelActivation, type LabelActivation } from '@cocokits/cdk/form-control';
 import {
@@ -138,6 +138,14 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     direction: inject(CckDirection),
     layer,
     parentLayer: inject(CckOverlayLayer, { optional: true, skipSelf: true }),
+  });
+
+  // Before the leave: the close is told first, as for every other close.
+  closeOnLock({
+    open: model.openState,
+    locked: computed(() => !model.interactive()),
+    trigger: () => o.trigger()?.nativeElement,
+    close,
   });
 
   const leave = createSelectLeave({
@@ -383,8 +391,8 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
       model.parts().trigger.onKeyDown(event);
     },
     onTriggerBlur: (event) => {
-      // A `fieldset` can take the focus before the Select knows that it is disabled: no choice and no report then.
-      if (o.trigger()?.nativeElement.matches(':disabled')) model.openState.set(false);
+      // A `fieldset` can take the focus before the Select knows that it is disabled: the list closes with no choice.
+      if (o.trigger()?.nativeElement.matches(':disabled')) close();
       // A press outside is being decided: the focus move it causes must not close the list on its own.
       else if (!leave.focusOutHeld()) model.parts().trigger.onBlur(event);
       model.typeahead().reset();

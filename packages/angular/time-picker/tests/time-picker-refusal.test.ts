@@ -147,7 +147,7 @@ describe.each(refusals)('Time picker: a close that $by refuses', ({ attributes, 
     await view.fixture.whenStable();
     await frames();
     expect(list()).toBeNull();
-    expect(view.log).toEqual([]);
+    expect(view.log).toEqual(by === 'opened' ? [] : ['open false']);
     expect(view.mayClose).not.toHaveBeenCalled();
   });
 });

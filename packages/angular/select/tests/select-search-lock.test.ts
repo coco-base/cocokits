@@ -88,12 +88,12 @@ describe.each([
     await gone();
     await settle();
     expect(document.activeElement).toBe(trigger());
-    expect(log).toEqual([]);
+    expect(log).toEqual(['open false']);
     expect(isMarked()).toBe(true);
     expect(isTouched()).toBe(false);
     await user.tab();
     await settle();
-    expect(log).toEqual(['touch']);
+    expect(log).toEqual(['open false', 'touch']);
     expect(isMarked()).toBe(false);
   });
 
@@ -102,7 +102,7 @@ describe.each([
     lock.set(name);
     await gone();
     await settle();
-    expect(log).toEqual(['touch']);
+    expect(log).toEqual(['open false', 'touch']);
     expect(isMarked()).toBe(false);
     expect(isTouched()).toBe(true);
     lock.set('');
@@ -114,7 +114,7 @@ describe.each([
     expect(isMarked()).toBe(true);
     await user.tab();
     await settle();
-    expect(log).toEqual(['touch', 'touch']);
+    expect(log).toEqual(['open false', 'touch', 'touch']);
   });
 
   it.each([

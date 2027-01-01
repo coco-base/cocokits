@@ -11,8 +11,8 @@ import {
   effect,
   inject,
   input,
-  model,
   numberAttribute,
+  output,
   signal,
   untracked,
   type Signal,
@@ -43,17 +43,12 @@ import { type TooltipBubbleContext, type TooltipContentRegistration } from './to
 import { closeOnAncestorScroll } from './tooltip-scroll';
 import { describeTrigger } from './tooltip-description';
 import { templateText as templateTextOf } from './tooltip-template-text';
-import { bindTooltipHost } from './tooltip-host';
+import { bindTooltipHost, type TooltipAuthorIds } from './tooltip-host';
 import { CCK_TOOLTIP_CONFIG, TOOLTIP_DEFAULTS } from './tooltip-config';
+import { createTooltipOpenState } from './tooltip-open-state';
 import { createTooltipOverlay, type TooltipOverlay, type TooltipOrigin } from './tooltip-overlay';
 
 export type { TooltipContentRegistration } from './tooltip-bubble';
-
-/** The `id` and `aria-describedby` the author gave the trigger. @internal */
-export interface TooltipAuthorIds {
-  readonly id: Signal<string | null | undefined>;
-  readonly describedBy: Signal<string | null | undefined>;
-}
 
 const toText = (value: string | number | null | undefined): string => (value == null ? '' : String(value));
 const toDelay = (value: unknown): number | undefined => (value == null ? undefined : numberAttribute(value));
@@ -110,8 +105,9 @@ export class CckTooltip {
   readonly message = input('', { alias: 'cckTooltip', transform: toText });
 
   /**
-   * Whether the tooltip is shown. Set it to show or hide the tooltip at once. The tooltip writes it when it opens or closes itself: on hover, focus, Escape, a press, a scroll or after a delay.
-   * @remarks The name has the `cckTooltip` prefix, so the `[(open)]` of a popover or menu trigger on the same element never sets it. A disabled tooltip stays closed and writes `false`.
+   * Whether the tooltip is shown. Set it to show or hide the tooltip at once. Use `[(cckTooltipOpen)]` to also hear when it opens or closes itself.
+   * @remarks A tooltip that is disabled or has nothing to show never shows. A shown tooltip then hides and `cckTooltipOpenChange` emits `false` once. It stays hidden after that, also when the value you pass is still `true`. The user shows it again, or your value changes to `false` and then to `true`.
+   * @remarks The name has the `cckTooltip` prefix, so the `[(open)]` of a popover or menu trigger on the same element never sets it.
    * @example
    * <button cckTooltip="Copy link" type="button" [(cckTooltipOpen)]="open">Copy</button>
    * @example
@@ -120,7 +116,15 @@ export class CckTooltip {
    * @cckSemantic tooltip.open
    * @defaultValue false
    */
-  readonly open = model(false, { alias: 'cckTooltipOpen' });
+  readonly open = input(false, { alias: 'cckTooltipOpen' });
+
+  /**
+   * Emits `true` or `false` when the tooltip opens or closes itself: on hover, focus, Escape, a press, a scroll or a lock, and for `show()`, `hide()` and `toggle()`.
+   * @remarks It does not emit when you change `cckTooltipOpen`. One exception is a `true` while the tooltip is disabled or empty: the answer is `false`.
+   * @cckSemantic tooltip.openChange
+   * @cckParity Emits a `boolean`; it carries no reason.
+   */
+  readonly openChange = output<boolean>({ alias: 'cckTooltipOpenChange' });
 
   /**
    * How long the tooltip waits to show after a mouse or pen hover, in milliseconds. Keyboard focus shows it at once.
@@ -230,8 +234,16 @@ export class CckTooltip {
   private readonly text = computed(() => this.message().trim());
   /** Whether there is something to show: a template, or a message. */
   private readonly hasContent = computed(() => this._template() !== null || this.text() !== '');
-  private readonly isOpen = this.open;
-  /** The state the dismiss layer and the origin follow, so the model can be set from outside. */
+  /** Whether the tooltip cannot show now. */
+  private readonly locked = computed(() => this.disabled() || !this.hasContent());
+  private readonly openState = createTooltipOpenState(
+    this.open,
+    this.locked,
+    this.openChange.emit.bind(this.openChange),
+    this.cancel.bind(this),
+  );
+  private readonly isOpen = this.openState.isOpen;
+  /** The state the dismiss layer and the origin follow, so the parent can open and close it. */
   private applied = false;
   /** The point the open tooltip was opened at, when it was opened with one. */
   private readonly origin = signal<TooltipOrigin | null>(null);
@@ -253,7 +265,7 @@ export class CckTooltip {
   private readonly outlet = createOverlayOutlet(CckTooltip, this);
   private readonly direction = inject(CckDirection);
   private readonly zone = injectZoneBoundary();
-  private readonly shown = computed(() => this.isOpen() && !this.disabled());
+  private readonly shown = computed(() => this.isOpen() && !this.locked());
   /** The point the content is placed against: only with `positionAtOrigin` and an origin. */
   private readonly anchorPoint = computed(() => (this.config().positionAtOrigin ? this.origin() : null));
   private readonly overlay: TooltipOverlay;
@@ -277,9 +289,7 @@ export class CckTooltip {
 
   /** The props of the trigger and the content. @internal */
   readonly _parts: Signal<TooltipParts> = computed(() => {
-    const parts = getTooltipProps(this.state(), (event) => {
-      this.send(event);
-    });
+    const parts = getTooltipProps(this.state(), this.send.bind(this));
     const { trigger } = parts;
     // The point of a pointer entering or the lack of one (focus) is the origin of the opening they cause.
     return {
@@ -335,19 +345,9 @@ export class CckTooltip {
       },
     });
 
-    // A disabled tooltip drops its pending change and hides at once.
-    afterRenderEffect(() => {
-      if (this.disabled()) {
-        untracked(() => {
-          this.cancel();
-          this.isOpen.set(false);
-        });
-      }
-    });
-
-    // The parent sets the model: it opens and closes the tooltip like a hover that needs no delay.
+    // The parent changes the input: it opens and closes the tooltip like a hover that needs no delay.
     effect(() => {
-      const open = this.open();
+      const open = this.isOpen();
       untracked(() => {
         this.apply(open);
       });
@@ -365,9 +365,7 @@ export class CckTooltip {
       arrow: this._arrow,
       anchorPoint: this.anchorPoint,
       disableClose: this.disableClose,
-      send: (event) => {
-        this.send(event);
-      },
+      send: this.send.bind(this),
       injector: this.injector,
       outlet: this.outlet,
       zone: this.zone,
@@ -408,7 +406,7 @@ export class CckTooltip {
    * @cckSemantic none
    */
   show(delay: number = this.config().showDelay, origin?: TooltipOrigin): void {
-    if (this.disabled() || !this.hasContent()) return;
+    if (this.locked()) return;
     if (this.isOpen() && this.timer === undefined) return;
     this.nextOrigin = origin ?? null;
     this.change(true, delay);
@@ -469,8 +467,8 @@ export class CckTooltip {
     this.cancel();
     const apply = (): void => {
       this.timer = undefined;
-      if (this.isOpen() === open || this.disabled()) return;
-      this.isOpen.set(open);
+      if (this.isOpen() === open || (open && this.locked())) return;
+      this.openState.set(open);
       this.apply(open);
     };
     // The delay timer starts outside the zone; only its callback, which writes state, comes back in.

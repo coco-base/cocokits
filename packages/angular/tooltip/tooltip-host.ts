@@ -3,18 +3,20 @@ import { CCK_OVERLAY_TRIGGER, bindAttrs, mergeIds } from '@cocokits/angular-core
 import type { TooltipParts } from '@cocokits/machines/tooltip';
 import type { ThemeAttrs } from '@cocokits/shared';
 
+/** The `id` and `aria-describedby` the author gave the trigger. @internal */
+export interface TooltipAuthorIds {
+  readonly id: Signal<string | null | undefined>;
+  readonly describedBy: Signal<string | null | undefined>;
+}
+
 /** What {@link bindTooltipHost} reads. @internal */
-export interface TooltipHostOptions {
+export interface TooltipHostOptions extends TooltipAuthorIds {
   /** The host element, the trigger. */
   readonly host: HTMLElement;
   /** The machine props. */
   readonly parts: Signal<TooltipParts>;
   /** The theme attributes of the trigger part. */
   readonly theme: Signal<ThemeAttrs>;
-  /** The id the author gave the host. */
-  readonly id: Signal<string | null | undefined>;
-  /** The ids the author gave to describe the host. */
-  readonly describedBy: Signal<string | null | undefined>;
 }
 
 /**

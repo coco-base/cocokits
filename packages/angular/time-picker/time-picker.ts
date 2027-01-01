@@ -36,6 +36,7 @@ import {
   CckFieldSegment,
   CckSegmentedFieldBase,
 } from '@cocokits/angular/date-field';
+import { closeOnLock } from '@cocokits/angular/form-control';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
 import { isFocused, moveFocusInFrame } from '@cocokits/cdk/focus';
 import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
@@ -84,6 +85,7 @@ export type TimePickerChangeDetails = ReasonChangeEvent<TimePickerChangeReason> 
  * @cckValue 'outside-press' - The user pressed outside the picker and the list.
  * @cckValue 'select' - The user chose a time.
  * @cckValue 'blur' - The list closed without a choice, as Tab does, or Enter with nothing highlighted.
+ * @cckValue 'disabled' - The picker became disabled or read-only, or had no option. This close cannot be refused, so `closePredicate` never gets it.
  */
 export type TimePickerOpenChangeReason = TimePickerOpenReason;
 
@@ -144,7 +146,7 @@ export interface TimePickerOptionSelectedDetails {
 export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   /**
    * Whether the list is open. Use `[(opened)]` to read and change it. Setting it from code moves no focus.
-   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does. A picker that becomes disabled or read-only closes its list, and a bound signal can then still say `true`. The list stays closed afterwards, and `opened` opens it again only after it was `false`. The same holds for a list that has no option when `opened` becomes `true`, or that loses its last option while it is open.
+   * @remarks A picker that is disabled or read-only, or that has no option, never shows its list. An open list then closes, `openedChange` emits `false` once, and the list stays closed after that, also when `opened` still says `true`. The user opens it again, or `opened` changes to `false` and then to `true`.
    * @example
    * <cck-time-picker [(opened)]="isOpen" aria-label="Start" />
    * <!-- In the class: readonly isOpen = signal(false); -->
@@ -154,8 +156,8 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   readonly opened = input(false);
 
   /**
-   * Emits `true` or `false` when the user opens or closes the list. It never emits when you change `opened` yourself, or call `open()` or `close()`. It does not emit either when the list closes because the picker becomes disabled or read only, or because it has no option.
-   * @remarks It is its own `output()`, not part of a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does.
+   * Emits `true` or `false` when the user opens or closes the list. It also emits `false` once when the list closes because the picker becomes disabled or read-only, or loses its last option.
+   * @remarks It does not emit for `open()` and `close()`, or when you change `opened` yourself. One exception is a `true` while the list cannot open: the answer is `false`.
    * @cckSemantic time-picker.openChange
    * @cckParity Emits a `boolean`; it carries no reason.
    */
@@ -273,7 +275,7 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   private readonly listbox = viewChild<TemplateRef<void>>('listbox');
   private readonly contentRef = viewChild<ElementRef<HTMLElement>>('content');
   private readonly fieldRef = viewChild<ElementRef<HTMLElement>>('field');
-  /** The list is open. It follows `opened`; a close the picker makes itself is not reported. */
+  /** The list is open. It follows `opened`, and the picker changes it too. */
   private readonly openState = linkedSignal(() => this.opened());
   private readonly mounted = signal(false);
   private readonly highlighted = signal<string | undefined>(undefined);
@@ -343,26 +345,23 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   constructor() {
     super();
     inject(CckPortal).useContainer(inject(ViewContainerRef));
-    // The open state set from code: the highlight follows it. A picker that is locked or has no
-    // option closes its list before it renders.
+    closeOnLock({
+      open: this.openState,
+      locked: computed(() => this.cannotOpen() || this.items().length === 0),
+      trigger: () => this.triggerRef()?.nativeElement,
+      close: (isReported) => {
+        this.openState.set(false);
+        if (isReported) this.openedChange.emit(false);
+      },
+    });
+    // The open state set from code: the highlight follows it.
     effect(() => {
-      const wanted = this.openState();
-      const open = wanted && !this.cannotOpen() && this.items().length > 0;
+      const open = this.openState();
       untracked(() => {
-        if (open === wanted && open === this.knownOpen) return;
+        if (open === this.knownOpen) return;
         this.knownOpen = open;
-        this.openState.set(open);
         this.send({ type: 'OPEN.SYNC', open });
       });
-    });
-    // A `fieldset` tells that it is disabled only after the render: the trigger knows it before the list is put there.
-    afterRenderEffect({
-      earlyRead: () => {
-        if (!this.openState() || !this.triggerRef()?.nativeElement.matches(':disabled')) return;
-        untracked(() => {
-          this.openState.set(false);
-        });
-      },
     });
     // Read only moves focus off the trigger it disables.
     afterRenderEffect(() => {
@@ -457,23 +456,18 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
     return !refused;
   };
 
-  /** Whether the event is an action of the user: neither the answer to a write from code nor what comes with a lock. */
-  private isByUser(event: TimePickerEvent): boolean {
-    return event.type !== 'OPEN.SYNC' && !this.cannotOpen();
-  }
-
-  /** Whether `disableClose` or `closePredicate` refuses the close. A `blur` is never refused. */
+  /** Whether `disableClose` or `closePredicate` refuses the close. A `blur` and a lock are never refused. */
   private isRefused({ open }: TimePickerTransition, event: TimePickerEvent): boolean {
-    if (!open || open.open || open.reason === 'blur' || !this.isByUser(event)) return false;
+    if (!open || open.open || open.reason === 'blur' || event.type === 'OPEN.SYNC' || this.cannotOpen()) return false;
     const { reason } = open;
     if (this.disableClose() && (reason === 'escape' || reason === 'outside-press')) return true;
     return this.closePredicate()?.({ reason, event: 'event' in event ? event.event : null }) === false;
   }
 
   private applyOpen(open: boolean, event: TimePickerEvent): void {
-    const byUser = this.isByUser(event);
     this.setOpen(open);
-    if (byUser) this.openedChange.emit(open);
+    // The answer to a write from code is not reported.
+    if (event.type !== 'OPEN.SYNC') this.openedChange.emit(open);
   }
 
   private setOpen(open: boolean): void {

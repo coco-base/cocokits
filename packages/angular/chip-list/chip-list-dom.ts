@@ -33,6 +33,21 @@ export function chipIndexOf(host: HTMLElement, target: EventTarget | null): numb
   return chip === null ? -1 : chipElements(host).indexOf(chip);
 }
 
+/**
+ * The selected state of the entry of a chip, or `undefined` when the entry has none. An effect that calls it runs again
+ * when the entries or the written chips change, because both can give the chip another entry.
+ */
+export function selectedEntryOf(
+  host: HTMLElement,
+  entries: Signal<readonly ChipListEntry[]>,
+  written: Signal<readonly CckChip[]>,
+  chip: HTMLElement,
+): boolean | undefined {
+  written();
+  const entry = entries()[chipElements(host).indexOf(chip)];
+  return typeof entry === 'object' ? entry.selected : undefined;
+}
+
 /** The element of a chip that takes focus: its first enabled button, the toggle or the remove button. */
 export function chipStopOf(host: HTMLElement, index: number): HTMLElement | null {
   return chipElements(host).at(index)?.querySelector<HTMLElement>('button:not(:disabled)') ?? null;

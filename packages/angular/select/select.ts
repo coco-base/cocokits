@@ -158,7 +158,7 @@ export class CckSelect<V = string> extends CckSelectInputs<V> implements FormVal
   readonly selectionChange = output<CckSelectChange<V>>();
 
   /**
-   * Emits `true` or `false` after every change of the open state. This includes a change made by `open()`, `close()` or `toggle()`.
+   * Emits `true` or `false` after every change of the open state. This includes a change made by `open()`, `close()` or `toggle()`, and the close of a Select that becomes disabled or read-only.
    * @remarks To learn why a close happens, use `closePredicate`.
    * @cckParity Emits a `boolean`; it carries no reason.
    * @cckSemantic select.openChange
@@ -360,7 +360,7 @@ export class CckSelect<V = string> extends CckSelectInputs<V> implements FormVal
   }
 
   /**
-   * Opens the list. A disabled or read-only Select never opens.
+   * Opens the list. A disabled or read-only Select never opens. An open list closes when the Select becomes disabled or read-only, and stays closed after that.
    * @example
    * // select = viewChild.required(CckSelect)
    * this.select().open();

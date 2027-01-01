@@ -169,7 +169,7 @@ describe('Time picker list closes when focus leaves the picker', () => {
   });
 });
 
-describe('Time picker list closes with no report when it loses its last option', () => {
+describe('Time picker list closes with one report when it loses its last option', () => {
   it.each(
     ['the user', '`opened`', 'open()'].flatMap((by) => [
       { by, name: 'is empty', left: [] },
@@ -195,11 +195,13 @@ describe('Time picker list closes with no report when it loses its last option',
     else if (by === 'open()') picker.open();
     else isOpen.set(true);
     await screen.findByRole('listbox');
-    const reports = by === 'the user' ? [[true]] : [];
+    const reports = by === 'the user' ? [[true], [false]] : [[false]];
 
     given.set(left);
     await fixture.whenStable();
     expect(root().dataset.state).toBe('closed');
+    expect(onOpened.mock.calls).toEqual(reports);
+    expect(isOpen()).toBe(false);
     await listGone();
     expect(trigger().hasAttribute('aria-activedescendant')).toBe(false);
     expect(document.activeElement).toBe(trigger());
@@ -208,8 +210,6 @@ describe('Time picker list closes with no report when it loses its last option',
     given.set(nine);
     await fixture.whenStable();
     expect(root().dataset.state).toBe('closed');
-    isOpen.set(false);
-    await fixture.whenStable();
     isOpen.set(true);
     await fixture.whenStable();
     expect(root().dataset.state).toBe('open');
@@ -221,7 +221,7 @@ describe('Time picker list closes with no report when it loses its last option',
     await fixture.whenStable();
     await user.keyboard('{ArrowDown}');
     expect(root().dataset.state).toBe('open');
-    expect(onOpened.mock.calls).toEqual([...reports, [true]]);
+    expect(onOpened.mock.calls).toEqual([...reports, [false], [true]]);
     expect(onFocusOut).not.toHaveBeenCalled();
     expect(onTouch).not.toHaveBeenCalled();
   });

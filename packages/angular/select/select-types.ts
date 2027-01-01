@@ -4,9 +4,9 @@ import type { SelectOpenReason, SelectValueReason } from '@cocokits/machines/sel
 import type { ReasonChangeEvent } from '@cocokits/shared';
 
 /**
- * Why the open state of a Select changed. It is one of five values.
+ * Why the open state of a Select changed. It is one of six values.
  *
- * `'trigger'`: the user pressed the trigger. `'escape'`: the user pressed Escape. `'outside-press'`: the user pressed outside the list. `'select'`: the user chose an option. `'blur'`: the focus left the trigger.
+ * `'trigger'`: the user pressed the trigger. `'escape'`: the user pressed Escape. `'outside-press'`: the user pressed outside the list. `'select'`: the user chose an option. `'blur'`: the focus left the trigger. `'disabled'`: the Select became disabled or read-only. This close cannot be refused, so `closePredicate` never gets it.
  */
 export type SelectOpenChangeReason = SelectOpenReason;
 

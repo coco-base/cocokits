@@ -157,6 +157,7 @@ describe.each([
     await view.show();
     expect(content()).toBeNull();
     expect(view.mayClose).not.toHaveBeenCalled();
-    expect(view.onOpened).not.toHaveBeenCalled();
+    // Only the close by the lock is reported.
+    expect(view.onOpened.mock.calls).toEqual([[false]]);
   });
 });

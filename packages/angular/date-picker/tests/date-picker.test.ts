@@ -271,22 +271,6 @@ describe('DatePicker open and close', () => {
     expect(content()).toBeNull();
     expect(onOpened).not.toHaveBeenCalled();
   });
-
-  it('closes quietly when the picker becomes read-only', async () => {
-    const user = userEvent.setup();
-    const readonly = signal(false);
-    const onOpened = vi.fn();
-    const view = await render(
-      `<cck-date-picker aria-label="Visit" [readonly]="readonly()" (openedChange)="onOpened($event)" />`,
-      { imports, componentProperties: { readonly, onOpened } },
-    );
-    await user.click(trigger());
-    readonly.set(true);
-    view.fixture.detectChanges();
-    await frames();
-    expect(content()).toBeNull();
-    expect(onOpened).toHaveBeenCalledTimes(1);
-  });
 });
 
 describe('DatePicker focus', () => {

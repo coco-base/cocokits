@@ -419,35 +419,3 @@ describe('DatePicker in a read-only or disabled form field', () => {
     expect(change).not.toHaveBeenCalled();
   });
 });
-
-describe('DatePicker closed by disabled or read-only', () => {
-  const cases = pickers.flatMap(([kind, tag]) =>
-    ['readonly', 'disabled'].flatMap((fact) =>
-      ['picker', 'form field'].map((place) => [`${fact} ${kind}, set on the ${place}`, fact, tag, place] as const),
-    ),
-  );
-
-  it.each(cases)('%s: stays closed when the fact goes away', async (_name, fact, tag, place) => {
-    const openedChange = vi.fn();
-    const facts = '[readonly]="ro" [disabled]="off"';
-    const picker = (attrs: string): string =>
-      `<${tag} aria-label="Visit" ${attrs} [opened]="true" (openedChange)="openedChange($event)" />`;
-    const componentProperties = { ro: false, off: false, openedChange };
-    const view = await render(place === 'picker' ? picker(facts) : inField(picker(''), facts), {
-      imports,
-      componentProperties,
-    });
-    await frames();
-    expect(content()).not.toBeNull();
-    await view.rerender({
-      componentProperties: { ...componentProperties, ro: fact === 'readonly', off: fact === 'disabled' },
-    });
-    await frames();
-    expect(content()).toBeNull();
-    await view.rerender({ componentProperties });
-    await frames();
-    expect(trigger().hasAttribute('disabled')).toBe(false);
-    expect(content()).toBeNull();
-    expect(openedChange).not.toHaveBeenCalled();
-  });
-});

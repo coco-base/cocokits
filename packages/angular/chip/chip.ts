@@ -5,13 +5,15 @@ import {
   ElementRef,
   InjectionToken,
   ViewEncapsulation,
+  afterRenderEffect,
   booleanAttribute,
   computed,
   effect,
   inject,
   input,
-  model,
+  linkedSignal,
   output,
+  signal,
   untracked,
   type Signal,
 } from '@angular/core';
@@ -41,6 +43,8 @@ export interface CckChipListLink {
   remove(chip: HTMLElement): void;
   /** The toggle of a selectable chip was pressed; the chip has emitted `selectedChange` already. */
   toggle(chip: HTMLElement): void;
+  /** The selected state of the entry of a chip, or `undefined` when the entry has none. */
+  selectedOf(chip: HTMLElement): boolean | undefined;
   /** The focused button of a chip is about to be removed or disabled. The list moves the focus to its text box. */
   readonly takeFocus: () => void;
 }
@@ -98,7 +102,7 @@ export const CCK_CHIP_LIST_ITEM = new InjectionToken<CckChipListLink>('CCK_CHIP_
         <cck-svg-icon [iconName]="checkIconName()" />
       </span>
     }
-    @if (selected() === undefined) {
+    @if (isSelected() === undefined) {
       <span
         [class]="parts().contentWrapper.class"
         [attr.id]="parts().contentWrapper.id"
@@ -156,10 +160,19 @@ export class CckChip {
 
   /**
    * Whether the chip is selected. A chip is selectable while this is `true` or `false`; with no value it is a plain chip. When not set, the chip has no toggle and no check.
-   * @remarks Use `[(selected)]` to read and change it. A press on the toggle changes it and emits `selectedChange`.
+   * @remarks Use `[(selected)]` to read and change it. The chip shows a press at once, also when you keep your own value.
+   * @remarks In a `cck-chip-list`, the chip shows the `selected` of its entry instead, when the entry has one.
    * @cckSemantic chip.selected
    */
-  readonly selected = model<boolean | undefined>(undefined);
+  readonly selected = input<boolean | undefined>(undefined);
+
+  /**
+   * Emits the new state after the user presses the toggle of a selectable chip, once per press.
+   * @remarks It does not emit when you change `selected`, or when the chip takes the state of its entry in a `cck-chip-list`.
+   * @cckSemantic chip.selectedChange
+   * @cckParity Emits a `boolean`; it carries no reason.
+   */
+  readonly selectedChange = output<boolean>();
 
   /**
    * The accessible name of the remove button, as `aria-label`. When not set, the name is "Remove" and the text of the chip.
@@ -215,12 +228,21 @@ export class CckChip {
   /** The theme's icon when registered, else the default; the check shows it while the chip is selected. */
   protected readonly checkIconName = injectPartIconName(chipAnatomy.block, 'check');
 
+  /** The state of this chip alone: the last press, or a newer value of the parent. */
+  private readonly ownSelected = linkedSignal(() => this.selected());
+  /** The state of the entry in the list; `undefined` when there is no list or the entry has no state. */
+  private readonly listedSelected = signal<boolean | undefined>(undefined);
+  /** The state the chip shows. The list owns it, when its entry has one. */
+  protected readonly isSelected = computed(() =>
+    this.ownSelected() === undefined ? undefined : (this.listedSelected() ?? this.ownSelected()),
+  );
+
   protected readonly parts = computed(() =>
     getChipProps({
       id: this.id() ?? this.generatedId,
       removable: this.removable(),
       disabled: this.disabled() || (this.list?.disabled() ?? false),
-      selected: this.selected(),
+      selected: this.isSelected(),
       removeLabel: this.removeLabel(),
       removeText: this.config().labels.remove,
     }),
@@ -236,6 +258,12 @@ export class CckChip {
         if (this.parts().remove && !locked) return;
         const buttons = this.element.querySelectorAll(locked ? 'button' : '.' + chipAnatomy.classes.remove);
         if (Array.from(buttons).some(isFocused)) untracked(list.takeFocus);
+      });
+      // The place in the document tells which entry is the one of this chip, so it is read after the render.
+      afterRenderEffect({
+        earlyRead: () => {
+          this.listedSelected.set(list.selectedOf(this.element));
+        },
       });
     }
     // The element may be detached already when this runs (an `@if` view), so the place was recorded before.
@@ -273,7 +301,9 @@ export class CckChip {
 
   /** A press on the toggle of a selectable chip. */
   protected toggle(): void {
-    this.selected.set(!this.selected());
+    const next = !this.isSelected();
+    this.ownSelected.set(next);
+    this.selectedChange.emit(next);
     this.list?.toggle(this.element);
   }
 }

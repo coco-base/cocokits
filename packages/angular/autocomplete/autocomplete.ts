@@ -248,7 +248,7 @@ export class CckAutocomplete<V = string> {
   readonly opened = output();
 
   /**
-   * Emits after the list closes.
+   * Emits after the list closes, also when the input becomes disabled or read-only.
    * @cckSemantic none
    * @cckParity Only this framework has this member.
    * @cckParity The methods and the `panelOpen` signal of the input own the open state; there is no open input.

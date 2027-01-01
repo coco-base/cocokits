@@ -230,23 +230,23 @@ describe('cck-time-picker: a lock while the list is open', () => {
   };
 
   describe.each(places)('with the focus on %s', (place) => {
-    it.each(sources)('closes with no open change and one blur when it is disabled by %s', async (source) => {
+    it.each(sources)('closes with one report and one blur when it is disabled by %s', async (source) => {
       const { log, lock, settle, facts, loseFocus } = await openList(place);
       await lock(source, true);
       loseFocus();
       await settle();
       expect(screen.queryByRole('listbox')).toBeNull();
-      expect(log).toEqual(['touch', 'blur']);
+      expect(log).toEqual(['open false', 'touch', 'blur']);
       expect(facts()).toEqual(left);
     });
 
-    it('closes with no open change when the fieldset takes the focus at once', async () => {
+    it('closes with one report when the fieldset takes the focus at once', async () => {
       const { log, settle, facts, loseFocus } = await openList(place);
       fieldset().disabled = true;
       loseFocus();
       await settle();
       expect(screen.queryByRole('listbox')).toBeNull();
-      expect(log).toEqual(['touch', 'blur']);
+      expect(log).toEqual(['touch', 'open false', 'blur']);
       expect(facts()).toEqual(left);
     });
   });
