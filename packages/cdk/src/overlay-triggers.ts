@@ -14,6 +14,12 @@ export function rememberHostTrigger(host: Element, trigger: Element): void {
   hostTriggers.set(host, trigger);
 }
 
+/** Whether an element is in an overlay host, which is in the top layer: no ancestor of the host clips it. */
+export function isInOverlayHost(element: Element): boolean {
+  const host = element.closest('[popover]');
+  return host !== null && hostTriggers.has(host);
+}
+
 /** Notes the trigger of a dialog that is shown in an overlay host. */
 export function rememberDialogTrigger(dialog: Element): void {
   const host = dialog.closest('[popover]');

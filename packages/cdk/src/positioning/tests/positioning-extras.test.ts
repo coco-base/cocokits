@@ -25,6 +25,7 @@ vi.mock('@floating-ui/dom', () => {
   };
 });
 
+import { rememberHostTrigger } from '../../overlay-triggers';
 import { startOverlayPosition } from '../index';
 import type { OverlayPositionOptions } from '../index';
 import { flush } from './helpers';
@@ -184,6 +185,25 @@ describe('collision boundary', () => {
       start(collisionBoundary === undefined ? {} : { collisionBoundary });
       expect(floating.args.get('flip')).toEqual({ padding: 5 });
     }
+  });
+
+  it('limits the content of an overlay host by the viewport only, and hides with what clips the anchor', () => {
+    const host = document.createElement('div');
+    host.setAttribute('popover', 'manual');
+    host.append(content);
+    document.body.append(host);
+    start({ hideWhenDetached: true });
+    expect(floating.args.get('flip')).toEqual({ padding: 5 });
+    rememberHostTrigger(host, anchor);
+    start({ hideWhenDetached: true });
+    const expected = { padding: 5, boundary: [] };
+    expect(floating.args.get('flip')).toEqual(expected);
+    expect(floating.args.get('shift')).toEqual(expect.objectContaining(expected));
+    expect(floating.args.get('size')).toEqual(expect.objectContaining(expected));
+    expect(floating.args.get('hide')).toEqual({ strategy: 'referenceHidden', padding: 5 });
+    const boundary = document.createElement('section');
+    start({ collisionBoundary: boundary });
+    expect(floating.args.get('flip')).toEqual({ padding: 5, boundary: [boundary], altBoundary: true });
   });
 });
 

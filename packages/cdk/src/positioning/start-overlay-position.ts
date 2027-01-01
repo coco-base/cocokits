@@ -3,6 +3,7 @@ import type { AutoUpdateOptions, DetectOverflowOptions, Middleware, OffsetOption
 import type { Direction } from '@cocokits/shared';
 import { isShadowRoot } from '@cocokits/utils';
 import { computedDirection } from '../direction';
+import { isInOverlayHost } from '../overlay-triggers';
 import { arrowMiddleware, transformOriginMiddleware, writeArrow } from './arrow';
 import type { ArrowData, ArrowSize } from './arrow';
 import { fromFloatingPlacement, toFloatingPlacement } from './placement';
@@ -257,7 +258,10 @@ function buildMiddleware(
   arrowSize: ArrowSize | null,
   getDirection: () => Direction,
 ): Middleware[] {
-  const detect = detectOptions(options);
+  const anchorDetect = detectOptions(options);
+  // Only the viewport limits the content of an overlay host. Floating UI would count the dialog around the host while
+  // the dialog moves: its `overflow` clips then, and no update follows when the movement ends.
+  const detect = !anchorDetect.boundary && isInOverlayHost(content) ? { ...anchorDetect, boundary: [] } : anchorDetect;
   const stretched = options.align === 'stretch';
   return [
     ...(stretched ? [stretchMiddleware()] : []),
@@ -273,7 +277,7 @@ function buildMiddleware(
     }),
     ...(arrowSize ? [arrowMiddleware(arrowSize, options.arrowPadding ?? 0, options.hideShiftedArrow ?? true)] : []),
     transformOriginMiddleware(arrowSize, getDirection, stretched),
-    ...(options.hideWhenDetached ? [hide({ strategy: 'referenceHidden', ...detect })] : []),
+    ...(options.hideWhenDetached ? [hide({ strategy: 'referenceHidden', ...anchorDetect })] : []),
   ];
 }
 
