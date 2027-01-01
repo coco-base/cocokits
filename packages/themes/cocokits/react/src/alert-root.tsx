@@ -25,7 +25,7 @@ export interface AlertRootProps extends BaseAlertRootProps {
    */
   readonly color?: AlertColor | null | undefined;
   /**
-   * Padding, gaps, text and icon size.
+   * Padding and gaps. The text is smaller in sm, the icon is larger in lg.
    */
   readonly size?: AlertSize | null | undefined;
 }

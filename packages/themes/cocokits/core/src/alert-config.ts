@@ -36,5 +36,9 @@ export const alertOptions: AlertOptions = {
     partNames: ['root'],
     description: 'Color family of the box, for a severity or a category.',
   },
-  size: rootSize(alertSizeModes, alertSizeDefaultMode, 'Padding, gaps, text and icon size.'),
+  size: rootSize(
+    alertSizeModes,
+    alertSizeDefaultMode,
+    'Padding and gaps. The text is smaller in sm, the icon is larger in lg.',
+  ),
 };

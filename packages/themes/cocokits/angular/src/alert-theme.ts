@@ -48,7 +48,7 @@ export class CckAlertTheme {
    */
   readonly color = input<CckAlertColor | null>();
   /**
-   * Padding, gaps, text and icon size.
+   * Padding and gaps. The text is smaller in sm, the icon is larger in lg.
    */
   readonly size = input<CckAlertSize | null>();
 }
