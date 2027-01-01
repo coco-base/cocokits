@@ -347,15 +347,7 @@
   }
 
   .cck-form-field:where([data-readonly]) > .cck-form-field__wrapper {
-    > #{controls.$box},
-    > #{controls.$select-box} {
-      background-color: var(--cck-form-field-readonly-bg);
-    }
-
-    // The text of a zone in the box is stronger on the read-only fill: the contrast stays at 4.5:1.
-    > .cck-form-field__input-wrapper > :is(.cck-prefix, .cck-suffix) {
-      color: var(--cck-form-field-readonly-affix-text-color);
-    }
+    @include controls.readonly-look;
   }
 
   // A disabled field keeps its look and fades: the Label, the zones, the box and the Hint. A control that draws its
