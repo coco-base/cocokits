@@ -9,6 +9,7 @@ import {
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { CckAttrs, IdGenerator, bindAttrs, injectComponentConfig, themeAttrs } from '@cocokits/angular-core';
 import {
@@ -145,6 +146,7 @@ export class CckMessageDialogView {
   protected readonly closable = computed(() => this.config().closable === true);
   protected readonly value = signal<unknown>(this.data.field ? getInitialFieldValue(this.data.field) : null);
   protected readonly error = signal<string | null>(null);
+  private readonly control = viewChild(CckMessageDialogField);
   private readonly pending = signal(false);
   protected readonly parts = computed(() =>
     getMessageDialogProps({ type: this.data.type, fieldId: this.fieldId, pending: this.pending() }),
@@ -178,7 +180,8 @@ export class CckMessageDialogView {
     event.preventDefault();
     const { field } = this.message();
     if (!field || this.pending()) return;
-    const verdict = validateField(field, this.value() as never, this.labels().required);
+    const answer = this.control()?._complete(this.value()) ?? this.value();
+    const verdict = validateField(field, answer as never, this.labels().required);
     if (verdict instanceof Promise) {
       this.pending.set(true);
       const asked = this.value();
@@ -186,7 +189,7 @@ export class CckMessageDialogView {
         (text) => {
           this.pending.set(false);
           if (this.ref.getState() !== 'open' || this.value() !== asked) return;
-          this.decide(text ?? null);
+          this.decide(text ?? null, answer);
         },
         (reason: unknown) => {
           this.pending.set(false);
@@ -194,19 +197,20 @@ export class CckMessageDialogView {
         },
       );
     } else {
-      this.decide(verdict);
+      this.decide(verdict, answer);
     }
   }
 
-  /** Closes with the value, or keeps the dialog open and shows why. */
-  private decide(text: string | null): void {
+  /** Closes with the answer, or keeps the dialog open and shows why. */
+  private decide(text: string | null, answer: unknown): void {
     if (text === null || text === '') {
-      this.ref.close(getMessageDialogAnswer(this.data.type, 'confirm', this.value()));
+      this.ref.close(getMessageDialogAnswer(this.data.type, 'confirm', answer));
       return;
     }
     this.error.set(text);
     // The answer of `validate` can come when the user is somewhere else.
     moveFocusInFrame(this.fieldTarget());
+    this.control()?._reveal();
   }
 
   /**

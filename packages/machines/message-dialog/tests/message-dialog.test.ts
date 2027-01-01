@@ -1,10 +1,13 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
+  addFieldText,
+  getChipOptions,
   getFieldChips,
   getInitialFieldValue,
   getMessageDialogAnswer,
   getMessageDialogProps,
   getOptionKey,
+  isFieldEdited,
   isFieldEmpty,
   messageDialogAnatomy,
   messageDialogLabels,
@@ -378,6 +381,47 @@ describe('the chips of a multiple autocomplete', () => {
     const typed = held.map(String);
     expect(keys(held)).not.toEqual(expect.arrayContaining([typed[0]]));
     expect(readFieldChips(options, held, [...keys(held), ...typed])).toEqual([...held, ...typed]);
+  });
+
+  it('gives the same array back when nothing changed', () => {
+    const held = [ada, 'Zoe'];
+    expect(readFieldChips(options, held, keys(held))).toBe(held);
+    expect(readFieldChips(options, held, [...keys(held), 'ada', 'Zoe', '  '])).toBe(held);
+    expect(readFieldChips(options, held, [...keys(held), 'Kim'], true)).toBe(held);
+  });
+
+  it('with requireSelection, takes no text that names no option and keeps what it holds', () => {
+    expect(readFieldChips(options, ['Zoe'], [...keys(['Zoe']), 'Kim', 'ada'], true)).toEqual(['Zoe', ada]);
+    expect(addFieldText(options, ['Zoe'], 'Kim', true)).toEqual(['Zoe']);
+    expect(addFieldText(options, [], 'Xenia', true)).toEqual([]);
+  });
+
+  it('adds the text of the text box as the single field takes it, once', () => {
+    const held = [grace, 'Zoe'];
+    expect(addFieldText(options, held, ' ada ', false)).toEqual([grace, 'Zoe', ada]);
+    expect(addFieldText(options, held, 'Kim', false)).toEqual([grace, 'Zoe', 'Kim']);
+    expect(addFieldText(options, held, 'Xenia', false)).toEqual([grace, 'Zoe', 'Xenia']);
+    expect(addFieldText(options, held, 'Zoe', false)).toBe(held);
+    expect(addFieldText(options, held, '  ', false)).toBe(held);
+  });
+
+  it('never takes an option without a value for a text, as the Autocomplete', () => {
+    expect(addFieldText([{ value: null, label: 'None' }], [], 'none', false)).toEqual(['none']);
+  });
+
+  it('asks optionConfig with the value and the label only, and not for a disabled option', () => {
+    const optionConfig = vi.fn(({ value }: { readonly value: unknown }) => ({ disabled: value === grace }));
+    const merged = getChipOptions(options, optionConfig);
+    expect(optionConfig.mock.calls).toEqual([[{ value: ada, label: 'Ada' }], [{ value: grace, label: 'Ada' }]]);
+    expect(merged.map((option) => option.disabled === true)).toEqual([false, true, true]);
+    expect(getChipOptions(options, undefined)).toEqual(options);
+  });
+
+  it('tells whether the values changed since the confirm press', () => {
+    expect(isFieldEdited(null, [ada])).toBe(false);
+    expect(isFieldEdited([ada, 'Zoe'], [ada, 'Zoe'])).toBe(false);
+    expect(isFieldEdited([ada, 'Zoe'], [ada, 'Zoey'])).toBe(true);
+    expect(isFieldEdited([ada, 'Zoe'], [ada])).toBe(true);
   });
 
   it('gives a text that stands twice in the start value two keys', () => {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
+import { focusFirst } from '@cocokits/cdk/focus';
 import type {
   MessageDialogField as Field,
   MessageDialogFieldState,
@@ -32,6 +33,7 @@ import {
   SelectValue,
 } from '../../select';
 import { Textarea } from '../../textarea';
+import type { PromptChipsHandle, PromptControlHandle } from '../use-prompt';
 import PromptChips from './PromptChips.vue';
 
 defineOptions({ name: 'CckPromptControl' });
@@ -100,11 +102,21 @@ function enterConfirms(event: KeyboardEvent): void {
 }
 // The Autocomplete takes no such listener. It chooses the highlighted option or takes the typed text first, and stops
 // the submit when the list took the key; else the browser submits the form.
+
+const chips = useTemplateRef<PromptChipsHandle>('chips');
+defineExpose<PromptControlHandle>({
+  complete: (value) => (chips.value ? chips.value.complete() : value),
+  focus: (form) => {
+    if (chips.value) chips.value.focus();
+    else focusFirst(form);
+  },
+});
 </script>
 
 <template>
   <PromptChips
     v-if="field.type === 'autocomplete' && choice.multiple === true"
+    ref="chips"
     :field="field"
     :value="value as readonly unknown[]"
     :error="error"

@@ -135,7 +135,7 @@ describe('The Autocomplete field of a Prompt with multiple', () => {
     await confirm();
     await screen.findByText('Three, please.');
     expect(validate.mock.calls[0]?.[0]).toEqual([ada, 'Zoe']);
-    expect(chips()).toEqual(['Ada', 'Zoe']);
+    expect(chips()).toEqual(['Ada']);
     await userEvent.keyboard('{Enter}');
     expect(chips()).toEqual(['Ada', 'Zoe']);
     await userEvent.type(input(), 'grace');

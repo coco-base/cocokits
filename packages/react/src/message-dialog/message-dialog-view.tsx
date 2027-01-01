@@ -76,7 +76,7 @@ export function MessageDialogView({
   const prompt = type === 'prompt';
 
   const { give, answered, finish } = useAnswer(type, open, onOpenChange, onClosed);
-  const { value, error, pending, formRef, change, submit } = usePrompt(
+  const { value, error, pending, formRef, chipsRef, change, submit } = usePrompt(
     options.field,
     open,
     labels.required,
@@ -110,7 +110,7 @@ export function MessageDialogView({
         onOpenAutoFocus={(event) => {
           if (!prompt || options.autoFocus !== undefined || !formRef.current) return;
           event.preventDefault();
-          focusField(formRef.current);
+          focusField(formRef.current, chipsRef.current);
         }}
         onCloseAutoFocus={() => {
           // After the Dialog has moved the focus back.
@@ -144,7 +144,14 @@ export function MessageDialogView({
                   submit();
                 }}
               >
-                <Control field={options.field} value={value} onValueChange={change} error={error} onEnter={submit} />
+                <Control
+                  field={options.field}
+                  value={value}
+                  onValueChange={change}
+                  error={error}
+                  onEnter={submit}
+                  chipsRef={chipsRef}
+                />
               </form>
             )}
           </Dialog.Body>

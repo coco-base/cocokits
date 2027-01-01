@@ -1,9 +1,13 @@
 'use client';
 
-import { useMemo, type KeyboardEvent, type ReactElement } from 'react';
+import { useImperativeHandle, useMemo, useRef, type KeyboardEvent, type ReactElement, type RefObject } from 'react';
+import { fieldErrorAnatomy } from '@cocokits/machines/field-error';
 import {
+  addFieldText,
+  getChipOptions,
   getFieldChips,
   getOptionKey,
+  isFieldEdited,
   readFieldChips,
   type MessageDialogField as Field,
   type MessageDialogFieldState,
@@ -17,11 +21,14 @@ import { ChipList } from '../chip-list';
 import { FieldError } from '../field-error';
 import { FormField } from '../form-field';
 import { Input } from '../input';
+import { useAutocompleteConfig } from '../internal/autocomplete-config';
+import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { Label } from '../label';
 import { Radio } from '../radio';
 import { RadioGroup } from '../radio-group';
 import { Select } from '../select';
 import { Textarea } from '../textarea';
+import type { PromptChips } from './use-prompt';
 
 /** What the controls of one field get from the Prompt. */
 export interface PromptControlProps {
@@ -32,6 +39,8 @@ export interface PromptControlProps {
   readonly error: string | null;
   /** The confirm press from a key (Enter in a one-line field). */
   readonly onEnter: () => void;
+  /** Takes the handle of the chips; it stays `null` for every other field. */
+  readonly chipsRef?: RefObject<PromptChips | null> | undefined;
 }
 
 type Options = readonly MessageDialogOption<unknown>[];
@@ -49,8 +58,6 @@ function enterConfirms(onEnter: () => void): (event: KeyboardEvent<HTMLElement>)
 function useKeyed(options: Options): readonly string[] {
   return useMemo(() => options.map((_, index) => String(index)), [options]);
 }
-
-const isChips = (field: Field<unknown>): boolean => field.type === 'autocomplete' && field.multiple === true;
 
 const indexOf = (options: Options, value: unknown): string | null => {
   const index = options.findIndex((option) => Object.is(option.value, value));
@@ -187,29 +194,80 @@ function AutocompleteControl({ field, value, onValueChange, error }: PromptContr
   );
 }
 
-/** The chosen values of a `multiple` Autocomplete field, one chip each; its text box is the input of the Autocomplete. */
-function ChipsControl({ field, value, onValueChange, error }: PromptControlProps): ReactElement {
-  const { options, placeholder } = field as unknown as SuggestField;
+/** Scrolls the body of the dialog, when needed, to the message and then to the text box, which wins without room. */
+function reveal(list: HTMLElement | null): void {
+  const nearest = { block: 'nearest' } as const;
+  list?.closest('form')?.querySelector(`.${fieldErrorAnatomy.classes.root}`)?.scrollIntoView(nearest);
+  textBoxOf(list)?.scrollIntoView(nearest);
+}
+
+const textBoxOf = (list: HTMLElement | null): HTMLInputElement | null | undefined =>
+  list?.querySelector<HTMLInputElement>('input[role="combobox"]');
+
+/**
+ * The Form field of a `multiple` Autocomplete: one chip per chosen value, and the text box of the Chip list is the
+ * input of the Autocomplete. The Root stands around the Form field, whose control is the Chip list.
+ *
+ * Leaving the text box adds no chip: the dialog would grow between the press and the release on a button, and the
+ * click would be lost. The confirm press takes the text that is still in the box.
+ */
+function ChipsField({ field, value, onValueChange, error, chipsRef }: PromptControlProps): ReactElement {
+  const { options: written, placeholder } = field as unknown as SuggestField;
+  const { requireSelection, optionConfig } = useAutocompleteConfig({});
+  const options = getChipOptions(written, optionConfig);
   const held = value as readonly unknown[];
   const chips = getFieldChips(options, held);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  // The values of the last confirm press.
+  const asked = useRef<readonly unknown[] | null>(null);
+  const complete = (): readonly unknown[] =>
+    addFieldText(options, held, textBoxOf(listRef.current)?.value ?? '', requireSelection);
+
+  useImperativeHandle(chipsRef, () => ({
+    complete: () => (asked.current = complete()),
+    focus: () => {
+      textBoxOf(listRef.current)?.focus({ preventScroll: true });
+      reveal(listRef.current);
+    },
+  }));
+  // A new message is in the document only now.
+  useIsomorphicLayoutEffect(() => {
+    if (error !== null) reveal(listRef.current);
+  }, [error]);
+
   return (
-    <ChipList
-      value={chips.map((chip) => chip.key)}
-      onValueChange={(keys) => {
-        onValueChange(readFieldChips(options, held, keys));
-      }}
-      // A press on Confirm takes the typed text too.
-      addOnBlur
-      placeholder={placeholder}
-      invalid={error !== null}
-      submitted={error !== null}
+    <Autocomplete.Root
+      itemToStringLabel={(key) => options.find((_, index) => getOptionKey(index) === key)?.label ?? key}
     >
-      {chips.map((chip) => (
-        <Chip key={chip.key} removable>
-          {chip.label}
-        </Chip>
-      ))}
-    </ChipList>
+      <FieldFrame field={field} error={error}>
+        <ChipList
+          ref={listRef}
+          value={chips.map((chip) => chip.key)}
+          onValueChange={(keys) => {
+            const next = readFieldChips(options, held, keys, requireSelection);
+            if (next !== held) onValueChange(next);
+          }}
+          onInput={() => {
+            if (isFieldEdited(asked.current, complete())) onValueChange(value);
+          }}
+          // The app-wide config of the Chip list does not change what a Prompt takes.
+          addOnBlur={false}
+          addOnPaste={false}
+          delimiter=""
+          max={Infinity}
+          placeholder={placeholder}
+          invalid={error !== null}
+          submitted={error !== null}
+        >
+          {chips.map((chip) => (
+            <Chip key={chip.key} removable>
+              {chip.label}
+            </Chip>
+          ))}
+        </ChipList>
+      </FieldFrame>
+      <Suggestions options={options} valueOf={(_, index) => getOptionKey(index)} />
+    </Autocomplete.Root>
   );
 }
 
@@ -257,35 +315,37 @@ function Control(props: PromptControlProps): ReactElement | null {
     case 'checkbox-group':
       return <CheckboxGroupControl {...props} />;
     case 'autocomplete':
-      return isChips(field) ? <ChipsControl {...props} /> : <AutocompleteControl {...props} />;
+      return <AutocompleteControl {...props} />;
     default:
       return null;
   }
 }
 
 /** The one Form field of a Prompt: its label, its control and the error. */
-export function PromptControl(props: PromptControlProps): ReactElement {
-  const { field, error } = props;
-  const label = field.type === 'checkbox' ? undefined : <Label>{field.label}</Label>;
-  const formField = (
+function FieldFrame({
+  field,
+  error,
+  children,
+}: Pick<PromptControlProps, 'field' | 'error'> & { readonly children: ReactElement }): ReactElement {
+  return (
     <FormField
-      label={label}
+      label={field.type === 'checkbox' ? undefined : <Label>{field.label}</Label>}
       required={field.required === true}
       invalid={error !== null}
       error={error === null ? undefined : <FieldError force>{error}</FieldError>}
     >
-      <Control {...props} />
+      {children}
     </FormField>
   );
-  if (!isChips(field)) return formField;
-  // The Root stands around the Form field, whose control is the Chip list.
-  const { options } = field as unknown as SuggestField;
+}
+
+/** The field of a Prompt. */
+export function PromptControl(props: PromptControlProps): ReactElement {
+  const { field, error } = props;
+  if (field.type === 'autocomplete' && field.multiple === true) return <ChipsField {...props} />;
   return (
-    <Autocomplete.Root
-      itemToStringLabel={(key) => options.find((_, index) => getOptionKey(index) === key)?.label ?? key}
-    >
-      {formField}
-      <Suggestions options={options} valueOf={(_, index) => getOptionKey(index)} />
-    </Autocomplete.Root>
+    <FieldFrame field={field} error={error}>
+      <Control {...props} />
+    </FieldFrame>
   );
 }

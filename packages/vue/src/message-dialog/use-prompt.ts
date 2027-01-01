@@ -1,5 +1,5 @@
 import { onBeforeUnmount, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
-import { focusFirst, moveFocusInFrame } from '@cocokits/cdk/focus';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import {
   getInitialFieldValue,
   validateField,
@@ -7,17 +7,20 @@ import {
   type MessageDialogFieldState,
 } from '@cocokits/machines/message-dialog';
 
-/**
- * Moves the focus to the control of the field: the text box of an Autocomplete, which chips can stand before, else the
- * first control the user can reach.
- *
- * @internal
- * @param form - The `form` of the field.
- */
-export function focusField(form: HTMLElement): void {
-  const textBox = form.querySelector<HTMLElement>('input[role="combobox"]');
-  if (textBox) textBox.focus({ preventScroll: true });
-  else focusFirst(form);
+/** What a field with chips gives its dialog: its text box stands after the chips and can hold a text that is no value yet. */
+export interface PromptChipsHandle {
+  /** The value for the confirm press, with the text of the text box. */
+  readonly complete: () => MessageDialogFieldState;
+  /** Moves the focus to the text box and scrolls the dialog to it. */
+  readonly focus: () => void;
+}
+
+/** What the control of a Prompt gives its dialog, for every field type. */
+export interface PromptControlHandle {
+  /** The value for the confirm press, from the value the dialog holds. */
+  readonly complete: (value: MessageDialogFieldState) => MessageDialogFieldState;
+  /** Moves the focus to the text box after the chips, else to the first control the user can reach in the form. */
+  readonly focus: (form: HTMLElement) => void;
 }
 
 /** What the Prompt keeps while it is open. */
@@ -29,6 +32,8 @@ export interface PromptModel {
   readonly pending: Ref<boolean>;
   /** The `form` of the field, for the focus. */
   readonly formRef: ShallowRef<HTMLFormElement | null>;
+  /** The control of the field. */
+  readonly controlRef: ShallowRef<PromptControlHandle | null>;
   /** The user changed the value: the error leaves. */
   readonly change: (next: MessageDialogFieldState) => void;
   /** The confirm press: the rules of the confirm table. */
@@ -62,6 +67,7 @@ export function usePrompt(
   const error = shallowRef<string | null>(null);
   const pending = shallowRef(false);
   const formRef = shallowRef<HTMLFormElement | null>(null);
+  const controlRef = shallowRef<PromptControlHandle | null>(null);
   // The version counts value changes: a verdict for an older value is ignored.
   let version = 0;
   let running = false;
@@ -98,28 +104,25 @@ export function usePrompt(
     error.value = text;
     const form = formRef.value;
     // The answer of `validate` can come when the user is somewhere else.
-    if (form)
-      moveFocusInFrame(form, () => {
-        focusField(form);
-      });
+    if (form) moveFocusInFrame(form, () => controlRef.value?.focus(form));
   }
 
   function submit(): void {
     const current = field();
     if (!current || running || answered()) return;
-    const verdict = validateField(current, value.value, requiredText());
+    const answer = controlRef.value?.complete(value.value) ?? value.value;
+    const verdict = validateField(current, answer, requiredText());
     if (typeof verdict === 'string') {
       fail(verdict);
       return;
     }
     if (verdict === null) {
-      give(value.value);
+      give(answer);
       return;
     }
     running = true;
     pending.value = true;
     const started = version;
-    const checked = value.value;
     // The rejection is not caught: it reaches the page as an unhandled rejection, with the dialog still open.
     void verdict.then(
       (text) => {
@@ -128,7 +131,7 @@ export function usePrompt(
         pending.value = false;
         if (started !== version || answered()) return;
         if (text) fail(text);
-        else give(checked);
+        else give(answer);
       },
       (reason: unknown) => {
         running = false;
@@ -138,5 +141,5 @@ export function usePrompt(
     );
   }
 
-  return { value, error, pending, formRef, change, submit };
+  return { value, error, pending, formRef, controlRef, change, submit };
 }
