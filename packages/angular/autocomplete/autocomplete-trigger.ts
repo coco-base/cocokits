@@ -129,13 +129,13 @@ export class CckAutocompleteTrigger<V = string>
   >();
 
   /**
-   * The value. A single Autocomplete holds the value of one option, or the text the user typed. With `multiple` it holds
-   * a list of values and typed texts.
+   * The value. A single Autocomplete holds one value, or `null` for nothing. One with `multiple` holds a list.
+   *
+   * By default, the value can also be a text the user typed. Set `requireSelection` to take options only.
    *
    * When not set, nothing is selected.
    *
-   * @remarks `null` means nothing is selected. Changing the value from code moves the text to the label of the new value.
-   * @remarks Set `requireSelection` on the panel to take options only. A typed text is a `string`, also when the options hold objects. Give the signal a type with `string` then.
+   * @remarks Changing the value from code moves the text to the label of the new value. The input `requireSelection` is on the panel, the `cck-autocomplete` tag. A typed text is a `string`, also when the options hold objects. Give the signal a type with `string` then.
    * @example
    * <input [cckAutocomplete]="auto" aria-label="Dish" [(value)]="dish" />
    * <!-- In the class: readonly dish = signal<Dish | string | null>(null); -->
