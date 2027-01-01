@@ -39,7 +39,7 @@ export type CckNumberFieldStepperLayout = NumberFieldOptions['stepperLayout']['v
 })
 export class CckNumberFieldTheme {
   /**
-   * Height, padding, text and stepper icons.
+   * Height, padding and size of the stepper icons.
    */
   readonly size = input<CckNumberFieldSize | null>();
   /**

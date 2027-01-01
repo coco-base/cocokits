@@ -56,7 +56,7 @@ const toResize = (value: boolean | string | null | undefined): CckTextareaResize
 })
 export class CckTextareaTheme {
   /**
-   * Padding and text of the textarea.
+   * Minimum height and padding of the textarea.
    */
   readonly size = input<CckTextareaSize | null>();
   private readonly field = inject(CckFormFieldTheme, { optional: true });

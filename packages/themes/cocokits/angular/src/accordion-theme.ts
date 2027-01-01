@@ -58,7 +58,7 @@ export class CckAccordionTheme {
    */
   readonly variant = input<CckAccordionVariant | null>();
   /**
-   * Height, padding and text of the triggers.
+   * Height and padding of the triggers.
    */
   readonly size = input<CckAccordionSize | null>();
   /**

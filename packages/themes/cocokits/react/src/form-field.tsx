@@ -16,7 +16,7 @@ export type FormFieldWidth = FormFieldOptions['width']['values'][number];
 /** Props of the themed {@link FormField}: the base props plus the two cocokits options. */
 export interface FormFieldProps extends BaseFormFieldProps {
   /**
-   * Height, padding and text size of the input box.
+   * Height and padding of the input box.
    */
   readonly size?: FormFieldSize | null | undefined;
   /**

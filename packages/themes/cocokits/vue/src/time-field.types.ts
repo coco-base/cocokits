@@ -18,7 +18,7 @@ export type TimeFieldSize = TimeFieldOptions['size']['values'][number];
  */
 export interface TimeFieldRootProps extends BaseTimeFieldRootProps {
   /**
-   * Height, padding and text of the field. Inside a `FormField` it takes the size of the field.
+   * Height and padding of the field. Inside a `FormField` it takes the size of the field.
    */
   readonly size?: TimeFieldSize | null | undefined;
 }

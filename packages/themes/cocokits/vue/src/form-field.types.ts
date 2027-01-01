@@ -21,7 +21,7 @@ export type FormFieldWidth = FormFieldOptions['width']['values'][number];
  */
 export interface FormFieldProps extends BaseFormFieldProps {
   /**
-   * Height, padding and text size of the input box.
+   * Height and padding of the input box.
    */
   readonly size?: FormFieldSize | null | undefined;
   /**

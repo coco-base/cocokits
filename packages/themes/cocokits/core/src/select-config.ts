@@ -23,7 +23,7 @@ export const selectOptions: SelectOptions = {
   size: rootSize(
     selectSizeModes,
     selectSizeDefaultMode,
-    'Height, padding and text of the trigger; inside a FormField it takes the size of the field.',
+    'Height, padding and icon size of the trigger; inside a FormField it takes the size of the field.',
   ),
   indicator: {
     attrName: 'indicator',

@@ -17,7 +17,7 @@ export type InputSize = InputOptions['size']['values'][number];
  */
 export interface InputProps extends BaseInputProps {
   /**
-   * Height, padding and text of the input. Inside a `FormField` it takes the size of the field.
+   * Height and padding of the input. Inside a `FormField` it takes the size of the field.
    */
   readonly size?: InputSize | null | undefined;
 }

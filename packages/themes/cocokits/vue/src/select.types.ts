@@ -33,7 +33,7 @@ export type SelectIndicator = SelectOptions['indicator']['values'][number];
  */
 export interface SelectRootProps<T = string, M extends boolean = false> extends BaseSelectRootProps<T, M> {
   /**
-   * Height, padding and text of the trigger. Inside a `FormField` it takes the size of the field.
+   * Height, padding and icon size of the trigger. Inside a `FormField` it takes the size of the field.
    */
   readonly size?: SelectSize | null | undefined;
   /**

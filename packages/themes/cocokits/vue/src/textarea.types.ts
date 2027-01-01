@@ -22,7 +22,7 @@ export type TextareaResize = TextareaOptions['resize']['values'][number];
  */
 export interface TextareaProps extends BaseTextareaProps {
   /**
-   * Padding and text of the textarea. Inside a `FormField` it takes the size of the field.
+   * Minimum height and padding of the textarea. Inside a `FormField` it takes the size of the field.
    */
   readonly size?: TextareaSize | null | undefined;
   /**

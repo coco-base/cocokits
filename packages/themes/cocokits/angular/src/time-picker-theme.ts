@@ -37,7 +37,7 @@ export type CckTimePickerIndicator = TimePickerOptions['indicator']['values'][nu
 })
 export class CckTimePickerTheme {
   /**
-   * Height, padding and text of the box.
+   * Height, padding and icon size of the box.
    */
   readonly size = input<CckTimePickerSize | null>();
   /**

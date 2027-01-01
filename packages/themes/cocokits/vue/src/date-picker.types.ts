@@ -12,7 +12,7 @@ export type DatePickerSize = DatePickerOptions['size']['values'][number];
 /** The `size` prop that both themed roots add to the props of the base root. */
 interface DatePickerSizeProp {
   /**
-   * Height, padding and text of the picker. Inside a `FormField` it takes the size of the field.
+   * Height, padding and icon size of the picker. Inside a `FormField` it takes the size of the field.
    */
   readonly size?: DatePickerSize | null | undefined;
 }

@@ -57,7 +57,7 @@ export class CckTabsTheme {
    */
   readonly color = input<CckTabsColor | null>();
   /**
-   * Height, padding and text of the triggers.
+   * Height, padding and icon size of the triggers.
    */
   readonly size = input<CckTabsSize | null>();
   /**

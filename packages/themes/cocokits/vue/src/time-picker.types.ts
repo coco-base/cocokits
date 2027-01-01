@@ -21,7 +21,7 @@ export type TimePickerIndicator = TimePickerOptions['indicator']['values'][numbe
  */
 export interface TimePickerRootProps extends BaseTimePickerRootProps {
   /**
-   * Height, padding and text of the box. Inside a `FormField` it takes the size of the field.
+   * Height, padding and icon size of the box. Inside a `FormField` it takes the size of the field.
    */
   readonly size?: TimePickerSize | null | undefined;
   /**

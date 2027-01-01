@@ -34,7 +34,7 @@ export type CckDateFieldSize = DateFieldOptions['size']['values'][number];
 })
 export class CckDateFieldTheme {
   /**
-   * Height, padding and text of the field.
+   * Height and padding of the field.
    */
   readonly size = input<CckDateFieldSize | null>();
   private readonly field = inject(CckFormFieldTheme, { optional: true });

@@ -30,7 +30,7 @@ export interface ToggleProps extends BaseToggleProps {
    */
   readonly color?: ToggleColor | null | undefined;
   /**
-   * Height, padding and text.
+   * Height, padding and icon size.
    */
   readonly size?: ToggleSize | null | undefined;
 }

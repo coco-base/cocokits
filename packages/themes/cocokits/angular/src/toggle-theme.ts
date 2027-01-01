@@ -48,7 +48,7 @@ export class CckToggleTheme {
    */
   readonly color = input<CckToggleColor | null>();
   /**
-   * Height, padding and text.
+   * Height, padding and icon size.
    */
   readonly size = input<CckToggleSize | null>();
   private readonly group = inject(CckToggleGroupTheme, { optional: true });

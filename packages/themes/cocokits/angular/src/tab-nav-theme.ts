@@ -57,7 +57,7 @@ export class CckTabNavTheme {
    */
   readonly color = input<CckTabNavColor | null>();
   /**
-   * Height, padding and text of the links.
+   * Height, padding and icon size of the links.
    */
   readonly size = input<CckTabNavSize | null>();
   /**

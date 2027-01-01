@@ -52,7 +52,7 @@ export const tabsOptions: TabsOptions = {
     partNames: ['root'],
     description: 'Color family of the indicator.',
   },
-  size: rootSize(tabsSizeModes, tabsSizeDefaultMode, 'Height, padding and text of the triggers.'),
+  size: rootSize(tabsSizeModes, tabsSizeDefaultMode, 'Height, padding and icon size of the triggers.'),
   headerAlign: {
     attrName: 'header-align',
     values: TABS_HEADER_ALIGNS,

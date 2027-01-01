@@ -40,7 +40,7 @@ export interface TabsRootProps<T extends string | number = string> extends BaseT
    */
   readonly color?: TabsColor | null | undefined;
   /**
-   * Height, padding and text of the triggers.
+   * Height, padding and icon size of the triggers.
    */
   readonly size?: TabsSize | null | undefined;
   /**

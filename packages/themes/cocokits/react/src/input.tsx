@@ -14,7 +14,7 @@ export type InputSize = InputOptions['size']['values'][number];
 /** Props of the themed {@link Input}: the base props plus the cocokits `size` (it replaces the native `size`). */
 export interface InputProps extends Omit<BaseInputProps, 'size'> {
   /**
-   * Height, padding and text of the input. Inside a `FormField` it takes the size of the field.
+   * Height and padding of the input. Inside a `FormField` it takes the size of the field.
    */
   readonly size?: InputSize | null | undefined;
 }

@@ -57,7 +57,7 @@ export const toggleOptions: ToggleOptions = {
     partNames: ['root'],
     description: 'Color family of the pressed state.',
   },
-  size: rootSize(toggleSizeModes, toggleSizeDefaultMode, 'Height, padding and text.'),
+  size: rootSize(toggleSizeModes, toggleSizeDefaultMode, 'Height, padding and icon size.'),
 };
 
 /** The options of the Toggle group. */

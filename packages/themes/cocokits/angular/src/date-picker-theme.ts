@@ -36,7 +36,7 @@ export type CckDatePickerSize = DatePickerOptions['size']['values'][number];
 })
 export class CckDatePickerTheme {
   /**
-   * Height, padding and text of the picker.
+   * Height, padding and icon size of the picker.
    */
   readonly size = input<CckDatePickerSize | null>();
   private readonly field = inject(CckFormFieldTheme, { optional: true });

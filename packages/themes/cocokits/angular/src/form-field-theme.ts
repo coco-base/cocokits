@@ -36,7 +36,7 @@ export type CckFormFieldWidth = FormFieldOptions['width']['values'][number];
 })
 export class CckFormFieldTheme {
   /**
-   * Height, padding and text size of the input box.
+   * Height and padding of the input box.
    */
   readonly size = input<CckFormFieldSize | null>();
   /**

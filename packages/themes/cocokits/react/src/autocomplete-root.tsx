@@ -23,7 +23,7 @@ export interface AutocompleteRootProps<
   R extends boolean = false,
 > extends BaseAutocompleteRootProps<T, M, R> {
   /**
-   * Height, padding and text of the input. Inside a `FormField` it takes the size of the field.
+   * Height and padding of the input. Inside a `FormField` it takes the size of the field.
    */
   readonly size?: AutocompleteSize | null | undefined;
   /**

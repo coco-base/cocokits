@@ -24,7 +24,7 @@ export type NumberFieldStepperLayout = NumberFieldOptions['stepperLayout']['valu
  */
 export interface NumberFieldRootProps extends BaseNumberFieldRootProps {
   /**
-   * Height, padding, text and stepper icons. Inside a `FormField` it takes the size of the field.
+   * Height, padding and size of the stepper icons. Inside a `FormField` it takes the size of the field.
    */
   readonly size?: NumberFieldSize | null | undefined;
   /**

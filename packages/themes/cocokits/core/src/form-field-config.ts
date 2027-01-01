@@ -14,7 +14,7 @@ export const formFieldOptions: FormFieldOptions = {
     values: formFieldSizeModes,
     default: formFieldSizeDefaultMode,
     partNames: ['root', 'inputWrapper'],
-    description: 'Height, padding and text of the input box.',
+    description: 'Height and padding of the input box.',
   },
   width: {
     attrName: 'width',

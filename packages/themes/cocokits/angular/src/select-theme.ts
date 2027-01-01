@@ -39,7 +39,7 @@ export type CckSelectIndicator = SelectOptions['indicator']['values'][number];
 })
 export class CckSelectTheme {
   /**
-   * Height, padding and text of the trigger.
+   * Height, padding and icon size of the trigger.
    */
   readonly size = input<CckSelectSize | null>();
   /**

@@ -37,7 +37,7 @@ export interface TabNavRootProps extends BaseTabNavRootProps {
    */
   readonly color?: TabNavColor | null | undefined;
   /**
-   * Height, padding and text of the links.
+   * Height, padding and icon size of the links.
    */
   readonly size?: TabNavSize | null | undefined;
   /**

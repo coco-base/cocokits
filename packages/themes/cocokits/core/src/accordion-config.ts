@@ -35,7 +35,7 @@ export const accordionOptions: AccordionOptions = {
     partNames: ['root'],
     description: 'Look of the sections: separate bordered items, one bordered group with dividers, or no chrome.',
   },
-  size: rootSize(accordionSizeModes, accordionSizeDefaultMode, 'Height, padding and text of the triggers.'),
+  size: rootSize(accordionSizeModes, accordionSizeDefaultMode, 'Height and padding of the triggers.'),
   togglePosition: {
     attrName: 'toggle-position',
     values: ACCORDION_TOGGLE_POSITIONS,

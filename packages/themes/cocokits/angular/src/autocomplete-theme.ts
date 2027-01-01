@@ -36,7 +36,7 @@ export type CckAutocompleteIndicator = AutocompleteOptions['indicator']['values'
 })
 export class CckAutocompleteTheme {
   /**
-   * Height, padding and text of the input.
+   * Height and padding of the input.
    */
   readonly size = input<CckAutocompleteSize | null>();
   private readonly field = inject(CckFormFieldTheme, { optional: true });

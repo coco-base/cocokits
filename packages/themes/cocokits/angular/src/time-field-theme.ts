@@ -34,7 +34,7 @@ export type CckTimeFieldSize = TimeFieldOptions['size']['values'][number];
 })
 export class CckTimeFieldTheme {
   /**
-   * Height, padding and text of the field.
+   * Height and padding of the field.
    */
   readonly size = input<CckTimeFieldSize | null>();
   private readonly field = inject(CckFormFieldTheme, { optional: true });

@@ -19,7 +19,7 @@ export type TreeOptions = Readonly<{
 
 /** The options of the Tree. */
 export const treeOptions: TreeOptions = {
-  size: rootSize(treeSizeModes, treeSizeDefaultMode, 'Row height, icon size and text size of the nodes.'),
+  size: rootSize(treeSizeModes, treeSizeDefaultMode, 'Row height, padding, icon size and checkbox size of the nodes.'),
   color: {
     attrName: 'color',
     values: TREE_ITEM_COLORS,

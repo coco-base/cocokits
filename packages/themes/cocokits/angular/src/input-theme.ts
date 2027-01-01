@@ -30,7 +30,7 @@ export type CckInputSize = InputOptions['size']['values'][number];
 })
 export class CckInputTheme {
   /**
-   * Height, padding and text of the input.
+   * Height and padding of the input.
    */
   readonly size = input<CckInputSize | null>();
   private readonly field = inject(CckFormFieldTheme, { optional: true });

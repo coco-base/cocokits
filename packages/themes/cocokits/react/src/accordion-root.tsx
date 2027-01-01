@@ -26,7 +26,7 @@ interface AccordionThemeProps {
    */
   readonly variant?: AccordionVariant | null | undefined;
   /**
-   * Height, padding and text of the triggers.
+   * Height and padding of the triggers.
    */
   readonly size?: AccordionSize | null | undefined;
   /**
