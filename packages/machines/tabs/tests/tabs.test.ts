@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   getTabsProps,
+  replaceRemovedTab,
   resolveSelectedTab,
   tabsAnatomy,
   tabsIds,
@@ -309,5 +310,22 @@ describe('meta defaults', () => {
     expect(getTabsProps(base(), vi.fn()).root['data-orientation']).toBe(
       tabsMeta.dataAttrDetails?.['data-orientation']?.default,
     );
+  });
+});
+
+describe('replaceRemovedTab', () => {
+  const before = ['a', 'b', 'c', 'd'];
+  it.each([
+    { name: 'the next tab', after: ['a', 'c', 'd'], off: [], next: 'c' },
+    { name: 'the next enabled tab', after: ['a', 'c', 'd'], off: ['c'], next: 'd' },
+    { name: 'the nearest enabled tab before, with none after', after: ['z', 'a'], off: [], next: 'a' },
+    { name: 'the next tab when one before is gone too', after: ['c', 'd'], off: [], next: 'c' },
+    { name: 'the next tab when a new one comes first', after: ['z', 'a', 'c'], off: [], next: 'c' },
+    { name: 'a new tab at the place', after: ['a', 'x', 'c'], off: [], next: 'x' },
+    { name: 'the first enabled tab when every tab is new', after: ['x', 'y'], off: ['x'], next: 'y' },
+    { name: 'nothing with only disabled tabs', after: ['a'], off: ['a'], next: undefined },
+    { name: 'nothing with no tab', after: [], off: [], next: undefined },
+  ])('gives $name', ({ after, off, next }) => {
+    expect(replaceRemovedTab(before, after, 'b', (tab) => !off.includes(tab))).toBe(next);
   });
 });

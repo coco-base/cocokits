@@ -1,6 +1,6 @@
 export { tabsAnatomy } from './tabs.anatomy';
 export { tabsMeta } from './tabs.meta';
-export { getTabsProps, resolveSelectedTab, tabsIds, tabsKeymap, transitionTabs } from './tabs';
+export { getTabsProps, replaceRemovedTab, resolveSelectedTab, tabsIds, tabsKeymap, transitionTabs } from './tabs';
 export type {
   TabsActivationMode,
   TabsChangeReason,

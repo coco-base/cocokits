@@ -4,7 +4,7 @@ import { CckTabLabel } from './tab-label';
 import { CckTabs } from './tabs';
 
 export { CckTabs } from './tabs';
-export type { CckTabChangeEvent } from './tabs';
+export type { CckTabChangeEvent } from './tabs-types';
 export { CckTab } from './tab';
 export { CckTabLabel } from './tab-label';
 export { CckTabContent } from './tab-content';

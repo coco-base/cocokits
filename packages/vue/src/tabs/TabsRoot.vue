@@ -1,8 +1,21 @@
 <script setup lang="ts" generic="T extends string | number">
-import { computed, mergeProps, onBeforeUnmount, onMounted, onUpdated, provide, shallowRef, useAttrs, useId } from 'vue';
+import {
+  computed,
+  mergeProps,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  onUpdated,
+  provide,
+  shallowRef,
+  useAttrs,
+  useId,
+  watch,
+} from 'vue';
 import { trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus';
 import {
   getTabsProps,
+  replaceRemovedTab,
   resolveSelectedTab,
   tabsAnatomy,
   transitionTabs,
@@ -73,6 +86,7 @@ const pinned = shallowRef<TabsValue | undefined>(undefined);
 const initial = shallowRef<TabsValue | undefined>(undefined);
 const focusVisibleValue = shallowRef<TabsValue | undefined>(undefined);
 let tracker: FocusVisibleTracker | undefined;
+let isUnmounted = false;
 
 const state = computed<TabsState>(() => ({
   id,
@@ -109,6 +123,33 @@ function refresh(): void {
     if (first !== undefined) pinned.value = first;
   }
 }
+
+// The selected tab and the tabs around it, as they were while it was there.
+let held: { readonly selected: TabsValue; readonly items: readonly TabsItem[] } | undefined;
+
+// The selected tab was removed, so another one is selected and reported. A parent that gave another value in the same
+// update has decided already, and one that refuses is asked once.
+function replaceSelected(): void {
+  const current = selected.value;
+  if (isUnmounted || current === undefined) return;
+  const tabs = items.value;
+  if (tabs.some((item) => item.value === current)) {
+    held = { selected: current, items: tabs };
+    return;
+  }
+  if (held?.selected !== current) return;
+  const next = replaceRemovedTab(
+    held.items.map((item) => item.value),
+    tabs.map((item) => item.value),
+    current,
+    (tab) => tabs.some((item) => item.value === tab && item.disabled !== true),
+  );
+  if (next === undefined) return;
+  held = undefined;
+  selectTabsValue(model, next); // emits update:modelValue
+}
+// After the whole update: a trigger that only moves to another place is registered again by then.
+watch([items, selected], () => void nextTick(replaceSelected));
 
 function claimInitial(value: TabsValue, disabled: boolean): void {
   if (initial.value === undefined && !disabled) initial.value = value;
@@ -150,6 +191,7 @@ onMounted(() => {
 });
 onUpdated(refresh);
 onBeforeUnmount(() => {
+  isUnmounted = true;
   tracker?.destroy();
   tracker = undefined;
 });

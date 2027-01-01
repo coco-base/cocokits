@@ -9,7 +9,6 @@ import {
   afterRenderEffect,
   booleanAttribute,
   computed,
-  effect,
   inject,
   input,
   linkedSignal,
@@ -20,7 +19,6 @@ import {
   viewChild,
   viewChildren,
   type Signal,
-  type TemplateRef,
 } from '@angular/core';
 import {
   CckAttrs,
@@ -35,49 +33,18 @@ import { trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus
 import { createRovingFocus } from '@cocokits/cdk/roving-focus';
 import {
   getTabsProps,
+  replaceRemovedTab,
   resolveSelectedTab,
   tabsAnatomy,
   transitionTabs,
   type TabsActivationMode,
   type TabsEvent,
-  type TabsItem,
   type TabsOrientation,
   type TabsParts,
   type TabsState,
 } from '@cocokits/machines/tabs';
 import { CCK_TABS_CONFIG } from './tabs-config';
-
-/** What a Tabs knows about one `cck-tab`: the tab a change event reports. */
-export interface CckTabRegistration {
-  /** The section element, which is the panel. */
-  readonly _element: HTMLElement;
-  /** Whether the trigger is disabled. */
-  readonly disabled: Signal<boolean>;
-  /** The text of the trigger. */
-  readonly label: Signal<string | undefined>;
-  /** The markup of the trigger, when the author gave a `cckTabLabel` template. */
-  readonly _labelTemplate: Signal<TemplateRef<unknown> | undefined>;
-  /** The trigger id the author gave, if any. */
-  readonly id: Signal<string | undefined>;
-  /** The value the author gave the tab, if any. */
-  readonly value: Signal<string | undefined>;
-  /** The accessible name of the trigger. */
-  readonly ariaLabel: Signal<string | undefined>;
-  /** The id of the element that names the trigger. */
-  readonly ariaLabelledBy: Signal<string | undefined>;
-  /** The machine's view of the tab: its position as the value, its generated key and its trigger id. */
-  readonly _item: Signal<TabsItem>;
-}
-
-/** What `selectedTabChange` and `focusChange` send: the position of the tab, its value and the tab. */
-export interface CckTabChangeEvent {
-  /** The position of the tab among the tabs, in document order, starting at 0. */
-  readonly index: number;
-  /** The `value` of the tab, or `undefined` when the tab has none. */
-  readonly value: string | undefined;
-  /** The tab, with its `label`, its `disabled` state and the `id` of its trigger. */
-  readonly tab: CckTabRegistration;
-}
+import type { CckTabChangeEvent, CckTabRegistration } from './tabs-types';
 
 /**
  * A row of tabs with one panel for each tab. One tab is selected at a time. You write one `cck-tab` for each tab.
@@ -215,7 +182,7 @@ export class CckTabs {
 
   /**
    * Emits after the user selects a tab with a click or a key. It sends a `CckTabChangeEvent` with the position and the tab.
-   * @remarks It never emits when the parent changes `selectedIndex`.
+   * @remarks It also emits once when you remove the selected tab. The next enabled tab is then selected, or the one before it. It never emits when the parent changes `selectedIndex`.
    * @example
    * <cck-tabs aria-label="Account settings" (selectedTabChange)="onSelect($event)">
    *   <cck-tab label="Account">Change your name.</cck-tab>
@@ -253,8 +220,8 @@ export class CckTabs {
 
   /**
    * The selected tab. It follows the position `selectedIndex` names; while that position does not change the
-   * tab stays selected when others are added or removed before it, and a removed tab gives way to the tab now
-   * at its place.
+   * tab stays selected when others are added or removed before it, and a removed tab gives way to the next enabled
+   * tab, else to the one before.
    * @internal
    */
   readonly _selectedTab = linkedSignal<
@@ -266,9 +233,9 @@ export class CckTabs {
       if (tabs.length === 0) return undefined;
       const before = previous?.value;
       // The tabs register one after the other while the first view is built: only a settled tab is kept.
-      if (before && previous.source.settled && previous.source.model === model) {
-        if (tabs.includes(before)) return before;
-        return tabs[Math.min(previous.source.tabs.indexOf(before), tabs.length - 1)];
+      if (previous?.source.settled && previous.source.model === model && previous.source.tabs.length > 0) {
+        // The tab that takes the place of a removed one is chosen after the render, when every tab has its inputs.
+        return before && tabs.includes(before) ? before : undefined;
       }
       if (model === null) {
         const first = resolveSelectedTab(
@@ -350,16 +317,29 @@ export class CckTabs {
       },
     });
 
-    // The position follows the selected tab when tabs come and go, and a position outside the tabs is clamped.
-    effect(() => {
-      if (!this.settled()) return;
-      const selected = this._selectedTab();
-      const model = this.selectedIndex();
-      const index = selected ? this.ordered().indexOf(selected) : -1;
-      if (model === null || index < 0 || index === model) return;
-      untracked(() => {
-        this.selectedIndex.set(index);
-      });
+    // The position follows the selected tab when tabs come and go, and a position outside the tabs is clamped. A removed
+    // selected tab gives way to another one, which is reported, unless the parent wrote another position by then.
+    let last: { readonly tab: CckTabRegistration; readonly tabs: readonly CckTabRegistration[] } | undefined;
+    afterRenderEffect({
+      read: () => {
+        if (!this.settled()) return;
+        const tabs = this.ordered();
+        const model = this.selectedIndex();
+        if (tabs.length === 0) last = undefined;
+        const selected = this._selectedTab();
+        const tab =
+          selected ??
+          replaceRemovedTab(last?.tabs ?? [], tabs, last?.tab, (candidate) => candidate?.disabled() === false);
+        if (!tab) return;
+        const index = tabs.indexOf(tab);
+        const isReported = !selected && last !== undefined;
+        last = { tab, tabs };
+        untracked(() => {
+          if (!selected) this._selectedTab.set(tab);
+          if (model !== null && index !== model) this.selectedIndex.set(index);
+          if (isReported) this.selectedTabChange.emit({ index, value: tab.value(), tab });
+        });
+      },
     });
 
     afterNextRender(() => {

@@ -4,6 +4,7 @@ import { isValidElement, useCallback, useId, useMemo, useRef, useState, type Rea
 import { trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus';
 import {
   getTabsProps,
+  replaceRemovedTab,
   resolveSelectedTab,
   tabsAnatomy,
   transitionTabs,
@@ -25,6 +26,11 @@ import type { TabsChangeDetails, TabsPart, TabsRenderProps, TabsRootProps, TabsS
 
 interface ElementProps {
   readonly ref?: Ref<HTMLElement>;
+}
+
+interface Held {
+  readonly selected: string;
+  readonly items: readonly TabsItem[];
 }
 
 interface Latest {
@@ -74,6 +80,8 @@ function TabsRootImpl({
   const [focusVisibleValue, setFocusVisibleValue] = useState<string | undefined>(undefined);
   const registry = useRef(new Set<() => TabsRegistration>());
   const tracker = useRef<FocusVisibleTracker | null>(null);
+  // The selected tab and the tabs around it, as they were while it was there.
+  const held = useRef<Held | null>(null);
 
   const current = value ?? pinned;
   const selected = textOf(resolveSelectedTab(items, current));
@@ -120,13 +128,28 @@ function TabsRootImpl({
   // After every commit: a moved or re-enabled trigger changes no state the root tracks.
   useIsomorphicLayoutEffect(() => {
     refresh();
-    if (value !== undefined) return;
-    if (pinned === undefined) {
-      if (selected !== undefined) setPinned(selected);
-    } else if (items.length > 0 && !items.some((item) => item.value === pinned)) {
-      // Every trigger the pin named is gone: the first enabled trigger of the new set is selected.
-      setPinned(textOf(items.find((item) => !item.disabled)?.value));
+    if (value === undefined && pinned === undefined && selected !== undefined) setPinned(selected);
+  });
+
+  // After every commit: the selected tab was removed, so another one is selected and reported. A parent that gave
+  // another value in the same commit has decided already, and one that refuses is asked once.
+  useIsomorphicLayoutEffect(() => {
+    if (selected === undefined) return;
+    if (items.some((item) => item.value === selected)) {
+      held.current = { selected, items };
+      return;
     }
+    const before = held.current;
+    if (before?.selected !== selected) return;
+    const next = replaceRemovedTab(
+      before.items.map((item) => item.value),
+      items.map((item) => item.value),
+      selected,
+      (tab) => items.some((item) => item.value === tab && item.disabled !== true),
+    );
+    if (typeof next !== 'string') return;
+    held.current = null;
+    setValue(next, { reason: 'removed', event: null });
   });
 
   useIsomorphicLayoutEffect(() => {

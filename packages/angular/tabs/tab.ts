@@ -18,7 +18,8 @@ import { IdGenerator, bindAttrs } from '@cocokits/angular-core';
 import type { TabsItem } from '@cocokits/machines/tabs';
 import { CckTabContent } from './tab-content';
 import { CckTabLabel } from './tab-label';
-import { injectCckTabs, type CckTabRegistration } from './tabs';
+import { injectCckTabs } from './tabs';
+import type { CckTabRegistration } from './tabs-types';
 
 /**
  * One tab. The element is the panel, and the `cck-tabs` around it makes the trigger in its list. The content you write inside it is the content of the panel.

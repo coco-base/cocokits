@@ -31,7 +31,7 @@ export interface TabsRootProps<T extends TabsValue = string> {
    * as `defaultValue`, or else the first enabled tab.
    *
    * Bound without a listener, the tabs also keep their own value. If you listen for changes and do not accept one,
-   * the old value stays. On the server, the first enabled tab is found only when `TabsList` renders before the
+   * the old value stays. When its tab was removed, no tab is selected. On the server, the first enabled tab is found only when `TabsList` renders before the
    * panels. In any other order, pass a value.
    *
    * @cckSemantic tabs.value
@@ -121,6 +121,8 @@ export interface TabsRootEmits<T extends TabsValue = string> {
   /**
    * Emits the new value for `v-model` after every selection the tabs accept. It carries the new value only, and no
    * reason.
+   *
+   * It also emits once when you remove the selected tab. The next enabled tab is then selected, or the one before it.
    *
    * @example
    * <TabsRoot :model-value="tab" @update:model-value="(value) => (tab = value)">...</TabsRoot>

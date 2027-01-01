@@ -53,6 +53,28 @@ export function resolveSelectedTab(items: readonly TabsItem[], value: TabsValue 
   return value ?? items.find((item) => !item.disabled)?.value;
 }
 
+/**
+ * Finds the tab that takes the place of a selected tab that was removed: the next enabled one in document order,
+ * else the one before. Pure.
+ *
+ * @param before - The tabs while the selected tab was there, in document order.
+ * @param after - The tabs now, in document order.
+ * @param removed - The tab that is gone.
+ * @param isEnabled - Whether a tab can be selected.
+ * @returns The tab to select, or `undefined` when no enabled tab is left.
+ */
+export function replaceRemovedTab<T>(
+  before: readonly T[],
+  after: readonly T[],
+  removed: T,
+  isEnabled: (tab: T) => boolean,
+): T | undefined {
+  // The place is after the tabs that stood before the removed one and are still there.
+  const kept = before.slice(0, Math.max(before.indexOf(removed), 0)).map((tab) => after.indexOf(tab));
+  const place = Math.max(-1, ...kept) + 1;
+  return after.slice(place).find(isEnabled) ?? after.slice(0, place).findLast(isEnabled);
+}
+
 function tabStop(state: TabsState): TabsValue | undefined {
   const selected = resolveSelectedTab(state.items, state.value);
   const index = resolveTabStop(

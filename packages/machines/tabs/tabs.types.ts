@@ -20,8 +20,9 @@ export type TabsActivationMode = 'automatic' | 'manual';
  * Why the selected tab changed.
  *
  * @cckValue user - The user selected a tab.
+ * @cckValue removed - The selected tab was removed, so the tabs selected another one.
  */
-export type TabsChangeReason = 'user';
+export type TabsChangeReason = 'user' | 'removed';
 
 /** What identifies a tab: a string or a number. Compared with `===`, so `1` and `'1'` are different tabs. */
 export type TabsValue = string | number;
