@@ -25,6 +25,10 @@ export interface VirtualItemElement {
 /**
  * Where `scrollToIndex` puts the item inside the free area of the scroll element.
  *
+ * @remarks
+ * The free area is the box without its `scroll-padding-block-start` and `scroll-padding-block-end`. A length and a
+ * plain percentage count. A `calc()` value counts as 0.
+ *
  * @cckValue auto - Scroll as little as needed, and not at all when the item is fully visible.
  * @cckValue start - The item's top edge at the top of the free area.
  * @cckValue center - The item in the middle of the free area.
@@ -32,7 +36,10 @@ export interface VirtualItemElement {
  */
 export type VirtualScrollAlign = 'auto' | 'start' | 'center' | 'end';
 
-/** The options both kinds of virtual scroll share. Every getter is called on every computation and never cached. */
+/**
+ * The options both kinds of virtual scroll share. Every function is read at each use and never cached, so an optional
+ * one can also come later.
+ */
 export interface VirtualScrollBaseOptions {
   /** The element that scrolls. */
   readonly getScrollElement: () => HTMLElement | null;
@@ -68,20 +75,27 @@ export interface VirtualScrollBaseOptions {
    */
   readonly overscan?: number | undefined;
   /**
-   * The viewport size, in px, assumed before the scroll element is measured (server render). Read once.
+   * The viewport size, in px, assumed before the scroll element is measured. It counts on the server and while the
+   * element has no box (`display: none`, or a test without a layout). Read once.
    *
    * @defaultValue 0
    */
   readonly initialViewportSize?: number | undefined;
-  /** Called when `indexes`, `range`, `spaceBefore` or `spaceAfter` change. */
+  /**
+   * Called when `indexes`, `range`, `spaceBefore` or `spaceAfter` change. The first call can come before
+   * `createVirtualScroll` returns, when the measured viewport gives another window than `initialViewportSize`.
+   */
   readonly onWindowChange: (rendered: VirtualWindow) => void;
-  /** Called once when the range reaches the last item; again after the count or the key of the last item changed. */
+  /**
+   * Called once when the range reaches the last item; again after the count or the key of the last item changed. Never
+   * called while the scroll element has no box, for example in a closed popup that stays mounted.
+   */
   readonly onEndReached?: (() => void) | undefined;
 }
 
 /** Every item has the same size. Nothing is measured or observed. */
 export interface VirtualScrollFixedOptions extends VirtualScrollBaseOptions {
-  /** The size of every item, in px. Read once. */
+  /** The exact size of every item, in px. Another real size makes the scroll place wrong. Read once. */
   readonly itemSize: number;
   readonly estimatedItemSize?: undefined;
   readonly getRenderedItems?: undefined;
@@ -89,7 +103,15 @@ export interface VirtualScrollFixedOptions extends VirtualScrollBaseOptions {
 
 /** Items have their own sizes: an item counts as its estimate until it is rendered and measured. */
 export interface VirtualScrollMeasuredOptions extends VirtualScrollBaseOptions {
-  /** The size of an item not measured yet, in px: one number, or a function of the index. Read once. */
+  /**
+   * The size of an item not measured yet, in px: one number, or a function of the index. A number is read once; a
+   * function is read at each use.
+   *
+   * @remarks
+   * Give an estimate near the real size. A much larger one needs many renders until the box is full, and a framework
+   * can stop with an error about too many updates. The same happens when rendered items have a height of 0, so give an
+   * item whose content comes later a `min-height`.
+   */
   readonly estimatedItemSize: number | ((index: number) => number);
   readonly itemSize?: undefined;
   /** The rendered item elements with their indexes. Each one is measured along the block axis and always observed. */
@@ -106,7 +128,8 @@ export interface VirtualScroll {
   /** Reads the getters and measures the rendered items again; call it after the list renders. */
   update(): void;
   /**
-   * Scrolls the scroll element (never the page) so the item shows, and computes the new window at once.
+   * Scrolls the scroll element (never the page) so the item shows, and computes the new window at once. While the
+   * element has no box, it waits until the list shows.
    *
    * @param index - The item, clamped to `[0, count)`.
    * @param align - Where the item goes: `'auto'` scrolls as little as needed and nothing when the item is fully

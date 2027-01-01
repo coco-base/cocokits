@@ -43,7 +43,7 @@ describe('window follows the scroll and the viewport', () => {
     expect(h.windows).toHaveLength(2);
   });
 
-  it('follows a resize of the scroll element', () => {
+  it('follows a new size of the scroll element on update()', () => {
     const h = make({ count: 10_000, itemSize: 32 });
     h.viewport = 480;
     h.vs.update();

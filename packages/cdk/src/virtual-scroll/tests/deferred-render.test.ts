@@ -105,4 +105,110 @@ describe('the space is written before the items are rendered', () => {
     renderAll(h);
     expect(h.scroll.scrollTop).toBe(offset);
   });
+
+  it('keeps the correction of the sizes when the user scrolls between the render and the update', () => {
+    const h = new Harness({ count: 1000, estimatedItemSize: 32, real: () => 64, deferred: true });
+    harnesses.push(h);
+    renderAll(h);
+    h.vs.scrollToIndex(500, 'start');
+    renderAll(h);
+    for (let step = 0; step < 12; step += 1) {
+      const item = topItem(h);
+      const before = h.offsetInBox(item);
+      scrollUp(h, 50);
+      h.commit();
+      scrollUp(h, 50);
+      renderAll(h);
+      expect(h.offsetInBox(item) - before, `step ${String(step)}`).toBeCloseTo(100, 0);
+    }
+  });
+
+  it('does not correct for items below the place the user jumped to', () => {
+    const h = new Harness({ count: 1000, estimatedItemSize: 32, real: () => 64, deferred: true });
+    harnesses.push(h);
+    renderAll(h);
+    h.vs.scrollToIndex(500, 'start');
+    h.commit();
+    h.scroll.scrollTop = 5000;
+    h.vs.update();
+    expect(h.scroll.scrollTop).toBe(5000);
+  });
+});
+
+describe('scrollToIndex right after items were added', () => {
+  const sizes = [
+    { name: 'fixed', options: { itemSize: 32 } },
+    { name: 'measured', options: { estimatedItemSize: 32, real: () => 32 } },
+  ];
+
+  it.each(sizes)('reaches the new last item once it is rendered, $name sizes', ({ options }) => {
+    const h = new Harness({ count: 100, deferred: true, ...options });
+    harnesses.push(h);
+    renderAll(h);
+    h.count = 150;
+    h.vs.scrollToIndex(149, 'end');
+    const { indexes } = h.vs.renderedWindow();
+    renderAll(h);
+    expect(h.scroll.scrollTop).toBe(150 * 32 - 240);
+    // The first render after the call already shows the item.
+    expect(indexes).toContain(149);
+    // Reached: the alignment is over, a user scroll and a new count move nothing.
+    h.scroll.scrollTop = 1000;
+    renderAll(h);
+    h.count = 200;
+    renderAll(h);
+    expect(h.scroll.scrollTop).toBe(1000);
+  });
+
+  it('reaches an item that was measured before, when the content was too short for it', () => {
+    const h = new Harness({ count: 100, deferred: true, estimatedItemSize: 32, real: () => 32 });
+    harnesses.push(h);
+    renderAll(h);
+    h.vs.scrollToIndex(99, 'end');
+    renderAll(h);
+    h.count = 150;
+    h.vs.scrollToIndex(99, 'start');
+    renderAll(h);
+    expect(h.scroll.scrollTop).toBe(99 * 32);
+  });
+
+  it.each(sizes)('ends when the end of the list is as far as the box scrolls, $name sizes', ({ options }) => {
+    const h = new Harness({ count: 5, deferred: true, ...options });
+    harnesses.push(h);
+    renderAll(h);
+    h.vs.scrollToIndex(4, 'start');
+    renderAll(h);
+    expect(h.scroll.scrollTop).toBe(0);
+    h.count = 100;
+    renderAll(h);
+    expect(h.scroll.scrollTop).toBe(0);
+  });
+});
+
+describe('scrollToIndex with fixed sizes, rendered later', () => {
+  function fixedList(): Harness {
+    const harness = new Harness({ count: 200, deferred: true, itemSize: 32 });
+    harnesses.push(harness);
+    harness.commit();
+    return harness;
+  }
+
+  it('goes to the item right after a user scroll that had no event yet', () => {
+    const h = fixedList();
+    h.scroll.scrollTop = 500;
+    h.vs.scrollToIndex(100, 'start');
+    renderAll(h);
+    expect(h.scroll.scrollTop).toBe(3200);
+  });
+
+  it('ends the alignment there, so items added before the window keep the place', () => {
+    const h = fixedList();
+    h.keys = (index) => `key-${String(index)}`;
+    h.vs.scrollToIndex(100, 'start');
+    renderAll(h);
+    h.count = 210;
+    h.keys = (index) => `key-${String(index - 10)}`;
+    renderAll(h);
+    expect(h.scroll.scrollTop).toBe(3520);
+  });
 });
