@@ -19,11 +19,17 @@ function clear(style: CSSStyleDeclaration, name: string, value: string): boolean
   return true;
 }
 
+/** Removes the two widths of {@link stretchMiddleware}: only its smallest width tells its `min-content` from one of the author. */
+function clearWidth(style: CSSStyleDeclaration): boolean {
+  if (!clear(style, 'min-width', WIDTH)) return false;
+  clear(style, 'width', NEED);
+  return true;
+}
+
 /** Removes the size of an earlier `stretch` from the content. A size that somebody else wrote stays. */
 export function clearStretch({ style }: HTMLElement): void {
-  const width = clear(style, 'min-width', WIDTH);
+  const width = clearWidth(style);
   const height = clear(style, 'min-height', HEIGHT);
-  clear(style, 'width', NEED);
   if (width || height) style.removeProperty('box-sizing');
 }
 
@@ -39,13 +45,11 @@ export function stretchMiddleware(): Middleware {
     fn({ placement, elements }) {
       const style = elements.floating.style;
       const horizontal = placement.startsWith('left') || placement.startsWith('right');
-      const [axis, other] = horizontal ? ['height', 'width'] : ['width', 'height'];
-      const [value, otherValue] = horizontal ? [HEIGHT, WIDTH] : [WIDTH, HEIGHT];
       const changed = [
         write(style, 'box-sizing', 'border-box'),
-        write(style, `min-${axis}`, value),
-        clear(style, `min-${other}`, otherValue),
-        horizontal ? clear(style, 'width', NEED) : write(style, 'width', NEED),
+        ...(horizontal
+          ? [clearWidth(style), write(style, 'min-height', HEIGHT)]
+          : [clear(style, 'min-height', HEIGHT), write(style, 'min-width', WIDTH), write(style, 'width', NEED)]),
       ];
       return changed.includes(true) ? { reset: { rects: true } } : {};
     },

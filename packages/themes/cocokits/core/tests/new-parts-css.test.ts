@@ -234,7 +234,9 @@ describe('select parts', () => {
     const description = rule('.cck-select__option-description');
     expect(description).toContain('flex: 1 0 100%');
     expect(description).toContain('order: 4');
-    expect(rule('.cck-select__option')).toContain('flex-wrap: wrap');
+    expect(rule('.cck-select__option:has(> .cck-select__option-description)')).toContain('flex-wrap: wrap');
+    // Without a description it is one row, so its smallest width holds the text and the check.
+    expect(rule('.cck-select__option')).not.toContain('flex-wrap');
     expect(rule('.cck-select__option:has(> .cck-select__option-leading) > .cck-select__option-description')).toContain(
       'padding-inline-start: calc(var(--cck-select-option-leading-icon-size) + var(--cck-select-option-gap))',
     );

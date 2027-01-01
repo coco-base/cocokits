@@ -87,6 +87,11 @@ describe('menu output', () => {
     expect(css).not.toMatch(/\.cck-menu__(item|checkbox-item|radio-item|sub-trigger)[^{]*\{[^}]*animation/);
   });
 
+  it('keeps an item in one row, so a narrow menu is as wide as its text and shortcut, and wraps only for supporting text', () => {
+    expect(rule('.cck-menu__item')).not.toContain('flex-wrap');
+    expect(css).toMatch(/\.cck-menu__sub-trigger\):has\(> \.cck-menu__item-supporting-text\) \{\s*flex-wrap: wrap/);
+  });
+
   it('highlights a hovered enabled item, a focused one and an open sub-trigger, and rings it in forced colors', () => {
     for (const selector of [
       '.cck-menu__item:hover:not([data-disabled])',
