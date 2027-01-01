@@ -33,7 +33,6 @@ import { trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus
 import { createRovingFocus } from '@cocokits/cdk/roving-focus';
 import {
   getTabsProps,
-  replaceRemovedTab,
   resolveSelectedTab,
   tabsAnatomy,
   transitionTabs,
@@ -43,6 +42,7 @@ import {
   type TabsParts,
   type TabsState,
 } from '@cocokits/machines/tabs';
+import { findReplacement, type HeldTab } from './find-replacement';
 import { CCK_TABS_CONFIG } from './tabs-config';
 import type { CckTabChangeEvent, CckTabRegistration } from './tabs-types';
 
@@ -225,17 +225,16 @@ export class CckTabs {
    * @internal
    */
   readonly _selectedTab = linkedSignal<
-    { model: number | null; tabs: readonly CckTabRegistration[]; settled: boolean },
+    { model: number | null; tabs: readonly CckTabRegistration[]; followed: number | null | undefined },
     CckTabRegistration | undefined
   >({
-    source: () => ({ model: this.selectedIndex(), tabs: this.ordered(), settled: this.settled() }),
-    computation: ({ model, tabs }, previous) => {
+    source: () => ({ model: this.selectedIndex(), tabs: this.ordered(), followed: this.followed() }),
+    computation: ({ model, tabs, followed }, previous) => {
       if (tabs.length === 0) return undefined;
-      const before = previous?.value;
-      // The tabs register one after the other while the first view is built: only a settled tab is kept.
-      if (previous?.source.settled && previous.source.model === model && previous.source.tabs.length > 0) {
+      // New tabs register one after the other while the view is built: a position is read again until the render ends.
+      if (previous?.source.model === model && followed === model) {
         // The tab that takes the place of a removed one is chosen after the render, when every tab has its inputs.
-        return before && tabs.includes(before) ? before : undefined;
+        return previous.value && tabs.includes(previous.value) ? previous.value : undefined;
       }
       if (model === null) {
         const first = resolveSelectedTab(
@@ -248,8 +247,8 @@ export class CckTabs {
     },
   });
 
-  /** Whether the first view is built, so every tab of the template is registered. */
-  private readonly settled = signal(false);
+  /** The position that `_selectedTab` was found for after a render; `undefined` until a tab is selected. */
+  private readonly followed = signal<number | null | undefined>(undefined);
 
   /** The tab whose trigger has keyboard focus visible. */
   protected readonly focusVisibleTab = signal<CckTabRegistration | undefined>(undefined);
@@ -317,33 +316,31 @@ export class CckTabs {
       },
     });
 
-    // The position follows the selected tab when tabs come and go, and a position outside the tabs is clamped. A removed
-    // selected tab gives way to another one, which is reported, unless the parent wrote another position by then.
-    let last: { readonly tab: CckTabRegistration; readonly tabs: readonly CckTabRegistration[] } | undefined;
+    // The position follows the selected tab when tabs come and go, and a position outside the tabs is clamped. A
+    // removed selected tab gives way to another one, which is reported, unless the parent wrote another position by then.
+    let held: HeldTab | undefined;
     afterRenderEffect({
       read: () => {
-        if (!this.settled()) return;
         const tabs = this.ordered();
         const model = this.selectedIndex();
-        if (tabs.length === 0) last = undefined;
+        if (tabs.length === 0) return;
         const selected = this._selectedTab();
-        const tab =
-          selected ??
-          replaceRemovedTab(last?.tabs ?? [], tabs, last?.tab, (candidate) => candidate?.disabled() === false);
-        if (!tab) return;
+        const next = selected ? { tab: selected, isOther: false } : findReplacement(held, tabs);
+        if (!next) return;
+        const { tab, isOther } = next;
         const index = tabs.indexOf(tab);
-        const isReported = !selected && last !== undefined;
-        last = { tab, tabs };
+        const position = model === null ? null : index;
+        held = { tab, tabs };
         untracked(() => {
           if (!selected) this._selectedTab.set(tab);
-          if (model !== null && index !== model) this.selectedIndex.set(index);
-          if (isReported) this.selectedTabChange.emit({ index, value: tab.value(), tab });
+          this.selectedIndex.set(position);
+          this.followed.set(position);
+          if (isOther) this.selectedTabChange.emit({ index, value: tab.value(), tab });
         });
       },
     });
 
     afterNextRender(() => {
-      this.settled.set(true);
       const doc = this.listRef()?.nativeElement.ownerDocument;
       if (doc) this.focusTracker = trackFocusVisible(doc);
     });

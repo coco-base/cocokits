@@ -83,7 +83,7 @@ export class CckTab implements CckTabRegistration, OnInit {
 
   /**
    * The value of the tab, such as `'account'`. `selectedTabChange` and `focusChange` send it as `value`.
-   * @remarks It does not select the tab: use `selectedIndex`. When not set, the events send `undefined`.
+   * @remarks It does not select the tab: use `selectedIndex`. When not set, the events send `undefined`. When you load your list again and every tab is made again, the selected tab is found by its value, or by its `label`, and stays selected.
    * @cckSemantic tabs.trigger.value
    * @cckParity The tab is still selected by its position.
    */
