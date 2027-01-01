@@ -56,8 +56,9 @@ const withValue = (value: Values, item: unknown): Values =>
   value.some((held) => Object.is(held, item)) ? value : [...value, item];
 
 /**
- * The options of a `multiple` autocomplete field as the app-wide config of the Autocomplete wants them. The Chip list
- * and its Autocomplete know only keys, so the function of the app is asked here, with the value and the label.
+ * The options of an autocomplete field as the app-wide config of the Autocomplete wants them. The function of the app is
+ * asked here, with the value and the label: the Prompt gives each option its own `disabled`, and with `multiple` the
+ * Autocomplete knows only keys.
  *
  * @param options - The options of the field, in the order the keys of {@link getOptionKey} count.
  * @param optionConfig - The `optionConfig` of the merged config of the Autocomplete; `undefined` when the app sets none.

@@ -182,7 +182,8 @@ function Suggestions({
  * text first, and stops the submit when the list took the key; else the browser submits the form.
  */
 function AutocompleteControl({ field, value, onValueChange, error }: PromptControlProps): ReactElement {
-  const { options, placeholder } = field as unknown as SuggestField;
+  const { options: written, placeholder } = field as unknown as SuggestField;
+  const options = getChipOptions(written, useAutocompleteConfig({}).optionConfig);
   // A value that is no option is a typed text, which is its own label.
   const labelOf = (item: unknown): string =>
     options.find((option) => Object.is(option.value, item))?.label ?? String(item);

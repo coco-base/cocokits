@@ -191,14 +191,22 @@ describe.each([
     expect(await answered(answer)).toBeNull();
   });
 
-  it('a single Autocomplete asks optionConfig as before', async () => {
+  it('a single Autocomplete asks optionConfig with the value and the label', async () => {
     const optionConfig = vi.fn(({ value }: { readonly value: unknown }) => ({ disabled: value === grace }));
-    const answer = await open({ multiple: false }, autocomplete({ optionConfig }));
+    const options = [...people, { value: 'kim', label: 'Kim', disabled: true }];
+    const answer = await open({ multiple: false, options }, autocomplete({ optionConfig }));
     await userEvent.click(input());
-    await userEvent.click(await screen.findByRole('option', { name: 'Grace' }));
+    const grayed = await screen.findByRole('option', { name: 'Grace' });
+    expect(grayed.getAttribute('aria-disabled')).toBe('true');
+    await userEvent.click(grayed);
+    expect(input().value).toBe('');
+    // An option that the field itself disables stays disabled, whatever the config says.
+    expect(screen.getByRole('option', { name: 'Kim' }).getAttribute('aria-disabled')).toBe('true');
+    expect(optionConfig).toHaveBeenCalledWith({ value: grace, label: 'Grace' });
+    for (const [option] of optionConfig.mock.calls)
+      expect(options.some((known) => known.value === option.value)).toBe(true);
+    await userEvent.type(input(), 'ada');
     await confirm();
-    expect(await answered(answer)).toBe(grace);
-    // The Prompt gives each option its own `disabled`, which wins over the config.
-    expect(optionConfig).not.toHaveBeenCalled();
+    expect(await answered(answer)).toBe(ada);
   });
 });
