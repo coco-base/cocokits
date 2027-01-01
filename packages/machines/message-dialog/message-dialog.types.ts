@@ -46,7 +46,12 @@ interface FieldBase<V> {
  */
 export type MessageDialogInputType = 'text' | 'email' | 'password' | 'url' | 'tel' | 'search';
 
-/** The one field of a Prompt dialog. Its `type` picks the control, its own configuration and the result type. */
+/**
+ * The one field of a Prompt dialog. Its `type` picks the control, its own configuration and the result type.
+ *
+ * An Autocomplete field also takes a typed text that is no option. The value is then that text, a `string`. With
+ * `multiple` the text is one item of the list.
+ */
 export type MessageDialogField<T = string> =
   | (FieldBase<string> & {
       readonly type: 'input';
@@ -55,13 +60,25 @@ export type MessageDialogField<T = string> =
     })
   | (FieldBase<string> & { readonly type: 'textarea'; readonly placeholder?: string; readonly rows?: number })
   | (FieldBase<T | null> & {
-      readonly type: 'select' | 'autocomplete';
+      readonly type: 'select';
       readonly options: readonly MessageDialogOption<T>[];
       readonly multiple?: false;
       readonly placeholder?: string;
     })
   | (FieldBase<readonly T[]> & {
-      readonly type: 'select' | 'autocomplete';
+      readonly type: 'select';
+      readonly options: readonly MessageDialogOption<T>[];
+      readonly multiple: true;
+      readonly placeholder?: string;
+    })
+  | (FieldBase<T | string | null> & {
+      readonly type: 'autocomplete';
+      readonly options: readonly MessageDialogOption<T>[];
+      readonly multiple?: false;
+      readonly placeholder?: string;
+    })
+  | (FieldBase<readonly (T | string)[]> & {
+      readonly type: 'autocomplete';
       readonly options: readonly MessageDialogOption<T>[];
       readonly multiple: true;
       readonly placeholder?: string;
@@ -75,9 +92,15 @@ export type MessageDialogField<T = string> =
 
 type OptionValue<F> = F extends { readonly options: readonly MessageDialogOption<infer T>[] } ? T : never;
 
+/** What one choice of the field `F` can be: the value of an option, and in an Autocomplete also a typed text. */
+type ChoiceValue<F> = F extends { readonly type: 'autocomplete' } ? OptionValue<F> | string : OptionValue<F>;
+
 /**
  * The value a confirmed Prompt gives for the field `F`, read from its `type`, `multiple` and `options`. For a Select,
  * Autocomplete or radio field, `null` means that the user chose nothing.
+ *
+ * An Autocomplete field also takes a typed text that is no option. The value is then that text, a `string`. With
+ * `multiple` the text is one item of the list.
  */
 export type MessageDialogFieldValue<F> = F extends { readonly type: 'input' | 'textarea' }
   ? string
@@ -86,9 +109,9 @@ export type MessageDialogFieldValue<F> = F extends { readonly type: 'input' | 't
     : F extends { readonly type: 'checkbox-group' }
       ? readonly OptionValue<F>[]
       : F extends { readonly type: 'select' | 'autocomplete'; readonly multiple: true }
-        ? readonly OptionValue<F>[]
+        ? readonly ChoiceValue<F>[]
         : F extends { readonly type: 'select' | 'autocomplete' | 'radio' }
-          ? OptionValue<F> | null
+          ? ChoiceValue<F> | null
           : never;
 
 /** The texts of the dialogs; the config key `labels`. */
