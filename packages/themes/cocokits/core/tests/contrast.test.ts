@@ -353,6 +353,7 @@ describe.each(BRANDS)('%s brand', (brand) => {
           ['Select check', 'brand/color', 'surface/2'],
           ['Switch thumb border on the page', 'on-surface/3', 'surface/1'],
           ['Slider thumb border on the page', 'on-surface/3', 'surface/1'],
+          ['Slider mark on the track', 'on-surface/4', 'surface/3'],
           ['field active outline', 'focus/2', 'surface/1'],
           ['Accordion, Tabs, Menu item, Chip and Select option ring on the page', 'focus/2', 'surface/1'],
           ['Accordion, Tabs, Menu item, Chip and Select option ring on the second surface', 'focus/2', 'surface/2'],

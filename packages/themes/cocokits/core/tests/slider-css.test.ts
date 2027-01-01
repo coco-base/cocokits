@@ -120,9 +120,13 @@ describe('slider output', () => {
     }
   });
 
-  it('shows an invalid slider on the thumb border and the range, after touch or submit', () => {
+  it('shows an invalid slider on the track, the thumb border and the range, after touch or submit', () => {
     const selector = `${root}:where([data-invalid]):where([data-touched], [data-submitted])`;
     expect(declarationsOf(css, `${selector} ${thumb}`)).toContain('border-color: var(--cck-slider-invalid-color)');
+    // At the lowest value the range is empty: the line around the track is what one sees.
+    expect(declarationsOf(css, `${selector} ${track}`)).toContain(
+      'outline: var(--cck-slider-thumb-border-width) solid var(--cck-slider-invalid-color)',
+    );
     expect(declarationsOf(css, `${selector} ${track} > .cck-slider__range`)).toContain(
       'background-color: var(--cck-slider-invalid-color)',
     );
@@ -152,7 +156,7 @@ describe('slider output', () => {
 
   it('holds the mark tokens: dot, in-range dot, label gap and the text-xs label style', () => {
     expect(structureTokenOf(root, 'slider-mark-size')).toBe(ref('size-2'));
-    expect(structureTokenOf(root, 'slider-mark-color')).toBe(ref('on-surface-3'));
+    expect(structureTokenOf(root, 'slider-mark-color')).toBe(ref('on-surface-4'));
     expect(structureTokenOf(root, 'slider-mark-in-range-color')).toBeDefined();
     expect(structureTokenOf(root, 'slider-mark-label-gap')).toBe(ref('spacing-2'));
     expect(structureTokenOf(root, 'slider-mark-label-color')).toBe(ref('text-2'));
