@@ -57,7 +57,7 @@ export type OverlaySticky = 'partial' | 'always';
  *
  * @remarks
  * The side is physical. The alignment stays logical: Floating UI mirrors it for `top` and `bottom` from the direction
- * of the content, which inherits `dir` from the portal host. `stretch` starts at the start edge: a content
+ * of the content, which inherits `dir` from the portal host. `stretch` starts at the start edge. A content
  * that is as long as the anchor lines up with both edges, and a longer one goes past the end edge.
  *
  * @param side - The side.

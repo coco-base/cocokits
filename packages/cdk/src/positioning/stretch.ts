@@ -30,19 +30,18 @@ export function clearStretch({ style }: HTMLElement): void {
 /**
  * Makes the content as wide as the anchor on the `top` and `bottom` sides, and as high as it on `left` and `right`.
  * A content that needs more stays larger: its text wraps, but nothing is squeezed or cut. The largest size belongs to
- * the CSS, as with every alignment. It runs first, so the other middlewares measure the final size, and it measures
- * again only when it wrote something new.
+ * the CSS, as with every alignment. The size of the anchor is in its custom property before the measure. It runs
+ * first, so the other middlewares measure the final size, and it measures again only when it wrote something new.
  */
 export function stretchMiddleware(): Middleware {
   return {
     name: 'cckStretch',
-    fn({ placement, rects, elements }) {
+    fn({ placement, elements }) {
       const style = elements.floating.style;
       const horizontal = placement.startsWith('left') || placement.startsWith('right');
       const [axis, other] = horizontal ? ['height', 'width'] : ['width', 'height'];
       const [value, otherValue] = horizontal ? [HEIGHT, WIDTH] : [WIDTH, HEIGHT];
       const changed = [
-        write(style, `--anchor-${axis}`, `${String(Math.round(rects.reference[axis as 'width' | 'height']))}px`),
         write(style, 'box-sizing', 'border-box'),
         write(style, `min-${axis}`, value),
         clear(style, `min-${other}`, otherValue),
