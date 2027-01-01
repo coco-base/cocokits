@@ -119,6 +119,16 @@ describe('menu output', () => {
     expect(divider).toContain('margin-inline: calc(-1 * var(--cck-menu-padding))');
   });
 
+  it('gives a text in the trailing part the size of the item text, and an icon in it the icon size', () => {
+    expect(rule('.cck-menu__item-trailing')).not.toContain('font-size');
+    expect(rule('.cck-menu__item-trailing > .cck-svg-icon:not([data-size])')).toContain(
+      'font-size: var(--cck-menu-item-icon-size)',
+    );
+    expect(css).toMatch(
+      /\.cck-menu__item-leading,\s*\.cck-menu__item-indicator,[^{}]*\{\s*font-size: var\(--cck-menu-item-icon-size\)/,
+    );
+  });
+
   it.each([
     '.cck-menu__content',
     '.cck-menu__sub-content',

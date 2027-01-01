@@ -119,7 +119,8 @@ $secondary: '.cck-menu__item-supporting-text, .cck-menu__item-shortcut';
     }
   }
 
-  // The parts that hold an icon are boxes whose font size is the icon size, so the icon (1em) follows it.
+  // The leading part and the indicator hold an icon: their font size is the icon size, so the icon (1em) follows it.
+  // The trailing part can hold a text, such as a count: it keeps the text size of the item, and only its icon is sized.
   .cck-menu__item-leading,
   .cck-menu__item-trailing,
   .cck-menu__item-indicator {
@@ -128,7 +129,6 @@ $secondary: '.cck-menu__item-supporting-text, .cck-menu__item-shortcut';
     flex: none;
     align-items: center;
     justify-content: center;
-    font-size: var(--cck-menu-item-icon-size);
     color: var(--cck-menu-item-icon-color);
 
     // An author rule beats the user-agent [hidden] rule, so the theme restates it.
@@ -145,6 +145,12 @@ $secondary: '.cck-menu__item-supporting-text, .cck-menu__item-shortcut';
     &:not([data-state='checked']) {
       visibility: hidden;
     }
+  }
+
+  .cck-menu__item-leading,
+  .cck-menu__item-indicator,
+  .cck-menu__item-trailing > .cck-svg-icon:not([data-size]) {
+    font-size: var(--cck-menu-item-icon-size);
   }
 
   #{$item}[data-color='danger'] > :is(.cck-menu__item-leading, .cck-menu__item-trailing) {
