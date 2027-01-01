@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState, type FocusEvent, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Chip } from '../../chip';
 import { FormField } from '../../form-field';
@@ -11,10 +11,6 @@ import { ChipList } from '../index';
 import { chipTexts, listRoot, nextFrame, nextTask, removeOf, textbox } from './fixtures';
 
 const onLeave = vi.fn();
-/** React also calls `onBlur` for a move inside the list, as with Tab. A leave is a blur to a place outside. */
-const onBlur = (event: FocusEvent<HTMLElement>): void => {
-  if (!event.currentTarget.contains(event.relatedTarget)) onLeave();
-};
 
 beforeEach(() => {
   onLeave.mockClear();
@@ -41,7 +37,7 @@ function Page({ mode, initial, blursInCommit = false }: PageProps): ReactElement
     <>
       <BlurInCommit when={blursInCommit && value.length < initial.length} />
       <FormField data-testid="field">
-        <ChipList aria-label="Tags" value={value} onValueChange={setValue} onBlur={onBlur}>
+        <ChipList aria-label="Tags" value={value} onValueChange={setValue} onBlur={onLeave}>
           {mode === 'written' ? chips : undefined}
         </ChipList>
       </FormField>

@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, HTMLAttributes, ReactNode, Ref, RefCallback } from 'react';
+import type { ComponentPropsWithRef, FocusEvent, HTMLAttributes, ReactNode, Ref, RefCallback } from 'react';
 import type { ChipListChangeReason, ChipListEntry, ChipListItem, ChipListValue } from '@cocokits/machines/chip-list';
 import type { ChangeDetails } from '@cocokits/shared';
 import type { RenderProp } from '../internal/render-element';
@@ -240,6 +240,16 @@ export interface ChipListProps<T extends ChipListEntry = string> extends Omit<
    * leaves it.
    */
   readonly touched?: boolean | undefined;
+  /**
+   * Called when the focus leaves the list. It is not called when the focus moves between its chips and the text box.
+   *
+   * @example
+   * <ChipList aria-label="Tags" onBlur={() => setTouched(true)} />
+   *
+   * @cckSemantic none
+   * @cckParity A native event of the element, called only when the focus leaves the whole list.
+   */
+  readonly onBlur?: ((event: FocusEvent<HTMLElement>) => void) | undefined;
   /**
    * Whether the user has added or removed a value. A value you pass wins. When not set, the list sets it after the
    * first change.

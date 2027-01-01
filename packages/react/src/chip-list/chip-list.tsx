@@ -39,6 +39,7 @@ import { isDevelopment } from '../internal/dev';
 import { useFormFieldContext } from '../internal/form-field-context';
 import { FormHiddenInputs } from '../internal/form-hidden-inputs';
 import { hasContent } from '../internal/has-content';
+import { groupBlur } from '../internal/group-blur';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
 import { useControllableState } from '../internal/use-controllable-state';
@@ -95,6 +96,7 @@ function ChipListImpl<T extends ChipListEntry = string>({
   render,
   ref,
   children,
+  onBlur,
   ...rest
 }: ChipListProps<T>): ReactElement {
   const { addOnBlur, addOnPaste, delimiter, max } = useChipListConfig({
@@ -353,9 +355,10 @@ function ChipListImpl<T extends ChipListEntry = string>({
       },
       onBlur: (event: FocusEvent<HTMLElement>) => {
         focus.forgetFocus(event.target, event.relatedTarget);
-        if (event.currentTarget.contains(event.relatedTarget)) return;
-        setFocused(false);
-        setTouchedState(true);
+        groupBlur(onBlur, () => {
+          setFocused(false);
+          setTouchedState(true);
+        })(event);
       },
       children: (
         <ChipListContext value={link}>

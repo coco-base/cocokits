@@ -7,7 +7,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type FocusEvent,
   type KeyboardEvent,
   type ReactElement,
   type Ref,
@@ -28,6 +27,7 @@ import {
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { sortByDomOrder } from '@cocokits/utils';
 import { composeEventHandlers } from '../internal/compose-event-handlers';
+import { groupBlur } from '../internal/group-blur';
 import { isDevelopment } from '../internal/dev';
 import { FormFieldContext, useFormFieldContext } from '../internal/form-field-context';
 import { FormHiddenInputs } from '../internal/form-hidden-inputs';
@@ -309,8 +309,8 @@ function ToggleGroupImpl<T extends string = string, M extends boolean = false>({
   const props = mergeProps(ours, {
     ...rest,
     onKeyDown: composeEventHandlers(rest.onKeyDown, onKeyDown),
-    onBlur: composeEventHandlers(rest.onBlur, (event: FocusEvent<HTMLElement>) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setTouchedState(true);
+    onBlur: groupBlur(rest.onBlur, () => {
+      setTouchedState(true);
     }),
   }) as unknown as ToggleGroupRenderProps;
   const state: ToggleGroupState = {

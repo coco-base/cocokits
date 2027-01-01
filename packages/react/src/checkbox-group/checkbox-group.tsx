@@ -1,16 +1,6 @@
 'use client';
 
-import {
-  isValidElement,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type FocusEvent,
-  type ReactElement,
-  type Ref,
-} from 'react';
+import { isValidElement, useCallback, useEffect, useId, useRef, useState, type ReactElement, type Ref } from 'react';
 import {
   CHECKBOX_GROUP_NAME_WARNING,
   checkboxGroupAnatomy,
@@ -18,7 +8,7 @@ import {
   toggleCheckboxGroupValue,
 } from '@cocokits/machines/checkbox-group';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
-import { composeEventHandlers } from '../internal/compose-event-handlers';
+import { groupBlur } from '../internal/group-blur';
 import { CheckboxGroupContext, type CheckboxGroupContextValue } from '../internal/checkbox-group-context';
 import { isDevelopment } from '../internal/dev';
 import { FormFieldContext, useFormFieldContext } from '../internal/form-field-context';
@@ -145,8 +135,8 @@ function CheckboxGroupImpl({
     { ...themeAttrs, ...toReactProps(parts.root), ref: mergedRef, ...heardBlurProps },
     {
       ...rest,
-      onBlur: composeEventHandlers(rest.onBlur, (event: FocusEvent<HTMLElement>) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setTouchedState(true);
+      onBlur: groupBlur(rest.onBlur, () => {
+        setTouchedState(true);
       }),
       hidden,
       children,

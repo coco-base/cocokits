@@ -226,3 +226,17 @@ describe('ToggleGroup form reset and fieldset', () => {
     expect(group.hasAttribute('aria-disabled')).toBe(false);
   });
 });
+
+describe('ToggleGroup blur', () => {
+  it('emits blur once when the focus leaves the group, not while it moves inside', async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    mountView(formView({ onBlur }));
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+    expect(document.activeElement).toBe(screen.getByText('tue'));
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.tab();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+});

@@ -8,7 +8,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type FocusEvent,
   type KeyboardEvent,
   type ReactElement,
   type Ref,
@@ -25,6 +24,7 @@ import type { FormFieldControlContext } from '@cocokits/machines/form-field';
 import { DirectionProvider, toReactProps, useDirection, useThemeAttrs } from '@cocokits/react-core';
 import { sortByDomOrder } from '@cocokits/utils';
 import { composeEventHandlers } from '../internal/compose-event-handlers';
+import { groupBlur } from '../internal/group-blur';
 import { FormFieldContext, useFormFieldContext } from '../internal/form-field-context';
 import { mergeProps } from '../internal/merge-props';
 import {
@@ -275,8 +275,8 @@ function RadioGroupImpl({
   const props = mergeProps(ours, {
     ...rest,
     onKeyDown: composeEventHandlers(rest.onKeyDown, onKeyDown),
-    onBlur: composeEventHandlers(rest.onBlur, (event: FocusEvent<HTMLElement>) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setTouchedState(true);
+    onBlur: groupBlur(rest.onBlur, () => {
+      setTouchedState(true);
     }),
     dir: dirProp,
     children,

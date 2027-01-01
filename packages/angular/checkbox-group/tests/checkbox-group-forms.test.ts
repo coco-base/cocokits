@@ -50,7 +50,7 @@ describe.each(Object.entries(bindings))('Checkbox group in a field with %s', (_n
   it('is touched, and shows the field error, once the focus has left it', async () => {
     const user = userEvent.setup();
     const { container } = await setup();
-    screen.getByRole<HTMLInputElement>('checkbox', { name: 'Ham' }).focus();
+    for (const box of screen.getAllByRole('checkbox')) box.focus();
     expect(state(container).hasAttribute('data-touched')).toBe(false);
     await user.click(screen.getByRole('button', { name: 'after' }));
     expect(state(container).hasAttribute('data-touched')).toBe(true);

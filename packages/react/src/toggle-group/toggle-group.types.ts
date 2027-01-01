@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, RefCallback } from 'react';
+import type { ComponentPropsWithRef, FocusEvent, HTMLAttributes, ReactElement, ReactNode, RefCallback } from 'react';
 import type { ToggleGroupChangeReason, ToggleGroupOrientation } from '@cocokits/machines/toggle-group';
 import type { ChangeDetails } from '@cocokits/shared';
 
@@ -181,6 +181,18 @@ export interface ToggleGroupProps<T extends string = string, M extends boolean =
    * @defaultValue false
    */
   readonly touched?: boolean | undefined;
+  /**
+   * Called when the focus leaves the group. It is not called when the focus moves between its toggles.
+   *
+   * @example
+   * <ToggleGroup aria-label="Format" onBlur={() => setTouched(true)}>
+   *   <Toggle value="bold">Bold</Toggle>
+   * </ToggleGroup>
+   *
+   * @cckSemantic none
+   * @cckParity A native event of the element, called only when the focus leaves the whole group.
+   */
+  readonly onBlur?: ((event: FocusEvent<HTMLElement>) => void) | undefined;
   /**
    * Whether the user has tried to submit the form. A value you pass wins: bind a form library state, and set it back
    * to `false` in your Reset button. When not set, a `submit` event of the form sets it, also a canceled one, and a
