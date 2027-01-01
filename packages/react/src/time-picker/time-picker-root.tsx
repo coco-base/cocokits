@@ -208,7 +208,7 @@ function TimePickerRootImpl({
         latest.current = { ...latest.current, open: current.open };
         return false;
       }
-      // The new date also causes a render when the parent ignores the request: the model then decides again.
+      // The new date also causes a render when the open state ends as it was: the model then decides again.
       setToday(now);
       setRefused(false);
       return true;
@@ -255,7 +255,7 @@ function TimePickerRootImpl({
     partsRef.current = parts;
   });
 
-  // The open state set from code or kept by the parent: the highlight follows it. The machine is asked after each
+  // The open state set from code: the highlight follows it. The machine is asked after each
   // render while it knows another state, so a list that a fieldset refused opens again.
   useIsomorphicLayoutEffect(() => {
     const known = latest.current.open;

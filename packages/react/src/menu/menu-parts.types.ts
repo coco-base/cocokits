@@ -26,7 +26,7 @@ export interface MenuCheckableItemState extends MenuItemState {
 export interface MenuCheckboxItemProps extends Omit<MenuItemProps, 'render'> {
   /**
    * Whether the item is checked. Setting it makes the item controlled. If you do not update it after
-   * `onCheckedChange`, the old state stays.
+   * `onCheckedChange`, the change still shows.
    *
    * @cckSemantic menu.checkboxItem.checked
    * @defaultValue false
@@ -212,7 +212,7 @@ export interface MenuSubProps {
   readonly children?: ReactNode | undefined;
   /**
    * Whether the submenu is open. Setting it makes the open state controlled. If you do not update it after
-   * `onOpenChange`, the old state stays.
+   * `onOpenChange`, the change still shows.
    *
    * @cckSemantic menu.sub.open
    * @defaultValue false

@@ -55,7 +55,7 @@ export interface TooltipRootProps {
   readonly children?: ReactNode | undefined;
   /**
    * Whether the tooltip shows. Setting it makes the open state controlled. If you do not update it after
-   * `onOpenChange`, the old state stays.
+   * `onOpenChange`, the change still shows.
    *
    * @defaultValue false
    * @cckSemantic tooltip.open

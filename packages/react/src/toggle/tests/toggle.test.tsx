@@ -63,7 +63,7 @@ describe('Toggle alone', () => {
     expect(toggle().hasAttribute('data-pressed')).toBe(true);
   });
 
-  it('follows pressed and reports nothing when the parent writes it', async () => {
+  it('follows pressed with no report when the parent writes it, and shows a press at once', async () => {
     const onPressedChange = vi.fn();
     const { rerender } = render(
       <Toggle pressed={false} onPressedChange={onPressedChange}>
@@ -79,7 +79,7 @@ describe('Toggle alone', () => {
     expect(onPressedChange).not.toHaveBeenCalled();
     await userEvent.click(toggle());
     expect(onPressedChange).toHaveBeenCalledTimes(1);
-    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
   });
 
   it('works controlled through state', async () => {

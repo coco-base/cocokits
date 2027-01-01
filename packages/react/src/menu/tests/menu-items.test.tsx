@@ -234,13 +234,13 @@ describe('Menu radio group', () => {
     expect(radio('Date').getAttribute('aria-checked')).toBe('true');
   });
 
-  it('is controlled by value', async () => {
+  it('shows a change at once over a value the parent keeps', async () => {
     render(<Radios value="name" onValueChange={() => undefined} />);
     await open();
     await userEvent.click(radio('Date'));
     await act(() => Promise.resolve());
-    expect(radio('Name').getAttribute('aria-checked')).toBe('true');
-    expect(radio('Date').getAttribute('aria-checked')).toBe('false');
+    expect(radio('Name').getAttribute('aria-checked')).toBe('false');
+    expect(radio('Date').getAttribute('aria-checked')).toBe('true');
   });
 });
 

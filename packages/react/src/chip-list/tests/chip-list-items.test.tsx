@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ChipListEntry } from '../index';
+import { Chip } from '../../chip';
+import { ChipList, type ChipListEntry, type ChipListProps } from '../index';
 import { Controlled, chipTexts, chips, textbox } from './fixtures';
 
 afterEach(cleanup);
@@ -38,6 +40,59 @@ describe('ChipList items', () => {
       expect.objectContaining({ reason: 'toggle' }),
     );
     expect(screen.getByRole('button', { name: 'Pizza' }).getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe.each([
+  ['drawn by the list', false],
+  ['written by the author', true],
+])('ChipList selected state of a chip %s', (_name, written) => {
+  const start = (): readonly ChipListEntry[] => [{ value: 'Pizza', selected: false }];
+  const pizza = (): HTMLElement => screen.getByRole('button', { name: 'Pizza' });
+  const pressed = (): string | null => pizza().getAttribute('aria-pressed');
+  const List = (props: ChipListProps<ChipListEntry>): ReactElement => (
+    <ChipList aria-label="Toppings" {...props}>
+      {written && <Chip selected={false}>Pizza</Chip>}
+    </ChipList>
+  );
+
+  it('follows the list when the parent answers each press with its old entries', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    function Parent(): ReactElement {
+      const [value, setValue] = useState(start);
+      return (
+        <List
+          value={value}
+          onValueChange={(next) => {
+            onChange(next);
+            setValue((old) => [...old]);
+          }}
+        />
+      );
+    }
+    render(<Parent />);
+    for (let press = 1; press <= 3; press += 1) {
+      await user.click(pizza());
+      expect(pressed()).toBe('false');
+      expect(onChange).toHaveBeenCalledTimes(press);
+      expect(onChange).toHaveBeenLastCalledWith([{ value: 'Pizza', selected: true }]);
+    }
+  });
+
+  it('keeps a press over a list the parent keeps, and follows its next list', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const kept = start();
+    const { rerender } = render(<List value={kept} onValueChange={onChange} />);
+    await user.click(pizza());
+    rerender(<List value={kept} onValueChange={onChange} />);
+    expect(pressed()).toBe('true');
+    rerender(<List value={start()} onValueChange={onChange} />);
+    expect(pressed()).toBe('false');
+    await user.click(pizza());
+    expect(pressed()).toBe('true');
+    expect(onChange).toHaveBeenLastCalledWith([{ value: 'Pizza', selected: true }], expect.anything());
   });
 });
 

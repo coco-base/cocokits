@@ -51,7 +51,7 @@ export interface CheckboxGroupProps extends Omit<ComponentPropsWithRef<'div'>, '
    * The `value` of every checked checkbox, in the order the user checked them. Setting it makes the group controlled.
    *
    * @remarks
-   * If you do not update it after `onValueChange`, the old list stays.
+   * If you do not update it after `onValueChange`, the change still shows.
    *
    * @cckSemantic checkbox-group.value
    * @defaultValue []

@@ -49,7 +49,7 @@ export interface RadioGroupProps extends Omit<ComponentPropsWithRef<'div'>, 'col
   readonly children?: ReactNode | undefined;
   /**
    * The value of the checked radio. Setting it makes the group controlled, and `null` checks no radio. If you do not
-   * update it after `onValueChange`, the old value stays.
+   * update it after `onValueChange`, the change still shows.
    *
    * A value that matches no radio stays and checks no radio. When not set, the group keeps its own value, which
    * starts as `defaultValue`.

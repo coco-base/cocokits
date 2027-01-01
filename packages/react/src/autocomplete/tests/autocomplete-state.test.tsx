@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -61,14 +61,19 @@ describe('Autocomplete value and text', () => {
     expect(onInputValueChange).not.toHaveBeenCalled();
   });
 
-  it('keeps a controlled value when the parent refuses a choice, and reports the choice', async () => {
+  it('shows a choice at once over a value the parent keeps, and reports the choice', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<Example value="Apple" onValueChange={onValueChange} />);
+    const { rerender } = render(<Example value="Apple" onValueChange={onValueChange} />);
     await user.click(input());
     await user.click(await screen.findByRole('option', { name: 'Cherry' }));
     expect(reasonsOf(onValueChange)).toEqual([['Cherry', 'option']]);
     await gone();
+    rerender(<Example value="Apple" onValueChange={onValueChange} />);
+    expect(input().value).toBe('Cherry');
+    rerender(<Example value="Banana" onValueChange={onValueChange} />);
+    expect(input().value).toBe('Banana');
+    expect(onValueChange).toHaveBeenCalledOnce();
   });
 
   it('uses itemToStringLabel for the text and isItemEqualToValue to mark the selected option', async () => {
@@ -171,16 +176,14 @@ describe('Autocomplete value and text', () => {
     expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
   });
 
-  it('keeps the list open while a controlled open stays true, and the callback reports the refused close', async () => {
+  it('closes at once over an open that the parent keeps true, and reports the close', async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     render(<Example open onOpenChange={onOpenChange} />);
     expect(await screen.findByRole('listbox')).toBeTruthy();
     await user.keyboard('{Escape}');
-    await waitFor(() => {
-      expect(onOpenChange).toHaveBeenCalledWith(false);
-    });
-    expect(screen.getByRole('listbox')).toBeTruthy();
+    await gone();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
   });
 });
 

@@ -56,12 +56,15 @@ describe('Collapsible state', () => {
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('follows a controlled value and keeps it when the parent does not update', async () => {
+  it('shows a change at once over an `open` the parent keeps, and follows a new one', async () => {
     const { rerender } = render(<Example open={false} />);
     await userEvent.click(trigger());
-    expect(trigger().getAttribute('aria-expanded')).toBe('false');
-    rerender(<Example open />);
     expect(trigger().getAttribute('aria-expanded')).toBe('true');
+    rerender(<Example open={false} />);
+    expect(trigger().getAttribute('aria-expanded')).toBe('true');
+    rerender(<Example open />);
+    rerender(<Example open={false} />);
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
   });
 
   it('does nothing on a click that the author handler prevented', async () => {

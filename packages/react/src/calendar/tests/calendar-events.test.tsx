@@ -64,7 +64,11 @@ describe('Calendar onValueChange', () => {
     day('2026-12-06').focus();
     await userEvent.keyboard('{Enter}');
     expect(onValueChange).toHaveBeenCalledTimes(1);
-    expect(onValueChange.mock.calls[0]?.[1]).toEqual({ reason: 'select', event: expect.any(Event) as Event });
+    expect(onValueChange.mock.calls[0]?.[1]).toEqual({
+      value: onValueChange.mock.calls[0]?.[0] as Date,
+      reason: 'select',
+      event: expect.any(Event) as Event,
+    });
   });
 
   it('paging, moving the focus and changing the view report nothing', async () => {

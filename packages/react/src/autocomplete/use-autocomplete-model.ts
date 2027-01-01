@@ -19,7 +19,7 @@ export interface AutocompleteModel<T> {
   readonly text: string;
   /** Changes the text and reports it through `onInputValueChange`. */
   readonly setText: (next: string) => void;
-  /** Changes an uncontrolled text without reporting it: the text follows a value that changed from outside. */
+  /** Changes the text without a report: it follows a value that changed from outside. An `inputValue` that shows stays. */
   readonly setTextQuietly: (next: string) => void;
   /** The text at mount, which a form reset restores. */
   readonly mountText: string;
@@ -27,7 +27,7 @@ export interface AutocompleteModel<T> {
   readonly open: boolean;
   /** Changes the open state and reports it through `onOpenChange`. */
   readonly setOpen: (next: boolean) => void;
-  /** Changes the open state the Autocomplete keeps itself, without a report; a controlled `open` stays. */
+  /** Changes the open state without a report. An `open` of the parent that shows stays. */
   readonly setOpenQuietly: (next: boolean) => void;
 }
 

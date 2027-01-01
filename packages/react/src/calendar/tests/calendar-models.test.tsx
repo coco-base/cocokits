@@ -25,12 +25,12 @@ describe('Calendar value', () => {
     expect(tabStop()?.getAttribute('data-value')).toBe('2027-03-09');
   });
 
-  it('is controlled by `value`: the callback fires, a parent that refuses keeps the old day', async () => {
+  it('shows a change at once over a `value` the parent keeps', async () => {
     const onValueChange = vi.fn();
     render(<Example value={new Date(2026, 11, 3)} onValueChange={onValueChange} />);
     await userEvent.click(day('2026-12-10'));
     expect(onValueChange).toHaveBeenCalledTimes(1);
-    expect(selectedDays()).toEqual(['2026-12-03']);
+    expect(selectedDays()).toEqual(['2026-12-10']);
   });
 
   it('shows no selection for a null value', () => {
@@ -101,11 +101,11 @@ describe('Calendar focused date and view', () => {
     expect(onViewChange.mock.calls[0]?.[1]).toMatchObject({ reason: 'select' });
   });
 
-  it('keeps a controlled view until the parent changes it', async () => {
+  it('shows another view at once over a `view` the parent keeps', async () => {
     const onViewChange = vi.fn();
     render(<Example view="day" onViewChange={onViewChange} />);
     await userEvent.click(screen.getByRole('button', { name: /choose month and year/ }));
     expect(onViewChange).toHaveBeenCalledWith('year', expect.anything());
-    expect(document.querySelector('.cck-calendar')?.getAttribute('data-view')).toBe('day');
+    expect(document.querySelector('.cck-calendar')?.getAttribute('data-view')).toBe('year');
   });
 });

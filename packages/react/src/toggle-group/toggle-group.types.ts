@@ -68,7 +68,7 @@ export interface ToggleGroupProps<T extends string = string, M extends boolean =
    *
    * @remarks
    * Setting it makes the group controlled.
-   * If you do not update it after `onValueChange`, the old value stays. A value that matches no Toggle stays and
+   * If you do not update it after `onValueChange`, the change still shows. A value that matches no Toggle stays and
    * presses nothing. A value of the wrong shape (a list without `multiple`, a text with it) presses nothing, and
    * development logs an error. The group never rewrites it. The text `''` reads as none without `multiple`.
    *

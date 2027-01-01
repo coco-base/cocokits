@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, type RefObject } from 'react';
+import { isSameDateValue } from '@cocokits/cdk/date';
 import { createRangeDraft, type DatePickerValue, type RangeDraft } from '@cocokits/machines/date-picker';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
@@ -50,6 +51,7 @@ export function useDatePickerValue(
     defaultValue: mountValue,
     onChange: input.onValueChange,
     name: `${name} value`,
+    isSameValue: isSameDateValue,
   });
   const [draft, setDraft] = useState<RangeDraft>(() => createRangeDraft(value));
   const valueKey = keyOf(value);

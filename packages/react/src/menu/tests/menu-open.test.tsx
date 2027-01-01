@@ -72,15 +72,17 @@ describe('Menu open state', () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
-  it('keeps a controlled open when the parent ignores the request, and follows the prop', async () => {
+  it('opens at once over an `open` the parent keeps, and follows the prop', async () => {
     const onOpenChange = vi.fn<OpenChange>();
     const { rerender } = render(<Example root={{ open: false, onOpenChange }} />);
     await userEvent.click(trigger());
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'trigger' }));
-    expect(menu()).toBeNull();
+    expect(menu()).not.toBeNull();
     rerender(<Example root={{ open: true, onOpenChange }} />);
+    expect(menu()).not.toBeNull();
+    rerender(<Example root={{ open: false, onOpenChange }} />);
     await waitFor(() => {
-      expect(menu()).not.toBeNull();
+      expect(menu()).toBeNull();
     });
     expect(onOpenChange).toHaveBeenCalledOnce();
   });

@@ -73,8 +73,8 @@ interface InputComponent {
  * It is a native form control. `FormData`, the native checks, the `form` prop, submit by Enter and a disabled
  * `fieldset` work. It works with react-hook-form `register()` and `Controller`.
  *
- * Control the text with `value` and `onValueChange`, or set `defaultValue` and let the DOM keep it. A change that
- * you do not take is undone.
+ * Control the text with `value` and `onValueChange`, or set `defaultValue` and let the DOM keep it. A change of
+ * the user shows at once.
  *
  * Inside a `FormField`, it gets the id `<fieldId>-control`, and the `Label` names it. The ids of the hints and
  * errors of the field describe it. An `id` or `aria-describedby` you write wins or comes first.

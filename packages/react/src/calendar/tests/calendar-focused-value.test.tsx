@@ -49,13 +49,13 @@ describe.each(roots)('$name focusedValue and defaultFocusedValue', ({ make }) =>
     expect(heading()).toBe('March 2027');
   });
 
-  it('a bound view wins over defaultView', async () => {
+  it('a bound view wins over defaultView, and a change of the user shows at once', async () => {
     const { rerender } = render(make({ view: 'month', defaultView: 'year' }));
     expect(shownView()).toBe('month');
     rerender(make({ view: 'day', defaultView: 'year' }));
     expect(shownView()).toBe('day');
     await userEvent.click(screen.getByRole('button', { name: /choose month and year/ }));
-    expect(shownView()).toBe('day');
+    expect(shownView()).toBe('year');
   });
 });
 

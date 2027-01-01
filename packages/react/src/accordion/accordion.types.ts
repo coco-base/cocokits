@@ -97,7 +97,7 @@ export interface AccordionSingleRootProps extends AccordionRootBaseProps {
   readonly type: 'single';
   /**
    * The value of the open item, or `''` when no item is open. Setting it makes the accordion controlled. If you do
-   * not update it after `onValueChange`, the old value stays.
+   * not update it after `onValueChange`, the change still shows.
    *
    * When not set, the accordion keeps its own value, which starts as `defaultValue`.
    *
@@ -152,7 +152,7 @@ export interface AccordionMultipleRootProps extends AccordionRootBaseProps {
   readonly type: 'multiple';
   /**
    * The values of the open items. Setting it makes the accordion controlled. If you do not update it after
-   * `onValueChange`, the old value stays.
+   * `onValueChange`, the change still shows.
    *
    * When not set, the accordion keeps its own value, which starts as `defaultValue`.
    *

@@ -105,7 +105,7 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
    * Whether the popup is open. Setting it makes the open state controlled.
    *
    * @remarks
-   * If you do not update it after `onOpenChange`, the old state stays.
+   * If you do not update it after `onOpenChange`, the change still shows.
    *
    * @cckSemantic date-picker.open
    * @defaultValue false
@@ -370,7 +370,7 @@ export interface DatePickerRootProps extends DatePickerBaseRootProps {
    * The value: a `Date`, an ISO text, or `null` for no day. Setting it makes the picker controlled.
    *
    * @remarks
-   * If you do not update it after `onValueChange`, the old value stays. A half-filled picker keeps the last value, or
+   * If you do not update it after `onValueChange`, the change still shows. A half-filled picker keeps the last value, or
    * holds `null` when it had none; clearing every segment gives `null`. Picking a day keeps the time of the old value,
    * and starts at 00:00 from `null`.
    *
@@ -437,7 +437,7 @@ export interface DateRangePickerRootProps extends DatePickerBaseRootProps {
    * `Date` or an ISO text.
    *
    * @remarks
-   * If you do not update it after `onValueChange`, the old value stays. A range is reported when both fields are
+   * If you do not update it after `onValueChange`, the change still shows. A range is reported when both fields are
    * complete, and `null` when both are empty; a half-typed range keeps the last value. A range whose start is after
    * its end is kept, and the picker is invalid.
    *

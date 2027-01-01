@@ -43,8 +43,9 @@ function Page({
     <Dialog.Root
       open={state[name]}
       modal={name !== 'next' || nextModal}
-      onOpenChange={(open) => {
-        if (name !== 'first' || !refuseFirst) change({ [name]: open });
+      onOpenChange={(open, details) => {
+        if (name === 'first' && refuseFirst) details.cancel();
+        else change({ [name]: open });
       }}
     >
       {name === 'next' && nextTrigger ? <Dialog.Trigger>Open the next</Dialog.Trigger> : null}

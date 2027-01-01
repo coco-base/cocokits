@@ -308,14 +308,14 @@ describe('Tooltip touch', () => {
 });
 
 describe('Tooltip open state', () => {
-  it('is controlled: a request is reported, and the parent decides', async () => {
+  it('opens at once over an `open` the parent keeps, and reports it', async () => {
     const user = setup();
     const onOpenChange = vi.fn();
     render(<Example open={false} onOpenChange={onOpenChange} />);
     await user.tab();
     await user.tab();
     expect(reasons(onOpenChange)).toEqual([[true, 'focus']]);
-    expect(isOpen()).toBe(false);
+    expect(isOpen()).toBe(true);
   });
 
   it('follows the open prop without reporting', async () => {

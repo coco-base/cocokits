@@ -89,7 +89,7 @@ function ChipImpl({
   // A chip written in a Chip list reports to the list, and the list disables it with itself.
   const link = useContext(ChipListContext);
   const rootElement = useRef<HTMLElement | null>(null);
-  const [selected, setSelected] = useControllableState<boolean | undefined, ChipChangeDetails>({
+  const [selected, setSelected, setSelectedQuietly] = useControllableState<boolean | undefined, ChipChangeDetails>({
     value: selectedProp,
     defaultValue: defaultSelected,
     onChange: (next, details) => {
@@ -99,6 +99,15 @@ function ChipImpl({
     },
     name: '<Chip selected>',
   });
+  // The list owns the selected state. The parent can answer a press with a list that does not have the change, and the
+  // `selected` prop of this chip then stays the same, so the chip reads each new value of the list.
+  const getSelected = link?.getSelected;
+  const selectable = selected !== undefined;
+  useIsomorphicLayoutEffect(() => {
+    if (!selectable || !rootElement.current) return;
+    const listed = getSelected?.(rootElement.current);
+    if (listed !== undefined) setSelectedQuietly(listed);
+  }, [selectable, getSelected, setSelectedQuietly]);
   const parts = getChipProps({
     id: id ?? generatedId,
     removable,

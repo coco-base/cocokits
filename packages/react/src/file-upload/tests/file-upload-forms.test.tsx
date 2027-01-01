@@ -212,14 +212,18 @@ describe('FileUpload after a lock or an empty list', () => {
   ])('resets the facts of an empty list without a change, $name', async ({ props }) => {
     vi.useFakeTimers();
     const onValueChange = vi.fn();
-    const { container } = render(
+    const view = (bound: typeof props): ReactElement => (
       <form>
-        <Basic {...props} required onValueChange={onValueChange} />
+        <Basic {...bound} required onValueChange={onValueChange} />
         <button type="button">Outside</button>
-      </form>,
+      </form>
     );
-    // Only a controlled empty list can be dirty: the parent refused the pick.
-    if (props.value) pick([file('a')]);
+    const { container, rerender } = render(view(props));
+    // Only an empty list of the parent can be dirty: the parent wrote it over the pick.
+    if (props.value) {
+      pick([file('a')]);
+      rerender(view({ value: [] }));
+    }
     onValueChange.mockClear();
     expect(rootElement().hasAttribute('data-dirty')).toBe(props.value !== undefined);
     act(() => {

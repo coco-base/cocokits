@@ -95,7 +95,7 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
   /**
    * The selected value. A single Select holds one value, or `null` for nothing. A Select with `multiple` holds a list of values.
    *
-   * Setting it makes the Select controlled. If you do not update it after `onValueChange`, the old value stays. When not set, the Select keeps its own value, which starts as `defaultValue`. `''` and an empty list also mean nothing is selected.
+   * Setting it makes the Select controlled. If you do not update it after `onValueChange`, the change still shows. When not set, the Select keeps its own value, which starts as `defaultValue`. `''` and an empty list also mean nothing is selected.
    *
    * @example
    * const [dish, setDish] = useState<string | null>('Pizza');

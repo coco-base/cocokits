@@ -246,7 +246,7 @@ export interface CalendarRootProps extends CalendarRootBaseProps {
    * When not set, the calendar keeps its own value, which starts as `defaultValue`.
    *
    * @remarks
-   * If you do not update it after `onValueChange`, the old day stays selected.
+   * If you do not update it after `onValueChange`, the change still shows.
    *
    * @cckSemantic calendar.value
    * @cckDefaultDiffers The prop is unset when not given; the start value is `defaultValue`.
@@ -298,7 +298,7 @@ export interface RangeCalendarRootProps extends CalendarRootBaseProps {
    * When not set, the calendar keeps its own value, which starts as `defaultValue`.
    *
    * @remarks
-   * If you do not update it after `onValueChange`, the old range stays selected.
+   * If you do not update it after `onValueChange`, the change still shows.
    *
    * @cckSemantic calendar.value
    * @cckDefaultDiffers The prop is unset when not given; the start value is `defaultValue`.

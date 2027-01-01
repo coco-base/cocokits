@@ -85,7 +85,7 @@ export interface NumberFieldRootProps
    * When not set, the field keeps its own number, which starts as `defaultValue`.
    *
    * @remarks
-   * If you do not update it after `onValueChange`, the old number stays. A number you write is shown as it is, is not
+   * If you do not update it after `onValueChange`, the change still shows. A number you write is shown as it is, is not
    * clamped, and makes the field invalid when it is outside `min` and `max`.
    *
    * @cckSemantic number-field.value

@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import type { FormFieldState } from '@cocokits/machines/form-field';
-import type { ReasonChangeEvent } from '@cocokits/shared';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
 import type { RenderProp } from './render-element';
 
 /**
@@ -10,9 +10,6 @@ import type { RenderProp } from './render-element';
  * @cckValue form-reset - The form of the control was reset.
  */
 export type ChoiceControlChangeReason = 'user' | 'form-reset';
-
-/** What `onCheckedChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type ChoiceControlChangeDetails = ReasonChangeEvent<ChoiceControlChangeReason>;
 
 /** The attributes of the native input that the choice controls take their own typed props for, or never accept. */
 type ChoiceOmitted =
@@ -42,8 +39,8 @@ type ChoiceOmitted =
  */
 export interface ChoiceBaseProps<S> extends Omit<ComponentPropsWithRef<'input'>, ChoiceOmitted> {
   /**
-   * Whether the control is checked. Setting it makes the control controlled, and `null` shows it unchecked. If you
-   * do not update it after `onCheckedChange`, the old state stays.
+   * Whether the control is checked. `null` shows it unchecked. A change of the user shows at once, and `checked`
+   * replaces it only when you pass another value than before.
    *
    * @defaultValue false
    */
@@ -60,15 +57,16 @@ export interface ChoiceBaseProps<S> extends Omit<ComponentPropsWithRef<'input'>,
   readonly defaultChecked?: boolean | undefined;
   /**
    * Called after the user checks or unchecks the control, and after a reset of its form that
-   * changes the state. It receives the new state and a details object with the `reason` and the `event`.
+   * changes the state. It receives the new state and a change event with the `value`, the `reason` and the `event`.
    *
-   * The `event` is the native `change` event, or the `reset` event after a reset. It is never called when you
+   * The `event` inside it is the native `change` event, or the `reset` event after a reset. It is never called when you
    * change `checked` yourself.
    *
    * @cckSemantic *.checkedChange
    * @cckParity The change callback of this component.
    */
-  readonly onCheckedChange?: ((checked: boolean, details: ChoiceControlChangeDetails) => void) | undefined;
+  readonly onCheckedChange?:
+    ((checked: boolean, event: ReasonValueChangeEvent<boolean, ChoiceControlChangeReason>) => void) | undefined;
   /**
    * The `id` of the native input. An `id` you write replaces the made one, and the label follows it. When not set,
    * the control makes a unique `id`.

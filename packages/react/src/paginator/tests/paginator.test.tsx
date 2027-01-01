@@ -114,6 +114,13 @@ describe('Paginator structure and ARIA', () => {
     expect(container.querySelector('.cck-paginator__ellipsis')?.textContent).toBe('--');
   });
 
+  it('types the state the children function of the list gets', () => {
+    const read = <Paginator.List>{(state) => state.items.length}</Paginator.List>;
+    // @ts-expect-error the state has no field `nope`
+    const wrong = <Paginator.List>{(state) => String(state.nope)}</Paginator.List>;
+    expect([read.type, wrong.type]).toEqual([Paginator.List, Paginator.List]);
+  });
+
   it('lets the author name the nav and takes aria-labelledby over the default name', () => {
     render(
       <>
@@ -219,11 +226,11 @@ describe('Paginator navigation', () => {
     expect(onPageIndexChange).not.toHaveBeenCalled();
   });
 
-  it('keeps the old page when a controlled parent does not update the value', async () => {
+  it('shows another page at once over a page the parent keeps', async () => {
     const user = userEvent.setup();
     render(<Example pageIndex={1} onPageIndexChange={() => undefined} />);
     await user.click(button('Next page'));
-    expect(status()).toBe('11–20 of 237');
+    expect(status()).toBe('21–30 of 237');
   });
 
   it('works controlled in a parent state', async () => {

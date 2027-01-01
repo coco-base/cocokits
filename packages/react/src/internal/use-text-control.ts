@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ChangeEvent, type FocusEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FocusEvent, type RefObject } from 'react';
 import { toReactProps, useFormParticipation } from '@cocokits/react-core';
 import {
   formFieldStateAttrs,
@@ -8,10 +8,11 @@ import {
   type FormFieldControlProps,
   type FormFieldControlState,
 } from '@cocokits/machines/form-field';
-import type { ReasonChangeEvent } from '@cocokits/shared';
+import type { TextChangeEvent } from '@cocokits/shared';
 import { hasAccessibleName } from '@cocokits/utils';
 import { isDevelopment } from './dev';
 import { useFormFieldContext } from './form-field-context';
+import { useModeWarning } from './use-controllable-state';
 import { useControlClaim, useControlReport } from './use-field-control';
 import { heardBlurProps, useFocusedFact } from './use-focused-fact';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
@@ -24,7 +25,7 @@ export const textControlReserved: readonly string[] = [...formFieldStateAttrs, '
 export type TextControlChangeReason = 'user' | 'form-reset';
 
 /** What `onValueChange` of a text control receives besides the value. */
-export type TextControlChangeDetails = ReasonChangeEvent<TextControlChangeReason>;
+export type TextControlChangeDetails = TextChangeEvent<TextControlChangeReason>;
 
 /** What the machine call of a text control takes: the shared control props and the value. */
 export type TextControlMachineState = Omit<FormFieldControlProps, 'filled'> & {
@@ -73,9 +74,11 @@ const textOf = (filled: boolean): string => (filled ? 'filled' : '');
 const isSameText = (text: string): string => text;
 
 /**
- * The behavior of a native text control (`input` or `textarea`) in a FormField: value (controlled or
- * uncontrolled), the tracked facts, form participation, the registration with the field and the
- * development warnings. The Input and the Textarea call it and render their own element.
+ * The behavior of a native text control (`input` or `textarea`) in a FormField: the value, the tracked facts,
+ * form participation, the registration with the field and the development warnings. The Input and the Textarea call it and render their own element.
+ *
+ * The element is always an uncontrolled DOM element, and the DOM holds the text. A `value` of the parent is written
+ * into it only when it changed since the last one the parent passed, so a typed text stays until then.
  *
  * @param props - The shared props of the control.
  * @param options - What differs between the controls.
@@ -89,10 +92,20 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
   const { value, defaultValue, onValueChange, id, name, hidden, disabled, readOnly, required } = props;
   const { componentName, elementRef, rootThemeAttrs, getParts, toDomText = isSameText } = options;
   const field = useFormFieldContext();
-  const controlled = value !== undefined;
-  const [mountValue] = useState(() => value ?? defaultValue ?? '');
-  // Uncontrolled: the DOM is the source, and this fact is read from it.
-  const [domFilled, setDomFilled] = useState(() => defaultValue !== undefined && defaultValue !== '');
+  const given = value === undefined ? undefined : toDomText(value ?? '');
+  const [mountValue] = useState(() => given ?? defaultValue ?? '');
+  // Read from the DOM after every commit.
+  const [domFilled, setDomFilled] = useState(mountValue !== '');
+  const [seen, setSeen] = useState(given);
+  let filled = domFilled;
+  if (seen !== given) {
+    setSeen(given);
+    if (given !== undefined) {
+      filled = given !== '';
+      setDomFilled(filled);
+    }
+  }
+  useModeWarning(`<${componentName} value>`, given !== undefined);
   const [touchedState, setTouchedState] = useState(false);
   const [dirtyState, setDirtyState] = useState(false);
   const primary = useControlClaim(
@@ -104,14 +117,13 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
   const textBefore = useValueBeforeReset(elementRef, (element) => element.value);
   const participation = useFormParticipation({
     elementRef,
-    getValue: () => (controlled ? toDomText(value ?? '') : (elementRef.current?.value ?? '')),
+    getValue: () => elementRef.current?.value ?? mountValue,
     onReset: (event) => {
-      const next = controlled ? toDomText(mountValue) : (elementRef.current?.value ?? '');
+      const next = elementRef.current?.value ?? '';
       setTouchedState(false);
       setDirtyState(false);
       setDomFilled(next !== '');
-      const before = controlled ? toDomText(value ?? '') : textBefore(event);
-      if (next !== before) onValueChange?.(next, { reason: 'form-reset', event });
+      if (next !== textBefore(event)) onValueChange?.(next, { value: next, reason: 'form-reset', event });
     },
   });
 
@@ -120,7 +132,7 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
 
   const parts = getParts(
     {
-      value: controlled ? value : textOf(domFilled),
+      value: textOf(filled),
       id,
       ariaDescribedBy: props['aria-describedby'],
       name,
@@ -140,10 +152,20 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
 
   useControlReport(field, elementRef, primary, parts.control);
 
+  // The prop, written when it changed. The element has the value at mount already.
+  const written = useRef(given);
+  useIsomorphicLayoutEffect(() => {
+    if (written.current === given) return;
+    written.current = given;
+    const element = elementRef.current;
+    // An equal text is not written: that would move the caret.
+    if (given !== undefined && element && element.value !== given) element.value = given;
+  }, [given, elementRef]);
+
   // The DOM can change without an event (a ref write, the browser restoring text), so read it after every commit.
   useIsomorphicLayoutEffect(() => {
     const element = elementRef.current;
-    if (!controlled && element) setDomFilled(element.value !== '');
+    if (element) setDomFilled(element.value !== '');
   });
 
   const inField = field !== null;
@@ -172,12 +194,13 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
   const elementProps: Record<string, unknown> = {
     ...rootThemeAttrs,
     ...toReactProps(parts.root),
-    ...(controlled ? { value: toDomText(value ?? '') } : { defaultValue }),
+    // The start text, which a form reset restores.
+    defaultValue: given === undefined ? defaultValue : mountValue,
     onChange: (event: ChangeEvent<E>) => {
       const next = event.currentTarget.value;
       setDirtyState(true);
       setDomFilled(next !== '');
-      onValueChange?.(next, { reason: 'user', event: event.nativeEvent });
+      onValueChange?.(next, { value: next, reason: 'user', event: event.nativeEvent });
     },
     ...heardBlurProps,
     onFocus: (event: FocusEvent<E>) => {

@@ -2,7 +2,8 @@
 
 import { createContext, useContext, type Context } from 'react';
 import type { CheckboxGroupCheckboxFacts } from '@cocokits/machines/checkbox-group';
-import type { ChoiceControlChangeDetails } from './choice-control.types';
+import type { ReasonChangeEvent } from '@cocokits/shared';
+import type { ChoiceControlChangeReason } from './choice-control.types';
 
 /** What a CheckboxGroup gives the Checkboxes inside it. Internal: not public API. */
 export interface CheckboxGroupContextValue {
@@ -11,7 +12,7 @@ export interface CheckboxGroupContextValue {
   /** What every checkbox gets from the group: `name` and `disabled`. */
   readonly facts: CheckboxGroupCheckboxFacts;
   /** Adds or removes one value after a user change; reports through `onValueChange`. */
-  readonly toggle: (item: string, checked: boolean, details: ChoiceControlChangeDetails) => void;
+  readonly toggle: (item: string, checked: boolean, event: ReasonChangeEvent<ChoiceControlChangeReason>) => void;
   /** A checkbox tells the group that its owner form was submitted. */
   readonly submit: () => void;
   /** Restores the value the group had at mount after a reset of the owner form; once per reset event. */

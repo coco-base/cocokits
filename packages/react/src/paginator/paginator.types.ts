@@ -82,7 +82,7 @@ export interface PaginatorRootProps extends Omit<
   readonly children?: ReactNode | undefined;
   /**
    * The current page, 0-based. Setting it makes the page controlled. If you do not update it after
-   * `onPageIndexChange`, the old page stays.
+   * `onPageIndexChange`, the change still shows.
    *
    * @remarks
    * A value beyond the last page is kept as given: next and last cannot move, and nothing is changed for you.

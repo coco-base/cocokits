@@ -53,7 +53,7 @@ describe('Chip selectable', () => {
     expect(onSelectedChange.mock.calls).toEqual([[true], [false], [true]]);
   });
 
-  it('keeps the old state when the parent does not take the change', async () => {
+  it('shows a change at once over a `selected` the parent keeps', async () => {
     const user = userEvent.setup();
     const onSelectedChange = vi.fn();
     render(
@@ -63,7 +63,7 @@ describe('Chip selectable', () => {
     );
     await user.click(toggle());
     expect(onSelectedChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'user' }));
-    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
   });
 
   it('draws the check from the theme icon name, default check', () => {

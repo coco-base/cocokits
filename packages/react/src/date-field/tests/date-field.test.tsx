@@ -244,12 +244,12 @@ describe('DateField value', () => {
     expect(shown()).toEqual(['1', '2', '2027']);
   });
 
-  it('stays at the old value when a controlled parent keeps it', async () => {
+  it('shows a change at once over a value the parent keeps', async () => {
     const user = userEvent.setup();
     render(<Day value={new Date(2026, 11, 5)} onValueChange={() => undefined} />);
     await user.click(segment('day'));
     await user.keyboard('{ArrowUp}');
-    expect(shown()).toEqual(['12', '5', '2026']);
+    expect(shown()).toEqual(['12', '6', '2026']);
   });
 
   it('emits nothing for a value written from outside, and shows it', () => {
@@ -439,6 +439,19 @@ describe('DateField parts', () => {
     expect(root.getAttribute('role')).toBe('group');
     expect(root.querySelectorAll('.mine.cck-date-field__segment')).toHaveLength(5);
     expect(root.querySelector('[data-extra="year"]')?.textContent).toBe('2026');
+  });
+
+  it('types the segment the children function gets', () => {
+    render(
+      <DateField.Root aria-label="Day" locale="en-US" defaultValue="2026-12-05">
+        {(segment) => {
+          // @ts-expect-error a segment has no field `nope`
+          expect(segment.nope).toBeUndefined();
+          return segment.text;
+        }}
+      </DateField.Root>,
+    );
+    expect(group().textContent).toBe('12/5/2026');
   });
 
   it('always renders a span for a segment: a render prop is a type error', () => {

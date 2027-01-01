@@ -1,2 +1,3 @@
 export { Radio } from './radio';
-export type { RadioChangeDetails, RadioChangeReason, RadioProps, RadioRenderProps, RadioState } from './radio.types';
+export type { RadioChangeReason, RadioProps, RadioRenderProps, RadioState } from './radio.types';
+export type { SelectionChangeEvent } from '@cocokits/shared';

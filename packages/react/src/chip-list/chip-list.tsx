@@ -244,6 +244,14 @@ function ChipListImpl<T extends ChipListEntry = string>({
     setList(next, { reason: 'toggle', event });
   };
 
+  const getSelected = useCallback(
+    (chip: HTMLElement): boolean | undefined => {
+      const entry = list[getChipPosition(chip)];
+      return typeof entry === 'object' ? entry.selected : undefined;
+    },
+    [list],
+  );
+
   // Backspace or Delete on a chip removes it, only while it shows its remove button, and moves the focus to a
   // neighbour chip, else to the text box. The keys read the chips as rendered, in both modes.
   const onChipKeyDown = (chip: HTMLElement, event: KeyboardEvent<HTMLElement>): void => {
@@ -257,7 +265,7 @@ function ChipListImpl<T extends ChipListEntry = string>({
     commit(next, event.nativeEvent, 'remove');
   };
 
-  const link: ChipListLink = { disabled: parts.chipDisabled, remove, toggle, keyDown: onChipKeyDown };
+  const link: ChipListLink = { disabled: parts.chipDisabled, remove, toggle, getSelected, keyDown: onChipKeyDown };
 
   const suggestions = useChipListSuggestions<T>({
     list,
@@ -422,8 +430,8 @@ interface ChipListComponent {
  * text into chips, and `max` limits the values the user can add. A full list has no text
  * box until a chip is removed.
  *
- * Control the values with `value` and `onValueChange`, or set `defaultValue` and let the list keep them. A change
- * that you do not take is undone.
+ * Control the values with `value` and `onValueChange`, or set `defaultValue` and let the list keep them. A change of
+ * the user shows at once.
  *
  * It takes part in native forms. With `name`, `FormData` has one entry per chip, and `form` ties them to another
  * form. With `required`, the form does not submit while the list is empty. A form reset restores the start values.

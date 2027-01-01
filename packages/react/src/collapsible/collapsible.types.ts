@@ -39,7 +39,7 @@ export interface CollapsibleRootProps extends Omit<ComponentPropsWithRef<'div'>,
   readonly children?: ReactNode | undefined;
   /**
    * Whether the content is open. Setting it makes the collapsible controlled. If you do not update it after
-   * `onOpenChange`, the old value stays.
+   * `onOpenChange`, the change still shows.
    *
    * When not set, the collapsible keeps its own state, which starts as `defaultOpen`.
    *

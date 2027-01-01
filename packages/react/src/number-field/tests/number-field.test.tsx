@@ -336,14 +336,14 @@ describe('NumberField controlled and uncontrolled', () => {
     expect(spin().value).toBe('3');
   });
 
-  it('keeps the old number when a controlled parent does not take the change', async () => {
+  it('shows a change at once over a number the parent keeps', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<Field value={2} onValueChange={onValueChange} />);
     await user.click(spin());
     await user.keyboard('{ArrowUp}');
     expect(onValueChange).toHaveBeenCalledOnce();
-    expect(spin().value).toBe('2');
+    expect(spin().value).toBe('3');
   });
 
   it('shows a null value as empty and an outside write as it is, without a callback or a clamp', () => {

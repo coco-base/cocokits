@@ -166,7 +166,7 @@ function FileUploadRootImpl({
   const parts = getFileUploadProps(machineState, fieldContext);
   useControlReport(field, rootElement, primary, parts.control);
 
-  // Every commit: the native input holds the value (a pick the parent refused, a write by the parent, a reset).
+  // Every commit: the native input holds the value (a write by the parent, a reset).
   useIsomorphicLayoutEffect(() => {
     const input = inputRef.current;
     if (input === null || (written.current !== undefined && sameFiles(files, written.current))) return;
@@ -199,7 +199,7 @@ function FileUploadRootImpl({
       current.setFiles(result.value, { reason, event });
     }
     if (result.rejections.length > 0) current.onReject?.(result.rejections);
-    // A render, so a value the parent refused is written back into the input.
+    // A render, so the input holds the value again, also when the value did not change.
     setSyncs((count) => count + 1);
   }, []);
 

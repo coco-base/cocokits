@@ -93,10 +93,10 @@ describe('Tree events and binding', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('keeps the old selection of a controlled tree whose parent does not update it', async () => {
+  it('shows a selection at once over a value the parent keeps', async () => {
     const user = userEvent.setup();
     render(<Example selectionMode="single" value={['zeta']} onValueChange={() => undefined} />);
     await user.click(item('docs'));
-    expect(selectedKeys()).toEqual(['zeta']);
+    expect(selectedKeys()).toEqual(['docs']);
   });
 });

@@ -140,7 +140,7 @@ export interface TextareaProps extends Omit<
   readonly 'aria-describedby'?: string | undefined;
   /**
    * The text of the Textarea. Setting it makes the Textarea controlled, and `null` is an empty text. If you do not update
-   * it after `onValueChange`, the old text stays.
+   * it after `onValueChange`, the change still shows.
    *
    * When not set, the Textarea keeps its own text, which starts as `defaultValue`.
    */

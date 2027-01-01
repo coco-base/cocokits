@@ -94,7 +94,7 @@ export interface TreeRootProps<T = unknown> extends Omit<
   readonly selectionMode?: TreeSelectionMode | undefined;
   /**
    * The keys of the selected nodes. Setting it makes the selection controlled. If you do not update it after
-   * `onValueChange`, the old selection stays.
+   * `onValueChange`, the change still shows.
    *
    * When not set, the tree keeps its own selection, which starts as `defaultValue`.
    *
@@ -141,7 +141,7 @@ export interface TreeRootProps<T = unknown> extends Omit<
   readonly bubbleSelect?: boolean | undefined;
   /**
    * The keys of the open nodes. Setting it makes the open state controlled. If you do not update it after
-   * `onExpandedKeysChange`, the nodes stay as they are.
+   * `onExpandedKeysChange`, the change still shows.
    *
    * When not set, the tree keeps its own open nodes, which start as `defaultExpandedKeys`.
    *

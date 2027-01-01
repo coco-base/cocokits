@@ -162,7 +162,7 @@ describe('Select value and open state', () => {
     expect(valueText()).toBe('Pizza');
   });
 
-  it('keeps the value when the parent refuses the change', async () => {
+  it('shows a choice at once over a value the parent keeps', async () => {
     const user = userEvent.setup();
     render(
       <Dishes value="Cake" onValueChange={() => undefined}>
@@ -172,7 +172,7 @@ describe('Select value and open state', () => {
     );
     await user.click(trigger());
     await user.click(await screen.findByRole('option', { name: 'Pizza' }));
-    expect(valueText()).toBe('Cake');
+    expect(valueText()).toBe('Pizza');
   });
 
   it('is uncontrolled with defaultValue and reports a change of the controlled mode in development', () => {

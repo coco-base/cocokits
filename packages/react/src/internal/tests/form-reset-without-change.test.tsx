@@ -37,6 +37,7 @@ describe.each(dateTimeRows)('a form reset of the $name', (row) => {
     host.onValueChange.mockClear();
     await host.resetForm();
     expect(host.onValueChange).toHaveBeenCalledExactlyOnceWith(row.first(), {
+      value: row.first(),
       reason: 'form-reset',
       event: expect.objectContaining({ type: 'reset' }) as unknown,
     });

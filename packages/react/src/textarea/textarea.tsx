@@ -76,8 +76,8 @@ interface TextareaComponent {
  * It is a native form control. `FormData`, the native checks, the `form` prop and a disabled `fieldset` work. It
  * works with react-hook-form `register()` and `Controller`.
  *
- * Control the text with `value` and `onValueChange`, or set `defaultValue` and let the DOM keep it. A change that
- * you do not take is undone.
+ * Control the text with `value` and `onValueChange`, or set `defaultValue` and let the DOM keep it. A change of
+ * the user shows at once.
  *
  * Enter adds a line break and never submits the form. A line break written as CR or CRLF shows as LF, as in the
  * native element, and the DOM is not written again for it.

@@ -99,7 +99,7 @@ describe('DatePicker value', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
-  it('keeps the old value of a controlled picker that does not update it', async () => {
+  it('shows a pick at once over a value the parent keeps', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<Picker value="2026-12-05" onValueChange={onValueChange} />);
@@ -107,7 +107,7 @@ describe('DatePicker value', () => {
     await user.click(dayButton('2026-12-10'));
     expect(onValueChange).toHaveBeenCalledTimes(1);
     await frames();
-    expect(hiddenInputs()[0]?.value).toBe('2026-12-05');
+    expect(hiddenInputs()[0]?.value).toBe('2026-12-10');
   });
 
   it('reports the value before the open state in the close-on-select case', async () => {
@@ -163,13 +163,13 @@ describe('DatePicker open state', () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
-  it('keeps a controlled open state until the parent writes it', async () => {
+  it('opens at once over an `open` the parent keeps', async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     render(<Picker open={false} onOpenChange={onOpenChange} />);
     await user.click(trigger());
     expect(onOpenChange).toHaveBeenCalledTimes(1);
-    expect(content()).toBeNull();
+    expect(content()).not.toBeNull();
   });
 
   it('refuses a close with cancel()', async () => {

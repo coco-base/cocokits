@@ -113,8 +113,13 @@ describe('TimePicker onOptionSelected', () => {
     expect(names(log)).toEqual(reports);
   });
 
-  it('comes once per choice, also when the parent keeps the list open', async () => {
-    const { user, log } = setup({ open: true });
+  it('comes once per choice, also when the parent cancels the close', async () => {
+    const { user, log } = setup({
+      open: true,
+      onOpenChange: (_open, details) => {
+        details.cancel();
+      },
+    });
     await user.click(screen.getByRole('option', { name: '9:30 AM' }));
     await user.click(screen.getByRole('option', { name: '9:30 AM' }));
     expect(chosen(log)).toEqual([

@@ -147,12 +147,12 @@ describe('Tabs value', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
-  it('is controlled: the callback fires and the parent decides', async () => {
+  it('shows a change at once over a value the parent keeps, and follows a new one', async () => {
     const onValueChange = vi.fn();
     const { rerender } = render(<Example value="account" onValueChange={onValueChange} />);
     await userEvent.click(tab('Password'));
     expect(onValueChange).toHaveBeenCalledWith('password', expect.objectContaining({ reason: 'user' }));
-    expect(selectedTabs()).toEqual(['Account']);
+    expect(selectedTabs()).toEqual(['Password']);
     rerender(<Example value="notifications" onValueChange={onValueChange} />);
     expect(selectedTabs()).toEqual(['Notifications']);
     expect(onValueChange).toHaveBeenCalledTimes(1);

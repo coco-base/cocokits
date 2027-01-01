@@ -145,7 +145,7 @@ describe('Accordion multiple mode', () => {
 });
 
 describe('Accordion controlled and uncontrolled', () => {
-  it('is controlled with value: the parent decides, and a parent write reports nothing', async () => {
+  it('shows a change at once over a value the parent keeps, and a parent write reports nothing', async () => {
     const onValueChange = vi.fn();
     function Controlled(): ReactElement {
       const [value, setValue] = useState('shipping');
@@ -164,8 +164,7 @@ describe('Accordion controlled and uncontrolled', () => {
     }
     render(<Controlled />);
     await userEvent.click(trigger('Returns'));
-    // The parent did not accept the change.
-    expect(openNames()).toEqual(['Shipping']);
+    expect(openNames()).toEqual(['Returns']);
     expect(onValueChange).toHaveBeenCalledWith('returns', expect.anything());
     onValueChange.mockClear();
     await userEvent.click(screen.getByRole('button', { name: 'set' }));
@@ -178,12 +177,12 @@ describe('Accordion controlled and uncontrolled', () => {
     expect(openNames()).toEqual([]);
   });
 
-  it('is controlled with an array in multiple mode', async () => {
+  it('shows a change at once over an array the parent keeps in multiple mode', async () => {
     const onValueChange = vi.fn();
     render(<Example type="multiple" value={['shipping']} onValueChange={onValueChange} />);
     await userEvent.click(trigger('Returns'));
     expect(onValueChange).toHaveBeenCalledWith(['shipping', 'returns'], expect.anything());
-    expect(openNames()).toEqual(['Shipping']);
+    expect(openNames()).toEqual(['Shipping', 'Returns']);
   });
 
   it('warns when value switches between controlled and uncontrolled', () => {

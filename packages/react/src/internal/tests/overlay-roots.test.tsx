@@ -164,7 +164,10 @@ describe.each([[], ['closed']].map((modes) => ({ modes })))('one Tab out of an o
     ['Menu', 'end', 'after'],
     ['Menu', 'start', 'Open'],
   ])('%s asks to close once over the %s guard', async (name, side, to) => {
-    const asked = vi.fn();
+    // The overlay stays open, so the next move of the focus asks again.
+    const asked = vi.fn((_open: boolean, details: { cancel: () => void }) => {
+      details.cancel();
+    });
     const outside = vi.fn();
     const root = show(
       modes as ShadowRootMode[],

@@ -96,7 +96,7 @@ const LOCKS: readonly LockRow[] = [
 ];
 
 describe('TimePicker closed by a lock', () => {
-  const onOpenChange = vi.fn<(open: boolean) => void>();
+  const onOpenChange = vi.fn<NonNullable<TimePickerRootProps['onOpenChange']>>();
   const reports = (): boolean[] => onOpenChange.mock.calls.map(([open]) => open);
   const list = (): HTMLElement | null => screen.queryByRole('listbox');
   const view = (row: LockRow | null, props: Partial<TimePickerRootProps> = {}): ReactElement => {
@@ -122,7 +122,7 @@ describe('TimePicker closed by a lock', () => {
   };
 
   beforeEach(() => {
-    onOpenChange.mockClear();
+    onOpenChange.mockReset();
   });
 
   it.each(LOCKS)('reports nothing, and only the next opening by the user: $lock by $by', async (row) => {
@@ -241,21 +241,25 @@ describe('TimePicker closed by a lock', () => {
     expect(reports()).toEqual(reported);
   });
 
-  it('opens no list without options after the parent ignored an opening', async () => {
+  it('opens no list without options after the user opened it over a false `open`', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const user = userEvent.setup();
     const { rerender } = render(view(null, { options: NINE, open: false }));
     await user.click(trigger());
-    expect(list()).toBeNull();
+    expect(list()).not.toBeNull();
     expect(reports()).toEqual([true]);
     rerender(view(null, { options: [], open: false }));
+    expect(list()).toBeNull();
     rerender(view(null, { options: [], open: true }));
     expect(list()).toBeNull();
     expect(reports()).toEqual([true]);
   });
 
-  it('reports each close that the parent ignores, also with no option to highlight', async () => {
+  it('reports each close that the parent cancels, also with no option to highlight', async () => {
     const user = userEvent.setup();
+    onOpenChange.mockImplementation((_, details) => {
+      details.cancel();
+    });
     render(view(null, { options: NINE, optionConfig: () => ({ disabled: true }), open: true }));
     trigger().focus();
     await user.keyboard('{Escape}');

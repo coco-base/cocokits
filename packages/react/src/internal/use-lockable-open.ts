@@ -26,14 +26,14 @@ export interface LockableOpenOptions {
 export type SetLockableOpen<D> = (open: boolean, details: PlainDetails<D>) => boolean;
 
 /**
- * The open state of an overlay that a lock closes, controlled or not. It never shows while locked, and a lock closes
+ * The open state of an overlay that a lock closes. It never shows while locked, and a lock closes
  * it without a report, because no user caused it. After the lock only a controlled `open` that is still `true` shows
  * it again.
  *
  * @typeParam D - The details `onOpenChange` receives.
  * @param props - The open props.
  * @param options - The name and the lock.
- * @returns The open state, its setter, and a quiet setter that changes an uncontrolled state without a report.
+ * @returns The open state, its setter, and a quiet setter without a report, which keeps a shown `open` of the parent.
  */
 export function useLockableOpen<D>(
   props: OpenProps<D>,

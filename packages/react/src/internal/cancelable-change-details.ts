@@ -18,16 +18,14 @@ export interface CancelableChangeDetails<Reason extends string> extends ReasonCh
  * The details of a change that cannot be refused, such as a close because the focus left: `cancel()` has no effect.
  *
  * @param details - The cancelable details.
- * @returns The same reason and event, with a `cancel()` that does nothing.
+ * @returns The same details, with a `cancel()` that does nothing.
  */
-export function uncancelable<Reason extends string>(
-  details: CancelableChangeDetails<Reason>,
-): CancelableChangeDetails<Reason> {
-  return { reason: details.reason, event: details.event, cancel: () => undefined, isCanceled: false };
+export function uncancelable<D extends CancelableChangeDetails<string>>(details: D): D {
+  return { ...details, cancel: () => undefined, isCanceled: false };
 }
 
-/** The details a caller passes: the same without the two members the state adds. */
-export type PlainDetails<D> = D extends { cancel: unknown } ? Omit<D, 'cancel' | 'isCanceled'> : D;
+/** The details a caller passes: the same without the members the state adds. */
+export type PlainDetails<D> = D extends object ? Omit<D, 'value' | 'cancel' | 'isCanceled'> : D;
 
 /**
  * Adds `cancel()` and `isCanceled` to the details.

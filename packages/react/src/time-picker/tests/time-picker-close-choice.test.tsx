@@ -245,22 +245,33 @@ describe('TimePicker choice', () => {
   );
 });
 
-describe('TimePicker with a parent that keeps the list open', () => {
+describe('TimePicker with a parent that cancels each close', () => {
   it('has a highlighted option again after a close and after a choice', async () => {
-    const host = renderPicker({ value: at(10, 0), props: { open: true } });
+    const opens: boolean[] = [];
+    const host = renderPicker({
+      value: at(10, 0),
+      props: {
+        open: true,
+        onOpenChange: (next, details) => {
+          opens.push(next);
+          details.cancel();
+        },
+      },
+    });
     await listShown();
     act(() => {
       trigger().focus();
     });
     await host.user.keyboard('{ArrowDown}{Escape}');
     expect(screen.getByRole('listbox')).toBeTruthy();
-    expect(activeText()).toBe('10:00 AM');
-    await host.user.keyboard('{ArrowDown}{Enter}');
+    // A canceled close leaves the highlight as it is.
+    expect(activeText()).toBe('10:30 AM');
+    await host.user.keyboard('{Enter}');
     expect(host.value()).toEqual(at(10, 30));
     expect(activeText()).toBe('10:30 AM');
     // The next Enter chooses again: it does not only ask for a close.
     await host.user.keyboard('{ArrowDown}{Enter}');
     expect(host.value()).toEqual(at(11, 0));
-    expect(host.opens).toEqual([false, false, false]);
+    expect(opens).toEqual([false, false, false]);
   });
 });

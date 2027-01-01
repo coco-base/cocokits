@@ -60,7 +60,7 @@ export interface ChipProps extends Omit<ComponentPropsWithRef<'div'>, 'children'
    *
    * @remarks
    * The content is then a toggle `<button>` with `aria-pressed`, and a check shows while selected. If you do not
-   * update it after `onSelectedChange`, the old state stays.
+   * update it after `onSelectedChange`, the change still shows.
    *
    * @cckSemantic chip.selected
    */

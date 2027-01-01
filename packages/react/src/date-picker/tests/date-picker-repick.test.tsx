@@ -125,18 +125,18 @@ describe.each([
   });
 });
 
-describe('DateRangePicker, a parent that refuses another range', () => {
-  it('keeps the display as it was', async () => {
+describe('DateRangePicker, another range over one the parent keeps', () => {
+  it('shows the new range', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn<Change>();
     render(<KeepsObjects onValueChange={onValueChange} />);
     await clear(user, ['month', 'day', 'year'], 'Start date');
     await pick(user, '2026-03-17', '2026-03-20');
     expect(ymd(must(onValueChange.mock.calls[0]?.[0]).start)).toBe('2026-03-17');
-    expect(shown()).toEqual([...EMPTY, '3', '12', '2026']);
+    expect(shown()).toEqual(['3', '17', '2026', '3', '20', '2026']);
   });
 
-  it('fills the field with a later pick of the range that is the value', async () => {
+  it('shows a later pick of the range that the parent keeps', async () => {
     const user = userEvent.setup();
     render(<KeepsObjects onValueChange={vi.fn()} />);
     await clear(user, ['month', 'day', 'year'], 'Start date');

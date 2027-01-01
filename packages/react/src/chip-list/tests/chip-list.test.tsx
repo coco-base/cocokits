@@ -200,15 +200,15 @@ describe('ChipList value and change', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
-  it('keeps showing the parent value when the parent ignores a change', async () => {
+  it('shows a change at once over a value the parent keeps', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<ChipList aria-label="Toppings" value={['A']} onValueChange={onValueChange} />);
     await user.type(textbox(), 'B{Enter}');
     expect(onValueChange).toHaveBeenCalledTimes(1);
-    expect(chipTexts()).toEqual(['A']);
+    expect(chipTexts()).toEqual(['A', 'B']);
     await user.click(removeOf('A'));
-    expect(chipTexts()).toEqual(['A']);
+    expect(chipTexts()).toEqual(['B']);
   });
 
   it('shows a parent value with duplicates and empty texts as given', () => {

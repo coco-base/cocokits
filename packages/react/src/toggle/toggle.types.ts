@@ -39,7 +39,7 @@ export interface ToggleProps extends Omit<
    * state, which starts as `defaultPressed`.
    *
    * @remarks
-   * If you do not update it after `onPressedChange`, the old state stays. Inside a `ToggleGroup` it does nothing:
+   * If you do not update it after `onPressedChange`, the change still shows. Inside a `ToggleGroup` it does nothing:
    * the group holds the state.
    *
    * @cckSemantic toggle.pressed
@@ -57,7 +57,7 @@ export interface ToggleProps extends Omit<
   /**
    * Called after the user presses or releases the Toggle, with the new state and a details object with the `reason`
    * and the `event`. It is never called when you change `pressed` yourself. To refuse a change, call
-   * `preventDefault()` in your `onClick`, or do not update a controlled `pressed`.
+   * `preventDefault()` in your `onClick`.
    *
    * @example
    * const [bold, setBold] = useState(false);

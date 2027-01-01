@@ -74,7 +74,7 @@ describe('Switch', () => {
     ]);
   });
 
-  it('restores a change the controlling parent rejects', async () => {
+  it('shows a change at once over a `checked` the parent keeps', async () => {
     const onCheckedChange = vi.fn();
     render(
       <Switch checked={false} onCheckedChange={onCheckedChange}>
@@ -83,7 +83,7 @@ describe('Switch', () => {
     );
     await userEvent.click(toggle());
     expect(onCheckedChange).toHaveBeenCalledTimes(1);
-    expect(toggle().checked).toBe(false);
+    expect(toggle().checked).toBe(true);
   });
 
   it.each([

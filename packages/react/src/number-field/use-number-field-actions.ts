@@ -72,7 +72,7 @@ export function useNumberFieldActions(options: NumberFieldActionOptions): Number
       pending.current = { value };
       markDirty();
       setValue(value, { reason, event });
-      // A parent that refuses the change causes no render of its own; this one drops the pending number.
+      // A change that the parent undoes may cause no render of its own; this one drops the pending number.
       render();
     };
 

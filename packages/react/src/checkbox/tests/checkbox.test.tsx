@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { checkboxAnatomy } from '@cocokits/machines/checkbox';
 import { defineThemeConfig } from '@cocokits/shared';
 import { ThemeProvider } from '@cocokits/react-core';
-import { Checkbox, type CheckboxChangeDetails } from '../index';
+import { Checkbox, type CheckChangeEvent, type CheckboxChangeReason } from '../index';
 import { isSet, must, nextFrame, strict } from '../../internal/tests/choice-fixtures';
 import { box, rootOf } from './fixtures';
 
@@ -16,13 +16,17 @@ afterEach(() => {
 });
 
 /** A controlled checkbox whose parent accepts the change. */
-function Accepting({ onEvent }: { readonly onEvent: (value: boolean, details: CheckboxChangeDetails) => void }) {
+function Accepting({
+  onEvent,
+}: {
+  readonly onEvent: (value: boolean, event: CheckChangeEvent<CheckboxChangeReason>) => void;
+}) {
   const [checked, setChecked] = useState(false);
   return (
     <Checkbox
       checked={checked}
-      onCheckedChange={(value, details) => {
-        onEvent(value, details);
+      onCheckedChange={(value, event) => {
+        onEvent(value, event);
         setChecked(value);
       }}
     >
@@ -157,7 +161,11 @@ describe('Checkbox change callback', () => {
     expect(isSet(rootOf(), 'data-checked')).toBe(true);
     expect(isSet(rootOf(), 'data-dirty')).toBe(true);
     expect(onCheckedChange).toHaveBeenCalledTimes(1);
-    expect(onCheckedChange).toHaveBeenLastCalledWith(true, { reason: 'user', event: expect.any(Event) as Event });
+    expect(onCheckedChange).toHaveBeenLastCalledWith(true, {
+      value: true,
+      reason: 'user',
+      event: expect.any(Event) as Event,
+    });
     expect((onCheckedChange.mock.calls[0] as [boolean, { event: Event }])[1].event.type).toBe('change');
     await user.click(must(document.querySelector('label')));
     expect(box().checked).toBe(false);
@@ -202,7 +210,7 @@ describe('Checkbox change callback', () => {
     expect(onCheckedChange).not.toHaveBeenCalled();
   });
 
-  it('restores a change the controlling parent rejects and keeps FormData', async () => {
+  it('shows a change at once over a `checked` the parent keeps, also in FormData', async () => {
     const onCheckedChange = vi.fn();
     render(
       <form data-testid="form">
@@ -213,9 +221,9 @@ describe('Checkbox change callback', () => {
     );
     await userEvent.click(box());
     expect(onCheckedChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'user' }));
-    expect(box().checked).toBe(false);
-    expect(isSet(rootOf(), 'data-checked')).toBe(false);
-    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).has('a')).toBe(false);
+    expect(box().checked).toBe(true);
+    expect(isSet(rootOf(), 'data-checked')).toBe(true);
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).has('a')).toBe(true);
   });
 
   it('treats a null checked as the controlled unchecked value and does not echo it', () => {

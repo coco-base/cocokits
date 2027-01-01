@@ -92,7 +92,7 @@ export interface SegmentedFieldBaseProps extends Omit<ComponentPropsWithRef<'div
    * The value: a `Date`, an ISO text, or `null` for an empty field. Setting it makes the field controlled.
    *
    * @remarks
-   * If you do not update it after `onValueChange`, the old value stays. A half-filled field keeps the last value, or
+   * If you do not update it after `onValueChange`, the change still shows. A half-filled field keeps the last value, or
    * holds `null` when it had none. Clearing every segment gives `null`. With `required`, a native submit is blocked
    * while the value is `null`.
    *

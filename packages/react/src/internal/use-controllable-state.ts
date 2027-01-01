@@ -7,14 +7,21 @@ import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 
 /** What {@link useControllableState} needs. */
 export interface ControllableStateOptions<T, D> {
-  /** The controlled value; `undefined` leaves the state uncontrolled. */
+  /** The value the parent passes; `undefined` when it passes none. */
   readonly value: T | undefined;
-  /** The start value of an uncontrolled state, read once. */
+  /** The start value when the parent passes no `value`, read once. */
   readonly defaultValue: T;
-  /** Called from the setter when the value changes, also when the parent may refuse the change. */
-  readonly onChange: ((value: T, details: D) => void) | undefined;
+  /** Called from the setter when the value changes. The event holds the new value too. */
+  readonly onChange: ((value: T, event: D & { readonly value: T }) => void) | undefined;
   /** The prop name used in the development warning. */
   readonly name: string;
+  /**
+   * Whether two values of the parent are the same, so that the second one is no write. A model with a date compares
+   * the time, because a parent often passes a new `Date` on every render.
+   *
+   * @defaultValue Object.is
+   */
+  readonly isSameValue?: ((a: Exclude<T, undefined>, b: Exclude<T, undefined>) => boolean) | undefined;
   /**
    * Gives `onChange` details with `cancel()` and `isCanceled`, so `D` must be `CancelableChangeDetails`. A canceled
    * change leaves the state as it was.
@@ -25,58 +32,96 @@ export interface ControllableStateOptions<T, D> {
 }
 
 /**
- * One source of truth for a prop that is controlled or uncontrolled. The setter is stable, changes the inner
- * state only when uncontrolled, and reports through `onChange` only when the value differs from the current
- * one, so a controlled parent that does not update the prop keeps the old value. The setter says whether the
- * change was accepted: `false` only when `onChange` canceled it.
+ * Warns in development when a prop switches between controlled and uncontrolled.
  *
- * @param options - The prop, its default and the change callback.
- * @returns The current value, the setter, and a quiet setter that changes an uncontrolled state without calling
- * `onChange`, for a change the parent itself caused.
+ * @param name - The prop name used in the warning.
+ * @param controlled - Whether the parent passes the prop now.
  */
-export function useControllableState<T, D>(
-  options: ControllableStateOptions<T, D>,
-): readonly [T, (next: T, details: PlainDetails<D>) => boolean, (next: T) => void] {
-  const controlled = options.value !== undefined;
-  const [inner, setInner] = useState(options.defaultValue);
-  const current = controlled ? (options.value as T) : inner;
-
-  // Read by the setter, which handlers and listeners created once call.
-  const latest = useRef({ controlled, current, onChange: options.onChange, cancelable: options.cancelable });
-  useIsomorphicLayoutEffect(() => {
-    latest.current = { controlled, current, onChange: options.onChange, cancelable: options.cancelable };
-  });
-
+export function useModeWarning(name: string, controlled: boolean): void {
   const initiallyControlled = useRef(controlled);
   useIsomorphicLayoutEffect(() => {
     if (isDevelopment() && initiallyControlled.current !== controlled) {
       console.error(
-        `CocoKits: ${options.name} changed from ${initiallyControlled.current ? 'controlled' : 'uncontrolled'} to ${controlled ? 'controlled' : 'uncontrolled'}. Pick one for the lifetime of the component.`,
+        `CocoKits: ${name} changed from ${initiallyControlled.current ? 'controlled' : 'uncontrolled'} to ${controlled ? 'controlled' : 'uncontrolled'}. Pick one for the lifetime of the component.`,
       );
       initiallyControlled.current = controlled;
     }
-  }, [controlled, options.name]);
+  }, [controlled, name]);
+}
 
-  const set = useCallback((next: T, details: PlainDetails<D>): boolean => {
-    const state = latest.current;
-    if (Object.is(next, state.current)) return true;
-    const given = (state.cancelable ? makeCancelable(details as never) : details) as D;
-    state.onChange?.(next, given);
-    if (state.cancelable && (given as { isCanceled?: boolean }).isCanceled === true) return false;
-    if (!state.controlled) {
-      // A second request before the next render compares with this one.
-      state.current = next;
-      setInner(next);
+/**
+ * The state of a prop that the parent can pass. The state always holds the shown value. The setter changes it at once
+ * and reports through `onChange`, only when the value differs from the current one. A value of the parent replaces the
+ * state only when it changed since the last value the parent passed, and it is never reported.
+ *
+ * The setter is stable. It says whether the change was accepted: `false` only when `onChange` canceled it.
+ *
+ * @param options - The prop, its default and the change callback.
+ * @returns The current value, the setter, and a quiet setter for a change no user made: it does not call `onChange`,
+ * and it keeps a shown value that the parent passes.
+ */
+export function useControllableState<T, D>(
+  options: ControllableStateOptions<T, D>,
+): readonly [T, (next: T, details: PlainDetails<D>) => boolean, (next: T) => void] {
+  const { value: given, onChange, name, cancelable, isSameValue = Object.is } = options;
+  const isSame = (a: T | undefined, b: T | undefined): boolean =>
+    a === undefined || b === undefined ? a === b : isSameValue(a as Exclude<T, undefined>, b as Exclude<T, undefined>);
+
+  const controlled = given !== undefined;
+  // `null` is a value of the parent too, so it does not give way to the default.
+  const [state, setState] = useState<T>(() => (controlled ? given : options.defaultValue));
+  const [seen, setSeen] = useState<T | undefined>(() => given);
+  let current = state;
+  if (!isSame(seen, given)) {
+    setSeen(() => given);
+    if (controlled) {
+      current = given;
+      setState(() => given);
     }
-    return true;
+  }
+  useModeWarning(name, controlled);
+
+  // Read by the setters, which handlers and listeners created once call.
+  const latest = useRef({ current, given, onChange, cancelable });
+  useIsomorphicLayoutEffect(() => {
+    latest.current = { current, given, onChange, cancelable };
+  });
+
+  // Written to the ref too: a second request before the next render compares with this value.
+  const apply = useCallback((next: T): void => {
+    latest.current.current = next;
+    setState(() => next);
   }, []);
 
-  const setQuietly = useCallback((next: T): void => {
-    const state = latest.current;
-    if (state.controlled) return;
-    state.current = next;
-    setInner(next);
-  }, []);
+  const set = useCallback(
+    (next: T, details: PlainDetails<D>): boolean => {
+      const before = latest.current;
+      const old = before.current;
+      if (Object.is(next, old)) return true;
+      const event = { ...details, value: next };
+      if (!before.cancelable) {
+        // Before the report, so a value that the parent writes in the handler stays.
+        apply(next);
+        before.onChange?.(next, event as unknown as D & { readonly value: T });
+        return true;
+      }
+      const request = makeCancelable(event as never) as { readonly isCanceled: boolean };
+      before.onChange?.(next, request as unknown as D & { readonly value: T });
+      if (request.isCanceled) return false;
+      // The parent may have written another value in the handler.
+      if (Object.is(latest.current.current, old)) apply(next);
+      return true;
+    },
+    [apply],
+  );
+
+  const setQuietly = useCallback(
+    (next: T): void => {
+      const now = latest.current;
+      if (now.given === undefined || !Object.is(now.given, now.current)) apply(next);
+    },
+    [apply],
+  );
 
   return [current, set, setQuietly];
 }

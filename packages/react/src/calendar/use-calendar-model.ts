@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useId, useMemo, useState, type HTMLAttributes } from 'react';
-import { coerceDate, type DateRange } from '@cocokits/cdk/date';
+import { coerceDate, isSameDateValue, type DateRange } from '@cocokits/cdk/date';
 import {
   getCalendarProps,
   getInitialFocusedDate,
@@ -129,6 +129,7 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
       if (next !== null) (onValueChange as ValueHandler | undefined)?.(next, details);
     },
     name: '<Calendar.Root value>',
+    isSameValue: isSameDateValue,
   });
   // Unset until the user moves the focused date.
   const [rawFocus, setFocusedDate] = useControllableState<Date | undefined, CalendarChangeDetails>({
@@ -138,6 +139,7 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
       if (next !== undefined) onFocusedValueChange?.(next, details);
     },
     name: '<Calendar.Root focusedValue>',
+    isSameValue: isSameDateValue,
   });
   const [view, setView] = useControllableState<CalendarView, CalendarChangeDetails>({
     value: viewProp,

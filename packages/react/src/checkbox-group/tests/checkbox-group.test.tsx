@@ -76,9 +76,28 @@ describe('CheckboxGroup value', () => {
     expect(box('Onion').checked).toBe(true);
   });
 
-  it('is controlled by value and keeps the old list when the parent refuses', async () => {
+  it('shows a change at once over a list the parent keeps', async () => {
     const user = userEvent.setup();
     render(<Pizza value={['olives']} onValueChange={() => undefined} />);
+    await user.click(box('Cheese'));
+    expect(box('Cheese').checked).toBe(true);
+    expect(box('Olives').checked).toBe(true);
+  });
+
+  it('shows the list that the parent writes back in the handler', async () => {
+    const user = userEvent.setup();
+    function Parent(): ReactElement {
+      const [value, setValue] = useState<readonly string[]>(['olives']);
+      return (
+        <Pizza
+          value={value}
+          onValueChange={() => {
+            setValue((old) => [...old]);
+          }}
+        />
+      );
+    }
+    render(<Parent />);
     await user.click(box('Cheese'));
     expect(box('Cheese').checked).toBe(false);
     expect(box('Olives').checked).toBe(true);

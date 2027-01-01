@@ -82,7 +82,7 @@ export interface ChipListProps<T extends ChipListEntry = string> extends Omit<
    * When not set, the list keeps its own entries, which start as `defaultValue`.
    *
    * @remarks
-   * If you do not update it after `onValueChange`, the old entries stay.
+   * If you do not update it after `onValueChange`, the change still shows.
    *
    * @cckSemantic chip-list.value
    * @defaultValue []

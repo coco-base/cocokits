@@ -11,7 +11,7 @@ import {
   type ReactElement,
   type Ref,
 } from 'react';
-import { coerceDate } from '@cocokits/cdk/date';
+import { coerceDate, isSameDateValue } from '@cocokits/cdk/date';
 import { connectSegmentInput, createFocusVisit } from '@cocokits/cdk/focus';
 import {
   completesSegment,
@@ -187,8 +187,6 @@ function useBlockedSubmit(time: number | undefined): readonly [boolean, (blocked
 const withFocus = (state: SegmentedFieldState, focused: boolean): SegmentedFieldState =>
   focused ? state : { ...state, focused: null };
 
-const sameTime = (a: Date | null, b: Date | null): boolean => a?.getTime() === b?.getTime();
-
 /**
  * Runs the engine of a segmented field in React: the value, the form participation, the focus and the touched
  * facts. A block gives its anatomy and units and renders the root, the segments and the hidden input from the handle.
@@ -205,7 +203,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     defaultValue,
     onValueChange,
     form,
-    isSameValue = sameTime,
+    isSameValue = isSameDateValue,
     onEdge,
     onKeyDown,
     onFocus,
@@ -226,6 +224,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     defaultValue: mountValue,
     onChange: onValueChange,
     name: `${componentName} value`,
+    isSameValue: isSameDateValue,
   });
   const [touchedState, setTouchedState] = useState(false);
   const [dirtyState, setDirtyState] = useState(false);
@@ -273,7 +272,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   const layout = `${context.locale}|${context.units.join()}|${String(context.hourCycle)}`;
   const [held, setHeld] = useState(() => ({ layout, state: createSegmentedFieldState(context) }));
   let { state } = held;
-  // A value written from outside, a value the parent kept, or a new layout: the segments show the value again.
+  // A value written from outside, or a new layout: the segments show the value again.
   if (held.layout !== layout || !isSameValue(state.value, value)) {
     state = segmentedFieldReducer<R>(state, { type: 'VALUE.SYNC', value }, context).state;
     setHeld({ layout, state });

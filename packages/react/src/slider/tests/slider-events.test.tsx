@@ -232,7 +232,7 @@ describe('Slider native input', () => {
 });
 
 describe('Slider controlled and uncontrolled', () => {
-  it('a write from outside emits nothing, and the next user change emits the normalised value', async () => {
+  it('a write from outside emits nothing, and the next user change shows and emits the normalised value', async () => {
     const onValueChange = vi.fn();
     const { rerender } = render(<One value={20} onValueChange={onValueChange} />);
     rerender(<One value={30} onValueChange={onValueChange} />);
@@ -242,7 +242,7 @@ describe('Slider controlled and uncontrolled', () => {
     await user.tab();
     await user.keyboard('{ArrowRight}');
     expect(onValueChange).toHaveBeenCalledWith(31, expect.anything());
-    expect(values()).toEqual(['30']);
+    expect(values()).toEqual(['31']);
   });
 
   it('follows a parent that sets the value from the callback', async () => {

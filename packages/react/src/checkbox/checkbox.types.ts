@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
+import type { CheckChangeEvent } from '@cocokits/shared';
 import type { RenderProp } from '../internal/render-element';
 import type {
   ChoiceControlBaseProps,
-  ChoiceControlChangeDetails,
   ChoiceControlChangeReason,
   ChoiceControlState,
   ChoiceRootProps,
@@ -10,9 +10,6 @@ import type {
 
 /** Why the checked value of a Checkbox changed. */
 export type CheckboxChangeReason = ChoiceControlChangeReason;
-
-/** What `onCheckedChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type CheckboxChangeDetails = ChoiceControlChangeDetails;
 
 /**
  * The state of the Checkbox that the function form of `render` receives. It holds the checked value, the mixed
@@ -47,14 +44,14 @@ export interface CheckboxProps extends ChoiceControlBaseProps<CheckboxState> {
    * @defaultValue false
    */
   readonly indeterminate?: boolean | undefined;
-  // The text comes from `ChoiceBaseProps`. This block names the details type and gives an example of this control.
+  // The text comes from `ChoiceBaseProps`. This block names the event type and gives an example of this control.
   /**
    * @example
    * const [accepted, setAccepted] = useState(false);
    * <Checkbox
    *   checked={accepted}
-   *   onCheckedChange={(checked, details) => {
-   *     if (details.reason === 'user') setAccepted(checked);
+   *   onCheckedChange={(checked, event) => {
+   *     if (event.reason === 'user') setAccepted(checked);
    *   }}
    * >
    *   Accept the terms
@@ -62,7 +59,7 @@ export interface CheckboxProps extends ChoiceControlBaseProps<CheckboxState> {
    * @cckSemantic *.checkedChange
    * @cckParity The change callback of this component.
    */
-  readonly onCheckedChange?: ((checked: boolean, details: CheckboxChangeDetails) => void) | undefined;
+  readonly onCheckedChange?: ((checked: boolean, event: CheckChangeEvent<CheckboxChangeReason>) => void) | undefined;
   // The text comes from `ChoiceBaseProps`; this line only names the render props and state of this control.
   readonly render?: RenderProp<CheckboxRenderProps, CheckboxState> | undefined;
 }

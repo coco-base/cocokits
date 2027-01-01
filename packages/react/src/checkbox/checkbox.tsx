@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactElement } from 'react';
 import { toReactProps, useThemeAttrs } from '@cocokits/react-core';
 import { checkboxAnatomy, getCheckboxProps } from '@cocokits/machines/checkbox';
 import { useCheckboxGroupContext } from '../internal/checkbox-group-context';
-import type { ChoiceControlChangeDetails, ChoiceRootProps } from '../internal/choice-control.types';
+import type { ChoiceRootProps } from '../internal/choice-control.types';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderChoiceRoot } from '../internal/render-choice-root';
 import { useMergedRef } from '../internal/use-merged-ref';
@@ -50,8 +50,8 @@ function CheckboxImpl({
         ? {
             checked: group.value.includes(itemValue),
             defaultChecked: undefined,
-            onCheckedChange: (next: boolean, details: ChoiceControlChangeDetails) => {
-              group.toggle(itemValue, next, details);
+            onCheckedChange: (next, event) => {
+              group.toggle(itemValue, next, event);
             },
           }
         : { checked, defaultChecked, onCheckedChange }),
@@ -121,7 +121,7 @@ interface CheckboxComponent {
  * click on the label work as for a native checkbox. It works with react-hook-form `register()` and `Controller`.
  *
  * Control it with `checked` and `onCheckedChange`, or set `defaultChecked` and let the DOM keep the state. A
- * change that you do not take is undone.
+ * change of the user shows at once. To undo it, take it into your state and then write the old value back.
  *
  * Inside a `FormField`, the input gets the id `<fieldId>-control`, and the field label and the caption both name
  * it. The ids of the hints and errors of the field describe it.

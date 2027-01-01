@@ -2,19 +2,24 @@
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { toReactProps, useFormParticipation, type FormParticipationBinding } from '@cocokits/react-core';
-import type { ChoiceControlChangeDetails } from './choice-control.types';
+import type { ReasonValueChangeEvent } from '@cocokits/shared';
+import type { ChoiceControlChangeReason } from './choice-control.types';
 import { withoutReserved } from './merge-props';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 import { useValueBeforeReset } from './use-value-before-reset';
 
+/** Reads the DOM state of every mounted radio that is not in a RadioGroup. Filled by effects only. */
+const radioReaders = new Set<() => void>();
+
 /** What {@link useCheckedState} needs from the control. */
 export interface CheckedStateOptions {
-  /** The `checked` prop: `undefined` leaves the control uncontrolled, `null` is the controlled unchecked value. */
+  /** The `checked` prop: `undefined` when the parent passes none, and `null` is the unchecked value. */
   readonly checked: boolean | null | undefined;
   /** The `defaultChecked` prop. */
   readonly defaultChecked: boolean | undefined;
   /** The `onCheckedChange` prop. */
-  readonly onCheckedChange: ((checked: boolean, details: ChoiceControlChangeDetails) => void) | undefined;
+  readonly onCheckedChange:
+    ((checked: boolean, event: ReasonValueChangeEvent<boolean, ChoiceControlChangeReason>) => void) | undefined;
   /** The ref of the native input; the component merges it with the author's `ref`. */
   readonly elementRef: RefObject<HTMLInputElement | null>;
   /** Radio: follow the uncheck that another radio of the group causes. */
@@ -33,40 +38,52 @@ export interface CheckedStateOptions {
 
 /** What {@link useCheckedState} returns. */
 export interface CheckedState {
-  /** The checked value the machine renders: the prop, or the value read from the DOM. */
+  /** The checked value the machine renders: the value of the DOM, or inside a group the value of the group. */
   readonly checked: boolean;
   /** The fieldset and submit facts of the cdk. */
   readonly participation: FormParticipationBinding;
   /** The props for the native input besides the machine's: the start state and the click handler. */
   readonly inputProps: Record<string, unknown>;
-  /** Reads `checked` from the element into the state of an uncontrolled control; call it on focus and blur. */
+  /** Reads `checked` from the element into the state, outside a group; call it on focus and blur. */
   readonly readFromDom: () => void;
 }
 
 /**
  * The checked value of a native checkbox or radio. The input is always an uncontrolled DOM input that starts
  * from the checked state at mount (so a form reset restores it and the server HTML carries the `checked`
- * attribute). Uncontrolled, the DOM is the source and is read after every commit, so a state written through
- * the ref (react-hook-form `register()`) survives re-renders. Controlled, the DOM is written from the prop
- * after the prop changes and after every reported change, so a change the parent rejects is restored.
+ * attribute). The DOM is the source and is read after every commit, so a state written through the ref
+ * (react-hook-form `register()`) survives re-renders. A `checked` of the parent is written into the DOM only when it
+ * changed since the last one the parent passed, so a change of the user stays until then.
  *
- * A user change is reported from the native `change` event of the input, so `details.event` is that event and
+ * Inside a group the group is the source: the DOM is written from `checked` also after every reported change, so a
+ * value the group did not take is restored.
+ *
+ * A user change is reported from the native `change` event of the input, so `event.event` is that event and
  * in a radio group the radio that lost the check reports before the one that gained it.
  *
  * @param options - The props and the element ref.
  * @returns The checked value to render, the form binding and the props for the input.
  */
 export function useCheckedState(options: CheckedStateOptions): CheckedState {
-  const { checked, defaultChecked, elementRef, followGroup, readOnly } = options;
-  const controlled = checked !== undefined;
-  const [mountChecked] = useState(() => (checked ?? defaultChecked) === true);
+  const { defaultChecked, elementRef, followGroup, readOnly } = options;
+  const ownedByGroup = options.onGroupReset !== undefined;
+  const given = options.checked === undefined ? undefined : options.checked === true;
+  const [mountChecked] = useState(() => given ?? defaultChecked === true);
   const [domChecked, setDomChecked] = useState(mountChecked);
-  const current = controlled ? checked === true : domChecked;
+  const [seen, setSeen] = useState(given);
+  let current = ownedByGroup ? given === true : domChecked;
+  if (seen !== given) {
+    setSeen(given);
+    if (given !== undefined) {
+      setDomChecked(given);
+      current = given;
+    }
+  }
 
   // Read by the native listeners, which are created once.
-  const latest = useRef({ ...options, current, controlled });
+  const latest = useRef({ ...options, current, ownedByGroup });
   useIsomorphicLayoutEffect(() => {
-    latest.current = { ...options, current, controlled };
+    latest.current = { ...options, current, ownedByGroup };
   });
 
   // The model as the last commit rendered it, and whether it just became unchecked: a radio that a parent
@@ -88,42 +105,59 @@ export function useCheckedState(options: CheckedStateOptions): CheckedState {
     return undefined;
   }, [current]);
 
-  const readFromDom = (): void => {
+  const readFromDom = useCallback((): void => {
     const element = elementRef.current;
-    if (!controlled && element) setDomChecked(element.checked);
-  };
+    if (!ownedByGroup && element) setDomChecked(element.checked);
+  }, [elementRef, ownedByGroup]);
+  useIsomorphicLayoutEffect(() => {
+    if (!followGroup || ownedByGroup) return undefined;
+    radioReaders.add(readFromDom);
+    return () => {
+      radioReaders.delete(readFromDom);
+    };
+  }, [followGroup, ownedByGroup, readFromDom]);
+
+  // The prop, written when it changed. The ref survives a second run of the effects of the same commit.
+  const written = useRef<boolean | undefined>(undefined);
+  useIsomorphicLayoutEffect(() => {
+    if (written.current === given) return;
+    written.current = given;
+    const element = elementRef.current;
+    if (given !== undefined && element && element.checked !== given) element.checked = given;
+    // The browser unchecked another radio of the group without an event, and that radio may not render in this commit.
+    if (followGroup && given === true) for (const read of radioReaders) read();
+  }, [given, elementRef, followGroup]);
+
   // The DOM can change without an event (a ref write, the browser restoring a state), so read it after every commit.
   useIsomorphicLayoutEffect(readFromDom);
 
-  // Controlled: the prop is the truth. Written when it changes; `restore` writes it after a reported change.
+  // Inside a group: gives the input the value of the group again after a reported change.
   const restore = useCallback((): void => {
     const element = elementRef.current;
     const wanted = latest.current.current;
-    if (latest.current.controlled && element && element.checked !== wanted) element.checked = wanted;
+    if (latest.current.ownedByGroup && element && element.checked !== wanted) element.checked = wanted;
   }, [elementRef]);
-  useIsomorphicLayoutEffect(restore, [controlled, checked]);
 
   const checkedBefore = useValueBeforeReset(elementRef, (element) => element.checked);
   const participation = useFormParticipation({
     elementRef,
-    getChecked: () => (controlled ? checked === true : (elementRef.current?.checked ?? false)),
+    getChecked: () => (ownedByGroup ? current : (elementRef.current?.checked ?? current)),
     onReset: (event) => {
-      const next = controlled ? mountChecked : (elementRef.current?.checked ?? false);
+      const next = elementRef.current?.checked ?? false;
       setDomChecked(next);
       options.onReset?.();
       if (options.onGroupReset) {
         options.onGroupReset(event);
         return;
       }
-      const before = controlled ? checked === true : checkedBefore(event);
-      if (next !== before) options.onCheckedChange?.(next, { reason: 'form-reset', event });
+      if (next !== checkedBefore(event)) options.onCheckedChange?.(next, { value: next, reason: 'form-reset', event });
     },
     onUncheckedByGroup: followGroup
       ? (event) => {
           if (!model.current && !justUnchecked.current) return;
           setDomChecked(false);
           options.onUserChange?.();
-          options.onCheckedChange?.(false, { reason: 'user', event });
+          options.onCheckedChange?.(false, { value: false, reason: 'user', event });
           // Not a microtask: the browser runs microtasks between the listeners of one `change` event, so this radio
           // would be checked again before the radio the user checked has reported, and its change would be lost.
           setTimeout(restore, 0);
@@ -138,11 +172,12 @@ export function useCheckedState(options: CheckedStateOptions): CheckedState {
     if (!element) return undefined;
     const onChange = (event: Event): void => {
       const { onCheckedChange, onUserChange, onChangeReported } = latest.current;
-      setDomChecked(element.checked);
+      const next = element.checked;
+      setDomChecked(next);
       onUserChange?.();
-      onCheckedChange?.(element.checked, { reason: 'user', event });
+      onCheckedChange?.(next, { value: next, reason: 'user', event });
       onChangeReported?.(element);
-      // A parent that accepted the change re-renders before this runs; one that did not gets its value back.
+      // A group that took the change renders again before this runs.
       queueMicrotask(restore);
     };
     element.addEventListener('change', onChange);

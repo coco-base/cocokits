@@ -106,7 +106,11 @@ describe('Checkbox in a real form', () => {
       expect(box().checked).toBe(true);
       expect(isSet(rootOf(), 'data-checked')).toBe(true);
       expect(onCheckedChange).toHaveBeenCalledTimes(1);
-      expect(onCheckedChange).toHaveBeenCalledWith(true, { reason: 'form-reset', event: expect.any(Event) as Event });
+      expect(onCheckedChange).toHaveBeenCalledWith(true, {
+        value: true,
+        reason: 'form-reset',
+        event: expect.any(Event) as Event,
+      });
       expect((onCheckedChange.mock.calls[0] as [boolean, { event: Event }])[1].event.type).toBe('reset');
       for (const name of ['touched', 'dirty', 'submitted']) expect(isSet(rootOf(), `data-${name}`), name).toBe(false);
     });

@@ -203,13 +203,13 @@ describe('Select opening', () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
-  it('keeps a controlled open state when the parent refuses the change', async () => {
+  it('opens at once over an `open` the parent keeps', async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     render(<Example open={false} onOpenChange={onOpenChange} />);
     await user.click(trigger());
     expect(onOpenChange).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.queryByRole('listbox')).not.toBeNull();
   });
 });
 

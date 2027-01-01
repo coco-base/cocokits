@@ -3,7 +3,7 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Dialog } from '../index';
+import { Dialog, type DialogChangeDetails } from '../index';
 import {
   boxAt,
   button,
@@ -233,12 +233,12 @@ describe('Dialog open state', () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
-  it('keeps a controlled open when the parent ignores the request, and follows the prop', async () => {
+  it('opens at once over an `open` the parent keeps, and follows the prop', async () => {
     const onOpenChange = vi.fn();
     const { rerender } = render(<Example open={false} onOpenChange={onOpenChange} />);
     await userEvent.click(trigger());
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'trigger' }));
-    expect(isOpen()).toBe(false);
+    expect(isOpen()).toBe(true);
     rerender(<Example open onOpenChange={onOpenChange} />);
     await waitFor(() => {
       expect(isOpen()).toBe(true);
@@ -373,8 +373,10 @@ describe('Dialog dismissal reasons', () => {
     expect(isOpen()).toBe(true);
   });
 
-  it('lets a controlled parent refuse a dismissal and keeps the dialog modal', async () => {
-    const onOpenChange = vi.fn();
+  it('lets a parent that keeps `open` cancel a dismissal and keeps the dialog modal', async () => {
+    const onOpenChange = vi.fn((_open: boolean, details: DialogChangeDetails) => {
+      details.cancel();
+    });
     render(<Example open onOpenChange={onOpenChange} />);
     await waitFor(() => {
       expect(isOpen()).toBe(true);
@@ -385,8 +387,15 @@ describe('Dialog dismissal reasons', () => {
     expect(content()?.matches(':modal')).toBe(true);
   });
 
-  it('shows the dialog again when the platform closes it and the parent refuses', async () => {
-    render(<Example open onOpenChange={() => undefined} />);
+  it('shows the dialog again when the platform closes it and the parent cancels the close', async () => {
+    render(
+      <Example
+        open
+        onOpenChange={(_open, details) => {
+          details.cancel();
+        }}
+      />,
+    );
     await waitFor(() => {
       expect(isOpen()).toBe(true);
     });

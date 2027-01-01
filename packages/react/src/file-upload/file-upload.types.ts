@@ -79,7 +79,7 @@ export interface FileUploadRootProps extends Omit<
    * there is no `defaultValue`.
    *
    * @remarks
-   * If you do not update it after `onValueChange`, the old files stay. A value you set is not checked against
+   * If you do not update it after `onValueChange`, the change still shows. A value you set is not checked against
    * `accept`, `maxSize` or `maxFiles`.
    *
    * @cckSemantic file-upload.value

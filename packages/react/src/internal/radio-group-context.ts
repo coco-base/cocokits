@@ -2,7 +2,8 @@
 
 import { createContext, useContext, type Context } from 'react';
 import type { RadioGroupItem, RadioGroupRadioFacts } from '@cocokits/machines/radio-group';
-import type { ChoiceControlChangeDetails } from './choice-control.types';
+import type { ReasonChangeEvent } from '@cocokits/shared';
+import type { ChoiceControlChangeReason } from './choice-control.types';
 
 /** What a Radio tells its group about itself. */
 export interface RadioGroupRegistration extends RadioGroupItem {
@@ -17,7 +18,7 @@ export interface RadioGroupContextValue {
   /** The facts of one radio: checked, name, disabled, required, form and the tab stop. */
   readonly facts: (item: RadioGroupItem) => RadioGroupRadioFacts;
   /** Sets the group value after a user check; reports through `onValueChange`. */
-  readonly setValue: (value: string, details: ChoiceControlChangeDetails) => void;
+  readonly setValue: (value: string, event: ReasonChangeEvent<ChoiceControlChangeReason>) => void;
   /** Restores the value the group had at mount after a reset of the owner form; once per reset event. */
   readonly reset: (event: Event | null) => void;
   /** A radio tells the group that its owner form was submitted, also when the form has `novalidate`. */

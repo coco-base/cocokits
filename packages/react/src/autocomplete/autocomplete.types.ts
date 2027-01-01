@@ -81,7 +81,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
   /**
    * The chosen value. A single Autocomplete holds one value, or `null` for nothing. One with `multiple` holds a list.
    *
-   * Setting it makes the Autocomplete controlled: if you do not update it after `onValueChange`, the old value stays. When not set, it keeps its own value, which starts as `defaultValue`. When the value changes from outside, the text of the input follows its label.
+   * Setting it makes the Autocomplete controlled: if you do not update it after `onValueChange`, the change still shows. When not set, it keeps its own value, which starts as `defaultValue`. When the value changes from outside, the text of the input follows its label.
    *
    * @example
    * const [fruit, setFruit] = useState<string | null>('Apple');

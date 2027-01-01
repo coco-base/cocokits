@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, type RefObject } from 'react';
-import type { ChoiceControlChangeDetails } from '../internal/choice-control.types';
 import { isDevelopment } from '../internal/dev';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import type { RadioGroupContextValue, RadioGroupRegistration } from '../internal/radio-group-context';
@@ -29,8 +28,8 @@ export function radioCheckedModel(
   return {
     checked: itemValue !== undefined && group.value === itemValue,
     defaultChecked: undefined,
-    onCheckedChange: (next: boolean, details: ChoiceControlChangeDetails) => {
-      if (next && itemValue !== undefined) group.setValue(itemValue, details);
+    onCheckedChange: (next, event) => {
+      if (next && itemValue !== undefined) group.setValue(itemValue, event);
     },
     onGroupReset: group.reset,
   };

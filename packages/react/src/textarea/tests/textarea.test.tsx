@@ -125,11 +125,11 @@ describe('Textarea value', () => {
     expect(area().hasAttribute('data-filled')).toBe(true);
   });
 
-  it('is controlled with value: a rejected change is restored and a parent write fires nothing', async () => {
+  it('shows a typed text at once over a value the parent keeps, and a parent write fires nothing', async () => {
     const onValueChange = vi.fn();
     const { rerender } = render(<Textarea value="fixed" onValueChange={onValueChange} />);
     await userEvent.type(area(), 'x');
-    expect(area().value).toBe('fixed');
+    expect(area().value).toBe('fixedx');
     expect(onValueChange).toHaveBeenCalledOnce();
     onValueChange.mockClear();
     rerender(<Textarea value="other" onValueChange={onValueChange} />);

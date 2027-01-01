@@ -298,17 +298,35 @@ describe('RadioGroup value', () => {
     expect(onCheckedChange).not.toHaveBeenCalled();
   });
 
-  it('is controlled: a rejected change is written back and a parent write fires nothing', async () => {
+  it('shows a change at once over a value the parent keeps, and a parent write fires nothing', async () => {
     const onValueChange = vi.fn();
     const { rerender } = render(<Example value="free" onValueChange={onValueChange} />);
     await userEvent.click(radio('Pro'));
     await nextTask();
     expect(onValueChange).toHaveBeenCalledTimes(1);
-    expect(checkedValues()).toEqual(['free']);
+    expect(checkedValues()).toEqual(['pro']);
     rerender(<Example value="team" onValueChange={onValueChange} />);
     expect(checkedValues()).toEqual(['team']);
     expect(onValueChange).toHaveBeenCalledTimes(1);
     rerender(<Example value={null} onValueChange={onValueChange} />);
+    expect(checkedValues()).toEqual([]);
+  });
+
+  it('checks no radio when the parent answers a change with null', async () => {
+    function Parent(): ReactElement {
+      const [value, setValue] = useState<string | null>('free');
+      return (
+        <Example
+          value={value}
+          onValueChange={() => {
+            setValue(null);
+          }}
+        />
+      );
+    }
+    render(<Parent />);
+    await userEvent.click(radio('Pro'));
+    await act(nextTask);
     expect(checkedValues()).toEqual([]);
   });
 

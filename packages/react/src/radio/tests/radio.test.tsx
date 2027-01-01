@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, useState, type ReactElement } from 'react';
+import { createRef, memo, useState, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi, expectTypeOf, type MockInstance } from 'vitest';
 import { isSet, must, nextTask, strict } from '../../internal/tests/choice-fixtures';
 import { Radio, type RadioProps } from '../index';
@@ -153,7 +153,7 @@ describe('Radio groups', () => {
     expect(isSet(rootOf('Free'), 'data-checked')).toBe(false);
     expect(isSet(rootOf('Pro'), 'data-checked')).toBe(true);
     expect(first).toHaveBeenCalledTimes(1);
-    expect(first).toHaveBeenCalledWith(false, { reason: 'user', event: expect.any(Event) as Event });
+    expect(first).toHaveBeenCalledWith(false, { value: false, reason: 'user', event: expect.any(Event) as Event });
     expect(second).toHaveBeenCalledTimes(1);
     expect(second).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'user' }));
   });
@@ -216,13 +216,13 @@ describe('Radio groups', () => {
     expect(onChange.mock.calls.map((call: unknown[]) => call[0])).toEqual(['free', 'pro']);
   });
 
-  it('keeps the controlled state when the parent rejects the change', async () => {
+  it('shows a change at once over a value the parent keeps', async () => {
     const onChange = vi.fn();
     render(strict(<Controlled onChange={onChange} accept={false} />));
     await userEvent.click(radio('Pro'));
-    expect(radio('Free').checked).toBe(true);
-    expect(radio('Pro').checked).toBe(false);
-    expect(isSet(rootOf('Free'), 'data-checked')).toBe(true);
+    expect(radio('Free').checked).toBe(false);
+    expect(radio('Pro').checked).toBe(true);
+    expect(isSet(rootOf('Pro'), 'data-checked')).toBe(true);
     expect(onChange).toHaveBeenCalledWith('pro', true, 'user');
     expect(onChange).toHaveBeenCalledWith('free', false, 'user');
   });
@@ -263,6 +263,50 @@ describe('Radio groups', () => {
     expect(radio('Pro').checked).toBe(true);
     expect(isSet(rootOf('Free'), 'data-checked')).toBe(false);
     expect(onChange).toHaveBeenCalledWith('free', false, 'user');
+  });
+
+  it('a radio that the parent checks takes the check from the radio the user checked', async () => {
+    const view = (plan: string): ReactElement => (
+      <fieldset>
+        {['pro', 'free', 'team'].map((value) => (
+          <Radio key={value} name="plan" value={value} checked={plan === value}>
+            {value}
+          </Radio>
+        ))}
+      </fieldset>
+    );
+    const { rerender } = render(strict(view('free')));
+    await userEvent.click(radio('pro'));
+    expect(isSet(rootOf('pro'), 'data-checked')).toBe(true);
+    rerender(strict(view('team')));
+    expect(radio('team').checked).toBe(true);
+    expect(['pro', 'free', 'team'].map((value) => isSet(rootOf(value), 'data-checked'))).toEqual([false, false, true]);
+  });
+
+  it('a memoized radio follows when the parent checks another radio of the group', async () => {
+    const MemoRadio = memo(Radio);
+    const view = (plan: string, extra = false): ReactElement => (
+      <fieldset>
+        {['pro', 'free', 'team', ...(extra ? ['late'] : [])].map((value) => (
+          <MemoRadio key={value} name="plan" checked={plan === value} aria-label={value} />
+        ))}
+      </fieldset>
+    );
+    const marked = (): string[] =>
+      screen.getAllByRole('radio').flatMap((input) => {
+        const name = must(input.getAttribute('aria-label'));
+        expect(isSet(rootOf(name), 'data-checked')).toBe(radio(name).checked);
+        return radio(name).checked ? [name] : [];
+      });
+    const { rerender } = render(strict(view('free')));
+    await userEvent.click(radio('pro'));
+    expect(marked()).toEqual(['pro']);
+    rerender(strict(view('team')));
+    expect(marked()).toEqual(['team']);
+    // A radio that mounts checked takes the check too.
+    await userEvent.click(radio('pro'));
+    rerender(strict(view('late', true)));
+    expect(marked()).toEqual(['late']);
   });
 
   it('shows a parent write and emits nothing for it', () => {

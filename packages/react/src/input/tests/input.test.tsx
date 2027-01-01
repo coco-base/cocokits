@@ -149,12 +149,13 @@ describe('Input value', () => {
     expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(['k', 'ki']);
   });
 
-  it('controlled: shows value, fires the callback and does not change itself', async () => {
+  it('controlled: a typed text shows at once over a value the parent keeps', async () => {
     const onValueChange = vi.fn();
-    render(strict(<Input value="fixed" onValueChange={onValueChange} />));
+    const { rerender } = render(strict(<Input value="fixed" onValueChange={onValueChange} />));
     await userEvent.type(input(), 'x');
     expect(onValueChange).toHaveBeenCalledWith('fixedx', expect.objectContaining({ reason: 'user' }));
-    expect(input().value).toBe('fixed');
+    rerender(strict(<Input value="fixed" onValueChange={onValueChange} />));
+    expect(input().value).toBe('fixedx');
   });
 
   it('controlled: follows the parent and fires nothing when the parent writes', () => {

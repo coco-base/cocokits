@@ -204,7 +204,7 @@ function DialogContentLayer({
   const ours = {
     ...themeAttrs,
     ...machineProps,
-    // The platform closed the dialog (a `<form method="dialog">`). A parent that refuses the change keeps it open.
+    // The platform closed the dialog (a `<form method="dialog">`). A parent that cancels the change keeps it open.
     onClose: (event: SyntheticEvent<HTMLDialogElement>) => {
       // The native event does not bubble, but React passes it on from a dialog inside this one.
       if (event.target !== event.currentTarget) return;

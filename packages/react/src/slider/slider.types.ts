@@ -83,7 +83,7 @@ export interface SliderRootProps extends Omit<
   readonly children?: ReactNode | undefined;
   /**
    * The value: a number for one thumb, or a pair `[start, end]` for a range. Setting it makes the Slider controlled.
-   * If you do not update it after `onValueChange`, the old value stays.
+   * If you do not update it after `onValueChange`, the change still shows.
    *
    * When not set, the Slider keeps its own value, which starts as `defaultValue`. A value off the grid or outside the
    * scale is shown snapped and clamped, and nothing is reported for it.

@@ -220,8 +220,8 @@ function NumberFieldRootImpl({
  * stands alone, and the hidden input for forms. It holds the number, the limits and the format.
  *
  * The number is `number | null` and changes when the user commits (the input loses focus, Enter, a step), never at
- * each key. Control it with `value` and `onValueChange`, or set `defaultValue` and let the field keep it. A change that
- * you do not take is undone. The input shows the number in the format of the `locale`, with `formatOptions` for a
+ * each key. Control it with `value` and `onValueChange`, or set `defaultValue` and let the field keep it. A change of
+ * the user shows at once. The input shows the number in the format of the `locale`, with `formatOptions` for a
  * currency, a percent or a unit.
  *
  * The field takes part in native forms. With `name`, `FormData` has the raw number (`1234.5`). With `required`, the

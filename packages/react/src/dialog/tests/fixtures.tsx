@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { expect } from 'vitest';
 import { StrictMode, type ReactElement } from 'react';
 import { vi } from 'vitest';
-import { Dialog } from '../index';
+import { Dialog, type DialogChangeDetails } from '../index';
 
 /**
  * jsdom has no top layer and no modal `dialog`: emulate `:modal` (a dialog with `data-modal`), `showPopover` (the
@@ -46,7 +46,7 @@ export function Example({
   open,
   defaultOpen,
 }: {
-  readonly onOpenChange?: (open: boolean, details: { reason: string; event: Event | null }) => void;
+  readonly onOpenChange?: (open: boolean, details: DialogChangeDetails) => void;
   readonly open?: boolean;
   readonly defaultOpen?: boolean;
 }): ReactElement {

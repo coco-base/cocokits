@@ -57,7 +57,7 @@ export function useChipListFocus(
   const readEntries = useCallback(() => getRenderedEntries(rootRef.current), [rootRef]);
   const focusAfterCommit = useCallback((target: ChipListFocusTarget) => {
     pending.current = target;
-    // A parent that refuses the change renders nothing, so the request ends with the current event loop turn.
+    // A change may render nothing (the value is the same as before), so the request ends with the current event loop turn.
     setTimeout(() => {
       pending.current = null;
     }, 0);

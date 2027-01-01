@@ -115,7 +115,7 @@ describe('ToggleGroup value', () => {
     expect(pressedNames(screen.getByRole('group'))).toEqual(['Bold']);
   });
 
-  it('is controlled: a parent write reports nothing, a refused press changes nothing', async () => {
+  it('a parent write reports nothing, and a press shows at once over a value the parent keeps', async () => {
     const onValueChange = vi.fn();
     const { rerender } = render(<Example value="bold" onValueChange={onValueChange} />);
     rerender(<Example value="italic" onValueChange={onValueChange} />);
@@ -123,7 +123,7 @@ describe('ToggleGroup value', () => {
     expect(onValueChange).not.toHaveBeenCalled();
     await userEvent.click(toggle('Underline'));
     expect(onValueChange).toHaveBeenCalledTimes(1);
-    expect(pressedNames(group())).toEqual(['Italic']);
+    expect(pressedNames(group())).toEqual(['Underline']);
   });
 
   it('works controlled through state', async () => {

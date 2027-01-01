@@ -97,7 +97,7 @@ export interface DialogRootProps {
   readonly children?: ReactNode | undefined;
   /**
    * Whether the dialog is open. Setting it makes the open state controlled. If you do not update it after
-   * `onOpenChange`, the old state stays.
+   * `onOpenChange`, the change still shows.
    *
    * @defaultValue false
    * @cckSemantic dialog.open

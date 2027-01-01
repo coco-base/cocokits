@@ -172,7 +172,8 @@ describe('ChipList reset', () => {
     const { container, rerender } = render(<form>{list()}</form>);
     rerender(<form>{list()}</form>);
     await user.type(textbox(), 'B{Enter}');
-    if (!controlled) await user.keyboard('{Backspace}{Backspace}');
+    if (controlled) rerender(<form>{list()}</form>);
+    else await user.keyboard('{Backspace}{Backspace}');
     expect(chipTexts()).toEqual(['A']);
     onValueChange.mockClear();
     must(container.querySelector('form')).reset();

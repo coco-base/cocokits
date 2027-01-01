@@ -103,12 +103,12 @@ describe('Table sort', () => {
     expect(onSortChange).not.toHaveBeenCalled();
   });
 
-  it('keeps the old value while a controlled parent does not update it', async () => {
+  it('shows a change at once over a sort the parent keeps', async () => {
     const onSortChange = vi.fn();
     render(<Example sort={null} onSortChange={onSortChange} />);
     await userEvent.click(name());
     expect(onSortChange).toHaveBeenCalledTimes(1);
-    expect(sortFacts()).toEqual(['null/null', 'null/null', 'null/null']);
+    expect(sortFacts()).toEqual(['ascending/ascending', 'null/null', 'null/null']);
   });
 
   it('starts from defaultSort', () => {

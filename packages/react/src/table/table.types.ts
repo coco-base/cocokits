@@ -72,7 +72,7 @@ export interface TableRootProps extends Omit<ComponentPropsWithRef<'table'>, 'co
    * The sorted column and its direction, or `null` when no column is sorted. Setting it makes the sort controlled,
    * also with `null`.
    *
-   * If you do not update it after `onSortChange`, the old value stays. The table never sorts rows itself.
+   * If you do not update it after `onSortChange`, the change still shows. The table never sorts rows itself.
    *
    * When not set, the table keeps its own sort, which starts as `defaultSort`.
    *
@@ -121,7 +121,7 @@ export interface TableRootProps extends Omit<ComponentPropsWithRef<'table'>, 'co
   readonly sortDisableClear?: boolean | undefined;
   /**
    * The `value` of every expanded row. Setting it makes the expansion controlled. If you do not update it after
-   * `onExpandedKeysChange`, the old value stays.
+   * `onExpandedKeysChange`, the change still shows.
    *
    * When not set, the table keeps its own list, which starts as `defaultExpandedKeys`.
    *

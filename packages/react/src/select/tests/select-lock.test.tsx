@@ -92,6 +92,17 @@ describe.each(LOCKS)('Select after a close by a lock: $name', (lock) => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it('stays closed after the user opened it over a false open of the parent', async () => {
+    const user = userEvent.setup();
+    const set = await mountLocked({ open: false });
+    await user.click(trigger());
+    expect(list()).not.toBeNull();
+    await set(lock);
+    await gone();
+    await set(null);
+    expect(list()).toBeNull();
+  });
+
   it('shows nothing for defaultOpen and reports nothing, also after the lock goes away', async () => {
     const onOpenChange = vi.fn();
     const set = await mountLocked({ defaultOpen: true, onOpenChange }, lock);

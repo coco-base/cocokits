@@ -1,17 +1,10 @@
 import type { ReactNode } from 'react';
+import type { SelectionChangeEvent } from '@cocokits/shared';
 import type { RenderProp } from '../internal/render-element';
-import type {
-  ChoiceBaseProps,
-  ChoiceRootProps,
-  ChoiceControlChangeDetails,
-  ChoiceControlChangeReason,
-} from '../internal/choice-control.types';
+import type { ChoiceBaseProps, ChoiceRootProps, ChoiceControlChangeReason } from '../internal/choice-control.types';
 
 /** Why the checked value of a Radio changed. */
 export type RadioChangeReason = ChoiceControlChangeReason;
-
-/** What `onCheckedChange` receives besides the value: the `reason` and the `event` behind the change. */
-export type RadioChangeDetails = ChoiceControlChangeDetails;
 
 /** The state of the Radio that the function form of `render` receives. */
 export interface RadioState {
@@ -65,9 +58,9 @@ export interface RadioProps extends Omit<
   readonly hidden?: boolean | undefined;
   /**
    * Called after the user checks the Radio, or checks another radio of its group, and after a reset of its form
-   * that changes the state. It receives the new state and a details object with the `reason` and the `event`.
+   * that changes the state. It receives the new state and a change event with the `value`, the `reason` and the `event`.
    *
-   * The `event` is the native `change` event. In a group, the radio that lost the check calls it before the one that
+   * The `event` inside it is the native `change` event. In a group, the radio that lost the check calls it before the one that
    * gained it. It is never called when you change `checked` yourself, and never inside a `RadioGroup`.
    *
    * @example
@@ -78,7 +71,8 @@ export interface RadioProps extends Omit<
    * @cckSemantic *.checkedChange
    * @cckParity The change callback of this component.
    */
-  readonly onCheckedChange?: ((checked: boolean, details: RadioChangeDetails) => void) | undefined;
+  readonly onCheckedChange?:
+    ((checked: boolean, event: SelectionChangeEvent<boolean, RadioChangeReason>) => void) | undefined;
   // The text comes from `ChoiceBaseProps`; this line only names the render props and state of this control.
   readonly render?: RenderProp<RadioRenderProps, RadioState> | undefined;
 }

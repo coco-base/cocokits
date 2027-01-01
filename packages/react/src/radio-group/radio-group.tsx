@@ -317,8 +317,8 @@ interface RadioGroupComponent {
  * The arrow keys wrap with `loop`, and `orientation` limits them to one axis. In `rtl`, Left and Right swap. The
  * browser handles Home, End, Page Up and Page Down.
  *
- * Control the value with `value` and `onValueChange`, or set `defaultValue` and let the group keep it. A change
- * that you do not take is undone in the inputs.
+ * Control the value with `value` and `onValueChange`, or set `defaultValue` and let the group keep it. A change of
+ * the user shows at once.
  *
  * Each Radio takes its checked state, `name`, `disabled`, `required` and tab stop from the group. The group knows
  * a Radio by its `value`.

@@ -13,6 +13,11 @@ export interface ChipListLink {
   readonly remove: (chip: HTMLElement) => void;
   /** Flips the selected state of the entry at the position of this chip, after the chip has reported it. */
   readonly toggle: (chip: HTMLElement, event: Event | null) => void;
+  /**
+   * The selected state of the entry at the position of this chip; `undefined` when the entry is not selectable. It is
+   * a new function only when the list has a new value.
+   */
+  readonly getSelected: (chip: HTMLElement) => boolean | undefined;
   /** Handles Backspace and Delete on a button of this chip. */
   readonly keyDown: (chip: HTMLElement, event: KeyboardEvent<HTMLElement>) => void;
 }

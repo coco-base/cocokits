@@ -265,9 +265,8 @@ describe('composed text in a Date field', () => {
     end(day, '16');
     expect(shown()).toEqual(['3', '25', '2027']);
     await settle();
-    // The parent keeps its value, so the field shows it again.
     expect(days()).toEqual(['2027-03-16']);
-    expect(shown()).toEqual(['3', '25', '2027']);
+    expect(shown()).toEqual(['3', '16', '2027']);
     rerender(dateField({ value: '2027-03-16' }));
     expect(shown()).toEqual(['3', '16', '2027']);
   });
@@ -278,9 +277,8 @@ describe('composed text in a Date field', () => {
     const node = day.firstChild;
     compose(day, '6', replace('6'));
     expect([...day.childNodes]).toEqual([node]);
-    // The parent refuses the 6: React sees no change of the text and writes nothing.
     await settle();
-    expect(shown()).toEqual(['12', '4', '2026']);
+    expect(shown()).toEqual(['12', '6', '2026']);
     rerender(dateField({ value: '2026-12-07' }));
     expect(shown()).toEqual(['12', '7', '2026']);
     expect([...day.childNodes]).toEqual([node]);
@@ -473,7 +471,9 @@ describe('composed text in the other fields', () => {
     ['date-picker', { keyCode: 229 }, <DatePicker.Root {...names} />],
     ['time-picker', { keyCode: 229 }, <TimePicker.Root {...names} />],
   ])('a key of the input method does not open the popup: %s %o', (_, facts, ui) => {
-    const onOpenChange = vi.fn();
+    const onOpenChange = vi.fn((_open: boolean, details: { cancel: () => void }) => {
+      details.cancel();
+    });
     const Block = ui.type as (props: object) => ReactElement;
     render(strict(<Block {...ui.props} open={false} onOpenChange={onOpenChange} />));
     const first = must(screen.getAllByRole('spinbutton')[0]);

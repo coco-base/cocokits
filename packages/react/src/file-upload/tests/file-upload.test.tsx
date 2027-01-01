@@ -210,10 +210,15 @@ describe('FileUpload pick', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
-  it('writes a pick back out of the input when the parent refuses it', () => {
+  it('keeps a pick over a value the parent keeps, and writes it out when the parent passes another list', () => {
     const a = file('a');
-    render(<Basic value={[]} onValueChange={() => undefined} />);
+    const kept: File[] = [];
+    const { rerender } = render(<Basic value={kept} onValueChange={() => undefined} />);
     pick([a]);
+    rerender(<Basic value={kept} onValueChange={() => undefined} />);
+    expect(inputFiles()).toEqual([a]);
+    expect(rootElement().hasAttribute('data-filled')).toBe(true);
+    rerender(<Basic value={[]} onValueChange={() => undefined} />);
     expect(inputFiles()).toEqual([]);
     expect(rootElement().hasAttribute('data-filled')).toBe(false);
   });
