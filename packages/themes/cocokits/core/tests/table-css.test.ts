@@ -217,6 +217,13 @@ describe('table colors and look', () => {
     expect(css.indexOf(hover)).toBeGreaterThan(css.indexOf(`${bodyRow}:not([data-color], [data-disabled]):hover`));
   });
 
+  it('draws the indicator in the ink of a Button rendered as the trigger', () => {
+    const trigger = `${headerCell} > .cck-table__sort-trigger`;
+    const inButton = `${trigger}:is(.cck-button, .cck-icon-button) > .cck-table__sort-indicator`;
+    expect(rule(`${trigger} > .cck-table__sort-indicator`)).toContain('color: var(--cck-table-indicator-color)');
+    expect(rule(inButton)).toContain('color: inherit');
+  });
+
   it('skips a Button or an Icon button rendered as a trigger, on every rule of the trigger', () => {
     const skip = ':not(.cck-button, .cck-icon-button)';
     for (const part of ['sort', 'expand']) {

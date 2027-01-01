@@ -19,6 +19,7 @@ $row-groups: ('> .cck-table__header > .cck-table__header-row', $row, '> .cck-tab
 // A Button or an Icon button rendered as a trigger keeps its own look: the trigger rules skip it. The indicator and
 // the icon inside are the Table's own, so their rules name the trigger without the exception.
 $render-as: ':not(.cck-button, .cck-icon-button)';
+$is-button: ':is(.cck-button, .cck-icon-button)';
 $sort-trigger-part: '#{$header-cells} > .cck-table__sort-trigger';
 $expand-trigger-part: '#{$row} > :is(.cck-table__row-header-cell, .cck-table__cell) > .cck-table__expand-trigger';
 $sort-trigger: '#{$sort-trigger-part}#{$render-as}';
@@ -280,6 +281,11 @@ $own-disabled-expand-trigger: '#{$row}:not([data-disabled]) > :is(.cck-table__ro
     &[hidden] {
       display: none;
     }
+  }
+
+  // On a Button the indicator has the ink of the Button, which stands out from its fill.
+  #{scope('', $sort-trigger-part + $is-button + ' > .cck-table__sort-indicator')} {
+    color: inherit;
   }
 
   // A sortable column that is not sorted hints its indicator under the pointer and on the keyboard focus.
