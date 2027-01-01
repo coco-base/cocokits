@@ -47,7 +47,7 @@ import {
 import type { AutocompleteOptionConfig, AutocompleteRootEmits, AutocompleteRootProps } from './autocomplete.types';
 import { hostedQuery, hostedState, useHostedBindingWarning } from './use-autocomplete-host';
 import { useAutocompleteHighlight } from './use-autocomplete-highlight';
-import { useAutocompleteModel } from './use-autocomplete-model';
+import { useAutocompleteModel, watchFormReset } from './use-autocomplete-model';
 import { useAutocompleteRegistry } from './use-autocomplete-registry';
 
 defineOptions({ name: 'CckAutocompleteRoot', inheritAttrs: false });
@@ -363,12 +363,10 @@ watch(
   { flush: 'sync' },
 );
 
-watch(
-  () => [model.value, text.value],
-  () => {
-    blockedMessage.value = null;
-  },
-);
+watch([model, text], () => {
+  blockedMessage.value = null;
+});
+watchFormReset(props, focused, localText);
 
 useHostedBindingWarning(
   () => host.value !== null && (props.modelValue !== undefined || binding.value?.boundText() !== undefined),
