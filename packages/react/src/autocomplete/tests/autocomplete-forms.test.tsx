@@ -198,6 +198,27 @@ describe('Autocomplete native participation', () => {
     expect(container.querySelector<HTMLInputElement>('input[name="fruit"]')?.value).toBe('Apple');
   });
 
+  it.each([
+    ['uncontrolled', {}],
+    ['controlled', { value: '', onValueChange: vi.fn() }],
+  ])('empties a text that is no option on reset: %s', async (_name, props) => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <form>
+        <Example name="fruit" requireSelection {...props} />
+      </form>,
+    );
+    await user.click(input());
+    await user.keyboard('xyz');
+    await user.tab();
+    await gone();
+    expect(input().value).toBe('xyz');
+    must(container.querySelector('form')).reset();
+    await waitFor(() => {
+      expect(input().value).toBe('');
+    });
+  });
+
   it('keeps a controlled value over defaultValue on reset', async () => {
     const { container } = render(
       <form>
