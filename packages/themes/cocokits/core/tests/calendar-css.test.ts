@@ -183,6 +183,16 @@ describe('calendar look', () => {
     expect(token('today-color')).toBe(ref('brand-on-container'));
   });
 
+  it('keeps a day of the neighbouring month pale, also today and a holiday', () => {
+    const outside = '.cck-calendar__cell-trigger[data-outside-month]';
+    expect(rule(outside)).toContain('color: var(--cck-calendar-outside-color)');
+    expect(rule(outside)).toContain('font-weight: inherit');
+    for (const marked of ['[data-weekend]', '[data-today]', '[data-day-tone=holiday]'])
+      expect(entryCss.indexOf(`${outside} {`), marked).toBeGreaterThan(
+        entryCss.indexOf(`.cck-calendar__cell-trigger${marked} {`),
+      );
+  });
+
   it('fades a disabled day, but not an outside day, and fades a disabled root once', () => {
     expect(rule('.cck-calendar__cell-trigger[data-disabled]:where(:not([data-outside-month]))')).toContain('opacity');
     expect(rule('.cck-calendar[data-disabled]')).toContain('opacity: var(--cck-calendar-disabled-opacity)');

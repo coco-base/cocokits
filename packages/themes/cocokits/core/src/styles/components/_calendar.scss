@@ -244,10 +244,6 @@
       color: var(--cck-calendar-weekend-color);
     }
 
-    &[data-outside-month] {
-      color: var(--cck-calendar-outside-color);
-    }
-
     &[data-today] {
       color: var(--cck-calendar-today-color);
       font-weight: var(--cck-calendar-today-font-weight);
@@ -255,6 +251,12 @@
 
     &[data-day-tone='holiday'] {
       color: var(--cck-calendar-holiday-color);
+    }
+
+    // After the weekend, today and holiday: a day of the neighbouring month cannot be chosen, so nothing marks it.
+    &[data-outside-month] {
+      color: var(--cck-calendar-outside-color);
+      font-weight: inherit;
     }
 
     &[data-unavailable] {
