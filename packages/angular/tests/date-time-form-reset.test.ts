@@ -92,9 +92,13 @@ describe.each(dateTimeControls)('$tag: a form reset', (control) => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('reports nothing when the control was empty at mount and still is', async () => {
+  it('clears half-typed segments of a control that was empty at mount and reports nothing', async () => {
     const { value, onChange, fixture } = await setup(null);
+    const texts = segmentTexts();
+    await halfType(control, true);
+    expect(segmentTexts()).not.toEqual(texts);
     await resetForm(fixture);
+    expect(segmentTexts()).toEqual(texts);
     expect(onChange).not.toHaveBeenCalled();
     expect(value()).toBeNull();
   });
