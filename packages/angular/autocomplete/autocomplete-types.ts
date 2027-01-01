@@ -22,7 +22,7 @@ export type CckAutocompleteItem<V> = V extends readonly (infer Item)[] ? Item : 
  * @typeParam T - The type of the value of one option. When not set, it is `string`.
  */
 export interface CckAutocompleteOptionRef<T = string> {
-  /** The option's value. */
+  /** The option's value. `null` stands for no value. */
   readonly value: Signal<T | null | undefined>;
   /** The option's `id`, if it has one. */
   readonly id: Signal<string | undefined>;

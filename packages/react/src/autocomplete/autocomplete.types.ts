@@ -32,7 +32,7 @@ export type AutocompleteChangeDetails = ChangeDetails<AutocompleteChangeReason>;
  * @typeParam R - Whether the value must be an option: the type of the `requireSelection` prop. Without `true` the value can be a typed text.
  */
 export type AutocompleteValueOf<T = string, M extends boolean = false, R extends boolean = false> = M extends true
-  ? readonly (R extends true ? T : T | string)[]
+  ? readonly (T | (R extends true ? never : string))[]
   : (R extends true ? T : T | string) | null;
 
 /**
@@ -92,14 +92,14 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    */
   readonly value?: AutocompleteValueOf<T, M, R> | undefined;
   /**
-   * The start value of an Autocomplete that you do not control with `value`.
+   * The start value of an Autocomplete that you do not control with `value`. `null` starts with nothing chosen.
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
    * @defaultValue null (an empty list with `multiple`)
    */
   readonly defaultValue?: AutocompleteValueOf<T, M, R> | undefined;
   /**
-   * Called after the user changes the value, and after a form reset. It receives the new value and the details: the `reason` and the `event` behind the change. It is never called when you change `value` yourself.
+   * Called after the user changes the value, and after a form reset that changes the value. It receives the new value and the details: the `reason` and the `event` behind the change. It is never called when you change `value` yourself.
    *
    * The `reason` tells a choice (`'option'`), typing (`'input'`, also when the text names an option), the clear part (`'clear'`) and a form reset (`'form-reset'`) apart. With `multiple`, the new value is a list.
    *
@@ -182,7 +182,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    * After a choice the text of the input empties and the list stays open. The Autocomplete draws no chips: show the chosen values yourself.
    *
    * @example
-   * const [fruits, setFruits] = useState<string[]>([]);
+   * const [fruits, setFruits] = useState<readonly string[]>([]);
    * <Autocomplete.Root multiple value={fruits} onValueChange={setFruits}>
    *   ...
    * </Autocomplete.Root>
@@ -243,7 +243,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    * @cckParity A function of the option value and the chosen value.
    * @defaultValue Object.is
    */
-  readonly isItemEqualToValue?: ((itemValue: T, value: T) => boolean) | undefined;
+  readonly isItemEqualToValue?: ((itemValue: NonNullable<T>, value: NonNullable<T>) => boolean) | undefined;
   /**
    * A function that turns a value into the text of the input. The text of a value is never read from its option, because the options are not in the page while the list is closed. When not set, the text is `String(value)`.
    *
@@ -258,7 +258,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    * @cckParity On a different part in some frameworks.
    * @defaultValue String
    */
-  readonly itemToStringLabel?: ((value: T) => string) | undefined;
+  readonly itemToStringLabel?: ((value: NonNullable<T>) => string) | undefined;
   /**
    * A function that turns a value into the text that the hidden form input sends. When not set, the value is turned into text with `String`. A typed text is sent as it is.
    *
@@ -270,7 +270,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    * @cckParity A function of the option value that returns a string.
    * @defaultValue String
    */
-  readonly itemToStringValue?: ((value: T) => string) | undefined;
+  readonly itemToStringValue?: ((value: NonNullable<T>) => string) | undefined;
   /**
    * A function that gives the state of an option from its value and label. It can disable an option. An option that sets its own `disabled` keeps it.
    *
@@ -282,7 +282,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    * </Autocomplete.Root>
    * @cckSemantic autocomplete.optionConfig
    */
-  readonly optionConfig?: AutocompleteOptionConfig<T> | undefined;
+  readonly optionConfig?: AutocompleteOptionConfig<NonNullable<T>> | undefined;
   /**
    * The built-in texts, one at a time. `clear` is the accessible name of the clear part. When not set, the value of the nearest `AutocompleteConfigProvider`, then of the app-wide `autocomplete` config, then English.
    *

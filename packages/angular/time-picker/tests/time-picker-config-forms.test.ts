@@ -136,6 +136,20 @@ describe('Time picker form', () => {
     expect(onChange.mock.calls.map((c) => c[0])).toEqual(['option', 'form-reset']);
   });
 
+  it('restores the mount value on native reset without a name', async () => {
+    const onChange = vi.fn<(reason: string) => void>();
+    await render(
+      `<form><cck-time-picker aria-label="x" locale="en-US" min="09:00" max="10:00" [value]="v" (valueChangeDetails)="onChange($event.reason)" /></form>`,
+      { imports, componentProperties: { v: new Date(2026, 11, 5, 9, 0), onChange } },
+    );
+    await userEvent.click(trigger());
+    await userEvent.click(await screen.findByRole('option', { name: '10:00 AM' }));
+    must(document.querySelector('form')).reset();
+    await vi.waitFor(() => {
+      expect(onChange.mock.calls.map((c) => c[0])).toEqual(['option', 'form-reset']);
+    });
+  });
+
   it('is touched when focus leaves the picker, not when the list closes', async () => {
     await render(`<cck-time-picker aria-label="x" min="09:00" max="10:00" /><button id="out">out</button>`, {
       imports,

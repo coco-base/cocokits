@@ -92,6 +92,7 @@ describe('Textarea in a native form', () => {
     }
     render(<Parent />);
     await userEvent.type(screen.getAllByRole('textbox')[0], '!');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Uncontrolled' }), '!');
     await userEvent.click(screen.getByText('Reset'));
     await act(nextTask);
     expect(reported).toEqual([LF, LF]);

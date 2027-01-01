@@ -163,6 +163,24 @@ describe('DatePicker reset and fieldset', () => {
     expect(hiddenInputs()[0]?.value).toBe('2026-12-05');
   });
 
+  it('restores the value at mount without a name, and reports it once', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    await render(
+      `<form><cck-date-picker aria-label="Visit" locale="en-US" [value]="v" (valueChangeDetails)="onChange($event)" /><button type="reset">Reset</button></form>`,
+      { imports, componentProperties: { v: day('2026-12-05'), onChange } },
+    );
+    await user.click(segment('day'));
+    await user.keyboard('{ArrowUp}');
+    onChange.mockClear();
+    await user.click(screen.getByText('Reset'));
+    await waitFor(() => {
+      expect(shown()).toEqual(['12', '5', '2026']);
+    });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0]?.[0]).toMatchObject({ reason: 'form-reset' });
+  });
+
   it('blocks a submit of a bound required field that the user emptied after a native reset', async () => {
     const user = userEvent.setup();
     const handler = onSubmit();

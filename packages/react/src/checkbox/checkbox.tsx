@@ -42,6 +42,7 @@ function CheckboxImpl({
   const itemValue = rest.value;
   const elementRef = useRef<HTMLInputElement | null>(null);
   const mergedRef = useMergedRef<HTMLInputElement>(ref, elementRef, undefined);
+  const onGroupReset = itemValue === undefined ? undefined : group?.reset;
   const { parts, inputProps, state } = useChoiceControl(
     {
       // Inside a group the list of the group is the truth, as the value of a RadioGroup is for its radios.
@@ -50,8 +51,7 @@ function CheckboxImpl({
             checked: group.value.includes(itemValue),
             defaultChecked: undefined,
             onCheckedChange: (next: boolean, details: ChoiceControlChangeDetails) => {
-              if (details.reason === 'form-reset') group.reset(details.event);
-              else group.toggle(itemValue, next, details);
+              group.toggle(itemValue, next, details);
             },
           }
         : { checked, defaultChecked, onCheckedChange }),
@@ -68,7 +68,7 @@ function CheckboxImpl({
       dirty,
       submitted,
     },
-    { componentName: 'Checkbox', elementRef, indeterminate, getParts: getCheckboxProps },
+    { componentName: 'Checkbox', elementRef, indeterminate, onGroupReset, getParts: getCheckboxProps },
   );
   const submit = group?.submit;
   const formSubmitted = state.submitted;

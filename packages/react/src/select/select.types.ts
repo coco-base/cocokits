@@ -106,14 +106,14 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
    */
   readonly value?: SelectValueOf<T, M> | undefined;
   /**
-   * The start value of a Select that you do not control with `value`.
+   * The start value of a Select that you do not control with `value`. `null` starts with nothing chosen.
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
    * @defaultValue null (an empty list with `multiple`)
    */
   readonly defaultValue?: SelectValueOf<T, M> | undefined;
   /**
-   * Called after the user changes the value, and after a form reset. It receives the new value and a details object.
+   * Called after the user changes the value, and after a form reset that changes the value. It receives the new value and a details object.
    *
    * The details hold the `reason` (`'user'` or `'form-reset'`), the `event` behind the change, and `cancel()`. Call `details.cancel()` to refuse the change: the value stays, and a choice made in the list keeps the list open. It is never called when you change `value` yourself. With `multiple`, the new value is a list. It is `null` when the user chose a clearing item.
    *
@@ -162,7 +162,7 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
    * Whether the user can choose more than one item. The value is then a list, in the order of the choices. Choosing an item adds it or removes it, and the list stays open.
    *
    * @example
-   * const [dishes, setDishes] = useState<string[]>(['Cake']);
+   * const [dishes, setDishes] = useState<readonly string[]>(['Cake']);
    * <Select.Root multiple value={dishes} onValueChange={setDishes}>
    *   ...
    * </Select.Root>

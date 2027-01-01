@@ -176,6 +176,23 @@ describe('Select forms', () => {
       expect(must(container.querySelector<HTMLInputElement>('input[name="dish"]')).value).toBe('Cake');
     });
 
+    it.each([
+      ['a single Select', '', 'Cake'],
+      ['a single Select with nothing chosen', '', null],
+      ['a Select with several values', 'multiple', ['Cake']],
+      ['a Select with several values and nothing chosen', 'multiple', undefined],
+    ])('reports nothing on a reset that changes nothing: %s', async (_name, multiple, value) => {
+      const seen: unknown[] = [];
+      const { container, fixture } = await render(
+        `<form><cck-select ${multiple} aria-label="Dish" [value]="value" (valueChange)="seen.push($event)" (selectionChange)="seen.push($event)">${OPTIONS}</cck-select></form>`,
+        { imports, componentProperties: { value, seen } },
+      );
+      container.querySelector('form')?.reset();
+      await nextTask(0);
+      await fixture.whenStable();
+      expect(seen).toEqual([]);
+    });
+
     it('restores an empty single value on reset', async () => {
       const user = userEvent.setup();
       const { container, fixture } = await render(

@@ -119,7 +119,7 @@ const participation = useFormParticipation({
     blocked.value = false;
     draft.value = null;
     inputsKey.value += 1;
-    model.value = mountValue;
+    if (!Object.is(current.value, mountValue)) model.value = mountValue;
     // The browser cleared the text; the next render writes the number again, and this call covers an unchanged one.
     void nextTick(() => {
       participation.syncValue();

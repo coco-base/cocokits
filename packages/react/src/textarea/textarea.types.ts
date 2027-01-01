@@ -156,8 +156,8 @@ export interface TextareaProps extends Omit<
    */
   readonly defaultValue?: string | undefined;
   /**
-   * Called after the user changes the text, also while composing with an input method, and after a form reset. It
-   * receives the new text and a details object with the `reason` and the `event`.
+   * Called after the user changes the text, also while composing with an input method, and after a form reset
+   * that changes the text. It receives the new text and a details object with the `reason` and the `event`.
    *
    * It is never called when you change `value` yourself.
    *

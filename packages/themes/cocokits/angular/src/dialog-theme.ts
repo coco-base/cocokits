@@ -59,9 +59,7 @@ const optionalBoolean = (value: unknown): boolean | null | undefined =>
 })
 export class CckDialogTheme {
   /**
-   * Width, padding and gap of the window, drawn on the content. It resolves in order: this input, then the
-   * `provideCckTheme` override, then the config default; `null` removes the attribute. A dialog opened by the
-   * `CckDialog` service takes it from `provideCckDialogThemeOptions` instead.
+   * Width, padding and gap of the window, drawn on the content. A dialog opened by the `CckDialog` service takes it from `provideCckDialogThemeOptions` instead.
    *
    * @remarks `full` covers the whole viewport.
    * @cckSemantic dialog.size

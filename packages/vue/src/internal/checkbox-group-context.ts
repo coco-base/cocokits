@@ -8,7 +8,7 @@ export interface CheckboxGroupContextValue {
   readonly name: ComputedRef<string | undefined>;
   /** Whether the group, or its FormField, is disabled. */
   readonly disabled: ComputedRef<boolean>;
-  /** Adds or removes the `value` of a checkbox: the user checked or unchecked it, or a form reset it. */
+  /** Adds or removes the `value` of a checkbox: the user checked or unchecked it. A form reset is answered by the group. */
   readonly set: (item: string, checked: boolean) => void;
 }
 

@@ -94,7 +94,7 @@ export abstract class CckCheckControlBase extends CckFormControlBase implements 
   readonly checked = model(false);
 
   /**
-   * Emits after the user turns the control on or off, and after a form reset. It sends the new `value`, the `reason` and the `event`.
+   * Emits after the user turns the control on or off, and after a form reset that changes the state. It sends the new `value`, the `reason` and the `event`.
    * @remarks It never emits when the parent or a forms library changes `checked`.
    * @example
    * <!-- A cck-switch takes the same binding. -->
@@ -183,6 +183,7 @@ export abstract class CckCheckControlBase extends CckFormControlBase implements 
   }
 
   protected restoreMount(event: Event): void {
+    if (this.parts().input.checked === this.mountValue) return;
     this.checked.set(this.mountValue);
     this.checkedChangeDetails.emit({ value: this.mountValue, reason: 'form-reset', event });
   }

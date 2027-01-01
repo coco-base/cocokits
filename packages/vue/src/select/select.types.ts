@@ -120,7 +120,7 @@ export interface SelectRootProps<T = string, M extends boolean = false> {
   /**
    * The start value of a Select whose `v-model` is not bound. It is read once, when the Select is created. A form reset restores it.
    *
-   * When not set, a form reset clears the Select.
+   * `null` starts with nothing chosen. When not set, a form reset clears the Select.
    *
    * @cckSemantic none
    * @cckParity The value the component starts with.

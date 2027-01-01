@@ -127,8 +127,7 @@ export class CckThemedMessageDialog {
 })
 export class CckMessageDialogTheme {
   /**
-   * Color family of the icon and the confirm button; `danger` for an action that cannot be undone. It resolves in
-   * order: this input, then the `provideCckTheme` override, then the config default; `null` removes the attribute.
+   * Color family of the icon and the confirm button; `danger` for an action that cannot be undone.
    *
    * @cckSemantic message-dialog.tone
    */

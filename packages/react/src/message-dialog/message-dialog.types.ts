@@ -169,6 +169,8 @@ interface MessageDialogFormProps<R> {
    * Called once per open period, after the dialog has closed and the focus is back, with the answer. When `open` is
    * set to `false` from outside, the answer is the one of a close without an answer.
    *
+   * For a Select, Autocomplete or radio field of a Prompt, `null` means that the user chose nothing.
+   *
    * @example
    * <ConfirmDialog open={open} onOpenChange={setOpen} onClose={(sure) => sure && remove()} title="Delete?" description="Sure?" />
    * @cckSemantic message-dialog.closed
@@ -204,7 +206,8 @@ export interface ConfirmDialogProps extends ConfirmDialogOptions, MessageDialogF
 
 /**
  * Props of the {@link PromptDialog}: the options of `prompt` and the open state. The answer is the value of the field,
- * or `undefined` when the user canceled.
+ * or `undefined` when the user canceled. For a Select, Autocomplete or radio field, `null` means that the user chose
+ * nothing.
  *
  * @typeParam F - The field; its `type`, `multiple` and `options` give the type of the answer.
  */
@@ -241,6 +244,7 @@ export interface MessageDialogApi {
    * Opens a Prompt: one field with Cancel and Confirm.
    * @param options - The title and the field.
    * @returns A Promise of the value of the field, or `undefined` when the user canceled.
+   * For a Select, Autocomplete or radio field, `null` means that the user chose nothing.
    */
   prompt<F extends MessageDialogField<unknown>>(
     options: PromptDialogOptions<F>,

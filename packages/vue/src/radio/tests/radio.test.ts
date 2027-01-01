@@ -173,6 +173,7 @@ describe('Radio', () => {
 
   it('submits the checked radio value and restores the mount value on reset', async () => {
     const seen: boolean[] = [];
+    const free = ref(true);
     mountView(() =>
       h('form', null, [
         h(
@@ -180,8 +181,11 @@ describe('Radio', () => {
           {
             name: 'plan',
             value: 'free',
-            modelValue: true,
-            'onUpdate:modelValue': (value: boolean) => seen.push(value),
+            modelValue: free.value,
+            'onUpdate:modelValue': (value: boolean) => {
+              seen.push(value);
+              free.value = value;
+            },
           },
           () => 'Free',
         ),

@@ -7,6 +7,8 @@ export interface CheckedStateOptions {
   readonly model: Ref<boolean | null | undefined>;
   /** Runs when the owner form was reset, before the value returns to its mount value. */
   readonly onReset?: (() => void) | undefined;
+  /** A Checkbox inside a CheckboxGroup: the group restores the list, so a reset does not write the model. */
+  readonly inGroup?: boolean | undefined;
   /** A Radio: the model follows when the user checks another radio of the group. */
   readonly followGroup?: boolean | undefined;
   /**
@@ -61,7 +63,7 @@ export function useCheckedState(options: CheckedStateOptions): CheckedState {
         return;
       }
       options.onReset?.();
-      change(mountValue);
+      if (!options.inGroup && (model.value === true) !== mountValue) change(mountValue);
     },
     // The user checked another radio of the group: no event reaches this one, so the model follows here.
     onUncheckedByGroup:

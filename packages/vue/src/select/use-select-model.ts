@@ -1,5 +1,6 @@
 import { computed, inject, type ComputedRef, type ModelRef } from 'vue';
 import { KEEP_ON_RESET_KEY } from '../internal/keep-on-reset';
+import { useModelRestore } from '../internal/model-restore';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { SelectItemData, SelectRootProps, SelectValueOf } from './select.types';
 
@@ -35,7 +36,7 @@ export interface SelectModel<T, M extends boolean> {
 export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M>): SelectModel<T, M> {
   const model = useDefaultModel(props, 'modelValue', props.defaultValue);
   // The model reads `defaultValue` only while the prop is unbound, so a bound `null` stays `null`.
-  const mountValue = (model.value ?? (props.multiple ? [] : null)) as SelectValueOf<T, M>;
+  const { restore } = useModelRestore(model, (props.multiple ? [] : null) as SelectValueOf<T, M>);
   const keepsOnReset = inject(KEEP_ON_RESET_KEY, false);
   const same = (a: T, b: T): boolean => {
     const { by } = props;
@@ -56,7 +57,7 @@ export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M
   return {
     model,
     restore: () => {
-      if (!keepsOnReset) model.value = mountValue;
+      if (!keepsOnReset) restore();
     },
     multiple: computed(() => !!props.multiple),
     current: computed(() => (model.value ?? (props.multiple ? [] : null)) as SelectValueOf<T, M>),

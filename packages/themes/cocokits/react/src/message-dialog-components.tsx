@@ -16,8 +16,7 @@ import type { MessageDialogTone } from './message-dialog-tone';
 /** The cocokits option of a message dialog written in a template. */
 interface ToneProp {
   /**
-   * Color family of the icon and the confirm button; `danger` for an action that cannot be undone. It resolves in
-   * order: this prop, then the `ThemeProvider` override, then the config default; `null` removes the attribute.
+   * Color family of the icon and the confirm button; `danger` for an action that cannot be undone.
    *
    * @cckSemantic message-dialog.tone
    */

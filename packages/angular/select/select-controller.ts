@@ -346,9 +346,12 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
       else open();
     },
     restoreMount: (event) => {
-      const value = (mountValue ?? (o.multiple() ? [] : null)) as V | null;
-      o.value.set(value);
       model.blockedSubmit.set(false);
+      if ((o.value() ?? null) === (mountValue ?? null)) return;
+      const value = (mountValue ?? (o.multiple() ? [] : null)) as V | null;
+      // An empty list stands for no value from now on, so the next reset finds nothing to change.
+      mountValue = value;
+      o.value.set(value);
       o.emitChange(value, 'form-reset', event);
     },
     onTriggerPress: leave.onTriggerPress,

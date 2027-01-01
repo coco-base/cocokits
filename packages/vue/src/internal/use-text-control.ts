@@ -129,7 +129,7 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
     onReset: () => {
       touchedState.value = false;
       dirtyState.value = false;
-      change(mountValue);
+      if (text.value !== mountValue) change(mountValue);
     },
   });
 

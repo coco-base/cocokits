@@ -218,6 +218,7 @@ describe('emitted modules keep their "use client"', () => {
       'internal/use-text-control.js',
       'internal/use-trigger-warning.js',
       'internal/use-unnamed-warning.js',
+      'internal/use-value-before-reset.js',
       'label/label.js',
       'leading/leading.js',
       'menu/menu-checkbox-item.js',

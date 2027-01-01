@@ -89,6 +89,7 @@ export class CckMessageDialog {
    * @typeParam F - The field; the type of the answer follows its `type`, `multiple` and `options`.
    * @param options - The title, the field and the other options.
    * @returns The ref. `afterClosed()` emits the value of the field, or `undefined` when the dialog was canceled.
+   * For a Select, Autocomplete or radio field, `null` means that the user chose nothing.
    * @example
    * this.dialogs
    *   .prompt({ title: 'Rename', field: { type: 'input', label: 'Name', defaultValue: file.name, required: true } })

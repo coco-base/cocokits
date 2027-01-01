@@ -76,8 +76,8 @@ export interface ToggleGroupProps<T extends string = string, M extends boolean =
    */
   readonly value?: ToggleGroupValueOf<T, M> | undefined;
   /**
-   * The start value of a group that you do not control with `value`. A form reset restores it. When not set, no
-   * Toggle is pressed at the start.
+   * The start value of a group that you do not control with `value`. A form reset restores it. When not set, or
+   * with `null`, no Toggle is pressed at the start.
    *
    * @cckSemantic none
    * @cckParity The uncontrolled start value.

@@ -173,6 +173,8 @@ export class CckTabs {
 
   /**
    * The position of the selected tab, starting at 0. Use `[(selectedIndex)]` to read and change it. When not set, the first enabled tab is selected, and the value stays `null` until the user selects a tab.
+   *
+   * `null` is the same as not set.
    * @remarks A position outside the tabs selects the nearest tab. When you add or remove tabs, the position follows the selected tab.
    * @cckSemantic tabs.value
    */

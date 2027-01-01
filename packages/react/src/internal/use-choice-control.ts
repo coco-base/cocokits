@@ -35,6 +35,8 @@ export interface ChoiceControlOptions<P extends ChoiceMachineParts> {
   readonly elementRef: RefObject<HTMLInputElement | null>;
   /** Whether the Checkbox shows the mixed state. */
   readonly indeterminate: boolean;
+  /** Checkbox in a CheckboxGroup: called for a form reset in place of `onCheckedChange`. */
+  readonly onGroupReset?: ((event: Event) => void) | undefined;
   /** The machine call of the control. */
   readonly getParts: (state: CheckboxProps, field?: FormFieldControlContext) => P;
 }
@@ -63,7 +65,7 @@ export function useChoiceControl<P extends ChoiceMachineParts>(
   options: ChoiceControlOptions<P>,
 ): ChoiceControl<P> {
   const { checked, defaultChecked, onCheckedChange, id, name, hidden, disabled, readOnly, required } = props;
-  const { componentName, elementRef, indeterminate, getParts } = options;
+  const { componentName, elementRef, indeterminate, onGroupReset, getParts } = options;
   const field = useFormFieldContext();
   const generatedId = useId();
   const authorId = id === '' ? undefined : id;
@@ -79,6 +81,7 @@ export function useChoiceControl<P extends ChoiceMachineParts>(
     checked,
     defaultChecked,
     onCheckedChange,
+    onGroupReset,
     elementRef,
     followGroup: false,
     readOnly: readOnly === true || field?.own.readOnly === true,

@@ -15,6 +15,7 @@ import { useFormFieldContext } from './form-field-context';
 import { useControlClaim, useControlReport } from './use-field-control';
 import { heardBlurProps, useFocusedFact } from './use-focused-fact';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
+import { useValueBeforeReset } from './use-value-before-reset';
 
 /** The attributes the machine owns: a value the author passes for them is ignored. */
 export const textControlReserved: readonly string[] = [...formFieldStateAttrs, 'aria-invalid'];
@@ -100,6 +101,7 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
     'This control gets no generated id and no description from the field, and its state does not reach the field.',
   );
 
+  const textBefore = useValueBeforeReset(elementRef, (element) => element.value);
   const participation = useFormParticipation({
     elementRef,
     getValue: () => (controlled ? toDomText(value ?? '') : (elementRef.current?.value ?? '')),
@@ -108,7 +110,8 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
       setTouchedState(false);
       setDirtyState(false);
       setDomFilled(next !== '');
-      onValueChange?.(next, { reason: 'form-reset', event });
+      const before = controlled ? toDomText(value ?? '') : textBefore(event);
+      if (next !== before) onValueChange?.(next, { reason: 'form-reset', event });
     },
   });
 

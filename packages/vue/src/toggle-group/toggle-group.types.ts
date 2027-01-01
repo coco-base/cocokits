@@ -67,7 +67,7 @@ export interface ToggleGroupProps<T extends string = string, M extends boolean =
   readonly modelModifiers?: Record<string, true> | undefined;
   /**
    * The start value of a group whose `v-model` is not bound. It is read once, when the group is created. When not set,
-   * nothing starts pressed.
+   * or with `null`, nothing starts pressed.
    *
    * @remarks A form reset returns to the value the group had when it was created.
    *

@@ -8,7 +8,7 @@ import type { RadioGroupContextValue, RadioGroupRegistration } from '../internal
 import type { CheckedStateOptions } from '../internal/use-checked-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 
-type CheckedModel = Pick<CheckedStateOptions, 'checked' | 'defaultChecked' | 'onCheckedChange'>;
+type CheckedModel = Pick<CheckedStateOptions, 'checked' | 'defaultChecked' | 'onCheckedChange' | 'onGroupReset'>;
 
 /**
  * The checked model of a Radio. Inside a group the group value is the truth: the radio's own `checked`,
@@ -30,9 +30,9 @@ export function radioCheckedModel(
     checked: itemValue !== undefined && group.value === itemValue,
     defaultChecked: undefined,
     onCheckedChange: (next: boolean, details: ChoiceControlChangeDetails) => {
-      if (details.reason === 'form-reset') group.reset(details.event);
-      else if (next && itemValue !== undefined) group.setValue(itemValue, details);
+      if (next && itemValue !== undefined) group.setValue(itemValue, details);
     },
+    onGroupReset: group.reset,
   };
 }
 
