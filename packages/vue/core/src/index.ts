@@ -25,4 +25,6 @@ export type {
   UseFormParticipationOptions,
   UseFormParticipationTextOptions,
 } from './use-form-participation';
+export { useAsyncData } from './use-async-data';
+export type { AsyncDataBinding, UseAsyncDataOptions } from './use-async-data';
 export type { FocusOutsideEvent, PointerDownOutsideEvent } from './dismiss-events';
