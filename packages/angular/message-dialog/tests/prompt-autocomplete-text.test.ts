@@ -21,7 +21,7 @@ const people = [
   { value: { id: 2 }, label: 'Grace' },
 ];
 const confirm = (): Promise<void> => userEvent.click(part('confirm'));
-const input = (): HTMLInputElement => screen.getByLabelText<HTMLInputElement>(/^Person/);
+const input = (): HTMLInputElement => screen.getByRole<HTMLInputElement>('combobox', { name: /^Person/ });
 
 interface Answer {
   readonly ref: AnyRef;

@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { CckCheckbox } from '@cocokits/angular/checkbox';
 import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
 import { CckCheckboxGroup } from '@cocokits/angular/checkbox-group';
+import { CckChip } from '@cocokits/angular/chip';
+import { CckChipList } from '@cocokits/angular/chip-list';
 import { CckFieldError } from '@cocokits/angular/field-error';
 import { CckFormField } from '@cocokits/angular/form-field';
 import { CckInput } from '@cocokits/angular/input';
@@ -11,7 +13,13 @@ import { CckRadioGroup } from '@cocokits/angular/radio-group';
 import { CckSelect } from '@cocokits/angular/select';
 import { CckSelectOption } from '@cocokits/angular/select';
 import { CckTextarea } from '@cocokits/angular/textarea';
-import type { MessageDialogField, MessageDialogOption } from '@cocokits/machines/message-dialog';
+import {
+  getFieldChips,
+  getOptionKey,
+  readFieldChips,
+  type MessageDialogField,
+  type MessageDialogOption,
+} from '@cocokits/machines/message-dialog';
 
 /** The members of every field type, all optional: the template reads the ones its `type` has. */
 interface FieldView {
@@ -46,6 +54,8 @@ interface FieldView {
     CckCheckbox,
     CckCheckboxGroup,
     ...CckAutocompleteImports,
+    CckChip,
+    CckChipList,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -84,19 +94,41 @@ interface FieldView {
           </cck-select>
         }
         @case ('autocomplete') {
-          <input
-            [cckAutocomplete]="auto"
-            [attr.placeholder]="f().placeholder ?? null"
-            [value]="value()"
-            (valueChange)="changed.emit($event)"
-          />
-          <cck-autocomplete #auto="cckAutocomplete" [multiple]="!!f().multiple" [displayWith]="optionLabel">
-            @for (option of options(); track $index) {
-              <cck-autocomplete-option [value]="option.value" [disabled]="!!option.disabled">{{
-                option.label
-              }}</cck-autocomplete-option>
-            }
-          </cck-autocomplete>
+          @if (f().multiple) {
+            <!-- One chip per chosen value. addOnBlur: a press on Confirm takes the typed text too. -->
+            <cck-chip-list
+              addOnBlur
+              [cckAutocomplete]="suggestions"
+              [placeholder]="f().placeholder ?? ''"
+              [value]="chipKeys()"
+              (valueChange)="changed.emit(fromChips($event))"
+            >
+              @for (chip of chips(); track chip.key) {
+                <cck-chip removable>{{ chip.label }}</cck-chip>
+              }
+            </cck-chip-list>
+            <cck-autocomplete #suggestions="cckAutocomplete" multiple [displayWith]="keyLabel">
+              @for (option of options(); track $index) {
+                <cck-autocomplete-option [value]="optionKey($index)" [disabled]="!!option.disabled">{{
+                  option.label
+                }}</cck-autocomplete-option>
+              }
+            </cck-autocomplete>
+          } @else {
+            <input
+              [cckAutocomplete]="auto"
+              [attr.placeholder]="f().placeholder ?? null"
+              [value]="value()"
+              (valueChange)="changed.emit($event)"
+            />
+            <cck-autocomplete #auto="cckAutocomplete" [displayWith]="optionLabel">
+              @for (option of options(); track $index) {
+                <cck-autocomplete-option [value]="option.value" [disabled]="!!option.disabled">{{
+                  option.label
+                }}</cck-autocomplete-option>
+              }
+            </cck-autocomplete>
+          }
         }
         @case ('radio') {
           <cck-radio-group [value]="radioKey()" (valueChange)="changed.emit(fromKey($event))">
@@ -142,18 +174,28 @@ export class CckMessageDialogField {
   protected readonly text = computed(() => (typeof this.value() === 'string' ? (this.value() as string) : ''));
   protected readonly optionLabel = (value: unknown): string =>
     this.options().find((option) => Object.is(option.value, value))?.label ?? String(value);
+  /** The value of a field with several values. */
+  private readonly values = computed(() => (Array.isArray(this.value()) ? (this.value() as readonly unknown[]) : []));
+  protected readonly chips = computed(() => getFieldChips(this.options(), this.values()));
+  protected readonly chipKeys = computed(() => this.chips().map((chip) => chip.key));
+  protected readonly optionKey = getOptionKey;
+  protected readonly keyLabel = (key: string): string =>
+    this.options().find((_, index) => getOptionKey(index) === key)?.label ?? key;
   protected readonly selectValue = computed(() => this.value() as string | null);
   /** A radio has a text key (its index): the option values can be any type. */
   protected readonly radioKey = computed(() => {
     const index = this.options().findIndex((option) => Object.is(option.value, this.value()));
     return index < 0 ? null : String(index);
   });
-  protected readonly groupKeys = computed(() => {
-    const values = Array.isArray(this.value()) ? (this.value() as readonly unknown[]) : [];
-    return this.options().flatMap((option, index) =>
-      values.some((v) => Object.is(v, option.value)) ? [String(index)] : [],
-    );
-  });
+  protected readonly groupKeys = computed(() =>
+    this.options().flatMap((option, index) =>
+      this.values().some((v) => Object.is(v, option.value)) ? [String(index)] : [],
+    ),
+  );
+
+  protected fromChips(keys: readonly string[]): unknown {
+    return readFieldChips(this.options(), this.values(), keys);
+  }
 
   protected fromKey(key: string | null): unknown {
     return key === null ? null : (this.options()[Number(key)]?.value ?? null);

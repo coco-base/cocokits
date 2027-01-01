@@ -209,9 +209,13 @@ export class CckMessageDialogView {
     moveFocusInFrame(this.fieldTarget());
   }
 
-  /** The first control the user can reach in the field; for a radio group, the checked radio. */
+  /**
+   * The text box of an Autocomplete, which chips can stand before, else the first control the user can reach in the
+   * field; for a radio group, the checked radio.
+   */
   private fieldTarget(): HTMLElement | undefined {
     const form = this.element.querySelector<HTMLElement>('form');
-    return form ? getTabbables(form)[0] : undefined;
+    if (!form) return undefined;
+    return form.querySelector<HTMLElement>('input[role="combobox"]') ?? getTabbables(form)[0];
   }
 }
