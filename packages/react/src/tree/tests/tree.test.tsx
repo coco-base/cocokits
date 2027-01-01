@@ -51,6 +51,27 @@ describe('Tree parts', () => {
     expect(item('app').style.getPropertyValue('--tree-level')).toBe('2');
   });
 
+  it('types the nodes the children function gets by the type of the items', () => {
+    render(
+      <Tree.Root aria-label="Files" items={files} getKey={getKey} getChildren={getChildren}>
+        {(nodes) =>
+          nodes.map((node) => {
+            // @ts-expect-error an item of `files` has no field `nope`
+            expect(node.item.nope).toBeUndefined();
+            return (
+              <Tree.Item key={node.key} node={node}>
+                {node.item.name}
+              </Tree.Item>
+            );
+          })
+        }
+      </Tree.Root>,
+    );
+    expect(screen.getAllByRole('treeitem').map((element) => element.textContent)).toEqual(
+      files.map((file) => file.name),
+    );
+  });
+
   it('states expandable, open, selected and disabled nodes with ARIA and data attributes', () => {
     render(<Example defaultExpandedKeys={['src']} defaultValue={['index', 'docs']} selectionMode="multiple" />);
     expect(item('src').getAttribute('aria-expanded')).toBe('true');

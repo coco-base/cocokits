@@ -98,6 +98,21 @@ describe('DatePicker anatomy', () => {
     expect(hiddenInputs()).toHaveLength(2);
   });
 
+  it('types the segment the children function of the field gets', () => {
+    render(
+      <Picker defaultValue="2026-12-05">
+        <DatePicker.Field>
+          {(segment) => {
+            // @ts-expect-error a segment has no field `nope`
+            expect(segment.nope).toBeUndefined();
+            return segment.text;
+          }}
+        </DatePicker.Field>
+      </Picker>,
+    );
+    expect(must(document.querySelector('.cck-date-picker__field')).textContent).toBe('12/5/2026');
+  });
+
   it('names a segment by its unit, the side and the picker', () => {
     render(<RangePicker />);
     expect(segment('month', 'Start date, Trip')).toBeTruthy();

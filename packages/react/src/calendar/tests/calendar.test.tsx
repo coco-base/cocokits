@@ -51,6 +51,41 @@ describe('Calendar rendered contract', () => {
     expect(grid.querySelectorAll('td > button.cck-calendar__cell-trigger')).toHaveLength(35);
   });
 
+  it('types what the children functions of the head, the body and the cell button get', () => {
+    render(
+      <Calendar.Root aria-label="Date" locale="en-US" defaultFocusedValue={START}>
+        <Calendar.Grid>
+          <Calendar.GridHead>
+            {(weekday) => {
+              // @ts-expect-error a weekday has no field `nope`
+              expect(weekday.nope).toBeUndefined();
+              return <Calendar.HeadCell title={weekday.label} />;
+            }}
+          </Calendar.GridHead>
+          <Calendar.GridBody>
+            {(cell) => {
+              // @ts-expect-error a cell has no field `nope`
+              expect(cell.nope).toBeUndefined();
+              return (
+                <Calendar.Cell title={cell.label}>
+                  <Calendar.CellTrigger>
+                    {(state) => {
+                      // @ts-expect-error the state of the button has no field `nope`
+                      expect(state.nope).toBeUndefined();
+                      return `${state.text}!`;
+                    }}
+                  </Calendar.CellTrigger>
+                </Calendar.Cell>
+              );
+            }}
+          </Calendar.GridBody>
+        </Calendar.Grid>
+      </Calendar.Root>,
+    );
+    expect(document.querySelectorAll('th[title="Sunday"]')).toHaveLength(1);
+    expect(query('td[title="Sunday, December 6, 2026"]').textContent).toBe('6!');
+  });
+
   it('renders the live text after the content, outside every button', () => {
     const { container } = render(<Example />);
     const live = container.querySelector('.cck-calendar__announcement');

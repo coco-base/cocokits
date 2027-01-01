@@ -198,6 +198,19 @@ describe('TimeField parts', () => {
     expect(document.querySelectorAll('.mine.cck-time-field__segment')).toHaveLength(3);
   });
 
+  it('types the segment the children function gets', () => {
+    render(
+      <TimeField.Root aria-label="Start" locale="de-DE" defaultValue={new Date(2026, 11, 5, 9, 5)}>
+        {(segment) => {
+          // @ts-expect-error a segment has no field `nope`
+          expect(segment.nope).toBeUndefined();
+          return segment.text;
+        }}
+      </TimeField.Root>,
+    );
+    expect(group().textContent).toBe('09:05');
+  });
+
   it('throws a named error for a Segment outside a Root', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() =>
