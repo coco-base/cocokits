@@ -5,7 +5,6 @@ import {
   ViewContainerRef,
   afterNextRender,
   computed,
-  effect,
   inject,
   input,
   linkedSignal,
@@ -45,10 +44,11 @@ import { autocompleteTextOf, createAutocompleteStateSignals, createOpenState } f
 import { createChoiceHold, tellChoice } from './autocomplete-choice';
 import { attachHost, hostedParts, hostedTheme, hostedZone, injectHost } from './autocomplete-host';
 import {
-  findAutofillMatch,
   keepOptionsInSync,
+  keepTextTold,
   linkPanel,
   revealHighlighted,
+  takeAutofill,
   warnWithoutName,
 } from './autocomplete-sync';
 import type { AutocompleteLink, CckAutocompleteItem } from './autocomplete-types';
@@ -347,13 +347,7 @@ export class CckAutocompleteTrigger<V = string>
     // The panel and the input find each other through the `[cckAutocomplete]` binding.
     linkPanel(this.cckAutocomplete, link);
     attachHost(this.host, { hasHighlight: () => this.isOpen() && this.highlighted() !== undefined });
-    // An outside change of the value moves both the text and the `inputValue` model.
-    effect(() => {
-      const text = this.text();
-      untracked(() => {
-        if (this.inputValue() !== text) this.inputValue.set(text);
-      });
-    });
+    keepTextTold(this.text, this.inputValue);
     inject(DestroyRef).onDestroy(() => {
       this.overlay.destroy();
       this.labelActivation?.destroy();
@@ -413,6 +407,14 @@ export class CckAutocompleteTrigger<V = string>
       this.value.set((this.mountValue ??= (this.cckAutocomplete().multiple() ? [] : null) as V | null));
     this.inputValue.set(this.mountText);
     this.element.value = this.mountText;
+    this.blockedSubmit.set(false);
+  }
+
+  /** A typed text that is no option is not in the value, so a reset puts the text of the value back. */
+  protected override showValueAgain(): void {
+    if (this.host) return;
+    this.text.set(this.valueText(this.value()));
+    this.element.value = this.text();
     this.blockedSubmit.set(false);
   }
 
@@ -485,15 +487,10 @@ export class CckAutocompleteTrigger<V = string>
 
   /** The browser wrote into a hidden input (autofill): a single Autocomplete chooses the option that matches, any other write is undone. */
   private autofill(event: Event, current: string): void {
-    const [input, panel] = [event.target as HTMLInputElement, untracked(this.cckAutocomplete)];
-    const match =
-      panel.multiple() || !untracked(this.interactive)
-        ? undefined
-        : findAutofillMatch(untracked(panel._options), input.value, untracked(this.itemToStringValue));
-    if (!match) {
-      input.value = current;
-      return;
-    }
+    const panel = untracked(this.cckAutocomplete);
+    const options = panel.multiple() || !untracked(this.interactive) ? [] : untracked(panel._options);
+    const match = takeAutofill(options, event.target as HTMLInputElement, current, untracked(this.itemToStringValue));
+    if (!match) return;
     this.value.set(match.value() as V);
     this.dirtyState.set(true);
   }

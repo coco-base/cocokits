@@ -119,21 +119,42 @@ export function warnWithoutName(element: HTMLElement): void {
 }
 
 /**
- * The enabled option whose form text equals the text the browser autofilled.
+ * Writes each change of the text into the `inputValue` model: an outside change of the value moves both. Call it in an
+ * injection context.
+ *
+ * @param text - The text of the input.
+ * @param inputValue - The model.
+ * @internal
+ */
+export function keepTextTold(text: Signal<string>, inputValue: WritableSignal<string>): void {
+  effect(() => {
+    const next = text();
+    untracked(() => {
+      if (inputValue() !== next) inputValue.set(next);
+    });
+  });
+}
+
+/**
+ * The enabled option whose form text equals the text the browser autofilled. Without one the write is undone.
  *
  * @param options - The registered options.
- * @param text - The text written into the hidden input.
+ * @param input - The hidden input the browser wrote into.
+ * @param current - The text the hidden input had before.
  * @param toString - `itemToStringValue`.
  * @returns The registration, or `undefined`.
  * @internal
  */
-export function findAutofillMatch(
+export function takeAutofill(
   options: readonly AutocompleteOptionRegistration[],
-  text: string,
+  input: HTMLInputElement,
+  current: string,
   toString: (value: never) => string,
 ): AutocompleteOptionRegistration | undefined {
-  return options.find((option) => {
+  const match = options.find((option) => {
     const value = option.value();
-    return !option.disabled() && value != null && toString(value as never) === text;
+    return !option.disabled() && value != null && toString(value as never) === input.value;
   });
+  if (!match) input.value = current;
+  return match;
 }

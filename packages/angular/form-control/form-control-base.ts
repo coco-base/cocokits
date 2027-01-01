@@ -307,6 +307,7 @@ export abstract class CckFormControlBase {
    */
   reset(): void {
     this.clearState();
+    this.showValueAgain();
   }
 
   /** The native element that takes focus and that the FormField focuses; it may not exist yet. */
@@ -316,7 +317,7 @@ export abstract class CckFormControlBase {
   protected abstract restoreMount(event: Event): void;
 
   /**
-   * Called on a reset while a forms library is bound. A control that can show something else than its value, such as
+   * Called by `reset`, and on a reset while a forms library is bound. A control that can show something else than its value, such as
    * a half-typed date, shows the value again. It changes no value and reports nothing.
    */
   protected showValueAgain(): void {
