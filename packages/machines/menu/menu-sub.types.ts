@@ -6,8 +6,9 @@
  * @cckValue pointer - The pointer rested on the sub-trigger, or moved to another item of the parent menu.
  * @cckValue escape - The user pressed Escape inside it.
  * @cckValue outside-press - The user pressed outside the menu.
+ * @cckValue parent - The menu around it closed.
  */
-export type MenuSubChangeReason = 'trigger' | 'key' | 'pointer' | 'escape' | 'outside-press';
+export type MenuSubChangeReason = 'trigger' | 'key' | 'pointer' | 'escape' | 'outside-press' | 'parent';
 
 /** What the adapter knows of one submenu. */
 export interface MenuSubState {

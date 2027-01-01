@@ -28,8 +28,9 @@ export type AutocompleteAlign = OverlayAlign;
  * @cckValue escape - The user pressed Escape or Alt+ArrowUp.
  * @cckValue outside-press - The user pressed outside the list.
  * @cckValue blur - The focus left the input, or the user pressed Enter with no option highlighted.
+ * @cckValue disabled - The control became disabled or read-only, or had nothing to show.
  */
-export type AutocompleteOpenReason = 'input' | 'select' | 'escape' | 'outside-press' | 'blur';
+export type AutocompleteOpenReason = 'input' | 'select' | 'escape' | 'outside-press' | 'blur' | 'disabled';
 
 /**
  * Why the value changed.
@@ -141,7 +142,7 @@ export type AutocompleteEvent =
   /** The list closes without a choice. Enter with no highlight has the reason `blur`: it does what leaving does. */
   | {
       readonly type: 'LIST.DISMISS';
-      readonly reason: 'escape' | 'outside-press' | 'blur';
+      readonly reason: 'escape' | 'outside-press' | 'blur' | 'disabled';
       readonly event: Event | null;
     }
   /** The user pressed the clear part. */

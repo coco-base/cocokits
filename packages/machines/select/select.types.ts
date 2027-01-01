@@ -18,8 +18,9 @@ import type {
  * @cckValue outside-press - The user pressed outside the list.
  * @cckValue select - The user chose an item.
  * @cckValue blur - The focus left the trigger.
+ * @cckValue disabled - The control became disabled or read-only, or had nothing to show.
  */
-export type SelectOpenReason = 'trigger' | 'escape' | 'outside-press' | 'select' | 'blur';
+export type SelectOpenReason = 'trigger' | 'escape' | 'outside-press' | 'select' | 'blur' | 'disabled';
 
 /**
  * Why the value changed.

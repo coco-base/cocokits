@@ -83,13 +83,13 @@ const sameText = (a: string, b: string): boolean => a.trim().toLowerCase() === b
 
 /**
  * The text a close leaves in the input: as it is, or `''` with `multiple`. With `requireSelection` a text that names
- * no option stays with `multiple` too, so the app can show an error; Escape empties it.
+ * no option stays with `multiple` too, so the app can show an error; Escape empties it. A lock keeps every text.
  */
 function closedText<T>(
   state: AutocompleteState<T>,
   reason: AutocompleteOpenReason,
 ): Pick<AutocompleteTransition<T>, 'inputValue'> {
-  if (state.keepTextOnClose === true || state.multiple !== true) return {};
+  if (state.keepTextOnClose === true || state.multiple !== true || reason === 'disabled') return {};
   const refused =
     state.requireSelection === true && reason !== 'escape' && !typedOption(state, state.inputValue.trim());
   return refused ? {} : { inputValue: '' };
@@ -142,9 +142,12 @@ function acceptedText<T>(state: AutocompleteState<T>): AutocompleteTransition<T>
 
 function dismiss<T>(state: AutocompleteState<T>, event: Dismiss): AutocompleteTransition<T> | null {
   if (!state.open) return null;
+  const closed = closedBy(state, event.reason);
+  // The user did not leave the input: a lock takes nothing over.
+  if (event.reason === 'disabled') return closed;
   // Escape takes no option over.
   return {
-    ...closedBy(state, event.reason),
+    ...closed,
     ...(event.reason === 'escape' ? refusedText(state) : acceptedText(state)),
   };
 }

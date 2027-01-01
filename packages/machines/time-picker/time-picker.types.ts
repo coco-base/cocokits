@@ -30,8 +30,9 @@ export type TimePickerValueReason = 'user' | 'option' | 'form-reset';
  * @cckValue outside-press - The user pressed outside the picker and the list.
  * @cckValue select - The user chose a time.
  * @cckValue blur - The list closed without a choice, as Tab does, or Enter with nothing highlighted.
+ * @cckValue disabled - The control became disabled or read-only, or had nothing to show.
  */
-export type TimePickerOpenReason = 'trigger' | 'escape' | 'outside-press' | 'select' | 'blur';
+export type TimePickerOpenReason = 'trigger' | 'escape' | 'outside-press' | 'select' | 'blur' | 'disabled';
 
 /**
  * The step of a generated list: a number of minutes, or a text with a unit.

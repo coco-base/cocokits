@@ -152,3 +152,18 @@ describe('a typed text among object values', () => {
     expect(transitionAutocomplete(state, leave)).toMatchObject({ value: oslo, inputValue: 'Oslo', typed: [] });
   });
 });
+
+describe('a close by a lock', () => {
+  const lock = { type: 'LIST.DISMISS', reason: 'disabled', event } as const;
+  it.each([
+    ['single', { value: 'Cake' }],
+    ['single, requireSelection', { value: 'Cake', requireSelection: true }],
+    ['multiple', { multiple: true }],
+    ['multiple, requireSelection', { multiple: true, requireSelection: true }],
+  ] as const)('keeps the typed text and the value: %s', (_name, over) => {
+    for (const text of ['burger', 'zzz']) {
+      const result = run(typed(text, over), lock);
+      expect(result).toEqual({ open: { open: false, reason: 'disabled' }, highlight: null, query: text });
+    }
+  });
+});

@@ -11,9 +11,10 @@ import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
  * @cckValue blur - The focus left the trigger.
  * @cckValue press - The user pressed the trigger.
  * @cckValue scroll - A container of the trigger scrolled.
+ * @cckValue disabled - The tooltip became disabled, or had nothing to show.
  */
 export type TooltipChangeReason =
-  'hover' | 'focus' | 'escape' | 'outside-press' | 'pointer-leave' | 'blur' | 'press' | 'scroll';
+  'hover' | 'focus' | 'escape' | 'outside-press' | 'pointer-leave' | 'blur' | 'press' | 'scroll' | 'disabled';
 
 /**
  * How the trigger is described. The adapter computes it from what it reports about the description text.
