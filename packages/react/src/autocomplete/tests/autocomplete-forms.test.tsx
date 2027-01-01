@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { SyntheticEvent } from 'react';
+import { useState, type ReactElement, type SyntheticEvent } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Example, Fruits, gone, input, must, nextTask, reasonsOf, stubTopLayer } from './fixtures';
 
@@ -231,6 +231,28 @@ describe('Autocomplete native participation', () => {
     expect(input().value).toBe('xyz');
     rerender(field(false));
     expect(input().value).toBe('');
+  });
+
+  it('keeps a text that is no option when the app holds an empty text for no value', async () => {
+    const user = userEvent.setup();
+    function App(): ReactElement {
+      const [fruit, setFruit] = useState('Apple');
+      return (
+        <Example
+          requireSelection
+          value={fruit}
+          onValueChange={(value) => {
+            setFruit(value ?? '');
+          }}
+        />
+      );
+    }
+    render(<App />);
+    await user.click(input());
+    await user.keyboard('x');
+    await user.tab();
+    await gone();
+    expect(input().value).toBe('Applex');
   });
 
   it('keeps the text while the user is in the field and touched becomes false', async () => {

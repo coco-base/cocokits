@@ -36,7 +36,7 @@ import {
   hostedState,
   useAutocompleteHost,
 } from './use-autocomplete-host';
-import { useAutocompleteModel, type AutocompleteModelValue } from './use-autocomplete-model';
+import { isUserValue, useAutocompleteModel, type AutocompleteModelValue } from './use-autocomplete-model';
 import { useListPresence } from '../internal/use-list-presence';
 import { useAutocompleteRegistry } from './use-autocomplete-registry';
 
@@ -264,7 +264,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
     lastTouched.current = touched;
     if (!isReset && Object.is(lastValue.current, model.value)) return;
     lastValue.current = model.value;
-    if (!isReset && user && Object.is(user.value, model.value)) return;
+    if (!isReset && isUserValue(user, model.value)) return;
     if (!isMultiple) model.setTextQuietly(model.value === null ? '' : labelOf(model.value as T));
   });
 
