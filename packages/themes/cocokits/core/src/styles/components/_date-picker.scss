@@ -121,8 +121,10 @@
     max-inline-size: calc(100vw - 2 * var(--cck-date-picker-content-gutter));
   }
 
-  // The popup is the surface, so the Calendar inside draws none of its own.
+  // The popup is the surface, so the Calendar inside draws none of its own. It keeps the width of its months, so a
+  // popup as wide as a narrow field grows to them; the cap of the Calendar still holds it in the popup.
   .cck-date-picker__content > .cck-calendar {
+    inline-size: max-content;
     padding: 0;
     border: 0;
     border-radius: 0;
