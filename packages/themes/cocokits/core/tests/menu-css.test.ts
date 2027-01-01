@@ -63,6 +63,7 @@ describe('menu output', () => {
       'border-radius: var(--cck-menu-radius)',
       'box-shadow: var(--cck-menu-shadow)',
       'padding: var(--cck-menu-padding)',
+      'scroll-padding-block: var(--cck-menu-padding)',
       'max-block-size: var(--available-height, none)',
     ]) {
       expect(content).toContain(line);

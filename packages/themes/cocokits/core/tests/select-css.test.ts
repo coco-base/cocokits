@@ -44,6 +44,7 @@ describe('select output', () => {
 
   it('caps the height of the list with the documented custom property, 220px by default, and the available height', () => {
     const rule = declarationsOf(css, '.cck-select__content') ?? '';
+    expect(rule).toContain('scroll-padding-block: var(--cck-select-content-padding)');
     expect(rule).toContain(
       'max-block-size: min(var(--cck-select-content-max-height, 220px), var(--available-height, 100vh))',
     );

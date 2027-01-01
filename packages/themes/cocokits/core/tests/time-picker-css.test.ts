@@ -91,6 +91,9 @@ describe('time-picker theme: trigger, list and options', () => {
     expect(declarationsOfAll(css, '.cck-time-picker__option')).toContain('font-variant-numeric: tabular-nums');
     expect(declarationsOfAll(css, '.cck-time-picker__option')).toContain('white-space: nowrap');
     expect(declarationsOf(css, '.cck-time-picker__content')).toContain(
+      'scroll-padding-block: var(--cck-time-picker-content-padding)',
+    );
+    expect(declarationsOf(css, '.cck-time-picker__content')).toContain(
       'max-block-size: min(var(--cck-time-picker-content-max-height, 220px)',
     );
     expect(declarationsOf(css, '.cck-time-picker__option[data-highlighted]')).toContain(
