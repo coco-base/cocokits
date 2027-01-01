@@ -24,7 +24,7 @@ import type { CckTabRegistration } from './tabs-types';
 /**
  * One tab. The element is the panel, and the `cck-tabs` around it makes the trigger in its list. The content you write inside it is the content of the panel.
  *
- * Give the trigger its text with `label`, or its markup with a `cckTabLabel` template. The panel is hidden while its tab is not selected. It holds its content only while the tab is selected, unless `preserveContent` is set on the tabs.
+ * Give the trigger its text with `label`, or its markup with a `cckTabLabel` template. The panel is hidden while its tab is not selected. It holds its content only while the tab is selected. With `preserveContent` on the tabs it holds the content from the start.
  *
  * A tab is found by its position. Its optional `value` is only reported in the change events. The `id` input is the id of the trigger.
  *
@@ -131,7 +131,10 @@ export class CckTab implements CckTabRegistration, OnInit {
   private readonly shown: Signal<boolean>;
   protected readonly props = computed(() => this.root._parts().panel(this._item()));
   protected readonly hasContent = computed(() =>
-    this.root._parts().hasContent(this._item(), this.shown() && this.root.preserveContent()),
+    // A `cckTabContent` template is made on the first visit; content written directly exists from the start.
+    this.root
+      ._parts()
+      .hasContent(this._item(), this.root.preserveContent() && (this.shown() || !this.contentTemplate())),
   );
 
   constructor() {
@@ -142,7 +145,7 @@ export class CckTab implements CckTabRegistration, OnInit {
       disabled: this.disabled(),
     }));
     this._selected = computed(() => this.root._selectedTab() === this);
-    // Once the tab was shown it stays "shown", which `preserveContent` uses to keep the content.
+    // Once the tab was shown it stays "shown", which `preserveContent` uses to keep a template.
     this.shown = linkedSignal<boolean, boolean>({
       source: this._selected,
       computation: (selected, previous) => selected || (previous?.value ?? false),

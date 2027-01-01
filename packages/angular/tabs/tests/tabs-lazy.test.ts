@@ -62,10 +62,11 @@ describe('Tabs lazy panels', () => {
     expect(document.querySelector('.c-body')).not.toBeNull();
   });
 
-  it('keeps the content of a tab that was selected, hidden, with preserveContent', async () => {
+  it('renders the content of every tab from the start, hidden, and keeps it with preserveContent', async () => {
     const user = userEvent.setup();
     await render(DIRECT, { imports, componentProperties: { keep: true } });
-    expect(document.querySelector('.c-body')).toBeNull();
+    expect(panels().map((panel) => panel.textContent)).toEqual(['A body', 'probe', 'C body']);
+    expect(panels().map((panel) => panel.hidden)).toEqual([false, true, true]);
     await user.click(tab('C'));
     await user.click(tab('A'));
     expect(document.querySelector('.c-body')).not.toBeNull();
@@ -100,6 +101,7 @@ describe('Tabs cckTabContent', () => {
   it('keeps the created template, hidden, with preserveContent', async () => {
     const user = userEvent.setup();
     await render(LAZY, { imports, componentProperties: { keep: true } });
+    expect(counts.created).toBe(0);
     await user.click(tab('B'));
     await user.click(tab('A'));
     expect(counts).toEqual({ created: 1, destroyed: 0 });

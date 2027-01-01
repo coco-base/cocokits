@@ -160,8 +160,8 @@ export class CckTabs {
   readonly activationMode = input<TabsActivationMode>('automatic');
 
   /**
-   * Whether a panel keeps its content after its tab was selected once. The panel is hidden while its tab is not selected. When not set, the Tabs config gives the value.
-   * @remarks The config is read once, when the Tabs is created. Without a config the content is removed when the tab is left.
+   * Whether every panel keeps its content rendered from the start. The panel is hidden while its tab is not selected. When not set, the Tabs config gives the value.
+   * @remarks A `cckTabContent` template is made when its tab is selected for the first time, and is then kept. The config is read once, when the Tabs is created. Without a config the content is removed when the tab is left.
    * @defaultValue false
    * @cckSemantic none
    * @cckParity Only this framework has this member.

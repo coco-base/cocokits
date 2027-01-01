@@ -7,7 +7,7 @@ import { provideComponentConfig } from '@cocokits/angular-core';
  */
 export interface CckTabsConfig {
   /**
-   * Whether a panel keeps its content after it was shown once.
+   * Whether every panel keeps its content rendered from the start. A `cckTabContent` template is kept after its first visit.
    * @defaultValue false
    */
   readonly preserveContent?: boolean | undefined;

@@ -33,7 +33,7 @@ describe('Tabs on the server', () => {
     expect(html).toContain('<b>Y</b>');
   });
 
-  it('renders the content of the selected panel only, and kept content only once selected', async () => {
+  it('renders the content of the selected panel only, and every kept content, hidden', async () => {
     const html = await renderOnServer();
     expect(html).toContain('Password body');
     expect(html).not.toContain('Account body');
@@ -41,7 +41,7 @@ describe('Tabs on the server', () => {
     expect(html).not.toContain('X body');
     expect(html).toContain('Y body');
     expect(html).toContain('Second body');
-    expect(html).not.toContain('First body');
+    expect(html).toMatch(/<cck-tab\b[^>]*\shidden[^>]*>(<!--[^>]*-->)*First body/);
   });
 
   it('resolves every aria-controls and aria-labelledby inside the same html, also with a tab id', async () => {
