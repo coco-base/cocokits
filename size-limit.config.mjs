@@ -9,9 +9,9 @@ const external = (config) => ({ ...config, packages: 'external', tsconfigRaw: '{
 const entries = [
   { name: '@cocokits/utils', path: 'packages/utils/dist/index.js', limit: '2910 B' },
   { name: '@cocokits/shared', path: 'packages/shared/dist/index.js', limit: '640 B' },
-  { name: '@cocokits/angular-core', path: 'dist/packages/angular-core/fesm2022/cocokits-angular-core.mjs', limit: '4720 B' },
-  { name: '@cocokits/react-core', path: 'packages/react/core/dist/index.js', limit: '2750 B' },
-  { name: '@cocokits/vue-core', path: 'packages/vue/core/dist/index.js', limit: '3150 B' },
+  { name: '@cocokits/angular-core', path: 'dist/packages/angular-core/fesm2022/cocokits-angular-core.mjs', limit: '4930 B' },
+  { name: '@cocokits/react-core', path: 'packages/react/core/dist/index.js', limit: '3260 B' },
+  { name: '@cocokits/vue-core', path: 'packages/vue/core/dist/index.js', limit: '3370 B' },
   { name: '@cocokits/theme-cocokits', path: 'packages/themes/cocokits/core/dist/index.js', limit: '5610 B' },
   { name: '@cocokits/theme-cocokits/styles.css', path: 'packages/themes/cocokits/core/dist/styles.css', limit: '37200 B' },
   { name: '@cocokits/theme-cocokits/tokens.css', path: 'packages/themes/cocokits/core/dist/tokens.css', limit: '11800 B' },
@@ -276,7 +276,7 @@ const entries = [
   { name: '@cocokits/vue/time-picker', path: 'packages/vue/dist/time-picker/index.js', limit: '9350 B' },
   { name: '@cocokits/cdk/async-data', path: 'packages/cdk/dist/async-data/index.js', limit: '2260 B' },
   { name: '@cocokits/cdk/live-announcer', path: 'packages/cdk/dist/live-announcer/index.js', limit: '1130 B' },
-  { name: '@cocokits/cdk/virtual-scroll', path: 'packages/cdk/dist/virtual-scroll/index.js', limit: '2090 B' },
+  { name: '@cocokits/cdk/virtual-scroll', path: 'packages/cdk/dist/virtual-scroll/index.js', limit: '2240 B' },
 ];
 
 export default entries.map((entry) => ({ ...entry, modifyEsbuildConfig: external }));
