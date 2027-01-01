@@ -174,6 +174,10 @@ describe('table colors and look', () => {
     expect(dividers).toContain(`${bodyRow}[data-selected] > *`);
     expect(dividers).toContain(`${bodyRow}[data-selected] + * > *`);
     expect(dividers).toContain(`${bodyRow}[data-selected] + .cck-table__detail-row[hidden] + * > *`);
+    // The last row of a body: the line below it belongs to the next body.
+    expect(dividers).toContain(
+      `${root} > .cck-table__body:has(> .cck-table__row[data-selected]:last-child, > .cck-table__row[data-selected] + .cck-table__detail-row[hidden]:last-child) + .cck-table__body > :first-child > *`,
+    );
     expect(
       rule(`${root}[data-hover-effect] > .cck-table__body > .cck-table__row[data-selected]:not([data-disabled]):hover`),
     ).toContain(

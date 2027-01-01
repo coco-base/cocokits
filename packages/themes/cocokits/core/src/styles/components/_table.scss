@@ -213,8 +213,8 @@ $own-disabled-expand-trigger: '#{$row}:not([data-disabled]) > :is(.cck-table__ro
   }
 
   // The divider above a selected row and the one below it take the brand edge. A collapsed detail row shows no divider,
-  // so the one below is then that of the next row.
-  #{scope('', ($row + '[data-selected] > *', $row + '[data-selected] + * > *', $row + '[data-selected] + .cck-table__detail-row[hidden] + * > *'))} {
+  // so the one below is then that of the next row. Below the last row of a body it is that of the first row of the next.
+  #{scope('', ($row + '[data-selected] > *', $row + '[data-selected] + * > *', $row + '[data-selected] + .cck-table__detail-row[hidden] + * > *', '> .cck-table__body:has(> .cck-table__row[data-selected]:last-child, > .cck-table__row[data-selected] + .cck-table__detail-row[hidden]:last-child) + .cck-table__body > :first-child > *'))} {
     border-block-start-color: var(--cck-table-selected-border-color);
   }
 

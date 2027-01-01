@@ -37,10 +37,18 @@
   }
 
   // The shared rule colors the separators of an empty field that are direct children of the root; here a field is
-  // between them. A range has two fields, and each one is empty or filled by itself.
-  .cck-date-picker__field:where(:has(> .cck-date-picker__segment[data-placeholder]))
+  // between them. A range has two fields, and each one is empty or filled by itself. The path adds no weight, so the
+  // colors of a focused segment and of a disabled picker in forced colors still win.
+  :where(.cck-date-picker__field:has(> .cck-date-picker__segment[data-placeholder]))
     > .cck-date-picker__segment:where([data-type='literal']) {
     color: var(--cck-date-picker-placeholder-color);
+  }
+
+  // The same for the stronger placeholder on the read-only fill.
+  :where(.cck-date-picker[data-readonly]) .cck-date-picker__segment:where([data-placeholder]),
+  :where(.cck-date-picker[data-readonly] .cck-date-picker__field:has(> .cck-date-picker__segment[data-placeholder]))
+    > .cck-date-picker__segment:where([data-type='literal']) {
+    color: var(--cck-date-picker-readonly-placeholder-color);
   }
 
   // The space before the trigger, which keeps its focus ring and fill off the last segment. The trigger's own start

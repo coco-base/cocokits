@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  declarationsInList,
   declarationsOf,
   declarationsOfAll,
   read,
@@ -44,9 +45,19 @@ describe('date-picker theme: the parts of the picker', () => {
     expect(
       declarationsOf(
         css,
-        '.cck-date-picker__field:where(:has(> .cck-date-picker__segment[data-placeholder])) > .cck-date-picker__segment:where([data-type=literal])',
+        ':where(.cck-date-picker__field:has(> .cck-date-picker__segment[data-placeholder])) > .cck-date-picker__segment:where([data-type=literal])',
       ),
     ).toContain('color: var(--cck-date-picker-placeholder-color)');
+  });
+
+  it('gives the empty segments and their separators the stronger placeholder on the read-only fill', () => {
+    for (const selector of [
+      ':where(.cck-date-picker[data-readonly]) .cck-date-picker__segment:where([data-placeholder])',
+      ':where(.cck-date-picker[data-readonly] .cck-date-picker__field:has(> .cck-date-picker__segment[data-placeholder])) > .cck-date-picker__segment:where([data-type=literal])',
+    ])
+      expect(declarationsInList(css, selector), selector).toContain(
+        'color: var(--cck-date-picker-readonly-placeholder-color)',
+      );
   });
 
   it('draws the focused segment without the backplate in forced colors, so its text shows', () => {
