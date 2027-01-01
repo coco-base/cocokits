@@ -31,8 +31,8 @@ export interface TabsRootProps<T extends TabsValue = string> {
    * as `defaultValue`, or else the first enabled tab.
    *
    * Bound without a listener, the tabs also keep their own value. If you listen for changes and do not accept one,
-   * the old value stays. When its tab was removed, no tab is selected. On the server, the first enabled tab is found only when `TabsList` renders before the
-   * panels. In any other order, pass a value.
+   * the old value stays. When its tab was removed, no tab is selected. On the server, the first enabled tab is found
+   * only when `TabsList` renders before the panels. In any other order, pass a value.
    *
    * @cckSemantic tabs.value
    * @cckParity Bound with `v-model`.

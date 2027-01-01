@@ -259,8 +259,8 @@ function buildMiddleware(
   getDirection: () => Direction,
 ): Middleware[] {
   const anchorDetect = detectOptions(options);
-  // Only the viewport limits the content of an overlay host. Floating UI would count the dialog around the host while
-  // the dialog moves: its `overflow` clips then, and no update follows when the movement ends.
+  // Only the viewport limits the content of an overlay host. The dialog around the host would count too while it moves:
+  // its `overflow` clips then, and no update follows when the movement ends.
   const detect = !anchorDetect.boundary && isInOverlayHost(content) ? { ...anchorDetect, boundary: [] } : anchorDetect;
   const stretched = options.align === 'stretch';
   return [
