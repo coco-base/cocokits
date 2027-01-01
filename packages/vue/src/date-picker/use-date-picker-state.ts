@@ -1,4 +1,5 @@
 import { computed, ref, shallowRef, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue';
+import { isSameDateValue } from '@cocokits/cdk/date';
 import { createRangeDraft, type DatePickerValue, type RangeDraft } from '@cocokits/machines/date-picker';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useLockableOpen } from '../internal/use-lockable-open';
@@ -70,7 +71,9 @@ export function useDatePickerValue(
   props: DatePickerRootInput,
   tracked: DatePickerTracked,
 ): DatePickerValueState {
-  const model = useDefaultModel(props, 'modelValue', props.defaultValue);
+  const model = useDefaultModel(props, 'modelValue', props.defaultValue, {
+    isSameValue: (a, b) => isSameDateValue(coerceValue(range, a), coerceValue(range, b)),
+  });
   // A computed that keeps its previous object while the day or both days are the same instant.
   const value = computed<DatePickerValue>((previous) => {
     const next = coerceValue(range, model.value);

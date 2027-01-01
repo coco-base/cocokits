@@ -129,14 +129,14 @@ describe('Textarea value', () => {
     expect(calls).toEqual(['a', 'ab']);
   });
 
-  it('v-model: a rejected change is restored, and a parent write fires nothing', async () => {
+  it('v-model: typed text stays over a value the parent keeps, and a parent write fires nothing', async () => {
     const text = ref('fixed');
     const onUpdate = vi.fn();
     mountView(() => h(Textarea, { modelValue: text.value, 'onUpdate:modelValue': onUpdate }));
     await userEvent.type(area(), 'x');
     await nextTick();
     expect(onUpdate).toHaveBeenCalledOnce();
-    expect(area().value).toBe('fixed');
+    expect(area().value).toBe('fixedx');
     onUpdate.mockClear();
     text.value = 'other';
     await nextTick();
@@ -226,14 +226,14 @@ describe('Textarea defaultValue', () => {
     expect(update).toHaveBeenCalledExactlyOnceWith('Adax');
   });
 
-  it('is ignored when the model is bound, and a bound model with a listener is controlled', async () => {
+  it('is ignored when the model is bound, and a change shows over the value the parent keeps', async () => {
     const update = vi.fn();
     mountView(() => h(Textarea, { modelValue: 'Bob', defaultValue: 'Ada', 'onUpdate:modelValue': update }));
     expect(area().value).toBe('Bob');
     await userEvent.type(area(), 'x');
     await nextTick();
     expect(update).toHaveBeenCalledExactlyOnceWith('Bobx');
-    expect(area().value).toBe('Bob');
+    expect(area().value).toBe('Bobx');
   });
 
   it('starts local state from a model bound without a listener', async () => {

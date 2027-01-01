@@ -78,7 +78,7 @@ describe('Toggle', () => {
     expect(updates).toEqual([]);
   });
 
-  it('follows a parent write without reporting it, and shows the parent value when it refuses a change', async () => {
+  it('follows a parent write without reporting it, and shows a press at once over a value the parent keeps', async () => {
     const pressed = ref(false);
     const updates: boolean[] = [];
     mountView(() =>
@@ -91,7 +91,7 @@ describe('Toggle', () => {
     await userEvent.click(toggle());
     expect(updates).toEqual([false]);
     await nextTick();
-    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
   });
 
   it('takes the machine markers over the attrs of the consumer', () => {

@@ -1,4 +1,4 @@
-import type { ModelRef } from 'vue';
+import type { Ref } from 'vue';
 import type { TreeNode, TreeNodeConfig, TreeState } from '@cocokits/machines/tree';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { TreeConfig } from './tree.config';
@@ -22,14 +22,12 @@ type TreeModelProps = Pick<
  * @returns The two models.
  */
 export function useTreeModels(props: Readonly<TreeModelProps>): {
-  readonly value: ModelRef<readonly string[]>;
-  readonly expandedKeys: ModelRef<readonly string[]>;
+  readonly value: Ref<readonly string[]>;
+  readonly expandedKeys: Ref<readonly string[]>;
 } {
   return {
-    value: useDefaultModel(props, 'modelValue', props.defaultValue ?? NONE) as ModelRef<readonly string[]>,
-    expandedKeys: useDefaultModel(props, 'expandedKeys', props.defaultExpandedKeys ?? NONE) as ModelRef<
-      readonly string[]
-    >,
+    value: useDefaultModel(props, 'modelValue', props.defaultValue ?? NONE) as Ref<readonly string[]>,
+    expandedKeys: useDefaultModel(props, 'expandedKeys', props.defaultExpandedKeys ?? NONE) as Ref<readonly string[]>,
   };
 }
 

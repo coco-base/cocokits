@@ -99,7 +99,7 @@ const machine = computed(
       ctx.send,
     ).content,
 );
-// The platform closed the dialog (a `<form method="dialog">`). A parent that refuses the change keeps it open.
+// The platform closed the dialog (a `<form method="dialog">`). A `closePredicate` that refuses the change keeps it open.
 function onClose(event: Event): void {
   machine.value.onClose(event);
   const dialog = ctx.contentElement.value;
@@ -172,7 +172,7 @@ function onDismiss(intent: DismissIntent, modal: boolean, dialog: HTMLDialogElem
   // Focus moving outside is reported as an outside press: the machine knows no other outside cause.
   const reason = intent.reason === 'focus-out' ? 'outside-press' : intent.reason;
   ctx.send({ type: 'CONTENT.DISMISS', reason, event: intent.event });
-  // A tick later, when a parent has answered: a dialog that stayed open returns the focus at its real close.
+  // A tick later, when a parent or a `closePredicate` has answered: a dialog that stayed open returns the focus at its real close.
   void nextTick(() => {
     if (ctx.open.value) leftOutside = false;
   });

@@ -107,7 +107,7 @@ export interface InputProps {
    * The text, bound with `v-model`. `null` renders as empty. When not set, the Input keeps its own text, which
    * starts as `defaultValue`.
    *
-   * If you listen for changes and do not accept one, the old text stays.
+   * If you listen for changes and do not accept one, the change still shows.
    *
    * @cckSemantic input.value
    * @cckParity Bound with `v-model`.

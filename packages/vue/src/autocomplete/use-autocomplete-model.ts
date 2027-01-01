@@ -1,11 +1,11 @@
-import { computed, toRaw, type ComputedRef, type ModelRef } from 'vue';
+import { computed, toRaw, type ComputedRef, type Ref } from 'vue';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { AutocompleteRootProps, AutocompleteValueOf } from './autocomplete.types';
 
 /** What {@link useAutocompleteModel} returns. */
 export interface AutocompleteModel<T, M extends boolean, R extends boolean> {
   /** The value: bound with `v-model`, or kept by the Autocomplete when it is not bound. */
-  readonly model: ModelRef<AutocompleteValueOf<T, M, R> | undefined>;
+  readonly model: Ref<AutocompleteValueOf<T, M, R> | undefined>;
   /** The value at mount, which a form reset restores: the bound or default value, else `null` or an empty list. */
   readonly mountValue: AutocompleteValueOf<T, M, R>;
   /** Writes the value at mount back for a form reset, when the value differs from it. */

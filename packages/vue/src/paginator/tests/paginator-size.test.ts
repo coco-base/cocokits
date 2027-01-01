@@ -40,6 +40,31 @@ describe('Paginator in a form', () => {
   });
 });
 
+describe('Paginator with a bound page size', () => {
+  it('shows the size in the Select when the parent answers a pick with the size shown before it', async () => {
+    const user = userEvent.setup();
+    const size = ref(10);
+    const reports: number[] = [];
+    mountView(() =>
+      example({
+        pageSize: size.value,
+        'onUpdate:pageSize': (next: number) => {
+          reports.push(next);
+          // The pick of 25 is not stored.
+          if (next === 50) size.value = 25;
+        },
+      }),
+    );
+    for (const name of ['25', '50']) {
+      await user.click(screen.getByRole('combobox'));
+      await user.click(await screen.findByRole('option', { name }));
+    }
+    expect(reports).toEqual([25, 50]);
+    expect(status()).toBe('1–25 of 237');
+    expect(screen.getByRole('combobox').textContent.trim()).toBe('25');
+  });
+});
+
 describe('Paginator page size without a given size', () => {
   it('follows the options until the user picks a size, and emits nothing for it', async () => {
     const user = userEvent.setup();

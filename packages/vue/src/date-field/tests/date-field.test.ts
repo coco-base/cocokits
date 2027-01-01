@@ -255,12 +255,12 @@ describe('DateField value', () => {
     expect(shown().slice(3)).toEqual(['3', '4', '2030']);
   });
 
-  it('stays at the old value when a controlled parent keeps it', async () => {
+  it('shows a change at once over a value the parent keeps', async () => {
     const user = userEvent.setup();
     mountView(() => day({ modelValue: new Date(2026, 11, 5), 'onUpdate:modelValue': () => undefined }));
     await user.click(segment('day'));
     await user.keyboard('{ArrowUp}');
-    expect(shown()).toEqual(['12', '5', '2026']);
+    expect(shown()).toEqual(['12', '6', '2026']);
   });
 
   it('follows a parent that accepts the change (v-model)', async () => {

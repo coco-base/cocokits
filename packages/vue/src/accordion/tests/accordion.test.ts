@@ -119,12 +119,12 @@ describe('Accordion multiple mode', () => {
 });
 
 describe('Accordion value model', () => {
-  it('is controlled when modelValue is bound with a listener: a parent that refuses keeps the value', async () => {
+  it('shows a change at once over a value the parent keeps, and emits it', async () => {
     const onUpdate = vi.fn();
     mountView(accordionView({ root: { modelValue: 'shipping', 'onUpdate:modelValue': onUpdate } }));
     await userEvent.click(trigger('Returns'));
     expect(onUpdate).toHaveBeenCalledWith('returns');
-    expect(open()).toEqual(['Shipping']);
+    expect(open()).toEqual(['Returns']);
   });
 
   it('starts an unbound accordion from defaultValue and keeps its own value', async () => {

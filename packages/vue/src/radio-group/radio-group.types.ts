@@ -35,8 +35,8 @@ export interface RadioGroupProps {
    * The value of the checked radio, bound with `v-model`. `null` checks none. When not set, the group keeps its own
    * value, which starts as `defaultValue`.
    *
-   * A value that matches no radio is kept and checks none. If you listen for changes and do not accept one, the old
-   * value stays.
+   * A value that matches no radio is kept and checks none. If you listen for changes and do not accept one, the change
+   * still shows.
    *
    * @cckSemantic radio-group.value
    * @cckParity Bound with `v-model`.

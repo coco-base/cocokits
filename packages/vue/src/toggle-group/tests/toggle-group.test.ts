@@ -139,7 +139,7 @@ describe('ToggleGroup value', () => {
     expect(pressed()).toEqual([]);
   });
 
-  it('follows a parent write without reporting it, and a refused change shows the parent value', async () => {
+  it('follows a parent write without reporting it, and shows a press at once over a value the parent keeps', async () => {
     const value = ref<string | null>('left');
     const updates: unknown[] = [];
     mountView(() =>
@@ -160,7 +160,7 @@ describe('ToggleGroup value', () => {
     await userEvent.click(toggle('left'));
     expect(updates).toEqual(['left']);
     await nextTick();
-    expect(pressed()).toEqual(['right']);
+    expect(pressed()).toEqual(['left']);
   });
 
   it('ignores the own state of a Toggle in a group and emits nothing from it', async () => {

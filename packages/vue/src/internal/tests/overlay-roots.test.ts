@@ -179,7 +179,10 @@ describe.each(PLACES.slice(0, 3))('one Tab out of an overlay, in $modes', ({ mod
     ['Menu', 'start', 'Open'],
   ])('%s asks to close once over the %s guard', async (name, side, to) => {
     const asked = vi.fn();
-    const outside = vi.fn();
+    let refuse = true;
+    const outside = vi.fn((event: Event) => {
+      if (refuse) event.preventDefault();
+    });
     const props = { open: true, 'onUpdate:open': asked };
     const root = show(modes, () => [
       name === 'Menu'
@@ -202,9 +205,11 @@ describe.each(PLACES.slice(0, 3))('one Tab out of an overlay, in $modes', ({ mod
     (guard as HTMLElement).focus();
     expect(root.activeElement?.textContent).toBe(to);
     await settle();
-    expect([asked.mock.calls.length, outside.mock.calls.length]).toEqual([1, 1]);
+    expect([asked.mock.calls.length, outside.mock.calls.length]).toEqual([0, 1]);
+    // The listener kept the overlay open, so the next move of the focus asks again, and closes it now.
+    refuse = false;
     find(root, 'button', 'next').focus();
     await settle();
-    expect([asked.mock.calls.length, outside.mock.calls.length]).toEqual([2, 2]);
+    expect([asked.mock.calls.length, outside.mock.calls.length]).toEqual([1, 2]);
   });
 });

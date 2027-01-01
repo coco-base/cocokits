@@ -113,7 +113,7 @@ describe.each(overlays)('$name default-open', (overlay) => {
     expect(overlay.isOpen()).toBe(false);
   });
 
-  it('ignores it when open is bound with a listener, and the UI follows the parent', async () => {
+  it('ignores it when open is bound, and a change shows over the value the parent keeps', async () => {
     const update = vi.fn();
     mountView(() => [overlay.view({ open: false, defaultOpen: true, 'onUpdate:open': update })]);
     await settle();
@@ -122,7 +122,7 @@ describe.each(overlays)('$name default-open', (overlay) => {
     await settle();
     if (overlay.name !== 'TooltipRoot') {
       expect(update).toHaveBeenCalledWith(true);
-      expect(overlay.isOpen()).toBe(false);
+      expect(overlay.isOpen()).toBe(true);
     }
   });
 
@@ -182,14 +182,14 @@ describe('TabsRoot default-value', () => {
     expect(selected()).toBe('Notifications');
   });
 
-  it('ignores it when modelValue is bound with a listener: a parent that refuses keeps the UI', async () => {
+  it('ignores it when modelValue is bound, and a change shows over the value the parent keeps', async () => {
     const update = vi.fn();
     mountView(() => [tabs({ modelValue: 'account', defaultValue: 'password', 'onUpdate:modelValue': update })]);
     await nextTick();
     expect(selected()).toBe('Account');
     await userEvent.click(screen.getByRole('tab', { name: 'Notifications' }));
     expect(update).toHaveBeenCalledWith('notifications');
-    expect(selected()).toBe('Account');
+    expect(selected()).toBe('Notifications');
   });
 
   it('with modelValue bound without a listener: starts from the prop, applies a user change, takes a new prop value', async () => {
@@ -248,14 +248,14 @@ describe('SelectRoot default-open and default-value', () => {
     expect(document.querySelector('.cck-select__count')?.textContent).toBe('+1');
   });
 
-  it('ignores default-value when model-value is bound with a listener', async () => {
+  it('ignores default-value when model-value is bound, and a change shows over the value the parent keeps', async () => {
     const update = vi.fn();
     mountView(() => [select({ modelValue: 'Cake', defaultValue: 'Pizza', 'onUpdate:modelValue': update })]);
     expect(valueText()).toBe('Cake');
     await userEvent.click(screen.getByRole('combobox'));
     await userEvent.click(await screen.findByRole('option', { name: 'Burger' }));
     expect(update).toHaveBeenCalledWith('Burger');
-    expect(valueText()).toBe('Cake');
+    expect(valueText()).toBe('Burger');
   });
 
   it('restores default-value on a form reset, and emits update:modelValue', async () => {

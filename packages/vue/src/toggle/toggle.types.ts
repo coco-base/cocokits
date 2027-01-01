@@ -25,7 +25,7 @@ export interface ToggleProps {
    * Whether the Toggle is pressed, bound with `v-model`. When not set, the Toggle keeps its own state, which starts
    * as `defaultPressed`. Ignored inside a ToggleGroup.
    *
-   * If you listen for changes and do not accept one, the old state stays.
+   * If you listen for changes and do not accept one, the change still shows.
    *
    * @cckSemantic toggle.pressed
    * @cckParity Bound with `v-model`.

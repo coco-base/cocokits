@@ -1,26 +1,83 @@
-import { getCurrentInstance, useModel, type ModelRef } from 'vue';
+import { computed, getCurrentInstance, shallowRef, watch, type Ref } from 'vue';
 import { isPropWritten } from '@cocokits/vue-core';
 
+/** Options of {@link useDefaultModel}. */
+export interface DefaultModelOptions<V> {
+  /**
+   * Whether two values of the parent are the same, so that the second one is no write. It is not asked about
+   * `undefined`, which is the same only as itself. A model with a date compares the time, because a template often
+   * builds a new `Date` on every render.
+   *
+   * @defaultValue Object.is
+   */
+  readonly isSameValue?: ((a: Exclude<V, undefined>, b: Exclude<V, undefined>) => boolean) | undefined;
+  /**
+   * The state of a CocoKits component around this one that keeps the value. The model then keeps no state of its own:
+   * it shows this value, and a write only emits. A second state would go wrong when the value changes and changes back
+   * before the next render, because the prop stays the same then.
+   */
+  readonly owner?: Readonly<Ref<V>> | undefined;
+}
+
 /**
- * A model with a start value for the uncontrolled case: `useModel`, which keeps Vue's own rule (a prop bound with a
- * listener is controlled; a prop bound without one is the start of local state), plus `defaultValue` for the
- * component that is not bound at all. `defaultValue` is read once, when the component is set up; later changes of it
- * and a parent that renders again do not reset the state. A bound prop, whatever its value, ignores `defaultValue`.
+ * The state of a model. The ref always holds the shown value: the value of the parent at the start, or `defaultValue`
+ * when the parent does not write the prop. A write changes it at once and then emits `update:<name>`; a write of the
+ * shown value does nothing. A value of the parent replaces the state only when it changed since the last value the
+ * parent passed, and it is never emitted.
+ *
+ * `defaultValue` is read once. A written prop, whatever its value, ignores it. When the parent stops writing the prop,
+ * the shown value stays.
  *
  * @internal
  * @param props - The props of the component.
  * @param name - The name of the model prop (`open`, `modelValue`).
  * @param defaultValue - The start value, read now by the caller (`props.defaultOpen`).
- * @returns The model: it reads `defaultValue` until the component is bound or changed, and emits `update:<name>` on a write.
+ * @param options - How two values of the parent are compared, and who keeps the value.
+ * @returns The state, to read and to write.
  */
 export function useDefaultModel<T extends object, K extends keyof T & string>(
   props: T,
   name: K,
   defaultValue: T[K],
-): ModelRef<T[K]> {
+  options: DefaultModelOptions<T[K]> = {},
+): Ref<T[K]> {
+  type Given = Exclude<T[K], undefined>;
+  const { isSameValue = Object.is, owner } = options;
   const instance = getCurrentInstance();
-  // `useModel` types its props as a record; the model keeps the type of the prop.
-  return useModel(props as Record<string, unknown>, name, {
-    get: (value) => (value === undefined && !isPropWritten(instance, name) ? defaultValue : value),
-  }) as ModelRef<T[K]>;
+  if (owner) {
+    return computed({
+      get: () => owner.value,
+      set: (next) => {
+        if (!Object.is(next, owner.value)) instance?.emit(`update:${name}`, next);
+      },
+    });
+  }
+  const state = shallowRef(isPropWritten(instance, name) ? props[name] : defaultValue) as Ref<T[K]>;
+
+  // The last value of the parent; `props` holds only the newest one.
+  let given = props[name];
+  watch(
+    () => props[name],
+    (next) => {
+      const last = given;
+      given = next;
+      // An absent prop is no value of the parent.
+      if (!isPropWritten(instance, name)) return;
+      const isSame =
+        last === undefined || next === undefined ? last === next : isSameValue(last as Given, next as Given);
+      if (!isSame) state.value = next;
+    },
+    // Before the render, and before a handler in the same tick reads the state.
+    { flush: 'sync' },
+  );
+
+  return computed({
+    get: () => state.value,
+    set: (next) => {
+      if (Object.is(next, state.value)) return;
+      // Before the event, so a value that the parent writes in its handler stays.
+      state.value = next;
+      instance?.emit(`update:${name}`, next);
+    },
+  });
 }

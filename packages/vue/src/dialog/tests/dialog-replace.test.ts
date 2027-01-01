@@ -30,8 +30,9 @@ function show(
         open: state[name],
         modal: name !== 'next' || options.nextModal !== false,
         disableClose: name === 'next' && options.nextStays === true,
+        closePredicate: () => name !== 'first' || !options.refuseFirst,
         'onUpdate:open': (open: boolean) => {
-          if (name !== 'first' || !options.refuseFirst) state[name] = open;
+          state[name] = open;
         },
       },
       () => h(DialogContent, { 'aria-label': name, forceMount: options.forceMount }, content),

@@ -66,14 +66,15 @@ describe('TimePicker optionSelected', () => {
     expect(host.chosen).toEqual([]);
   });
 
-  it('comes once per choice, also when the parent keeps the list open', async () => {
-    const host = renderPicker({ value: at(10, 0), props: { open: true } });
+  it('comes once per choice, also when the parent opens the list again', async () => {
+    const host = renderPicker({ value: at(10, 0) });
+    await host.setOpened(true);
     await listShown();
     trigger().focus();
     await choose(host, '9:30 AM');
     expect(host.log).toEqual(['value', 'open', 'optionSelected']);
+    await host.setOpened(true);
     await choose(host, '10:30 AM');
     expect(host.chosen).toEqual([at(9, 30), at(10, 30)]);
-    expect(screen.getByRole('listbox')).toBeTruthy();
   });
 });

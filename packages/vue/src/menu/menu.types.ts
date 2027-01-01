@@ -50,7 +50,7 @@ export interface MenuRootProps {
    * Whether the menu is open, bound with `v-model:open`. When not set, the menu keeps its own state, which starts
    * as `defaultOpen`.
    *
-   * If you listen for changes and do not accept one, the old value stays. A menu that is open on the server renders
+   * If you listen for changes and do not accept one, the change still shows. A menu that is open on the server renders
    * its content after hydration.
    *
    * @example
@@ -88,10 +88,11 @@ export interface MenuRootEmits {
   /**
    * Emits the new open state for `v-model:open` after every change the menu accepts. It carries no reason.
    *
-   * To refuse a change, a parent that bound `v-model:open` keeps its own value.
+   * The change shows at once, also when the parent keeps its own value. To refuse a close, prevent an event of the
+   * content.
    *
    * @cckSemantic menu.openChange
-   * @cckParity The `update:open` event is the only change event; it carries no reason. A parent that bound `v-model:open` keeps its own value to refuse a change.
+   * @cckParity The `update:open` event is the only change event; it carries no reason and cannot refuse the change.
    */
   'update:open': [open: boolean];
 }

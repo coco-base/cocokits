@@ -16,6 +16,8 @@ const withSegmentId: DatePickerInputProps = { segment, segmentId: 'x' };
     <DatePickerField v-slot="{ segments }">
       <DatePickerInput v-for="segment in segments" :key="segment.id" :segment="segment">
         {{ segment.text }}
+        <!-- @vue-expect-error a segment has no `missing` field -->
+        {{ segment.missing }}
       </DatePickerInput>
     </DatePickerField>
   </DatePickerRoot>

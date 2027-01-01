@@ -75,7 +75,7 @@ describe('DatePicker value', () => {
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
-  it('keeps the old value of a bound picker whose parent does not update it', async () => {
+  it('shows a picked day at once over a value the parent keeps', async () => {
     const user = userEvent.setup();
     const onUpdate = vi.fn();
     mountView(() => picker({ modelValue: '2026-12-05', name: 'v', 'onUpdate:modelValue': onUpdate }));
@@ -83,7 +83,7 @@ describe('DatePicker value', () => {
     await user.click(dayButton('2026-12-10'));
     await settle();
     expect(onUpdate).toHaveBeenCalledTimes(1);
-    expect(hiddenInputs()[0]?.value).toBe('2026-12-05');
+    expect(hiddenInputs()[0]?.value).toBe('2026-12-10');
   });
 
   it('accepts ISO texts for min, max, the start date and the default value', async () => {
@@ -183,19 +183,16 @@ describe('a range picked in the DateRangePicker', () => {
     await nextTick();
   };
 
-  it.each([
-    { held: null, texts: ['mm', 'dd', 'yyyy', 'mm', 'dd', 'yyyy'] },
-    { held: start, texts: OLD },
-  ])('is not shown when the parent refuses it and keeps $held', async ({ held, texts }) => {
+  it.each([null, start])('is shown at once over a value the parent keeps: %o', async (held) => {
     const onUpdate = vi.fn();
     mountView(() =>
       rangePicker({ modelValue: held, defaultFocusedValue: '2026-12-01', 'onUpdate:modelValue': onUpdate }),
     );
     await pickDays('2026-12-15', '2026-12-20');
     expect(onUpdate).toHaveBeenCalledTimes(1);
-    expect(shown()).toEqual(texts);
+    expect(shown()).toEqual(NEW);
     await settle();
-    expect(shown()).toEqual(texts);
+    expect(shown()).toEqual(NEW);
   });
 
   it('is shown at once when the parent writes it, and when nothing is bound', async () => {
@@ -212,16 +209,17 @@ describe('a range picked in the DateRangePicker', () => {
     expect(shown()).toEqual(NEW);
   });
 
-  it('is shown when the parent writes it later', async () => {
+  it('stays shown when the parent writes it later', async () => {
     const value = ref<unknown>(start);
     const asked = vi.fn();
     mountView(() => rangePicker({ modelValue: value.value, 'onUpdate:modelValue': asked }));
     await pickDays('2026-12-15', '2026-12-20');
     await settle();
-    expect(shown()).toEqual(OLD);
+    expect(shown()).toEqual(NEW);
     value.value = asked.mock.calls[0]?.[0];
     await nextTick();
     expect(shown()).toEqual(NEW);
+    expect(asked).toHaveBeenCalledTimes(1);
   });
 
   it('fills a cleared side when it is the value already', async () => {

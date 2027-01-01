@@ -55,7 +55,7 @@ export interface DatePickerBaseRootProps {
    * as `defaultOpen`.
    *
    * @remarks
-   * If you listen for changes and do not accept one, the old state stays. The popup mounts after hydration, so a
+   * If you listen for changes and do not accept one, the change still shows. The popup mounts after hydration, so a
    * picker that is open on the server renders it closed.
    *
    * @cckSemantic date-picker.open
@@ -280,7 +280,7 @@ export interface DatePickerRootProps extends DatePickerBaseRootProps {
    * own value, which starts as `defaultValue`.
    *
    * @remarks
-   * If you listen for changes and do not accept one, the old value stays. A half-filled picker keeps the last value,
+   * If you listen for changes and do not accept one, the change still shows. A half-filled picker keeps the last value,
    * or holds `null` when it had none. Clearing every segment gives `null`. Picking a day keeps the time of the old value, and starts at 00:00 from `null`.
    *
    * @cckSemantic *.value
@@ -361,7 +361,7 @@ export interface DateRangePickerRootProps extends DatePickerBaseRootProps {
    * value, which starts as `defaultValue`.
    *
    * @remarks
-   * If you listen for changes and do not accept one, the old value stays. A range whose start is after its end is
+   * If you listen for changes and do not accept one, the change still shows. A range whose start is after its end is
    * kept, and the picker is invalid.
    *
    * @cckSemantic *.value

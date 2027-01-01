@@ -28,12 +28,12 @@ describe('Calendar value', () => {
     expect(tabStop()?.getAttribute('data-value')).toBe('2027-03-09');
   });
 
-  it('is bound by v-model: the event fires, a parent that refuses keeps the old day', async () => {
+  it('selects a day at once over a value the parent keeps, and emits it', async () => {
     const onUpdate = vi.fn();
     mountView(() => example({ modelValue: new Date(2026, 11, 3), 'onUpdate:modelValue': onUpdate }));
     await userEvent.click(day('2026-12-10'));
     expect(onUpdate).toHaveBeenCalledTimes(1);
-    expect(selectedDays()).toEqual(['2026-12-03']);
+    expect(selectedDays()).toEqual(['2026-12-10']);
   });
 
   it('follows a parent that accepts the update', async () => {
@@ -121,11 +121,11 @@ describe('Calendar focused date and view', () => {
     expect(onView.mock.calls[0]?.[0]).toBe('month');
   });
 
-  it('keeps a bound view until the parent changes it', async () => {
+  it('shows another view at once over a bound view the parent keeps', async () => {
     const onView = vi.fn();
     mountView(() => example({ view: 'day', 'onUpdate:view': onView }));
     await userEvent.click(screen.getByRole('button', { name: /choose month and year/ }));
     expect(onView).toHaveBeenCalledWith('year');
-    expect(query('.cck-calendar').getAttribute('data-view')).toBe('day');
+    expect(query('.cck-calendar').getAttribute('data-view')).toBe('year');
   });
 });

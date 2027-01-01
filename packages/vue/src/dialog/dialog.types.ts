@@ -72,7 +72,7 @@ export interface DialogRootProps {
    * Whether the dialog is open, bound with `v-model:open`. When not set, the dialog keeps its own state, which
    * starts as `defaultOpen`.
    *
-   * If you listen for changes and do not accept one, the old value stays. A dialog that is open on the server
+   * If you listen for changes and do not accept one, the change still shows. A dialog that is open on the server
    * renders its content after hydration.
    *
    * @cckSemantic dialog.open
@@ -224,10 +224,11 @@ export interface DialogRootEmits {
   /**
    * Emits the new open state for `v-model:open` after every change the dialog accepts. It carries no reason.
    *
-   * To refuse a change, a parent that bound `v-model:open` keeps its own value.
+   * The change shows at once, also when the parent keeps its own value. To refuse a close, prevent an event of the
+   * content.
    *
    * @cckSemantic dialog.openChange
-   * @cckParity The `update:open` event is the only change event; it carries no reason. A parent that bound `v-model:open` keeps its own value to refuse a change.
+   * @cckParity The `update:open` event is the only change event; it carries no reason and cannot refuse the change.
    */
   'update:open': [open: boolean];
 }
@@ -294,7 +295,7 @@ export interface DialogTriggerProps {
  * backdrop to close a dialog. So give another way out, and refuse only for a short time, such as while a save runs.
  *
  * A close request that carries no key, such as a back gesture or assistive technology, reaches no listener. To
- * refuse it, keep `open` as it is in `v-model:open`.
+ * refuse it, use `closePredicate`.
  *
  * @example
  * <DialogContent>

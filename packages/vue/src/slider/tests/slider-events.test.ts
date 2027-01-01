@@ -234,8 +234,8 @@ describe('Slider controlled and uncontrolled', () => {
     await user.tab();
     await user.keyboard('{ArrowRight}');
     expect(change).toHaveBeenCalledWith(31);
-    // The parent kept the old value: the input shows it again.
-    expect(values()).toEqual(['30']);
+    // The change shows at once over the value the parent keeps.
+    expect(values()).toEqual(['31']);
   });
 
   it('follows a parent that sets the value from the event', async () => {

@@ -18,7 +18,11 @@ const withSegmentId: TimeFieldInputProps = { segment, segmentId: 'x' };
   <TimeFieldRoot v-model="time" aria-label="Start" min="09:00" max="17:00" granularity="second" :hour-cycle="12" />
   <TimeFieldRoot default-value="2026-12-05T14:35:00" aria-label="Start" name="start" required />
   <TimeFieldRoot v-slot="{ segments }" aria-label="Start">
-    <TimeFieldInput v-for="segment in segments" :key="segment.id" :segment="segment" />
+    <TimeFieldInput v-for="segment in segments" :key="segment.id" :segment="segment">
+      {{ segment.text }}
+      <!-- @vue-expect-error a segment has no `missing` field -->
+      {{ segment.missing }}
+    </TimeFieldInput>
   </TimeFieldRoot>
   <!-- @vue-expect-error the granularity is hour, minute or second -->
   <TimeFieldRoot granularity="day" aria-label="Start" />

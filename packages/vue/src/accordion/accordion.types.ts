@@ -40,7 +40,7 @@ export interface AccordionRootProps<K extends AccordionType = AccordionType> {
    *
    * When not set, the accordion keeps its own value, which starts as `defaultValue`.
    *
-   * If you listen for changes and do not accept one, the old value stays.
+   * If you listen for changes and do not accept one, the change still shows.
    *
    * @cckSemantic accordion.value
    * @defaultValue []

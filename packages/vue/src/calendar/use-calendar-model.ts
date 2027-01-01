@@ -1,5 +1,5 @@
-import { computed, inject, onMounted, shallowRef, useId, type ComputedRef, type ShallowRef } from 'vue';
-import { coerceDate, type DateRange } from '@cocokits/cdk/date';
+import { computed, inject, onMounted, provide, shallowRef, useId, type ComputedRef, type ShallowRef } from 'vue';
+import { coerceDate, isSameDateValue, type DateRange } from '@cocokits/cdk/date';
 import {
   getCalendarProps,
   getInitialFocusedDate,
@@ -13,6 +13,7 @@ import {
 } from '@cocokits/machines/calendar';
 import { useLocale } from '@cocokits/vue-core';
 import { CALENDAR_HOST_KEY } from '../internal/calendar-host';
+import { isSameDateInput } from '../internal/is-same-date-input';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useCalendarConfig } from './calendar.config';
 import type { CalendarDateInput, RangeCalendarRootProps } from './calendar.types';
@@ -51,26 +52,14 @@ function coerceValue(
   return selection === 'single' ? coerceDate(raw) : null;
 }
 
-const sameTime = (a: Date | null | undefined, b: Date | null | undefined): boolean => a?.getTime() === b?.getTime();
-
-/** A computed that keeps its previous `Date` while the new one is the same instant, so a new object does not re-render. */
-function stableDate<T extends Date | null>(read: () => T): ComputedRef<T> {
+/**
+ * A computed that keeps its previous object while the new one is the same day or the same range, so a new object does
+ * not re-render.
+ */
+function stable<T extends Date | DateRange | null>(read: () => T): ComputedRef<T> {
   return computed<T>((previous) => {
     const next = read();
-    return previous !== undefined && sameTime(previous, next) ? previous : next;
-  });
-}
-
-/** A computed value that keeps its previous object while the day or both days are the same. */
-function stableValue(read: () => Date | DateRange | null): ComputedRef<Date | DateRange | null> {
-  const same = (a: Date | DateRange | null, b: Date | DateRange | null): boolean => {
-    if (a === null || b === null) return a === b;
-    if (a instanceof Date || b instanceof Date) return a instanceof Date && b instanceof Date && sameTime(a, b);
-    return sameTime(a.start, b.start) && sameTime(a.end, b.end);
-  };
-  return computed((previous) => {
-    const next = read();
-    return previous !== undefined && same(previous, next) ? previous : next;
+    return previous !== undefined && isSameDateValue(previous, next) ? previous : next;
   });
 }
 
@@ -94,8 +83,8 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
     labels: props.labels,
     dayConfig: props.dayConfig,
   }));
-  const min = stableDate(() => coerceDate(props.min));
-  const max = stableDate(() => coerceDate(props.max));
+  const min = stable(() => coerceDate(props.min));
+  const max = stable(() => coerceDate(props.max));
 
   // The clock is read here once, but the machine gets `today` only after mount, so the server marks no day.
   const created = new Date();
@@ -104,13 +93,19 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
     today.value = created;
   });
 
+  const host = inject(CALENDAR_HOST_KEY, undefined);
+  // A calendar inside this one keeps its own value.
+  if (host) provide(CALENDAR_HOST_KEY, undefined);
   // The start value may be an ISO string; `coerceValue` makes it a `Date`.
-  const valueModel = useDefaultModel(props, 'modelValue', props.defaultValue as CalendarModelProps['modelValue']);
-  const value = stableValue(() => coerceValue(selection, valueModel.value));
+  const valueModel = useDefaultModel(props, 'modelValue', props.defaultValue as CalendarModelProps['modelValue'], {
+    isSameValue: (a, b) => isSameDateValue(coerceValue(selection, a), coerceValue(selection, b)),
+    owner: host?.value,
+  });
+  const value = stable(() => coerceValue(selection, valueModel.value));
   // The model stays `undefined` until the user moves the focused date; until then the date follows the value.
-  const focusModel = useDefaultModel(props, 'focusedValue', undefined);
+  const focusModel = useDefaultModel(props, 'focusedValue', undefined, { isSameValue: isSameDateInput });
   const viewModel = useDefaultModel(props, 'view', props.defaultView ?? 'day');
-  const focusedDate = stableDate(() =>
+  const focusedDate = stable(() =>
     getInitialFocusedDate({
       value: focusModel.value === undefined ? value.value : undefined,
       startAt: focusModel.value ?? coerceDate(props.defaultFocusedValue),
@@ -151,14 +146,13 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
     dayConfig: config.value.dayConfig,
   }));
 
-  const host = inject(CALENDAR_HOST_KEY, undefined);
   function dispatch(event: CalendarEvent): void {
     const state = machineState.value;
     const result = transitionCalendar(state, event);
     if (result.anchor !== undefined) anchor.value = result.anchor;
     if (result.preview !== undefined) preview.value = result.preview;
     if (result.visibleStart !== undefined) visibleStart.value = result.visibleStart;
-    if (result.focusedDate !== undefined && !sameTime(result.focusedDate, state.focusedDate)) {
+    if (result.focusedDate !== undefined && !isSameDateValue(result.focusedDate, state.focusedDate)) {
       focusModel.value = result.focusedDate;
     }
     if (result.view !== undefined) viewModel.value = result.view;

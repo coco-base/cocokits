@@ -163,12 +163,12 @@ describe('Radio', () => {
     expect(radio('A').checked).toBe(true);
   });
 
-  it('re-syncs the DOM when the parent rejects a change', async () => {
+  it('shows a change at once over a value the parent keeps', async () => {
     mountView(() => h(Radio, { name: 'p', modelValue: false, 'onUpdate:modelValue': () => undefined }, () => 'A'));
     await userEvent.click(radio('A'));
     await nextTick();
-    expect(radio('A').checked).toBe(false);
-    expect(roots()[0]?.hasAttribute('data-checked')).toBe(false);
+    expect(radio('A').checked).toBe(true);
+    expect(roots()[0]?.hasAttribute('data-checked')).toBe(true);
   });
 
   it('submits the checked radio value and restores the mount value on reset', async () => {
@@ -253,7 +253,7 @@ describe('Radio defaultChecked', () => {
     expect(update).toHaveBeenCalledExactlyOnceWith(false);
   });
 
-  it('is ignored when the model is bound, and a bound model with a listener is controlled', async () => {
+  it('is ignored when the model is bound, and a change shows over the value the parent keeps', async () => {
     const update = vi.fn();
     mountView(() =>
       h(Radio, { name: 'plan', modelValue: false, defaultChecked: true, 'onUpdate:modelValue': update }, () => 'Free'),
@@ -262,7 +262,7 @@ describe('Radio defaultChecked', () => {
     await userEvent.click(radio('Free'));
     await nextTick();
     expect(update).toHaveBeenCalledExactlyOnceWith(true);
-    expect(radio('Free').checked).toBe(false);
+    expect(radio('Free').checked).toBe(true);
   });
 
   it('starts local state from a model bound without a listener', async () => {

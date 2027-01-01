@@ -1,4 +1,4 @@
-import type { ModelRef } from 'vue';
+import type { Ref } from 'vue';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { AccordionRootProps, AccordionType, AccordionValueOf } from './accordion.types';
 
@@ -12,7 +12,7 @@ import type { AccordionRootProps, AccordionType, AccordionValueOf } from './acco
  */
 export function useAccordionModel<K extends AccordionType>(
   props: Readonly<AccordionRootProps<K>>,
-): ModelRef<AccordionValueOf | undefined> {
+): Ref<AccordionValueOf | undefined> {
   return useDefaultModel<AccordionRootProps, 'modelValue'>(props, 'modelValue', props.defaultValue);
 }
 

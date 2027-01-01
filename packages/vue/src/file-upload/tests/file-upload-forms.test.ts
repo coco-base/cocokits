@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, fireEvent, screen } from '@testing-library/vue';
-import { h, nextTick, ref, type VNodeRef } from 'vue';
+import { h, nextTick, ref, shallowRef, type VNodeRef } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mountView } from '../../internal/tests/mount-helpers';
 import { FileUploadTrigger } from '../index';
@@ -81,16 +81,20 @@ describe('File upload pick after a lock', () => {
 });
 
 describe('File upload controlled by a parent', () => {
-  it('keeps the list of a parent that ignores update:modelValue, and the refused pick leaves the input', async () => {
-    const value = [makeFile('a.txt')];
+  it('keeps a pick over a list the parent keeps, and writes the next list of the parent into the input', async () => {
+    const value = shallowRef([makeFile('a.txt')]);
     const changes: string[][] = [];
     mountView(() =>
-      upload({ modelValue: value, 'onUpdate:modelValue': (next: File[]) => changes.push(namesOf(next)) }),
+      upload({ modelValue: value.value, 'onUpdate:modelValue': (next: File[]) => changes.push(namesOf(next)) }),
     );
     await user.upload(inputOf(), makeFile('b.txt'));
     await nextTask();
     expect(changes).toEqual([['b.txt']]);
-    expect(namesOf(inputOf().files)).toEqual(['a.txt']);
+    expect(namesOf(inputOf().files)).toEqual(['b.txt']);
+    value.value = [makeFile('c.txt')];
+    await nextTask();
+    expect(namesOf(inputOf().files)).toEqual(['c.txt']);
+    expect(changes).toHaveLength(1);
   });
 });
 

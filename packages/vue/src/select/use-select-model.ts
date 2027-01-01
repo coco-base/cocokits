@@ -1,12 +1,12 @@
-import { computed, inject, toRaw, type ComputedRef, type ModelRef } from 'vue';
-import { KEEP_ON_RESET_KEY } from '../internal/keep-on-reset';
+import { computed, inject, toRaw, type ComputedRef, type Ref } from 'vue';
+import { SELECT_HOST_KEY } from '../internal/select-host';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { SelectItemData, SelectRootProps, SelectValueOf } from './select.types';
 
 /** What {@link useSelectModel} returns. */
 export interface SelectModel<T, M extends boolean> {
   /** The value: bound with `v-model`, or kept by the Select when it is not bound. */
-  readonly model: ModelRef<SelectValueOf<T, M> | undefined>;
+  readonly model: Ref<SelectValueOf<T, M> | undefined>;
   /** Restores the value at mount for a form reset: the bound or default value, else `null` or an empty list with `multiple`. */
   readonly restore: () => void;
   /** Whether several items can be selected. */
@@ -33,12 +33,14 @@ export interface SelectModel<T, M extends boolean> {
  * @returns The model, the reset and the helpers around the value.
  */
 export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M>): SelectModel<T, M> {
-  const model = useDefaultModel(props, 'modelValue', props.defaultValue);
+  const host = inject(SELECT_HOST_KEY, undefined);
+  const model = useDefaultModel(props, 'modelValue', props.defaultValue, {
+    owner: host?.value as Ref<SelectValueOf<T, M>> | undefined,
+  });
   // The model reads `defaultValue` only while the prop is unbound, so a bound `null` stays `null`.
   const empty = computed(() => (props.multiple ? [] : null) as SelectValueOf<T, M>);
   const current = computed(() => model.value ?? empty.value);
   const mountValue = current.value;
-  const keepsOnReset = inject(KEEP_ON_RESET_KEY, false);
   const same = (a: T, b: T): boolean => {
     const { by } = props;
     if (by === undefined) return Object.is(a, b);
@@ -59,7 +61,7 @@ export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M
     model,
     restore: () => {
       // A parent that keeps the value in a `ref` gives a list back as another, reactive object.
-      if (!keepsOnReset && toRaw(current.value) !== toRaw(mountValue)) model.value = mountValue;
+      if (!host && toRaw(current.value) !== toRaw(mountValue)) model.value = mountValue;
     },
     multiple: computed(() => !!props.multiple),
     current,

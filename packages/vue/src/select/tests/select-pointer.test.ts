@@ -172,12 +172,12 @@ describe('Select value and open state', () => {
     expect(valueText()).toBe('Burger');
   });
 
-  it('keeps the value when the parent refuses the change', async () => {
+  it('shows a choice at once over a value the parent keeps', async () => {
     const user = userEvent.setup();
     mountView(selectView({ modelValue: 'Cake', 'onUpdate:modelValue': () => undefined }));
     await user.click(trigger());
     await user.click(await screen.findByRole('option', { name: 'Burger' }));
-    expect(valueText()).toBe('Cake');
+    expect(valueText()).toBe('Burger');
   });
 
   it('keeps its own value when it is not bound', async () => {

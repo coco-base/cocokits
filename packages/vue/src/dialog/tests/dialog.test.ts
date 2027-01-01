@@ -199,14 +199,14 @@ describe('Dialog open model', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('keeps the old state when the parent ignores the update, and still reports the request', async () => {
+  it('opens at once over an `open` the parent keeps, and reports it', async () => {
     const onChange = vi.fn();
     mountView(() => dialogView({ rootProps: { open: false, 'onUpdate:open': onChange } })());
     await userEvent.click(trigger());
     await nextTick();
     await settle();
-    expect(dialog()).toBeNull();
-    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    expect(dialog()).not.toBeNull();
+    expect(trigger().getAttribute('aria-expanded')).toBe('true');
     expect(onChange).toHaveBeenCalledWith(true);
   });
 
@@ -328,19 +328,21 @@ describe('Dialog dismissal', () => {
     expect(dialog()).not.toBeNull();
   });
 
-  it('lets a controlled parent refuse a dismissal and keeps the dialog modal', async () => {
+  it('lets closePredicate refuse a dismissal and keeps the dialog modal', async () => {
     const onChange = vi.fn();
-    mountView(dialogView({ rootProps: { open: true, 'onUpdate:open': onChange } }));
+    const closePredicate = vi.fn(() => false);
+    mountView(dialogView({ rootProps: { open: true, closePredicate, 'onUpdate:open': onChange } }));
     await settle();
     await userEvent.keyboard('{Escape}');
     await settle();
-    expect(onChange).toHaveBeenCalledWith(false);
+    expect(closePredicate).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalled();
     expect(dialog()).not.toBeNull();
     expect(dialog()?.matches(':modal')).toBe(true);
   });
 
-  it('shows the dialog again when the platform closes it and the parent refuses', async () => {
-    mountView(dialogView({ rootProps: { open: true, 'onUpdate:open': () => undefined } }));
+  it('shows the dialog again when the platform closes it and closePredicate refuses', async () => {
+    mountView(dialogView({ rootProps: { open: true, closePredicate: () => false } }));
     await settle();
     dialog()?.close();
     await settle();

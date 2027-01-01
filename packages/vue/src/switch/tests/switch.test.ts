@@ -63,7 +63,7 @@ describe('Switch', () => {
     expect(events).toEqual([true]);
   });
 
-  it('shows a parent write and re-syncs a rejected change', async () => {
+  it('shows a parent write, and a change at once over a value the parent keeps', async () => {
     const on = ref(false);
     mountView(() => h(Switch, { modelValue: on.value, 'onUpdate:modelValue': () => undefined }, () => 'Notify me'));
     on.value = true;
@@ -71,8 +71,8 @@ describe('Switch', () => {
     expect(toggle().checked).toBe(true);
     await userEvent.click(toggle());
     await nextTick();
-    expect(toggle().checked).toBe(true);
-    expect(root().hasAttribute('data-checked')).toBe(true);
+    expect(toggle().checked).toBe(false);
+    expect(root().hasAttribute('data-checked')).toBe(false);
   });
 
   it('blocks every user toggle while read-only', async () => {
@@ -130,7 +130,7 @@ describe('Switch defaultChecked', () => {
     expect(update).toHaveBeenCalledExactlyOnceWith(false);
   });
 
-  it('is ignored when the model is bound, and a bound model with a listener is controlled', async () => {
+  it('is ignored when the model is bound, and a change shows over the value the parent keeps', async () => {
     const update = vi.fn();
     mountView(() =>
       h(Switch, { modelValue: false, defaultChecked: true, 'onUpdate:modelValue': update, 'aria-label': 'A' }),
@@ -139,7 +139,7 @@ describe('Switch defaultChecked', () => {
     await userEvent.click(toggle());
     await nextTick();
     expect(update).toHaveBeenCalledExactlyOnceWith(true);
-    expect(toggle().checked).toBe(false);
+    expect(toggle().checked).toBe(true);
   });
 
   it('starts local state from a model bound without a listener', async () => {

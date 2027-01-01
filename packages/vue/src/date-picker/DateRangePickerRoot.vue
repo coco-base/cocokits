@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Primitive } from '@cocokits/vue-core';
 import { Nodes } from '../internal/own-content';
-import { PopoverRoot } from '../popover';
+import DatePickerPopover from './DatePickerPopover.vue';
 import { DatePickerDefaultLayout } from './default-layout';
 import type { DateRangePickerRootEmits, DateRangePickerRootProps } from './date-picker-root.types';
 import { useDatePickerRoot } from './use-date-picker-root';
@@ -120,9 +120,9 @@ defineExpose({
 
 <template>
   <Primitive :ref="root.follow" v-bind="root.bound.value" :as="as">
-    <PopoverRoot :open="root.open.value" modal @update:open="root.onPopoverOpen">
+    <DatePickerPopover :root="root">
       <slot><DatePickerDefaultLayout :range="true" /></slot>
       <Nodes :nodes="root.hiddenInputs()" />
-    </PopoverRoot>
+    </DatePickerPopover>
   </Primitive>
 </template>

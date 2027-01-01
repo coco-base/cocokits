@@ -22,7 +22,7 @@ export interface CheckControlMachine {
 export interface CheckControlOptions<P extends CheckControlMachine> {
   /** The name of the component, for the development warnings. */
   readonly componentName: 'Checkbox' | 'Switch';
-  /** The `v-model` of the component (`useModel` in the component). */
+  /** The `v-model` of the component (`useDefaultModel` in the component). */
   readonly model: Ref<boolean | null | undefined>;
   /** Returns the theme attributes of the root part. */
   readonly rootThemeAttrs: () => object;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, provide, shallowRef, useId } from 'vue';
+import { computed, inject, provide, shallowRef, useId } from 'vue';
 import { transitionPopover, type PopoverEvent } from '@cocokits/machines/popover';
-import { POPOVER_KEY } from '../internal/popover-context';
+import { POPOVER_KEY, POPOVER_OWNER_KEY } from '../internal/popover-context';
 import { liveElementRef } from '../internal/live-element';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { PopoverRootEmits, PopoverRootProps } from './popover.types';
@@ -43,7 +43,10 @@ defineSlots<{
   }): unknown;
 }>();
 
-const model = useDefaultModel(props, 'open', props.defaultOpen);
+const owner = inject(POPOVER_OWNER_KEY, undefined);
+// A popover inside this one keeps its own state.
+if (owner) provide(POPOVER_OWNER_KEY, undefined);
+const model = useDefaultModel(props, 'open', props.defaultOpen, { owner });
 const open = computed(() => model.value === true);
 const id = useId();
 

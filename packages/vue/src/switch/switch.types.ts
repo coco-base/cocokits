@@ -26,7 +26,7 @@ export interface SwitchProps extends CheckControlProps {
    * Whether the switch is on, bound with `v-model`. `null` renders off. When not set, the Switch keeps its own
    * value, which starts as `defaultChecked`.
    *
-   * If you listen for changes and do not accept one, the old value stays.
+   * If you listen for changes and do not accept one, the change still shows.
    *
    * @cckSemantic switch.checked
    * @cckParity Bound with `v-model`.

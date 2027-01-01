@@ -99,7 +99,7 @@ export interface SelectRootProps<T = string, M extends boolean = false> {
    *
    * When not set, the Select keeps its own value, which starts as `defaultValue`.
    *
-   * `''` and an empty list also mean nothing is selected. If you listen for changes and do not accept one, the old value stays.
+   * `''` and an empty list also mean nothing is selected. If you listen for changes and do not accept one, the change still shows.
    *
    * @example
    * <SelectRoot v-model="dish">

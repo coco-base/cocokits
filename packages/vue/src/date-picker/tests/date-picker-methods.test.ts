@@ -57,7 +57,7 @@ describe.each(roots)('%s methods', (_name, component, value, side) => {
     expect(must(handle.value).element).toBe(root());
   });
 
-  it('reset() clears touched, dirty and submitted, shows the value again and emits nothing', async () => {
+  it('reset() clears touched, dirty and submitted, keeps the value shown and emits nothing', async () => {
     const user = userEvent.setup();
     const handle = ref<PickerHandle | null>(null);
     const onValue = vi.fn();
@@ -72,7 +72,7 @@ describe.each(roots)('%s methods', (_name, component, value, side) => {
         },
         [h('button', 'Send')],
       ),
-      // A bound value the parent keeps: a segment edit is reported and the picker is dirty.
+      // A bound value the parent keeps: a segment edit is shown and reported, and the picker is dirty.
       h(component, {
         ref: handle,
         'aria-label': 'Visit',
@@ -84,9 +84,9 @@ describe.each(roots)('%s methods', (_name, component, value, side) => {
       h('button', 'outside'),
     ]);
     await settle();
-    const before = shown();
     await user.click(segment('month', side));
     await user.keyboard('{ArrowUp}');
+    const before = shown();
     await user.click(screen.getByRole('button', { name: 'Send' }));
     await nextTick();
     for (const name of ['data-touched', 'data-dirty', 'data-submitted']) {

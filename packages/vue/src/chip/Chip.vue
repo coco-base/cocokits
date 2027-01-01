@@ -6,11 +6,13 @@ import {
   mergeProps,
   nextTick,
   onBeforeUnmount,
+  shallowRef,
   useAttrs,
   useId,
   useSlots,
   useTemplateRef,
   watch,
+  watchPostEffect,
   type ComponentPublicInstance,
   type VNode,
 } from 'vue';
@@ -67,11 +69,21 @@ const themeAttrs = useThemeAttrs(chipAnatomy);
 const removeIcon = usePartIcon(chipAnatomy.block, 'remove');
 const checkIcon = usePartIcon(chipAnatomy.block, 'check');
 // `undefined` is a plain chip; `true` or `false` is a selectable one.
-const selected = useDefaultModel(props, 'selected', props.defaultSelected);
+const own = useDefaultModel(props, 'selected', props.defaultSelected);
 const config = useChipConfig(() => ({ labels: props.labels }));
 // A chip in a Chip List (written or drawn by it) reports to the list, and the list disables it with itself.
 const link = inject(CHIP_LIST_LINK_KEY, undefined);
 const disabled = computed(() => props.disabled === true || link?.disabled() === true);
+// The list owns the selected state of its chips. The parent can answer a press with a list that does not have the
+// change: the `selected` prop then stays the same, so the chip reads the state from the list, by its place in the DOM.
+const listed = shallowRef<boolean | undefined>(undefined);
+if (link) {
+  watchPostEffect(() => {
+    const element = rootElementOf(root.value);
+    listed.value = element ? link.getSelected(element as HTMLElement) : undefined;
+  });
+}
+const selected = computed(() => (own.value === undefined ? undefined : (listed.value ?? own.value)));
 const parts = computed(() =>
   getChipProps({
     id: props.id ?? generatedId,
@@ -155,7 +167,9 @@ function onRemove(): void {
 /** A press on the toggle of a selectable chip flips `selected`. */
 function onToggle(): void {
   if (disabled.value || selected.value === undefined) return;
-  selected.value = !selected.value;
+  const next = !selected.value;
+  if (listed.value === undefined) own.value = next;
+  else emit('update:selected', next);
   const element = rootElementOf(root.value);
   if (element) link?.toggle(element as HTMLElement);
 }

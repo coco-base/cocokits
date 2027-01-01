@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, screen, waitFor } from '@testing-library/vue';
-import { h, nextTick, type VNode } from 'vue';
+import { h, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormField } from '../../form-field';
 import { Label } from '../../label';
@@ -254,17 +254,18 @@ describe('TimePicker choice table', () => {
   );
 });
 
-describe('TimePicker with a parent that keeps the list open', () => {
+describe('TimePicker with a parent that opens the list again', () => {
   it('has a highlighted option again after a close and after a choice', async () => {
-    const host = renderPicker({ value: at(10, 0), props: { open: true } });
+    const host = renderPicker({ value: at(10, 0) });
+    await host.setOpened(true);
     await screen.findByRole('listbox');
     trigger().focus();
     await host.user.keyboard('{ArrowDown}{Escape}');
-    await nextTick();
+    await host.setOpened(true);
     expect(screen.getByRole('listbox')).toBeTruthy();
     expect(activeText()).toBe('10:00 AM');
     await host.user.keyboard('{ArrowDown}{Enter}');
-    await nextTick();
+    await host.setOpened(true);
     expect(host.value()).toEqual(at(10, 30));
     expect(activeText()).toBe('10:30 AM');
     // The next Enter chooses again: it does not only ask for a close.

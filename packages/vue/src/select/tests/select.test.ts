@@ -224,13 +224,13 @@ describe('Select opening', () => {
     expect(recorded.opens).toEqual([]);
   });
 
-  it('keeps a controlled open state when the parent refuses the change', async () => {
+  it('opens at once over an `open` the parent keeps', async () => {
     const user = userEvent.setup();
     const recorded = record();
     mountView(selectView({ open: false, 'onUpdate:open': () => undefined, ...recorded.props }));
     await user.click(trigger());
     await settle();
     expect(recorded.opens).toHaveLength(1);
-    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.queryByRole('listbox')).not.toBeNull();
   });
 });

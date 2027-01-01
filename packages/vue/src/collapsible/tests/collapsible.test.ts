@@ -95,13 +95,13 @@ describe('Collapsible rendered contract', () => {
 });
 
 describe('Collapsible open model', () => {
-  it('is controlled when open is bound with a listener: a parent that refuses keeps the value', async () => {
+  it('opens at once over an `open` the parent keeps, and emits it', async () => {
     const update = vi.fn();
     mountView(collapsibleView({ root: { open: false, 'onUpdate:open': update } }));
     await userEvent.click(trigger());
     expect(update).toHaveBeenCalledTimes(1);
     expect(update).toHaveBeenCalledWith(true);
-    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    expect(trigger().getAttribute('aria-expanded')).toBe('true');
   });
 
   it('emits once per user toggle and nothing for a value the parent writes', async () => {

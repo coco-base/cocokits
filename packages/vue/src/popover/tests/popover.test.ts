@@ -130,14 +130,14 @@ describe('Popover open model', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('keeps the old state when the parent ignores the update, and still reports the request', async () => {
+  it('opens at once over an `open` the parent keeps, and reports it', async () => {
     const onChange = vi.fn();
     mountView(() => popoverView({ rootProps: { open: false, 'onUpdate:open': onChange } })());
     await userEvent.click(trigger());
     await nextTick();
     await settle();
-    expect(dialog()).toBeNull();
-    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    expect(dialog()).not.toBeNull();
+    expect(trigger().getAttribute('aria-expanded')).toBe('true');
     expect(onChange).toHaveBeenCalledWith(true);
   });
 

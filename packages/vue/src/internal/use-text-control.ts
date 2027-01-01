@@ -45,7 +45,7 @@ export type TextControlMachineState = Omit<FormFieldControlProps, 'filled'> & {
 export interface TextControlOptions<E extends HTMLInputElement | HTMLTextAreaElement> {
   /** The name of the component, for the development warning. */
   readonly componentName: 'Input' | 'Textarea';
-  /** The `v-model` of the component (`useModel` in the component). */
+  /** The `v-model` of the component (`useDefaultModel` in the component). */
   readonly model: Ref<string | null | undefined>;
   /** The template ref of the control's element. */
   readonly elementRef: Readonly<ShallowRef<E | null>>;
@@ -108,7 +108,7 @@ export function useTextControl<E extends HTMLInputElement | HTMLTextAreaElement>
   const touchedState = ref(false);
   const dirtyState = ref(false);
 
-  /** Writes the model, which emits `update:modelValue`. The DOM follows the model afterwards, also when the parent kept the old text. */
+  /** Writes the model, which emits `update:modelValue`. The DOM follows the model afterwards, also when the parent writes another text in its handler. */
   function change(next: string): void {
     model.value = next;
     void nextTick(() => {

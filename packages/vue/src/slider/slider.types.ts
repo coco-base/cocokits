@@ -73,7 +73,7 @@ export interface SliderRootProps extends SliderPartProps {
    * The value, bound with `v-model`: a number for one thumb, or a pair `[start, end]` for a range. When not set, the
    * Slider keeps its own value, which starts as `defaultValue`.
    *
-   * If you listen for changes and do not accept one, the old value stays. A value off the grid or outside the scale
+   * If you listen for changes and do not accept one, the change still shows. A value off the grid or outside the scale
    * is shown snapped and clamped, and nothing is emitted for it.
    *
    * @cckSemantic slider.value

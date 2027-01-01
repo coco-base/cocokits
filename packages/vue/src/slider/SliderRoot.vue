@@ -187,7 +187,7 @@ useUnnamedWarning('Slider', firstInput, { fix: NAME_FIX });
 
 useIssueLog(computed(() => parts.value.issues));
 
-/** Writes the shown value to every input that differs: after a reset, and after a change the parent did not take. */
+/** Writes the shown value to every input that differs: after a reset, and after a change that the parent answers with another value. */
 function syncInputs(): void {
   void nextTick(() => {
     inputs.forEach((input, index) => {

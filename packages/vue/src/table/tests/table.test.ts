@@ -121,15 +121,14 @@ describe('Table sort', () => {
     expect(sortFacts()).toEqual(['null/null', 'descending/descending', 'null/null']);
   });
 
-  it('emits update:sort once per click, null after a clear, and nothing for a value the parent sets', async () => {
+  it('emits update:sort once per click and shows the sort at once over a value the parent keeps', async () => {
     const onUpdate = vi.fn();
     const sort = ref<TableSort | null>(null);
     mountView(tableView({ root: { sort: sort.value, 'onUpdate:sort': onUpdate } }));
     const name = screen.getByRole('button', { name: 'Name' });
     await userEvent.click(name);
     expect(onUpdate).toHaveBeenLastCalledWith({ column: 'name', direction: 'ascending' });
-    // Bound with a listener: the table follows the parent, which did not accept the change.
-    expect(sortFacts()[0]).toBe('null/null');
+    expect(sortFacts()[0]).toBe('ascending/ascending');
     expect(onUpdate).toHaveBeenCalledTimes(1);
   });
 

@@ -46,7 +46,7 @@ export interface CheckboxProps extends CheckControlProps {
    * Whether the checkbox is checked, bound with `v-model`. `null` renders unchecked. When not set, the Checkbox
    * keeps its own value, which starts as `defaultChecked`.
    *
-   * If you listen for changes and do not accept one, the old value stays.
+   * If you listen for changes and do not accept one, the change still shows.
    *
    * @cckSemantic checkbox.checked
    * @cckParity Bound with `v-model`.

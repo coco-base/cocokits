@@ -14,7 +14,7 @@ export interface DismissHandlers {
  * `interactOutside` with the same event. A listener refuses with `preventDefault()` (or `.prevent`); the intent is
  * then refused too, so the layers below stay open. The emits run listeners synchronously, so the answer is known
  * when this returns. A close request without a key (the dialog's `cancel`, or the `close` the browser forced) is
- * no keydown and reaches no listener: only the controlled `v-model:open` refuses it.
+ * no keydown and reaches no listener: only the `closePredicate` of the dialog refuses it.
  *
  * @internal
  * @param intent - The intent the layer raised.

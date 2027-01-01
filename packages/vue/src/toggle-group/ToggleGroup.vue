@@ -12,7 +12,7 @@ import {
   useTemplateRef,
   watch,
   type ComponentPublicInstance,
-  type ModelRef,
+  type Ref,
   type VNode,
 } from 'vue';
 import {
@@ -78,7 +78,7 @@ type Value = string | readonly string[] | null | undefined;
 const attrs = useAttrs();
 const themeAttrs = useThemeAttrs(toggleGroupAnatomy);
 const config = useToggleGroupConfig(() => ({ disallowEmpty: props.disallowEmpty }));
-const model = useDefaultModel(props as Record<string, unknown>, 'modelValue', props.defaultValue) as ModelRef<Value>;
+const model = useDefaultModel(props as Record<string, unknown>, 'modelValue', props.defaultValue) as Ref<Value>;
 const multiple = computed(() => (props.multiple as boolean | undefined) === true);
 /** No value reads as the empty value of the current mode: `multiple` can change after mount. */
 const orEmpty = (value: Value): Value => value ?? (multiple.value ? [] : null);

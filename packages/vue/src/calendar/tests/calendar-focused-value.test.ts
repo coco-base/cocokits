@@ -77,7 +77,7 @@ describe.each(roots)('%s focusedValue and defaultFocusedValue', (_name, make) =>
     expect(heading()).toBe('March 2027');
   });
 
-  it('a bound view wins over defaultView', async () => {
+  it('a bound view wins over defaultView, and a view of the user shows at once', async () => {
     const view = ref<CalendarView>('month');
     mountView(() => make({ view: view.value, defaultView: 'year', 'onUpdate:view': vi.fn() }));
     expect(shownView()).toBe('month');
@@ -85,7 +85,7 @@ describe.each(roots)('%s focusedValue and defaultFocusedValue', (_name, make) =>
     await nextTick();
     expect(shownView()).toBe('day');
     await userEvent.click(viewTrigger());
-    expect(shownView()).toBe('day');
+    expect(shownView()).toBe('year');
   });
 });
 

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup } from '@testing-library/vue';
-import { createSSRApp, h, nextTick, ref, type Ref } from 'vue';
+import { createSSRApp, h, nextTick, ref, shallowRef, type Component, type Ref } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Chip } from '../../chip';
 import { mountView, pick } from '../../internal/tests/mount-helpers';
 import { ChipList, type ChipListEntry } from '../index';
 import { box, chipTexts, list, removeButtons } from './fixtures';
@@ -84,7 +85,7 @@ describe('Chip list items (chip-list-01, -04)', () => {
     });
     await userEvent.click(toggles()[0]);
     expect(onUpdate).toHaveBeenLastCalledWith(['Pizza', { value: 'Cake', selected: true }]);
-    // The test parent did not store it: the list shows what the parent holds.
+    // The test parent did not store the new list, so its own value is the old one.
     expect(value.value).toEqual(['Pizza', { value: 'Cake', selected: false }]);
   });
 
@@ -188,5 +189,59 @@ describe('Chip list items on the server', () => {
     expect(html.match(/<button\b[^>]*cck-chip__content-wrapper/g)).toHaveLength(1);
     expect(html).toContain('aria-pressed="true"');
     expect(html.match(/cck-chip__remove/g)).toHaveLength(2);
+  });
+});
+
+describe.each([
+  ['drawn by the list', false],
+  ['written by the author', true],
+])('ChipList selected state of a chip %s', (_name, written) => {
+  const start = (): ChipListEntry[] => [{ value: 'Pizza', selected: false }];
+  const pressed = (): string | null | undefined => toggles()[0]?.getAttribute('aria-pressed');
+  const onUpdate = vi.fn<(next: ChipListEntry[]) => void>();
+  /** A list whose parent gives `value`; a written chip always says that it is not selected. */
+  const mountList = (value: Ref<ChipListEntry[]>, answer: () => void) => {
+    onUpdate.mockClear();
+    mountView(() =>
+      h(
+        ChipList as Component,
+        {
+          'aria-label': 'Toppings',
+          modelValue: value.value,
+          'onUpdate:modelValue': (next: ChipListEntry[]) => {
+            onUpdate(next);
+            answer();
+          },
+        },
+        written ? { default: () => [h(Chip, { selected: false }, () => 'Pizza')] } : undefined,
+      ),
+    );
+  };
+
+  it('follows the list when the parent answers each press with its old entries', async () => {
+    const value = shallowRef(start());
+    mountList(value, () => {
+      value.value = [...value.value];
+    });
+    for (let press = 1; press <= 3; press += 1) {
+      await userEvent.click(toggles()[0]);
+      await nextTick();
+      expect(pressed()).toBe('false');
+      expect(onUpdate).toHaveBeenCalledTimes(press);
+      expect(onUpdate).toHaveBeenLastCalledWith([{ value: 'Pizza', selected: true }]);
+    }
+  });
+
+  it('keeps a press over a list the parent keeps, and follows its next list', async () => {
+    const value = shallowRef(start());
+    mountList(value, () => undefined);
+    await userEvent.click(toggles()[0]);
+    expect(pressed()).toBe('true');
+    value.value = start();
+    await nextTick();
+    expect(pressed()).toBe('false');
+    await userEvent.click(toggles()[0]);
+    expect(pressed()).toBe('true');
+    expect(onUpdate).toHaveBeenLastCalledWith([{ value: 'Pizza', selected: true }]);
   });
 });

@@ -35,9 +35,9 @@ interface NumberFieldElementOptions {
  * the field stands alone, and the hidden input for forms. It holds the number, the limits and the format.
  *
  * The number is `number | null` and changes when the user commits (the input loses focus, Enter, a step), never at
- * each key. Bind it with `v-model`, or set `defaultValue` and let the field keep it. A change that you do not take is
- * undone. The input shows the number in the format of the `locale`, with `formatOptions` for a currency, a percent or
- * a unit.
+ * each key. Bind it with `v-model`, or set `defaultValue` and let the field keep it. A change shows at once, also
+ * when you do not take it. The input shows the number in the format of the `locale`, with `formatOptions` for a
+ * currency, a percent or a unit.
  *
  * @remarks The field takes part in native forms. With `name`, `FormData` has the raw number (`1234.5`). With
  * `required`, the form does not submit while the field is empty. A form reset restores the start number. Enter
@@ -59,7 +59,7 @@ export interface NumberFieldRootProps extends NumberFieldElementOptions {
    * The number, or `null` for an empty input, bound with `v-model`. When not set, the field keeps its own number,
    * which starts as `defaultValue`.
    *
-   * @remarks If you listen for changes and do not accept one, the old number stays. A number you write is shown as it
+   * @remarks If you listen for changes and do not accept one, the change still shows. A number you write is shown as it
    * is, is not clamped, and makes the field invalid when it is outside `min` and `max`.
    *
    * @cckSemantic number-field.value

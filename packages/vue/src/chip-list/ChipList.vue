@@ -42,7 +42,7 @@ import { rootElementOf } from '../internal/root-element';
 import { useFieldControl } from '../internal/use-field-control';
 import { useFocusedFact } from '../internal/use-focused-fact';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
-import { createChipCountWarning, drawChips } from './chip-list-drawn';
+import { createChipCountWarning, drawChips, getChipSelected } from './chip-list-drawn';
 import { addChipListPieces, getPastedPieces, isTypedDelimiter } from './chip-list-add';
 import { focusChipAt, getChipPosition, getListChips, getRenderedEntries, hasRemoveButton } from './chip-list-dom';
 import { useChipListSuggestions } from './chip-list-suggestions';
@@ -305,12 +305,6 @@ function removeAt(index: number): void {
   if (input.value === null) focusAfterRemove('input');
 }
 
-/** The press of a selectable chip flips the `selected` of its item. */
-function toggleAt(index: number): void {
-  const next = toggleChipListItem(current.value, index);
-  if (next !== current.value) write(next);
-}
-
 /** What the chips, written or drawn, report to: found by position. */
 const link: ChipListLink = {
   disabled: () => parts.value.chipDisabled,
@@ -318,8 +312,10 @@ const link: ChipListLink = {
     removeAt(getChipPosition(chip));
   },
   toggle: (chip) => {
-    toggleAt(getChipPosition(chip));
+    const next = toggleChipListItem(current.value, getChipPosition(chip));
+    if (next !== current.value) write(next);
   },
+  getSelected: (chip) => getChipSelected(current.value, chip),
   takeFocus,
 };
 // The chips of the list never move the focus themselves after they leave: the list does.

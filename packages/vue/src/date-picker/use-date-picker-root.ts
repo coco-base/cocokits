@@ -125,7 +125,7 @@ export function useDatePickerRoot(
       tracked.clear();
       inputsKey.value += 1;
       if (keyOf(value.value) !== keyOf(mountValue)) commit(mountValue, 'form-reset');
-      // The value that holds now: a parent can refuse the reset, and a write of the parent updates the draft.
+      // Also when the value is the same: a half-filled side shows its start again.
       draft.value = createRangeDraft(value.value);
       fields.start?.reset();
       fields.end?.reset();

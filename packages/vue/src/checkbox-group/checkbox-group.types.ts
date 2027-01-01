@@ -29,7 +29,7 @@ export interface CheckboxGroupProps {
    * The `value` of every checked checkbox, bound with `v-model`. When not set, the group keeps its own list, which
    * starts as `defaultValue`.
    *
-   * A value that matches no checkbox is kept. If you listen for changes and do not accept one, the old list stays.
+   * A value that matches no checkbox is kept. If you listen for changes and do not accept one, the change still shows.
    *
    * @cckSemantic checkbox-group.value
    * @cckParity Bound with `v-model`.

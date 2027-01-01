@@ -36,6 +36,12 @@ export interface PopoverContextValue {
 export const POPOVER_KEY: InjectionKey<PopoverContextValue> = Symbol('cck-popover');
 
 /**
+ * Injection key of the open state that a component around a PopoverRoot keeps for it. The PopoverRoot then keeps no
+ * state of its own, and hides the key from the popovers inside it. Not exported from any entry point.
+ */
+export const POPOVER_OWNER_KEY: InjectionKey<ComputedRef<boolean> | undefined> = Symbol('cck-popover-owner');
+
+/**
  * The context of the nearest PopoverRoot.
  *
  * @param part - The name of the calling part, for the error.

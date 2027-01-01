@@ -113,7 +113,7 @@ const participation = useFormParticipation({
     touchedState.value = false;
     dirtyState.value = false;
     blocked.value = false;
-    // The browser emptied the input; the value follows it, and the input follows the value if the parent keeps it.
+    // The browser emptied the input; the value follows it, and the input follows a value the parent writes in its handler.
     if (value.value.length > 0) model.value = [];
     void nextTick(syncInput);
   },

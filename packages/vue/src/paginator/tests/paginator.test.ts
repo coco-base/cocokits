@@ -220,11 +220,11 @@ describe('Paginator navigation', () => {
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
-  it('keeps the old page when a bound parent does not update the value', async () => {
+  it('shows another page at once over a page the parent keeps', async () => {
     const user = userEvent.setup();
     mountView(() => example({ pageIndex: 1, 'onUpdate:pageIndex': () => undefined }));
     await user.click(button('Next page'));
-    expect(status()).toBe('11–20 of 237');
+    expect(status()).toBe('21–30 of 237');
   });
 
   it('works with v-model in a parent state', async () => {

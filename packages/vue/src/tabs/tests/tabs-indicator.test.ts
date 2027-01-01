@@ -67,13 +67,13 @@ describe('Tabs indicator', () => {
     expect(document.querySelectorAll('.cck-tabs__indicator')).toHaveLength(1);
   });
 
-  it('stays on the controlled tab when the parent refuses a change', async () => {
+  it('moves with a change over a value the parent keeps', async () => {
     mountView(tabsView({ root: { modelValue: 'account', 'onUpdate:modelValue': () => undefined } }));
     await nextTick();
     expect(variables().left).toBe('0px');
     await userEvent.click(screen.getByRole('tab', { name: 'Notifications' }));
     await nextTick();
-    expect(variables().left).toBe('0px');
+    expect(variables().left).toBe('200px');
   });
 
   it('moves with a selection the tabs keep and re-measures on a resize', async () => {

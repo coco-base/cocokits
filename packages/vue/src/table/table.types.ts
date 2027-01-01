@@ -94,7 +94,7 @@ export interface TableRootProps {
    * makes the sort controlled, also with `null`.
    *
    * When not set, the table keeps its own sort, which starts as `defaultSort`. If you listen for changes and do not
-   * accept one, the old value stays. The table never sorts rows itself.
+   * accept one, the change still shows. The table never sorts rows itself.
    *
    * @cckSemantic table.sort
    * @cckParity Bound with `v-model:sort`.
@@ -141,7 +141,7 @@ export interface TableRootProps {
    * controlled.
    *
    * When not set, the table keeps its own list, which starts as `defaultExpandedKeys`. If you listen for changes
-   * and do not accept one, the old value stays.
+   * and do not accept one, the change still shows.
    *
    * @cckSemantic table.expandedKeys
    * @cckParity Bound with `v-model:expandedKeys`.

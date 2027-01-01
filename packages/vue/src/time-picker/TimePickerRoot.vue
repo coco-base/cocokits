@@ -24,6 +24,7 @@ import {
 } from '@cocokits/machines/time-picker';
 import { Primitive, isDevelopment, useLocale, useThemeAttrs } from '@cocokits/vue-core';
 import { useFormFieldContext } from '../internal/form-field-context';
+import { isSameDateInput } from '../internal/is-same-date-input';
 import { Nodes } from '../internal/own-content';
 import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
@@ -101,7 +102,7 @@ const config = useTimePickerConfig(() => ({
   ...(props.optionConfig === undefined ? {} : { optionConfig: props.optionConfig }),
 }));
 const locale = useLocale(() => props.locale);
-const model = useDefaultModel(props, 'modelValue', props.defaultValue);
+const model = useDefaultModel(props, 'modelValue', props.defaultValue, { isSameValue: isSameDateInput });
 const field = useFormFieldContext();
 
 // A server render reads no clock and asks `optionConfig` nothing: it draws no option.
@@ -223,7 +224,7 @@ function send(event: TimePickerEvent): void {
     expectedOpen = open;
     setOpen(open, isOpen.value);
     forcedOpen.value = open;
-    // After the render the parent may have refused: the model decides again.
+    // The parent may have written `open` in its handler: after the render the model decides again.
     void nextTick(() => {
       forcedOpen.value = null;
       expectedOpen = null;

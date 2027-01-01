@@ -21,7 +21,7 @@ export interface MenuCheckboxItemProps {
    * Whether the item is checked, bound with `v-model`. When not set, the item keeps its own state, which starts as
    * `defaultChecked`.
    *
-   * If you listen for changes and do not accept one, the old value stays.
+   * If you listen for changes and do not accept one, the change still shows.
    *
    * @cckSemantic menu.checkboxItem.checked
    * @cckParity Bound with `v-model`.
@@ -119,7 +119,7 @@ export interface MenuRadioGroupProps {
    * The value of the checked radio item, bound with `v-model`. `null` checks none. When not set, the group keeps its
    * own value, which starts as `defaultValue`.
    *
-   * If you listen for changes and do not accept one, the old value stays.
+   * If you listen for changes and do not accept one, the change still shows.
    *
    * @cckSemantic menu.radioGroup.value
    * @cckParity Bound with `v-model`.

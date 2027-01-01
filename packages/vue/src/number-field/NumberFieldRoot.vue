@@ -170,7 +170,7 @@ const actions = useNumberFieldActions({
     dirtyState.value = true;
     writeHidden(next);
     model.value = next;
-    // A number the parent does not take is undone: the hidden input follows the model afterwards.
+    // The parent may write another number in its handler: the hidden input follows the model afterwards.
     void nextTick(() => {
       writeHidden(current.value);
     });

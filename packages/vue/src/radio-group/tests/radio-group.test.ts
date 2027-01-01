@@ -124,11 +124,11 @@ describe('RadioGroup value', () => {
     expect(updates).toEqual([]);
   });
 
-  it('puts a rejected change back: the inputs show the value of the parent', async () => {
+  it('shows a change at once over a value the parent keeps', async () => {
     mountView(groupView({ group: { modelValue: 'free', 'onUpdate:modelValue': () => undefined } }));
     await userEvent.click(radio('Pro'));
     await nextTask();
-    expect(checkedLabels()).toEqual(['free']);
+    expect(checkedLabels()).toEqual(['pro']);
   });
 
   it('emits nothing from the Radio inside a group', async () => {

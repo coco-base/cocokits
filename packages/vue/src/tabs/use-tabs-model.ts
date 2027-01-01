@@ -1,4 +1,4 @@
-import type { ModelRef } from 'vue';
+import type { Ref } from 'vue';
 import type { TabsValue } from '@cocokits/machines/tabs';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { TabsRootProps } from './tabs.types';
@@ -10,7 +10,7 @@ import type { TabsRootProps } from './tabs.types';
  * @param props - The props of the TabsRoot.
  * @returns The model: bound with `v-model`, or kept by the tabs when it is not bound.
  */
-export function useTabsModel<T extends TabsValue>(props: TabsRootProps<T>): ModelRef<T | undefined> {
+export function useTabsModel<T extends TabsValue>(props: TabsRootProps<T>): Ref<T | undefined> {
   return useDefaultModel(props, 'modelValue', props.defaultValue);
 }
 
@@ -21,6 +21,6 @@ export function useTabsModel<T extends TabsValue>(props: TabsRootProps<T>): Mode
  * @param model - The model of the root.
  * @param value - The value the machine selected.
  */
-export function selectTabsValue<T extends TabsValue>(model: ModelRef<T | undefined>, value: TabsValue): void {
+export function selectTabsValue<T extends TabsValue>(model: Ref<T | undefined>, value: TabsValue): void {
   model.value = value as T;
 }

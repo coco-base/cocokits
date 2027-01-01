@@ -89,11 +89,11 @@ describe('CheckboxGroup value', () => {
     expect(boxes().map((box) => box.checked)).toEqual([true, false, false]);
   });
 
-  it('follows a bound v-model and keeps the old list when the parent ignores an update', async () => {
+  it('follows a bound v-model and shows a change at once over a list the parent keeps', async () => {
     const value = ref<string[]>(['cheese']);
     mountView(() => toppings({ modelValue: value.value, 'onUpdate:modelValue': () => undefined }));
     await userEvent.click(boxes()[1]);
-    expect(boxes().map((box) => box.checked)).toEqual([true, false, false]);
+    expect(boxes().map((box) => box.checked)).toEqual([true, true, false]);
     value.value = ['olives'];
     await nextTick();
     expect(boxes().map((box) => box.checked)).toEqual([false, true, false]);

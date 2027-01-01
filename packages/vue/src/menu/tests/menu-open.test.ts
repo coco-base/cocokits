@@ -57,11 +57,11 @@ describe('Menu controlled open', () => {
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
-  it('keeps its state when the parent does not accept a change', async () => {
+  it('opens at once over an `open` the parent keeps', async () => {
     mountView(menuView({ rootProps: { open: false, 'onUpdate:open': () => undefined } }));
     await userEvent.click(trigger());
     await settle();
-    expect(menu()).toBeNull();
+    expect(menu()).not.toBeNull();
   });
 
   it('writes the parent through v-model', async () => {

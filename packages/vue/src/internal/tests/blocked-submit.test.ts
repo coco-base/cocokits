@@ -62,13 +62,13 @@ describe.each(dateTimeControls)('a blocked submit of the $name', (control) => {
     expect(look(host)).toEqual(CLEAN);
   });
 
-  it('stays when the parent refuses the value of the user', async () => {
-    const refused = vi.fn();
-    const host = await renderBlocked(control, { 'onUpdate:modelValue': refused });
+  it('goes when the user fills the control over a value the parent keeps', async () => {
+    const kept = vi.fn();
+    const host = await renderBlocked(control, { 'onUpdate:modelValue': kept });
     await host.fill();
-    expect(refused).toHaveBeenCalled();
+    expect(kept).toHaveBeenCalled();
     expect(host.value()).toBeNull();
-    expect(look(host)).toEqual(BLOCKED);
+    expect(look(host)).toEqual(CLEAN);
   });
 
   it('stays when the parent writes null again', async () => {

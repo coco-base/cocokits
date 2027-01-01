@@ -164,6 +164,10 @@ describe.each(cases)('$name on a tag other than button', (partCase) => {
     await userEvent.keyboard('{Enter}');
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(update).toHaveBeenCalledTimes(1);
+    // The first press opened or closed the overlay, so Space gets a new one.
+    cleanup();
+    const again = await mountPart(partCase, { onClick, href: '#target' }, 'a');
+    again.part().focus();
     await userEvent.keyboard(' ');
     expect(onClick).toHaveBeenCalledTimes(2);
   });

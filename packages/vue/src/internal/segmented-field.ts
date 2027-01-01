@@ -16,7 +16,7 @@ import {
   type InjectionKey,
   type PropType,
 } from 'vue';
-import { coerceDate } from '@cocokits/cdk/date';
+import { coerceDate, isSameDateValue } from '@cocokits/cdk/date';
 import {
   connectSegmentInput,
   createFocusVisit,
@@ -81,8 +81,6 @@ const SEGMENT_RESERVED: readonly string[] = [
 
 /** Whether a key belongs to an input method. WebKit sends one after the end of a composition, with the code only. */
 const isComposingKey = (event: SegmentedFieldKeyEvent): boolean => event.isComposing === true || event.keyCode === 229;
-
-const sameTime = (a: Date | null, b: Date | null): boolean => a?.getTime() === b?.getTime();
 
 /**
  * Runs the engine of a segmented field in Vue: the value, the form participation, the focus and the touched facts.
@@ -170,9 +168,10 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   );
   const state = shallowRef(createSegmentedFieldState(context.value));
   let shownLayout = layout.value;
-  // A value written from outside, a value the parent kept, or a new layout: the segments show the value again.
+  // A value written from outside or a new layout: the segments show the value again.
   watch([layout, () => state.value.value?.getTime(), () => modelDate.value?.getTime()], () => {
-    if (shownLayout === layout.value && (args.isSameValue ?? sameTime)(state.value.value, modelDate.value)) return;
+    if (shownLayout === layout.value && (args.isSameValue ?? isSameDateValue)(state.value.value, modelDate.value))
+      return;
     shownLayout = layout.value;
     state.value = segmentedFieldReducer<R>(
       state.value,

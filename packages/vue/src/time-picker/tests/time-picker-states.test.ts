@@ -121,7 +121,7 @@ const LOCKS: readonly LockRow[] = [
 
 describe.each([
   { parent: 'a parent that follows', follows: true },
-  { parent: 'a parent that ignores the event', follows: false },
+  { parent: 'a parent that keeps its own value', follows: false },
 ])('TimePicker closed by a lock, with $parent', ({ follows }) => {
   /** A picker in a FormField whose parent binds `open`, takes a close over or ignores it. */
   const mountParent = () => {

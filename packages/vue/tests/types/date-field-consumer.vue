@@ -22,6 +22,8 @@ const withSegmentId: DateFieldInputProps = { segment, segmentId: 'x' };
   <DateFieldRoot v-slot="{ segments }" aria-label="Day" as="section">
     <DateFieldInput v-for="segment in segments" :key="segment.id" :segment="segment">
       {{ segment.text }}
+      <!-- @vue-expect-error a segment has no `missing` field -->
+      {{ segment.missing }}
     </DateFieldInput>
   </DateFieldRoot>
   <!-- @vue-expect-error a number is not a date -->

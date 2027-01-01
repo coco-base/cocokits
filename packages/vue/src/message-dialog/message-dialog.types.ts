@@ -143,7 +143,7 @@ export interface PromptDialogOptions<F extends MessageDialogField<unknown> = Mes
 interface MessageDialogFormProps {
   /**
    * Whether the dialog is open. Bind it with `v-model:open`. If you bind `open` without updating it after
-   * `update:open`, the old state stays.
+   * `update:open`, the change still shows.
    *
    * @defaultValue false
    * @cckSemantic message-dialog.open

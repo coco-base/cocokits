@@ -86,7 +86,7 @@ export interface SegmentedFieldBaseProps {
    * The value, bound with `v-model`: a `Date`, an ISO text, or `null` for an empty field. When not set, the field
    * keeps its own value, which starts as `defaultValue`.
    *
-   * If you listen for changes and do not accept one, the old value stays. A half-filled field keeps the last value,
+   * If you listen for changes and do not accept one, the change still shows. A half-filled field keeps the last value,
    * or holds `null` when it had none. Clearing every segment gives `null`. With `required`, a native submit is
    * blocked while the value is `null`.
    *

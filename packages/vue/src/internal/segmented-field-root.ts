@@ -1,6 +1,7 @@
 import { defineComponent, h, renderSlot, useAttrs, type Component, type PropType } from 'vue';
 import { useLocale, useThemeAttrs, Primitive, type AsTag } from '@cocokits/vue-core';
 import type { Anatomy, AnatomyPart } from '@cocokits/shared';
+import { isSameDateInput } from './is-same-date-input';
 import { Nodes } from './own-content';
 import { provideSegmentedField, useSegmentedField } from './segmented-field';
 import type { SegmentedFieldBase, SegmentedFieldBaseProps, SegmentedFieldHandle } from './segmented-field.types';
@@ -44,7 +45,7 @@ export function useSegmentedFieldRoot(
   const attrs = useAttrs();
   const themeAttrs = useThemeAttrs(spec.anatomy);
   const locale = useLocale(() => props.locale);
-  const model = useDefaultModel(props, 'modelValue', props.defaultValue);
+  const model = useDefaultModel(props, 'modelValue', props.defaultValue, { isSameValue: isSameDateInput });
   const handle = useSegmentedField({
     componentName: spec.componentName,
     model,

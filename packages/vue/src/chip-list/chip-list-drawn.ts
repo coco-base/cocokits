@@ -2,10 +2,13 @@ import { h, type VNode } from 'vue';
 import type { ChipListEntry, getChipListProps } from '@cocokits/machines/chip-list';
 import { isDevelopment } from '@cocokits/vue-core';
 import { Chip } from '../chip';
-import { getListChips, warnChipCount } from './chip-list-dom';
+import { getChipPosition, getListChips, warnChipCount } from './chip-list-dom';
 
-/** The list is bound with a listener, so a press on a drawn chip only asks the list. */
-const keepControlled = (): void => undefined;
+/** The selected state of the entry that a chip shows; `undefined` for a text or an item without `selected`. */
+export function getChipSelected(entries: readonly ChipListEntry[], chip: HTMLElement): boolean | undefined {
+  const entry = entries[getChipPosition(chip)];
+  return typeof entry === 'object' ? entry.selected : undefined;
+}
 
 /**
  * One chip per entry, tracked by position. The chips report to the list through its link, so they carry no handler
@@ -29,7 +32,6 @@ export function drawChips(
         removable: chip.removable,
         disabled: chip.disabled,
         selected: chip.selected,
-        'onUpdate:selected': keepControlled,
       },
       () => chip.value,
     );

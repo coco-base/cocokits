@@ -152,13 +152,13 @@ describe('Tabs value', () => {
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
-  it('is controlled with v-model: a parent that refuses the change keeps the old value', async () => {
+  it('selects a tab at once over a value the parent keeps, and emits it', async () => {
     const onUpdate = vi.fn();
     mountView(tabsView({ root: { modelValue: 'account', 'onUpdate:modelValue': onUpdate } }));
     await nextTick();
     await userEvent.click(tab('Password'));
     expect(onUpdate).toHaveBeenCalledWith('password');
-    expect(selectedTabs()).toEqual(['Account']);
+    expect(selectedTabs()).toEqual(['Password']);
   });
 
   it('follows a parent write without reporting it', async () => {

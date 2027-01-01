@@ -70,7 +70,7 @@ const state = computed<TableState>(() => ({
 
 function send(event: TableEvent): void {
   const result = transitionTable(state.value, event);
-  // A write emits `update:*`; the parent decides whether the table follows.
+  // A write shows at once and emits `update:*`.
   if (result.sort !== undefined) sortModel.value = result.sort;
   if (result.expandedKeys !== undefined) keysModel.value = result.expandedKeys;
 }

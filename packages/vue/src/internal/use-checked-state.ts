@@ -3,7 +3,7 @@ import { useFormParticipation, type FormParticipationBinding } from '@cocokits/v
 
 /** Options of {@link useCheckedState}. */
 export interface CheckedStateOptions {
-  /** The `v-model` of the component (`useModel` in the component). */
+  /** The `v-model` of the component (`useDefaultModel` in the component). */
   readonly model: Ref<boolean | null | undefined>;
   /** Runs when the owner form was reset, before the value returns to its mount value. */
   readonly onReset?: (() => void) | undefined;
@@ -31,7 +31,7 @@ export interface CheckedState {
   readonly inputRef: ShallowRef<HTMLInputElement | null>;
   /** The form facts and the sync action. */
   readonly participation: FormParticipationBinding;
-  /** Writes the model, which emits `update:modelValue`. The DOM follows the model afterwards, also when the parent kept the old value. */
+  /** Writes the model, which emits `update:modelValue`. The DOM follows the model afterwards, also when the parent writes another value in its handler. */
   readonly change: (checked: boolean) => void;
 }
 

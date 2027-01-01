@@ -1,4 +1,4 @@
-import type { ModelRef } from 'vue';
+import type { Ref } from 'vue';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { ChipListEntry, ChipListProps } from './chip-list.types';
 
@@ -14,6 +14,6 @@ import type { ChipListEntry, ChipListProps } from './chip-list.types';
 export function useChipListModel<T extends ChipListEntry>(
   props: Readonly<ChipListProps<T>>,
   start: readonly ChipListEntry[],
-): ModelRef<readonly ChipListEntry[] | undefined> {
+): Ref<readonly ChipListEntry[] | undefined> {
   return useDefaultModel<ChipListProps<ChipListEntry>, 'modelValue'>(props, 'modelValue', start);
 }

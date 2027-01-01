@@ -26,7 +26,7 @@ defineSlots<{
 
 const ctx = useDatePickerContext('DatePickerCalendar');
 const calendar = ctx.calendar;
-provide(CALENDAR_HOST_KEY, { onPickedAgain: ctx.onPickedAgain });
+provide(CALENDAR_HOST_KEY, { value: computed(() => calendar.value.value), onPickedAgain: ctx.onPickedAgain });
 const single = computed(() => calendar.value.value as Date | null);
 const range = computed(() => calendar.value.value as DateRange | null);
 </script>

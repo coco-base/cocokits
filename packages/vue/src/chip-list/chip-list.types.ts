@@ -207,7 +207,7 @@ export interface ChipListProps<T extends ChipListEntry = string> {
    * The entries, bound with `v-model`, in the order they were added: strings and `ChipListItem` objects. When not set,
    * the list keeps its own entries, which start as `defaultValue`.
    *
-   * If you listen for changes and do not accept one, the old values stay. A value you set that holds duplicates or
+   * If you listen for changes and do not accept one, the change still shows. A value you set that holds duplicates or
    * empty texts is shown as given; only what the user types is checked.
    *
    * @cckSemantic chip-list.value

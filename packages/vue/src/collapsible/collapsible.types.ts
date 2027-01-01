@@ -23,7 +23,7 @@ export interface CollapsibleRootProps {
    * Whether the content is open, bound with `v-model:open`. When not set, the collapsible keeps its own state, which
    * starts as `defaultOpen`.
    *
-   * If you listen for changes and do not accept one, the old value stays.
+   * If you listen for changes and do not accept one, the change still shows.
    *
    * @cckSemantic collapsible.open
    * @defaultValue false
@@ -87,7 +87,7 @@ export interface CollapsibleRootEmits {
    * Emits the new open state for `v-model:open` when the user clicks a trigger. A value written by the parent emits
    * nothing.
    *
-   * To refuse a change, a parent that bound `v-model:open` keeps its own value. The event carries no reason.
+   * The change shows at once, also when the parent keeps its own value. The event carries no reason.
    *
    * @example
    * <CollapsibleRoot :open="open" @update:open="(value) => (open = value)">...</CollapsibleRoot>

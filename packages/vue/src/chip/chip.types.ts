@@ -61,7 +61,7 @@ export interface ChipProps {
    * selectable; while it is not set, the chip has no toggle and no check. When not set, the chip keeps its own state,
    * which starts as `defaultSelected`.
    *
-   * If you listen for changes and do not accept one, the old value stays.
+   * If you listen for changes and do not accept one, the change still shows.
    *
    * @cckSemantic chip.selected
    * @cckParity Bound with `v-model:selected`.

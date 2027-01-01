@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
-import { createSSRApp, h, ref } from 'vue';
+import { createSSRApp, h, nextTick, ref } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -62,14 +62,15 @@ describe('Selectable chip (chip-01)', () => {
     expect(toggle().textContent).toBe('Pizza');
   });
 
-  it('follows a bound selected and keeps the old value when the parent ignores the update', async () => {
+  it('follows a bound selected and shows a press at once over a value the parent keeps', async () => {
     const selected = ref(false);
     mountView(() => h(Chip, { selected: selected.value, 'onUpdate:selected': () => undefined }, () => 'Pizza'));
     await userEvent.click(toggle());
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    await userEvent.click(toggle());
     expect(toggle().getAttribute('aria-pressed')).toBe('false');
     selected.value = true;
-    cleanup();
-    mountView(() => h(Chip, { selected: selected.value, 'onUpdate:selected': () => undefined }, () => 'Pizza'));
+    await nextTick();
     expect(toggle().getAttribute('aria-pressed')).toBe('true');
   });
 

@@ -172,12 +172,12 @@ describe('ChipList value', () => {
     expect(chipTexts()).toEqual(['A', 'B']);
   });
 
-  it('works controlled: a parent that ignores the change keeps its value', async () => {
+  it('shows a change at once over a value the parent keeps, and emits it', async () => {
     const onUpdate = vi.fn();
     mountView(() => list({ modelValue: ['A'], 'onUpdate:modelValue': onUpdate }));
     await userEvent.type(box(), 'B{Enter}');
     expect(onUpdate).toHaveBeenCalledExactlyOnceWith(['A', 'B']);
-    expect(chipTexts()).toEqual(['A']);
+    expect(chipTexts()).toEqual(['A', 'B']);
   });
 
   it('never emits when the parent sets the value, and shows it as given without a warning', async () => {

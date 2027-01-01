@@ -167,13 +167,13 @@ describe('Input value', () => {
     expect(input().value).toBe('hello');
   });
 
-  it('v-model: a rejected change is written back to the DOM, and the event still fires', async () => {
+  it('v-model: typed text stays over a value the parent keeps, and the event fires', async () => {
     const onUpdate = vi.fn();
     mountView(() => h(Input, { modelValue: 'fixed', 'onUpdate:modelValue': onUpdate }));
     await userEvent.type(input(), 'x');
     await nextTick();
     expect(onUpdate).toHaveBeenCalledWith('fixedx');
-    expect(input().value).toBe('fixed');
+    expect(input().value).toBe('fixedx');
   });
 
   it('follows the parent and fires nothing when the parent writes', async () => {
@@ -236,14 +236,14 @@ describe('Input defaultValue', () => {
     expect(update).toHaveBeenCalledExactlyOnceWith('Adax');
   });
 
-  it('is ignored when the model is bound, and a bound model with a listener is controlled', async () => {
+  it('is ignored when the model is bound, and a change shows over the value the parent keeps', async () => {
     const update = vi.fn();
     mountView(() => h(Input, { modelValue: 'Bob', defaultValue: 'Ada', 'onUpdate:modelValue': update }));
     expect(input().value).toBe('Bob');
     await userEvent.type(input(), 'x');
     await nextTick();
     expect(update).toHaveBeenCalledExactlyOnceWith('Bobx');
-    expect(input().value).toBe('Bob');
+    expect(input().value).toBe('Bobx');
   });
 
   it('starts local state from a model bound without a listener', async () => {

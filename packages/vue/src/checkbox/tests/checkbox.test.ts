@@ -187,7 +187,7 @@ describe('Checkbox', () => {
     expect(events).toEqual([]);
   });
 
-  it('re-syncs the DOM when the parent rejects a change', async () => {
+  it('shows a change at once over a value the parent keeps', async () => {
     const events: boolean[] = [];
     mountView(() =>
       h(Checkbox, {
@@ -199,8 +199,8 @@ describe('Checkbox', () => {
     await userEvent.click(box());
     await nextTick();
     expect(events).toHaveLength(1);
-    expect(box().checked).toBe(false);
-    expect(isSet(root(), 'data-checked')).toBe(false);
+    expect(box().checked).toBe(true);
+    expect(isSet(root(), 'data-checked')).toBe(true);
   });
 
   it('treats a nullish model as unchecked and does not echo it', () => {
@@ -230,7 +230,7 @@ describe('Checkbox', () => {
     expect(isSet(root(), 'data-indeterminate')).toBe(false);
   });
 
-  it('keeps a controlled mixed checkbox indeterminate after repeated clicks', async () => {
+  it('keeps a mixed checkbox indeterminate after repeated clicks, also over a value the parent keeps', async () => {
     mountView(() =>
       h(Checkbox, {
         modelValue: false,
@@ -243,7 +243,7 @@ describe('Checkbox', () => {
       await userEvent.click(box());
       await nextTick();
       expect(box().indeterminate).toBe(true);
-      expect(box().checked).toBe(false);
+      expect(box().checked).toBe(click % 2 === 0);
     }
   });
 
@@ -385,7 +385,7 @@ describe('Checkbox defaultChecked, bound', () => {
     expect(update).toHaveBeenCalledExactlyOnceWith(false);
   });
 
-  it('is ignored when the model is bound, and a bound model with a listener is controlled', async () => {
+  it('is ignored when the model is bound, and a change shows over the value the parent keeps', async () => {
     const update = vi.fn();
     mountView(() =>
       h(Checkbox, { modelValue: false, defaultChecked: true, 'onUpdate:modelValue': update, 'aria-label': 'A' }),
@@ -394,7 +394,7 @@ describe('Checkbox defaultChecked, bound', () => {
     await userEvent.click(box());
     await nextTick();
     expect(update).toHaveBeenCalledExactlyOnceWith(true);
-    expect(box().checked).toBe(false);
+    expect(box().checked).toBe(true);
   });
 
   it('starts local state from a model bound without a listener', async () => {

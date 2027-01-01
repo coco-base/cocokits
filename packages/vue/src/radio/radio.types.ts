@@ -57,7 +57,7 @@ export interface RadioProps extends ChoiceControlProps {
    * own value, which starts as `defaultChecked`.
    *
    * When the user checks another radio with the same `name`, it becomes `false`. If you listen for changes and do
-   * not accept one, the old value stays. It is ignored inside a `RadioGroup`.
+   * not accept one, the change still shows. It is ignored inside a `RadioGroup`.
    *
    * @cckSemantic radio.checked
    * @cckParity Bound with `v-model`.

@@ -24,7 +24,7 @@ export interface MenuSubProps {
    * Whether the submenu is open, bound with `v-model:open`. When not set, the submenu keeps its own state, which
    * starts as `defaultOpen`.
    *
-   * If you listen for changes and do not accept one, the old value stays.
+   * If you listen for changes and do not accept one, the change still shows.
    *
    * @cckSemantic menu.sub.open
    * @cckParity Bound with `v-model:open`.

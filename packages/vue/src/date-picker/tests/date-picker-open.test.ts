@@ -127,7 +127,7 @@ describe('DatePicker open and close', () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
-  it('is open from defaultOpen without a report, and keeps a bound open state until the parent writes it', async () => {
+  it('is open from defaultOpen without a report, and opens at once over an `open` the parent keeps', async () => {
     const user = userEvent.setup();
     const onOpen = vi.fn();
     mountView(() => picker({ defaultOpen: true, 'onUpdate:open': onOpen }));
@@ -137,8 +137,9 @@ describe('DatePicker open and close', () => {
     cleanup();
     mountView(() => picker({ open: false, 'onUpdate:open': onOpen }));
     await user.click(trigger());
+    await settle();
     expect(onOpen).toHaveBeenCalledTimes(1);
-    expect(content()).toBeNull();
+    expect(content()).not.toBeNull();
   });
 
   it('closes quietly when the picker becomes read-only', async () => {

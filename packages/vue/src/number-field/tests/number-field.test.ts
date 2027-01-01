@@ -219,13 +219,13 @@ describe('NumberField commit', () => {
     expect(input().value).toBe('1.234,5');
   });
 
-  it('undoes a change the parent does not take', async () => {
+  it('shows a change at once over a number the parent keeps', async () => {
     mountView(() => numberField({ modelValue: 3, 'onUpdate:modelValue': () => undefined }));
     await userEvent.click(input());
     await userEvent.clear(input());
     await userEvent.type(input(), '8');
     await userEvent.tab();
-    expect(input().value).toBe('3');
+    expect(input().value).toBe('8');
   });
 
   it('follows a bound value and emits nothing for an outside write', async () => {
