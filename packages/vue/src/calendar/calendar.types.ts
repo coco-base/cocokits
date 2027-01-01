@@ -27,11 +27,26 @@ export type CalendarDateInput = Date | string;
 
 /** What the default slot of a root and the parts that render an element share: the facts of the calendar. */
 export interface CalendarSlotState {
-  /** The view that is shown. */
+  /**
+   * The view that is shown.
+   *
+   * @cckSemantic none
+   * @cckParity Slot prop: a fact of the calendar, for the content of the root.
+   */
   readonly view: CalendarView;
-  /** Whether the calendar is disabled. */
+  /**
+   * Whether the calendar is disabled.
+   *
+   * @cckSemantic none
+   * @cckParity Slot prop: a fact of the calendar, for the content of the root.
+   */
   readonly disabled: boolean;
-  /** Whether the calendar is read-only. */
+  /**
+   * Whether the calendar is read-only.
+   *
+   * @cckSemantic none
+   * @cckParity Slot prop: a fact of the calendar, for the content of the root.
+   */
   readonly readonly: boolean;
 }
 
@@ -302,7 +317,7 @@ export interface CalendarRootProps extends CalendarRootBaseProps {
    * When not set, the calendar keeps its own value, which starts as `defaultValue`.
    *
    * @remarks
-   * If you listen for changes and do not accept one, the old day stays selected.
+   * If you listen for changes and do not accept one, the change still shows.
    *
    * @example
    * <CalendarRoot v-model="date" />
@@ -370,7 +385,7 @@ export interface RangeCalendarRootProps extends CalendarRootBaseProps {
    * When not set, the calendar keeps its own value, which starts as `defaultValue`.
    *
    * @remarks
-   * If you listen for changes and do not accept one, the old range stays selected.
+   * If you listen for changes and do not accept one, the change still shows.
    *
    * @example
    * <RangeCalendarRoot v-model="range" />

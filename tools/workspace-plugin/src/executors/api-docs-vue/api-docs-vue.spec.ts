@@ -260,7 +260,7 @@ describe('extractVueApiDocs: scoped slots', () => {
     expect(doc[0]?.parts[0]?.slots.find((slot) => slot.name === 'default')?.scope).toBeUndefined();
   });
 
-  it('writes a type parameter of the scope with the default of the component', () => {
+  it('keeps a type parameter of the scope', () => {
     const types = fixture('thing.types.ts').replace(
       'export interface ThingProps {',
       'export interface ThingProps<T = string> {',
@@ -269,7 +269,7 @@ describe('extractVueApiDocs: scoped slots', () => {
       .replace('<script setup lang="ts">', '<script setup lang="ts" generic="T">')
       .replace('defineProps<ThingProps>()', 'defineProps<ThingProps<T>>()');
     const doc = extract('scoped-generic', { types, vue: generic });
-    expect(doc[0]?.parts[0]?.slots.find((slot) => slot.name === 'preview')?.scope?.[0]?.type).toBe('readonly string[]');
+    expect(doc[0]?.parts[0]?.slots.find((slot) => slot.name === 'preview')?.scope?.[0]?.type).toBe('readonly T[]');
   });
 
   it('checks @cckParity on a prop and keeps it out of the JSON', () => {

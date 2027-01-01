@@ -1,0 +1,44 @@
+import type { ReactElement, ReactNode } from 'react';
+
+/** The state of one cell. */
+export interface CellState {
+  /** The text of the cell. */
+  readonly text: string;
+}
+
+/** The state of one row. */
+export interface RowState<V = string> {
+  /** The values of the row. */
+  readonly values: readonly V[];
+}
+
+/**
+ * Props of the {@link Thing}.
+ * @typeParam T - The type of one item.
+ */
+export interface ThingProps<T extends object> {
+  /** The icon. */
+  readonly icon?: ReactNode;
+  /** What to draw for a cell. */
+  readonly cell?: ReactNode | ((cell: CellState) => ReactNode) | undefined;
+  /**
+   * What to draw for a day.
+   * @param day - The day to draw.
+   */
+  readonly day?: ((day: Date) => ReactNode) | undefined;
+  /**
+   * What to draw for an item.
+   * @param item - The item to draw.
+   */
+  readonly item?: ((item: T) => ReactNode) | undefined;
+  /** What to draw for a row. */
+  readonly row?: ((row: RowState<T>) => ReactNode) | undefined;
+}
+
+/**
+ * Renders a thing.
+ * @cckPart root
+ */
+export function Thing<T extends object>(props: ThingProps<T>): ReactElement {
+  return props as unknown as ReactElement;
+}

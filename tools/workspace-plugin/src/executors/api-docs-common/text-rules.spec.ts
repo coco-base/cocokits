@@ -94,6 +94,18 @@ describe('textRuleProblems', () => {
     ]);
   });
 
+  it('checks the text of the template reference and of the type parameters of a slot', () => {
+    const reference = { input: 'thingOption', part: 'thing.root', description: 'The thing it is in.' };
+    const typeParams = [{ name: 'T', description: 'The type of an item.' }];
+    expect(problemsOf({ slots: [slot({ reference, typeParams })] })).toEqual([]);
+    expect(
+      problemsOf({ slots: [slot({ reference: { ...reference, description: 'You can just pass the thing.' } })] }),
+    ).toEqual(['react/thing Thing slot default reference thingOption: "just" is not allowed (text rules)']);
+    expect(problemsOf({ slots: [slot({ typeParams: [{ name: 'T', description: 'Simply the item.' }] })] })).toEqual([
+      'react/thing Thing slot default type parameter T: "Simply" is not allowed (text rules)',
+    ]);
+  });
+
   it('asks the word null in the text of a member that takes null', () => {
     const problem = 'react/thing Thing.size: takes null; say what `null` means';
     expect(problemsOf({ props: [member({ type: 'Date | null | undefined' })] })).toEqual([problem]);

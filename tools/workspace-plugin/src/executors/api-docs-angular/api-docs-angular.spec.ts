@@ -427,15 +427,15 @@ describe('extractAngularApiDocs: compound components', () => {
     ]);
   });
 
-  it('writes a type parameter of the scope with the default of the component', () => {
+  it('keeps a type parameter of the scope', () => {
     const generic = (text: string): string =>
       text
-        .replace('export class Thing {', 'export class Thing<T = string> {')
+        .replace('ngTemplateContextGuard(', 'ngTemplateContextGuard<T>(')
         .replace('readonly selected: readonly string[]', 'readonly selected: readonly T[]');
     const preview = extract('compound-scope-generic', 'compound', generic)[0]?.parts[0]?.slots.find(
       (slot) => slot.name === 'preview',
     );
-    expect(preview?.scope?.[0]?.type).toBe('readonly string[]');
+    expect(preview?.scope?.[0]?.type).toBe('readonly T[]');
   });
 
   it('fails on a scope field without TSDoc and on a malformed @cckSection', () => {

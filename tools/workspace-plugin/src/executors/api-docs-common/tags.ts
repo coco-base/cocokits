@@ -59,6 +59,15 @@ export const groupOf = (tags: readonly TagEntry[]): string | undefined => {
   return text === undefined || text === '' ? undefined : text;
 };
 
+/**
+ * The name a `@cckLet <name>` tag gives the `$implicit` of a template context: what a template writes after `let-`.
+ * Undefined without the tag and for a text that is no name (the caller reports it).
+ */
+export function letNameOf(tags: readonly TagEntry[]): string | undefined {
+  const [text] = tagsOf(tags, 'cckLet');
+  return text !== undefined && /^[A-Za-z_$][\w$]*$/.test(text) ? text : undefined;
+}
+
 /** Whether the tags hold `@cckShared`: the member comes from a props type every part shares. */
 export const isShared = (tags: readonly TagEntry[]): boolean => tags.some((tag) => tag.name === 'cckShared');
 

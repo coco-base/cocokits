@@ -7,11 +7,12 @@ import {
   ownTypeNamed,
   type TypeDeclaration,
 } from './expand-alias';
-import { docOfNode, oneLine, tagLikeLineProblems } from './jsdoc';
+import { docOfNode, oneLine, tagLikeLineProblems, type TsDocText } from './jsdoc';
 import { memberOf, withoutUndefined } from './member';
 import { placeOf } from './places';
-import { isInternal, paragraphsOf, paramRemarksOf, tagsOf, valuesOf, withoutLinks } from './tags';
-import type { ApiMemberJson, ApiPartJson, ApiSymbolJson, ApiTypeJson, TagEntry } from './types';
+import { isInternal, paragraphsOf, tagsOf, valuesOf, withoutLinks } from './tags';
+import { typeParamsOf } from './type-params';
+import type { ApiMemberJson, ApiPartJson, ApiSymbolJson, ApiTypeJson } from './types';
 
 /** The documented fields an interface declares itself, each with the type as written and its TSDoc. */
 function ownFieldsOf(componentName: string, declaration: ts.InterfaceDeclaration, problems: string[]): ApiMemberJson[] {
@@ -151,20 +152,8 @@ function fieldsOf(
  * What each type parameter of a generic row stands for: its `@typeParam` text, else where you write it, with its
  * constraint and its default. Without it, a field typed `Reason` would name a type the page never defines.
  */
-function typeParamRemarksOf(name: string, declaration: TypeDeclaration, tags: readonly TagEntry[]): string[] {
-  const written = paramRemarksOf(tags, 'typeParam');
-  const parameters = declaration.typeParameters ?? [];
-  const usage = `\`${name}<${parameters.map((parameter) => parameter.name.text).join(', ')}>\``;
-  return parameters.map((parameter) => {
-    const own = written.find((line) => line.startsWith(`\`${parameter.name.text}\`:`));
-    if (own !== undefined) return own;
-    const constraint =
-      parameter.constraint === undefined ? '' : ` It must be a \`${oneLine(parameter.constraint.getText())}\`.`;
-    const fallback =
-      parameter.default === undefined ? '' : ` When not set, it is \`${oneLine(parameter.default.getText())}\`.`;
-    return `\`${parameter.name.text}\`: the type you write in its place in ${usage}.${constraint}${fallback}`;
-  });
-}
+const typeParamRemarksOf = (name: string, declaration: TypeDeclaration, doc: TsDocText): string[] =>
+  typeParamsOf(declaration, doc, name).map((parameter) => `\`${parameter.name}\`: ${parameter.description}`);
 
 /** The Types row of a documented interface or alias, or undefined for an `@internal` or undocumented one. */
 function typeRowOf(
@@ -185,7 +174,7 @@ function typeRowOf(
   }
   const remarks = [
     ...tags.filter((tag) => tag.name === 'remarks').map((tag) => withoutLinks(tag.comment.trim())),
-    ...typeParamRemarksOf(name, declaration, tags),
+    ...typeParamRemarksOf(name, declaration, doc),
   ];
   const natives = ts.isInterfaceDeclaration(declaration) ? [...new Set(nativeBasesOf(program, declaration))] : [];
   if (natives.length > 0) {
@@ -266,6 +255,9 @@ export function memberTypeTexts(parts: readonly ApiPartJson[], symbols: readonly
   return [
     ...parts.flatMap((part) => [...part.props, ...part.events, ...part.slots, ...part.methods].map((m) => of(part, m))),
     ...parts.flatMap((part) => part.slots.flatMap((slot) => (slot.scope ?? []).map((field) => of(slot, field)))),
+    ...parts.flatMap((part) =>
+      part.slots.flatMap((slot) => (slot.letType === undefined ? [] : [of(slot, { type: slot.letType })])),
+    ),
     ...symbols.flatMap((symbol) => [...symbol.props, ...symbol.methods].map((m) => of(symbol, m))),
     ...symbols.flatMap((symbol) => (symbol.type === undefined ? [] : [of(symbol, { type: symbol.type })])),
   ];

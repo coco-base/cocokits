@@ -134,6 +134,20 @@ describe('extractThemeApiDocs, Vue', () => {
     expect(content?.props.every((prop) => prop.declaredIn === 'base')).toBe(true);
   });
 
+  it('reports no problem for the slots of a part: the theme reads only the props', () => {
+    const slots = `defineSlots<{
+  /** The content. */
+  default?(props: BaseProps): unknown;
+  /** The title. */
+  title?(props: { open: boolean }): unknown;
+}>();
+</script>`;
+    const content = extract('slots', {
+      'src/DialogContent.vue': VUE('DialogContentProps').replace('</script>', slots),
+    })[0]?.parts.find((part) => part.name === 'DialogContent');
+    expect(content).toMatchObject({ semanticId: 'dialog.content', slots: [] });
+  });
+
   it.each([
     [
       'a file that imports no base component',

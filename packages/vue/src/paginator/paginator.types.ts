@@ -363,12 +363,7 @@ export type PaginatorListProps = PaginatorPartBase;
 
 /** What the slot of the {@link PaginatorListProps} receives. */
 export interface PaginatorListSlotProps {
-  /**
-   * The items to draw: pages and ellipses, in order.
-   *
-   * @cckSemantic none
-   * @cckParity Slot prop: the items of the list.
-   */
+  /** The items to draw: pages and ellipses, in order. */
   readonly items: readonly PaginatorPageItem[];
 }
 

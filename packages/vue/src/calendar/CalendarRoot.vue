@@ -34,7 +34,7 @@ defineSlots<{
    *   <CalendarGrid />
    * </CalendarRoot>
    */
-  default?(props: CalendarSlotState): unknown;
+  default?(state: CalendarSlotState): unknown;
 }>();
 
 const root = useCalendarRoot('single', props);

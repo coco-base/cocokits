@@ -295,13 +295,13 @@ ${field}
     expect(extract('scoped-props', thing)[0]?.parts[0]?.props.map((prop) => prop.name)).not.toContain('preview');
   });
 
-  it('writes a type parameter of the scope with its default', () => {
+  it('keeps a type parameter of the scope', () => {
     const thing = withScope(['  /** The chosen ones. */', '  readonly selected: readonly T[];'].join('\n'))
       .replace('interface PreviewScope {', 'interface PreviewScope<T = string> {')
       .replace('(scope: PreviewScope)', '(scope: PreviewScope<T>)')
       .replace('export interface ThingProps extends', 'export interface ThingProps<T = string> extends');
     const slot = extract('scoped-generic', thing)[0]?.parts[0]?.slots.find((item) => item.name === 'preview');
-    expect(slot?.scope?.[0]?.type).toBe('readonly string[]');
+    expect(slot?.scope?.[0]?.type).toBe('readonly T[]');
   });
 
   it('fails on a scope field without TSDoc', () => {

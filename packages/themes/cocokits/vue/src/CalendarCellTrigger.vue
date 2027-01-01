@@ -20,7 +20,7 @@ defineSlots<{
    * @example
    * <CalendarCellTrigger v-slot="cell"><span>{{ cell.text }}</span></CalendarCellTrigger>
    */
-  default?(props: CalendarCellState): unknown;
+  default?(cell: CalendarCellState): unknown;
 }>();
 
 provideThemeOptions('calendar', () => ({ dayTone: props.dayTone }));

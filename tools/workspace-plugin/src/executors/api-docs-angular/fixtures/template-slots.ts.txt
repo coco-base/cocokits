@@ -1,0 +1,152 @@
+import { Directive, input, model, output } from '@angular/core';
+
+/** The state of one cell. */
+export interface CellState {
+  /** The text of the cell. */
+  readonly text: string;
+  /** Whether the cell is chosen. */
+  readonly selected: boolean;
+}
+
+/** What the cell template gets. */
+export interface CellContext {
+  /**
+   * The state of the cell.
+   * @cckLet cell
+   */
+  readonly $implicit: CellState;
+}
+
+/** What the trigger template gets. */
+export type TriggerContext = {
+  /** The label of the trigger. */
+  readonly label: string;
+};
+
+/** What the list template gets. */
+export interface ListContext<V> {
+  /** The values of the list. */
+  readonly values: readonly V[];
+  /** The count of the values. */
+  readonly count: number;
+}
+
+/** What the title template gets. */
+export interface TitleContext {
+  /**
+   * The title of the thing.
+   * @cckLet title
+   */
+  readonly $implicit: string;
+}
+
+/** What the row template gets. */
+export interface RowContext<Row> {
+  /**
+   * The row of your data.
+   * @cckLet row
+   */
+  readonly $implicit: Row;
+  /** The position of the row. */
+  readonly index: number;
+}
+
+/** What the option template gets. */
+export interface OptionContext<T> {
+  /**
+   * The option of your list.
+   * @cckLet item
+   */
+  readonly $implicit: T;
+}
+
+/**
+ * The root of a thing.
+ * @cckPart root
+ * @cckSlot cell ng-template[thingCell] - The cell.
+ * @cckSlot trigger ng-template[thingTrigger] - The trigger.
+ * @cckSlot list ng-template[thingList] - The list.
+ * @cckSlot title ng-template[thingTitle] - The title.
+ * @cckSlot row ng-template[thingRow] - The row.
+ * @cckSlot option ng-template[thingOption] - The option.
+ */
+@Directive({ selector: 'div[thing]' })
+export class Thing<T> {
+  /** The value of the thing. */
+  readonly value = model<T>();
+  /** The label of the thing. */
+  readonly label = input('');
+  /** Emits the new label after the user edits it. */
+  readonly textChange = output<string>();
+}
+
+/**
+ * The panel of a thing.
+ * @cckPart panel
+ */
+@Directive({ selector: 'div[thingPanel]' })
+export class ThingPanel<T> {
+  /** The items of the panel. */
+  readonly items = input<readonly T[]>([]);
+}
+
+/** A class that is no part. */
+export class ThingStore {}
+
+/** The template of a cell. */
+@Directive({ selector: 'ng-template[thingCell]' })
+export class ThingCell {
+  static ngTemplateContextGuard(_directive: ThingCell, ctx: unknown): ctx is CellContext {
+    return true;
+  }
+}
+
+/** The template of the trigger. */
+@Directive({ selector: 'ng-template[thingTrigger]' })
+export class ThingTrigger {
+  static ngTemplateContextGuard(_directive: ThingTrigger, ctx: unknown): ctx is TriggerContext {
+    return true;
+  }
+}
+
+/**
+ * The template of the list.
+ * @typeParam T - The type of a value.
+ */
+@Directive({ selector: 'ng-template[thingList]' })
+export class ThingList<T> {
+  static ngTemplateContextGuard<T>(_directive: ThingList<T>, ctx: unknown): ctx is ListContext<T> {
+    return true;
+  }
+}
+
+/** The template of the title. */
+@Directive({ selector: 'ng-template[thingTitle]' })
+export class ThingTitle {
+  static ngTemplateContextGuard(_directive: ThingTitle, ctx: unknown): ctx is TitleContext {
+    return true;
+  }
+}
+
+/** The template of a row. */
+@Directive({ selector: 'ng-template[thingRow]' })
+export class ThingRow<Row> {
+  static ngTemplateContextGuard<Row>(_directive: ThingRow<Row>, ctx: unknown): ctx is RowContext<Row> {
+    return true;
+  }
+}
+
+/** The template of an option. */
+@Directive({ selector: 'ng-template[thingOption]' })
+export class ThingOption<T = string> {
+  /**
+   * The panel the option is in. It gives the option its type.
+   *
+   * A second paragraph.
+   */
+  readonly thingOption = input<ThingPanel<T> | ''>('');
+
+  static ngTemplateContextGuard<T>(_directive: ThingOption<T>, ctx: unknown): ctx is OptionContext<T> {
+    return true;
+  }
+}

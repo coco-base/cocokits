@@ -8,14 +8,14 @@ import type { ApiDocJson, ApiPartJson } from '../api-docs-common/types';
 import { posix } from '../posix-path';
 import { aliasResolverAt, aliasValuesOf, expandAliases, sharedTypeProblems } from '../api-docs-common/expand-alias';
 import { exportedTypesOf, memberTypeTexts } from '../api-docs-common/exported-types';
-import { docOfNode, docOfSymbol, tagLikeLineProblems } from '../api-docs-common/jsdoc';
-import { defaultOf, isInternal, partRemarksOf, portalSelectors, tagsOf } from '../api-docs-common/tags';
+import { docOfNode, docOfSymbol } from '../api-docs-common/jsdoc';
+import { isInternal, portalSelectors } from '../api-docs-common/tags';
 import { typeParameterDefaults, withDefaultArguments } from '../api-docs-common/generic';
-import { contextGuardType, scopeOfType } from '../api-docs-common/scope';
-import { partOf, type DocDirective, type ExpandedType } from './convert';
+import { outputNameProblems, partOf, type DocDirective, type ExpandedType } from './convert';
 import { baseClassOf, publicMembersOf } from './members';
 import { linkParts } from './part-links';
 import { symbolsOf } from './symbols';
+import { readTemplateSlots } from './template-slots';
 
 /** The part of `@angular/compiler-cli` this executor uses. */
 export interface NgtscProgramLike {
@@ -152,58 +152,6 @@ export function withSourceText(checker: ts.TypeChecker, cls: ts.ClassDeclaration
   };
 }
 
-/** What a template directive says about itself: what shows without it, when it is used and an example. */
-function templateDetailOf(directive: DocDirective): { default?: string; remarks?: string; examples?: string[] } {
-  const fallback = defaultOf(directive.jsdocTags);
-  const remarks = partRemarksOf(directive.description, directive.jsdocTags);
-  const examples = tagsOf(directive.jsdocTags, 'example');
-  return {
-    ...(fallback === undefined ? {} : { default: fallback }),
-    ...(remarks === undefined ? {} : { remarks }),
-    ...(examples.length > 0 ? { examples } : {}),
-  };
-}
-
-/**
- * Gives each slot whose selector is an `ng-template` the scope its directive declares: the type after `ctx is` in the
- * `static ngTemplateContextGuard` of the class with that selector.
- */
-function withScopes(
-  part: ApiPartJson,
-  classes: readonly DocDirective[],
-  program: ts.Program,
-  owner: DocEntry,
-  problems: string[],
-): ApiPartJson {
-  const slots = part.slots.map((slot) => {
-    if (slot.selector?.startsWith('ng-template') !== true) return slot;
-    const directive = classes.find((candidate) => candidate.selector.trim() === slot.selector);
-    const entry = directive === undefined ? undefined : (directive as unknown as DocEntry);
-    const cls = entry === undefined ? undefined : classNamed(program, entry);
-    // The type parameter of the template directive is the component's own (`T` of the Select), so it takes the
-    // default of the component.
-    const detail = directive === undefined ? {} : templateDetailOf(directive);
-    if (directive !== undefined)
-      problems.push(
-        ...tagLikeLineProblems(`${owner.name}.${slot.name}`, {
-          description: directive.description,
-          tags: directive.jsdocTags,
-        }),
-      );
-    const scope =
-      cls === undefined
-        ? undefined
-        : scopeOfType(
-            contextGuardType(cls),
-            `${owner.name}.${slot.name}`,
-            problems,
-            typeParameterDefaults(classNamed(program, owner)?.typeParameters),
-          );
-    return scope === undefined || scope.length === 0 ? { ...slot, ...detail } : { ...slot, ...detail, scope };
-  });
-  return { ...part, slots };
-}
-
 /**
  * The `ApiDoc` of every Angular entry point of a package, from its TSDoc. The Angular compiler's docs extractor
  * (`NgtscProgram.getApiDocumentation`) gives each exported directive and component with its selector, TSDoc tags
@@ -256,16 +204,15 @@ export function extractAngularApiDocs(root: string, projectRoot: string, tsConfi
       // The class is read once, in `wholeClasses`; the instantiated types change the types of the members only.
       const doc = withInstantiatedTypes(checker, cls, whole);
       const part = partOf(name, doc, publicMembersOf(checker, cls), problems, expand);
-      parts.push(placeAt(withScopes(part, wholeClasses, tsProgram, entry, problems), cls));
+      problems.push(...outputNameProblems(part));
+      parts.push(placeAt(part, cls));
     }
-    linkParts(
-      parts,
-      (className) => {
-        const entry = classes.find((candidate) => candidate.name === className);
-        return entry === undefined ? undefined : classNamed(tsProgram, entry);
-      },
-      problems,
-    );
+    const classOf = (className: string): ts.ClassDeclaration | undefined => {
+      const entry = classes.find((candidate) => candidate.name === className);
+      return entry === undefined ? undefined : classNamed(tsProgram, entry);
+    };
+    readTemplateSlots(tsProgram, { component: name, parts, classOf }, wholeClasses, problems);
+    linkParts(parts, classOf, problems);
     const sourceFile = tsProgram.getSourceFile(file);
     const partNames = new Set(classes.map((entry) => entry.name));
     const symbols = sourceFile === undefined ? [] : symbolsOf(checker, sourceFile, name, partNames, problems);

@@ -1,4 +1,4 @@
-import { memberOf } from '../api-docs-common/member';
+import { memberOf, withoutUndefined } from '../api-docs-common/member';
 import { readType } from '../api-docs-common/read-type';
 import {
   aroundOf,
@@ -190,4 +190,22 @@ export function partOf(
   }
   if (bindings.length > 0) result.bindings = bindings;
   return result;
+}
+
+/**
+ * A problem for each output `<x>Change` of a part that also has the input or model `x`: a template reads the two as the
+ * pair `[(x)]`, so a reason output needs another name. The output of a model is no event, so a model has no problem.
+ * An output that sends the type of its input is the pair itself, written by hand where a `model()` reports too little
+ * (`opened` and `openedChange` of the Date picker), and has none either.
+ */
+export function outputNameProblems(part: ApiPartJson): string[] {
+  const valueType = (type: string): string => withoutUndefined(type, false);
+  return part.events.flatMap(({ name, type }) => {
+    const input = part.props.find((prop) => `${prop.name}Change` === name);
+    return input === undefined || valueType(input.type) === valueType(type)
+      ? []
+      : [
+          `${part.name}: output "${name}" pairs with the input "${input.name}"; a reason output is named for the value that changed, never after an input or model (signals-and-inputs.md)`,
+        ];
+  });
 }

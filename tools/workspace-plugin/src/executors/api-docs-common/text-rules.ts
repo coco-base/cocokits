@@ -153,6 +153,10 @@ function checkSlot(label: string, slot: ApiSlotJson, framework: ApiDocJson['fram
   // An Angular content slot is a `@cckSlot` tag, which holds no example; the root example shows it.
   if (framework !== 'angular' || slot.selector?.startsWith('ng-template') === true) needsExample(label, slot, problems);
   for (const field of slot.scope ?? []) checkProse(`${label} scope ${field.name}`, field.description, problems);
+  if (slot.reference !== undefined)
+    checkProse(`${label} reference ${slot.reference.input}`, slot.reference.description, problems);
+  for (const param of slot.typeParams ?? [])
+    checkProse(`${label} type parameter ${param.name}`, param.description, problems);
 }
 
 function checkPart(doc: ApiDocJson, part: ApiPartJson, problems: string[]): void {

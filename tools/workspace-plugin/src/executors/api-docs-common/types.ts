@@ -37,8 +37,33 @@ export interface ApiValueJson {
 export interface ApiSlotJson extends ApiMemberJson {
   /** The `ng-content select`. Angular only. */
   selector?: string;
-  /** The fields the slot gives its content (a scoped slot). */
+  /** The fields the slot gives its content (a scoped slot). Their types keep the type parameters they name. */
   scope?: { name: string; type: string; description: string; semanticId?: 'none' }[];
+  /**
+   * The name of the argument when the content gets it whole (`(cell) => …`, `#default="cell"`, `let-cell`). Absent when
+   * the content takes the fields apart. An Angular context with named members beside its `$implicit` has the name of
+   * the `$implicit` here and the named members in `scope`.
+   */
+  letName?: string;
+  /**
+   * The type of the argument when it is an object; its fields are then the `scope`. Absent for an argument that is no
+   * object, whose `scope` is one field named `letName`.
+   */
+  letType?: string;
+  /**
+   * Angular only: the input of the template that takes a part, named as the attribute of its own selector
+   * (`<ng-template [cckOption]="select">`). The part gives the argument its type.
+   */
+  reference?: {
+    /** The name of the input. */
+    input: string;
+    /** The semantic id of the part that the input takes. */
+    part: string;
+    /** The first paragraph of the TSDoc of the input. */
+    description: string;
+  };
+  /** The type parameters that the type of the argument or of a field names, in order of declaration. */
+  typeParams?: ApiTypeParamJson[];
 }
 
 /** One part of a component. */
@@ -81,7 +106,7 @@ export interface ApiPartJson {
   bindings?: { semanticId: string; value: string; syntax: string }[];
 }
 
-/** One type parameter of a function symbol, from its declaration and its `@typeParam` tag. */
+/** One type parameter of a function symbol or of a slot argument, from its declaration and its `@typeParam` tag. */
 export interface ApiTypeParamJson {
   name: string;
   /** The `extends` constraint as written in the source; absent for an unconstrained parameter. */

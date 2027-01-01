@@ -10,27 +10,14 @@ import {
   sharedTypeProblems,
 } from '../api-docs-common/expand-alias';
 import { enclosingDefaults, withDefaultArguments } from '../api-docs-common/generic';
-import { docOfSymbol, tagLikeLineProblems } from '../api-docs-common/jsdoc';
+import { docOfSymbol } from '../api-docs-common/jsdoc';
 import { memberOf, withoutUndefined } from '../api-docs-common/member';
 import { placeAt, placeOf } from '../api-docs-common/places';
 import { problemsError } from '../api-docs-common/run';
 import { exportedTypesOf, memberTypeTexts } from '../api-docs-common/exported-types';
-import {
-  checkParity,
-  checkPartDoc,
-  frameworkOnlyOf,
-  paragraphsOf,
-  partDocFields,
-  tagsOf,
-} from '../api-docs-common/tags';
-import type {
-  ApiDocJson,
-  ApiMemberJson,
-  ApiPartJson,
-  ApiSlotJson,
-  ApiValueJson,
-  TagEntry,
-} from '../api-docs-common/types';
+import { checkPartDoc, frameworkOnlyOf, paragraphsOf, partDocFields } from '../api-docs-common/tags';
+import type { ApiDocJson, ApiMemberJson, ApiPartJson, ApiSlotJson, ApiValueJson } from '../api-docs-common/types';
+import { slotArgumentOf } from './slot-argument';
 
 /**
  * The type as the author wrote it when the declaration has a type annotation (so `ReactElement` stays `ReactElement`
@@ -106,8 +93,7 @@ function isNodeType(symbol: ts.Symbol): boolean {
 }
 
 /**
- * The function type of a scoped slot, `(scope: S) => ReactNode` (optional, so with or without `| undefined`): a slot
- * whose scope is the members of `S`.
+ * The function type of a scoped slot, `(name: S) => ReactNode` (optional, so with or without `| undefined`).
  */
 function scopedSlotType(symbol: ts.Symbol): ts.FunctionTypeNode | undefined {
   const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0];
@@ -125,82 +111,6 @@ function scopedSlotType(symbol: ts.Symbol): ts.FunctionTypeNode | undefined {
 function typeMembers(type: ts.TypeNode | undefined): readonly ts.TypeNode[] {
   if (type === undefined) return [];
   return ts.isUnionTypeNode(type) ? type.types : [type];
-}
-
-/**
- * The scope of a scoped slot: the members of the parameter's type, each with its TSDoc (a missing one is a problem). A
- * field tagged `@cckSemantic none` needs a `@cckParity` reason and is written with `semanticId: 'none'`.
- */
-function scopeOf(
-  checker: ts.TypeChecker,
-  fn: ts.FunctionTypeNode,
-  owner: string,
-  problems: string[],
-  tags: readonly TagEntry[],
-): NonNullable<ApiSlotJson['scope']> {
-  const parameter = fn.parameters[0]?.type;
-  const type = parameter === undefined ? undefined : checker.getTypeFromTypeNode(parameter);
-  // A list (`(nodes: readonly Node[]) => ReactNode`) is no object: its members belong to the array, not to the scope.
-  const properties =
-    type !== undefined && checker.isArrayType(type)
-      ? []
-      : (type?.getProperties() ?? []).filter((property) => !isPrimitiveMember(type, property));
-  if (properties.length === 0 && parameter !== undefined) {
-    // A parameter that is not an object (`(value: V) => ReactNode`, or a list) is one field named after the
-    // parameter; its text is the `@param` tag of the prop.
-    const name = fn.parameters[0]?.name.getText() ?? 'value';
-    const text = tagsOf(tags, 'param')
-      .map((tag) =>
-        tag.startsWith(`${name} `)
-          ? tag
-              .slice(name.length)
-              .replace(/^\s*-?\s*/, '')
-              .trim()
-          : '',
-      )
-      .find((tagText) => tagText !== '');
-    if (text === undefined)
-      problems.push(`${owner}: the function parameter "${name}" needs a "@param ${name} - ..." tag`);
-    // The field has no TSDoc of its own: a `@cckParity` reason on the prop says the function form is this
-    // framework's own, so the field exists here only by design.
-    const frameworkOnly = tagsOf(tags, 'cckParity').some((reason) => reason !== '');
-    return [
-      {
-        name,
-        type: withDefaultArguments(parameter.getText().replace(/\s+/g, ' '), enclosingDefaults(parameter)),
-        description: paragraphsOf(text ?? '')[0] ?? '',
-        ...(frameworkOnly ? { semanticId: 'none' as const } : {}),
-      },
-    ];
-  }
-  return properties.map((property) => {
-    const declaration = property.valueDeclaration ?? property.declarations?.[0];
-    const doc = docOfSymbol(checker, property);
-    const description = paragraphsOf(doc.description)[0] ?? '';
-    if (description === '') problems.push(`${owner}: the scope field "${property.name}" has no TSDoc description`);
-    problems.push(...tagLikeLineProblems(`${owner}: the scope field "${property.name}"`, doc));
-    const text =
-      declaration !== undefined && ts.isPropertySignature(declaration) && declaration.type !== undefined
-        ? declaration.type.getText().replace(/\s+/g, ' ')
-        : checker.typeToString(checker.getTypeOfSymbol(property));
-    // A type parameter of the scope type is written with its default, as the members of a generic component are.
-    const frameworkOnly = checkParity(`${owner}: the scope field "${property.name}"`, doc.tags, problems);
-    return {
-      name: property.name,
-      type: withDefaultArguments(text, enclosingDefaults(declaration)),
-      description,
-      ...(frameworkOnly ? { semanticId: 'none' as const } : {}),
-    };
-  });
-}
-
-/** Whether a member belongs to a primitive's apparatus (`toString` of a string), not to a scope object. */
-function isPrimitiveMember(type: ts.Type | undefined, property: ts.Symbol): boolean {
-  return (
-    type !== undefined &&
-    (type.flags & (ts.TypeFlags.StringLike | ts.TypeFlags.NumberLike | ts.TypeFlags.BooleanLike)) !== 0 &&
-    property.name !== ''
-  );
 }
 
 /** Whether a prop is an event: a CocoKits callback named `on<Thing>` (the native `on*` handlers are not own declarations). */
@@ -341,8 +251,8 @@ export function partOfComponent(
             placeAt(
               {
                 ...member,
-                scope: scopeOf(
-                  checker,
+                ...slotArgumentOf(
+                  program,
                   fn,
                   `${component.name}.${symbol.name}`,
                   problems,

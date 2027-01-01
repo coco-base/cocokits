@@ -5,8 +5,9 @@ import { createTsProgram, isOwn, sharedTypeProblems } from '../api-docs-common/e
 import { docOfNode, oneLine, tagLikeLineProblems, type TsDocText } from '../api-docs-common/jsdoc';
 import { placeAt } from '../api-docs-common/places';
 import { problemsError } from '../api-docs-common/run';
-import { isInternal, paragraphsOf, partDocFields, tagsOf, withoutLinks } from '../api-docs-common/tags';
-import type { ApiDocJson, ApiParamJson, ApiSymbolJson, ApiTypeParamJson } from '../api-docs-common/types';
+import { isInternal, paragraphsOf, partDocFields, tagsOf } from '../api-docs-common/tags';
+import { namedTagTextsOf, plainText, typeParamsOf } from '../api-docs-common/type-params';
+import type { ApiDocJson, ApiParamJson, ApiSymbolJson } from '../api-docs-common/types';
 
 /** A function the entry point exports: a `function` declaration, or a `const` with an arrow or function expression. */
 type FunctionLike = ts.FunctionDeclaration | ts.ArrowFunction | ts.FunctionExpression;
@@ -18,19 +19,6 @@ function functionOf(declaration: ts.Declaration): FunctionLike | undefined {
   return initializer !== undefined && (ts.isArrowFunction(initializer) || ts.isFunctionExpression(initializer))
     ? initializer
     : undefined;
-}
-
-/** A tag text with links as plain text, on one line. */
-const plain = (text: string): string => withoutLinks(text).replace(/\s+/g, ' ').trim();
-
-/** The texts of a `@param` or `@typeParam` tag by name; a tag text starts with the name and may continue after a dash. */
-function namedTagTextsOf(doc: TsDocText, tag: 'param' | 'typeParam'): Map<string, string> {
-  const texts = new Map<string, string>();
-  for (const text of tagsOf(doc.tags, tag)) {
-    const match = /^(\S+)\s+(?:-\s+)?(\S[\s\S]*)$/.exec(text);
-    if (match !== null) texts.set(match[1] ?? '', plain(match[2] ?? ''));
-  }
-  return texts;
 }
 
 /** Adds a problem for each tag text whose name is none of the declared names. */
@@ -80,19 +68,11 @@ function functionSymbolOf(
     params.map((param) => param.name),
     problems,
   );
-  const typeTexts = namedTagTextsOf(doc, 'typeParam');
-  const typeParams = (fn.typeParameters ?? []).map((parameter): ApiTypeParamJson => {
-    const name = parameter.name.text;
-    return {
-      name,
-      ...(parameter.constraint === undefined ? {} : { constraint: oneLine(parameter.constraint.getText()) }),
-      description: typeTexts.get(name) ?? '',
-    };
-  });
+  const typeParams = typeParamsOf(fn, doc);
   namedTagProblems(
     label,
     'typeParam',
-    typeTexts,
+    namedTagTextsOf(doc, 'typeParam'),
     typeParams.map((param) => param.name),
     problems,
   );
@@ -101,14 +81,14 @@ function functionSymbolOf(
     fn.type?.getText() ??
     (signature === undefined ? 'void' : checker.typeToString(checker.getReturnTypeOfSignature(signature)));
   const [returns = ''] = tagsOf(doc.tags, 'returns');
-  const throws = tagsOf(doc.tags, 'throws').map(plain);
+  const throws = tagsOf(doc.tags, 'throws').map(plainText);
   return placeAt(
     {
       kind: 'function',
       ...base,
       ...(typeParams.length > 0 ? { typeParams } : {}),
       params,
-      returns: { type: oneLine(returnType), description: plain(returns) },
+      returns: { type: oneLine(returnType), description: plainText(returns) },
       ...(throws.length > 0 ? { throws } : {}),
       props: [],
       methods: [],

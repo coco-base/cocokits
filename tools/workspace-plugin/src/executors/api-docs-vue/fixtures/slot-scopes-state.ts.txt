@@ -1,0 +1,19 @@
+/** The state of one cell. */
+export interface CellState {
+  /** The text of the cell. */
+  readonly text: string;
+  /** Whether the cell is chosen. */
+  readonly selected: boolean;
+}
+
+/** The state of the head. */
+export type HeadState = {
+  /** The label of the head. */
+  readonly label: string;
+};
+
+/** The state of one row. */
+export interface RowState<V = string> {
+  /** The values of the row. */
+  readonly values: readonly V[];
+}

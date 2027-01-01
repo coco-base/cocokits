@@ -23,7 +23,7 @@ defineSlots<{
    *   </CalendarCell>
    * </CalendarGridBody>
    */
-  default?(props: CalendarCellState): unknown;
+  default?(cell: CalendarCellState): unknown;
 }>();
 
 const ctx = useCalendarContext('CalendarGridBody');

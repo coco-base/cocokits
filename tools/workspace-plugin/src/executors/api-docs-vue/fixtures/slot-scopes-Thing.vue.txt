@@ -1,0 +1,21 @@
+<script setup lang="ts" generic="T extends Record<string, unknown>">
+import type { CellState, RowState } from '../state';
+import type { HeadState as Head, ThingProps } from './thing.types';
+
+defineProps<ThingProps<T>>();
+defineSlots<{
+  /** What to draw for a cell. */
+  cell?(cell: CellState): unknown;
+  /** What to draw for the head. */
+  head?(head: Head): unknown;
+  /** What to draw for a row. */
+  row?(row: RowState<T>): unknown;
+  /** What to draw for the items. */
+  list?(props: {
+    /** The items to draw. */
+    nodes: readonly T[];
+  }): unknown;
+}>();
+</script>
+
+<template><div /></template>

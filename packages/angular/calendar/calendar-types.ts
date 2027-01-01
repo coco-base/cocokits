@@ -41,6 +41,10 @@ export type CckCalendarWeekdayState = CalendarWeekdayState;
  * The context of the day cell template (`*cckCalendarCellDef`).
  */
 export interface CckCalendarCellContext {
-  /** The state of the cell: its date, its text and what is true of it. */
+  /**
+   * The state of the cell: its date, its text and what is true of it.
+   *
+   * @cckLet cell
+   */
   readonly $implicit: CalendarCellState;
 }

@@ -12,7 +12,7 @@ import {
   inDeclaredOrder,
   sharedTypeProblems,
 } from '../api-docs-common/expand-alias';
-import { enclosingDefaults, typeParameterDefaults, withDefaultArguments } from '../api-docs-common/generic';
+import { enclosingDefaults, withDefaultArguments } from '../api-docs-common/generic';
 import { memberOf, withoutUndefined } from '../api-docs-common/member';
 import { placeAt, placeOf } from '../api-docs-common/places';
 import { problemsError } from '../api-docs-common/run';
@@ -21,8 +21,8 @@ import { exportedTypesOf, memberTypeTexts } from '../api-docs-common/exported-ty
 import { NO_DOC, docOfNode, docOfSymbol } from '../api-docs-common/jsdoc';
 import type { TsDocText } from '../api-docs-common/jsdoc';
 import { declarationReader } from './declaration-reader';
+import { vueSlotScopes, type SlotSources } from './slot-scopes';
 import { checkPartDoc, frameworkOnlyOf, isInternal, paragraphsOf, partDocFields } from '../api-docs-common/tags';
-import { vueSlotScopes } from '../api-docs-common/scope';
 import type { ApiDocJson, ApiMemberJson, ApiPartJson, ApiSlotJson, ApiValueJson } from '../api-docs-common/types';
 
 /** The part of `vue-component-meta` this executor uses. */
@@ -164,20 +164,14 @@ function listOf(
   return result;
 }
 
-/** The slots with the scope their `defineSlots` declares (a slot without props has none). */
-function withScopes(
-  slots: ApiMemberJson[],
-  file: string,
-  owner: string,
-  problems: string[],
-  defaults: ReadonlyMap<string, string>,
-): ApiSlotJson[] {
-  const script = /<script[^>]*>([\s\S]*?)<\/script>/.exec(readFileSync(file, 'utf8'))?.[1] ?? '';
-  const scopes = vueSlotScopes(script, owner, problems, defaults);
-  return slots.map((slot) => {
-    const scope = scopes.get(slot.name);
-    return scope === undefined || scope.length === 0 ? slot : placeAt({ ...slot, scope }, placeOf(slot));
-  });
+/**
+ * The slots with what their `defineSlots` gives the content (a slot without an argument has none). Without slots to
+ * list, the file is not read: a theme part lists only its props, so its slots must not add a problem.
+ */
+function withScopes(slots: ApiMemberJson[], sources: SlotSources, problems: string[]): ApiSlotJson[] {
+  if (slots.length === 0) return [];
+  const scopes = vueSlotScopes(sources, problems);
+  return slots.map((slot) => placeAt({ ...slot, ...scopes.get(slot.name) }, placeOf(slot)));
 }
 
 /** The props to list: not a global prop (`key`, `ref`), and not one the framework fills itself (`modelModifiers`, `@internal`). */
@@ -255,10 +249,8 @@ export function partOf(
     events: listOf(idScope, name, events, problems, false, expand, docOfEvent),
     slots: withScopes(
       listOf(componentName, name, meta.slots, problems, false, expand, docOfDeclaration),
-      join(dir, `${name}.vue`),
-      name,
+      { program: scope?.program, file: join(dir, `${name}.vue`), name, props: declaration },
       problems,
-      typeParameterDefaults(declaration?.typeParameters),
     ),
     methods: listOf(componentName, name, shownMethods(meta.exposed, props), problems, false, expand, docOfDeclaration),
   };

@@ -25,7 +25,7 @@ defineSlots<{
    *
    * @cckSemantic paginator.default
    */
-  default?(props: PaginatorListSlotProps): unknown;
+  default?(state: PaginatorListSlotProps): unknown;
 }>();
 
 const { view } = usePaginatorContext('PaginatorList');

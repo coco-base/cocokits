@@ -24,7 +24,7 @@ defineSlots<{
    *   <CalendarHeadCell>{{ weekday.label }}</CalendarHeadCell>
    * </CalendarGridHead>
    */
-  default?(props: CalendarWeekdayState): unknown;
+  default?(weekday: CalendarWeekdayState): unknown;
 }>();
 
 const ctx = useCalendarContext('CalendarGridHead');

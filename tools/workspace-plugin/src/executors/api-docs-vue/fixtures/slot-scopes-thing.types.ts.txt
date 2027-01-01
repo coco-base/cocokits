@@ -1,0 +1,11 @@
+export type { HeadState } from '../state';
+
+/**
+ * Props of the Thing.
+ * @typeParam T - The type of one item.
+ * @cckPart root
+ */
+export interface ThingProps<T extends Record<string, unknown>> {
+  /** The items of the thing. */
+  readonly items: readonly T[];
+}
