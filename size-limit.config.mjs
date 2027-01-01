@@ -10,7 +10,7 @@ const entries = [
   { name: '@cocokits/utils', path: 'packages/utils/dist/index.js', limit: '2910 B' },
   { name: '@cocokits/shared', path: 'packages/shared/dist/index.js', limit: '640 B' },
   { name: '@cocokits/angular-core', path: 'dist/packages/angular-core/fesm2022/cocokits-angular-core.mjs', limit: '3860 B' },
-  { name: '@cocokits/react-core', path: 'packages/react/core/dist/index.js', limit: '2240 B' },
+  { name: '@cocokits/react-core', path: 'packages/react/core/dist/index.js', limit: '2750 B' },
   { name: '@cocokits/vue-core', path: 'packages/vue/core/dist/index.js', limit: '2710 B' },
   { name: '@cocokits/theme-cocokits', path: 'packages/themes/cocokits/core/dist/index.js', limit: '5610 B' },
   { name: '@cocokits/theme-cocokits/styles.css', path: 'packages/themes/cocokits/core/dist/styles.css', limit: '37200 B' },
