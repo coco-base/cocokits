@@ -10,9 +10,10 @@
 //
 // The four kinds of item (item, checkbox item, radio item, sub-trigger) share one look. The highlight fill marks the
 // item under the pointer and the focused one, so an item has no focus ring; the fill has no transition. An item that
-// holds a leading part, supporting text, a shortcut or a trailing part lays them out in a wrapping row: the
-// supporting text is one line under the text, indented by the leading part, and the shortcut and the trailing part
-// go to the end. A sub-trigger without a trailing part draws a chevron there.
+// holds a leading part, a shortcut or a trailing part lays them out in one row, and its smallest width holds all of
+// them, so a menu as wide as a narrow trigger never puts a shortcut under the text. The supporting text is one line
+// under that row, indented by the leading part. The shortcut and the trailing part go to the end. A sub-trigger without
+// a trailing part draws a chevron there.
 $items: '.cck-menu__item, .cck-menu__checkbox-item, .cck-menu__radio-item, .cck-menu__sub-trigger';
 // The same list as one compound, for a rule that adds a state or a child to it (a list cannot take a suffix).
 $item: ':is(#{$items})';
@@ -60,7 +61,6 @@ $secondary: '.cck-menu__item-supporting-text, .cck-menu__item-shortcut';
     box-sizing: border-box;
     display: flex;
     flex: none;
-    flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--cck-menu-item-gap);
     // The height is a minimum, so a long label wraps instead of overflowing.
@@ -205,6 +205,10 @@ $secondary: '.cck-menu__item-supporting-text, .cck-menu__item-shortcut';
   .cck-menu__item-shortcut {
     flex: none;
     white-space: nowrap;
+  }
+
+  #{$item}:has(> .cck-menu__item-supporting-text) {
+    flex-wrap: wrap;
   }
 
   // A second line under the text, as wide as the row. It is indented by the leading part when there is one. The

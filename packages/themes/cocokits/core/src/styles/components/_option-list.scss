@@ -46,8 +46,6 @@
     flex: none;
     box-sizing: border-box;
     display: flex;
-    // A description takes a row of its own under the text, with no gap between the rows.
-    flex-wrap: wrap;
     align-items: center;
     gap: var(--cck-#{$block}-option-gap);
     row-gap: 0;
@@ -74,6 +72,13 @@
     &[hidden] {
       display: none;
     }
+  }
+
+  // A description takes a row of its own under the text, with no gap between the rows. Any other option is one row, so
+  // its smallest width holds the text and the indicator, and a list as wide as a narrow field (`align="stretch"`) never
+  // puts a long word under the check.
+  .cck-#{$block}__option:has(> .cck-#{$block}__option-description) {
+    flex-wrap: wrap;
   }
 
   .cck-#{$block}__option-content {
