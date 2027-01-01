@@ -47,7 +47,7 @@ import {
 import type { AutocompleteOptionConfig, AutocompleteRootEmits, AutocompleteRootProps } from './autocomplete.types';
 import { hostedQuery, hostedState, useHostedBindingWarning } from './use-autocomplete-host';
 import { useAutocompleteHighlight } from './use-autocomplete-highlight';
-import { useAutocompleteModel, watchFormReset } from './use-autocomplete-model';
+import { isUserValue, useAutocompleteModel, watchFormReset } from './use-autocomplete-model';
 import { useAutocompleteRegistry } from './use-autocomplete-registry';
 
 defineOptions({ name: 'CckAutocompleteRoot', inheritAttrs: false });
@@ -357,7 +357,7 @@ watch(
   (next) => {
     const user = userValue;
     userValue = null;
-    if (user && Object.is(user.value, next)) return;
+    if (isUserValue(user, next)) return;
     if (!multiple.value) localText.value = labelOf(next);
   },
   { flush: 'sync' },
