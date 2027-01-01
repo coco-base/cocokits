@@ -60,6 +60,7 @@ describe('emitted react-core modules keep their "use client"', () => {
     expect(startsWithDirective(emitted.get('use-form-participation.js') ?? '')).toBe(true);
     expect(startsWithDirective(emitted.get('config.js') ?? '')).toBe(true);
     expect(startsWithDirective(emitted.get('use-item-theme-attrs.js') ?? '')).toBe(true);
+    expect(startsWithDirective(emitted.get('use-async-data.js') ?? '')).toBe(true);
   });
 
   it('has it in no barrel and no pure module', () => {
@@ -70,6 +71,7 @@ describe('emitted react-core modules keep their "use client"', () => {
       'icon-registry.js',
       'portal.js',
       'theme-context.js',
+      'use-async-data.js',
       'use-form-participation.js',
       'use-item-theme-attrs.js',
       'use-theme-attrs.js',

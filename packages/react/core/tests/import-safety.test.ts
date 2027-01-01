@@ -14,5 +14,6 @@ describe('react-core import safety', () => {
     expect(typeof mod.useLocale).toBe('function');
     expect(typeof mod.createComponentConfig).toBe('function');
     expect(typeof mod.useItemThemeAttrs).toBe('function');
+    expect(typeof mod.useAsyncData).toBe('function');
   });
 });
