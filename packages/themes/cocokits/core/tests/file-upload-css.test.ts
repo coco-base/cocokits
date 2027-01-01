@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cocokitsThemeConfig } from '../src/index';
-import { declarationsOfAll, read, ref, structureTokenOf } from './css-test-helpers';
+import { declarationsOfAll, read, ref, selectorsOf, structureTokenOf } from './css-test-helpers';
 
 const css = read('dist', 'components', 'file-upload.css');
 const styles = read('dist', 'styles.css');
@@ -69,12 +69,18 @@ describe('file upload theme', () => {
   });
 
   const invalid = `${root}:where([data-invalid]):where([data-touched], [data-submitted]) ${zone}`;
+  const trigger = '.cck-file-upload__trigger';
+  const enabledTrigger = `${trigger}:not([data-disabled], :disabled)`;
+  const invalidTrigger = `${root}[data-invalid]:is([data-touched], [data-submitted]):not(:has(${zone})) ${enabledTrigger}`;
+  const readOnlyTrigger = `${root} ${trigger}[data-readonly]:not([data-disabled], :disabled)`;
 
   it('shows the danger border of an invalid root once touched or submitted, below the drag borders', () => {
     expect(rule(invalid)).toContain('border-color: var(--cck-file-upload-dropzone-invalid-border-color)');
     expect(css.indexOf(invalid)).toBeLessThan(css.indexOf('[data-dragging]'));
     // No rule reads `data-invalid` without the touched or submitted gate.
-    expect(css.match(/\[data-invalid\]/g)).toHaveLength(css.split(invalid).length - 1);
+    expect(css.match(/\[data-invalid\]/g)).toHaveLength(
+      css.split(invalid).length + css.split(invalidTrigger).length - 2,
+    );
   });
 
   it('keeps the resting border on a disabled dropzone of an invalid root', () => {
@@ -124,9 +130,28 @@ describe('file upload theme', () => {
     });
   });
 
-  it('has no rule for the input or the trigger', () => {
+  it('shows the danger border on the enabled trigger of an invalid root without a dropzone', () => {
+    expect(rule(invalidTrigger)).toContain('border-color: var(--cck-file-upload-dropzone-invalid-border-color)');
+  });
+
+  it('shows a read-only trigger on the read-only fill, also under the pointer, and dashed in forced colors', () => {
+    const block = rule(readOnlyTrigger);
+    for (const line of [
+      'border-color: var(--cck-file-upload-dropzone-border-color)',
+      'background-color: var(--cck-file-upload-dropzone-readonly-bg)',
+      'color: var(--cck-file-upload-dropzone-text-color)',
+      'box-shadow: none',
+      'cursor: default',
+    ])
+      expect(block).toContain(line);
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
+    expect(declarationsOfAll(forced, readOnlyTrigger)).toContain('border-style: dashed');
+  });
+
+  it('has no rule for the input, and none for a trigger at rest', () => {
     expect(css).not.toContain('__input');
-    expect(css).not.toContain('__trigger');
+    const triggers = selectorsOf(css).filter((selector) => selector.includes('__trigger'));
+    expect(new Set(triggers)).toEqual(new Set([invalidTrigger, readOnlyTrigger]));
   });
 
   it('is in the whole theme and supported with no options', () => {

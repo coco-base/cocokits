@@ -2,7 +2,8 @@
 
 // File upload rules. Wrapped in `@layer cocokits` by the entries that include this mixin.
 // The root is a column; the dropzone is a dashed box that shows a drag, a refused drag, read-only, disabled and,
-// from the root, invalid through the `data-*` of the base. The input and the trigger (the author's Button) have no rule here.
+// from the root, invalid through the `data-*` of the base. The input has no rule here. The trigger is the author's
+// Button and keeps its own look at rest; it shows only read-only and, where no dropzone shows it, invalid.
 @mixin rules {
   .cck-file-upload {
     box-sizing: border-box;
@@ -74,9 +75,32 @@
     }
   }
 
+  // Without a dropzone the trigger is the only thing one sees, so it takes the danger border of an invalid field.
+  .cck-file-upload[data-invalid]:is([data-touched], [data-submitted]):not(:has(.cck-file-upload__dropzone))
+    .cck-file-upload__trigger:not([data-disabled], :disabled) {
+    border-color: var(--cck-file-upload-dropzone-invalid-border-color);
+  }
+
+  // A read-only trigger opens nothing: the read-only fill of the fields in place of the Button's own, also under the
+  // pointer (the `:not()` outweighs the hover and press rules of the Button).
+  .cck-file-upload .cck-file-upload__trigger[data-readonly]:not([data-disabled], :disabled) {
+    box-sizing: border-box;
+    border-color: var(--cck-file-upload-dropzone-border-color);
+    background-color: var(--cck-file-upload-dropzone-readonly-bg);
+    color: var(--cck-file-upload-dropzone-text-color);
+    box-shadow: none;
+    cursor: default;
+  }
+
   // The state never rests on color alone. Read-only and invalid add an inner outline, which moves no layout; the
   // line style of the border stays free for the drag.
   @media (forced-colors: active) {
+    // The fill is dropped, so a dashed border tells a read-only trigger from one that opens the file dialog.
+    .cck-file-upload .cck-file-upload__trigger[data-readonly]:not([data-disabled], :disabled) {
+      border-style: dashed;
+      border-color: CanvasText;
+    }
+
     .cck-file-upload__dropzone {
       border-color: CanvasText;
 
