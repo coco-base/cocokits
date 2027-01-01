@@ -60,14 +60,14 @@ describe('Menu placement', () => {
     expect(left()).toBe(BOX.left + 7);
   });
 
-  it('makes the content as wide as the trigger with align stretch', async () => {
+  it('makes the content at least as wide as the trigger with align stretch', async () => {
     stubLayout(BOX);
     render(<Example content={{ align: 'stretch' }} />);
     await userEvent.click(trigger());
     await waitFor(() => {
       expect(menu()?.style.minWidth).toBe('var(--anchor-width)');
     });
-    expect(menu()?.style.maxWidth).toBe('var(--anchor-width)');
+    expect(menu()?.style.width).toBe('min-content');
     expect(menu()?.getAttribute('data-align')).toBe('stretch');
   });
 

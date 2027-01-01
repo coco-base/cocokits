@@ -106,12 +106,12 @@ describe.each([
 });
 
 describe('Menu align stretch', () => {
-  it('makes the content as wide as the trigger', async () => {
+  it('makes the content at least as wide as the trigger', async () => {
     stubLayout(() => document.querySelector('.cck-menu__trigger'));
     mountView(menuView({ rootProps: { defaultOpen: true }, contentProps: { align: 'stretch' } }));
     await settle();
     expect(menu()?.getAttribute('data-align')).toBe('stretch');
     expect(menu()?.style.minWidth).toBe('var(--anchor-width)');
-    expect(menu()?.style.maxWidth).toBe('var(--anchor-width)');
+    expect(menu()?.style.width).toBe('min-content');
   });
 });
