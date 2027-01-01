@@ -50,6 +50,10 @@
       "types": "./dist/icon-registry/index.d.ts",
       "default": "./dist/icon-registry/index.js"
     },
+    "./live-announcer": {
+      "types": "./dist/live-announcer/index.d.ts",
+      "default": "./dist/live-announcer/index.js"
+    },
     "./portal": {
       "types": "./dist/portal/index.d.ts",
       "default": "./dist/portal/index.js"
