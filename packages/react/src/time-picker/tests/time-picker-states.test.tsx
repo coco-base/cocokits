@@ -125,34 +125,11 @@ describe('TimePicker closed by a lock', () => {
     onOpenChange.mockReset();
   });
 
-  it.each(LOCKS)('reports nothing, and only the next opening by the user: $lock by $by', async (row) => {
-    const user = userEvent.setup();
-    const { rerender } = render(view(null));
-    await user.click(trigger());
-    expect(list()).not.toBeNull();
-    onOpenChange.mockClear();
-    rerender(view(row));
-    await settle();
-    expect(list()).toBeNull();
-    expect(trigger().getAttribute('aria-expanded')).toBe('false');
-    // The blur that a browser sends for the locked trigger adds nothing.
-    await user.click(screen.getByText('after'));
-    rerender(view(null));
-    await settle();
-    expect(list()).toBeNull();
-    expect(reports()).toEqual([]);
-    await user.click(trigger());
-    expect(list()).not.toBeNull();
-    await user.keyboard('{Escape}');
-    expect(list()).toBeNull();
-    expect(reports()).toEqual([true, false]);
-  });
-
   // Firefox and WebKit take the focus from the disabled trigger before the picker hears of its fieldset.
   it.each([
     { how: 'opened by the user', props: {} },
     { how: 'a bound open', props: { open: true } },
-  ])('reports nothing for the blur of a fieldset that becomes disabled: $how', async ({ props }) => {
+  ])('reports one close for the blur of a fieldset that becomes disabled: $how', async ({ props }) => {
     const user = userEvent.setup();
     const onBlur = vi.fn();
     render(view(null, { ...props, onBlur }));
@@ -167,34 +144,17 @@ describe('TimePicker closed by a lock', () => {
       await nextTask();
     });
     expect(list()).toBeNull();
-    expect(reports()).toEqual([]);
+    expect(reports()).toEqual([false]);
     expect(onBlur).toHaveBeenCalledOnce();
     expect(root().hasAttribute('data-touched')).toBe(true);
   });
 
-  it.each(LOCKS)('hides a bound open without a report, and shows it again after: $lock by $by', async (row) => {
-    const user = userEvent.setup();
-    const { rerender } = render(view(null, { open: true }));
-    expect(list()).not.toBeNull();
-    rerender(view(row, { open: true }));
-    await settle();
-    expect(list()).toBeNull();
-    rerender(view(null, { open: true }));
-    await settle();
-    expect(list()).not.toBeNull();
-    expect(document.querySelector('[role="option"][data-highlighted]')).not.toBeNull();
-    expect(reports()).toEqual([]);
-    trigger().focus();
-    await user.keyboard('{Escape}');
-    expect(reports()).toEqual([false]);
-  });
-
   it.each(
     LOCKS.flatMap((row) => [
-      { ...row, how: 'an open that arrives with it', first: { open: false }, then: { open: true } },
-      { ...row, how: 'a defaultOpen', first: null, then: { defaultOpen: true } },
+      { ...row, how: 'an open that arrives with it', first: { open: false }, then: { open: true }, reported: [false] },
+      { ...row, how: 'a defaultOpen', first: null, then: { defaultOpen: true }, reported: [] },
     ]),
-  )('never shows $how, not even for one render: $lock by $by', async ({ first, then, ...row }) => {
+  )('never shows $how, not even for one render: $lock by $by', async ({ first, then, reported, ...row }) => {
     const states = new Set<unknown>();
     const seen: TimePickerRootProps['render'] = (props) => {
       states.add((props as { 'data-state'?: string })['data-state']);
@@ -214,31 +174,26 @@ describe('TimePicker closed by a lock', () => {
       await settle();
       expect(list()).toBeNull();
     }
-    expect(reports()).toEqual([]);
+    expect(reports()).toEqual(reported);
   });
 
   const NINE = [{ value: '09:00', label: 'Nine' }];
 
   it.each([
-    { how: 'opens a bound open when its options arrive', props: { open: true }, opens: true, reported: [false] },
-    {
-      how: 'keeps a defaultOpen closed until the user opens it',
-      props: { defaultOpen: true },
-      opens: false,
-      reported: [true],
-    },
-  ])('closes a list without options and reports nothing, then $how', async ({ props, opens, reported }) => {
+    { how: 'a bound open', props: { open: true } },
+    { how: 'a defaultOpen', props: { defaultOpen: true } },
+  ])('keeps $how without options closed, also when they arrive, until the user opens it', async ({ props }) => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const user = userEvent.setup();
     const { rerender } = render(view(null, { options: [], ...props }));
     expect(list()).toBeNull();
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
     rerender(view(null, { options: NINE, ...props }));
-    expect(list() !== null).toBe(opens);
-    expect(document.querySelector('[role="option"][data-highlighted]') !== null).toBe(opens);
+    expect(list()).toBeNull();
     expect(reports()).toEqual([]);
     await user.click(trigger());
-    expect(reports()).toEqual(reported);
+    expect(list()).not.toBeNull();
+    expect(reports()).toEqual([true]);
   });
 
   it('opens no list without options after the user opened it over a false `open`', async () => {
@@ -250,9 +205,10 @@ describe('TimePicker closed by a lock', () => {
     expect(reports()).toEqual([true]);
     rerender(view(null, { options: [], open: false }));
     expect(list()).toBeNull();
+    expect(reports()).toEqual([true, false]);
     rerender(view(null, { options: [], open: true }));
     expect(list()).toBeNull();
-    expect(reports()).toEqual([true]);
+    expect(reports()).toEqual([true, false, false]);
   });
 
   it('reports each close that the parent cancels, also with no option to highlight', async () => {
@@ -447,7 +403,7 @@ describe.each([
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
-  it('reports nothing for an open set from code', () => {
+  it('reports the close of an open set from code', () => {
     const onOpenChange = vi.fn();
     const picker = (open: boolean): ReactElement => (
       <FormField {...facts}>
@@ -456,7 +412,7 @@ describe.each([
     );
     const { rerender } = render(picker(false));
     rerender(picker(true));
-    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onOpenChange.mock.calls).toEqual([[false, expect.objectContaining({ reason: 'disabled', event: null })]]);
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 

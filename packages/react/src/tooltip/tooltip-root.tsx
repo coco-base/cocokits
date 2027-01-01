@@ -5,8 +5,8 @@ import { trackFocusVisible, type FocusVisibleTracker } from '@cocokits/cdk/focus
 import { createPresence, type Presence } from '@cocokits/cdk/presence';
 import { createDescription, type Description } from '@cocokits/cdk/portal';
 import { tooltipIds, transitionTooltip, type TooltipDescription, type TooltipEvent } from '@cocokits/machines/tooltip';
-import { useControllableState } from '../internal/use-controllable-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useLockableOpen } from '../internal/use-lockable-open';
 import { useTooltipConfig } from './tooltip-config';
 import { TooltipContext, type TooltipContextValue } from './tooltip-context';
 import { TooltipProviderContext } from './tooltip-provider-context';
@@ -14,7 +14,7 @@ import type { TooltipChangeDetails, TooltipPart, TooltipRootProps } from './tool
 
 function TooltipRootImpl({
   open: openProp,
-  defaultOpen = false,
+  defaultOpen,
   onOpenChange,
   delayDuration: delayDurationProp,
   disableHoverableContent: hoverableProp,
@@ -27,23 +27,43 @@ function TooltipRootImpl({
     delayDuration: delayDurationProp,
     disableHoverableContent: hoverableProp,
   });
-  const [open, setOpen, setOpenQuietly] = useControllableState<boolean, TooltipChangeDetails>({
-    value: openProp,
-    defaultValue: defaultOpen,
-    onChange: onOpenChange,
-    name: '<Tooltip.Root open>',
-    cancelable: true,
-  });
-  const shown = open && !disabled;
+  // What the Content says. A Content that is not rendered says nothing: an author may render it only while open.
+  const emptyRef = useRef(false);
+  const [isEmpty, setIsEmpty] = useState(false);
+  const setEmpty = useCallback((next: boolean): void => {
+    emptyRef.current = next;
+    setIsEmpty(next);
+  }, []);
+  const locked = disabled || isEmpty;
+  const [shown, setOpen] = useLockableOpen<TooltipChangeDetails>(
+    { open: openProp, defaultOpen, onOpenChange },
+    { name: 'Tooltip', locked, isLockedAtMount: () => emptyRef.current },
+  );
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
   const [mounted, setMounted] = useState(false);
   const [exited, setExited] = useState(true);
   const contentRef = useRef<HTMLElement | null>(null);
 
   // Read by `dispatch` and by the timer, which outlive the render that created them.
-  const latest = useRef({ id, open, setOpen, delay, disableHoverableContent: hoverableOff, disabled, group });
+  const latest = useRef({
+    id,
+    open: shown,
+    setOpen,
+    delay,
+    disableHoverableContent: hoverableOff,
+    disabled: locked,
+    group,
+  });
   useIsomorphicLayoutEffect(() => {
-    latest.current = { id, open, setOpen, delay, disableHoverableContent: hoverableOff, disabled, group };
+    latest.current = {
+      id,
+      open: shown,
+      setOpen,
+      delay,
+      disableHoverableContent: hoverableOff,
+      disabled: locked,
+      group,
+    };
   });
 
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -52,13 +72,10 @@ function TooltipRootImpl({
     timer.current = undefined;
   }, []);
   useIsomorphicLayoutEffect(() => cancel, [cancel]);
-  // Turning `disabled` on drops a pending show and closes an open tooltip without telling the parent, which caused
-  // it: an uncontrolled tooltip does not show again when `disabled` turns off.
+  // A lock drops a pending show too.
   useIsomorphicLayoutEffect(() => {
-    if (!disabled) return;
-    cancel();
-    setOpenQuietly(false);
-  }, [disabled, cancel, setOpenQuietly]);
+    if (locked) cancel();
+  }, [locked, cancel]);
 
   const dispatch = useCallback(
     (event: TooltipEvent): boolean => {
@@ -178,11 +195,12 @@ function TooltipRootImpl({
       contentRef,
       description,
       setDescriptionText,
+      setEmpty,
       setTriggerLabel,
       isFocusVisible,
       dispatch,
     }),
-    [id, shown, disabled, mounted, exited, trigger, description, isFocusVisible, dispatch],
+    [id, shown, disabled, mounted, exited, trigger, description, setEmpty, isFocusVisible, dispatch],
   );
 
   return <TooltipContext.Provider value={context}>{children}</TooltipContext.Provider>;

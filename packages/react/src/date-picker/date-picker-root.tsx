@@ -15,6 +15,7 @@ import { useFormFieldContext } from '../internal/form-field-context';
 import { FormHiddenInputs } from '../internal/form-hidden-inputs';
 import { hasContent } from '../internal/has-content';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
+import { OwnedStateContext } from '../internal/owned-state';
 import { renderContainerRoot } from '../internal/render-container-root';
 import { SEGMENTED_FIELD_RESERVED } from '../internal/segmented-field';
 import { useControlHandle } from '../internal/use-control-handle';
@@ -106,7 +107,11 @@ function DatePickerRootBody({
   });
   // As the trigger: disabled or read-only, by the picker itself or by its FormField.
   const cannotOpen = getTriggerProps(machine).disabled === true;
-  const [open, setOpen] = useLockableOpen(props, { name: componentName, locked: cannotOpen, cancelable: true });
+  const [open, setOpen] = useLockableOpen(props, {
+    name: componentName,
+    locked: cannotOpen,
+    isLockedAtMount: () => firstInput.current?.matches(':disabled') === true,
+  });
   const openMachine = { ...machine, open };
   const focusSegment = (position: DatePickerPosition, which: 'first' | 'last', options?: FocusOptions): void => {
     focusFieldSegment(rootRef.current, range, position, which, options);
@@ -217,27 +222,29 @@ function DatePickerRootBody({
       ref: mergedRef,
       children: (
         <DatePickerContext value={context}>
-          <PopoverRoot
-            open={open}
-            modal
-            onOpenChange={(next, details) => {
-              if (!setOpen(next, { reason: details.reason, event: details.event })) details.cancel();
-            }}
-          >
-            <PopoverAnchor virtualRef={anchorRef} />
-            {hasContent(children) ? children : <DatePickerDefaultLayout range={range} />}
-            {facts.formInputs.map((formInput, index) => (
-              <FormHiddenInputs
-                key={index === 0 ? 'start' : 'end'}
-                input={formInput}
-                multiple={false}
-                form={form}
-                always
-                inputRef={index === 0 ? firstInput : undefined}
-                onInvalid={onInvalid}
-              />
-            ))}
-          </PopoverRoot>
+          <OwnedStateContext value>
+            <PopoverRoot
+              open={open}
+              modal
+              onOpenChange={(next, details) => {
+                if (!setOpen(next, { reason: details.reason, event: details.event })) details.cancel();
+              }}
+            >
+              <PopoverAnchor virtualRef={anchorRef} />
+              {hasContent(children) ? children : <DatePickerDefaultLayout range={range} />}
+              {facts.formInputs.map((formInput, index) => (
+                <FormHiddenInputs
+                  key={index === 0 ? 'start' : 'end'}
+                  input={formInput}
+                  multiple={false}
+                  form={form}
+                  always
+                  inputRef={index === 0 ? firstInput : undefined}
+                  onInvalid={onInvalid}
+                />
+              ))}
+            </PopoverRoot>
+          </OwnedStateContext>
         </DatePickerContext>
       ),
     },

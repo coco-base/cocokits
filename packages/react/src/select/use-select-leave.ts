@@ -11,8 +11,6 @@ import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-eff
 export interface SelectLeaveOptions {
   /** Whether the list is open. */
   readonly isOpen: boolean;
-  /** The Select is disabled or read-only, by itself or by its field. */
-  readonly locked: boolean;
   /** The Select is disabled by its own prop or a `fieldset`. */
   readonly disabled: boolean;
   /** The FormField context, or `null` outside a field. A disabled field disables the Select. */
@@ -21,8 +19,6 @@ export interface SelectLeaveOptions {
   /** The list, portaled out of the Select. It holds the search. */
   readonly contentRef: RefObject<HTMLElement | null>;
   readonly searchRef: RefObject<HTMLInputElement | null>;
-  /** Changes the open state without a report. */
-  readonly setOpen: (open: boolean) => void;
   readonly setFocused: (focused: boolean) => void;
   readonly setTouched: (touched: boolean) => void;
   /** Sends a machine event. */
@@ -83,16 +79,15 @@ export function returnFocus(trigger: HTMLElement | null, content: HTMLElement | 
  * Tells when the focus leaves the Select. The trigger and the list with its search are one place for the focus, so a
  * move between them is no leave.
  *
- * A lock closes the list. No user caused it, so nobody is told, and the list does not open again by itself when the
- * lock ends. The focus of the search goes to the trigger, also when the owner closes the list. The trigger of a
- * disabled Select cannot take it, so the visit ends.
+ * When a lock or the owner closes the list, the focus of the search goes to the trigger. The trigger of a disabled
+ * Select cannot take it, so the visit ends.
  *
- * @param options - The lock, the elements and what to change.
+ * @param options - The facts, the elements and what to change.
  * @returns The handlers of the list and what its dismiss layer needs.
  */
 export function useSelectLeave(options: SelectLeaveOptions): SelectLeave {
-  const { isOpen, locked, disabled, field, triggerRef, contentRef, searchRef } = options;
-  const { setOpen, setFocused, setTouched, dispatch } = options;
+  const { isOpen, disabled, field, triggerRef, contentRef, searchRef } = options;
+  const { setFocused, setTouched, dispatch } = options;
   const held = useRef(false);
   const leftWhileHeld = useRef(false);
 
@@ -102,7 +97,6 @@ export function useSelectLeave(options: SelectLeaveOptions): SelectLeave {
   }, [setFocused, setTouched]);
 
   useIsomorphicLayoutEffect(() => {
-    if (locked) setOpen(false);
     // The list is still in the document in the commit that closes it.
     const active = isOpen ? null : focusInList(contentRef.current);
     if (!active) return;

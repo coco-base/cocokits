@@ -3,6 +3,7 @@
 import type { ReactElement } from 'react';
 import { CalendarRoot, RangeCalendarRoot, type DateRange } from '../calendar';
 import { PickedAgainContext } from '../internal/calendar-host';
+import { OwnedStateContext } from '../internal/owned-state';
 import { useDatePickerContext } from './date-picker-context';
 import type { DatePickerCalendarProps, DatePickerPart } from './date-picker.types';
 
@@ -21,26 +22,30 @@ function DatePickerCalendarImpl({ children }: DatePickerCalendarProps): ReactEle
   };
   if (range) {
     return (
-      <RangeCalendarRoot
-        {...shared}
-        value={calendar.value as DateRange | null}
-        allowNonContiguousRanges={calendar.allowNonContiguousRanges}
-        onValueChange={calendar.onPick}
-      >
-        {children}
-      </RangeCalendarRoot>
+      <OwnedStateContext value>
+        <RangeCalendarRoot
+          {...shared}
+          value={calendar.value as DateRange | null}
+          allowNonContiguousRanges={calendar.allowNonContiguousRanges}
+          onValueChange={calendar.onPick}
+        >
+          {children}
+        </RangeCalendarRoot>
+      </OwnedStateContext>
     );
   }
   return (
     <PickedAgainContext value={calendar.onPickedAgain}>
-      <CalendarRoot
-        {...shared}
-        minView={calendar.minView}
-        value={calendar.value as Date | null}
-        onValueChange={calendar.onPick}
-      >
-        {children}
-      </CalendarRoot>
+      <OwnedStateContext value>
+        <CalendarRoot
+          {...shared}
+          minView={calendar.minView}
+          value={calendar.value as Date | null}
+          onValueChange={calendar.onPick}
+        >
+          {children}
+        </CalendarRoot>
+      </OwnedStateContext>
     </PickedAgainContext>
   );
 }

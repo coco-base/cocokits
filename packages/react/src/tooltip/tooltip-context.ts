@@ -7,7 +7,7 @@ import type { TooltipDescription, TooltipEvent } from '@cocokits/machines/toolti
 export interface TooltipContextValue {
   /** The SSR-stable id of the tooltip. */
   readonly id: string;
-  /** Whether the tooltip is shown: open and not disabled. */
+  /** Whether the tooltip is shown: open, not disabled and with something to show. */
   readonly open: boolean;
   /** Whether the tooltip is disabled. */
   readonly disabled: boolean;
@@ -27,6 +27,8 @@ export interface TooltipContextValue {
   readonly description: TooltipDescription;
   /** Reports the text that describes the trigger, or `null` when there is none. The Content calls it. */
   readonly setDescriptionText: (text: string | null) => void;
+  /** Reports whether the Content has nothing to show. */
+  readonly setEmpty: (empty: boolean) => void;
   /** Reports the trigger's own `aria-label`, which a description text equal to it is dropped for. */
   readonly setTriggerLabel: (label: string | undefined) => void;
   /** Whether the last input was the keyboard; `false` on the server. */

@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement } from 'react';
 import { focusAfterClose } from '@cocokits/cdk/focus';
 import { transitionMenuSub, type MenuEvent, type MenuSubTransition } from '@cocokits/machines/menu';
+import { uncancelable } from '../internal/cancelable-change-details';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useLockClose } from '../internal/use-lockable-open';
 import { useMenuContext, type MenuContextValue } from './menu-context';
 import { MenuSubContext, type MenuSubContextValue } from './menu-part-contexts';
 import type { MenuSubChangeDetails, MenuSubProps } from './menu-parts.types';
@@ -18,7 +20,9 @@ function MenuSubImpl({ open: openProp, defaultOpen = false, onOpenChange, childr
   const [open, setOpen, setOpenQuietly] = useControllableState<boolean, MenuSubChangeDetails>({
     value: openProp,
     defaultValue: defaultOpen,
-    onChange: onOpenChange,
+    onChange: (next, details) => {
+      onOpenChange?.(next, details.reason === 'parent' ? uncancelable(details) : details);
+    },
     name: '<Menu.Sub open>',
     cancelable: true,
   });
@@ -103,12 +107,22 @@ function MenuSubImpl({ open: openProp, defaultOpen = false, onOpenChange, childr
     [subscribePointerMove, triggerKey, dispatch],
   );
 
-  // A closed parent menu closes its submenu, and a waiting open ends.
+  // A close of any menu around it closes the submenu in the same commit, because the submenu can leave the page with
+  // the next one. A waiting open ends too.
+  const { shown: isParentShown } = parent;
   useIsomorphicLayoutEffect(() => {
-    if (parent.open) return;
-    cancelPending();
-    setOpenQuietly(false);
-  }, [parent.open, cancelPending, setOpenQuietly]);
+    if (!isParentShown) cancelPending();
+  }, [isParentShown, cancelPending]);
+  useLockClose({
+    open,
+    locked: !isParentShown,
+    close: () => {
+      setOpen(false, { reason: 'parent', event: null });
+    },
+    closeQuietly: () => {
+      setOpenQuietly(false, true);
+    },
+  });
   useEffect(() => cancelPending, [cancelPending]);
 
   // Stable while the root trigger is: the content restarts its layer and its focus when this changes.
@@ -120,6 +134,7 @@ function MenuSubImpl({ open: openProp, defaultOpen = false, onOpenChange, childr
       ...surface,
       id,
       open,
+      shown: open && isParentShown,
       keepMounted: parent.keepMounted && surface.keepMounted,
       trigger,
       triggerId,
@@ -128,7 +143,7 @@ function MenuSubImpl({ open: openProp, defaultOpen = false, onOpenChange, childr
       dispatch,
       sub: subInfo,
     }),
-    [surface, id, open, parent.keepMounted, subInfo, trigger, triggerId, dispatch],
+    [surface, id, open, isParentShown, parent.keepMounted, subInfo, trigger, triggerId, dispatch],
   );
   const sub = useMemo<MenuSubContextValue>(
     () => ({
@@ -164,8 +179,8 @@ function MenuSubImpl({ open: openProp, defaultOpen = false, onOpenChange, childr
  * submenu. It also closes on the arrow key that points back. Focus then returns to the sub-trigger. An item of the
  * submenu closes the whole menu.
  *
- * Control the open state with `open` and `onOpenChange`, or set `defaultOpen` and let the submenu keep it. A closed
- * parent menu closes its submenus.
+ * Control the open state with `open` and `onOpenChange`, or set `defaultOpen` and let the submenu keep it. When the
+ * parent menu closes, an open submenu closes too and calls `onOpenChange` with the reason `'parent'`.
  *
  * @example
  * <Menu.Sub>

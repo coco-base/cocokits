@@ -100,14 +100,15 @@ function ChipImpl({
     name: '<Chip selected>',
   });
   // The list owns the selected state. The parent can answer a press with a list that does not have the change, and the
-  // `selected` prop of this chip then stays the same, so the chip reads each new value of the list.
+  // `selected` prop of this chip then stays the same. The answer can even be the value the list had before, so the chip
+  // reads the list after each of its own renders.
   const getSelected = link?.getSelected;
   const selectable = selected !== undefined;
   useIsomorphicLayoutEffect(() => {
     if (!selectable || !rootElement.current) return;
     const listed = getSelected?.(rootElement.current);
     if (listed !== undefined) setSelectedQuietly(listed);
-  }, [selectable, getSelected, setSelectedQuietly]);
+  });
   const parts = getChipProps({
     id: id ?? generatedId,
     removable,

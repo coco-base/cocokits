@@ -27,8 +27,8 @@ export interface AutocompleteModel<T> {
   readonly open: boolean;
   /** Changes the open state and reports it through `onOpenChange`. */
   readonly setOpen: (next: boolean) => void;
-  /** Changes the open state without a report. An `open` of the parent that shows stays. */
-  readonly setOpenQuietly: (next: boolean) => void;
+  /** Closes the list without a report, also over an `open` of the parent. */
+  readonly closeQuietly: () => void;
 }
 
 /**
@@ -91,6 +91,8 @@ export function useAutocompleteModel<T, M extends boolean, R extends boolean>(
     mountText,
     open,
     setOpen: (next) => void setOpen(next, undefined),
-    setOpenQuietly,
+    closeQuietly: () => {
+      setOpenQuietly(false, true);
+    },
   };
 }

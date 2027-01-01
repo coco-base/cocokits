@@ -120,7 +120,11 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
   /**
    * Whether the list is open. Setting it makes the open state controlled. Setting it from code moves no focus.
    *
-   * @remarks A list with no option stays closed. When it gets an option while this is `true`, it opens.
+   * @remarks
+   * A picker that is disabled, read-only or without an option never opens, and an open list closes and calls
+   * `onOpenChange` with the reason `'disabled'`. It stays closed after that, also when you still pass `true`. The user
+   * opens it again, or you pass `false` and then `true`.
+   *
    * @cckSemantic time-picker.open
    * @defaultValue false
    */
@@ -134,14 +138,15 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
    */
   readonly defaultOpen?: boolean | undefined;
   /**
-   * Called after the user opens or closes the list. It is not called when you change `open` yourself, or when the
-   * picker closes because it becomes disabled or read only. A list that closes because it has no option, or opens
-   * because it gets one, does not call it either.
+   * Called after the user opens or closes the list. It is also called once when the picker becomes disabled or
+   * read-only, or loses its last option, and closes the list. The reason is then `'disabled'` and the event is `null`.
    *
    * @remarks
    * It receives the new state and a details object with the `reason`, the `event` and `cancel()`. Call
-   * `details.cancel()` to keep the list as it is. A close with the reason `'blur'` cannot be refused. When you refuse
-   * the close after a choice (`'select'`), the value still changes and `onOptionSelected` is still called.
+   * `details.cancel()` to keep the list as it is. A close with the reason `'blur'` or `'disabled'` cannot be refused.
+   * When you refuse the close after a choice (`'select'`), the value still changes and `onOptionSelected` is still
+   * called. It is not called when you change `open` yourself, except for `true` while the picker cannot open: the
+   * answer is `false`.
    *
    * @example
    * <TimePicker.Root

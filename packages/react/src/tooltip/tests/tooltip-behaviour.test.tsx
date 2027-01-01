@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import type { OverlayPositionOptions } from '@cocokits/cdk/positioning';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Tooltip } from '../index';
-import { Example, isOpen, reasons, stubTopLayer, tooltipContent, tooltipDescription, trigger } from './fixtures';
+import { Example, isOpen, reasons, stubTopLayer, tooltipContent, tooltipDescription } from './fixtures';
 
 const starts: OverlayPositionOptions[] = [];
 vi.mock('@cocokits/cdk/positioning', async (importOriginal) => {
@@ -89,46 +89,6 @@ describe('Tooltip closes when an ancestor of the trigger scrolls', () => {
     const onOpenChange = vi.fn();
     render(<Example onOpenChange={onOpenChange} />);
     fireEvent.scroll(document);
-    expect(onOpenChange).not.toHaveBeenCalled();
-  });
-});
-
-describe('Tooltip disabled', () => {
-  it('shows closed at once, calls no onOpenChange and stays closed when enabled again (uncontrolled)', async () => {
-    const onOpenChange = vi.fn();
-    const { rerender } = render(<Example defaultOpen onOpenChange={onOpenChange} />);
-    await waitFor(() => {
-      expect(isOpen()).toBe(true);
-    });
-    rerender(<Example defaultOpen onOpenChange={onOpenChange} disabled />);
-    await waitFor(() => {
-      expect(trigger().getAttribute('data-state')).toBe('closed');
-    });
-    await waitFor(() => {
-      expect(isOpen()).toBe(false);
-    });
-    rerender(<Example defaultOpen onOpenChange={onOpenChange} />);
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(isOpen()).toBe(false);
-    expect(onOpenChange).not.toHaveBeenCalled();
-  });
-
-  it('keeps a controlled open the way the parent set it', async () => {
-    const onOpenChange = vi.fn();
-    const { rerender } = render(<Example open onOpenChange={onOpenChange} />);
-    await waitFor(() => {
-      expect(isOpen()).toBe(true);
-    });
-    rerender(<Example open onOpenChange={onOpenChange} disabled />);
-    await waitFor(() => {
-      expect(isOpen()).toBe(false);
-    });
-    rerender(<Example open onOpenChange={onOpenChange} />);
-    await waitFor(() => {
-      expect(isOpen()).toBe(true);
-    });
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });

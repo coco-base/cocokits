@@ -43,8 +43,9 @@ export type DatePickerChangeDetails = SegmentedFieldChangeDetails;
  * @cckValue focus-out - Focus left the popup.
  * @cckValue field - The user pressed Alt and Arrow Down in a segment.
  * @cckValue select - The user picked a day and `closeOnSelect` is on.
+ * @cckValue disabled - The picker became disabled or read-only.
  */
-export type DatePickerOpenReason = PopoverChangeReason | 'field' | 'select';
+export type DatePickerOpenReason = PopoverChangeReason | 'field' | 'select' | 'disabled';
 
 /**
  * What `onOpenChange` receives besides the open state: the `reason`, the `event` behind the change, and `cancel()`
@@ -105,7 +106,9 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
    * Whether the popup is open. Setting it makes the open state controlled.
    *
    * @remarks
-   * If you do not update it after `onOpenChange`, the change still shows.
+   * If you do not update it after `onOpenChange`, the change still shows. A disabled or read-only picker never opens.
+   * An open popup then closes and stays closed, also when you still pass `true`. The user opens it again, or you pass
+   * `false` and then `true`.
    *
    * @cckSemantic date-picker.open
    * @defaultValue false
@@ -120,7 +123,9 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
   readonly defaultOpen?: boolean | undefined;
   /**
    * Called after the user opens or closes the popup. It receives the new state and a details object with the
-   * `reason`, the `event` and `cancel()`. It is never called when you change `open` yourself.
+   * `reason`, the `event` and `cancel()`. It is also called once when the picker becomes disabled or read-only and
+   * closes the popup. That close has the reason `'disabled'` and no event, and cannot be refused. It is not called when
+   * you change `open` yourself, except for `true` while the picker is locked: the answer is `false`.
    *
    * @example
    * <DatePicker.Root aria-label="Birthday" open={open} onOpenChange={(next) => setOpen(next)} />

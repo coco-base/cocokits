@@ -56,8 +56,8 @@ export interface AutocompleteContextValue<T = unknown> {
   readonly reportInputField: (field: FormFieldContextValue | null) => void;
   /** Records whether the input has focus. */
   readonly setFocused: (focused: boolean) => void;
-  /** Changes the open state without a report. */
-  readonly setOpenQuietly: (open: boolean) => void;
+  /** Closes the list as a lock does, and reports it once. */
+  readonly closeByLock: () => void;
   /** Records that the user has left the input. */
   readonly setTouched: () => void;
   /** Holds back the close a focus move would cause while an outside press is decided. */

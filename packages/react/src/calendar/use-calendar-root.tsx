@@ -6,6 +6,7 @@ import { useThemeAttrs } from '@cocokits/react-core';
 import { focusTabStop } from '../internal/calendar-tab-stop';
 import { hasContent } from '../internal/has-content';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
+import { OwnedStateContext } from '../internal/owned-state';
 import { renderElement } from '../internal/render-element';
 import { useControlHandle } from '../internal/use-control-handle';
 import { useMergedRef } from '../internal/use-merged-ref';
@@ -81,7 +82,9 @@ export function useCalendarRoot(selection: CalendarSelection, input: CalendarRoo
   const state: CalendarState = { view, disabled, readOnly };
   return (
     <CalendarContext value={context}>
-      {renderElement<CalendarRenderProps, CalendarState>(render, 'div', props, state)}
+      <OwnedStateContext value={false}>
+        {renderElement<CalendarRenderProps, CalendarState>(render, 'div', props, state)}
+      </OwnedStateContext>
     </CalendarContext>
   );
 }

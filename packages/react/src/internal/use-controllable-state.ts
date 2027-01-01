@@ -29,6 +29,14 @@ export interface ControllableStateOptions<T, D> {
    * @defaultValue false
    */
   readonly cancelable?: boolean | undefined;
+  /**
+   * A CocoKits component around this one keeps the value and passes it as `value`. The hook then keeps no state of its
+   * own: it shows `value`, and the setter only reports. A second state would go wrong when the owner changes the value
+   * and changes it back before the next render, because `value` stays the same then.
+   *
+   * @defaultValue false
+   */
+  readonly owned?: boolean | undefined;
 }
 
 /**
@@ -58,14 +66,14 @@ export function useModeWarning(name: string, controlled: boolean): void {
  *
  * @param options - The prop, its default and the change callback.
  * @returns The current value, the setter, and a quiet setter for a change no user made: it does not call `onChange`,
- * and it keeps a shown value that the parent passes.
+ * and it keeps a shown value that the parent passes, unless it is told to replace that one too.
  */
 export function useControllableState<T, D>(
   options: ControllableStateOptions<T, D>,
-): readonly [T, (next: T, details: PlainDetails<D>) => boolean, (next: T) => void] {
-  const { value: given, onChange, name, cancelable, isSameValue = Object.is } = options;
+): readonly [T, (next: T, details: PlainDetails<D>) => boolean, (next: T, replacesGiven?: boolean) => void] {
+  const { value: given, onChange, name, cancelable, isSameValue = Object.is, owned = false } = options;
   const isSame = (a: T | undefined, b: T | undefined): boolean =>
-    a === undefined || b === undefined ? a === b : isSameValue(a as Exclude<T, undefined>, b as Exclude<T, undefined>);
+    a === undefined || b === undefined ? a === b : isSameValue(a, b);
 
   const controlled = given !== undefined;
   // `null` is a value of the parent too, so it does not give way to the default.
@@ -79,16 +87,18 @@ export function useControllableState<T, D>(
       setState(() => given);
     }
   }
+  if (owned) current = given as T;
   useModeWarning(name, controlled);
 
   // Read by the setters, which handlers and listeners created once call.
-  const latest = useRef({ current, given, onChange, cancelable });
+  const latest = useRef({ current, given, onChange, cancelable, owned });
   useIsomorphicLayoutEffect(() => {
-    latest.current = { current, given, onChange, cancelable };
+    latest.current = { current, given, onChange, cancelable, owned };
   });
 
   // Written to the ref too: a second request before the next render compares with this value.
   const apply = useCallback((next: T): void => {
+    if (latest.current.owned) return;
     latest.current.current = next;
     setState(() => next);
   }, []);
@@ -116,9 +126,9 @@ export function useControllableState<T, D>(
   );
 
   const setQuietly = useCallback(
-    (next: T): void => {
+    (next: T, replacesGiven = false): void => {
       const now = latest.current;
-      if (now.given === undefined || !Object.is(now.given, now.current)) apply(next);
+      if (replacesGiven || now.given === undefined || !Object.is(now.given, now.current)) apply(next);
     },
     [apply],
   );

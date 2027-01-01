@@ -219,17 +219,6 @@ describe('DatePicker open and close', () => {
     expect(content()).toBeNull();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
-
-  it('closes quietly when the picker becomes read-only', async () => {
-    const user = userEvent.setup();
-    const onOpenChange = vi.fn();
-    const { rerender } = render(<Picker onOpenChange={onOpenChange} />);
-    await user.click(trigger());
-    rerender(<Picker readOnly onOpenChange={onOpenChange} />);
-    await frames();
-    expect(content()).toBeNull();
-    expect(onOpenChange).toHaveBeenCalledTimes(1);
-  });
 });
 
 describe('data-range on the calendar in the popup', () => {

@@ -17,6 +17,7 @@ import {
 import { useLocale, useThemeAttrs } from '@cocokits/react-core';
 import { uncancelable } from '../internal/cancelable-change-details';
 import { isDevelopment } from '../internal/dev';
+import { isFieldsetDisabled } from '../internal/is-fieldset-disabled';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
 import { SEGMENTED_FIELD_RESERVED, useSegmentedField } from '../internal/segmented-field';
@@ -95,12 +96,11 @@ function TimePickerRootImpl({
   const onServer = typeof document === 'undefined';
   // The clock, read when the list opens: it gives the day of a time chosen while the value is empty.
   const [today, setToday] = useState(() => (onServer ? new Date(0) : new Date()));
-  // A fieldset disables the trigger. The picker hears of it later, and not at all from a shadow root.
-  const [refused, setRefused] = useState(false);
   const [highlighted, setHighlighted] = useState<string | undefined>(undefined);
   const [reveal, setReveal] = useState(0);
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
+  const rootRef = useRef<HTMLElement | null>(null);
   const partsRef = useRef<TimePickerParts | null>(null);
   const focusOutHeld = useRef(false);
 
@@ -159,8 +159,8 @@ function TimePickerRootImpl({
   // `optionConfig` removes no option, so it is not asked.
   const noOption =
     options !== undefined && createTimePickerState({ ...props, optionConfig: undefined }).listItems().length === 0;
-  // A list without an option closes like a locked one: nothing is reported, and a bound `open` opens it once it has one.
-  const [openModel, setOpenModel, setOpenQuiet] = useLockableOpen<TimePickerOpenChangeDetails>(
+  // A list without an option is locked too.
+  const [isOpen, setOpenModel] = useLockableOpen<TimePickerOpenChangeDetails>(
     {
       open,
       defaultOpen,
@@ -170,9 +170,12 @@ function TimePickerRootImpl({
           }
         : undefined,
     },
-    { name: 'TimePicker', locked: !interactive || noOption, cancelable: true },
+    {
+      name: 'TimePicker',
+      locked: !interactive || noOption,
+      isLockedAtMount: () => isFieldsetDisabled(rootRef.current),
+    },
   );
-  const isOpen = openModel && !refused;
   const presence = useTimePickerPresence(isOpen);
 
   const state = createTimePickerState(props, {
@@ -187,8 +190,8 @@ function TimePickerRootImpl({
   const latest = useRef({ state, handle, trigger, onOptionSelected, open: false });
 
   /**
-   * Opens or closes the list: a change by the user is reported, a close by a lock is not. Returns `false` when
-   * `onOpenChange` refused the change.
+   * Opens or closes the list and reports it. A picker that its fieldset disables only closes, as a lock does. Returns
+   * `false` when `onOpenChange` refused the change.
    */
   const changeOpen = useCallback(
     (
@@ -197,23 +200,21 @@ function TimePickerRootImpl({
       now: Date,
     ): boolean => {
       const current = latest.current;
-      latest.current = { ...current, open: isNowOpen };
+      // The picker hears of its fieldset later, and not at all from a shadow root.
       if (isTriggerLocked(current.trigger)) {
-        // The user did not ask for this close, so it is not reported.
-        setRefused(true);
-        setOpenQuiet(false);
-        return true;
+        latest.current = { ...current, open: false };
+        return setOpenModel(false, { reason: 'disabled', event: null });
       }
+      latest.current = { ...current, open: isNowOpen };
       if (!setOpenModel(isNowOpen, { reason, event })) {
         latest.current = { ...latest.current, open: current.open };
         return false;
       }
       // The new date also causes a render when the open state ends as it was: the model then decides again.
       setToday(now);
-      setRefused(false);
       return true;
     },
-    [setOpenModel, setOpenQuiet],
+    [setOpenModel],
   );
 
   /** The highlight, the scroll to it and the focus that an event asks for. */
@@ -239,7 +240,6 @@ function TimePickerRootImpl({
       if (next.open === undefined && event.type === 'OPEN.SYNC' && event.open) {
         // Opened from code: the day of the choice is read now, as on an open from the picker.
         setToday(now);
-        setRefused(false);
       }
       // A new date, so the author cannot change the value through it.
       if (next.chosen) current.onOptionSelected?.({ value: new Date(next.chosen) });
@@ -255,12 +255,11 @@ function TimePickerRootImpl({
     partsRef.current = parts;
   });
 
-  // The open state set from code: the highlight follows it. The machine is asked after each
-  // render while it knows another state, so a list that a fieldset refused opens again.
+  // The open state set from code: the highlight follows it.
   useIsomorphicLayoutEffect(() => {
     const known = latest.current.open;
-    latest.current = { state, handle, trigger, onOptionSelected, open: openModel };
-    if (known !== openModel) send({ type: 'OPEN.SYNC', open: openModel });
+    latest.current = { state, handle, trigger, onOptionSelected, open: isOpen };
+    if (known !== isOpen) send({ type: 'OPEN.SYNC', open: isOpen });
   });
 
   // The highlight follows a value that changes while the list is open: typed, stepped or written from outside.
@@ -303,6 +302,7 @@ function TimePickerRootImpl({
   const attachRoot = useCallback(
     (node: HTMLElement | null): void => {
       attachHandle(node);
+      rootRef.current = node;
       setRoot(node);
     },
     [attachHandle],

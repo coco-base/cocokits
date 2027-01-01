@@ -97,15 +97,14 @@ export interface SegmentedFieldArgs<R extends string = never> extends Omit<
   readonly value?: Date | string | null | undefined;
   /** The start value of an uncontrolled field; a form reset restores it. */
   readonly defaultValue?: Date | string | null | undefined;
+  /** Whether the block keeps the value and passes it as `value`, as a picker does for its fields. */
+  readonly owned?: boolean | undefined;
   /** Called with the new value after a user edit, a form reset that changes the value and a `setValue` call. */
   readonly onValueChange?:
     ((value: Date | null, details: ReasonChangeEvent<'user' | 'form-reset' | R>) => void) | undefined;
   /** The id of the form that owns the hidden input. */
   readonly form?: string | undefined;
-  /**
-   * Whether a value shows what the segments already show, so the segments keep their typing buffer. When not set,
-   * the same time is the same value. A block that reports a changed value, such as the first day of a month, widens it.
-   */
+  /** Whether a value shows what the segments already show, so they keep their typing buffer. Default: the same time. */
   readonly isSameValue?: ((shown: Date | null, value: Date | null) => boolean) | undefined;
   /** Called for each `edge` effect of the engine: focus stayed because no segment lies further on. */
   readonly onEdge?: ((edge: SegmentedFieldEdge) => void) | undefined;
@@ -225,6 +224,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     onChange: onValueChange,
     name: `${componentName} value`,
     isSameValue: isSameDateValue,
+    owned: args.owned,
   });
   const [touchedState, setTouchedState] = useState(false);
   const [dirtyState, setDirtyState] = useState(false);

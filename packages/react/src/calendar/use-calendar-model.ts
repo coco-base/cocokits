@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useId, useMemo, useState, type HTMLAttributes } from 'react';
+import { useCallback, useContext, useId, useMemo, useState, type HTMLAttributes } from 'react';
 import { coerceDate, isSameDateValue, type DateRange } from '@cocokits/cdk/date';
 import {
   getCalendarProps,
@@ -14,6 +14,7 @@ import {
   type CalendarView,
 } from '@cocokits/machines/calendar';
 import { useLocale } from '@cocokits/react-core';
+import { OwnedStateContext } from '../internal/owned-state';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useCalendarConfig } from '../internal/calendar-config';
@@ -130,6 +131,7 @@ export function useCalendarModel(selection: CalendarSelection, props: CalendarMo
     },
     name: '<Calendar.Root value>',
     isSameValue: isSameDateValue,
+    owned: useContext(OwnedStateContext),
   });
   // Unset until the user moves the focused date.
   const [rawFocus, setFocusedDate] = useControllableState<Date | undefined, CalendarChangeDetails>({

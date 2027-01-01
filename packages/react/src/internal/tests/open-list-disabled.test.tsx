@@ -118,7 +118,9 @@ async function setup(row: ListRow, source: Source, lock: Lock = 'disabled'): Pro
 
 function expectLeftOnce(): void {
   expect(screen.queryByRole('listbox')).toBeNull();
-  expect(onOpenChange).not.toHaveBeenCalled();
+  // The lock reports its close once, and the blur adds nothing.
+  expect(onOpenChange).toHaveBeenCalledOnce();
+  expect(onOpenChange.mock.calls[0]?.[0]).toBe(false);
   expect(onValueChange).not.toHaveBeenCalled();
   expect(onBlur).toHaveBeenCalledTimes(1);
   expect(field().hasAttribute('data-touched')).toBe(true);

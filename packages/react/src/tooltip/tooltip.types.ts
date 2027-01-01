@@ -57,6 +57,11 @@ export interface TooltipRootProps {
    * Whether the tooltip shows. Setting it makes the open state controlled. If you do not update it after
    * `onOpenChange`, the change still shows.
    *
+   * @remarks
+   * A tooltip that is disabled, or whose Content is empty, never opens. An open one closes and calls `onOpenChange`
+   * with the reason `'disabled'`. It stays closed after that, also when you still pass `true`. The user opens it again,
+   * or you pass `false` and then `true`.
+   *
    * @defaultValue false
    * @cckSemantic tooltip.open
    */
@@ -75,8 +80,11 @@ export interface TooltipRootProps {
    * the `reason`, the `event` and `cancel()`.
    *
    * The user can do this by hover, focus, Escape, a press outside or on the trigger, or by moving the pointer or
-   * the focus away. Call `details.cancel()` to refuse the change. It is never called when you change `open`
-   * yourself.
+   * the focus away. Call `details.cancel()` to refuse the change.
+   *
+   * It is also called once when the tooltip closes because it becomes disabled or its Content becomes empty. The
+   * reason is then `'disabled'`, the event is `null` and `cancel()` has no effect. It is not called when you change
+   * `open` yourself, except for `true` while the tooltip cannot open: the answer is `false`.
    *
    * @example
    * <Tooltip.Root onOpenChange={(open, details) => console.log(open, details.reason)}>

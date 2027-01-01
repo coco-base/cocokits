@@ -61,6 +61,13 @@ export function useDatePickerValue(
     setDraft(createRangeDraft(value));
     onNewValue();
   }
+  // The parent can answer a change with the value shown before. The value is then no new one, but the draft has the
+  // change, so the fields get the sides of the value again.
+  const [committedKey, setCommittedKey] = useState<string | null>(null);
+  if (committedKey !== null) {
+    setCommittedKey(null);
+    if (committedKey !== valueKey) setDraft(createRangeDraft(value));
+  }
   const live = useRef({ draft, value });
   useIsomorphicLayoutEffect(() => {
     live.current = { draft, value };
@@ -69,6 +76,7 @@ export function useDatePickerValue(
     if (details.reason !== 'form-reset') onUserChange();
     live.current = { ...live.current, value: next };
     setValue(next, details);
+    setCommittedKey(keyOf(next));
   };
   const syncDraft = (to: DatePickerValue): void => {
     setSeenKey(keyOf(to));

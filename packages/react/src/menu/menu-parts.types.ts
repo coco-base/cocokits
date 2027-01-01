@@ -212,7 +212,7 @@ export interface MenuSubProps {
   readonly children?: ReactNode | undefined;
   /**
    * Whether the submenu is open. Setting it makes the open state controlled. If you do not update it after
-   * `onOpenChange`, the change still shows.
+   * `onOpenChange`, the change still shows. When the menu around it closes, an open submenu closes too.
    *
    * @cckSemantic menu.sub.open
    * @defaultValue false
@@ -229,6 +229,10 @@ export interface MenuSubProps {
   /**
    * Called before the user opens or closes the submenu. It receives the new open state and a details object with
    * the `reason`, the `event` and `cancel()`. It is never called when you change `open` yourself.
+   *
+   * @remarks
+   * It is also called once when the menu around an open submenu closes, whatever closed that menu. The reason is then
+   * `'parent'`, the event is `null` and `cancel()` has no effect.
    *
    * @example
    * <Menu.Sub onOpenChange={(open, details) => details.reason === 'pointer' && details.cancel()}>

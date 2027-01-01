@@ -332,6 +332,6 @@ describe('a TimePicker in a shadow root', () => {
       await nextTask();
     });
     expect(find('.cck-time-picker').dataset.state).toBe('closed');
-    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onOpenChange.mock.calls).toEqual([[false, expect.objectContaining({ reason: 'disabled', event: null })]]);
   });
 });

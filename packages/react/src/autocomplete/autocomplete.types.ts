@@ -146,9 +146,12 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    */
   readonly onInputValueChange?: ((text: string) => void) | undefined;
   /**
-   * Whether the list is open. Setting it makes the open state controlled. A disabled or read-only Autocomplete never opens.
+   * Whether the list is open. Setting it makes the open state controlled.
    *
    * When not set, it keeps its own open state, which starts as `defaultOpen`.
+   *
+   * @remarks
+   * A disabled or read-only Autocomplete never opens, and an open list closes and calls `onOpenChange` with `false`. It stays closed after that, also when you still pass `true`. The user opens it again, or you pass `false` and then `true`.
    *
    * @cckSemantic autocomplete.open
    * @defaultValue false
@@ -162,10 +165,10 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    */
   readonly defaultOpen?: boolean | undefined;
   /**
-   * Called after the user opens or closes the list. It is never called when you change `open` yourself.
+   * Called after the user opens or closes the list, and once when the Autocomplete becomes disabled or read-only and closes it.
    *
    * @remarks
-   * The user opens the list by a press, by typing or with the arrow keys. The user closes it with Escape, by a press outside, by choosing an option, or by moving the focus away.
+   * The user opens the list by a press, by typing or with the arrow keys. The user closes it with Escape, by a press outside, by choosing an option, or by moving the focus away. It is not called when you change `open` yourself, except for `true` while the Autocomplete is disabled or read-only: the answer is `false`.
    *
    * @example
    * <Autocomplete.Root onOpenChange={(open) => console.log(open)}>

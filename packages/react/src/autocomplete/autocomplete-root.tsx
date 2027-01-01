@@ -22,6 +22,7 @@ import { FormHiddenInputs } from '../internal/form-hidden-inputs';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
 import { useFocusedFact } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useLockClose } from '../internal/use-lockable-open';
 import { useAutocompleteConfig } from './autocomplete-config';
 import { AutocompleteContext, type AutocompleteContextValue, type AutocompleteInputAria } from './autocomplete-context';
 import { applyAutocompleteTransition } from './autocomplete-dispatch';
@@ -126,7 +127,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
     inputRef,
     'This Autocomplete gets no generated id and no description from the field, and its state does not reach the field.',
   );
-  const { setValue, setText, setOpenQuietly, mountValue, mountText } = model;
+  const { setValue, setText, setOpen, mountValue, mountText } = model;
   const participation = useFormParticipation({
     elementRef: inputRef,
     getValue: () => model.text,
@@ -137,7 +138,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
       setBlockedMessage(null);
       // The list restores its own value and text; the suggestions close.
       if (hostedRef.current) {
-        model.setOpen(false);
+        setOpen(false);
         return;
       }
       userValue.current = { value: mountValue };
@@ -152,10 +153,6 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
   const isReadOnly = readOnly === true || own.readOnly;
   const interactive = ![isDisabled, isReadOnly, field?.own.disabled, field?.own.readOnly].some(Boolean);
   const isOpen = model.open && interactive;
-  // No user caused the close by a lock, so nobody is told; the list does not open again by itself when the lock ends.
-  useIsomorphicLayoutEffect(() => {
-    if (!interactive) setOpenQuietly(false);
-  }, [interactive, setOpenQuietly]);
   const same = (a: T, b: T): boolean => (isItemEqualToValue ? isItemEqualToValue(a, b) : Object.is(a, b));
   const registry = useAutocompleteRegistry<T>(isOpen);
   const presence = useListPresence(isOpen);
@@ -201,6 +198,18 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
   useIsomorphicLayoutEffect(() => {
     latest.current = { state, model, host };
     highlightRef.current = state.open && state.highlighted !== undefined;
+  });
+  // A lock closes the list and changes nothing else: the text and the value stay.
+  const closeByLock = (): void => {
+    setOpen(false);
+  };
+  useLockClose({
+    open: model.open,
+    locked: !interactive,
+    // The Root also hears of a Chip list or a FormField around its input only after the first render.
+    isLockedAtMount: () => inputRef.current?.matches(':disabled') === true || inputRef.current?.readOnly === true,
+    close: closeByLock,
+    closeQuietly: model.closeQuietly,
   });
   const { begin, set: setHighlight, reveal } = highlight;
   // While a close is told, and until React has rendered it, a focus that leaves belongs to that close.
@@ -325,7 +334,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
     setInputAria,
     reportInputField,
     setFocused,
-    setOpenQuietly,
+    closeByLock,
     setTouched: setTouchedTrue,
     holdFocusOut,
     isFocusOutHeld,

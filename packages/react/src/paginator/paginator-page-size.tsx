@@ -2,6 +2,7 @@
 
 import type { ReactElement } from 'react';
 import { toReactProps } from '@cocokits/react-core';
+import { OwnedStateContext } from '../internal/owned-state';
 import { renderElement } from '../internal/render-element';
 import { Select } from '../select';
 import { usePaginatorContext } from './paginator-context';
@@ -16,28 +17,30 @@ function PaginatorPageSizeImpl({ render, ref, ...rest }: PaginatorPageSizeProps)
     pageSizeOptions.length < 2 ? (
       format(pageSize)
     ) : (
-      <Select.Root
-        value={pageSize}
-        items={items}
-        disabled={disabled}
-        onValueChange={(value, details) => {
-          // The size is no form value: a form reset leaves it as it is.
-          if (details.reason === 'form-reset') details.cancel();
-          else if (value !== null) pickPageSize(value, details.event);
-        }}
-      >
-        <Select.Trigger aria-label={labels.pageSize}>
-          <Select.Value />
-          <Select.Icon />
-        </Select.Trigger>
-        <Select.Content>
-          {items.map((item) => (
-            <Select.Item key={item.value} value={item.value}>
-              <Select.ItemText>{item.label}</Select.ItemText>
-            </Select.Item>
-          ))}
-        </Select.Content>
-      </Select.Root>
+      <OwnedStateContext value>
+        <Select.Root
+          value={pageSize}
+          items={items}
+          disabled={disabled}
+          onValueChange={(value, details) => {
+            // The size is no form value: a form reset leaves it as it is.
+            if (details.reason === 'form-reset') details.cancel();
+            else if (value !== null) pickPageSize(value, details.event);
+          }}
+        >
+          <Select.Trigger aria-label={labels.pageSize}>
+            <Select.Value />
+            <Select.Icon />
+          </Select.Trigger>
+          <Select.Content>
+            {items.map((item) => (
+              <Select.Item key={item.value} value={item.value}>
+                <Select.ItemText>{item.label}</Select.ItemText>
+              </Select.Item>
+            ))}
+          </Select.Content>
+        </Select.Root>
+      </OwnedStateContext>
     );
   const props = usePaginatorPartProps({
     ours: { ...theme.pageSize, ...toReactProps(parts.pageSize), children: content },

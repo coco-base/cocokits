@@ -168,7 +168,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     triggerRef,
     'This Select gets no generated id and no description from the field, and its state does not reach the field.',
   );
-  const { setValue, mountValue, setOpenQuietly } = model;
+  const { setValue, mountValue } = model;
   const participation = useFormParticipation({
     elementRef: triggerRef,
     getValue: () => triggerRef.current?.value ?? '',
@@ -284,13 +284,11 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
   );
   const leave = useSelectLeave({
     isOpen,
-    locked: !interactive,
     disabled: isDisabled,
     field,
     triggerRef,
     contentRef,
     searchRef,
-    setOpen: setOpenQuietly,
     setFocused,
     setTouched,
     dispatch,
@@ -335,7 +333,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     isLayerActive: () => layerActiveRef.current,
     begin,
     onFocusChange: setFocused,
-    setOpenQuietly,
+    model,
     onTouched: () => {
       setTouched(true);
     },

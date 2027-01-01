@@ -18,6 +18,7 @@ import { getTooltipProps, tooltipAnatomy } from '@cocokits/machines/tooltip';
 import { Portal, toReactProps, useDirection, useThemeAttrs } from '@cocokits/react-core';
 import { DismissLayerContext } from '../internal/dismiss-layer-context';
 import { runDismissHandlers } from '../internal/dismiss-handlers';
+import { hasContent } from '../internal/has-content';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { OverlayArrowContext } from '../internal/overlay-arrow';
 import { renderElement } from '../internal/render-element';
@@ -215,8 +216,14 @@ function textOf(children: ReactNode): string | null {
   return text.trim() ? text : null;
 }
 
+/** Whether the tooltip would show an empty box. An own element or HTML of the author counts as something to show. */
+function isEmptyContent({ render, dangerouslySetInnerHTML, children }: TooltipContentProps): boolean {
+  if (render !== undefined || dangerouslySetInnerHTML !== undefined) return false;
+  return !hasContent(typeof children === 'string' ? children.trim() : children);
+}
+
 function TooltipContentImpl({ 'aria-label': ariaLabel, ...props }: TooltipContentProps): ReactElement {
-  const { keepMounted, trigger, setDescriptionText } = useTooltipContext('Tooltip.Content');
+  const { keepMounted, trigger, setDescriptionText, setEmpty } = useTooltipContext('Tooltip.Content');
   useTriggerWarning('Tooltip.Content', trigger);
   // The description outlives the content: this part renders while the tooltip is closed, its layer does not.
   const text = ariaLabel ?? textOf(props.children);
@@ -226,6 +233,13 @@ function TooltipContentImpl({ 'aria-label': ariaLabel, ...props }: TooltipConten
       setDescriptionText(null);
     };
   }, [text, setDescriptionText]);
+  const isEmpty = isEmptyContent(props);
+  useIsomorphicLayoutEffect(() => {
+    setEmpty(isEmpty);
+    return () => {
+      setEmpty(false);
+    };
+  }, [isEmpty, setEmpty]);
   return (
     <Portal open={(keepMounted || props.forceMount === true) && trigger !== null} getTrigger={() => trigger}>
       <TooltipContentLayer {...props} />
@@ -242,6 +256,9 @@ function TooltipContentImpl({ 'aria-label': ariaLabel, ...props }: TooltipConten
  *
  * It opens on `side` and `align` of the trigger. It flips and shifts to stay in view, and says where it is with
  * `data-side` and `data-align`. The other positioning props fine-tune where it sits.
+ *
+ * Without children, or with only an empty text, there is nothing to show: the tooltip does not open, and an open one
+ * closes. With `render` it always counts as something to show.
  *
  * It stays open while the pointer is over it, unless the Root has `disableHoverableContent`. Put a `Tooltip.Arrow`
  * inside it for a pointer to the trigger.

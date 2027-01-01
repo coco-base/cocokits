@@ -286,7 +286,7 @@ describe('a blur that the browser sends inside the commit', () => {
 });
 
 describe('an open popup of a control that is disabled', () => {
-  it.each(sources)('TimePicker, %s: the list closes without a report, and one blur', async (source) => {
+  it.each(sources)('TimePicker, %s: the list closes with one report, and one blur', async (source) => {
     const onOpenChange = vi.fn();
     const row: Row = {
       name: 'TimePicker',
@@ -302,7 +302,7 @@ describe('an open popup of a control that is disabled', () => {
     await setLocked(true);
     await loseFocusToPage();
     expect(screen.queryByRole('listbox')).toBeNull();
-    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledOnce();
     expectLeftOnce();
   });
   const calendars = [
@@ -311,7 +311,7 @@ describe('an open popup of a control that is disabled', () => {
   ].flatMap((calendar) => sources.map((source) => ({ ...calendar, source })));
 
   it.each(calendars)(
-    '$name, $source: the calendar closes without a report, and one blur',
+    '$name, $source: the calendar closes with one report, and one blur',
     async ({ name, source, Root }) => {
       const onOpenChange = vi.fn();
       const row: Row = {
@@ -330,7 +330,7 @@ describe('an open popup of a control that is disabled', () => {
       await setLocked(true);
       await frames();
       expect(content()).toBeNull();
-      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(onOpenChange).toHaveBeenCalledOnce();
       expectLeftOnce();
       expect(onFocus).toHaveBeenCalledOnce();
     },

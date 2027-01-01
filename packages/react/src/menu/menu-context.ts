@@ -10,6 +10,8 @@ export interface MenuContextValue {
   readonly id: string;
   /** The open model. */
   readonly open: boolean;
+  /** Whether the menu and every menu around it are open. */
+  readonly shown: boolean;
   /** Whether the content is in the document: open, or closed with its exit animation running. */
   readonly mounted: boolean;
   /** Whether the content must be rendered: open, or closed with its exit animation still running. */

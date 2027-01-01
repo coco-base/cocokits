@@ -195,7 +195,7 @@ describe('TimePicker onOpenChange with a canceled close', () => {
     expect(host.asked).toEqual(['close trigger click']);
   });
 
-  it('closes on a lock without asking', async () => {
+  it('closes on a lock that the parent cancels', async () => {
     const onOpenChange = vi.fn<NonNullable<TimePickerRootProps['onOpenChange']>>((_, details) => {
       details.cancel();
     });
@@ -206,7 +206,7 @@ describe('TimePicker onOpenChange with a canceled close', () => {
     rerender(view(true));
     await act(nextTask);
     expect(list()).toBeNull();
-    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledOnce();
   });
 });
 

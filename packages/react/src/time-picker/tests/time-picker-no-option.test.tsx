@@ -38,7 +38,7 @@ describe('an open TimePicker list that loses its last option', () => {
   });
 
   it.each(EMPTY)(
-    'closes a bound open and opens it again with an option, with no report: $name',
+    'closes a bound open with one report, and opens it again for a changed value: $name',
     async ({ options }) => {
       const user = userEvent.setup();
       const { rerender } = render(view(NINE, { open: true }));
@@ -46,24 +46,19 @@ describe('an open TimePicker list that loses its last option', () => {
       rerender(view(options, { open: true }));
       expectClosed();
       rerender(view(NINE, { open: true }));
+      expectClosed();
+      expect(reports()).toEqual([false]);
+      rerender(view(NINE, { open: false }));
+      rerender(view(NINE, { open: true }));
       expect(list()).not.toBeNull();
       expect(root().dataset.state).toBe('open');
       expect(activeText()).toBe('Nine');
-      expect(reports()).toEqual([]);
+      expect(reports()).toEqual([false]);
       trigger().focus();
       await user.keyboard('{Escape}');
-      expect(reports()).toEqual([false]);
+      expect(reports()).toEqual([false, false]);
     },
   );
-
-  it('stays closed when the bound open is false again before it has an option', () => {
-    const { rerender } = render(view(NINE, { open: true }));
-    rerender(view([], { open: true }));
-    rerender(view([], { open: false }));
-    rerender(view(NINE, { open: false }));
-    expectClosed();
-    expect(reports()).toEqual([]);
-  });
 
   it.each(
     EMPTY.flatMap((row) => [
@@ -80,10 +75,10 @@ describe('an open TimePicker list that loses its last option', () => {
     expectClosed();
     rerender(view(NINE, props));
     expectClosed();
-    expect(reports()).toEqual([]);
+    expect(reports()).toEqual([false]);
     await user.click(trigger());
     expect(list()).not.toBeNull();
-    expect(reports()).toEqual([true]);
+    expect(reports()).toEqual([false, true]);
   });
 
   it.each([
@@ -102,14 +97,14 @@ describe('an open TimePicker list that loses its last option', () => {
     expect(root().hasAttribute('data-touched')).toBe(false);
     expect(onFocus).toHaveBeenCalledOnce();
     expect(onBlur).not.toHaveBeenCalled();
-    expect(reports()).toEqual([]);
+    expect(reports()).toEqual([false]);
   });
 
   it('leaves the focus where the user went when a bound open opens it again', async () => {
     const user = userEvent.setup();
-    const page = (options: TimePickerRootProps['options']): ReactElement => (
+    const page = (options: TimePickerRootProps['options'], open = true): ReactElement => (
       <>
-        {view(options, { open: true })}
+        {view(options, { open })}
         <button type="button">Next</button>
       </>
     );
@@ -122,11 +117,12 @@ describe('an open TimePicker list that loses its last option', () => {
     await user.click(next);
     await act(nextTask);
     expect(onBlur).toHaveBeenCalledOnce();
+    rerender(page(NINE, false));
     rerender(page(NINE));
     await act(nextTask);
     expect(list()).not.toBeNull();
     expect(document.activeElement).toBe(next);
     expect(onFocus).toHaveBeenCalledOnce();
-    expect(reports()).toEqual([]);
+    expect(reports()).toEqual([false]);
   });
 });

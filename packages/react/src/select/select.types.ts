@@ -126,9 +126,12 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
    */
   readonly onValueChange?: ((value: SelectValueOf<T, M>, details: SelectChangeDetails) => void) | undefined;
   /**
-   * Whether the list is open. Setting it makes the open state controlled. A disabled or read-only Select never opens.
+   * Whether the list is open. Setting it makes the open state controlled.
    *
    * When not set, the Select keeps its own open state, which starts as `defaultOpen`.
+   *
+   * @remarks
+   * A disabled or read-only Select never opens, and an open list closes and calls `onOpenChange` with the reason `'disabled'`. It stays closed after that, also when you still pass `true`. The user opens it again, or you pass `false` and then `true`.
    *
    * @cckSemantic select.open
    * @defaultValue false
@@ -144,7 +147,9 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
   /**
    * Called after the user opens or closes the list. It receives the new open state and a details object. The user can do this with the trigger, with Escape, with a press outside, by choosing an item, or by moving the focus away.
    *
-   * The details hold the `reason`, the `event` and `cancel()`. Call `details.cancel()` to keep the list as it is. A close with the reason `'blur'` cannot be refused. A choice that closes the list is told to `onValueChange` first, so a refused close keeps the new value. It is never called when you change `open` yourself.
+   * The details hold the `reason`, the `event` and `cancel()`. Call `details.cancel()` to keep the list as it is. A close with the reason `'blur'` or `'disabled'` cannot be refused. A choice that closes the list is told to `onValueChange` first, so a refused close keeps the new value.
+   *
+   * It is also called once when the Select becomes disabled or read-only and closes the list. The reason is then `'disabled'` and the event is `null`. It is not called when you change `open` yourself, except for `true` while the Select is disabled or read-only: the answer is `false`.
    *
    * @example
    * <Select.Root

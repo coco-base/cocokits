@@ -4,7 +4,9 @@ import { useRef, type FocusEvent, type KeyboardEvent, type MouseEvent, type RefO
 import { trackLabelActivation, type LabelActivation } from '@cocokits/cdk/form-control';
 import type { Typeahead } from '@cocokits/cdk/roving-focus';
 import type { SelectEvent, SelectTriggerProps } from '@cocokits/machines/select';
+import { isFieldsetDisabled } from '../internal/is-fieldset-disabled';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useLockClose } from '../internal/use-lockable-open';
 import type { SelectHighlight } from './use-select-highlight';
 import type { SelectLeave } from './use-select-leave';
 
@@ -36,8 +38,8 @@ export interface SelectTriggerOptions {
   readonly onFocusChange: (focused: boolean) => void;
   /** Whether the list has a search, which takes the focus while it is open. */
   readonly hasSearch: boolean;
-  /** Changes the open state without a report. */
-  readonly setOpenQuietly: (open: boolean) => void;
+  /** The open state before a lock hides it, and the two ways a lock closes it. */
+  readonly model: { readonly open: boolean; readonly closeByLock: () => void; readonly closeQuietly: () => void };
   /** Called when the focus leaves the Select. */
   readonly onTouched: () => void;
 }
@@ -58,13 +60,21 @@ const isPrintable = (event: globalThis.KeyboardEvent): boolean =>
 /**
  * The handlers of the trigger. A click that finds the trigger unfocused focuses it before it toggles the list. A click on the label of a field forwards a click to the trigger: it takes the
  * focus and does not open. The options mount with the list, so a character typed on a closed Select opens it and
- * finds its option when they have mounted. The machine handlers need the native event.
+ * finds its option when they have mounted. The machine handlers need the native event. A disabled trigger closes the
+ * list as a lock does.
  *
  * @param options - The machine's trigger props and what the handlers read.
  * @returns The handlers.
  */
 export function useSelectTrigger(options: SelectTriggerOptions): SelectTriggerHandlers {
-  const { trigger, element, elementRef, isOpen, interactive, itemCount, typeahead, dispatch, begin } = options;
+  const { trigger, element, elementRef, isOpen, interactive, itemCount, typeahead, dispatch, begin, model } = options;
+  useLockClose({
+    open: model.open,
+    locked: !interactive,
+    isLockedAtMount: () => isFieldsetDisabled(elementRef.current),
+    close: model.closeByLock,
+    closeQuietly: model.closeQuietly,
+  });
   const labelActivation = useRef<LabelActivation | null>(null);
   useIsomorphicLayoutEffect(() => {
     if (!element) return undefined;
@@ -110,8 +120,8 @@ export function useSelectTrigger(options: SelectTriggerOptions): SelectTriggerHa
       options.onFocusChange(true);
     },
     onBlur: (event) => {
-      // The browser can take the focus before the Select knows that its fieldset is disabled. No user left the list.
-      if (event.currentTarget.matches(':disabled')) options.setOpenQuietly(false);
+      // The browser can take the focus before the Select knows that its fieldset is disabled. The lock closes the list.
+      if (event.currentTarget.matches(':disabled')) model.closeByLock();
       // A press outside is being decided: the focus move it causes must not close the list on its own.
       else if (!options.leave.isFocusOutHeld()) trigger.onBlur(event.nativeEvent);
       typeahead.reset();

@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import type { SelectOpenReason, SelectValueReason } from '@cocokits/machines/select';
 import { uncancelable } from '../internal/cancelable-change-details';
+import { OwnedStateContext } from '../internal/owned-state';
 import { useControllableState } from '../internal/use-controllable-state';
 import type { SelectChangeDetails, SelectOpenChangeDetails, SelectRootProps } from './select.types';
 
@@ -24,14 +25,16 @@ export interface SelectModel<T> {
   readonly open: boolean;
   /** Changes the open state and reports it through `onOpenChange`; `false` when `onOpenChange` canceled it. */
   readonly setOpen: (next: boolean, details: { reason: SelectOpenReason; event: Event | null }) => boolean;
-  /** Changes the open state without a call of `onOpenChange`. An `open` of the parent that shows stays. */
-  readonly setOpenQuietly: (next: boolean) => void;
+  /** Closes the list as a lock does, and reports it. */
+  readonly closeByLock: () => void;
+  /** Closes the list without a call of `onOpenChange`, also over an `open` of the parent. */
+  readonly closeQuietly: () => void;
 }
 
 /**
  * The value and the open state of a Select, each controlled (`value`, `open`) or uncontrolled (`defaultValue`,
  * `defaultOpen`). An empty value is `null`, or an empty list with `multiple`. Both callbacks can refuse a
- * change with `details.cancel()`, except an open change caused by focus leaving the trigger.
+ * change with `details.cancel()`, except a close because the focus left the trigger or because of a lock.
  *
  * @param props - The Select props.
  * @returns The value, the open state, their setters and the value at mount.
@@ -54,17 +57,29 @@ export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M
       : undefined,
     name: '<Select.Root value>',
     cancelable: true,
+    owned: useContext(OwnedStateContext),
   });
   const [open, setOpen, setOpenQuietly] = useControllableState<boolean, SelectOpenChangeDetails>({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: onOpenChange
       ? (next, details) => {
-          onOpenChange(next, details.reason === 'blur' ? uncancelable(details) : details);
+          const isForced = details.reason === 'blur' || details.reason === 'disabled';
+          onOpenChange(next, isForced ? uncancelable(details) : details);
         }
       : undefined,
     name: '<Select.Root open>',
     cancelable: true,
   });
-  return { value, setValue, mountValue, open, setOpen, setOpenQuietly };
+  return {
+    value,
+    setValue,
+    mountValue,
+    open,
+    setOpen,
+    closeByLock: () => void setOpen(false, { reason: 'disabled', event: null }),
+    closeQuietly: () => {
+      setOpenQuietly(false, true);
+    },
+  };
 }

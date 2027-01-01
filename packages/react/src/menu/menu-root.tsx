@@ -58,7 +58,7 @@ function MenuRootImpl({ open: openProp, defaultOpen = false, onOpenChange, child
   );
 
   const context = useMemo<MenuContextValue>(
-    () => ({ ...surface, id, open, trigger, triggerId, setTriggerId, setTrigger, dispatch, sub: null }),
+    () => ({ ...surface, id, open, shown: open, trigger, triggerId, setTriggerId, setTrigger, dispatch, sub: null }),
     [surface, id, open, trigger, triggerId, dispatch],
   );
 

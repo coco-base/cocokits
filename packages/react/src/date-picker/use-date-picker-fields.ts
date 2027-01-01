@@ -98,6 +98,7 @@ export function useDatePickerFields(
     checkName: false,
     isSameValue,
     value: side(position),
+    owned: true,
     onValueChange: onValueChange(position),
     onEdge: onEdge(position),
     ...hooks,

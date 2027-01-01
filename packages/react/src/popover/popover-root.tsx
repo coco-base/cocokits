@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useId, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useContext, useId, useMemo, useRef, useState, type ReactElement } from 'react';
 import { createPresence, type Presence } from '@cocokits/cdk/presence';
 import { transitionPopover, type PopoverEvent } from '@cocokits/machines/popover';
+import { OwnedStateContext } from '../internal/owned-state';
 import { useControllableState } from '../internal/use-controllable-state';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { PopoverContext, type PopoverAnchorSource, type PopoverContextValue } from './popover-context';
@@ -22,6 +23,7 @@ function PopoverRootImpl({
     onChange: onOpenChange,
     name: '<Popover.Root open>',
     cancelable: true,
+    owned: useContext(OwnedStateContext),
   });
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -114,7 +116,11 @@ function PopoverRootImpl({
     ],
   );
 
-  return <PopoverContext.Provider value={context}>{children}</PopoverContext.Provider>;
+  return (
+    <PopoverContext.Provider value={context}>
+      <OwnedStateContext value={false}>{children}</OwnedStateContext>
+    </PopoverContext.Provider>
+  );
 }
 
 /**
