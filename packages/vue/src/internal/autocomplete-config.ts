@@ -1,6 +1,6 @@
 import { DEFAULT_AUTOCOMPLETE_LABELS } from '@cocokits/machines/autocomplete';
 import { createComponentConfig } from '@cocokits/vue-core';
-import type { AutocompleteRootProps } from './autocomplete.types';
+import type { AutocompleteRootProps } from '../autocomplete/autocomplete.types';
 
 /**
  * The defaults of every Autocomplete below the provider. A value on an `AutocompleteRoot` wins over it, and it wins

@@ -1,4 +1,4 @@
-import type { AutocompleteRootProps } from './autocomplete.types';
+import type { AutocompleteRootProps } from '../autocomplete/autocomplete.types';
 
 /**
  * The config of the Autocomplete: the defaults that every Autocomplete below a provider takes for the props it does

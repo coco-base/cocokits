@@ -1,6 +1,6 @@
 export { Autocomplete } from './autocomplete';
 export { AutocompleteRoot } from './autocomplete-root';
-export { AutocompleteConfigProvider } from './autocomplete-config';
+export { AutocompleteConfigProvider } from '../internal/autocomplete-config';
 export { AutocompleteInput } from './autocomplete-input';
 export { AutocompleteClear } from './autocomplete-clear';
 export { AutocompleteContent } from './autocomplete-content';
@@ -13,7 +13,7 @@ export { AutocompleteSeparator } from './autocomplete-separator';
 export { AutocompleteEmpty } from './autocomplete-empty';
 export { AutocompleteOptionLeading } from './autocomplete-option-leading';
 export { AutocompleteOptionDescription } from './autocomplete-option-description';
-export type { AutocompleteConfig } from './autocomplete-config.types';
+export type { AutocompleteConfig } from '../internal/autocomplete-config.types';
 export type {
   AutocompleteChangeDetails,
   AutocompleteChangeReason,
