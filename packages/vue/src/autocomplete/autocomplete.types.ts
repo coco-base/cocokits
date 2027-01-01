@@ -48,6 +48,8 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
   /**
    * The chosen value, bound with `v-model`. A single Autocomplete holds one value, or `null` for nothing. One with `multiple` holds a list.
    *
+   * By default, the value can also be a text the user typed. Set `requireSelection` to take options only.
+   *
    * When not set, the Autocomplete keeps its own value, which starts as `defaultValue`. When the value changes from outside, the text of the input follows its label.
    *
    * @example
@@ -70,6 +72,8 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    * The start value of an Autocomplete whose `v-model` is not bound. It is read once, when the Autocomplete is created. A form reset restores it.
    *
    * `null` starts with nothing chosen.
+   *
+   * By default, the value can also be a text the user typed. Set `requireSelection` to take options only.
    *
    * @cckSemantic none
    * @cckParity The value the component starts with.

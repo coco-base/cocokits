@@ -8,12 +8,14 @@ let anchor: HTMLElement;
 let content: HTMLElement;
 const stops: (() => void)[] = [];
 
-/** jsdom has no layout: the content has its own size, held by the limits that the positioning writes. */
+/** jsdom has no layout: `own` is the size the content needs, and the styles the positioning writes only add to it. */
 function layout(own: { width: number; height: number }): void {
   anchor.getBoundingClientRect = () => new DOMRect(300, 300, 120, 40);
   const held = (axis: 'width' | 'height'): number => {
-    const limited = content.style.getPropertyValue(`min-${axis}`) === `var(--anchor-${axis})`;
-    return limited ? Number.parseFloat(content.style.getPropertyValue(`--anchor-${axis}`)) : own[axis];
+    const property = (name: string): string => content.style.getPropertyValue(`${name}${axis}`);
+    const size = Number.parseFloat(property('--anchor-'));
+    if (property('max-') === `var(--anchor-${axis})`) return size;
+    return property('min-') === `var(--anchor-${axis})` ? Math.max(size, own[axis]) : own[axis];
   };
   Object.defineProperty(content, 'offsetWidth', { get: () => held('width') });
   Object.defineProperty(content, 'offsetHeight', { get: () => held('height') });
@@ -53,12 +55,13 @@ describe('align stretch', () => {
     { width: 400, height: 200 },
   ]) {
     it.each<OverlaySide>(['top', 'bottom'])(
-      `is as wide as the anchor on %s (own width ${String(own.width)})`,
+      `is at least as wide as the anchor on %s, and as its content needs (${String(own.width)})`,
       async (side) => {
         layout(own);
         expect(await start({ side, align: 'stretch', alignOffset: 30 })).toEqual([`${side} stretch`]);
-        expect(content.offsetWidth).toBe(120);
-        expect(content.style.maxWidth).toBe('var(--anchor-width)');
+        expect(content.offsetWidth).toBe(Math.max(120, own.width));
+        expect(content.style.width).toBe('min-content');
+        expect(content.style.maxWidth).toBe('');
         expect(content.style.boxSizing).toBe('border-box');
         expect(content.style.minHeight).toBe('');
         expect(content.style.left).toBe('300px');
@@ -67,12 +70,13 @@ describe('align stretch', () => {
     );
 
     it.each<OverlaySide>(['left', 'right'])(
-      `is as high as the anchor on %s (own height ${String(own.height)})`,
+      `is at least as high as the anchor on %s, and as its content needs (${String(own.height)})`,
       async (side) => {
         layout(own);
         expect(await start({ side, align: 'stretch' })).toEqual([`${side} stretch`]);
-        expect(content.offsetHeight).toBe(40);
-        expect(content.style.maxHeight).toBe('var(--anchor-height)');
+        expect(content.offsetHeight).toBe(Math.max(40, own.height));
+        expect(content.style.maxHeight).toBe('');
+        expect(content.style.width).toBe('');
         expect(content.style.minWidth).toBe('');
         expect(content.style.top).toBe('300px');
         expect(content.style.left).toBe(side === 'right' ? '420px' : `${String(300 - own.width)}px`);
@@ -93,14 +97,16 @@ describe('align stretch', () => {
     expect(content.offsetWidth).toBe(120);
     await start({ side: 'bottom', align: 'start' });
     expect(content.offsetWidth).toBe(50);
-    expect(content.style.maxWidth).toBe('');
+    expect(content.style.width).toBe('');
     expect(content.style.boxSizing).toBe('');
   });
 
   it('leaves the size of the author alone with another alignment', async () => {
     layout({ width: 50, height: 10 });
+    content.style.width = '90px';
     content.style.minWidth = '80px';
     await start({ side: 'bottom', align: 'start' });
+    expect(content.style.width).toBe('90px');
     expect(content.style.minWidth).toBe('80px');
   });
 });

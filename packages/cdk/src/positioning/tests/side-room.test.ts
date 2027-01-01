@@ -93,6 +93,7 @@ describe.each<OverlaySide>(['left', 'right'])('side %s without room on the left 
     await flush();
     await flush();
     expect(placements).toEqual(['bottom stretch', `${side} stretch`]);
+    expect(content.style.width).toBe('');
     expect(content.style.minWidth).toBe('');
   });
 

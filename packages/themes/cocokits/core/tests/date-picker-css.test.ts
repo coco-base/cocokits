@@ -133,6 +133,10 @@ describe('date-picker theme: the parts of the picker', () => {
     }
   });
 
+  it('keeps the months of the Calendar at their own width, so a popup as wide as the field does not squeeze them', () => {
+    expect(declarationsOf(css, '.cck-date-picker__content > .cck-calendar')).toContain('inline-size: max-content');
+  });
+
   it('adds trigger rules in forced colors and names no class of another block but the Popover and Calendar', () => {
     expect(declarationsOf(forced, `${trigger}:focus-visible`)).toContain('outline-color: Highlight');
     expect(declarationsOf(forced, `${trigger}:disabled`)).toContain('color: GrayText');

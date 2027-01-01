@@ -16,7 +16,7 @@ export type OverlaySide = 'top' | 'bottom' | 'left' | 'right';
  * @cckValue start - The popup lines up with the start edge of the anchor, or with its top edge on the left and right sides.
  * @cckValue center - The middle of the popup is at the middle of the anchor.
  * @cckValue end - The popup lines up with the end edge of the anchor, or with its bottom edge on the left and right sides.
- * @cckValue stretch - The popup is exactly as wide as the anchor, or as high as it on the left and right sides.
+ * @cckValue stretch - The popup is as wide as the anchor, or as high as it on the left and right sides. It is larger when its content needs more space.
  */
 export type OverlayAlign = 'start' | 'center' | 'end' | 'stretch';
 
@@ -57,8 +57,8 @@ export type OverlaySticky = 'partial' | 'always';
  *
  * @remarks
  * The side is physical. The alignment stays logical: Floating UI mirrors it for `top` and `bottom` from the direction
- * of the content, which inherits `dir` from the portal host. `stretch` starts at the start edge, because a content
- * that is as long as the anchor lines up with both edges.
+ * of the content, which inherits `dir` from the portal host. `stretch` starts at the start edge. A content
+ * that is as long as the anchor lines up with both edges, and a longer one goes past the end edge.
  *
  * @param side - The side.
  * @param align - The alignment.

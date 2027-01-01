@@ -81,6 +81,8 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
   /**
    * The chosen value. A single Autocomplete holds one value, or `null` for nothing. One with `multiple` holds a list.
    *
+   * By default, the value can also be a text the user typed. Set `requireSelection` to take options only.
+   *
    * Setting it makes the Autocomplete controlled: if you do not update it after `onValueChange`, the old value stays. When not set, it keeps its own value, which starts as `defaultValue`. When the value changes from outside, the text of the input follows its label.
    *
    * @example
@@ -93,6 +95,8 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
   readonly value?: AutocompleteValueOf<T, M, R> | undefined;
   /**
    * The start value of an Autocomplete that you do not control with `value`. `null` starts with nothing chosen.
+   *
+   * By default, the value can also be a text the user typed. Set `requireSelection` to take options only.
    * @cckSemantic none
    * @cckParity The uncontrolled start value.
    * @defaultValue null (an empty list with `multiple`)

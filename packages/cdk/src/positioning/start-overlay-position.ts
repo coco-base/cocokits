@@ -306,8 +306,9 @@ function prepareContent(content: HTMLElement, align: OverlayAlign | undefined): 
  * Your CSS can use them to size the content. It writes `--transform-origin` too, which is the point where the content meets its anchor, or the tip of
  * the arrow when there is an arrow.
  *
- * With `align: 'stretch'`, it also sets `box-sizing` and the smallest and largest width of the content to the width
- * of the anchor. On the `left` and `right` sides it sets the height instead. These sizes win over your CSS.
+ * With `align: 'stretch'`, the content is as wide as the anchor, and wider only when it holds something that cannot
+ * wrap. The function sets `box-sizing`, `width` and `min-width` for it. On the `left` and `right` sides it sets
+ * `min-height` instead of the two widths. These styles win over your CSS. Your CSS can still set the largest size.
  *
  * The gap between anchor and content is `sideOffset` when you set it. Otherwise it is the computed
  * `--side-offset` of the content, read once when the position starts. Your theme can set `--side-offset` as a length

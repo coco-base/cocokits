@@ -92,7 +92,7 @@ describe('Menu placement', () => {
     expect(screen.getByRole('menu').closest('[popover]')?.getAttribute('dir')).toBe('rtl');
   });
 
-  it('makes the content as wide as the trigger with align stretch', async () => {
+  it('makes the content at least as wide as the trigger with align stretch', async () => {
     const { fixture } = await render(Host);
     fixture.componentInstance.align.set('stretch');
     await fixture.whenStable();
@@ -100,7 +100,7 @@ describe('Menu placement', () => {
     await waitFor(() => {
       expect(menu.style.minWidth).toBe('var(--anchor-width)');
     });
-    expect(menu.style.maxWidth).toBe('var(--anchor-width)');
+    expect(menu.style.width).toBe('min-content');
     expect(menu.getAttribute('data-align')).toBe('stretch');
   });
 

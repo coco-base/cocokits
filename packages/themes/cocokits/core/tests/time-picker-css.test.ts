@@ -83,12 +83,13 @@ describe('time-picker theme: trigger, list and options', () => {
     expect(own('trigger-color')).toBe(ref('text-3'));
   });
 
-  it('gets its list from the shared option-list rules, with no option rule of its own but the digits', () => {
+  it('gets its list from the shared option-list rules, with no option rule of its own but the digits on one line', () => {
     const source = read('src', 'styles', 'components', '_time-picker.scss');
     expect(source).toContain("option-list.rules('time-picker')");
     expect(source).toContain("segmented-field.rules('time-picker')");
     expect(source.match(/__option[a-z-]*\s*\{/g)).toEqual(['__option {']);
     expect(declarationsOfAll(css, '.cck-time-picker__option')).toContain('font-variant-numeric: tabular-nums');
+    expect(declarationsOfAll(css, '.cck-time-picker__option')).toContain('white-space: nowrap');
     expect(declarationsOf(css, '.cck-time-picker__content')).toContain(
       'max-block-size: min(var(--cck-time-picker-content-max-height, 220px)',
     );
