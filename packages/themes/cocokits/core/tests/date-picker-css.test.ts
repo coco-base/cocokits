@@ -88,7 +88,8 @@ describe('date-picker theme: the parts of the picker', () => {
     expect(rule).toContain('padding-inline: var(--cck-date-picker-separator-padding-inline)');
     expect(rule).toContain('color: var(--cck-date-picker-separator-color)');
     expect(token('separator-color')).toBe(ref('text-3'));
-    expect(token('separator-padding-inline')).toBe(ref('spacing-2'));
+    // At least the space around the slash inside a date, so the two dates do not run together.
+    expect(token('separator-padding-inline')).toBe(ref('spacing-5'));
   });
 
   it('shows the focus look of the box while the popup is open', () => {
