@@ -6,6 +6,7 @@ import {
   onMounted,
   provide,
   ref,
+  toRaw,
   useAttrs,
   useTemplateRef,
   type ComponentPublicInstance,
@@ -21,7 +22,6 @@ import { CHECKBOX_GROUP_KEY } from '../internal/checkbox-group-context';
 import { FORM_FIELD_KEY, nonEmpty, useFormFieldContext } from '../internal/form-field-context';
 import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
-import { useModelRestore } from '../internal/model-restore';
 import { useDefaultModel } from '../internal/use-default-model';
 import { useFieldControl } from '../internal/use-field-control';
 import { useFocusedFact } from '../internal/use-focused-fact';
@@ -60,7 +60,7 @@ defineSlots<{
 const model = useDefaultModel(props, 'modelValue', props.defaultValue);
 const NONE: readonly string[] = [];
 const value = computed<readonly string[]>(() => model.value ?? NONE);
-const { restore } = useModelRestore<readonly string[]>(model, NONE);
+const mountValue = value.value;
 
 const attrs = useAttrs();
 const field = useFormFieldContext();
@@ -75,7 +75,8 @@ const dirty = ref(false);
 const formSubmitted = useGroupSubmitted(element, () => {
   touchedState.value = false;
   dirty.value = false;
-  restore();
+  // A parent that keeps the value in a `ref` gives a list back as another, reactive object.
+  if (toRaw(value.value) !== toRaw(mountValue)) model.value = mountValue;
 });
 
 const stringOf = (attr: unknown): string | undefined => (typeof attr === 'string' ? attr : undefined);

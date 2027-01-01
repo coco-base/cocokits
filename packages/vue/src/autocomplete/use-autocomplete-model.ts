@@ -1,5 +1,4 @@
-import { computed, type ComputedRef, type ModelRef } from 'vue';
-import { useModelRestore } from '../internal/model-restore';
+import { computed, toRaw, type ComputedRef, type ModelRef } from 'vue';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { AutocompleteRootProps, AutocompleteValueOf } from './autocomplete.types';
 
@@ -37,7 +36,9 @@ export function useAutocompleteModel<T, M extends boolean, R extends boolean>(
 ): AutocompleteModel<T, M, R> {
   const model = useDefaultModel(props, 'modelValue', props.defaultValue);
   // The model reads `defaultValue` only while the prop is unbound, so a bound `null` stays `null`.
-  const { mountValue, restore } = useModelRestore(model, (props.multiple ? [] : null) as AutocompleteValueOf<T, M, R>);
+  const empty = computed(() => (props.multiple ? [] : null) as AutocompleteValueOf<T, M, R>);
+  const current = computed(() => model.value ?? empty.value);
+  const mountValue = current.value;
   const same = (a: T, b: T): boolean => {
     const { by } = props;
     if (by === undefined) return Object.is(a, b);
@@ -49,9 +50,12 @@ export function useAutocompleteModel<T, M extends boolean, R extends boolean>(
   return {
     model,
     mountValue,
-    restore,
+    restore: () => {
+      // A parent that keeps the value in a `ref` gives a list back as another, reactive object.
+      if (toRaw(current.value) !== toRaw(mountValue)) model.value = mountValue;
+    },
     multiple: computed(() => !!props.multiple),
-    current: computed(() => (model.value ?? (props.multiple ? [] : null)) as AutocompleteValueOf<T, M, R>),
+    current,
     single: () => (model.value ?? null) as T | null,
     stateValue: () => model.value as T | readonly T[] | null | undefined,
     write: (value) => {
