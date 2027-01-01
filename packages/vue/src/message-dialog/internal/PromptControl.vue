@@ -70,7 +70,9 @@ const indexOf = (item: unknown): string | null => {
   return index < 0 ? null : String(index);
 };
 // The list is not mounted while it is closed, so the input reads the label of a value from the options.
-const labelOf = (item: unknown): string => options.value.find((option) => Object.is(option.value, item))?.label ?? '';
+// A value that is no option is a typed text, which is its own label.
+const labelOf = (item: unknown): string =>
+  options.value.find((option) => Object.is(option.value, item))?.label ?? String(item);
 const radioKey = computed(() => indexOf(props.value));
 const checkedKeys = computed(() =>
   (props.value as readonly unknown[]).map((item) => indexOf(item)).filter((key): key is string => key !== null),
@@ -95,10 +97,8 @@ function enterConfirms(event: KeyboardEvent): void {
   event.preventDefault();
   emit('enter');
 }
-/** With the list open, Enter chooses the highlighted option; with it closed, Enter confirms. */
-function enterConfirmsWhenClosed(event: KeyboardEvent): void {
-  if ((event.currentTarget as HTMLElement).getAttribute('aria-expanded') !== 'true') enterConfirms(event);
-}
+// The Autocomplete takes no such listener. It chooses the highlighted option or takes the typed text first, and stops
+// the submit when the list took the key; else the browser submits the form.
 </script>
 
 <template>
@@ -197,11 +197,7 @@ function enterConfirmsWhenClosed(event: KeyboardEvent): void {
       :submitted="invalid"
       @update:model-value="emit('valueChange', $event as MessageDialogFieldState)"
     >
-      <AutocompleteInput
-        :placeholder="choice.placeholder"
-        :display-value="labelOf"
-        @keydown="enterConfirmsWhenClosed"
-      />
+      <AutocompleteInput :placeholder="choice.placeholder" :display-value="labelOf" />
       <AutocompleteContent>
         <AutocompleteItem
           v-for="(option, index) in options"

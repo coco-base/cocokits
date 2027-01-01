@@ -95,6 +95,9 @@ export abstract class CckMessageDialogTemplate<R> implements OnDestroy {
    * a navigation, the parent that sets `open` to false, or the template that leaves the page.
    *
    * For a Select, Autocomplete or radio field of a Prompt, `null` means that the user chose nothing.
+   *
+   * An Autocomplete field also takes a typed text that is no option. The value is then that text, a `string`. With
+   * `multiple` the text is one item of the list.
    * @example
    * <ng-template cckConfirmDialog title="Delete?" description="Gone." [(open)]="asking" (closed)="onAnswer($event)" />
    * <!-- In the class: onAnswer(confirmed: boolean) { if (confirmed) this.remove(); } -->
@@ -252,6 +255,9 @@ export class CckConfirmDialog extends CckMessageDialogTemplate<boolean> {
  * A dialog with one field, a Cancel button and a Confirm button, written in a template. `closed` carries the value of
  * the field, or `undefined` when the dialog was canceled. For a Select, Autocomplete or radio field, `null` means that
  * the user chose nothing.
+ *
+ * An Autocomplete field also takes a typed text that is no option. The value is then that text, a `string`. With
+ * `multiple` the text is one item of the list.
  *
  * @typeParam F - The field; the answer type follows its `type`, `multiple` and `options`.
  * @example

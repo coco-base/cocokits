@@ -247,6 +247,9 @@ export interface PromptDialogEmits<
    *
    * For a Select, Autocomplete or radio field, `null` means that the user chose nothing.
    *
+   * An Autocomplete field also takes a typed text that is no option. The value is then that text, a `string`. With
+   * `multiple` the text is one item of the list.
+   *
    * @example
    * <PromptDialog v-model:open="open" title="Rename" :field="field" @close="(name) => name !== undefined && rename(name)" />
    * @cckSemantic message-dialog.closed
@@ -283,6 +286,9 @@ export interface MessageDialogApi {
    * @param options - The title and the field.
    * @returns A Promise of the value of the field, or `undefined` when the user canceled.
    * For a Select, Autocomplete or radio field, `null` means that the user chose nothing.
+   *
+   * An Autocomplete field also takes a typed text that is no option. The value is then that text, a `string`. With
+   * `multiple` the text is one item of the list.
    */
   prompt<F extends MessageDialogField<unknown>>(
     options: PromptDialogOptions<F>,

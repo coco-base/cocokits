@@ -1,6 +1,5 @@
-import { computed, inject, type ComputedRef, type ModelRef } from 'vue';
+import { computed, inject, toRaw, type ComputedRef, type ModelRef } from 'vue';
 import { KEEP_ON_RESET_KEY } from '../internal/keep-on-reset';
-import { useModelRestore } from '../internal/model-restore';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { SelectItemData, SelectRootProps, SelectValueOf } from './select.types';
 
@@ -36,7 +35,9 @@ export interface SelectModel<T, M extends boolean> {
 export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M>): SelectModel<T, M> {
   const model = useDefaultModel(props, 'modelValue', props.defaultValue);
   // The model reads `defaultValue` only while the prop is unbound, so a bound `null` stays `null`.
-  const { restore } = useModelRestore(model, (props.multiple ? [] : null) as SelectValueOf<T, M>);
+  const empty = computed(() => (props.multiple ? [] : null) as SelectValueOf<T, M>);
+  const current = computed(() => model.value ?? empty.value);
+  const mountValue = current.value;
   const keepsOnReset = inject(KEEP_ON_RESET_KEY, false);
   const same = (a: T, b: T): boolean => {
     const { by } = props;
@@ -57,15 +58,16 @@ export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M
   return {
     model,
     restore: () => {
-      if (!keepsOnReset) restore();
+      // A parent that keeps the value in a `ref` gives a list back as another, reactive object.
+      if (!keepsOnReset && toRaw(current.value) !== toRaw(mountValue)) model.value = mountValue;
     },
     multiple: computed(() => !!props.multiple),
-    current: computed(() => (model.value ?? (props.multiple ? [] : null)) as SelectValueOf<T, M>),
-    single: () => (model.value ?? null) as T | null,
+    current,
+    single: () => current.value as T | null,
     chosen: () => {
-      const value: unknown = model.value;
+      const value: unknown = current.value;
       if (Array.isArray(value)) return value as readonly T[];
-      return value === null || value === undefined ? [] : [value as T];
+      return value === null ? [] : [value as T];
     },
     write: (value) => {
       model.value = value as SelectValueOf<T, M>;

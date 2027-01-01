@@ -170,6 +170,10 @@ describe('validateField', () => {
   });
 });
 
+interface City {
+  readonly id: number;
+}
+
 // The signature of a `prompt` call: the result type follows the inline config.
 declare function prompt<F extends MessageDialogField<unknown>>(options: {
   title: string;
@@ -239,6 +243,53 @@ describe('MessageDialogFieldValue', () => {
       ).resolves.toEqualTypeOf<number | null | undefined>();
     };
     expect(run).toBeTypeOf('function');
+  });
+
+  it('has the typed text in the answer of an autocomplete field, and in no other choice field', () => {
+    type Answer<K, M extends boolean> = MessageDialogFieldValue<{
+      type: K;
+      label: string;
+      multiple: M;
+      options: { value: City; label: string }[];
+    }>;
+    expectTypeOf<Answer<'autocomplete', false>>().toEqualTypeOf<City | string | null>();
+    expectTypeOf<Answer<'autocomplete', true>>().toEqualTypeOf<readonly (City | string)[]>();
+    expectTypeOf<Answer<'select', false>>().toEqualTypeOf<City | null>();
+    expectTypeOf<Answer<'select', true>>().toEqualTypeOf<readonly City[]>();
+    expectTypeOf<Answer<'radio', false>>().toEqualTypeOf<City | null>();
+  });
+
+  it('takes a typed text as the default of an autocomplete field, and gives it to validate', () => {
+    const city: City = { id: 1 };
+    const options = [{ value: city, label: 'Oslo' }];
+    const single: MessageDialogField<City> = {
+      type: 'autocomplete',
+      label: 'City',
+      options,
+      defaultValue: 'Bergen',
+      validate: (value) => {
+        expectTypeOf(value).toEqualTypeOf<City | string | null>();
+        return value === 'Bergen' ? 'Closed.' : null;
+      },
+    };
+    const multiple: MessageDialogField<City> = {
+      type: 'autocomplete',
+      label: 'Cities',
+      options,
+      multiple: true,
+      defaultValue: [city, 'Bergen'],
+      validate: (value) => {
+        expectTypeOf(value).toEqualTypeOf<readonly (City | string)[]>();
+        return null;
+      },
+    };
+    // @ts-expect-error a select has no typed text
+    const select: MessageDialogField<City> = { type: 'select', label: 'City', options, defaultValue: 'Bergen' };
+    expect([single, multiple, select].map((field) => field.defaultValue)).toEqual([
+      'Bergen',
+      [city, 'Bergen'],
+      'Bergen',
+    ]);
   });
 
   it('refuses members that do not belong to the type', () => {
