@@ -141,8 +141,9 @@ describe.each(PLACES)('the focus after a close, in $modes', ({ modes }) => {
     });
     await openSub(root);
     await key(root, name);
-    await settle(EXIT + 60);
-    expect(root.activeElement).toBe(find(root, '[role=menuitem]', 'Share'));
+    await vi.waitFor(() => {
+      expect(root.activeElement).toBe(find(root, '[role=menuitem]', 'Share'));
+    });
   });
 
   it('goes back to the opener of a dialog without a trigger', async () => {
@@ -166,8 +167,9 @@ describe.each(PLACES)('the focus after a close, in $modes', ({ modes }) => {
     await settle();
     expect(root.activeElement?.textContent).toBe('in');
     await page.rerender({ open: false });
-    await settle(EXIT + 60);
-    expect(root.activeElement).toBe(opener);
+    await vi.waitFor(() => {
+      expect(root.activeElement).toBe(opener);
+    });
   });
 });
 
