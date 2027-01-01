@@ -356,4 +356,32 @@ describe('the chips of a multiple autocomplete', () => {
   it('keeps a value that is no option and no text', () => {
     expect(readFieldChips(options, [7], [...keys([7]), 'Zoe'])).toEqual([7, 'Zoe']);
   });
+
+  it('keeps values apart that are no option and have the same text', () => {
+    const [first, second] = [{ id: 7 }, { id: 8 }];
+    const held = [first, second, 1, '1'];
+    const [, ...rest] = keys(held);
+    expect(new Set(keys(held)).size).toBe(4);
+    expect(getFieldChips(options, held).map((chip) => chip.label)).toEqual([
+      '[object Object]',
+      '[object Object]',
+      '1',
+      '1',
+    ]);
+    expect(readFieldChips(options, held, rest)).toEqual([second, 1, '1']);
+    expect(readFieldChips(options, held, rest)[0]).toBe(second);
+    expect(readFieldChips(options, held, [...keys(held), 'Zoe'])).toEqual([...held, 'Zoe']);
+  });
+
+  it('never takes a typed text for the key of a value', () => {
+    const held = [{ id: 7 }, 1];
+    const typed = held.map(String);
+    expect(keys(held)).not.toEqual(expect.arrayContaining([typed[0]]));
+    expect(readFieldChips(options, held, [...keys(held), ...typed])).toEqual([...held, ...typed]);
+  });
+
+  it('gives a text that stands twice in the start value two keys', () => {
+    expect(new Set(keys(['Zoe', 'Zoe'])).size).toBe(2);
+    expect(readFieldChips(options, ['Zoe', 'Zoe'], keys(['Zoe', 'Zoe']).slice(1))).toEqual(['Zoe']);
+  });
 });
