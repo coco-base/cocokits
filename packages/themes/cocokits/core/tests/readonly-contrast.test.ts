@@ -32,7 +32,7 @@ const segment = (block: string, collection: string): Case =>
     collection,
     `.cck-${block}__segment:where([data-placeholder])`,
     // At any depth: the segments of a picker sit in its field part, not directly in the root.
-    `.cck-${block}:where([data-readonly]) .cck-${block}__segment:where([data-placeholder])`,
+    `:where(.cck-${block}[data-readonly]) .cck-${block}__segment:where([data-placeholder])`,
     'empty segment',
   );
 const affix = (part: string): Case => ({
@@ -138,8 +138,9 @@ describe.each(CASES)('$text on the read-only fill (WCAG 1.4.3, 4.5:1)', (item) =
     };
     const ahead = weight(item.readonly) - weight(item.rest);
     expect(ahead).toBeGreaterThanOrEqual(0);
-    // At the same specificity the later rule wins.
-    if (ahead === 0) expect(css.lastIndexOf(item.readonly)).toBeGreaterThan(css.lastIndexOf(`${item.rest} {`));
+    // At the same specificity the later rule wins. Forced colors draw every text in a system color, so their rules are out.
+    const normal = css.replace(/^ {2}@media \(forced-colors: active\) \{[\s\S]*?^ {2}\}/gm, '');
+    if (ahead === 0) expect(normal.lastIndexOf(item.readonly)).toBeGreaterThan(normal.lastIndexOf(`${item.rest} {`));
   });
 });
 

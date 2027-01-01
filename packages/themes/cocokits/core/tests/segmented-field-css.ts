@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { declarationsOf, read, ref, sizePx, sizeTokenOf, structureTokenOf, tokensCss } from './css-test-helpers';
+import {
+  declarationsInList,
+  declarationsOf,
+  read,
+  ref,
+  sizePx,
+  sizeTokenOf,
+  specificity,
+  structureTokenOf,
+  tokensCss,
+} from './css-test-helpers';
 
 const inputTokens = JSON.parse(read('src', 'tokens', 'input.tokens.json')) as TokenFile;
 
@@ -128,11 +138,22 @@ export function describeSegmentedFieldCss(block: 'date-field' | 'date-picker' | 
     });
 
     it('uses a stronger placeholder color on the read-only fill, so the contrast stays at 4.5:1', () => {
-      const rule = css.slice(css.indexOf(`${root}:where([data-readonly]) ${segment}:where([data-placeholder]),`));
+      const rule = css.slice(css.indexOf(`:where(${root}[data-readonly]) ${segment}:where([data-placeholder]),`));
       expect(rule.slice(0, rule.indexOf('}'))).toContain(
         `:where(:not([data-filled])) > ${segment}:where([data-type=literal]) {\n    color: var(--cck-${block}-readonly-placeholder-color)`,
       );
       expect(own('readonly-placeholder-color')).toBe(ref('text-2'));
+    });
+
+    it('keeps the focus text color on a focused empty segment of a read-only field', () => {
+      const empty = [
+        ...css.matchAll(/^\s*([^\n{}]*\[data-readonly\][^\n{}]*__segment:where\(\[data-placeholder\]\))/gm),
+      ];
+      expect(empty).toHaveLength(1);
+      const selector = empty[0]?.[1] ?? '';
+      expect(declarationsInList(css, selector)).toContain(`var(--cck-${block}-readonly-placeholder-color)`);
+      // The focus rule comes first in the sheet, so it wins only with a higher specificity.
+      expect(specificity(`${segment}:focus-visible`)[1]).toBeGreaterThan(specificity(selector)[1]);
     });
 
     it('has a forced-colors block: Highlight on the focused segment, CanvasText and GrayText on the box', () => {

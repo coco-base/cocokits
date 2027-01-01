@@ -129,8 +129,9 @@
   }
 
   // The placeholder is stronger on the read-only fill, which is darker than the box: the contrast stays at 4.5:1.
-  // A segment of a picker sits in its field part, not directly in the root, so the first selector takes any depth.
-  #{$root}:where([data-readonly]) #{$segment}:where([data-placeholder]),
+  // A segment of a picker sits in its field part, not directly in the root, so the first selector takes any depth. Its
+  // root is in `:where()`, so the focused segment keeps the text color of its own fill.
+  :where(#{$root}[data-readonly]) #{$segment}:where([data-placeholder]),
   #{$root}:where([data-readonly]):where(:not([data-filled])) > #{$segment}:where([data-type='literal']) {
     color: var(#{$token}-readonly-placeholder-color);
   }
