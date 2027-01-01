@@ -66,9 +66,12 @@ describe.each(dateTimeRows)('a form reset of the $name', (row) => {
     expect(host.onValueChange).not.toHaveBeenCalled();
   });
 
-  it('reports nothing when the control was empty and still is, and clears a half-typed segment', async () => {
+  it.each([
+    ['without a value', {}],
+    ['with a bound empty value', { value: null }],
+  ])('clears a half-typed segment of an empty control %s and reports nothing', async (_, props) => {
     const user = userEvent.setup();
-    const host = renderInForm(row);
+    const host = renderInForm(row, props);
     const before = shown();
     focusFirst();
     await user.keyboard('1');
