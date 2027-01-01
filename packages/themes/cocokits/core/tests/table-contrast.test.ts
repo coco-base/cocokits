@@ -42,6 +42,24 @@ describe.each(BRANDS)('%s brand table', (brand) => {
     },
   );
 
+  // The dark level is the one of the docs site's table contract. The light palette draws every border below it: 1.2 is
+  // the floor of a border on a surface (contrast.test.ts).
+  it.each([
+    ['Light', 1.2],
+    ['Dark', 1.5],
+  ] as const)('the divider of a header cell, not sorted and sorted, on its fill in %s mode', (mode, level) => {
+    pair(
+      `table header divider: border/2 on band ${mode}`,
+      contrast(color('border/2', mode), band('surface/2', mode)),
+      level,
+    );
+    pair(
+      `table sorted header divider: neutral/edge on surface/2 ${mode}`,
+      ratio('neutral/edge', 'surface/2', mode),
+      level,
+    );
+  });
+
   it.each(MODES)('the caption, the empty text, the expand icon, the indicator and the focus in %s mode', (mode) => {
     pair(`table caption: text/2 ${mode}`, ratio('text/2', 'surface/1', mode), 4.5);
     pair(`table empty text: text/3 ${mode}`, ratio('text/3', 'surface/1', mode), 4.5);
@@ -71,6 +89,9 @@ describe('the pointers the table pairs measure', () => {
       structure?.tokens.find((t) => t.name === name)?.valuesByMode.Default;
     expect(value('header-color')).toBe('{Theme / Color#text/1}');
     expect(value('header-bg')).toBe('{Theme / Color#surface/2}');
+    expect(value('border-color')).toBe('{Theme / Color#border/2}');
+    expect(value('sorted-header-bg')).toBe('{Theme / Color#surface/2}');
+    expect(value('sorted-header-border-color')).toBe('{Theme / Color#neutral/edge}');
     expect(value('selected-bg')).toBe('{Theme / Color#brand/container}');
     expect(value('selected-color')).toBe('{Theme / Color#text/1}');
     expect(value('indicator-color')).toBe('{Theme / Color#text/1}');

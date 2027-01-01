@@ -95,7 +95,10 @@ $own-disabled-expand-trigger: '#{$row}:not([data-disabled]) > :is(.cck-table__ro
     block-size: var(--cck-table-min-row-height);
   }
 
+  // `--_divider` is the color of every divider a cell draws. Each cell sets it, so a Table in a detail cell has its own.
   #{scope('', $all-cells)} {
+    --_divider: var(--cck-table-border-color);
+
     box-sizing: border-box;
     padding-block: var(--cck-table-cell-padding-block);
     padding-inline: var(--cck-table-cell-padding-inline);
@@ -108,11 +111,14 @@ $own-disabled-expand-trigger: '#{$row}:not([data-disabled]) > :is(.cck-table__ro
     background-color: band(var(--cck-table-header-bg));
     color: var(--cck-table-header-color);
     font-weight: var(--cck-table-header-font-weight);
-    border-block-end: var(--cck-table-border-width) solid var(--cck-table-border-color);
+    border-block-end: var(--cck-table-border-width) solid var(--_divider);
   }
 
-  // The column that is sorted shows it on its header cell too.
+  // The column that is sorted shows it on its header cell too. Its fill is the full step, so its dividers take the edge
+  // of that fill to stay visible in the dark mode.
   #{scope('', $header-cells, '[data-sort-direction]')} {
+    --_divider: var(--cck-table-sorted-header-border-color);
+
     background-color: var(--cck-table-sorted-header-bg);
   }
 
@@ -124,7 +130,7 @@ $own-disabled-expand-trigger: '#{$row}:not([data-disabled]) > :is(.cck-table__ro
   }
 
   #{scope('', $body-cells)} {
-    border-block-end: var(--cck-table-border-width) solid var(--cck-table-border-color);
+    border-block-end: var(--cck-table-border-width) solid var(--_divider);
     color: inherit;
     font-weight: var(--cck-table-cell-font-weight);
   }
@@ -142,12 +148,12 @@ $own-disabled-expand-trigger: '#{$row}:not([data-disabled]) > :is(.cck-table__ro
   #{scope('', $footer-cells)} {
     background-color: band(var(--cck-table-footer-bg));
     font-weight: var(--cck-table-footer-font-weight);
-    border-block-start: var(--cck-table-border-width) solid var(--cck-table-border-color);
+    border-block-start: var(--cck-table-border-width) solid var(--_divider);
   }
 
   // Dividers: `full` adds one between the columns, `none` removes every one.
   #{scope("[data-grid-lines='full']", $all-cells, ':not(:last-child)')} {
-    border-inline-end: var(--cck-table-border-width) solid var(--cck-table-border-color);
+    border-inline-end: var(--cck-table-border-width) solid var(--_divider);
   }
 
   #{scope("[data-grid-lines='none']", $all-cells)} {
@@ -383,11 +389,11 @@ $own-disabled-expand-trigger: '#{$row}:not([data-disabled]) > :is(.cck-table__ro
   // The sticky column has an edge, since the cells that scroll under it have none: a divider on the side that faces
   // them. Without dividers there is no edge, and `full` already draws the one between two columns.
   #{scope("[data-sticky-first-column]:not([data-grid-lines='none'])", $first-cells)} {
-    border-inline-end: var(--cck-table-border-width) solid var(--cck-table-border-color);
+    border-inline-end: var(--cck-table-border-width) solid var(--_divider);
   }
 
   #{scope("[data-sticky-last-column]:not([data-grid-lines='none'], [data-grid-lines='full'])", $last-cells)} {
-    border-inline-start: var(--cck-table-border-width) solid var(--cck-table-border-color);
+    border-inline-start: var(--cck-table-border-width) solid var(--_divider);
   }
 
   // A body cell takes the fill of its row, so the cells that scroll behind it never show through.

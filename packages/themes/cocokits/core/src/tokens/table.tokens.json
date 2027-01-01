@@ -44,6 +44,7 @@
         { "name": "selected-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#text/1}" } },
         { "name": "selected-border-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#brand/edge}" } },
         { "name": "sorted-header-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#surface/2}" } },
+        { "name": "sorted-header-border-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#neutral/edge}" } },
         { "name": "striped-bg", "type": "color", "valuesByMode": { "Default": "{Theme / Color#surface/2}" } },
         { "name": "band-mix", "type": "number", "unit": "%", "valuesByMode": { "Default": "{Theme / Opacity#opacity-50}" } },
         { "name": "disabled-opacity", "type": "number", "unit": "%", "valuesByMode": { "Default": "{Theme / Opacity#opacity-50}" } },
