@@ -2,7 +2,12 @@
 // The root has no layout rule: the tokens sit on it and the layout around it sets the space. The item has no `overflow`
 // (it would cut the focus ring of its link); the link and the page cut a label that does not fit their row.
 // To cut earlier the author sets a `max-width` on a link or on the page.
+// A wrapped row never begins with a separator that is an icon: the item before it holds its room and the separator sits in
+// that room, so the two never part. A mark of the author has no known width, so it stays in the row as it is.
 @use '../state';
+
+$separator-icon: '.cck-svg-icon:only-child:not([data-size])';
+$icon-separator: '.cck-breadcrumb__separator:has(> #{$separator-icon})';
 
 @mixin rules {
   .cck-breadcrumb {
@@ -61,6 +66,26 @@
     }
   }
 
+  // An icon alone has no text after it. CSS cannot see text beside the icon, but a link without text has an ARIA name.
+  .cck-breadcrumb__link:not(.cck-button, .cck-icon-button):where([aria-label], [aria-labelledby]),
+  .cck-breadcrumb__page:where([aria-label], [aria-labelledby]) {
+    > .cck-svg-icon:only-child:not([data-size]) {
+      margin-inline-end: 0;
+    }
+  }
+
+  // The target of such a link is wider than its icon. The empty part lies over the gap of the row, so the separators are
+  // as far from the icon as from a text. The first link keeps its start edge inside the list.
+  $lone-icon-link: '.cck-breadcrumb__link:not(.cck-button, .cck-icon-button):is([aria-label], [aria-labelledby]):has(> .cck-svg-icon:only-child:not([data-size]))';
+
+  #{$lone-icon-link} {
+    margin-inline-end: calc((var(--cck-breadcrumb-icon-size) - var(--cck-breadcrumb-target-size)) / 2);
+  }
+
+  .cck-breadcrumb__separator + .cck-breadcrumb__item > #{$lone-icon-link} {
+    margin-inline-start: calc((var(--cck-breadcrumb-icon-size) - var(--cck-breadcrumb-target-size)) / 2);
+  }
+
   // The link look: target, color, hover and focus ring.
   .cck-breadcrumb__link:not(.cck-button, .cck-icon-button) {
     min-block-size: var(--cck-breadcrumb-target-size);
@@ -107,6 +132,17 @@
     > .cck-svg-icon:not([data-size]) {
       font-size: var(--cck-breadcrumb-separator-icon-size);
     }
+  }
+
+  // One flat `:has()`: a `:has()` inside another is no valid CSS.
+  .cck-breadcrumb__item:has(+ .cck-breadcrumb__separator > #{$separator-icon}) {
+    margin-inline-end: calc(var(--cck-breadcrumb-separator-icon-size) + var(--cck-breadcrumb-gap));
+  }
+
+  // With the gap before it the separator adds no width to the row, so it always fits beside its item.
+  .cck-breadcrumb__item + #{$icon-separator} {
+    flex: none;
+    margin-inline-start: calc(-1 * (var(--cck-breadcrumb-separator-icon-size) + var(--cck-breadcrumb-gap)));
   }
 
   .cck-breadcrumb__ellipsis {

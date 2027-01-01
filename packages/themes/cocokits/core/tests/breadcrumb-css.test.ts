@@ -15,6 +15,8 @@ const stylesCss = read('dist', 'styles.css');
 const rule = (selector: string): string => declarationsInList(entryCss, selector) ?? '';
 const all = (selector: string): string => declarationsOfAll(entryCss, selector);
 
+const LONE_ICON = '> .cck-svg-icon:only-child:not([data-size])';
+const ICON_SEPARATOR = `.cck-breadcrumb__separator:has(${LONE_ICON})`;
 const LINK_LOOK = '.cck-breadcrumb__link:not(.cck-button, .cck-icon-button)';
 
 const TOKENS = {
@@ -66,7 +68,9 @@ describe('breadcrumb output', () => {
   it('names only breadcrumb classes, their own states and a direct SvgIcon child, and skips a Button or Icon button link', () => {
     const selectors = selectorsOf(entryCss)
       .flatMap((list) => list.split(/,\s*(?![^(]*\))/))
-      .filter((s) => s.includes('.cck-breadcrumb'));
+      .filter((s) => s.includes('.cck-breadcrumb'))
+      // Two rules with a longer path have a test of their own: the separator that keeps to its item and the lone icon.
+      .filter((s) => !s.includes(ICON_SEPARATOR) && !s.includes(':only-child'));
     expect(selectors.length).toBeGreaterThan(0);
     for (const selector of selectors)
       expect(selector).toMatch(
@@ -103,6 +107,34 @@ describe('breadcrumb layout', () => {
     expect(item).toContain('display: inline-flex');
     expect(item).toContain('min-inline-size: 0');
     expect(item).toContain('max-inline-size: 100%');
+  });
+
+  it('keeps an icon separator beside the item before it, so no wrapped row begins with one', () => {
+    const room = 'var(--cck-breadcrumb-separator-icon-size) + var(--cck-breadcrumb-gap)';
+    const before = rule(`.cck-breadcrumb__item:has(+ .cck-breadcrumb__separator ${LONE_ICON})`);
+    expect(before).toContain(`margin-inline-end: calc(${room})`);
+    const separator = rule(`.cck-breadcrumb__item + ${ICON_SEPARATOR}`);
+    expect(separator).toContain(`margin-inline-start: calc(-1 * (${room}))`);
+    expect(separator).toContain('flex: none');
+  });
+
+  it('gives an icon without text no space after it', () => {
+    for (const part of ['link:not(.cck-button, .cck-icon-button)', 'page'])
+      expect(
+        rule(
+          `.cck-breadcrumb__${part}:where([aria-label], [aria-labelledby]) > .cck-svg-icon:only-child:not([data-size])`,
+        ),
+      ).toContain('margin-inline-end: 0');
+  });
+
+  it('lays the empty part of the target of a lone icon over the gap, and keeps the start edge of the first link', () => {
+    const overlap = 'calc((var(--cck-breadcrumb-icon-size) - var(--cck-breadcrumb-target-size)) / 2)';
+    const lone = `${LINK_LOOK}:is([aria-label], [aria-labelledby]):has(${LONE_ICON})`;
+    expect(rule(lone)).toContain(`margin-inline-end: ${overlap}`);
+    expect(rule(lone)).not.toContain('margin-inline-start');
+    expect(rule(`.cck-breadcrumb__separator + .cck-breadcrumb__item > ${lone}`)).toContain(
+      `margin-inline-start: ${overlap}`,
+    );
   });
 
   it.each(['link:not(.cck-button, .cck-icon-button)', 'page'])(
