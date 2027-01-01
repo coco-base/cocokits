@@ -102,6 +102,7 @@ describe('toggle tokens', () => {
     ['toggle-group-vertical-radius', 'radius-lg'],
     ['toggle-group-border-width', 'border-width-1'],
     ['toggle-group-border-color', 'border-2'],
+    ['toggle-group-invalid-border-color', 'danger-color'],
     ['toggle-group-item-radius', 'radius-sm'],
     ['toggle-group-item-label-color', 'text-3'],
     ['toggle-group-item-active-label-color', 'text-1'],
@@ -179,6 +180,17 @@ describe('toggle group box', () => {
     expect(rule).toContain('border: var(--cck-toggle-group-border-width) solid var(--cck-toggle-group-border-color)');
     expect(rule).toContain('box-shadow: var(--cck-toggle-group-shadow)');
     expect(rule).toContain('gap: var(--cck-toggle-group-gap)');
+  });
+
+  it('draws an invalid group in the danger color: its box, or each Toggle of a joined group, but not a disabled one', () => {
+    const invalid = ':where([data-invalid]:not([data-disabled]))';
+    for (const selector of [
+      `.cck-toggle-group${invalid}`,
+      `.cck-toggle-group[data-variant=joined]${invalid} > .cck-toggle:where(:not([data-pressed]))`,
+    ])
+      expect(declarationsOf(group, selector), selector).toContain(
+        'border-color: var(--cck-toggle-group-invalid-border-color)',
+      );
   });
 
   it('is a column with the larger radius while vertical', () => {
