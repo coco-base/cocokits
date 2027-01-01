@@ -9,6 +9,7 @@ import {
   formatDateToParts,
   getMonthGrid,
   isOutOfBounds,
+  isSameDateValue,
   isWeekend,
   toCalendarDate,
   toLocaleCalendar,
@@ -253,6 +254,26 @@ describe('isWeekend and isOutOfBounds', () => {
   ] as const)('$name', ({ date, min, max, expected }) => {
     const make = (v: readonly number[] | undefined) => (v ? day(v) : null);
     expect(isOutOfBounds(day(date), make(min), make(max))).toBe(expected);
+  });
+});
+
+describe('isSameDateValue', () => {
+  const at = (hour: number) => new Date(2026, 11, 6, hour);
+  const range = (start: number, end: number) => ({ start: at(start), end: at(end) });
+  it.each([
+    ['nothing and nothing', null, null, true],
+    ['nothing and a date', null, at(9), false],
+    ['a date and nothing', at(9), null, false],
+    ['two dates of one time', at(9), at(9), true],
+    ['two dates of two times', at(9), at(10), false],
+    ['two ranges with the same ends', range(9, 17), range(9, 17), true],
+    ['two ranges with another start', range(9, 17), range(8, 17), false],
+    ['two ranges with another end', range(9, 17), range(9, 18), false],
+    ['a range and nothing', range(9, 17), null, false],
+    ['a date and a range that starts with it', at(9), range(9, 9), false],
+    ['a range and a date', range(9, 9), at(9), false],
+  ])('compares %s', (_, a, b, expected) => {
+    expect(isSameDateValue(a, b)).toBe(expected);
   });
 });
 

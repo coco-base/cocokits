@@ -38,6 +38,26 @@ export interface DateRange<T = Date> {
   readonly start: T;
   readonly end: T;
 }
+
+/** Whether the value is a range and not a date. */
+const isRange = (value: Date | DateRange): value is DateRange => !(value instanceof Date);
+
+/**
+ * Whether two date values are the same: both `null`, two dates of the same time, or two ranges with the same start
+ * and end times. Two `Date` objects of one time are the same value; a date and a range never are.
+ *
+ * @param a - A date, a range or `null`.
+ * @param b - The value to compare it with.
+ * @returns `true` when both are the same value.
+ * @example
+ * isSameDateValue(new Date(2026, 11, 6), new Date(2026, 11, 6)); // true
+ */
+export function isSameDateValue(a: Date | DateRange | null, b: Date | DateRange | null): boolean {
+  if (a === null || b === null) return a === b;
+  if (isRange(a)) return isRange(b) && isSameDateValue(a.start, b.start) && isSameDateValue(a.end, b.end);
+  return !isRange(b) && a.getTime() === b.getTime();
+}
+
 /** Options of the date formatters: the options of `Intl.DateTimeFormat`. */
 export type DateFormatOptions = Intl.DateTimeFormatOptions;
 
