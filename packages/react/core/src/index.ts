@@ -14,6 +14,8 @@ export type {
   UseFormParticipationOptions,
   UseFormParticipationTextOptions,
 } from './use-form-participation';
+export { useAsyncData } from './use-async-data';
+export type { AsyncDataBinding, UseAsyncDataOptions } from './use-async-data';
 export { DirectionProvider, useDirection } from './direction';
 export type { Direction, DirectionProviderProps } from './direction';
 export { Portal } from './portal';
