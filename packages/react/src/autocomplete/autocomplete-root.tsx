@@ -254,12 +254,17 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
   // A value that changes from outside (a controlled `value`) moves the text to its label; nobody is told. A value the
   // user set has moved the text already.
   const lastValue = useRef(model.value);
+  // The app resets its form from code: `touched` goes back to `false`. A typed text that is no option is not in the
+  // value, so the value may not change then, and the text still follows it. Never while the user is in the field.
+  const lastTouched = useRef(touched);
   useIsomorphicLayoutEffect(() => {
     const user = userValue.current;
+    const isReset = lastTouched.current === true && touched === false && !focused;
     userValue.current = null;
-    if (Object.is(lastValue.current, model.value)) return;
+    lastTouched.current = touched;
+    if (!isReset && Object.is(lastValue.current, model.value)) return;
     lastValue.current = model.value;
-    if (user && Object.is(user.value, model.value)) return;
+    if (!isReset && user && Object.is(user.value, model.value)) return;
     if (!isMultiple) model.setTextQuietly(model.value === null ? '' : labelOf(model.value as T));
   });
 

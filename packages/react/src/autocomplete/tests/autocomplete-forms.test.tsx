@@ -219,6 +219,30 @@ describe('Autocomplete native participation', () => {
     });
   });
 
+  it('empties a text that is no option when the app resets the form from code', async () => {
+    const user = userEvent.setup();
+    const field = (touched: boolean) => <Example requireSelection value="" touched={touched} onValueChange={vi.fn()} />;
+    const { rerender } = render(field(false));
+    await user.click(input());
+    await user.keyboard('xyz');
+    await user.tab();
+    await gone();
+    rerender(field(true));
+    expect(input().value).toBe('xyz');
+    rerender(field(false));
+    expect(input().value).toBe('');
+  });
+
+  it('keeps the text while the user is in the field and touched becomes false', async () => {
+    const user = userEvent.setup();
+    const field = (touched: boolean) => <Example requireSelection value="" touched={touched} onValueChange={vi.fn()} />;
+    const { rerender } = render(field(true));
+    await user.click(input());
+    await user.keyboard('xyz');
+    rerender(field(false));
+    expect(input().value).toBe('xyz');
+  });
+
   it('keeps a controlled value over defaultValue on reset', async () => {
     const { container } = render(
       <form>
