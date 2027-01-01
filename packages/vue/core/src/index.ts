@@ -27,4 +27,6 @@ export type {
 } from './use-form-participation';
 export { useAsyncData } from './use-async-data';
 export type { AsyncDataBinding, UseAsyncDataOptions } from './use-async-data';
+export { useLoadingAnnouncer } from './use-loading-announcer';
+export type { UseLoadingAnnouncerOptions } from './use-loading-announcer';
 export type { FocusOutsideEvent, PointerDownOutsideEvent } from './dismiss-events';
