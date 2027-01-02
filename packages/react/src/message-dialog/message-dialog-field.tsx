@@ -272,8 +272,10 @@ function ChipsField({ field, value, onValueChange, error, chipsRef }: PromptCont
           value={chips.map((chip) => chip.key)}
           onValueChange={(keys) => {
             const next = readFieldChips(options, held, keys, requireSelection);
-            // The text that the confirm press took is a chip now, and the text box adds nothing: the value it asked about.
-            const same = complete(next) === next && !isFieldEdited(asked.current, next);
+            // The value the confirm press asked about, for one because its text is a chip now. A new chip takes the
+            // text of the box with it; when a chip leaves, a text that stays in the box is part of the value.
+            const taken = next.length > held.length || complete(next) === next;
+            const same = taken && !isFieldEdited(asked.current, next);
             if (next !== held) onValueChange(same ? (asked.current ?? next) : next);
           }}
           onInput={() => {

@@ -298,9 +298,11 @@ export class CckMessageDialogField {
   protected chipsChanged(keys: readonly string[]): void {
     const held = this.values();
     const next = readFieldChips(this.chipOptions(), held, keys, this.requireSelection());
-    const same = this.withText(next) === next && !isFieldEdited(this.asked, next);
+    // The value the confirm press asked about, for one because its text is a chip now. A new chip takes the text of the
+    // box with it; when a chip leaves, a text that stays in the box is part of the value.
+    const taken = next.length > held.length || this.withText(next) === next;
+    const same = taken && !isFieldEdited(this.asked, next);
     if (next === held) this.refused.update((count) => count + 1);
-    // The text that the confirm press took is a chip now, and the text box adds nothing: the value it asked about.
     else this.changed.emit(same ? (this.asked ?? next) : next);
   }
 

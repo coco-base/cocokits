@@ -65,8 +65,10 @@ const keys = computed(() => chips.value.map((chip) => chip.key));
 
 function change(next: readonly string[]): void {
   const values = readFieldChips(options.value, props.value, next, requireSelection.value);
-  // The text that the confirm press took is a chip now, and the text box adds nothing: the value it asked about.
-  const same = complete(values) === values && !isFieldEdited(asked, values);
+  // The value the confirm press asked about, for one because its text is a chip now. A new chip takes the text of the
+  // box with it; when a chip leaves, a text that stays in the box is part of the value.
+  const taken = values.length > props.value.length || complete(values) === values;
+  const same = taken && !isFieldEdited(asked, values);
   if (values !== props.value) emit('valueChange', same ? (asked ?? values) : values);
 }
 

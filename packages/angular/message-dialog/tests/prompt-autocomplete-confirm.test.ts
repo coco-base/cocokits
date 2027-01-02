@@ -180,6 +180,21 @@ describe('A text in the box of a Prompt with a multiple Autocomplete', () => {
     expect(validate.mock.calls).toEqual([[[ada]], [[ada, 'K']]]);
   });
 
+  it('a checked option chosen again from the list: the answer of validate counts', async () => {
+    let settle: (text: null) => void = () => undefined;
+    const validate = vi.fn(() => new Promise<null>((resolve) => (settle = resolve)));
+    const answer = await open({ defaultValue: [ada], validate });
+    await confirm();
+    await userEvent.type(input(), '{Backspace}{Backspace}');
+    expect(chips()).toEqual([]);
+    await userEvent.type(input(), 'ad');
+    await userEvent.click(await screen.findByRole('option', { name: 'Ada' }));
+    expect(chips()).toEqual(['Ada']);
+    settle(null);
+    expect(await answered(answer)).toEqual([ada]);
+    expect(validate.mock.calls).toEqual([[[ada]]]);
+  });
+
   it('Enter makes a chip of a refused text: the message stays until the value changes', async () => {
     await open({ validate: () => 'Not this one.' });
     await userEvent.type(input(), 'Zoe');
