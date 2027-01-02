@@ -129,7 +129,8 @@ export interface VirtualScroll {
   update(): void;
   /**
    * Scrolls the scroll element (never the page) so the item shows, and computes the new window at once. While the
-   * element has no box, it waits until the list shows.
+   * element has no box, it waits until the list shows. At scale 0 it ends with the CSS animation or transition that
+   * opens the list. After an animation by script, call `update()`.
    *
    * @param index - The item, clamped to `[0, count)`.
    * @param align - Where the item goes: `'auto'` scrolls as little as needed and nothing when the item is fully
