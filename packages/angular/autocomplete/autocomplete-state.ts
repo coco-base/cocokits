@@ -1,5 +1,5 @@
 import { computed, type Signal } from '@angular/core';
-import { closeOnLock } from '@cocokits/angular/form-control';
+import { closeOnLock } from '@cocokits/angular-core';
 import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
 import type { FormFieldControlContext, FormFieldControlProps } from '@cocokits/machines/form-field';
 import {

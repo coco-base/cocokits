@@ -62,13 +62,13 @@ const isSubEvent = (event: MenuEvent): event is MenuSubEvent => event.type.start
  * What the menu and the submenu share: the registered parts, the machine state, the portal, the dismiss layer, the
  * focus and the position. `CckMenu` and `CckMenuSub` extend it, and the parts find the nearest one.
  *
- * Not for direct use or extension outside CocoKits: it is exported only because the entry point shares it between
- * the menu and the submenu.
+ * Not for direct use or extension outside CocoKits: it is exported only because the two are one entry point.
  * @internal
  */
 @Directive()
 export abstract class CckMenuBase {
-  abstract readonly open: Signal<boolean>;
+  /** Whether the menu is open now. @internal */
+  abstract readonly _isOpen: Signal<boolean>;
 
   /** The theme attributes of every part; the parts apply their own record. @internal */
   readonly _theme = themeAttrs(menuAnatomy);
@@ -123,7 +123,7 @@ export abstract class CckMenuBase {
   /** The state the machine reads. @internal */
   protected readonly state = computed<MenuState>(() => ({
     id: this._id,
-    open: this.open(),
+    open: this._isOpen(),
     mounted: this._mounted(),
     side: this.placement()?.side ?? this._content()?.side(),
     align: this.placement()?.align ?? this._content()?.align(),
@@ -168,7 +168,7 @@ export abstract class CckMenuBase {
     // Opening mounts at once; closing waits for the exit animation (read after the closed state rendered).
     afterRenderEffect({
       write: () => {
-        const show = this.open() && this._template() !== null && this._trigger() !== null;
+        const show = this._isOpen() && this._template() !== null && this._trigger() !== null;
         untracked(() => {
           this.presence.setOpen(show);
         });
@@ -216,7 +216,7 @@ export abstract class CckMenuBase {
 
     afterRenderEffect({
       write: (onCleanup) => {
-        const [open, trigger, content] = [this.open(), this._trigger(), this._content()];
+        const [open, trigger, content] = [this._isOpen(), this._trigger(), this._content()];
         // A layer the trigger started before the content rendered must not outlive a close made by the parent.
         if (!open)
           untracked(() => {
@@ -337,7 +337,7 @@ export abstract class CckMenuBase {
 
   /** A removed item that had the focus sends it to the content, so the keyboard stays in the menu. */
   private focusContentAfterRemoval(key: string, element: HTMLElement): void {
-    const content = this.open() && this.activeKey() === key ? this._content()?.element : undefined;
+    const content = this._isOpen() && this.activeKey() === key ? this._content()?.element : undefined;
     const { activeElement: active, body } = element.ownerDocument;
     if (content && (isFocused(element) || active === null || active === body)) moveFocusInFrame(content);
   }
@@ -358,8 +358,7 @@ export abstract class CckMenuBase {
   }
 
   /**
-   * Starts what an open menu needs: the dismiss layer, the focus guards, the move of focus into the content and
-   * the return of focus when it closes.
+   * Starts the dismiss layer, the focus guards, and the moves of focus into the content and back when it closes.
    *
    * @param trigger - The trigger element.
    * @param content - The content element.
@@ -383,7 +382,7 @@ export abstract class CckMenuBase {
       }),
     );
     const cancelFocus = this.outlet.layer.scheduleFocus(trigger.ownerDocument, () => {
-      if (this.open()) this.focusInitial();
+      if (this._isOpen()) this.focusInitial();
     });
     return () => {
       cancelFocus();
@@ -393,14 +392,14 @@ export abstract class CckMenuBase {
       this.typeahead.reset();
       // A cleanup caused by closing returns focus; one caused by the menu being destroyed does not. It waits
       // a frame, so a press on empty space (which blurs to the body after the layer saw it) cannot undo it.
-      if (!untracked(this.open)) {
+      if (!untracked(this._isOpen)) {
         this.activeKey.set(undefined);
         const back = this.returnFocus;
         this.initial = 'first';
         this.returnFocus = true;
         if (back) {
           scheduleFocus(trigger.ownerDocument, () => {
-            if (!this.open()) focusReturn.restore();
+            if (!this._isOpen()) focusReturn.restore();
             focusReturn.destroy();
           });
           return;

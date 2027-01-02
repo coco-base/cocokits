@@ -18,10 +18,11 @@ import {
   CckOverlayLayer,
   CckPortal,
   checkNameWhenAttached,
+  closeOnLock,
   injectPartIconName,
   injectZoneBoundary,
 } from '@cocokits/angular-core';
-import { closeOnLock, handleHiddenInputInvalid } from '@cocokits/angular/form-control';
+import { handleHiddenInputInvalid } from '@cocokits/angular/form-control';
 import { deepActiveElement } from '@cocokits/cdk/focus';
 import { trackLabelActivation, type LabelActivation } from '@cocokits/cdk/form-control';
 import {

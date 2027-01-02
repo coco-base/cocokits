@@ -20,6 +20,7 @@ import {
 import {
   IdGenerator,
   checkNameWhenAttached,
+  closeOnLock,
   injectFormParticipation,
   injectLocale,
   injectPartIconName,
@@ -27,7 +28,7 @@ import {
 } from '@cocokits/angular-core';
 import { CCK_CALENDAR_HOST, injectCalendarConfig, type CalendarChangeReason } from '@cocokits/angular/calendar';
 import { injectDateFieldConfig } from '@cocokits/angular/date-field';
-import { closeOnLock, handleHiddenInputInvalid } from '@cocokits/angular/form-control';
+import { handleHiddenInputInvalid } from '@cocokits/angular/form-control';
 import { CckPopover } from '@cocokits/angular/popover';
 import type { DateRange } from '@cocokits/cdk/date';
 import { createFocusVisit, deepActiveElement, focusOnPress } from '@cocokits/cdk/focus';
@@ -61,14 +62,11 @@ import { focusFieldSegment, isSegment, warnWithoutName } from './date-picker-dom
 import { copy, coerceValue, dateOf, rangeOf, timeKey } from './date-picker-values';
 import type { DatePickerHost, DatePickerParts } from './date-picker-host';
 import { CckDatePickerField } from './date-picker-field';
-import { CckDatePickerInputs, type DatePickerOpenChangeDetails } from './date-picker-inputs';
-
-/**
- * Why the value of a picker changed.
- * @cckValue 'user' - The user typed or stepped a segment, or picked a day.
- * @cckValue 'form-reset' - The form that holds the picker was reset.
- */
-export type DatePickerChangeReason = 'user' | 'form-reset';
+import {
+  CckDatePickerInputs,
+  type DatePickerChangeReason,
+  type DatePickerOpenChangeDetails,
+} from './date-picker-inputs';
 
 /**
  * The picker logic that the Date picker and the Date range picker share: the one form control of the picker, its
@@ -156,6 +154,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
 
   /** The popup is open. It follows `opened`, and the picker changes it too. */
   protected readonly openState = linkedSignal(() => this.opened());
+  private readonly lock: ReturnType<typeof closeOnLock>;
 
   /** Whether a submit was blocked because the picker is required and empty. Another time of the value clears it. */
   private readonly blockedSubmit = linkedSignal<unknown, boolean>({
@@ -248,10 +247,9 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   });
 
   /** The date of a field: the draft side of a range, else the value. */
-  protected readonly sideValues = computed<Readonly<Record<DatePickerPosition, Date | null>>>(() => {
-    const { start, end } = this.range ? this.draft() : { start: dateOf(this.valueNow()), end: null };
-    return { start, end };
-  });
+  protected readonly sideValues = computed<Readonly<Record<DatePickerPosition, Date | null>>>(() =>
+    this.range ? this.draft() : { start: dateOf(this.valueNow()), end: null },
+  );
 
   /** The value for the Calendar of a Date picker. */
   protected readonly singleValue = computed(() => dateOf(this.valueNow()));
@@ -286,10 +284,12 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
         this.visit.settle(this.element, this.isInside);
       });
     });
-    closeOnLock({
+    this.lock = closeOnLock({
       open: this.openState,
+      givenOpen: this.opened,
       locked: this.cannotOpen,
       trigger: () => this.popover()?._trigger(),
+      fieldsetDisabled: this.participation.fieldsetDisabled,
       close: (isReported) => {
         this.openState.set(false);
         if (isReported) this.openedChange.emit(false);
@@ -386,6 +386,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   /** @internal */
   _onPopoverOpen(next: boolean): void {
     if (next === this.openState() || (next && this.cannotOpen())) return;
+    if (!next) this.lock.beforeClose();
     this.openState.set(next);
     this.openedChange.emit(next);
   }
@@ -444,8 +445,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
   protected onFocusOut(event: FocusEvent): void {
     if (isSegment(event.target)) this.focused.set(false);
     if (this.isAfterVisit(event)) return;
-    // The popup is modal: while it is open the focus is the picker's, and closing decides. A closed popup may still send
-    // the focus of its removed day to no element.
+    // An open popup is modal, so closing decides. A closed one may still send the focus of its removed day to nothing.
     if (this.openState() || (event.relatedTarget === null && !this.isInside(event.target))) {
       this.visit.returns = true;
       return;

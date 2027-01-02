@@ -160,6 +160,7 @@ export class CckChip {
 
   /**
    * Whether the chip is selected. A chip is selectable while this is `true` or `false`; with no value it is a plain chip. When not set, the chip has no toggle and no check.
+   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After a `cck-chip-list` kept the old state of its entry, it would not report the next press.
    * @remarks Use `[(selected)]` to read and change it. The chip shows a press at once, also when you keep your own value.
    * @remarks In a `cck-chip-list`, the chip shows the `selected` of its entry instead, when the entry has one.
    * @cckSemantic chip.selected
@@ -168,6 +169,7 @@ export class CckChip {
 
   /**
    * Emits the new state after the user presses the toggle of a selectable chip, once per press.
+   * @remarks It is its own `output()`, not part of a `model()`. A model reports only when its own value changes. After a `cck-chip-list` kept the old state of its entry, it would not report the next press.
    * @remarks It does not emit when you change `selected`, or when the chip takes the state of its entry in a `cck-chip-list`.
    * @cckSemantic chip.selectedChange
    * @cckParity Emits a `boolean`; it carries no reason.

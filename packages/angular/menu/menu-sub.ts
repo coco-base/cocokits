@@ -1,4 +1,17 @@
-import { DestroyRef, Directive, effect, inject, model, signal, untracked, type Signal } from '@angular/core';
+import {
+  DestroyRef,
+  Directive,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  untracked,
+  type Signal,
+} from '@angular/core';
+import { closeOnLock } from '@cocokits/angular-core';
 import type { OverlayPositionOptions } from '@cocokits/cdk/positioning';
 import {
   getMenuSubPlacement,
@@ -34,19 +47,36 @@ import { CckMenuBase, type MenuChangeDetails, type MenuContentRegistration, type
 export class CckMenuSub extends CckMenuBase implements MenuSubHandle {
   /**
    * Whether the submenu is open. Use `[(open)]` to read and change it.
-   * @remarks The sub-trigger, a key, the pointer and the parent menu change it too. It closes with the parent menu.
+   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. The submenu starts with your `open` at each opening of its menu, and a model would report that.
+   * @remarks The sub-trigger, a key, the pointer and the parent menu change the state too. When the menu around it closes, an open submenu closes too and `openChange` emits `false`.
+   * @remarks With a fixed `true`, the submenu opens with each opening of its menu. A bound `open` that follows `openChange` keeps it closed.
    * @cckSemantic menu.sub.open
    * @defaultValue false
    */
-  readonly open = model(false);
+  readonly open = input(false);
+
+  /**
+   * Emits `true` or `false` when the submenu opens or closes itself, and `false` once when the menu around it closes.
+   * @remarks It is its own `output()`, not part of a `model()`. A model reports only when its own value changes. The submenu starts with your `open` at each opening of its menu, and a model would report that.
+   * @remarks It does not emit when you change `open` yourself, with one exception: an `open` of `true` while the menu around it closes is answered with one `false`.
+   * @cckSemantic menu.sub.openChange
+   * @cckParity Emits a `boolean`; it carries no reason.
+   */
+  readonly openChange = output<boolean>();
 
   /** Whether the sub-trigger is disabled. @internal */
   _disabled: Signal<boolean> = signal(false);
   /** The menu this submenu belongs to. @internal */
   readonly _parent = inject(CckMenuBase, { skipSelf: true });
+  /** The state of the submenu. It follows `open`, and the submenu changes it too. */
+  private readonly openState = linkedSignal(() => this.open());
+  /** @internal */
+  readonly _isOpen = computed(() => this.openState() && this._parent._isOpen());
 
   protected override readonly isSub = true;
   protected override readonly guarded = false;
+  /** Whether the submenu closed itself and nothing was rendered since. */
+  private hasJustClosed = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -57,15 +87,34 @@ export class CckMenuSub extends CckMenuBase implements MenuSubHandle {
       remove();
       this.clearTimer();
     });
-    // The submenu cannot outlive its parent: when the parent closes, it closes with it.
-    effect(() => {
-      if (parent.open()) return;
-      untracked(() => {
-        this.clearTimer();
-        if (!this.open()) return;
+    // The submenu cannot outlive its parent: a closed parent is a lock.
+    const lock = closeOnLock({
+      open: this.openState,
+      locked: computed(() => !parent._isOpen()),
+      close: (isReported) => {
         this.returnFocus = false;
         this.stopDismissLayer();
-        this.open.set(false);
+        this.openState.set(false);
+        if (isReported) this.openChange.emit(false);
+      },
+    });
+    // A parent that left the page creates the submenu again; one that opens again during its exit animation finds it
+    // here, and it starts with `open`.
+    let hasClosedWithParent = false;
+    effect(() => {
+      const [isParentOpen] = [parent._isOpen(), this.openState()];
+      untracked(() => {
+        const hasJustClosed = this.hasJustClosed;
+        this.hasJustClosed = false;
+        if (isParentOpen) {
+          if (hasClosedWithParent) this.openState.set(this.open());
+          hasClosedWithParent = false;
+          return;
+        }
+        hasClosedWithParent = true;
+        // An item or a press outside closes the submenu just before its parent: that report counts for both.
+        if (hasJustClosed) lock.beforeClose();
+        this.clearTimer();
       });
     });
   }
@@ -81,7 +130,10 @@ export class CckMenuSub extends CckMenuBase implements MenuSubHandle {
   }
 
   protected setOpen(open: boolean): void {
-    this.open.set(open);
+    if (open === this.openState()) return;
+    this.hasJustClosed = !open;
+    this.openState.set(open);
+    this.openChange.emit(open);
   }
 
   protected announce(next: MenuTransition, details: MenuChangeDetails): void {
@@ -119,7 +171,7 @@ export class CckMenuSub extends CckMenuBase implements MenuSubHandle {
   }
 
   protected override handleSub(event: MenuEvent): boolean {
-    const next = transitionMenuSub({ open: this.open(), disabled: this._disabled() }, event);
+    const next = transitionMenuSub({ open: this._isOpen(), disabled: this._disabled() }, event);
     if (!next) return false;
     this.clearTimer();
     if (next.delay === undefined) {
@@ -136,7 +188,7 @@ export class CckMenuSub extends CckMenuBase implements MenuSubHandle {
 
   /** Writes the open state a submenu transition asks for. */
   private apply(next: MenuSubTransition): void {
-    if (next.open === this.open()) return;
+    if (next.open === this._isOpen() || (next.open && !this._parent._isOpen())) return;
     this.returnFocus = !next.open && next.focus === 'trigger';
     // A click, a key or a press opens the submenu and focuses an item; the pointer leaves the focus where it is.
     if (next.open) this.initial = next.reason === 'pointer' ? null : (next.initial ?? 'first');

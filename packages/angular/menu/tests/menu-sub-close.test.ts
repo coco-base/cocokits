@@ -3,8 +3,9 @@ import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CckMenuImports } from '../index';
+import { removeExit, stubExit } from './exit-stub';
 import { stubOverlayApis } from './overlay-stubs';
-import { frame, trigger } from './queries';
+import { frame, item, trigger } from './queries';
 
 /** A menu with a submenu in a submenu. Each level has a two-way bound open state, and tells its changes to the log. */
 @Component({
@@ -41,7 +42,6 @@ class Host {
 }
 
 type User = ReturnType<typeof userEvent.setup>;
-const item = (name: string): HTMLElement => screen.getByRole('menuitem', { name });
 const menus = (): (string | undefined)[] =>
   screen
     .queryAllByRole('menu')
@@ -73,6 +73,7 @@ const closers = [
 describe('Menu submenus when the menu around them closes', () => {
   beforeEach(stubOverlayApis);
   afterEach(() => {
+    removeExit();
     vi.restoreAllMocks();
   });
 
@@ -90,34 +91,56 @@ describe('Menu submenus when the menu around them closes', () => {
     return { host, user, settle, errors };
   };
 
-  it.each(closers)('each level reports once and stays closed with the next opening: $how', async ({ act }) => {
-    const { host, user, settle, errors } = await setup();
+  it.each(closers.flatMap((closer) => [false, true].map((hasExit) => ({ ...closer, hasExit }))))(
+    'each level reports once and stays closed with the next opening: $how, exit animation $hasExit',
+    async ({ act, hasExit }) => {
+      const exit = hasExit ? stubExit() : undefined;
+      const { host, user, settle, errors } = await setup();
+      await user.click(trigger());
+      await settle();
+      await user.click(item('Share'));
+      await settle();
+      await user.click(item('More'));
+      await settle();
+      expect(menus()).toEqual(['Actions', 'Share', 'More']);
+      expect(host.log).toEqual(['share true', 'more true']);
+      host.log.length = 0;
+
+      await act(user, host);
+      await settle();
+      await waitFor(() => {
+        expect(menus()).toEqual([]);
+      });
+      if (exit) expect(exit.count()).toBeGreaterThan(0);
+      expect([...host.log].sort()).toEqual(['more false', 'share false']);
+      expect([host.root(), host.share(), host.more()]).toEqual([false, false, false]);
+
+      await user.click(trigger());
+      await settle();
+      expect(menus()).toEqual(['Actions']);
+      await user.click(item('Share'));
+      await settle();
+      expect(menus()).toEqual(['Actions', 'Share']);
+      expect(host.log.filter((entry) => entry.startsWith('more'))).toEqual(['more false']);
+      expect(errors).not.toHaveBeenCalled();
+    },
+  );
+
+  it('the inner one reports the close of the submenu around it, and the menu stays open', async () => {
+    const { host, user, settle } = await setup();
     await user.click(trigger());
     await settle();
     await user.click(item('Share'));
     await settle();
     await user.click(item('More'));
     await settle();
-    expect(menus()).toEqual(['Actions', 'Share', 'More']);
-    expect(host.log).toEqual(['share true', 'more true']);
     host.log.length = 0;
-
-    await act(user, host);
-    await settle();
-    await waitFor(() => {
-      expect(menus()).toEqual([]);
-    });
-    expect([...host.log].sort()).toEqual(['more false', 'share false']);
-    expect([host.root(), host.share(), host.more()]).toEqual([false, false, false]);
-
-    await user.click(trigger());
+    item('Email').focus();
+    await user.keyboard('{ArrowLeft}');
     await settle();
     expect(menus()).toEqual(['Actions']);
-    await user.click(item('Share'));
-    await settle();
-    expect(menus()).toEqual(['Actions', 'Share']);
-    expect(host.log.filter((entry) => entry.startsWith('more'))).toEqual(['more false']);
-    expect(errors).not.toHaveBeenCalled();
+    expect([...host.log].sort()).toEqual(['more false', 'share false']);
+    expect([host.root(), host.share(), host.more()]).toEqual([true, false, false]);
   });
 
   it('reports once when the parent opened every level', async () => {
@@ -132,6 +155,32 @@ describe('Menu submenus when the menu around them closes', () => {
     host.root.set(true);
     await settle();
     expect(menus()).toEqual(['Actions']);
+  });
+
+  it('answers one opening by the parent while the menu plays its exit, and stays closed', async () => {
+    stubExit(new Promise(() => undefined));
+    const { host, settle } = await setup();
+    const openMenus = (): number => document.querySelectorAll('[role="menu"][data-state="open"]').length;
+    host.root.set(true);
+    await settle();
+    host.root.set(false);
+    await settle();
+    host.share.set(true);
+    await settle();
+    expect([screen.queryAllByRole('menu').length, openMenus()]).toEqual([1, 0]);
+    expect([host.log, host.share()]).toEqual([['share false'], false]);
+    host.root.set(true);
+    await settle();
+    expect(openMenus()).toBe(1);
+
+    // The next close of the menu starts afresh. Only the first opening during each close is answered.
+    host.root.set(false);
+    await settle();
+    host.share.set(true);
+    await settle();
+    host.share.set(true);
+    await settle();
+    expect([host.log, host.share()]).toEqual([['share false', 'share false'], true]);
   });
 
   it('a closed submenu reports nothing', async () => {

@@ -64,6 +64,9 @@ export class CckMenu extends CckMenuBase {
    */
   readonly open = model(false);
 
+  /** @internal */
+  readonly _isOpen = this.open.asReadonly();
+
   /**
    * Whether Escape and a press outside keep the menu open. The trigger, an item, a focus leave and a change from the parent still close it.
    * @remarks It runs before `closePredicate`. Keep a way to close the menu for keyboard users, such as the trigger.

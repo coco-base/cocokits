@@ -30,6 +30,8 @@ export { domOrderedList, sortByDomOrderOf } from './dom-order';
 export type { DomOrderedList } from './dom-order';
 export { afterReplay, listenFirst, listenLast } from './listen-last';
 export { checkNameWhenAttached } from './name-check';
+export { closeOnLock } from './lock-close';
+export type { LockClose, LockCloseOptions } from './lock-close';
 export { CckOverlayLayer } from './overlay-layer';
 export { CCK_OVERLAY_HOST, CCK_OVERLAY_TRIGGER, createOverlayOutlet, injectOverlayHost } from './overlay-outlet';
 export type { OverlayOutlet } from './overlay-outlet';

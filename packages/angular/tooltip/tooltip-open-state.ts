@@ -1,4 +1,5 @@
-import { afterNextRender, effect, linkedSignal, untracked, type Signal } from '@angular/core';
+import { effect, linkedSignal, untracked, type Signal } from '@angular/core';
+import { closeOnLock } from '@cocokits/angular-core';
 
 /** The open state of a Tooltip. @internal */
 export interface TooltipOpenState {
@@ -8,9 +9,8 @@ export interface TooltipOpenState {
 }
 
 /**
- * The open state of a Tooltip: the `open` input, the changes by the user, and the close by a lock. That close reports
- * `false` once. Only a lock that is there in the first render closes without a report. The state is closed then, so the tooltip does not show
- * by itself when the lock ends. Call it in an injection context.
+ * The open state of a Tooltip: the `open` input, the changes by the user, and the close by a lock, which
+ * `closeOnLock` reports. Call it in an injection context.
  *
  * @param open - The input of the author.
  * @param locked - Whether the tooltip cannot show now.
@@ -26,23 +26,22 @@ export function createTooltipOpenState(
   cancel: () => void,
 ): TooltipOpenState {
   const isOpen = linkedSignal(() => open());
-  let hasRendered = false;
-  afterNextRender(() => {
-    hasRendered = true;
-  });
   effect(() => {
-    if (!locked()) return;
-    const wasOpen = isOpen();
-    untracked(() => {
-      cancel();
-      if (!wasOpen) return;
+    if (locked()) untracked(cancel);
+  });
+  const lock = closeOnLock({
+    open: isOpen,
+    givenOpen: open,
+    locked,
+    close: (isReported) => {
       isOpen.set(false);
-      if (hasRendered) report(false);
-    });
+      if (isReported) report(false);
+    },
   });
   return {
     isOpen: isOpen.asReadonly(),
     set: (next) => {
+      if (!next) lock.beforeClose();
       isOpen.set(next);
       report(next);
     },

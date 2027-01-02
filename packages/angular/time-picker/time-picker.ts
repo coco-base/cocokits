@@ -24,10 +24,12 @@ import {
   CckDirection,
   CckOverlayLayer,
   CckPortal,
+  closeOnLock,
   injectComponentConfig,
   injectPartIconName,
   injectZoneBoundary,
   themeAttrs,
+  type LockClose,
 } from '@cocokits/angular-core';
 import { injectTimeFieldConfig } from '@cocokits/angular/time-field';
 import {
@@ -36,7 +38,6 @@ import {
   CckFieldSegment,
   CckSegmentedFieldBase,
 } from '@cocokits/angular/date-field';
-import { closeOnLock } from '@cocokits/angular/form-control';
 import { CckSvgIcon } from '@cocokits/angular/svg-icon';
 import { isFocused, moveFocusInFrame } from '@cocokits/cdk/focus';
 import type { OverlayAlign, OverlaySide } from '@cocokits/cdk/positioning';
@@ -146,7 +147,8 @@ export interface TimePickerOptionSelectedDetails {
 export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   /**
    * Whether the list is open. Use `[(opened)]` to read and change it. Setting it from code moves no focus.
-   * @remarks A picker that is disabled or read-only, or that has no option, never shows its list. An open list then closes, `openedChange` emits `false` once, and the list stays closed after that, also when `opened` still says `true`. The user opens it again, or `opened` changes to `false` and then to `true`.
+   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the list could not open, it would not report what the user does.
+   * @remarks A picker that is disabled or read-only, or that has no option, never shows its list. An open list then closes, `openedChange` emits `false` once, and the list stays closed after that, also when `opened` still says `true`. The user opens it again, or `opened` changes to `false` and then to `true`. With a fixed `true`, the list also stays closed when its options arrive after the first render.
    * @example
    * <cck-time-picker [(opened)]="isOpen" aria-label="Start" />
    * <!-- In the class: readonly isOpen = signal(false); -->
@@ -157,7 +159,8 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
 
   /**
    * Emits `true` or `false` when the user opens or closes the list. It also emits `false` once when the list closes because the picker becomes disabled or read-only, or loses its last option.
-   * @remarks It does not emit for `open()` and `close()`, or when you change `opened` yourself. One exception is a `true` while the list cannot open: the answer is `false`.
+   * @remarks It is its own `output()`, not part of a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the list could not open, it would not report what the user does.
+   * @remarks It does not emit for `open()` and `close()`. It is not emitted when you change `opened` yourself, with one exception: an `opened` of `true` while the picker is disabled, read-only or without an option is answered with one `false`, at the latest when that state ends.
    * @cckSemantic time-picker.openChange
    * @cckParity Emits a `boolean`; it carries no reason.
    */
@@ -277,6 +280,7 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   private readonly fieldRef = viewChild<ElementRef<HTMLElement>>('field');
   /** The list is open. It follows `opened`, and the picker changes it too. */
   private readonly openState = linkedSignal(() => this.opened());
+  private readonly lock: LockClose;
   private readonly mounted = signal(false);
   private readonly highlighted = signal<string | undefined>(undefined);
   private readonly placement = signal<{ side: OverlaySide; align: OverlayAlign } | null>(null);
@@ -317,6 +321,12 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   protected readonly items = computed(() => this.state().items);
   protected readonly parts = computed(() => getTimePickerProps(this.state(), this.send));
   private readonly cannotOpen = computed(() => this.parts().trigger.disabled === true);
+  /** The machine lists the `options`, also of a closed list, because it drops one whose value is no time. */
+  private readonly hasNoOption = computed(
+    () =>
+      this.options() !== undefined &&
+      createTimePickerState({ ...this.pickerProps(), optionConfig: undefined }).listItems().length === 0,
+  );
 
   private readonly overlay = createTimePickerOverlay({
     isOpen: this.openState,
@@ -345,20 +355,24 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   constructor() {
     super();
     inject(CckPortal).useContainer(inject(ViewContainerRef));
-    closeOnLock({
+    this.lock = closeOnLock({
       open: this.openState,
-      locked: computed(() => this.cannotOpen() || this.items().length === 0),
+      givenOpen: this.opened,
+      locked: computed(() => this.cannotOpen() || this.hasNoOption()),
       trigger: () => this.triggerRef()?.nativeElement,
+      fieldsetDisabled: this.participation.fieldsetDisabled,
       close: (isReported) => {
         this.openState.set(false);
         if (isReported) this.openedChange.emit(false);
       },
     });
-    // The open state set from code: the highlight follows it.
+    // The open state set from code: the highlight follows it. An opening waits until the picker has heard that its
+    // `fieldset` is enabled again.
     effect(() => {
       const open = this.openState();
+      const isWaiting = open && this.cannotOpen();
       untracked(() => {
-        if (open === this.knownOpen) return;
+        if (isWaiting || open === this.knownOpen) return;
         this.knownOpen = open;
         this.send({ type: 'OPEN.SYNC', open });
       });
@@ -465,9 +479,11 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   }
 
   private applyOpen(open: boolean, event: TimePickerEvent): void {
-    this.setOpen(open);
     // The answer to a write from code is not reported.
-    if (event.type !== 'OPEN.SYNC') this.openedChange.emit(open);
+    const isReported = event.type !== 'OPEN.SYNC';
+    if (isReported && !open) this.lock.beforeClose();
+    this.setOpen(open);
+    if (isReported) this.openedChange.emit(open);
   }
 
   private setOpen(open: boolean): void {

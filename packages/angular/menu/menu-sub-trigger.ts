@@ -117,7 +117,7 @@ export class CckMenuSubTrigger {
     getMenuSubTriggerProps(
       this.parent._state(),
       this.entry(),
-      { id: this.sub._id, open: this.sub.open(), mounted: this.sub._mounted(), triggerId: this.id() },
+      { id: this.sub._id, open: this.sub._isOpen(), mounted: this.sub._mounted(), triggerId: this.id() },
       (event) => {
         this.send(event);
       },
