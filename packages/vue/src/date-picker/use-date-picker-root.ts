@@ -203,12 +203,12 @@ export function useDatePickerRoot(
     fields.start?.reset();
     fields.end?.reset();
   };
-  // The popup is a part of the picker.
-  watchTouchedReset(
-    () => props.touched,
-    () => open.value || live.element.value?.matches(':focus-within') === true,
-    showValue,
-  );
+  // The popup is a part of the picker. In a window without the focus the user is in no field.
+  const isVisited = (): boolean => {
+    const root = live.element.value;
+    return open.value || (root?.matches(':focus-within') === true && root.ownerDocument.hasFocus());
+  };
+  watchTouchedReset(() => props.touched, isVisited, showValue);
   const reset = (): void => {
     tracked.clear();
     participation.clearSubmitted();

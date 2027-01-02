@@ -362,7 +362,7 @@ watch(
   { flush: 'sync' },
 );
 
-watch([model, text], () => {
+watch(model, () => {
   blockedMessage.value = null;
 });
 watchFormReset(props, focused, localText);
