@@ -143,12 +143,17 @@ function AccordionRootImpl({
     latest.current = { machineState, setValue, getTrigger, multiple };
   });
 
+  // A change that the parent refuses renders nothing. This render then brings `latest` back to the value it keeps.
+  const [, renderAgain] = useState({});
   const dispatch = useCallback((event: AccordionEvent): void => {
     const state = latest.current;
     const result = transitionAccordion(state.machineState, event);
     if (result.value !== undefined) {
       const next: OpenValue = state.multiple ? result.value : (result.value[0] ?? '');
+      // Before the report: a second event before the next render starts from this value.
+      latest.current = { ...state, machineState: { ...state.machineState, value: result.value } };
       state.setValue(next, { reason: 'user', event: 'event' in event ? event.event : null });
+      renderAgain({});
     }
     if (result.focus !== undefined) state.getTrigger(result.focus)?.focus();
   }, []);
