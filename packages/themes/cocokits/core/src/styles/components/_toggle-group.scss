@@ -177,6 +177,17 @@
     }
   }
 
+  // An invalid group: the border of the box, or of each Toggle of a joined group, takes the danger color, as the border of
+  // an invalid field. The base sets `data-invalid` only once the error shows. A pressed Toggle keeps its fill.
+  .cck-toggle-group:where([data-invalid]:not([data-disabled])) {
+    border-color: var(--cck-toggle-group-invalid-border-color);
+  }
+
+  .cck-toggle-group[data-variant='joined']:where([data-invalid]:not([data-disabled]))
+    > .cck-toggle:where(:not([data-pressed])) {
+    border-color: var(--cck-toggle-group-invalid-border-color);
+  }
+
   @media (forced-colors: active) {
     .cck-toggle-group {
       border-color: ButtonText;

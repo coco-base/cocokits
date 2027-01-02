@@ -100,9 +100,9 @@ export function warnChipCount(values: number, chips: number): boolean {
 export function warnWithoutName(input: HTMLElement, inField: boolean): void {
   if ((typeof ngDevMode !== 'undefined' && !ngDevMode) || hasAccessibleName(input)) return;
   const fix = inField
-    ? 'Add a <label cckLabel> with text to the FormField, or an aria-label or an aria-labelledby that points to an element with text.'
+    ? 'Add a <label cckLabel> with text to the form field, or an aria-label or an aria-labelledby that points to an element with text.'
     : 'Add an aria-label or an aria-labelledby that points to an element with text.';
-  console.warn(`CocoKits: a Chip list${inField ? ' in a FormField' : ''} has no accessible name. ${fix}`);
+  console.warn(`CocoKits: a Chip list${inField ? ' in a form field' : ''} has no accessible name. ${fix}`);
 }
 
 /** Adds each piece by the add rule, in order, until the list is full; the same list when nothing was added. */

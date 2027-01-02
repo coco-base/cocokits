@@ -174,7 +174,7 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
     (trigger) => {
       if (!hasAccessibleName(trigger)) {
         console.warn(
-          'CocoKits: a Select has no accessible name. Add a <label cckLabel> with text to its FormField, ' +
+          'CocoKits: a Select has no accessible name. Add a <label cckLabel> with text to its form field, ' +
             'or an aria-label, or an aria-labelledby that points to an element with text, to the <cck-select>.',
         );
       }

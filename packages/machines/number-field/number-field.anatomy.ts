@@ -20,7 +20,7 @@ export const numberFieldAnatomy: Anatomy<
     input: {
       name: 'Input',
       description:
-        'The text input that shows the number in the format of the locale. The control of a FormField and the only tab stop. The element is always an `input`.',
+        'The text input that shows the number in the format of the locale. The control of a form field and the only tab stop. The element is always an `input`.',
     },
     increment: {
       name: 'Increment',

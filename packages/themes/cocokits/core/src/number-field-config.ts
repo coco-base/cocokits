@@ -20,7 +20,7 @@ export const numberFieldOptions: NumberFieldOptions = {
   size: rootSize(
     numberFieldSizeModes,
     numberFieldSizeDefaultMode,
-    'Height, padding and size of the stepper icons; inside a FormField it takes the size of the field.',
+    'Height, padding and size of the stepper icons; inside a form field it takes the size of the field.',
   ),
   stepperLayout: {
     attrName: 'stepper-layout',

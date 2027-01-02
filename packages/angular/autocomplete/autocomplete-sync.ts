@@ -111,7 +111,7 @@ export function warnWithoutName(element: HTMLElement): void {
     (input) => {
       if (hasAccessibleName(input)) return;
       console.warn(
-        'CocoKits: an Autocomplete has no accessible name. Add a <label cckLabel> with text to its FormField, ' +
+        'CocoKits: an Autocomplete has no accessible name. Add a <label cckLabel> with text to its form field, ' +
           'or an aria-label, or an aria-labelledby that points to an element with text, to the input.',
       );
     },

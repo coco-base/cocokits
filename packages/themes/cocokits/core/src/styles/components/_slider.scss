@@ -249,8 +249,13 @@ $editable: ':where(:not([data-disabled], [data-readonly], :has(#{$input}:disable
     background-color: state.layer(var(--_fill), var(--_ink), var(--cck-slider-active-mix));
   }
 
-  // Invalid changes the color of the thumb border and the range.
+  // Invalid changes the color of the thumb border and the range. At the lowest value there is no range, so a line in
+  // the same color goes around the whole track, as the border of an invalid field.
   #{$root}#{$invalid} {
+    #{$track} {
+      outline: var(--cck-slider-thumb-border-width) solid var(--cck-slider-invalid-color);
+    }
+
     #{$thumb} {
       border-color: var(--cck-slider-invalid-color);
     }

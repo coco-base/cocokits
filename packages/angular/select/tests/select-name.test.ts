@@ -7,7 +7,7 @@ import { stubOverlayApis } from './overlay-stubs';
 
 const imports = [...CckSelectImports, ...CckFormFieldImports, ...CckLabelImports];
 const TEXT =
-  'CocoKits: a Select has no accessible name. Add a <label cckLabel> with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text, to the <cck-select>.';
+  'CocoKits: a Select has no accessible name. Add a <label cckLabel> with text to its form field, or an aria-label, or an aria-labelledby that points to an element with text, to the <cck-select>.';
 const option = '<cck-select-option value="a">A</cck-select-option>';
 
 describe('the accessible name warning of a Select', () => {

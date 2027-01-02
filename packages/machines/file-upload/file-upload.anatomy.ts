@@ -15,7 +15,7 @@ export const fileUploadAnatomy: Anatomy<
     root: {
       name: 'Root',
       description:
-        'The `group`. It holds the value (a list of files), checks every incoming file against `accept`, `maxSize` and `maxFiles`, and renders the form facts as `data-*`. A Label inside a FormField, `aria-label` or `aria-labelledby` names it.',
+        'The `group`. It holds the value (a list of files), checks every incoming file against `accept`, `maxSize` and `maxFiles`, and renders the form facts as `data-*`. A Label inside a form field, `aria-label` or `aria-labelledby` names it.',
     },
     input: {
       name: 'Input',

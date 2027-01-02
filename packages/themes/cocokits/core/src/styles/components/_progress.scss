@@ -128,6 +128,11 @@ $wait: '[data-indeterminate]';
     display: none;
   }
 
+  // A ring without a text of its own stands on the middle of the capitals of the line of text it is in.
+  .cck-progress[data-shape='circle']:not(:has(> #{$label})):not(:has(> #{$value})) {
+    vertical-align: calc((1cap - var(--cck-progress-circle-size)) / 2);
+  }
+
   .cck-progress__track#{$ring} {
     --_ring: calc(100% - var(--cck-progress-ring-thickness));
 

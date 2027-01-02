@@ -8,13 +8,24 @@
 // the `thead`, and take the fill of their row (`inherit`) so the rows behind them never show through.
 // Paths below the root, so a rule reads `.cck-table[data-x] > …` and never matches a Table inside a detail cell.
 $header-cells: '> .cck-table__header > .cck-table__header-row > .cck-table__header-cell';
+// A plain cell in a header row (the filters of a column) has the box of a header cell, and it does not stick.
+$header-plain-cells: '> .cck-table__header > .cck-table__header-row > .cck-table__cell';
 $footer-cells: '> .cck-table__footer > .cck-table__footer-row > .cck-table__footer-cell';
 $row: '> .cck-table__body > .cck-table__row';
 $row-cells: ('#{$row} > .cck-table__row-header-cell', '#{$row} > .cck-table__cell');
 $detail-cells: '> .cck-table__body > .cck-table__detail-row > .cck-table__detail-cell';
 $empty-cells: '> .cck-table__body > .cck-table__empty-row > .cck-table__empty-cell';
 $body-cells: join(join($row-cells, $detail-cells, comma), $empty-cells, comma);
-$all-cells: join(join($header-cells, $body-cells, comma), $footer-cells, comma);
+// The plain cells of both are one selector, so they get their box once.
+$plain-cells: '> :is(.cck-table__header, .cck-table__body) > :is(.cck-table__header-row, .cck-table__row) > .cck-table__cell';
+$all-cells: (
+  $header-cells,
+  '#{$row} > .cck-table__row-header-cell',
+  $plain-cells,
+  $detail-cells,
+  $empty-cells,
+  $footer-cells
+);
 $row-groups: ('> .cck-table__header > .cck-table__header-row', $row, '> .cck-table__footer > .cck-table__footer-row');
 // A Button or an Icon button rendered as a trigger keeps its own look: the trigger rules skip it. The indicator and
 // the icon inside are the Table's own, so their rules name the trigger without the exception.
@@ -108,7 +119,7 @@ $own-disabled-expand-trigger: '#{$row}:not([data-disabled]) > :is(.cck-table__ro
   }
 
   // Header: the fill and the text of a label, a divider below.
-  #{scope('', $header-cells)} {
+  #{scope('', ($header-cells, $header-plain-cells))} {
     background-color: band(var(--cck-table-header-bg));
     color: var(--cck-table-header-color);
     font-weight: var(--cck-table-header-font-weight);
@@ -130,8 +141,10 @@ $own-disabled-expand-trigger: '#{$row}:not([data-disabled]) > :is(.cck-table__ro
     color: var(--cck-table-text-color);
   }
 
+  // The divider of a row is above it, so a cell that spans several rows draws none at its end. The first row has none:
+  // the header or the box has its own line there.
   #{scope('', $body-cells)} {
-    border-block-end: var(--cck-table-border-width) solid var(--_divider);
+    border-block-start: var(--cck-table-border-width) solid var(--_divider);
     color: inherit;
     font-weight: var(--cck-table-cell-font-weight);
   }
@@ -140,10 +153,8 @@ $own-disabled-expand-trigger: '#{$row}:not([data-disabled]) > :is(.cck-table__ro
     font-weight: var(--cck-table-row-header-font-weight);
   }
 
-  // No divider under the last row of the last body: the box has its own border, and a footer draws its own divider
-  // above. A last row whose detail row is collapsed counts as the last row.
-  #{scope('', ('> .cck-table__body:last-of-type > :last-child > *', '> .cck-table__body:last-of-type > .cck-table__row:has(+ .cck-table__detail-row[hidden]:last-child) > *'))} {
-    border-block-end: 0;
+  #{scope('', '> .cck-table__body:first-of-type > :first-child > *')} {
+    border-block-start: 0;
   }
 
   #{scope('', $footer-cells)} {
@@ -208,9 +219,10 @@ $own-disabled-expand-trigger: '#{$row}:not([data-disabled]) > :is(.cck-table__ro
     color: var(--cck-table-selected-color);
   }
 
-  // The divider under a selected row and under the row before it takes the brand edge.
-  #{scope('', ($row + '[data-selected] > *', $row + ':has(+ .cck-table__row[data-selected]) > *'))} {
-    border-block-end-color: var(--cck-table-selected-border-color);
+  // The divider above a selected row and the one below it take the brand edge. A collapsed detail row shows no divider,
+  // so the one below is then that of the next row. Below the last row of a body it is that of the first row of the next.
+  #{scope('', ($row + '[data-selected] > *', $row + '[data-selected] + * > *', $row + '[data-selected] + .cck-table__detail-row[hidden] + * > *', '> .cck-table__body:has(> .cck-table__row[data-selected]:last-child, > .cck-table__row[data-selected] + .cck-table__detail-row[hidden]:last-child) + .cck-table__body > :first-child > *'))} {
+    border-block-start-color: var(--cck-table-selected-border-color);
   }
 
   #{scope('[data-hover-effect]', $row, '[data-selected]:not([data-disabled]):hover')} {

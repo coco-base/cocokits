@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cocokitsThemeConfig, optionParents } from '../src/index';
 import {
+  declarationsInList,
   declarationsOf,
   declarationsOfAll,
   outsideReducedMotion,
@@ -40,6 +41,20 @@ describe('time-picker theme: trigger, list and options', () => {
       triggerIcon: 'clock',
       optionIndicator: 'check',
     });
+  });
+
+  it('colors the empty segments and their separators as a placeholder, a stronger one on the read-only fill', () => {
+    const literal = '> .cck-time-picker__segment:where([data-type=literal])';
+    const placeholder = 'color: var(--cck-time-picker-placeholder-color)';
+    const readonly = 'color: var(--cck-time-picker-readonly-placeholder-color)';
+    expect(
+      declarationsInList(css, `:where(.cck-time-picker:not([data-filled]) > .cck-time-picker__field) ${literal}`),
+    ).toContain(placeholder);
+    for (const selector of [
+      ':where(.cck-time-picker[data-readonly]) .cck-time-picker__segment:where([data-placeholder])',
+      `:where(.cck-time-picker[data-readonly]:not([data-filled]) > .cck-time-picker__field) ${literal}`,
+    ])
+      expect(declarationsInList(css, selector), selector).toContain(readonly);
   });
 
   it('draws the trigger as a quiet round button of at least 24 by 24 px', () => {
@@ -92,6 +107,9 @@ describe('time-picker theme: trigger, list and options', () => {
     // Wide enough for the longest time; a longer text of the author wraps, so it never leaves a phone.
     expect(declarationsOfAll(css, '.cck-time-picker__option-content')).toContain('min-inline-size: 11ch');
     expect(declarationsOfAll(css, '.cck-time-picker__option')).not.toContain('white-space');
+    expect(declarationsOf(css, '.cck-time-picker__content')).toContain(
+      'scroll-padding-block: var(--cck-time-picker-content-padding)',
+    );
     expect(declarationsOf(css, '.cck-time-picker__content')).toContain(
       'max-block-size: min(var(--cck-time-picker-content-max-height, 220px)',
     );

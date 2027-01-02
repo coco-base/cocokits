@@ -34,7 +34,7 @@ export function warnWithoutName(root: DatePickerRootProps, inField: boolean): vo
   if (typeof ngDevMode !== 'undefined' && !ngDevMode) return;
   if (root['aria-label'] || root['aria-labelledby']) return;
   const fix = inField
-    ? 'Add a <label cckLabel> with text to the FormField, or an aria-label or an aria-labelledby that points to an element with text.'
+    ? 'Add a <label cckLabel> with text to the form field, or an aria-label or an aria-labelledby that points to an element with text.'
     : 'Add an aria-label or an aria-labelledby that points to an element with text.';
   console.warn(`CocoKits: a ${datePickerAnatomy.classes.root} has no accessible name. ${fix}`);
 }

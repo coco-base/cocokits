@@ -1,8 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, type DebugElement } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { CckCollapsible, CckCollapsibleImports } from '../index';
+import { CckCollapsible, CckCollapsibleContent, CckCollapsibleImports } from '../index';
 import { must } from './queries';
 
 const imports = [...CckCollapsibleImports];
@@ -242,6 +243,22 @@ describe('Collapsible presence and size', () => {
     await fixture.whenStable();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(content().hidden).toBe(true);
+  });
+});
+
+describe('Collapsible opened and closed before a render', () => {
+  it('hides the content again, also when the open state was read between', async () => {
+    const { fixture, debugElement } = await mount(basic());
+    // The instance reads its open state for the props of the content, as a render of a parent alone does.
+    const instance = must(debugElement.query(By.directive(CckCollapsibleContent)) as DebugElement | null)
+      .componentInstance as unknown as { props: () => { hidden?: boolean } };
+    trigger().click();
+    expect(instance.props().hidden).not.toBe(true);
+    trigger().click();
+    await fixture.whenStable();
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    expect(content().hidden).toBe(true);
+    expect(content().textContent.trim()).toBe('');
   });
 });
 

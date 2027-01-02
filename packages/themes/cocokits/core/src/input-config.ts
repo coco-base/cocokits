@@ -12,6 +12,6 @@ export const inputOptions: InputOptions = {
   size: rootSize(
     inputSizeModes,
     inputSizeDefaultMode,
-    'Height and padding; inside a FormField it takes the size of the field.',
+    'Height and padding; inside a form field it takes the size of the field.',
   ),
 };

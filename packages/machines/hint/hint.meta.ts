@@ -6,5 +6,5 @@ export const hintMeta: ComponentMeta<'root'> = {
   roles: { root: null },
   keyboard: [],
   defaultElements: { root: 'div' },
-  form: 'None: inside a FormField the control lists the hint id in `aria-describedby`; outside one the author links it by hand.',
+  form: 'None: inside a form field the control lists the hint id in `aria-describedby`; outside one the author links it by hand.',
 };

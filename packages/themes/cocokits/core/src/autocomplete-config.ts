@@ -24,7 +24,7 @@ export const autocompleteOptions: AutocompleteOptions = {
     values: autocompleteInputSizeModes,
     default: autocompleteInputSizeDefaultMode,
     partNames: ['input'],
-    description: 'Height and padding of the input; inside a FormField it takes the size of the field.',
+    description: 'Height and padding of the input; inside a form field it takes the size of the field.',
   },
   indicator: {
     attrName: 'indicator',

@@ -388,7 +388,10 @@ export class CckAccordionItem implements CckAccordionItemRegistration {
     if (open) {
       this.presence.setOpen(true);
       if (content && measure) writeContentSize(content, accordionContentSizeVariables);
-    } else if (this.shown()) {
+    } else if (this.presence.state() === 'unmounted') {
+      // Opened and closed since the last render: the content was never on screen, so there is no exit to wait for.
+      this.shown.set(false);
+    } else {
       if (content) {
         writeContentSize(content, accordionContentSizeVariables);
         this.refocus(content);

@@ -123,6 +123,18 @@ describe('createPresence', () => {
     expect(states).toEqual(['mounted', 'exiting', 'mounted']);
   });
 
+  it('ends the exit when it is told to close again during the exit', async () => {
+    const animation = deferred();
+    const { presence, states } = setup(() => [animation]);
+    presence.setOpen(true);
+    presence.setOpen(false);
+    presence.setOpen(false);
+    expect(presence.state()).toBe('exiting');
+    animation.finish();
+    await settle();
+    expect(states).toEqual(['mounted', 'exiting', 'unmounted']);
+  });
+
   it('does nothing when closing while unmounted', () => {
     const onStateChange = vi.fn();
     const presence = createPresence({ getElement: () => null, onStateChange });

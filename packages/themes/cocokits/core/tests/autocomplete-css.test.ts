@@ -103,6 +103,7 @@ describe('autocomplete output', () => {
   it('includes the list rules of the option list for the autocomplete block', () => {
     const content = declarationsOf(css, '.cck-autocomplete__content') ?? '';
     expect(content).toContain('--side-offset: var(--cck-autocomplete-content-side-offset)');
+    expect(content).toContain('scroll-padding-block: var(--cck-autocomplete-content-padding)');
     expect(content).toContain(
       'max-block-size: min(var(--cck-autocomplete-content-max-height, 220px), var(--available-height, 100vh))',
     );

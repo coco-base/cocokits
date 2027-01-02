@@ -372,7 +372,7 @@ export class CckSlider extends CckFormControlBase {
         if (this._parts().count === 1 && !hasAccessibleName(element)) {
           this.report(
             'warning',
-            'CocoKits: a Slider has no accessible name. Add a <label cckLabel> with text to the FormField, or an aria-label, a title, an aria-labelledby that points to an element with text.',
+            'CocoKits: a Slider has no accessible name. Add a <label cckLabel> with text to the form field, or an aria-label, a title, an aria-labelledby that points to an element with text.',
           );
         }
       },

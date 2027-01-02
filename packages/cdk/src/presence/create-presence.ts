@@ -93,8 +93,9 @@ export function createPresence(options: PresenceOptions): Presence {
   return {
     setOpen(open) {
       if (destroyed) return;
-      generation += 1;
       if (open) {
+        // A running exit no longer counts.
+        generation += 1;
         change('mounted');
       } else if (state === 'mounted') {
         change('exiting');

@@ -102,8 +102,8 @@ const CASES: Case[] = [
   field(
     'time-picker',
     'Time Picker',
-    '.cck-time-picker:where(:not([data-filled])) > .cck-time-picker__field > .cck-time-picker__segment:where([data-type=literal])',
-    '.cck-time-picker:where([data-readonly]):where(:not([data-filled])) > .cck-time-picker__field > .cck-time-picker__segment:where([data-type=literal])',
+    ':where(.cck-time-picker:not([data-filled]) > .cck-time-picker__field) > .cck-time-picker__segment:where([data-type=literal])',
+    ':where(.cck-time-picker[data-readonly]:not([data-filled]) > .cck-time-picker__field) > .cck-time-picker__segment:where([data-type=literal])',
     'separator of an empty time',
   ),
   affix('prefix'),

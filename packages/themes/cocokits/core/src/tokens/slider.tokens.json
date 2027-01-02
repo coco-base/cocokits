@@ -42,7 +42,7 @@
         { "name": "value-font-weight", "type": "number", "unit": "unitless", "valuesByMode": { "Default": "{Core / Typography#font-weight/regular}" } },
         { "name": "value-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#text/2}" } },
         { "name": "mark-size", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Core / Size#size-2}" } },
-        { "name": "mark-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#on-surface/3}" } },
+        { "name": "mark-color", "type": "color", "valuesByMode": { "Default": "{Theme / Color#on-surface/4}" } },
         { "name": "mark-in-range-color", "type": "color", "valuesByMode": { "Default": "{Theme / Active Color#on-color}" } },
         { "name": "mark-label-gap", "type": "number", "unit": "px", "valuesByMode": { "Default": "{Theme / Spacing#spacing-2}" } },
         { "name": "mark-label-font-family", "type": "string", "valuesByMode": { "Default": "{Theme / Typography#text-xs/font-family}" } },

@@ -49,7 +49,9 @@
     margin-inline-end: auto;
   }
 
+  // The controls are one row: where the room is too small only the pages wrap, centred between the buttons.
   .cck-paginator__controls {
+    min-inline-size: 0;
     margin-inline-start: auto;
   }
 
@@ -58,8 +60,13 @@
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: var(--cck-paginator-gap);
+  }
+
+  .cck-paginator__list {
+    flex-wrap: wrap;
+    justify-content: center;
+    min-inline-size: 0;
   }
 
   .cck-paginator__first,

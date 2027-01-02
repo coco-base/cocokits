@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  declarationsInList,
   declarationsOf,
   declarationsOfAll,
   read,
@@ -38,6 +39,25 @@ describe('date-picker theme: the parts of the picker', () => {
     const rule = declarationsOf(css, '.cck-date-picker__field:not(:has(~ .cck-date-picker__field))');
     expect(rule).toContain('margin-inline-end: var(--cck-date-picker-trigger-gap)');
     expect(token('trigger-gap')).toBe(ref('spacing-4'));
+  });
+
+  it('colors the separators of a field with an empty segment as its placeholders, each field of a range by itself', () => {
+    expect(
+      declarationsOf(
+        css,
+        ':where(.cck-date-picker__field:has(> .cck-date-picker__segment[data-placeholder])) > .cck-date-picker__segment:where([data-type=literal])',
+      ),
+    ).toContain('color: var(--cck-date-picker-placeholder-color)');
+  });
+
+  it('gives the empty segments and their separators the stronger placeholder on the read-only fill', () => {
+    for (const selector of [
+      ':where(.cck-date-picker[data-readonly]) .cck-date-picker__segment:where([data-placeholder])',
+      ':where(.cck-date-picker[data-readonly] .cck-date-picker__field:has(> .cck-date-picker__segment[data-placeholder])) > .cck-date-picker__segment:where([data-type=literal])',
+    ])
+      expect(declarationsInList(css, selector), selector).toContain(
+        'color: var(--cck-date-picker-readonly-placeholder-color)',
+      );
   });
 
   it('draws the focused segment without the backplate in forced colors, so its text shows', () => {

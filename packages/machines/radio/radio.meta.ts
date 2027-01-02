@@ -46,5 +46,5 @@ export const radioMeta: ComponentMeta<
   },
   form:
     'Native: the input is the form control. Radios with the same `name` form a native group; FormData holds ' +
-    '`name=on` (or the value) for the checked one. No hidden input and no FormField contract.',
+    '`name=on` (or the value) for the checked one. No hidden input and no part in a form field.',
 };

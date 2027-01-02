@@ -26,6 +26,8 @@
     overflow: auto;
     transform-origin: var(--transform-origin);
     padding: var(--cck-#{$block}-content-padding);
+    // A row that is scrolled into view keeps the space of the list, above and below.
+    scroll-padding-block: var(--cck-#{$block}-content-padding);
     border: var(--cck-#{$block}-content-border-width) solid var(--cck-#{$block}-content-border-color);
     border-radius: var(--cck-#{$block}-content-radius);
     background-color: var(--cck-#{$block}-content-bg);

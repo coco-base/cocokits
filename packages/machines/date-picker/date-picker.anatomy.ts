@@ -16,7 +16,7 @@ export const datePickerAnatomy: Anatomy<
     root: {
       name: 'Root',
       description:
-        'The `group`. It holds the fields, the separator, the trigger and the hidden form inputs, and renders the facts of the picker as `data-*`. It is the box when the picker stands alone; inside a FormField the field wrapper is the box.',
+        'The `group`. It holds the fields, the separator, the trigger and the hidden form inputs, and renders the facts of the picker as `data-*`. It is the box when the picker stands alone; inside a form field the field wrapper is the box.',
     },
     field: {
       name: 'Field',

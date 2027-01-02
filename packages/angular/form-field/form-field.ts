@@ -289,7 +289,7 @@ export class CckFormField {
       this.controlElement = element;
     } else if (typeof ngDevMode === 'undefined' || ngDevMode) {
       console.warn(
-        'CocoKits: a FormField holds one control. This control gets no generated id and no description from the field, and its state does not reach the field. Use a second FormField.',
+        'CocoKits: a form field holds one control. This control gets no generated id and no description from the field, and its state does not reach the field. Use a second form field.',
       );
     }
     inject(DestroyRef).onDestroy(() => {

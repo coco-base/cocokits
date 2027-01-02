@@ -170,14 +170,42 @@ describe('table colors and look', () => {
     expect(selected).toContain('background-color: var(--cck-table-selected-bg)');
     expect(selected).toContain('color: var(--cck-table-selected-color)');
     const dividers =
-      /([^{}]*)\{\s*border-block-end-color: var\(--cck-table-selected-border-color\)/.exec(css)?.[1] ?? '';
+      /([^{}]*)\{\s*border-block-start-color: var\(--cck-table-selected-border-color\)/.exec(css)?.[1] ?? '';
     expect(dividers).toContain(`${bodyRow}[data-selected] > *`);
-    expect(dividers).toContain(`${bodyRow}:has(+ .cck-table__row[data-selected]) > *`);
+    expect(dividers).toContain(`${bodyRow}[data-selected] + * > *`);
+    expect(dividers).toContain(`${bodyRow}[data-selected] + .cck-table__detail-row[hidden] + * > *`);
+    // The last row of a body: the line below it belongs to the next body.
+    expect(dividers).toContain(
+      `${root} > .cck-table__body:has(> .cck-table__row[data-selected]:last-child, > .cck-table__row[data-selected] + .cck-table__detail-row[hidden]:last-child) + .cck-table__body > :first-child > *`,
+    );
     expect(
       rule(`${root}[data-hover-effect] > .cck-table__body > .cck-table__row[data-selected]:not([data-disabled]):hover`),
     ).toContain(
       'color-mix(in srgb, var(--cck-table-selected-bg), var(--cck-table-text-color) var(--cck-table-trigger-hover-mix))',
     );
+  });
+
+  it('draws the divider of a body row above it, so a cell with a rowspan ends without one, and none above the first', () => {
+    const line = 'border-block-start: var(--cck-table-border-width) solid var(--_divider)';
+    for (const part of [
+      'row > .cck-table__cell',
+      'row > .cck-table__row-header-cell',
+      'detail-row > .cck-table__detail-cell',
+    ])
+      expect(all(`${root} > .cck-table__body > .cck-table__${part}`), part).toContain(line);
+    expect(all(`${bodyRow} > .cck-table__cell`)).not.toContain('border-block-end: var');
+    expect(rule(`${root} > .cck-table__body:first-of-type > :first-child > *`)).toContain('border-block-start: 0');
+  });
+
+  it('gives a plain cell in a header row the box of a header cell', () => {
+    const plain = all(`${root} > .cck-table__header > .cck-table__header-row > .cck-table__cell`);
+    const box = all(
+      `${root} > :is(.cck-table__header, .cck-table__body) > :is(.cck-table__header-row, .cck-table__row) > .cck-table__cell`,
+    );
+    expect(box).toContain('padding-block: var(--cck-table-cell-padding-block)');
+    expect(box).toContain('padding-inline: var(--cck-table-cell-padding-inline)');
+    expect(plain).toContain(`background-color: ${band('header-bg')}`);
+    expect(plain).toContain('border-block-end: var(--cck-table-border-width) solid');
   });
 
   it('fills a sorted header cell', () => {

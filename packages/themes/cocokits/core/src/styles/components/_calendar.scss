@@ -132,9 +132,12 @@
   }
 
   .cck-calendar__view-trigger:not(.cck-button, .cck-icon-button) {
-    // The view button shrinks so a wrapped heading keeps the next button inside the root.
+    // The view button shrinks so a wrapped heading keeps the next button inside the root. Its heading and icon are one
+    // line of text: a heading that wraps has lines of about the same length, and the icon follows its last word.
+    display: inline-block;
     flex: 0 1 auto;
-    gap: var(--cck-calendar-view-gap);
+    text-align: center;
+    text-wrap: balance;
     min-inline-size: 0;
     min-block-size: var(--cck-calendar-view-height);
     padding-block: 0;
@@ -166,9 +169,10 @@
   .cck-calendar__view-trigger-icon {
     box-sizing: border-box;
     display: inline-flex;
-    flex: none;
     align-items: center;
     justify-content: center;
+    margin-inline-start: var(--cck-calendar-view-gap);
+    vertical-align: middle;
     font-size: var(--cck-calendar-nav-icon-size);
 
     // An author rule beats the user-agent [hidden] rule, so the theme restates it.

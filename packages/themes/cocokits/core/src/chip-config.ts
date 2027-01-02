@@ -30,6 +30,6 @@ export const chipListOptions: ChipListOptions = {
   size: rootSize(
     chipListSizeModes,
     chipListSizeDefaultMode,
-    'Height of its text box and its row; inside a FormField it takes the size of the field.',
+    'Height of its text box and its row; inside a form field it takes the size of the field.',
   ),
 };

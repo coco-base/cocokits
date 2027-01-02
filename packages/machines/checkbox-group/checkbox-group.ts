@@ -5,7 +5,7 @@ import type { CheckboxGroupParts, CheckboxGroupProps } from './checkbox-group.ty
 
 /** The development warning for a group that nothing names. */
 export const CHECKBOX_GROUP_NAME_WARNING =
-  'CocoKits: a checkbox group has no name. Put it in a FormField with a Label, or give it aria-label or aria-labelledby.';
+  'CocoKits: a checkbox group has no name. Put it in a form field with a Label, or give it aria-label or aria-labelledby.';
 
 /**
  * Adds or removes one value of the group. Pure: it never changes the list it gets.

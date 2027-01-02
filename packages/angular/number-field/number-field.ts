@@ -441,9 +441,9 @@ export class CckNumberField extends CckFormControlBase implements FormValueContr
     if (typeof ngDevMode !== 'undefined' && !ngDevMode) return;
     if (hasAccessibleName(input)) return;
     const fix = this.field
-      ? 'Add a <label cckLabel> with text to the FormField, or an aria-label or an aria-labelledby that points to an element with text.'
+      ? 'Add a <label cckLabel> with text to the form field, or an aria-label or an aria-labelledby that points to an element with text.'
       : 'Add an aria-label or an aria-labelledby that points to an element with text.';
-    console.warn(`CocoKits: a Number field${this.field ? ' in a FormField' : ''} has no accessible name. ${fix}`);
+    console.warn(`CocoKits: a Number field${this.field ? ' in a form field' : ''} has no accessible name. ${fix}`);
   }
 }
 
