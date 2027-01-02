@@ -155,8 +155,12 @@ function dispatch(event: AccordionEvent): void {
       emptied.value = true;
       emitAccordionValue(emit, undefined);
     } else {
+      const value = type.value === 'multiple' ? next : next[0];
+      // The model still holds the value of the item that the user closed, so a write of it emits nothing.
+      const isHeld = emptied.value && Object.is(model.value, value);
       emptied.value = false;
-      model.value = type.value === 'multiple' ? next : next[0]; // emits update:modelValue
+      if (isHeld) emitAccordionValue(emit, value);
+      else model.value = value;
     }
   }
   // Before the content is hidden or removed, so focus is never lost to the body.
