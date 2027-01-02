@@ -1,9 +1,9 @@
 import type { VirtualScroll, VirtualScrollAlign, VirtualScrollOptions, VirtualWindow } from './types';
-import { resolveVirtualWindow } from './window';
+import { resolveAgain, resolveVirtualWindow } from './window';
 
 const DEFAULT_OVERSCAN = 3;
 
-/** The first item visible at the top of the viewport and its distance from the viewport top. */
+/** The visible item that keeps its place, and its distance from the viewport top. */
 interface Anchor {
   readonly key: string | number;
   readonly index: number;
@@ -26,12 +26,22 @@ function sameWindow(a: VirtualWindow, b: VirtualWindow): boolean {
   );
 }
 
-/** The scroll padding of the block axis, in px: the area a sticky header covers. */
+/** Whether an element has no box: it is detached or in a `display: none` tree, and every size of it reads 0. */
+function hasNoBox(element: Element, height: number): boolean {
+  return height === 0 && element.getClientRects().length === 0;
+}
+
+/**
+ * The scroll padding of the block axis, in px: the area a sticky header covers. The computed value keeps a percentage,
+ * which counts from the height of the box.
+ */
 function readScrollPadding(element: HTMLElement): { start: number; end: number } {
   const style = element.ownerDocument.defaultView?.getComputedStyle(element);
   const read = (name: string): number => {
-    const value = Number.parseFloat(style?.getPropertyValue(name) ?? '');
-    return Number.isFinite(value) ? value : 0;
+    const text = style?.getPropertyValue(name) ?? '';
+    const value = Number.parseFloat(text);
+    if (!Number.isFinite(value)) return 0;
+    return text.endsWith('%') ? (value / 100) * element.clientHeight : value;
   };
   return { start: read('scroll-padding-block-start'), end: read('scroll-padding-block-end') };
 }
@@ -41,30 +51,39 @@ function readScrollPadding(element: HTMLElement): { start: number; end: number }
  * steady when sizes or data change. It also scrolls to an index and reports the end of the list.
  *
  * @remarks
- * It loads nothing. The getters are called on every computation and never cached. `itemSize`,
- * `estimatedItemSize`, `overscan` and `initialViewportSize` are read once, so a list that changes one creates a
+ * It loads nothing. The functions in the options are read at each use and never cached. `itemSize`, a number in
+ * `estimatedItemSize`, `overscan` and `initialViewportSize` are read once. A list that changes one of them creates a
  * new instance. The first window is the one {@link resolveVirtualWindow} gives at offset 0 with
  * `initialViewportSize`, so a server render and the first client render agree. Call it after the list is mounted.
  * Call `update()` after every render of the list and `destroy()` when the list goes away. While attached, the module
  * sets `overflow-anchor: none` on the scroll element. An item is measured as its box height, so give items padding
- * or a gap, not a margin.
+ * or a gap, not a margin. A scale transform on the scroll element does not change the sizes. Use one virtual list per
+ * scroll element, because two would correct the same offset.
+ *
+ * While the scroll element has no box (`display: none` or detached), nothing is measured and the scroll place is kept.
+ * The list continues there when it shows again. A test without a layout, such as jsdom, sees the same. The window
+ * is the one for `initialViewportSize` at offset 0, it follows the count and the kept indexes, and `onEndReached` is
+ * not called. Give the element a `clientHeight` in such a test to scroll it.
  *
  * @param options - The scroll element, the count, the item size and the callbacks.
  * @returns The virtual scroll. Call `destroy()` when you are done.
  * @example
  * const box = document.querySelector<HTMLElement>('.box')!;
  * const items = box.querySelector<HTMLElement>('.items')!;
+ * const draw = (rendered: VirtualWindow) => {
+ *   writeVirtualSpace(items, rendered);
+ *   renderRows(rendered.indexes);
+ *   // Later, because the first change comes before `scroll` has its value.
+ *   queueMicrotask(() => scroll.update());
+ * };
  * const scroll = createVirtualScroll({
  *   getScrollElement: () => box,
  *   getItemsElement: () => items,
  *   getCount: () => 10_000,
  *   itemSize: 32,
- *   onWindowChange: (rendered) => {
- *     writeVirtualSpace(items, rendered);
- *     renderRows(rendered.indexes);
- *     scroll.update();
- *   },
+ *   onWindowChange: draw,
  * });
+ * draw(scroll.renderedWindow());
  * // Later, when you are done:
  * scroll.destroy();
  */
@@ -72,10 +91,16 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
   const overscan = options.overscan ?? DEFAULT_OVERSCAN;
   const initialViewportSize = options.initialViewportSize ?? 0;
   const itemSize = options.itemSize;
-  const estimate = options.estimatedItemSize;
-  const estimateOf = (index: number): number => (typeof estimate === 'function' ? estimate(index) : (estimate ?? 0));
+  const firstEstimate = options.estimatedItemSize;
+  const estimateOf = (index: number): number => {
+    const estimate = options.estimatedItemSize;
+    if (typeof estimate === 'function') return estimate(index);
+    return typeof firstEstimate === 'number' ? firstEstimate : 0;
+  };
   const getKey = (index: number): string | number => options.getKey?.(index) ?? index;
   const measured = new Map<string | number, number>();
+  /** The keys of the items that had a box at the last computation. */
+  const rendered = new Set<string | number>();
   const getItemSize = (index: number): number => itemSize ?? measured.get(getKey(index)) ?? estimateOf(index);
 
   const resolve = (scrollOffset: number, viewportSize: number): VirtualWindow =>
@@ -85,7 +110,7 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
       scrollOffset,
       viewportSize,
       overscan,
-      getKeptIndexes: options.getKeptIndexes,
+      getKeptIndexes: (range) => options.getKeptIndexes?.(range) ?? [],
     });
 
   let current = resolve(0, initialViewportSize);
@@ -100,7 +125,13 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
   let pending: PendingAlign | undefined;
   /** The content is shorter than the list until the items of the last window render, which clamps the offset. */
   let clamped = false;
-  let lastCount: number | undefined;
+  /** The scroll element had no box, or there was none, at the last computation. */
+  let hidden = false;
+  /** The offset of the items element inside the scroll element's content, in px. */
+  let itemsOffset = 0;
+  let offsetKnown = false;
+  /** The scale of a CSS transform on the list: client rects have it, scroll offsets and sizes do not. */
+  let scale = 1;
   let reachedCount = -1;
   let reachedKey: string | number | undefined;
 
@@ -110,47 +141,71 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
     return total;
   };
 
-  /** The offset of the items element inside the scroll element's content, in px. */
-  const readItemsOffset = (element: HTMLElement): number => {
+  /**
+   * Reads the scale and the offset of the items element. `offsetHeight` is a whole number, so a difference below 1 px
+   * is no scale. The items element is as long as the list, so its scale stays exact far down the list.
+   */
+  const readGeometry = (element: HTMLElement): void => {
     const items = options.getItemsElement?.();
-    if (!items) return 0;
-    return (
-      items.getBoundingClientRect().top - element.getBoundingClientRect().top - element.clientTop + element.scrollTop
-    );
+    const source = items ?? element;
+    const rect = source.getBoundingClientRect();
+    const height = source.offsetHeight;
+    scale = height > 0 && Math.abs(rect.height - height) >= 1 ? rect.height / height : 1;
+    if (!items) {
+      itemsOffset = 0;
+      offsetKnown = false;
+    } else if (scale > 0 && !hasNoBox(items, rect.height)) {
+      const distance = (rect.top - element.getBoundingClientRect().top) / scale;
+      itemsOffset = distance - element.clientTop + element.scrollTop;
+      // The anchor was taken without the offset. Kept in place, it would scroll away what is above the items.
+      if (!offsetKnown) anchor = undefined;
+      offsetKnown = true;
+    }
   };
 
-  const captureAnchor = (scrollTop: number, itemsOffset: number): void => {
+  /**
+   * Takes the first visible item that is rendered. Another one can change its size when it renders, and that would move
+   * the items below it, which the user sees already. At offset 0 the first item stays, so the list stays at its top.
+   */
+  const captureAnchor = (scrollTop: number, viewport: number): void => {
     const count = options.getCount();
     let top = itemsOffset;
+    anchor = undefined;
     for (let index = 0; index < count; index += 1) {
       const bottom = top + getItemSize(index);
       if (bottom > scrollTop || index === count - 1) {
-        anchor = { key: getKey(index), index, distance: top - scrollTop };
-        return;
+        const key = getKey(index);
+        const steady = scrollTop <= 0 || rendered.has(key);
+        if (steady || !anchor) anchor = { key, index, distance: top - scrollTop };
+        if (steady || bottom >= scrollTop + viewport) return;
       }
       top = bottom;
     }
-    anchor = undefined;
   };
 
-  /** Measures the rendered items; `targetChanged` is true when the target or an item before it changed size. */
-  const measure = (target: PendingAlign | undefined): { targetChanged: boolean } => {
+  /** Measures the rendered items; gives whether the pending target or an item before it changed size. */
+  const measure = (): boolean => {
     let targetChanged = false;
-    if (options.itemSize !== undefined) return { targetChanged };
+    if (options.itemSize !== undefined) return targetChanged;
     const count = options.getCount();
     const items = options.getRenderedItems();
     const targets = new Set<Element>();
+    rendered.clear();
     for (const { element, index } of items) {
       if (!element || index < 0 || index >= count) continue;
       targets.add(element);
-      const size = element.getBoundingClientRect().height;
+      const height = element.getBoundingClientRect().height;
+      // No size to read: the item has no box, or an opening animation starts at scale 0.
+      if (scale === 0 || hasNoBox(element, height)) continue;
+      const size = height / scale;
       const key = getKey(index);
+      rendered.add(key);
       if (measured.get(key) === size) continue;
       measured.set(key, size);
-      if (target && index <= target.index) targetChanged = true;
+      if (pending && index <= pending.index) targetChanged = true;
     }
     syncObserved(targets);
-    return { targetChanged };
+    return targetChanged;
   };
 
   const syncObserved = (targets: ReadonlySet<Element>): void => {
@@ -182,6 +237,20 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
     });
   };
 
+  const onAnimationEnd = (): void => {
+    compute();
+  };
+
+  /**
+   * A transform resizes no box, so nothing tells that a list left scale 0 but the end of its animation. An element
+   * around the list can have the animation, so the document listens.
+   */
+  const awaitScale = (element: HTMLElement, wait: boolean): void => {
+    const change = wait ? 'addEventListener' : 'removeEventListener';
+    for (const type of ['animationend', 'animationcancel', 'transitionend', 'transitioncancel'])
+      element.ownerDocument[change](type, onAnimationEnd, true);
+  };
+
   const attach = (element: HTMLElement | null): void => {
     if (element === scrollElement) return;
     detach();
@@ -203,6 +272,7 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
     const element = scrollElement;
     if (!element) return;
     element.removeEventListener('scroll', onScroll);
+    awaitScale(element, false);
     if (previousOverflowAnchor) element.style.setProperty('overflow-anchor', previousOverflowAnchor);
     else element.style.removeProperty('overflow-anchor');
     resizeObserver?.disconnect();
@@ -225,7 +295,7 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
   };
 
   /** The scroll offset that puts an item where `align` says. */
-  const alignedScrollTop = (element: HTMLElement, itemsOffset: number, target: PendingAlign): number => {
+  const alignedScrollTop = (element: HTMLElement, target: PendingAlign): number => {
     const count = options.getCount();
     const index = target.index;
     const size = getItemSize(index);
@@ -247,24 +317,28 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
     return top + size / 2 - (padding.start + (viewport - padding.start - padding.end) / 2);
   };
 
-  /** Applies the pending alignment again when asked; it ends once the target is measured and nothing moved. */
-  const alignPending = (element: HTMLElement, itemsOffset: number, apply: boolean): void => {
-    if (!pending) return;
-    if (apply) {
-      writeScrollTop(element, alignedScrollTop(element, itemsOffset, pending));
-    } else if (itemSize !== undefined || measured.has(getKey(pending.index))) {
-      pending = undefined;
-    }
+  /**
+   * Whether the element did not take an offset because its content is still too short: the items of the last window are
+   * not rendered yet. An offset past the end of the list is never taken, so it does not count.
+   */
+  const isShort = (element: HTMLElement, wanted: number): boolean => {
+    const end = itemsOffset + offsetOf(options.getCount()) - element.clientHeight;
+    return Math.min(wanted, end) - element.scrollTop > 1;
   };
 
-  /** Puts the anchor back at its distance from the viewport top; returns the offset that does so. */
-  const keepAnchor = (element: HTMLElement, itemsOffset: number): number | undefined => {
-    if (!anchor) return undefined;
-    const at = anchorIndex(anchor, options.getCount());
-    if (at < 0) return undefined;
-    const wanted = itemsOffset + offsetOf(at) - anchor.distance;
-    if (Math.abs(wanted - element.scrollTop) > 0.01) writeScrollTop(element, wanted);
-    return wanted;
+  /**
+   * Applies the pending alignment when asked. It ends once the element took the offset, and with measured sizes once
+   * the target is measured and nothing moved. Returns the offset when the content is still too short for it.
+   */
+  const alignPending = (element: HTMLElement, target: PendingAlign, apply: boolean): number | undefined => {
+    if (apply) {
+      const wanted = alignedScrollTop(element, target);
+      writeScrollTop(element, wanted);
+      if (isShort(element, wanted)) return wanted;
+    }
+    // At scale 0 the offset of the items is not known, so the alignment is applied again at the next scale.
+    if (scale > 0 && (itemSize !== undefined || (!apply && measured.has(getKey(target.index))))) pending = undefined;
+    return undefined;
   };
 
   /**
@@ -272,66 +346,117 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
    * the browser clamps the offset at the next layout. Reading it here makes that layout happen, so the clamp is not
    * taken for a user scroll and the anchor is put back once the items render.
    */
-  const report = (next: VirtualWindow, element: HTMLElement, sameData: boolean): void => {
+  const report = (next: VirtualWindow, element: HTMLElement): void => {
     options.onWindowChange(next);
-    if (destroyed || !sameData || element.scrollTop === lastSeenScrollTop) return;
+    if (element.scrollTop === lastSeenScrollTop) return;
     lastSeenScrollTop = element.scrollTop;
     clamped = true;
   };
 
+  /** The largest offset the element takes. A test without a layout has no content height, and nothing cuts there. */
+  const maxScrollTop = (element: HTMLElement): number => {
+    const max = element.scrollHeight - element.clientHeight;
+    return max < 0 ? Infinity : max;
+  };
+
   /**
-   * Measures the rendered items and corrects the offset for what changed. Returns the offset the anchor needs when
-   * `clampedBefore` and the content is still too short for it.
+   * How far the user scrolled since the last computation. When the content got shorter, the browser cut the offset to
+   * the new end. That part is no user scroll.
+   */
+  const readUserScroll = (element: HTMLElement): number => {
+    const scrollTop = element.scrollTop;
+    const last = lastSeenScrollTop ?? scrollTop;
+    const max = maxScrollTop(element);
+    // The offset can have a fraction and `scrollHeight` has none, so a difference below 1 px does not count.
+    if (last - max < 1) return scrollTop - last;
+    return Math.abs(scrollTop - max) < 1 ? 0 : scrollTop - max;
+  };
+
+  /** Puts the anchor back at its distance from the viewport top, and returns the offset that does so. */
+  const keepAnchor = (element: HTMLElement, top: number, from: Anchor, userScroll: number): number => {
+    const scrollTop = element.scrollTop;
+    const max = maxScrollTop(element);
+    let wanted = top - from.distance;
+    if (userScroll !== 0) {
+      // The items measured now moved the anchor when they rendered, and the user started from that wrong place. So the
+      // place still counts, unless the user jumped to a place above the anchor or to the end of the list.
+      const jumped =
+        Math.min(from.distance, 0) - userScroll >= element.clientHeight || (userScroll > 0 && max - scrollTop < 1);
+      wanted = jumped ? scrollTop : (wanted - max < 1 ? wanted : max) + userScroll;
+    }
+    if (Math.abs(wanted - scrollTop) > 0.01) writeScrollTop(element, wanted);
+    return wanted;
+  };
+
+  /**
+   * Measures the rendered items and corrects the offset for what changed. Returns the offset the list needs when the
+   * content is still too short for it.
    */
   const correctScroll = (
     element: HTMLElement,
-    itemsOffset: number,
-    { userScrolled, forceAlign, clampedBefore }: Record<'userScrolled' | 'forceAlign' | 'clampedBefore', boolean>,
+    count: number,
+    { userScroll, forceAlign }: { userScroll: number; forceAlign: boolean },
   ): number | undefined => {
-    const { targetChanged } = measure(pending);
-    let unreached: number | undefined;
-    if (options.getCount() === 0) {
+    const targetChanged = measure();
+    if (count === 0) {
       if (element.scrollTop !== 0) writeScrollTop(element, 0);
-    } else if (pending) {
-      alignPending(element, itemsOffset, forceAlign || targetChanged);
-    } else if (!userScrolled) {
-      const wanted = keepAnchor(element, itemsOffset);
-      if (clampedBefore && wanted !== undefined && Math.abs(wanted - element.scrollTop) > 1) unreached = wanted;
+      return undefined;
     }
-    if (itemSize !== undefined) pending = undefined;
-    return unreached;
+    if (pending) return alignPending(element, pending, forceAlign || targetChanged || clamped);
+    const at = anchor ? anchorIndex(anchor, count) : -1;
+    if (!anchor || at < 0) return undefined;
+    const wanted = keepAnchor(element, itemsOffset + offsetOf(at), anchor, userScroll);
+    return userScroll === 0 && clamped && isShort(element, wanted) ? wanted : undefined;
   };
 
-  function compute(forceAlign = false): void {
+  /** Stores a window; gives whether it differs from the last one. */
+  const store = (next: VirtualWindow): boolean => {
+    if (sameWindow(current, next)) return false;
+    current = next;
+    return true;
+  };
+
+  /** The browser drops the offset of an element without a box, so it is written back before anything reads it. */
+  const restorePlace = (element: HTMLElement): void => {
+    hidden = false;
+    if (lastSeenScrollTop !== undefined) writeScrollTop(element, lastSeenScrollTop);
+  };
+
+  function compute(scrollAsked = false): void {
     if (destroyed) return;
     const element = options.getScrollElement();
     attach(element);
-    if (!element) return;
-
     const count = options.getCount();
-    const itemsOffset = readItemsOffset(element);
-    const userScrolled = lastSeenScrollTop === undefined || element.scrollTop !== lastSeenScrollTop;
-    if (userScrolled && !forceAlign) pending = undefined;
-    const sameData = count === lastCount;
-    lastCount = count;
-    const unreached = correctScroll(element, itemsOffset, {
-      userScrolled,
-      forceAlign,
-      clampedBefore: clamped && sameData,
-    });
+    if (!element || hasNoBox(element, element.clientHeight)) {
+      // Nothing to measure: the place stays, and only the data changes the window.
+      hidden = true;
+      if (store(resolveAgain(current, count))) options.onWindowChange(current);
+      return;
+    }
+    // Nothing could be read without a box or at scale 0, so a waiting alignment is applied now.
+    const forceAlign = scrollAsked || hidden || scale === 0;
+    if (hidden) restorePlace(element);
+    readGeometry(element);
+    follow(element, count, forceAlign);
+    checkEnd(count);
+  }
+
+  /** Corrects the offset, then works out the window there. */
+  const follow = (element: HTMLElement, count: number, forceAlign: boolean): void => {
+    const userScroll = readUserScroll(element);
+    const targetGone = pending !== undefined && pending.index >= count;
+    if (targetGone || (userScroll !== 0 && !forceAlign)) pending = undefined;
+    const unreached = correctScroll(element, count, { userScroll, forceAlign });
     clamped = unreached !== undefined;
+    awaitScale(element, scale === 0 && pending !== undefined);
 
     const scrollTop = element.scrollTop;
     lastSeenScrollTop = scrollTop;
     // While the items are not rendered the offset cannot be restored yet: the anchor and the window stay.
-    if (unreached === undefined) captureAnchor(scrollTop, itemsOffset);
+    if (unreached === undefined) captureAnchor(scrollTop, element.clientHeight);
     const next = resolve((unreached ?? scrollTop) - itemsOffset, element.clientHeight || initialViewportSize);
-    if (!sameWindow(current, next)) {
-      current = next;
-      report(next, element, sameData);
-    }
-    checkEnd(count);
-  }
+    if (store(next)) report(next, element);
+  };
 
   /** Where the anchor's key sits now: its old index when the key is still there, else a search; -1 when gone. */
   const anchorIndex = (from: Anchor, count: number): number => {
@@ -341,7 +466,7 @@ export function createVirtualScroll(options: VirtualScrollOptions): VirtualScrol
   };
 
   const checkEnd = (count: number): void => {
-    if (count === 0 || current.range.end !== count) return;
+    if (destroyed || count === 0 || current.range.end !== count) return;
     const key = getKey(count - 1);
     if (reachedCount === count && reachedKey === key) return;
     reachedCount = count;

@@ -1,5 +1,5 @@
 export { createVirtualScroll } from './virtual-scroll';
-export { resolveVirtualWindow } from './window';
+export { cutVirtualWindow, resolveVirtualWindow } from './window';
 export { writeVirtualSpace } from './write-virtual-space';
 export type {
   VirtualItemElement,

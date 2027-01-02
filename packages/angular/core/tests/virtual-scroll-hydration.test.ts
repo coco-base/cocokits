@@ -1,4 +1,4 @@
-import { Component, destroyPlatform, provideZonelessChangeDetection, type ApplicationRef } from '@angular/core';
+import { Component, destroyPlatform, input, provideZonelessChangeDetection, type ApplicationRef } from '@angular/core';
 import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -6,23 +6,29 @@ import { injectVirtualScroll } from '../src/index';
 import { must } from './queries';
 
 @Component({
-  selector: 'app-root',
+  selector: 'app-list',
   template: `
     <div class="box">
       @for (index of list.renderedWindow().indexes; track index) {
-        <p class="item">{{ index }}</p>
+        <p class="item">{{ items()[index] }}</p>
       }
     </div>
   `,
 })
-class Root {
+class List {
+  readonly items = input.required<readonly number[]>();
   readonly list = injectVirtualScroll({
     getScrollElement: () => document.querySelector<HTMLElement>('.box'),
-    getCount: () => 1000,
+    getCount: () => this.items().length,
     itemSize: 20,
     overscan: 1,
     initialViewportSize: 100,
   });
+}
+
+@Component({ selector: 'app-root', imports: [List], template: `<app-list [items]="data" />` })
+class Root {
+  readonly data = Array.from({ length: 1000 }, (_, index) => index);
 }
 
 const PAGE = '<html><head></head><body><app-root></app-root></body></html>';

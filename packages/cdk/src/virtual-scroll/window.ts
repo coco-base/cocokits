@@ -1,5 +1,8 @@
 import type { VirtualWindow, VirtualWindowInput } from './types';
 
+/** What each window was worked out from, so that it can be worked out again for another count. */
+const inputs = new WeakMap<VirtualWindow, VirtualWindowInput>();
+
 /** Σ sizes of the items in `[from, to)`. */
 function sizeBetween(getItemSize: (index: number) => number, from: number, to: number): number {
   let total = 0;
@@ -31,6 +34,36 @@ function sizeBetween(getItemSize: (index: number) => number, from: number, to: n
  * // rendered.range is { start: 97, end: 111 }
  */
 export function resolveVirtualWindow(input: VirtualWindowInput): VirtualWindow {
+  const rendered = resolve(input);
+  inputs.set(rendered, input);
+  return rendered;
+}
+
+/** The window of the same place and the same sizes for another count. */
+export function resolveAgain(rendered: VirtualWindow, count: number): VirtualWindow {
+  const input = inputs.get(rendered);
+  return input ? resolveVirtualWindow({ ...input, count }) : rendered;
+}
+
+/**
+ * Gives a window that holds no index the list no longer has. A list that got shorter renders once before the next
+ * `update()`, and that render must not read an item that is gone.
+ *
+ * @remarks
+ * When the list still has every index of the window, it returns the same object.
+ *
+ * @internal
+ * @param rendered - A window of {@link resolveVirtualWindow} or of a virtual scroll.
+ * @param count - The number of items the list has now.
+ * @returns The window to render now.
+ * @example
+ * const safe = cutVirtualWindow(scroll.renderedWindow(), items.length);
+ */
+export function cutVirtualWindow(rendered: VirtualWindow, count: number): VirtualWindow {
+  return rendered.indexes.every((index) => index < count) ? rendered : resolveAgain(rendered, count);
+}
+
+function resolve(input: VirtualWindowInput): VirtualWindow {
   const { count, getItemSize, scrollOffset, viewportSize, overscan, getKeptIndexes } = input;
   if (!(count > 0)) return { indexes: [], range: { start: 0, end: 0 }, spaceBefore: 0, spaceAfter: 0 };
 

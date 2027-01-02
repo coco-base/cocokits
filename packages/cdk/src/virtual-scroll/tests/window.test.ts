@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { resolveVirtualWindow } from '../index';
+import { cutVirtualWindow, resolveVirtualWindow } from '../index';
 import type { VirtualRange, VirtualWindow } from '../index';
 
 const SIZE = 32;
@@ -93,6 +93,47 @@ describe('resolveVirtualWindow', () => {
       expect(rendered.indexes[0]).toBe(96);
       expect(layoutTotal(rendered, fixed)).toBe(10_000 * SIZE);
     });
+  });
+});
+
+describe('cutVirtualWindow', () => {
+  const size = (index: number) => 20 + (index % 3) * 10;
+  const at = (scrollOffset: number, keep: readonly number[] = []) =>
+    resolveVirtualWindow({
+      count: 1000,
+      getItemSize: size,
+      scrollOffset,
+      viewportSize: 240,
+      overscan: 3,
+      getKeptIndexes: () => keep,
+    });
+  const total = (count: number) => Array.from({ length: count }, (_, index) => size(index)).reduce((a, b) => a + b, 0);
+
+  it.each([
+    { name: 'inside the window at the top', scrollOffset: 0, keep: [], count: 3 },
+    { name: 'inside the window further down', scrollOffset: 3000, keep: [5], count: 102 },
+    { name: 'before the window', scrollOffset: 9000, keep: [5], count: 40 },
+    { name: 'before a kept index only', scrollOffset: 0, keep: [500, 900], count: 600 },
+  ])('gives no index the list no longer has, and the spaces fit: a count $name', ({ scrollOffset, keep, count }) => {
+    const rendered = cutVirtualWindow(at(scrollOffset, keep), count);
+    expect(rendered.indexes.length).toBeGreaterThan(0);
+    expect(rendered.indexes.every((index) => index < count)).toBe(true);
+    expect(rendered.range.end).toBeLessThanOrEqual(count);
+    expect(layoutTotal(rendered, size)).toBe(total(count));
+  });
+
+  it('gives an empty window for an empty list', () => {
+    expect(cutVirtualWindow(at(3000), 0)).toEqual({
+      indexes: [],
+      range: { start: 0, end: 0 },
+      spaceBefore: 0,
+      spaceAfter: 0,
+    });
+  });
+
+  it.each([1000, 2000, 500])('gives the same object when the list still has every index, count %s', (count) => {
+    const rendered = at(0);
+    expect(cutVirtualWindow(rendered, count)).toBe(rendered);
   });
 });
 

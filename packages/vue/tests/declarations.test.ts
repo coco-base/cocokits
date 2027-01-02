@@ -10,7 +10,8 @@ const root = resolve(import.meta.dirname, '..');
 const repo = resolve(root, '..', '..');
 const out = mkdtempSync(join(tmpdir(), 'vue-d-ts-'));
 
-beforeAll(emitDeclarations, 120_000);
+// One whole vue-tsc run: about 47 s on a busy laptop, and more while the other packages are tested.
+beforeAll(emitDeclarations, 300_000);
 
 afterAll(() => {
   rmSync(out, { recursive: true, force: true });

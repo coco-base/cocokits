@@ -1,151 +1,262 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createApp, defineComponent, h, nextTick, reactive, ref, type PropType } from 'vue';
-import { resolveVirtualWindow } from '@cocokits/cdk/virtual-scroll';
-import { useVirtualScroll, type UseVirtualScrollOptions, type VirtualScrollBinding } from '../src/index';
+import { nextTick, reactive } from 'vue';
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
+import { createVirtualScroll } from '@cocokits/cdk/virtual-scroll';
+import type { UseVirtualScrollOptions } from '../src/index';
+import { installLayout, VIEWPORT } from './virtual-layout';
+import {
+  cleanup,
+  find,
+  indexesIn,
+  ITEM,
+  itemsOf,
+  lengthOf,
+  must,
+  nextFrame,
+  REAL,
+  render,
+  rowAt,
+  seen,
+  userScroll,
+  windowAt,
+} from './virtual-list';
 
-const VIEWPORT = 100;
-const ITEM = 20;
-let binding: VirtualScrollBinding | undefined;
-
-const List = defineComponent({
-  props: {
-    count: { type: Number, default: 1000 },
-    measured: { type: Boolean, default: false },
-    extra: { type: Object as PropType<Partial<UseVirtualScrollOptions>>, default: undefined },
-  },
-  setup(props) {
-    const box = ref<HTMLElement | null>(null);
-    const items = ref<HTMLElement | null>(null);
-    const common = {
-      getScrollElement: () => box.value,
-      getItemsElement: () => items.value,
-      getCount: () => props.count,
-      overscan: 1,
-      initialViewportSize: VIEWPORT,
-    };
-    const options = props.measured
-      ? {
-          ...common,
-          estimatedItemSize: ITEM,
-          getRenderedItems: () =>
-            Array.from(items.value?.querySelectorAll<HTMLElement>('.item') ?? []).map((element, position) => {
-              const top = (items.value?.getBoundingClientRect().top ?? 0) + position * ITEM;
-              element.getBoundingClientRect = () => ({ top, height: ITEM, bottom: top + ITEM }) as DOMRect;
-              return { element, index: Number(element.dataset['index']) };
-            }),
-        }
-      : { ...common, itemSize: ITEM };
-    const list = useVirtualScroll({
-      ...options,
-      ...(props.extra && { getKeptIndexes: (range) => props.extra?.getKeptIndexes?.(range) ?? [] }),
-    });
-    binding = list;
-    return () =>
-      h('div', { ref: box, class: 'box' }, [
-        h(
-          'div',
-          { ref: items, class: 'items' },
-          list.renderedWindow.value.indexes.map((index) => h('p', { key: index, class: 'item', 'data-index': index })),
-        ),
-      ]);
-  },
-});
-
-interface Mounted {
-  readonly root: HTMLElement;
-  readonly props: { count: number };
-  unmount(): void;
-}
-
-function mount(props: { measured?: boolean; extra?: Partial<UseVirtualScrollOptions> } = {}): Mounted {
-  const state = reactive({ count: 1000, measured: false, ...props });
-  const host = document.createElement('div');
-  document.body.append(host);
-  const app = createApp({ render: () => h(List, { ...state }) });
-  app.mount(host);
-  return {
-    root: host,
-    props: state,
-    unmount: () => {
-      app.unmount();
-      host.remove();
-    },
-  };
-}
-
-const indexes = (root: HTMLElement): number[] =>
-  Array.from(root.querySelectorAll<HTMLElement>('.item')).map((item) => Number(item.dataset['index']));
-
-function geometry(root: HTMLElement): HTMLElement {
-  const box = root.querySelector<HTMLElement>('.box');
-  const items = root.querySelector<HTMLElement>('.items');
-  if (!box || !items) throw new Error('list not rendered');
-  Object.defineProperty(box, 'clientHeight', { get: () => VIEWPORT });
-  items.getBoundingClientRect = () => ({ top: -box.scrollTop }) as DOMRect;
-  box.getBoundingClientRect = () => ({ top: 0 }) as DOMRect;
-  return box;
-}
-
-const expected = (scrollOffset: number, count = 1000): number[] => [
-  ...resolveVirtualWindow({ count, getItemSize: () => ITEM, scrollOffset, viewportSize: VIEWPORT, overscan: 1 })
-    .indexes,
+const kinds = [
+  { kind: 'fixed', measured: false, size: ITEM },
+  { kind: 'measured', measured: true, size: REAL },
 ];
 
+let removeLayout: () => void = () => undefined;
+const useSize = (size: number): void => {
+  removeLayout();
+  removeLayout = installLayout(() => size);
+};
+
+beforeEach(() => {
+  useSize(ITEM);
+});
+
 afterEach(() => {
-  binding = undefined;
+  cleanup();
+  removeLayout();
   vi.restoreAllMocks();
 });
 
+// The cases, their names and their order are the same in the tests of each framework.
 describe('useVirtualScroll', () => {
-  it('renders the window of offset 0 with the initial viewport size', async () => {
-    const view = mount();
-    await nextTick();
-    expect(indexes(view.root)).toEqual(expected(0));
-    expect(binding?.renderedWindow.value.range).toEqual({ start: 0, end: 6 });
-    view.unmount();
+  it('renders the first window', async () => {
+    const { container } = await render();
+    expect(seen.windows[0]).toEqual(windowAt(0));
+    expect(indexesIn(container)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(lengthOf(container)).toBe(1000 * ITEM);
   });
 
-  for (const measured of [false, true]) {
-    it(`follows a scroll to 3200 and to 6400 (${measured ? 'measured' : 'fixed'})`, async () => {
-      const view = mount({ measured });
-      const box = geometry(view.root);
-      for (const offset of [3200, 6400]) {
-        binding?.scrollToIndex(offset / ITEM, 'start');
-        await nextTick();
-        expect(box.scrollTop).toBe(offset);
-        expect(indexes(view.root)).toEqual(expected(offset));
-      }
-      view.unmount();
+  it('follows a scroll to 3200 and to 6400 (fixed)', async () => {
+    const { container } = await render();
+    const box = find(container, '.box');
+    for (const offset of [3200, 6400]) {
+      await userScroll(box, offset);
+      expect(box.scrollTop).toBe(offset);
+      expect(indexesIn(container)).toEqual(windowAt(offset).indexes);
+      expect(lengthOf(container)).toBe(1000 * ITEM);
+    }
+  });
+
+  it('follows a scroll to 3200 and to 6400 (measured)', async () => {
+    useSize(REAL);
+    const { container } = await render({ measured: true });
+    const box = find(container, '.box');
+
+    // Items 0 to 5 were measured before, so item 157 starts at 3200. Item 156 then grows by 10 px above it.
+    await userScroll(box, 3200);
+    expect(box.scrollTop).toBe(3210);
+    expect(indexesIn(container)).toEqual([156, 157, 158, 159, 160, 161]);
+    expect(rowAt(container, 157).getBoundingClientRect().top).toBe(0);
+
+    // Item 313 starts 10 px above 6400, and item 312 grows by 10 px above it.
+    await userScroll(box, 6400);
+    expect(box.scrollTop).toBe(6410);
+    expect(indexesIn(container)).toEqual([312, 313, 314, 315, 316, 317]);
+    expect(rowAt(container, 313).getBoundingClientRect().top).toBe(-10);
+  });
+
+  it('stays at the end when the items are smaller than their estimate', async () => {
+    useSize(10);
+    const { container } = await render({ measured: true });
+    const box = find(container, '.box');
+    seen.binding?.scrollToIndex(999, 'end');
+    await nextTick();
+    expect(rowAt(container, 999).getBoundingClientRect().bottom).toBe(VIEWPORT);
+
+    await userScroll(box, 0);
+    await userScroll(box, box.scrollHeight);
+    expect(rowAt(container, 999).getBoundingClientRect().bottom).toBe(VIEWPORT);
+  });
+
+  it('follows a scroll in a test without a layout', async () => {
+    removeLayout();
+    const { container } = await render();
+    const box = find(container, '.box');
+    Object.defineProperty(box, 'clientHeight', { value: VIEWPORT });
+    await userScroll(box, 3200);
+    expect(box.scrollTop).toBe(3200);
+    expect(indexesIn(container)).toEqual(windowAt(3200).indexes);
+  });
+
+  it('has the default overscan of the cdk', async () => {
+    await render({ extra: { overscan: undefined } });
+    const cdk = createVirtualScroll({
+      getScrollElement: () => null,
+      getCount: () => 1000,
+      itemSize: ITEM,
+      initialViewportSize: VIEWPORT,
+      onWindowChange: () => undefined,
+    });
+    expect(seen.windows[0]).toEqual(cdk.renderedWindow());
+    expect(seen.windows[0]?.range).toEqual({ start: 0, end: 8 });
+    cdk.destroy();
+  });
+
+  it('follows a count that grows, also when the template does not read the count', async () => {
+    const { container, rerender } = await render({ items: itemsOf(50) });
+    const items = reactive(itemsOf(100));
+    await rerender({ items });
+    expect(lengthOf(container)).toBe(100 * ITEM);
+    // The rows read only their own items, so this alone renders nothing.
+    items.push(...itemsOf(50));
+    await nextTick();
+    expect(lengthOf(container)).toBe(150 * ITEM);
+  });
+
+  for (const { kind, measured, size } of kinds) {
+    it(`renders no item that is gone when the count shrinks to 3 (${kind})`, async () => {
+      useSize(size);
+      const { container, rerender } = await render({ measured });
+      await rerender({ measured, items: itemsOf(3, 'New') });
+      expect(find(container, '.items').textContent).toBe('New 0New 1New 2');
+
+      await rerender({ measured });
+      await userScroll(find(container, '.box'), 6400);
+      await rerender({ measured, items: itemsOf(3, 'New') });
+      expect(find(container, '.items').textContent).toBe('New 0New 1New 2');
+      expect(lengthOf(container)).toBe(3 * size);
     });
   }
 
-  it('reads the count on every computation', async () => {
-    const view = mount();
-    view.props.count = 3;
-    await nextTick();
-    await nextTick();
-    expect(indexes(view.root)).toEqual([0, 1, 2]);
-    view.unmount();
+  it('keeps a kept index rendered', async () => {
+    const { container } = await render({ extra: { getKeptIndexes: () => [2] } });
+    await userScroll(find(container, '.box'), 6400);
+    expect(indexesIn(container)).toEqual([2, ...windowAt(6400).indexes]);
+    expect(lengthOf(container)).toBe(1000 * ITEM);
   });
 
-  it('destroys the instance on unmount', async () => {
-    const view = mount();
+  it('keeps the element and the focus of a kept item that leaves the window', async () => {
+    const { container } = await render({ extra: { getKeptIndexes: () => [2] } });
+    const row = rowAt(container, 2);
+    row.focus();
+    seen.binding?.scrollToIndex(500, 'start');
     await nextTick();
-    const box = geometry(view.root);
-    expect(box.style.overflowAnchor).toBe('none');
-    const before = binding;
-    view.unmount();
-    expect(box.style.overflowAnchor).toBe('');
-    box.dispatchEvent(new Event('scroll'));
-    before?.scrollToIndex(500, 'start');
-    expect(box.scrollTop).toBe(0);
+    expect(indexesIn(container)).toEqual([2, ...windowAt(500 * ITEM).indexes]);
+    expect(rowAt(container, 2)).toBe(row);
+    expect(document.activeElement).toBe(row);
   });
 
-  it('keeps the kept index rendered', async () => {
-    const view = mount({ extra: { getKeptIndexes: () => [500] } });
+  it('uses an option that comes later', async () => {
+    const onEndReached = vi.fn();
+    const items = itemsOf(3);
+    const { container, rerender } = await render({ items });
+    await rerender({ items, extra: { onEndReached } });
+    await rerender({ items: itemsOf(4), extra: { onEndReached } });
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+
+    await rerender({ extra: { getKeptIndexes: () => [500] } });
+    expect(indexesIn(container)).toContain(500);
+
+    const getKey = vi.fn((index: number) => `key ${String(index)}`);
+    await rerender({ extra: { getKey } });
+    expect(getKey).toHaveBeenCalled();
+  });
+
+  it('uses an items element that comes later', async () => {
+    const { container, rerender } = await render({ header: true, extra: { getItemsElement: undefined } });
+    const getItemsElement = () => find(container, '.items');
+    await rerender({ header: true, extra: { getItemsElement } });
+    expect(find(container, '.box').scrollTop).toBe(0);
+    seen.binding?.scrollToIndex(500, 'start');
     await nextTick();
-    expect(indexes(view.root)).toContain(500);
-    view.unmount();
+    expect(rowAt(container, 500).getBoundingClientRect().top).toBe(0);
+  });
+
+  it('reads an inline estimate function over new data', async () => {
+    const list = (items = itemsOf(50)) => ({
+      measured: true,
+      items,
+      extra: { estimatedItemSize: (index: number) => must(items[index]).size },
+    });
+    const { container, rerender } = await render(list());
+    expect(lengthOf(container)).toBe(50 * ITEM);
+    await rerender(list(itemsOf(1000)));
+    expect(lengthOf(container)).toBe(1000 * ITEM);
+    await rerender(list(itemsOf(1000, 'New', 40)));
+    expect(lengthOf(container)).toBeGreaterThan(990 * 40);
+  });
+
+  for (const { kind, measured, size } of kinds) {
+    it(`stays at the first window while it is mounted hidden, and measures when it shows (${kind})`, async () => {
+      useSize(size);
+      const onEndReached = vi.fn();
+      const { container, rerender } = await render({ measured, hidden: true, extra: { onEndReached } });
+      expect(indexesIn(container)).toEqual(windowAt(0).indexes);
+      await rerender({ measured, extra: { onEndReached } });
+      expect(rowAt(container, 3).getBoundingClientRect().top).toBe(3 * size);
+      expect(indexesIn(container)).toEqual(measured ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5]);
+      expect(onEndReached).not.toHaveBeenCalled();
+    });
+
+    it(`is at the same place after it was hidden (${kind})`, async () => {
+      useSize(size);
+      const onEndReached = vi.fn();
+      const { container, rerender } = await render({ measured, extra: { onEndReached } });
+      const box = find(container, '.box');
+      await userScroll(box, 3200);
+      const before = { top: box.scrollTop, indexes: indexesIn(container) };
+
+      await rerender({ measured, hidden: true, extra: { onEndReached } });
+      // A browser may drop the offset of an element without a box.
+      await userScroll(box, 0);
+      expect(indexesIn(container)).toEqual(before.indexes);
+
+      await rerender({ measured, extra: { onEndReached } });
+      expect({ top: box.scrollTop, indexes: indexesIn(container) }).toEqual(before);
+      expect(onEndReached).not.toHaveBeenCalled();
+    });
+  }
+
+  it('reads nothing after unmount', async () => {
+    const items = reactive(itemsOf(1000));
+    const getCount = vi.fn(() => items.length);
+    const { container, unmount } = await render({ items, extra: { getCount } });
+    const box = find(container, '.box');
+    const { binding } = seen;
+    expect(box.style.getPropertyValue('overflow-anchor')).toBe('none');
+    unmount();
+    document.body.append(box);
+    getCount.mockClear();
+    items.push(...itemsOf(5));
+    await userScroll(box, 3200);
+    binding?.scrollToIndex(500, 'start');
+    await nextFrame();
+    box.remove();
+    expect(getCount).not.toHaveBeenCalled();
+    expect(box.style.getPropertyValue('overflow-anchor')).toBe('');
+  });
+
+  it('accepts the fixed and the measured options and refuses both sizes together', () => {
+    const base = { getScrollElement: () => null, getCount: () => 0 };
+    const measured = { ...base, estimatedItemSize: 32, getRenderedItems: () => [] };
+    expectTypeOf({ ...base, itemSize: 32 }).toExtend<UseVirtualScrollOptions>();
+    expectTypeOf(measured).toExtend<UseVirtualScrollOptions>();
+    expectTypeOf({ ...measured, itemSize: 32 }).not.toExtend<UseVirtualScrollOptions>();
+    expectTypeOf({ ...base, estimatedItemSize: 32 }).not.toExtend<UseVirtualScrollOptions>();
   });
 });

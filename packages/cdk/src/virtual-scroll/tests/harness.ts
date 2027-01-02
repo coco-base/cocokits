@@ -20,6 +20,42 @@ export interface HarnessOptions {
   overscan?: number;
   /** A window writes only its space; `commit()` renders its items later. The scroll offset clamps to the content. */
   deferred?: boolean;
+  /** The list is mounted in a `display: none` parent. */
+  hidden?: boolean;
+}
+
+/** A stand-in for the browser's observer; `resize` reports the element to every observer that watches it. */
+export function stubResizeObserver(): { resize: (element: Element) => void; restore: () => void } {
+  const observers = new Set<{ targets: Set<Element>; report: () => void }>();
+  class Stub {
+    private readonly entry: { targets: Set<Element>; report: () => void };
+    constructor(report: () => void) {
+      this.entry = { targets: new Set<Element>(), report };
+      observers.add(this.entry);
+    }
+    observe(element: Element): void {
+      this.entry.targets.add(element);
+    }
+    unobserve(element: Element): void {
+      this.entry.targets.delete(element);
+    }
+    disconnect(): void {
+      this.entry.targets.clear();
+    }
+  }
+  const view = window as unknown as { ResizeObserver: unknown };
+  const before = view.ResizeObserver;
+  view.ResizeObserver = Stub;
+  return {
+    resize: (element) => {
+      observers.forEach(({ targets, report }) => {
+        if (targets.has(element)) report();
+      });
+    },
+    restore: () => {
+      view.ResizeObserver = before;
+    },
+  };
 }
 
 /** A list in jsdom with stubbed geometry: the window renders item elements whose boxes follow the module's space. */
@@ -34,10 +70,15 @@ export class Harness {
   readonly everRendered: Set<number> = new Set<number>();
   count: number;
   viewport: number;
+  /** The scale of a CSS transform on the scroll element: it changes the client rects only. */
+  scale = 1;
+  /** The indexes the list renders with `display: none`. */
+  readonly noBox: Set<number> = new Set<number>();
   keys: ((index: number) => string | number) | undefined;
   kept: (range: VirtualRange) => readonly number[] = () => [];
   endReached = 0;
   vs: VirtualScroll;
+  private hidden: boolean;
   private frames: (() => void)[] = [];
   private current: VirtualWindow | undefined;
   private committed: readonly number[] = [];
@@ -45,6 +86,7 @@ export class Harness {
   constructor(private readonly options: HarnessOptions) {
     this.count = options.count;
     this.viewport = options.viewport ?? 240;
+    this.hidden = options.hidden ?? false;
     const win = window as unknown as { requestAnimationFrame: unknown; cancelAnimationFrame: unknown };
     win.requestAnimationFrame = (callback: () => void) => this.frames.push(callback);
     win.cancelAnimationFrame = (id: number) => {
@@ -53,13 +95,21 @@ export class Harness {
     this.list.append(this.items);
     this.scroll.append(this.list);
     document.body.append(this.scroll);
-    Object.defineProperty(this.scroll, 'clientHeight', { get: () => this.viewport });
+    Object.defineProperty(this.scroll, 'clientHeight', { get: () => (this.hidden ? 0 : this.viewport) });
     Object.defineProperty(this.scroll, 'scrollHeight', {
-      get: () => options.scrollHeight ?? this.itemsOffset + this.itemsHeight(),
+      // A whole number, as in a browser.
+      get: () => (this.hidden ? 0 : Math.round(this.contentHeight())),
     });
-    this.scroll.getBoundingClientRect = () => rect(SCROLL_TOP_ON_SCREEN, this.viewport);
-    this.items.getBoundingClientRect = () =>
-      rect(SCROLL_TOP_ON_SCREEN + this.itemsOffset - this.scroll.scrollTop, this.itemsHeight());
+    this.place(
+      this.scroll,
+      () => SCROLL_TOP_ON_SCREEN,
+      () => this.viewport,
+    );
+    this.place(
+      this.items,
+      () => SCROLL_TOP_ON_SCREEN + this.itemsOffset - this.scroll.scrollTop,
+      () => this.itemsHeight(),
+    );
     if (options.deferred) this.clampScrollTop();
     for (let group = 0; options.groupSize && group * options.groupSize < options.count; group += 1) {
       const wrapper = document.createElement('div');
@@ -80,6 +130,31 @@ export class Harness {
     return this.options.real?.(index) ?? this.options.itemSize ?? 0;
   }
 
+  /** Gives an element a box: none while hidden, and client rects that a transform scales. */
+  private place(element: HTMLElement, top: () => number, height: () => number): void {
+    const box = () =>
+      this.hidden
+        ? rect(0, 0)
+        : rect(SCROLL_TOP_ON_SCREEN + (top() - SCROLL_TOP_ON_SCREEN) * this.scale, height() * this.scale);
+    element.getBoundingClientRect = box;
+    element.getClientRects = () => (this.hidden ? [] : [box()]) as unknown as DOMRectList;
+    Object.defineProperty(element, 'offsetHeight', { get: () => (this.hidden ? 0 : Math.round(height())) });
+  }
+
+  /** The list gets `display: none`. Its scroll offset is lost, as in a browser that does not keep it. */
+  hide(): void {
+    this.hidden = true;
+    this.scroll.scrollTop = 0;
+  }
+
+  show(): void {
+    this.hidden = false;
+  }
+
+  private contentHeight(): number {
+    return this.options.scrollHeight ?? this.itemsOffset + this.itemsHeight();
+  }
+
   private itemsHeight(): number {
     const window = this.current;
     if (!window) return 0;
@@ -89,7 +164,8 @@ export class Harness {
   /** As a browser does at layout: the offset never passes the end of the content. */
   private clampScrollTop(): void {
     let offset = 0;
-    const clamp = (value: number) => Math.max(0, Math.min(value, this.scroll.scrollHeight - this.viewport));
+    const clamp = (value: number) =>
+      Math.max(0, Math.min(value, (this.hidden ? 0 : this.contentHeight()) - this.viewport));
     Object.defineProperty(this.scroll, 'scrollTop', {
       get: () => (offset = clamp(offset)),
       set: (value: number) => {
@@ -154,7 +230,15 @@ export class Harness {
     });
     for (const index of indexes) {
       const element = document.createElement('div');
-      element.getBoundingClientRect = () => rect(this.topOf(index), this.real(index));
+      this.place(
+        element,
+        () => this.topOf(index),
+        () => this.real(index),
+      );
+      if (this.noBox.has(index)) {
+        element.getBoundingClientRect = () => rect(0, 0);
+        element.getClientRects = () => [] as unknown as DOMRectList;
+      }
       this.elements.set(index, element);
       parents[groupSize ? Math.floor(index / groupSize) : 0]?.append(element);
     }

@@ -151,8 +151,9 @@ describe.each([[], ['open'], ['closed'], ['open', 'closed'], ['closed', 'open']]
       });
       await openSub(root);
       key(root, name);
-      await settle(EXIT + 60);
-      expect(root.activeElement).toBe(find(root, '[role=menuitem]', 'Share'));
+      await vi.waitFor(() => {
+        expect(root.activeElement).toBe(find(root, '[role=menuitem]', 'Share'));
+      });
     });
   },
 );
