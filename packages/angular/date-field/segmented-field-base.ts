@@ -324,7 +324,6 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
    */
   override reset(): void {
     super.reset();
-    this.showValueAgain();
   }
 
   /** The form whose reset and submit the field follows, also without a `name`. */

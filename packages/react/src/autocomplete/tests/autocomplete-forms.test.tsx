@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { SyntheticEvent } from 'react';
+import { useState, type ReactElement, type SyntheticEvent } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Example, Fruits, gone, input, must, nextTask, reasonsOf, stubTopLayer } from './fixtures';
 
@@ -196,6 +196,73 @@ describe('Autocomplete native participation', () => {
     expect(reasonsOf(onValueChange)).toEqual([['Apple', 'form-reset']]);
     expect(onInputValueChange).toHaveBeenCalledWith('Apple');
     expect(container.querySelector<HTMLInputElement>('input[name="fruit"]')?.value).toBe('Apple');
+  });
+
+  it.each([
+    ['uncontrolled', {}],
+    ['controlled', { value: '', onValueChange: vi.fn() }],
+  ])('empties a text that is no option on reset: %s', async (_name, props) => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <form>
+        <Example name="fruit" requireSelection {...props} />
+      </form>,
+    );
+    await user.click(input());
+    await user.keyboard('xyz');
+    await user.tab();
+    await gone();
+    expect(input().value).toBe('xyz');
+    must(container.querySelector('form')).reset();
+    await waitFor(() => {
+      expect(input().value).toBe('');
+    });
+  });
+
+  it('empties a text that is no option when the app resets the form from code', async () => {
+    const user = userEvent.setup();
+    const field = (touched: boolean) => <Example requireSelection value="" touched={touched} onValueChange={vi.fn()} />;
+    const { rerender } = render(field(false));
+    await user.click(input());
+    await user.keyboard('xyz');
+    await user.tab();
+    await gone();
+    rerender(field(true));
+    expect(input().value).toBe('xyz');
+    rerender(field(false));
+    expect(input().value).toBe('');
+  });
+
+  it('keeps a text that is no option when the app holds an empty text for no value', async () => {
+    const user = userEvent.setup();
+    function App(): ReactElement {
+      const [fruit, setFruit] = useState('Apple');
+      return (
+        <Example
+          requireSelection
+          value={fruit}
+          onValueChange={(value) => {
+            setFruit(typeof value === 'string' ? value : '');
+          }}
+        />
+      );
+    }
+    render(<App />);
+    await user.click(input());
+    await user.keyboard('x');
+    await user.tab();
+    await gone();
+    expect(input().value).toBe('Applex');
+  });
+
+  it('keeps the text while the user is in the field and touched becomes false', async () => {
+    const user = userEvent.setup();
+    const field = (touched: boolean) => <Example requireSelection value="" touched={touched} onValueChange={vi.fn()} />;
+    const { rerender } = render(field(true));
+    await user.click(input());
+    await user.keyboard('xyz');
+    rerender(field(false));
+    expect(input().value).toBe('xyz');
   });
 
   it('keeps a controlled value over defaultValue on reset', async () => {

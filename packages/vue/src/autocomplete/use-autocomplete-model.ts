@@ -1,4 +1,4 @@
-import { computed, toRaw, type ComputedRef, type ModelRef } from 'vue';
+import { computed, toRaw, watch, type ComputedRef, type ModelRef, type Ref } from 'vue';
 import { useDefaultModel } from '../internal/use-default-model';
 import type { AutocompleteRootProps, AutocompleteValueOf } from './autocomplete.types';
 
@@ -63,4 +63,38 @@ export function useAutocompleteModel<T, M extends boolean, R extends boolean>(
     },
     same,
   };
+}
+
+/**
+ * Shows the text of the value again when the app resets its form from code: `touched` goes back to `false`. A typed
+ * text that is no option is not in the value, so the value may not change then. Never while the user is in the field.
+ *
+ * @param props - The props of the AutocompleteRoot.
+ * @param focused - Whether the focus is in the input.
+ * @param localText - The text the user typed or chose, or `null` while the text is the one of the value.
+ */
+export function watchFormReset(
+  props: { readonly touched?: boolean | undefined },
+  focused: Readonly<Ref<boolean>>,
+  localText: Ref<string | null>,
+): void {
+  watch(
+    () => props.touched,
+    (now, before) => {
+      if (before === true && now === false && !focused.value) localText.value = null;
+    },
+  );
+}
+
+/**
+ * Whether the value that came back is the one the user set. An app can hold `null` as an empty text, so the two empty
+ * values count as the same.
+ *
+ * @param user - The value the user set, if the user set one.
+ * @param value - The value the app gives now.
+ * @returns Whether the text has moved with the user already.
+ */
+export function isUserValue(user: { readonly value: unknown } | null, value: unknown): boolean {
+  if (user === null) return false;
+  return Object.is(user.value, value) || ((user.value ?? '') === '' && (value ?? '') === '');
 }

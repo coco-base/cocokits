@@ -54,7 +54,7 @@ const toHideToggle = (
 })
 export class CckAccordionTheme {
   /**
-   * Look of the sections: separate bordered items, one bordered group, or no chrome.
+   * Look of the sections: separate bordered items, one bordered group, or no box and only a line below each item.
    */
   readonly variant = input<CckAccordionVariant | null>();
   /**

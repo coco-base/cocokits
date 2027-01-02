@@ -94,3 +94,16 @@ export function useAutocompleteModel<T, M extends boolean, R extends boolean>(
     setOpenQuietly,
   };
 }
+
+/**
+ * Whether the value that came back is the one the user set. An app can hold `null` as an empty text, so the two empty
+ * values count as the same.
+ *
+ * @param user - The value the user set, if the user set one.
+ * @param value - The value the app gives now.
+ * @returns Whether the text has moved with the user already.
+ */
+export function isUserValue(user: { readonly value: unknown } | null, value: unknown): boolean {
+  if (user === null) return false;
+  return Object.is(user.value, value) || ((user.value ?? '') === '' && (value ?? '') === '');
+}

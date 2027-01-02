@@ -22,7 +22,7 @@ export type AccordionHideToggle = AccordionOptions['hideToggle']['values'][numbe
 /** The four cocokits options of the themed {@link Accordion.Root}. */
 interface AccordionThemeProps {
   /**
-   * Look of the sections: separate bordered items, one bordered group, or no chrome.
+   * Look of the sections: separate bordered items, one bordered group, or no box and only a line below each item.
    */
   readonly variant?: AccordionVariant | null | undefined;
   /**

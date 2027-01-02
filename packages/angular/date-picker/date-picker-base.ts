@@ -352,7 +352,6 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
    */
   override reset(): void {
     super.reset();
-    this.showValueAgain();
   }
 
   /** A field reported: a reason `form-reset` is the picker's own reset. @internal */

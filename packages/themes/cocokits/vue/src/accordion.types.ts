@@ -29,7 +29,7 @@ export type AccordionHideToggle = AccordionOptions['hideToggle']['values'][numbe
  */
 export interface AccordionRootProps<K extends AccordionType = AccordionType> extends BaseAccordionRootProps<K> {
   /**
-   * Look of the sections: separate bordered items, one bordered group, or no chrome.
+   * Look of the sections: separate bordered items, one bordered group, or no box and only a line below each item.
    */
   readonly variant?: AccordionVariant | null | undefined;
   /**
