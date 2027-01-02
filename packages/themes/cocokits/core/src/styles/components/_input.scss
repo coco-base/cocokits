@@ -46,6 +46,11 @@
 
     &:where([data-readonly]) {
       background-color: var(--cck-input-readonly-bg);
+
+      // The placeholder is stronger on the read-only fill, which is darker than the box: the contrast stays at 4.5:1.
+      &::placeholder {
+        color: var(--cck-input-readonly-placeholder-color);
+      }
     }
 
     // After the other states, so it wins at equal specificity. `:disabled` covers `<fieldset disabled>`. The Input

@@ -48,6 +48,11 @@
     color: var(--cck-date-picker-separator-color);
   }
 
+  // As the empty segments, the separator is stronger on the read-only fill.
+  .cck-date-picker:where([data-readonly]) > .cck-date-picker__separator {
+    color: var(--cck-date-picker-readonly-placeholder-color);
+  }
+
   .cck-date-picker__trigger {
     box-sizing: border-box;
     flex: none;

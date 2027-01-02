@@ -317,7 +317,8 @@ export function exportedTypesOf(
     texts.push(...textsOfRow(row, declaration));
   }
   for (let item = texts.shift(); item !== undefined; item = texts.shift()) {
-    for (const name of typeNamesIn(item.text).filter((name) => !seen.has(name) && !skip(name))) {
+    // A set: one text can name a type twice.
+    for (const name of new Set(typeNamesIn(item.text).filter((name) => !seen.has(name) && !skip(name)))) {
       const declaration = typeNamed(program, name, item.at, file);
       if (declaration === null) continue;
       seen.add(name);

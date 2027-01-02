@@ -347,10 +347,7 @@
   }
 
   .cck-form-field:where([data-readonly]) > .cck-form-field__wrapper {
-    > #{controls.$box},
-    > #{controls.$select-box} {
-      background-color: var(--cck-form-field-readonly-bg);
-    }
+    @include controls.readonly-look;
   }
 
   // A disabled field keeps its look and fades: the Label, the zones, the box and the Hint. A control that draws its

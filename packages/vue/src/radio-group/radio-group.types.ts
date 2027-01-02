@@ -63,7 +63,7 @@ export interface RadioGroupProps {
    */
   readonly defaultValue?: string | undefined;
   /**
-   * The native `name` of all the radios. `FormData` submits it with the `value` of the checked radio. When not set,
+   * The native `name` of all the radios. `FormData` submits it with the value of the checked radio. When not set,
    * the group generates a stable name.
    *
    * It is not rendered on the root. A generated name keeps the radios one native group on the server and before hydration.

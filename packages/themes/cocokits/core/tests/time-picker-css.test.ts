@@ -83,13 +83,15 @@ describe('time-picker theme: trigger, list and options', () => {
     expect(own('trigger-color')).toBe(ref('text-3'));
   });
 
-  it('gets its list from the shared option-list rules, with no option rule of its own but the digits on one line', () => {
+  it('gets its list from the shared option-list rules, with no option rule of its own but the digits and the least width', () => {
     const source = read('src', 'styles', 'components', '_time-picker.scss');
     expect(source).toContain("option-list.rules('time-picker')");
     expect(source).toContain("segmented-field.rules('time-picker')");
-    expect(source.match(/__option[a-z-]*\s*\{/g)).toEqual(['__option {']);
+    expect(source.match(/__option[a-z-]*\s*\{/g)).toEqual(['__option {', '__option-content {']);
     expect(declarationsOfAll(css, '.cck-time-picker__option')).toContain('font-variant-numeric: tabular-nums');
-    expect(declarationsOfAll(css, '.cck-time-picker__option')).toContain('white-space: nowrap');
+    // Wide enough for the longest time; a longer text of the author wraps, so it never leaves a phone.
+    expect(declarationsOfAll(css, '.cck-time-picker__option-content')).toContain('min-inline-size: 11ch');
+    expect(declarationsOfAll(css, '.cck-time-picker__option')).not.toContain('white-space');
     expect(declarationsOf(css, '.cck-time-picker__content')).toContain(
       'max-block-size: min(var(--cck-time-picker-content-max-height, 220px)',
     );

@@ -109,4 +109,14 @@ describe('align stretch', () => {
     expect(content.style.width).toBe('90px');
     expect(content.style.minWidth).toBe('80px');
   });
+
+  it.each<Partial<OverlayPositionOptions>>([
+    { side: 'bottom', align: 'start' },
+    { side: 'right', align: 'stretch' },
+  ])('keeps a width of the author that is the same as the one of a stretched content (%o)', async (options) => {
+    layout({ width: 50, height: 10 });
+    content.style.width = 'min-content';
+    await start(options);
+    expect(content.style.width).toBe('min-content');
+  });
 });

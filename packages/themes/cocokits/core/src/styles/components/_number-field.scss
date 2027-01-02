@@ -115,6 +115,11 @@
     }
   }
 
+  // The placeholder is stronger on the read-only fill, which is darker than the box: the contrast stays at 4.5:1.
+  .cck-number-field:where([data-readonly]) > .cck-number-field__input::placeholder {
+    color: var(--cck-number-field-readonly-placeholder-color);
+  }
+
   .cck-number-field__increment,
   .cck-number-field__decrement {
     box-sizing: border-box;

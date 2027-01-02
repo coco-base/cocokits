@@ -184,6 +184,15 @@ describe('table colors and look', () => {
     expect(rule(`${headerCell}[data-sort-direction]`)).toContain('background-color: var(--cck-table-sorted-header-bg)');
   });
 
+  it('draws every divider of a cell in one color, which a sorted header cell replaces with the edge of its fill', () => {
+    expect(all(headerCell)).toContain('--_divider: var(--cck-table-border-color)');
+    expect(all(headerCell)).toContain('border-block-end: var(--cck-table-border-width) solid var(--_divider)');
+    expect(rule(`${headerCell}[data-sort-direction]`)).toContain(
+      '--_divider: var(--cck-table-sorted-header-border-color)',
+    );
+    expect(token('sorted-header-border-color')).toBe(ref('neutral-edge'));
+  });
+
   it('shows the indicator of a column that is not sorted at the hint opacity, only under the pointer or focus', () => {
     const hint = selectorsOf(css).find((s) => s.includes(':not([data-sort-direction]):is(:hover')) ?? '';
     expect(hint).toContain(':focus-visible');
@@ -200,12 +209,8 @@ describe('table colors and look', () => {
     const last =
       selectorsOf(css).find((s) => s.startsWith('.cck-table[data-sticky-last-column]:not([data-grid-lines=none]')) ??
       '';
-    expect(rule(first)).toContain(
-      'border-inline-end: var(--cck-table-border-width) solid var(--cck-table-border-color)',
-    );
-    expect(rule(last)).toContain(
-      'border-inline-start: var(--cck-table-border-width) solid var(--cck-table-border-color)',
-    );
+    expect(rule(first)).toContain('border-inline-end: var(--cck-table-border-width) solid var(--_divider)');
+    expect(rule(last)).toContain('border-inline-start: var(--cck-table-border-width) solid var(--_divider)');
   });
 
   it('stripes the odd rows under data-striped, with status and selected rows left out and a full hover', () => {

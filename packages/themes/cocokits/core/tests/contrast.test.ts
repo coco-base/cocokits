@@ -18,9 +18,8 @@ const HOVER_MIX = buttonMix('hover-mix');
 
 /** Checked fills of the neutral, warning and Yellow brand are 1.27 to 1.92 on the page, below the 3:1 of WCAG 1.4.11. */
 const FILL = 1.2;
-/** Pairs below 4.5:1 (WCAG 1.4.3): muted text on a muted fill is 4.40, the danger item on its fill is 3.95. */
+/** Pairs below 4.5:1 (WCAG 1.4.3): muted Menu text on a muted fill is 4.40, the danger item on its fill is 3.95. */
 const TEXT_FLOOR: Partial<Record<string, number>> = {
-  'placeholder on the hover and read-only fill': 4.3,
   'Menu supporting text and shortcut on the highlight and checked fill': 4.3,
   'Menu danger item on the highlight': 3.9,
   // Inactive text: WCAG 1.4.3 exempts a day that is outside the month or cannot be picked; the pale text is the look.
@@ -106,13 +105,8 @@ describe.each(BRANDS)('%s brand', (brand) => {
         4.5,
       );
       pair(`segment placeholder: text/3 on surface/1 ${mode}`, ratio('text/3', 'surface/1', mode), 4.5);
-      // The 4.40 of text/3 on surface/2 in light mode is the floor the read-only fill already has (TEXT_FLOOR).
-      const readOnlyFill = 'placeholder on the hover and read-only fill';
-      pair(
-        `segment placeholder: text/3 on surface/2 ${mode}`,
-        ratio('text/3', 'surface/2', mode),
-        TEXT_FLOOR[readOnlyFill] ?? 4.5,
-      );
+      // On the read-only fill every field takes the stronger text/2 (readonly-contrast.test.ts); text/3 is 4.40 there.
+      pair(`segment placeholder: text/2 on surface/2 ${mode}`, ratio('text/2', 'surface/2', mode), 4.5);
     });
 
     it.each(MODES)('border and invalid border on the surface in %s mode', (mode) => {
@@ -268,7 +262,7 @@ describe.each(BRANDS)('%s brand', (brand) => {
           ['Breadcrumb link', 'text/2', 'surface/1'],
           ['Breadcrumb link on hover and the current page', 'text/1', 'surface/1'],
           ['placeholder', 'text/3', 'surface/1'],
-          ['placeholder on the hover and read-only fill', 'text/3', 'surface/2'],
+          ['placeholder on the read-only fill', 'text/2', 'surface/2'],
           ['Tabs label', 'text/3', 'surface/1'],
           ['Tabs fill label', 'text/2', 'surface/2'],
           ['Toggle group item label', 'text/3', 'surface/1'],

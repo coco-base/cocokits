@@ -5,7 +5,7 @@
 // The rules of the Time picker: the box and the segments of a Time field (the shared segmented-field rules), a quiet
 // round trigger at the end of the box, and the list of the Select (the shared option-list rules). No rule of a
 // segment or an option is written here; this file adds only the field that holds the segments, the trigger, the
-// tabular numbers and the one line of the options and the forced-colors look of the trigger. Wrapped in
+// tabular numbers and the least width of the options and the forced-colors look of the trigger. Wrapped in
 // `@layer cocokits` by the entries that include it.
 // The trigger is at least 24 by 24 CSS px, draws no border and does not turn. Its icon takes the size and the color of
 // the Select dropdown icon. The root draws the box, so the trigger keeps its own focus ring, a solid outline as the
@@ -32,6 +32,13 @@
     > .cck-time-picker__field
     > .cck-time-picker__segment:where([data-type='literal']) {
     color: var(--cck-time-picker-placeholder-color);
+  }
+
+  // On the read-only fill they are stronger, as the empty segments.
+  .cck-time-picker:where([data-readonly]):where(:not([data-filled]))
+    > .cck-time-picker__field
+    > .cck-time-picker__segment:where([data-type='literal']) {
+    color: var(--cck-time-picker-readonly-placeholder-color);
   }
 
   .cck-time-picker__trigger {
@@ -100,8 +107,12 @@
 
   .cck-time-picker__option {
     font-variant-numeric: tabular-nums;
-    // A time is never cut in two lines, so a list as wide as a narrow field grows to the longest time.
-    white-space: nowrap;
+  }
+
+  // Room for the longest time (`12:30:45 AM`), so a list as wide as a narrow field never puts a time on two lines. A
+  // longer text of the author wraps, as in a Select.
+  .cck-time-picker__option-content {
+    min-inline-size: calc(11 * 1ch);
   }
 
   @media (forced-colors: active) {

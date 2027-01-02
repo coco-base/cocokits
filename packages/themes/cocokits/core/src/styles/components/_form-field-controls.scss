@@ -107,3 +107,16 @@ $select-focused: ":has(> .cck-select > .cck-select__trigger:focus-visible, > .cc
   box-shadow: 0 0 0 var(--cck-form-field-focus-ring-width)
     state.tint(var(--_focus), var(--cck-form-field-focus-ring-mix));
 }
+
+// The look of a read-only field, on the wrapper: the fill of the box, and a stronger text for the Prefix and Suffix on
+// it, so the contrast stays at 4.5:1.
+@mixin readonly-look {
+  > #{$box},
+  > #{$select-box} {
+    background-color: var(--cck-form-field-readonly-bg);
+  }
+
+  > .cck-form-field__input-wrapper > :is(.cck-prefix, .cck-suffix) {
+    color: var(--cck-form-field-readonly-affix-text-color);
+  }
+}
