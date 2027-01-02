@@ -31,7 +31,7 @@ type Keeping = (typeof KEEPINGS)[number];
 class Host {
   readonly root = signal(false);
   readonly share = signal(true);
-  readonly keeping = signal<Keeping | 'nothing'>('a fixed true');
+  readonly keeping = signal<Keeping | 'nothing' | 'its first true after a close'>('a fixed true');
   readonly reports: boolean[] = [];
 
   constructor() {
@@ -44,7 +44,9 @@ class Host {
 
   protected onOpen(open: boolean): void {
     this.reports.push(open);
-    if (this.keeping() !== 'a fixed true') this.share.set(open);
+    if (this.keeping() === 'its first true after a close') {
+      if (!open) this.share.set(true);
+    } else if (this.keeping() !== 'a fixed true') this.share.set(open);
   }
 }
 
@@ -56,7 +58,7 @@ async function setup(keeping: Host['keeping'] extends () => infer K ? K : never)
   const { fixture } = await render(Host);
   const host = fixture.componentInstance;
   host.keeping.set(keeping);
-  if (keeping === 'nothing') host.share.set(false);
+  if (keeping === 'nothing' || keeping === 'its first true after a close') host.share.set(false);
   const settle = async (): Promise<void> => {
     for (let step = 0; step < 3; step += 1) {
       await fixture.whenStable();
@@ -155,6 +157,26 @@ describe('a menu that opens again during its exit animation', () => {
     await settle();
     expect(openMenus()).toBe(1);
     expect(host.reports).toEqual([true, false]);
+  });
+
+  // The submenu starts with `open` at each opening of its menu, so the true counts from then on and needs no report.
+  it('keeps a submenu closed until the menu opens again, for a parent that answers the close with its first true', async () => {
+    const { host, errors, settle, setRoot, user } = await setup('its first true after a close');
+    await setRoot(true);
+    await user.click(item('Share'));
+    await settle();
+    expect(openMenus()).toBe(2);
+    expect(host.share()).toBe(false);
+    await setRoot(false);
+    expect([menus(), openMenus()]).toEqual([2, 0]);
+    expect(host.share()).toBe(true);
+    expect(host.reports).toEqual([true, false]);
+    await setRoot(true);
+    endExit();
+    await settle();
+    expect(openMenus()).toBe(2);
+    expect(host.reports).toEqual([true, false]);
+    expect(errors).not.toHaveBeenCalled();
   });
 
   it('opens no submenu that the user opened over a fixed false', async () => {

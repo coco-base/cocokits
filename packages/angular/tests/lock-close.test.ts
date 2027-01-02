@@ -63,6 +63,35 @@ describe.each(table)('a lock that closes an overlay: $name, $lock', (row) => {
   });
 });
 
+const valued = table.filter(({ choose }) => choose);
+
+describe.each(valued)('a lock and the value: $name, $lock', (row) => {
+  it.each([{ hasBlurInRender: false }, { hasBlurInRender: true }])(
+    'takes no highlighted value over, blur in the render: $hasBlurInRender',
+    async ({ hasBlurInRender }) => {
+      const { changes, isShown, openByUser, press, set, loseFocus } = await setup(row, { hasBlurInRender });
+      await openByUser();
+      await press('{ArrowDown}');
+      expect(isShown()).toBe(true);
+      await set({ locked: true });
+      await loseFocus();
+      await set({ locked: false });
+      expect(isShown()).toBe(false);
+      expect(changes).toEqual([]);
+    },
+  );
+});
+
+// Without this, a wrong name of an output would let the test above pass.
+describe.each(valued.filter(({ lock }) => lock === 'disabled'))('the value: $name', (row) => {
+  it('is told when the user chooses the highlighted one', async () => {
+    const { changes, openByUser, press } = await setup(row);
+    await openByUser();
+    await press(`{ArrowDown}${row.choose ?? ''}`);
+    expect(changes).not.toEqual([]);
+  });
+});
+
 describe.each(table.filter(({ open }) => open))('a lock and the parent: $name, $lock', (row) => {
   it('reports to a parent that takes the close', async () => {
     const { reports, isShown, set, angularErrors } = await setup(row, {
@@ -169,6 +198,16 @@ describe.each(table.filter(({ lock }) => lock === 'fieldset'))('the blur before 
     await loseFocus();
     expect(isShown()).toBe(false);
     expect(reports).toEqual([false]);
+  });
+
+  it('takes no highlighted value over', async () => {
+    const { changes, isShown, openByUser, press, loseFocus } = await setup(row);
+    await openByUser();
+    await press('{ArrowDown}');
+    (document.querySelector('fieldset') ?? expect.fail('Expected a fieldset.')).disabled = true;
+    await loseFocus();
+    expect(isShown()).toBe(false);
+    expect(changes).toEqual([]);
   });
 
   it.runIf(row.open)('counts as the report of the lock: a later opening is answered at the end', async () => {

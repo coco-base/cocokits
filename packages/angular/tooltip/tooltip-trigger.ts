@@ -41,6 +41,7 @@ import { CckTooltip } from './tooltip';
 export class CckTooltipTrigger {
   /**
    * The template of the tooltip: an `ng-template` with the `cck-tooltip-content` inside.
+   * The tooltip does not check whether the template is empty: an empty `cck-tooltip-content` shows an empty box. When there is nothing to show, set `cckTooltipDisabled`.
    * @example
    * <button type="button" [cckTooltipTriggerFor]="copy">Copy</button>
    * <ng-template #copy><cck-tooltip-content>Copy <b>the</b> link</cck-tooltip-content></ng-template>

@@ -1,6 +1,6 @@
 import { afterNextRender, afterRenderEffect, effect, untracked, type Signal } from '@angular/core';
 
-/** What {@link closeOnLock} needs. */
+/** What {@link closeOnLock} needs. @internal */
 export interface LockCloseOptions {
   /** The open state, which a lock does not change by itself. */
   readonly open: Signal<boolean>;
@@ -16,7 +16,7 @@ export interface LockCloseOptions {
   readonly close: (isReported: boolean) => void;
 }
 
-/** What {@link closeOnLock} returns. */
+/** What {@link closeOnLock} returns. @internal */
 export interface LockClose {
   /**
    * Call it before each other close that is reported. A lock can take the focus before the control follows it, and the

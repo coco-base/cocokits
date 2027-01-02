@@ -77,6 +77,18 @@ describe.each(bound)('an opening by the parent during the lock: $name, $lock', (
     expect(reports).toEqual([false]);
   });
 
+  it.each([{ isLocked: false }, { isLocked: true }])(
+    'opens when it is the first one and comes with the end of the lock, locked from the start: $isLocked',
+    async ({ isLocked }) => {
+      const { reports, isShown, set, angularErrors } = await setup(row, { open: false, isLocked, answer: takesIt });
+      await set({ locked: true });
+      await set({ locked: false, open: true });
+      expect(isShown()).toBe(true);
+      expect(reports).toEqual([]);
+      expect(angularErrors()).toEqual([]);
+    },
+  );
+
   it('is told again in a second lock', async () => {
     const { reports, held, isShown, set } = await setup(row, { open: false, answer: takesIt });
     for (let round = 0; round < 2; round += 1) {
@@ -92,23 +104,26 @@ describe.each(bound)('an opening by the parent during the lock: $name, $lock', (
     }
   });
 
-  it('is told at the end when it is the first true that the parent answers', async () => {
-    const answer: typeof takesIt = (open, next) => {
-      if (!open) next(true);
-    };
-    const { reports, held, isShown, openByUser, set } = await setup(row, { open: false, answer });
-    await openByUser();
-    expect(isShown()).toBe(true);
-    expect(held()).toBe(false);
-    reports.length = 0;
-    await set({ locked: true });
-    expect(isShown()).toBe(false);
-    expect(held()).toBe(true);
-    expect(reports).toEqual([false]);
-    await set({ locked: false });
-    expect(isShown()).toBe(false);
-    expect(reports).toEqual([false, false]);
-  });
+  it.each([{ hasBlurInRender: false }, { hasBlurInRender: true }])(
+    'is told at the end when it is the first true that the parent answers, blur in the render: $hasBlurInRender',
+    async ({ hasBlurInRender }) => {
+      const answer: typeof takesIt = (open, next) => {
+        if (!open) next(true);
+      };
+      const { reports, held, isShown, openByUser, set } = await setup(row, { open: false, answer, hasBlurInRender });
+      await openByUser();
+      expect(isShown()).toBe(true);
+      expect(held()).toBe(false);
+      reports.length = 0;
+      await set({ locked: true });
+      expect(isShown()).toBe(false);
+      expect(held()).toBe(true);
+      expect(reports).toEqual([false]);
+      await set({ locked: false });
+      expect(isShown()).toBe(false);
+      expect(reports).toEqual([false, false]);
+    },
+  );
 });
 
 describe.each(bound)('a parent that opens it again in an effect: $name, $lock', (row) => {

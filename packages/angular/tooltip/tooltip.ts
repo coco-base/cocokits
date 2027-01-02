@@ -122,7 +122,7 @@ export class CckTooltip {
   /**
    * Emits `true` or `false` when the tooltip opens or closes itself: on hover, focus, Escape, a press, a scroll or a lock, and for `show()`, `hide()` and `toggle()`.
    * @remarks It is its own `output()`, not part of a `model()`. A model reports only when its own value changes. After a time in which the tooltip was disabled or empty, it could still hold `true`, and it would not report that the user opens the tooltip.
-   * @remarks It is not emitted when you change `cckTooltipOpen` yourself, with one exception: a `cckTooltipOpen` of `true` while the tooltip is disabled or has nothing to show is answered with one `false`, at the latest when that state ends.
+   * @remarks It is not emitted when you change `cckTooltipOpen` yourself, with one exception: when you set `cckTooltipOpen` to `true` while the tooltip is disabled or has nothing to show, it is answered with one `false`, at the latest when that state ends. A `cckTooltipOpen` of `true` in the first render of such a tooltip is not reported.
    * @cckSemantic tooltip.openChange
    * @cckParity Emits a `boolean`; it carries no reason.
    */

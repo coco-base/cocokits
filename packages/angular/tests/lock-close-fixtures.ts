@@ -20,7 +20,15 @@ export function stubLockEnvironment(): void {
   });
 }
 
-type Lock = 'disabled' | 'readonly' | 'field disabled' | 'field readonly' | 'fieldset' | 'nothing to show';
+type Lock =
+  | 'disabled'
+  | 'readonly'
+  | 'field disabled'
+  | 'field readonly'
+  | 'own field disabled'
+  | 'own field readonly'
+  | 'fieldset'
+  | 'nothing to show';
 interface Row {
   readonly name: string;
   /** The control, with its open bindings or what refuses a close. */
@@ -34,6 +42,8 @@ interface Row {
   readonly byFocus?: boolean;
   /** What refuses every close that can be refused. */
   readonly refusal?: string;
+  /** The keys that choose the highlighted value in the open overlay; none when the control has no value. */
+  readonly choose?: string;
   readonly locks: readonly Lock[];
 }
 
@@ -42,59 +52,81 @@ const OWN = `[disabled]="lock() === 'disabled'" [readonly]="lock() === 'readonly
 const combobox = (): HTMLElement => screen.getByRole('combobox');
 const button = (name: string) => (): HTMLElement => screen.getByRole('button', { name });
 const REFUSE = `disableClose [closePredicate]="refuse"`;
-const PANEL = `<cck-autocomplete #panel (opened)="report(true)" (closed)="report(false)">
+const VALUE = `(valueChange)="changed($event)" (valueChangeDetails)="changed($event)"`;
+const PANEL = `<cck-autocomplete #panel (optionSelected)="changed($event)" (opened)="report(true)" (closed)="report(false)">
   <cck-autocomplete-option value="a">a</cck-autocomplete-option></cck-autocomplete>`;
 
 const rows: readonly Row[] = [
   {
     name: 'Select',
-    template: (attrs) => `<cck-select aria-label="When" ${OWN} ${attrs} (openedChange)="report($event)">
+    template: (attrs) => `<cck-select aria-label="When" ${OWN} ${attrs} (openedChange)="report($event)"
+      (valueChange)="changed($event)" (selectionChange)="changed($event)">
       <cck-select-option value="a">a</cck-select-option></cck-select>`,
     opener: combobox,
     content: '[role="listbox"]',
     refusal: REFUSE,
+    choose: '{Enter}',
     locks: LOCKS,
   },
   {
     name: 'Autocomplete',
-    template: () => `<input aria-label="When" ${OWN} [cckAutocomplete]="panel" />${PANEL}`,
+    template: () =>
+      `<input aria-label="When" ${OWN} (valueChange)="changed($event)" [cckAutocomplete]="panel" />${PANEL}`,
     opener: combobox,
     content: '[role="listbox"]',
+    choose: '{Enter}',
     locks: LOCKS,
   },
   {
-    name: 'Autocomplete in a Chip list',
-    template: () => `<cck-chip-list aria-label="When" ${OWN} [cckAutocomplete]="panel" />${PANEL}`,
+    // The field nearest to the input counts, so the locks of the outer one are left out.
+    name: 'Autocomplete in a Form field of its own',
+    template: () => `<cck-form-field [disabled]="lock() === 'own field disabled'"
+        [readonly]="lock() === 'own field readonly'">
+        <input aria-label="When" ${OWN} (valueChange)="changed($event)" [cckAutocomplete]="panel" />
+      </cck-form-field>${PANEL}`,
     opener: combobox,
     content: '[role="listbox"]',
+    choose: '{Enter}',
+    locks: ['disabled', 'readonly', 'own field disabled', 'own field readonly', 'fieldset'],
+  },
+  {
+    name: 'Autocomplete in a Chip list',
+    template: () => `<cck-chip-list aria-label="When" ${OWN} ${VALUE} [cckAutocomplete]="panel" />${PANEL}`,
+    opener: combobox,
+    content: '[role="listbox"]',
+    choose: '{Enter}',
     locks: LOCKS,
   },
   {
     name: 'Date picker',
-    template: (attrs) => `<cck-date-picker aria-label="When" ${OWN} ${attrs} />`,
+    template: (attrs) => `<cck-date-picker aria-label="When" ${OWN} ${VALUE} ${attrs} />`,
     open: ['opened', 'openedChange'],
     opener: button('Open calendar'),
     content: '.cck-date-picker__content',
     refusal: REFUSE,
+    choose: '{Enter}',
     locks: LOCKS,
   },
   {
     name: 'Date range picker',
-    template: (attrs) => `<cck-date-range-picker aria-label="When" ${OWN} ${attrs} />`,
+    template: (attrs) => `<cck-date-range-picker aria-label="When" ${OWN} ${VALUE} ${attrs} />`,
     open: ['opened', 'openedChange'],
     opener: button('Open calendar'),
     content: '.cck-date-picker__content',
     refusal: REFUSE,
+    choose: '{Enter}{ArrowRight}{Enter}',
     locks: LOCKS,
   },
   {
     name: 'Time picker',
     template: (attrs) =>
-      `<cck-time-picker aria-label="When" ${OWN} [options]="lock() === 'nothing to show' ? [] : undefined" ${attrs} />`,
+      `<cck-time-picker aria-label="When" ${OWN} [options]="lock() === 'nothing to show' ? [] : undefined"
+        (valueChange)="changed($event)" (optionSelected)="changed($event)" ${attrs} />`,
     open: ['opened', 'openedChange'],
     opener: combobox,
     content: '[role="listbox"]',
     refusal: REFUSE,
+    choose: '{Enter}',
     locks: [...LOCKS, 'nothing to show'],
   },
   {
@@ -150,6 +182,8 @@ interface Next {
 /** What a test does with the rendered overlay. */
 export interface Rendered {
   readonly reports: boolean[];
+  /** What the outputs of the value sent. */
+  readonly changes: unknown[];
   /** The function that refuses each close, for the cases that give it. */
   readonly refuse: Mock;
   /** What the parent holds now. */
@@ -157,6 +191,8 @@ export interface Rendered {
   readonly set: (next: Next) => Promise<void>;
   readonly isShown: () => boolean;
   readonly openByUser: () => Promise<void>;
+  /** Presses keys where the focus is. */
+  readonly press: (keys: string) => Promise<void>;
   readonly loseFocus: () => Promise<void>;
   /** Waits until the lock is known and a closed overlay has left the page. */
   readonly settle: () => Promise<void>;
@@ -200,6 +236,10 @@ export async function setup(row: Case, options: Options = {}): Promise<Rendered>
   const { isLocked = false, open, answer, attrs = '', reopens, hasBlurInRender = false } = options;
   const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   const reports: boolean[] = [];
+  const changes: unknown[] = [];
+  const changed = (value: unknown): void => {
+    changes.push(value);
+  };
   const lock = signal<Lock | ''>(isLocked ? row.lock : '');
   const isOpen = signal(open === true);
   const report = (next: boolean): void => {
@@ -239,7 +279,7 @@ export async function setup(row: Case, options: Options = {}): Promise<Rendered>
         ...dateTimeImports,
         OnRender,
       ],
-      componentProperties: { lock, isOpen, report, refuse, onRender },
+      componentProperties: { lock, isOpen, report, changed, refuse, onRender },
     },
   );
   const { injector } = fixture.debugElement;
@@ -259,6 +299,7 @@ export async function setup(row: Case, options: Options = {}): Promise<Rendered>
   await settle();
   return {
     reports,
+    changes,
     refuse,
     settle,
     held: () => isOpen(),
@@ -275,6 +316,10 @@ export async function setup(row: Case, options: Options = {}): Promise<Rendered>
         reports.length = 0;
         await user.tab();
       } else await user.click(row.opener());
+      await settle();
+    },
+    press: async (keys) => {
+      await userEvent.setup().keyboard(keys);
       await settle();
     },
     loseFocus: async () => {

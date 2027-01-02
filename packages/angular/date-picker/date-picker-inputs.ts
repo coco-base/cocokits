@@ -88,7 +88,7 @@ export abstract class CckDatePickerInputs extends CckFormControlBase {
   /**
    * Emits `true` or `false` when the user opens or closes the popup. It also emits `false` once when the popup closes because the picker becomes disabled or read-only.
    * @remarks It is its own `output()`, not part of a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the picker was disabled or read-only, it would not report what the user does.
-   * @remarks It does not emit for `open()` and `close()`. It is not emitted when you change `opened` yourself, with one exception: an `opened` of `true` while the picker is disabled or read-only is answered with one `false`, at the latest when that state ends.
+   * @remarks It does not emit for `open()` and `close()`. It is not emitted when you change `opened` yourself, with one exception: when you set `opened` to `true` while the picker is disabled or read-only, it is answered with one `false`, at the latest when that state ends. An `opened` of `true` in the first render of such a picker is not reported.
    * @cckSemantic date-picker.openChange
    * @cckParity Emits a `boolean`; it carries no reason.
    */
