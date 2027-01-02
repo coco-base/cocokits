@@ -35,6 +35,7 @@ import { omit } from '../internal/record';
 import type { SegmentedFieldHandle } from '../internal/segmented-field.types';
 import { FIELD_ZONE_KEY, firstSegment, useFieldControl } from '../internal/use-field-control';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
+import { watchTouchedReset } from '../internal/watch-touched-reset';
 import { useDatePickerConfig } from './date-picker.config';
 import { DATE_PICKER_KEY, type DatePickerContextValue } from './date-picker.context';
 import { NO_FIELD_FACTS, keyOf, type DatePickerRootInput } from './date-picker-values';
@@ -126,9 +127,7 @@ export function useDatePickerRoot(
       inputsKey.value += 1;
       if (keyOf(value.value) !== keyOf(mountValue)) commit(mountValue, 'form-reset');
       // The value that holds now: a parent can refuse the reset, and a write of the parent updates the draft.
-      draft.value = createRangeDraft(value.value);
-      fields.start?.reset();
-      fields.end?.reset();
+      showValue();
     },
   });
   const disabled = computed(() => props.disabled === true || participation.fieldsetDisabled.value);
@@ -198,12 +197,22 @@ export function useDatePickerRoot(
   const focus = (options?: FocusOptions): void => {
     focusSegment('start', 'first', options);
   };
-  const reset = (): void => {
-    tracked.clear();
-    participation.clearSubmitted();
+  // The fields show the value again: what the user typed may not be in it.
+  const showValue = (): void => {
     draft.value = createRangeDraft(value.value);
     fields.start?.reset();
     fields.end?.reset();
+  };
+  // The popup is a part of the picker.
+  watchTouchedReset(
+    () => props.touched,
+    () => open.value || live.element.value?.matches(':focus-within') === true,
+    showValue,
+  );
+  const reset = (): void => {
+    tracked.clear();
+    participation.clearSubmitted();
+    showValue();
   };
   onMounted(() => {
     // `focus()` on the root element focuses the first segment, as the exposed method does.

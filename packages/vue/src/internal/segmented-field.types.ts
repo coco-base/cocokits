@@ -180,7 +180,12 @@ export interface SegmentedFieldBaseProps {
    * @defaultValue false
    */
   readonly hidden?: boolean | undefined;
-  /** Whether the user left the field. When not set, the field sets it after focus first leaves it. */
+  /**
+   * Whether the user left the field. When not set, the field sets it after focus first leaves it.
+   *
+   * @remarks
+   * Set it back to `false` when you reset the form from code: a half-typed value then goes.
+   */
   readonly touched?: boolean | undefined;
   /** Whether the user changed the value. When not set, the field sets it after the first change. */
   readonly dirty?: boolean | undefined;

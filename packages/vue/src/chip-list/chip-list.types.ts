@@ -194,7 +194,12 @@ export interface ChipListProps<T extends ChipListEntry = string> {
    * @defaultValue false
    */
   readonly hidden?: boolean | undefined;
-  /** Whether the user left the list. When not set, the list sets it after focus first leaves it. */
+  /**
+   * Whether the user left the list. When not set, the list sets it after focus first leaves it.
+   *
+   * @remarks
+   * Set it back to `false` when you reset the form from code: a typed text that is no chip then goes.
+   */
   readonly touched?: boolean | undefined;
   /** Whether the user added or removed a value. When not set, the list sets it after the first change. */
   readonly dirty?: boolean | undefined;

@@ -230,7 +230,12 @@ export interface DatePickerBaseRootProps {
    * @defaultValue false
    */
   readonly hidden?: boolean | undefined;
-  /** Whether the user left the picker. When not set, the picker sets it after focus first leaves it. */
+  /**
+   * Whether the user left the picker. When not set, the picker sets it after focus first leaves it.
+   *
+   * @remarks
+   * Set it back to `false` when you reset the form from code: a half-typed date then goes.
+   */
   readonly touched?: boolean | undefined;
   /** Whether the user changed the value. When not set, the picker sets it after the first change. */
   readonly dirty?: boolean | undefined;

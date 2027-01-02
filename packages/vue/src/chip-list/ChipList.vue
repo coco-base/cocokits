@@ -2,7 +2,6 @@
 import {
   computed,
   mergeProps,
-  nextTick,
   onMounted,
   onUpdated,
   provide,
@@ -48,6 +47,7 @@ import { focusChipAt, getChipPosition, getListChips, getRenderedEntries, hasRemo
 import { useChipListSuggestions } from './chip-list-suggestions';
 import { useChipListConfig } from './chip-list.config';
 import type { ChipListEmits, ChipListProps } from './chip-list.types';
+import { useChipListDraft } from './use-chip-list-draft';
 import { useChipListFocus } from './use-chip-list-focus';
 import { useChipListModel } from './use-chip-list-model';
 
@@ -119,10 +119,10 @@ const themeAttrs = useThemeAttrs(chipListAnatomy);
 const root = useTemplateRef<ComponentPublicInstance>('root');
 const input = shallowRef<HTMLInputElement | null>(null);
 
-const draft = ref('');
 const isDisabled = (): boolean => props.disabled === true || participation.fieldsetDisabled.value;
 const element = computed(() => rootElementOf(root.value) as HTMLElement | null);
 const focused = useFocusedFact(element, isDisabled, field);
+const { draft, clearDraft, showDraftLater } = useChipListDraft(props, input, focused);
 const touchedState = ref(false);
 const dirtyState = ref(false);
 // The hidden inputs' `invalid` event (a blocked submit): the list counts as invalid and submitted until the value
@@ -152,8 +152,7 @@ const participation = useFormParticipation({
     touchedState.value = false;
     dirtyState.value = false;
     rejected.value = false;
-    draft.value = '';
-    showDraft();
+    clearDraft();
     inputsKey.value += 1;
     if (!isSameChipListValue(current.value, mountValue)) model.value = [...mountValue];
   },
@@ -217,12 +216,6 @@ watch(
     if (readOnly) getListChips(element.value).forEach(takeFocus);
   },
 );
-
-/** Writes the draft to the text box: the browser can show another text while the draft did not change. */
-function showDraft(): void {
-  if (input.value && input.value.value !== draft.value) input.value.value = draft.value;
-}
-const showDraftLater = (): void => void nextTick(showDraft);
 
 // An AutocompleteRoot around the list turns the text box into its input and asks the list for value, text and facts.
 const suggestions = useChipListSuggestions({

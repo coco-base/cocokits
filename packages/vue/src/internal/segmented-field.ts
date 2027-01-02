@@ -48,6 +48,7 @@ import { rootElementOf } from './root-element';
 import type { SegmentedFieldArgs, SegmentedFieldHandle } from './segmented-field.types';
 import { firstSegment, useFieldControl } from './use-field-control';
 import { useUnnamedWarning } from './use-unnamed-warning';
+import { watchTouchedReset } from './watch-touched-reset';
 
 const NAME_FIX =
   'Put the field in a FormField with a Label, or add an aria-label, or an aria-labelledby that points to an element with text.';
@@ -314,16 +315,23 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
   });
   onBeforeUnmount(() => stopPress?.());
 
+  // The segments show the value again: a half-typed one is not in it.
+  const showValue = (): void => {
+    const event = { type: 'VALUE.SYNC', value: modelDate.value } as const;
+    state.value = segmentedFieldReducer<R>(state.value, event, context.value).state;
+  };
+  // The field of a picker is left alone: the user can be in another part, and the picker resets its fields itself.
+  watchTouchedReset(
+    () => args.context().touched,
+    () => focused.value || args.groupIds !== undefined,
+    showValue,
+  );
   const reset = (): void => {
     touchedState.value = false;
     dirtyState.value = false;
     blocked.value = false;
     participation.clearSubmitted();
-    state.value = segmentedFieldReducer<R>(
-      state.value,
-      { type: 'VALUE.SYNC', value: modelDate.value },
-      context.value,
-    ).state;
+    showValue();
   };
 
   const onSegmentKeyDown = (event: KeyboardEvent, segment: FieldSegment): void => {

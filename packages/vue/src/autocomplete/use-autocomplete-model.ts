@@ -1,5 +1,6 @@
-import { computed, toRaw, watch, type ComputedRef, type ModelRef, type Ref } from 'vue';
+import { computed, toRaw, type ComputedRef, type ModelRef, type Ref } from 'vue';
 import { useDefaultModel } from '../internal/use-default-model';
+import { watchTouchedReset } from '../internal/watch-touched-reset';
 import type { AutocompleteRootProps, AutocompleteValueOf } from './autocomplete.types';
 
 /** What {@link useAutocompleteModel} returns. */
@@ -66,8 +67,8 @@ export function useAutocompleteModel<T, M extends boolean, R extends boolean>(
 }
 
 /**
- * Shows the text of the value again when the app resets its form from code: `touched` goes back to `false`. A typed
- * text that is no option is not in the value, so the value may not change then. Never while the user is in the field.
+ * Shows the text of the value again when the app resets its form from code: a typed text that is no option is not in
+ * the value.
  *
  * @param props - The props of the AutocompleteRoot.
  * @param focused - Whether the focus is in the input.
@@ -78,10 +79,11 @@ export function watchFormReset(
   focused: Readonly<Ref<boolean>>,
   localText: Ref<string | null>,
 ): void {
-  watch(
+  watchTouchedReset(
     () => props.touched,
-    (now, before) => {
-      if (before === true && now === false && !focused.value) localText.value = null;
+    () => focused.value,
+    () => {
+      localText.value = null;
     },
   );
 }
