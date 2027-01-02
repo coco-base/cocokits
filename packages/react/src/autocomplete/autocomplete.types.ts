@@ -168,7 +168,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    * Called after the user opens or closes the list, and once when the Autocomplete becomes disabled or read-only and closes it.
    *
    * @remarks
-   * The user opens the list by a press, by typing or with the arrow keys. The user closes it with Escape, by a press outside, by choosing an option, or by moving the focus away. It is not called when you change `open` yourself, with one exception: an `open` of `true` while the Autocomplete is disabled or read-only is answered with one `false`, at the latest when that state ends.
+   * The user opens the list by a press, by typing or with the arrow keys. The user closes it with Escape, by a press outside, by choosing an option, or by moving the focus away. It is not called when you change `open` yourself, with one exception: when you set `open` to `true` while the Autocomplete is disabled or read-only, it is answered with one `false`, at the latest when that state ends. An `open` of `true` in the first render of such an Autocomplete is not reported.
    *
    * @example
    * <Autocomplete.Root onOpenChange={(open) => console.log(open)}>

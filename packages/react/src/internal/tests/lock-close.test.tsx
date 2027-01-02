@@ -30,12 +30,13 @@ describe('a disabled element of the author in a Time picker', () => {
   });
 });
 
-// Firefox and WebKit take the focus before the control hears of its fieldset. They never take it from a div.
-describe.each(table.filter(({ lock, name }) => lock === 'fieldset' && !/^Date|div/.test(name)))(
+// Firefox and WebKit take the focus before the control hears of its fieldset. They never take it from a div, but
+// the page can move it then.
+describe.each(table.filter(({ lock, name }) => lock === 'fieldset' && !name.startsWith('Date')))(
   'the blur before the lock is known: $name',
   (row) => {
     it('reports the close once, as the close by the lock', async () => {
-      const { reports, isShown, openByUser } = await setup(row);
+      const { reports, values, isShown, openByUser } = await setup(row);
       await openByUser();
       reports.length = 0;
       act(() => {
@@ -44,6 +45,7 @@ describe.each(table.filter(({ lock, name }) => lock === 'fieldset' && !/^Date|di
       await loseFocusToPage();
       await settle();
       expect(isShown()).toBe(false);
+      expect(values).toEqual([]);
       expect(reports).toEqual([closed(row)]);
     });
 

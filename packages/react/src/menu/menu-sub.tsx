@@ -18,6 +18,8 @@ function MenuSubImpl({ open: openProp, defaultOpen = false, onOpenChange, childr
   const id = useId();
   const triggerKey = useId();
   const toldRef = useRef(false);
+  // Whether the submenu closed by itself and nothing was rendered since.
+  const hasJustClosed = useRef(false);
   const [open, setOpen, setOpenQuietly] = useControllableState<boolean, MenuSubChangeDetails>({
     value: openProp,
     defaultValue: defaultOpen,
@@ -54,6 +56,7 @@ function MenuSubImpl({ open: openProp, defaultOpen = false, onOpenChange, childr
       // A pointer or a click leaves the focus where it is; a key moves it into the submenu.
       if (result.open) setInitialFocus(result.initial ?? 'none');
       const accepted = state.setOpen(result.open, { reason: result.reason, event });
+      hasJustClosed.current = accepted && state.open && !result.open;
       // Only a key gives it back.
       if (accepted && result.focus === 'trigger') focusAfterClose(state.trigger, true);
     },
@@ -113,6 +116,11 @@ function MenuSubImpl({ open: openProp, defaultOpen = false, onOpenChange, childr
   // A close of any menu around it closes the submenu in the same commit, because the submenu can leave the page with
   // the next one. A waiting open ends too.
   const { shown: isParentShown } = parent;
+  // A press outside closes the submenu just before the menu around it: that report counts for both.
+  useIsomorphicLayoutEffect(() => {
+    if (hasJustClosed.current && !isParentShown) toldRef.current = true;
+    hasJustClosed.current = false;
+  });
   useLockClose(
     {
       open,

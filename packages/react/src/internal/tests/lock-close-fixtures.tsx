@@ -26,6 +26,7 @@ interface ControlProps {
   /** The Tooltip has no text to show. */
   readonly isEmpty?: boolean;
   readonly onOpenChange?: OnOpenChange;
+  readonly onValueChange?: (value: unknown) => void;
 }
 /** One control of the table. */
 export interface Row {
@@ -238,6 +239,8 @@ type Report = readonly [open: boolean, reason?: string, event?: Event | null];
 /** What a test does with the rendered control. */
 export interface Rendered {
   readonly reports: Report[];
+  /** The values that it reported. A lock reports none. */
+  readonly values: unknown[];
   /** The `open` that the parent holds now. */
   readonly held: () => boolean | undefined;
   /** Changes the lock and the `open` of the parent in one render. */
@@ -251,6 +254,7 @@ export interface Rendered {
 /** Renders the control in a parent, and returns what it reported and how to change what the parent passes. */
 export async function setup(row: Case, options: Options = {}): Promise<Rendered> {
   const reports: Report[] = [];
+  const values: unknown[] = [];
   const parent: { held: boolean | undefined; set: (next: Next) => void } = { held: options.open, set: () => undefined };
   function Parent(): ReactElement {
     const [isLocked, setLocked] = useState(options.isLocked ?? false);
@@ -270,6 +274,9 @@ export async function setup(row: Case, options: Options = {}): Promise<Rendered>
         reports.push(details ? [next, details.reason, details.event] : [next]);
         options.answer?.(next, setOpen, details);
       },
+      onValueChange: (value) => {
+        values.push(value);
+      },
     });
   }
   const Mode = options.isStrict === false ? Fragment : StrictMode;
@@ -287,6 +294,7 @@ export async function setup(row: Case, options: Options = {}): Promise<Rendered>
   };
   return {
     reports,
+    values,
     held: () => parent.held,
     set,
     setLocked: (locked: boolean) => set({ locked }),

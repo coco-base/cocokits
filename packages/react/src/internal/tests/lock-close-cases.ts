@@ -4,7 +4,7 @@ import { closed, settle, setup, withOneLock, type Case, type Options } from './l
 
 /** The user opens it, the lock closes it, and the user opens it again. */
 async function opensOnlyByUser(row: Case, isStrict: boolean): Promise<void> {
-  const { reports, isShown, openByUser, setLocked } = await setup(row, { isStrict });
+  const { reports, values, isShown, openByUser, setLocked } = await setup(row, { isStrict });
   await openByUser();
   expect(isShown()).toBe(true);
   expect(reports.map(([open]) => open)).toEqual([true]);
@@ -23,6 +23,7 @@ async function opensOnlyByUser(row: Case, isStrict: boolean): Promise<void> {
   await openByUser();
   expect(isShown()).toBe(true);
   expect(reports.map(([open]) => open)).toEqual([true]);
+  expect(values).toEqual([]);
 }
 
 const answersTrue = (_: boolean, set: (open: boolean) => void): void => {
@@ -56,7 +57,7 @@ export function testLockClose(cases: readonly Case[]): void {
       opensOnlyByChange(row, answersTrue));
 
     it('reports to a parent that takes the close', async () => {
-      const { reports, isShown, setLocked, setOpen } = await setup(row, {
+      const { reports, values, isShown, setLocked, setOpen } = await setup(row, {
         open: true,
         answer: (open, set) => {
           set(open);
@@ -70,6 +71,7 @@ export function testLockClose(cases: readonly Case[]): void {
       await setOpen(true);
       expect(isShown()).toBe(true);
       expect(reports).toHaveLength(1);
+      expect(values).toEqual([]);
     });
 
     it('reports once when the parent opens it during the lock', async () => {

@@ -82,10 +82,11 @@ export interface TooltipRootProps {
    * The user can do this by hover, focus, Escape, a press outside or on the trigger, or by moving the pointer or
    * the focus away. Call `details.cancel()` to refuse the change.
    *
-   * It is also called once when the tooltip closes because it becomes disabled or its Content becomes empty. The
-   * reason is then `'disabled'`, the event is `null` and `cancel()` has no effect. It is not called when you change
-   * `open` yourself, with one exception: an `open` of `true` while the tooltip is disabled or its Content is empty is
-   * answered with one `false`, at the latest when that state ends.
+   * It is also called once when the tooltip closes because it becomes disabled or its Content becomes empty. The reason
+   * is then `'disabled'`, the event is `null` and `cancel()` has no effect. It is not called when you change `open`
+   * yourself, with one exception: when you set `open` to `true` while the tooltip is disabled or its Content is empty,
+   * it is answered with one `false`, at the latest when that state ends. An `open` of `true` in the first render of
+   * such a tooltip is not reported.
    *
    * @example
    * <Tooltip.Root onOpenChange={(open, details) => console.log(open, details.reason)}>

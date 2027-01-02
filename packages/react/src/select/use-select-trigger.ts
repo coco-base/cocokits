@@ -120,7 +120,9 @@ export function useSelectTrigger(options: SelectTriggerOptions): SelectTriggerHa
     },
     onBlur: (event) => {
       // The browser can take the focus before the Select knows that its fieldset is disabled. The lock closes the list.
-      if (event.currentTarget.matches(':disabled')) model.closeByLock();
+      // `:disabled` never matches a trigger that is not a button, so the fieldset is asked too.
+      const target = event.currentTarget;
+      if (target.matches(':disabled') || isFieldsetDisabled(target)) model.closeByLock();
       // A press outside is being decided: the focus move it causes must not close the list on its own.
       else if (!options.leave.isFocusOutHeld()) trigger.onBlur(event.nativeEvent);
       typeahead.reset();

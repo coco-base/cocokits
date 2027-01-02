@@ -4,13 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { StrictMode, useEffect, useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Menu, type MenuSubChangeDetails, type MenuSubProps } from '../index';
+import { exitCount, removeExit, stubExit } from './exit-stub';
 import { nextFrame, stubTopLayer, trigger } from './fixtures';
 
 beforeEach(stubTopLayer);
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
-  Reflect.deleteProperty(Element.prototype, 'getAnimations');
+  removeExit();
   document.body.innerHTML = '';
 });
 
@@ -85,19 +86,6 @@ const press = async (element: HTMLElement): Promise<void> => {
   await settle();
 };
 
-/** Counts how often the exit of a closed element was waited for. */
-let exits = 0;
-/** Every closed element plays an exit animation of 20 ms, or until `end` is done. */
-const stubExit = (end?: Promise<void>): void => {
-  exits = 0;
-  Element.prototype.getAnimations = function (this: Element) {
-    if (this.getAttribute('data-state') !== 'closed') return [];
-    exits += 1;
-    const finished = end ?? new Promise((resolve) => setTimeout(resolve, 20));
-    const effect = { getComputedTiming: () => ({ endTime: 20 }) };
-    return [{ animationName: 'exit', playState: 'running', effect, finished } as unknown as Animation];
-  };
-};
 const waitForExit = (): Promise<unknown> => act(() => new Promise((resolve) => setTimeout(resolve, 60)));
 
 // A press outside the whole menu also closes each submenu by itself, with its own reason.
@@ -147,7 +135,7 @@ describe.each([
     await openAll();
     await close();
     await waitForExit();
-    if (hasExit) expect(exits).toBeGreaterThan(0);
+    if (hasExit) expect(exitCount()).toBeGreaterThan(0);
     expect(menus()).toBe(0);
     expect(byLevel()).toEqual(
       ['first', 'second'].map((level): unknown[] => [

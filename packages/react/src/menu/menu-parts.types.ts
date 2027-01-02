@@ -236,11 +236,14 @@ export interface MenuSubProps {
   readonly defaultOpen?: boolean | undefined;
   /**
    * Called before the user opens or closes the submenu. It receives the new open state and a details object with
-   * the `reason`, the `event` and `cancel()`. It is never called when you change `open` yourself.
+   * the `reason`, the `event` and `cancel()`.
    *
    * @remarks
    * It is also called once when the menu around an open submenu closes, whatever closed that menu. The reason is then
    * `'parent'`, the event is `null` and `cancel()` has no effect.
+   *
+   * It is not called when you change `open` yourself, with one exception: an `open` of `true` while the menu around it
+   * closes is answered with one `false`.
    *
    * @example
    * <Menu.Sub onOpenChange={(open, details) => details.reason === 'pointer' && details.cancel()}>
