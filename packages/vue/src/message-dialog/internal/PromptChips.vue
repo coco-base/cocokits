@@ -65,15 +65,16 @@ const keys = computed(() => chips.value.map((chip) => chip.key));
 
 function change(next: readonly string[]): void {
   const values = readFieldChips(options.value, props.value, next, requireSelection.value);
-  // The text that the confirm press took is a chip now: the value it asked about, not a new one.
-  if (values !== props.value) emit('valueChange', isFieldEdited(asked, values) ? values : (asked ?? values));
+  // The text that the confirm press took is a chip now, and the text box adds nothing: the value it asked about.
+  const same = complete(values) === values && !isFieldEdited(asked, values);
+  if (values !== props.value) emit('valueChange', same ? (asked ?? values) : values);
 }
 
 const list = useTemplateRef<{ readonly element: Element | null; readonly inputElement: HTMLInputElement | null }>(
   'list',
 );
-const complete = (): readonly unknown[] =>
-  addFieldText(options.value, props.value, list.value?.inputElement?.value ?? '', requireSelection.value);
+const complete = (values = props.value): readonly unknown[] =>
+  addFieldText(options.value, values, list.value?.inputElement?.value ?? '', requireSelection.value);
 
 // The values of the last confirm press.
 let asked: readonly unknown[] | null = null;

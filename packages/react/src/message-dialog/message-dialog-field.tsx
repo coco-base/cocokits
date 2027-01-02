@@ -230,8 +230,8 @@ function ChipsField({ field, value, onValueChange, error, chipsRef }: PromptCont
   const listRef = useRef<HTMLDivElement | null>(null);
   // The values of the last confirm press.
   const asked = useRef<readonly unknown[] | null>(null);
-  const complete = (): readonly unknown[] =>
-    addFieldText(options, held, textBoxOf(listRef.current)?.value ?? '', requireSelection);
+  const complete = (values = held): readonly unknown[] =>
+    addFieldText(options, values, textBoxOf(listRef.current)?.value ?? '', requireSelection);
 
   const focus = (): void => {
     textBoxOf(listRef.current)?.focus({ preventScroll: true });
@@ -272,8 +272,9 @@ function ChipsField({ field, value, onValueChange, error, chipsRef }: PromptCont
           value={chips.map((chip) => chip.key)}
           onValueChange={(keys) => {
             const next = readFieldChips(options, held, keys, requireSelection);
-            // The text that the confirm press took is a chip now: the value it asked about, not a new one.
-            if (next !== held) onValueChange(isFieldEdited(asked.current, next) ? next : (asked.current ?? next));
+            // The text that the confirm press took is a chip now, and the text box adds nothing: the value it asked about.
+            const same = complete(next) === next && !isFieldEdited(asked.current, next);
+            if (next !== held) onValueChange(same ? (asked.current ?? next) : next);
           }}
           onInput={() => {
             // The text is part of the value, so an edit is a change: a new array tells the dialog.

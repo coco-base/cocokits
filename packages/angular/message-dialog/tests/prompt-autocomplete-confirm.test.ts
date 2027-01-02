@@ -162,6 +162,24 @@ describe('A text in the box of a Prompt with a multiple Autocomplete', () => {
     expect(validate.mock.calls).toEqual([[[ada, 'Zoe']]]);
   });
 
+  it('a text in the box is part of the value, also when the chips are the checked ones again', async () => {
+    let settle: (text: null) => void = () => undefined;
+    const validate = vi.fn(() => new Promise<null>((resolve) => (settle = resolve)));
+    const answer = await open({ defaultValue: [ada], validate });
+    await confirm();
+    await userEvent.type(input(), 'Zoe{Enter}K');
+    await userEvent.click(document.querySelectorAll('.cck-chip__remove')[1]);
+    expect(chips()).toEqual(['Ada']);
+    expect(input().value).toBe('K');
+    settle(null);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(document.querySelector('dialog')?.open).toBe(true);
+    await confirm();
+    settle(null);
+    expect(await answered(answer)).toEqual([ada, 'K']);
+    expect(validate.mock.calls).toEqual([[[ada]], [[ada, 'K']]]);
+  });
+
   it('Enter makes a chip of a refused text: the message stays until the value changes', async () => {
     await open({ validate: () => 'Not this one.' });
     await userEvent.type(input(), 'Zoe');
