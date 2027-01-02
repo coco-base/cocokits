@@ -181,6 +181,19 @@ describe.each(rows)('$name when the app resets its form from code', (row) => {
     expect(host.onChange).not.toHaveBeenCalled();
   });
 
+  it.each(['disabled', 'readonly'])('drops what the user typed while the app keeps it %s', async (lock) => {
+    const attrs = `[touched]="touched()" [${lock}]="open()"`;
+    const host = await mount(row.template, { value: row.empty, touched: true }, attrs);
+    const before = row.texts();
+    await type(row.stops()[0], row.half);
+    await leave();
+    host.open.set(true);
+    await host.settle();
+    host.touched.set(false);
+    await host.settle();
+    expect(row.texts()).toEqual(before);
+  });
+
   it('keeps what the user typed when the app passes no touched', async () => {
     const host = await mount(row.template, { value: row.empty, touched: false }, '');
     await type(row.stops()[0], row.half);
@@ -221,6 +234,24 @@ describe.each(rows)('$name when the app resets its form from code', (row) => {
     await leave();
     expect(row.texts()).not.toEqual(before);
     group.reset();
+    await heard(fixture);
+    expect(row.texts()).toEqual(before);
+  });
+
+  it('drops what the user typed when a disabled reactive form is marked as untouched', async () => {
+    const group = new FormGroup({ when: new FormControl<unknown>(row.empty, { nonNullable: true }) });
+    const { fixture } = await render(
+      `<form [formGroup]="group">${row.template('formControlName="when"')}<button type="button">Outside</button></form>`,
+      { imports: [...imports, ReactiveFormsModule], componentProperties: { group } },
+    );
+    await fixture.whenStable();
+    const before = row.texts();
+    await type(row.stops()[0], row.half);
+    await leave();
+    group.disable();
+    await heard(fixture);
+    expect(row.texts()).not.toEqual(before);
+    group.markAsUntouched();
     await heard(fixture);
     expect(row.texts()).toEqual(before);
   });
@@ -267,6 +298,36 @@ describe('cck-date-picker when the app resets its form from code', () => {
     host.open.set(false);
     await host.settle();
     expect(row.texts()).toEqual(typed);
+  });
+
+  it('drops what the user typed when the window has lost the focus', async () => {
+    const row = rowOf('cck-date-picker');
+    const host = await mount(row.template, { value: null, touched: true });
+    const before = row.texts();
+    await type(row.stops()[0], row.half);
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    host.touched.set(false);
+    await host.settle();
+    expect(row.texts()).toEqual(before);
+  });
+});
+
+describe('cckAutocomplete when the app resets its form from code', () => {
+  it('leaves the error of a blocked submit', async () => {
+    const row = rowOf('cckAutocomplete');
+    const host = await mount(row.template, { value: null, touched: true }, '[touched]="touched()" required');
+    // The forms module of the imports turns the check of the browser off.
+    document.forms[0].noValidate = false;
+    await type(textbox('combobox'), 'xyz');
+    await leave();
+    document.forms[0].requestSubmit();
+    await host.settle();
+    expect(textbox('combobox').getAttribute('aria-invalid')).toBe('true');
+    await leave();
+    host.touched.set(false);
+    await host.settle();
+    expect(textbox('combobox').value).toBe('');
+    expect(textbox('combobox').getAttribute('aria-invalid')).toBe('true');
   });
 });
 

@@ -3,6 +3,18 @@ import { AbstractControl, FormResetEvent, NG_VALIDATORS, NgControl } from '@angu
 import type { Subscription } from 'rxjs';
 
 /**
+ * Whether the control is bound to a Signal Forms field. Its `NgControl` stands for the field and holds no
+ * `AbstractControl`.
+ *
+ * @param ngControl - The `NgControl` on the element, or `null` without a forms library.
+ * @returns Whether Signal Forms writes the state of the control.
+ * @internal
+ */
+export function isSignalFormsControl(ngControl: NgControl | null): boolean {
+  return ngControl !== null && !(ngControl.control instanceof AbstractControl);
+}
+
+/**
  * Follows the forms control a form control or group is bound to (`ngModel`, `[formControl]`, `formControlName`).
  * The control can change at runtime, so the returned function is run after every render; it does nothing while
  * `NgControl.control` is the same, and for a new control it:

@@ -23,7 +23,7 @@ import type {
   FormFieldControlRootProps,
   FormFieldControlState,
 } from '@cocokits/machines/form-field';
-import { watchBoundControl } from './bound-control';
+import { isSignalFormsControl, watchBoundControl } from './bound-control';
 import { watchLostFocus } from './lost-focus';
 
 /**
@@ -333,16 +333,18 @@ export abstract class CckFormControlBase {
   /**
    * The app resets its form from code: `touched` goes from `true` back to `false`. What the user typed may not be in
    * the value, so the value may not change then, and the control shows it again. Signal Forms also takes `touched` back
-   * from a control that it disables, makes read-only or hides, and that is no reset.
+   * from a control that it disables, makes read-only or hides, and that is no reset. An app or a reactive form does not.
    */
   private watchTouchedReset(): void {
     let before = false;
     effect(() => {
       const now = this.touched();
       untracked(() => {
-        const isReset = before && !now && !this.disabled() && !this.readonly() && !this.hidden();
+        const isReset = before && !now;
         before = now;
-        if (isReset && !this.isVisited()) this.showValueAgain();
+        if (!isReset || this.isVisited()) return;
+        const isLocked = this.disabled() || this.readonly() || this.hidden();
+        if (!isLocked || !isSignalFormsControl(this.ngControl)) this.showValueAgain();
       });
     });
   }
@@ -358,7 +360,7 @@ export abstract class CckFormControlBase {
    * control itself; the control only has to show it (the participation writes the model to the DOM next).
    */
   protected onNativeReset(event: Event): void {
-    this.submittedState.set(false);
+    this.clearSubmitted();
     if (this.ngControl) {
       this.showValueAgain();
       return;

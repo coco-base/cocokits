@@ -407,6 +407,10 @@ export class CckAutocompleteTrigger<V = string>
       this.value.set((this.mountValue ??= (this.cckAutocomplete().multiple() ? [] : null) as V | null));
     this.inputValue.set(this.mountText);
     this.element.value = this.mountText;
+  }
+
+  protected override clearSubmitted(): void {
+    super.clearSubmitted();
     this.blockedSubmit.set(false);
   }
 
@@ -415,7 +419,6 @@ export class CckAutocompleteTrigger<V = string>
     if (this.host) return;
     this.text.set(this.valueText(this.value()));
     this.element.value = this.text();
-    this.blockedSubmit.set(false);
   }
 
   protected onClick(event: MouseEvent): void {
