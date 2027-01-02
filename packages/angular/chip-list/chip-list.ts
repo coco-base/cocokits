@@ -11,7 +11,6 @@ import {
   linkedSignal,
   model,
   output,
-  signal,
   viewChild,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
@@ -266,10 +265,10 @@ export class CckChipList<T extends ChipListEntry = string>
   protected readonly theme = themeAttrs(chipListAnatomy);
 
   protected readonly hiddenStyle = visuallyHiddenStyleText;
-  protected readonly draft = signal('');
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly inputRef = viewChild<ElementRef<HTMLInputElement>>('input');
   protected readonly textBox = createTextBox(this.element, this.inputRef, () => this.parts().full);
+  protected readonly draft = this.textBox.draft;
   private readonly injector = inject(Injector);
   /** The value as a list: `ngModel` first writes `null` and `undefined` into the model. */
   private readonly items = computed(
@@ -285,7 +284,7 @@ export class CckChipList<T extends ChipListEntry = string>
   protected readonly participation = injectFormParticipation({
     getForm: () => findFormOwner(this.element, this.form()),
     onReset: (event) => {
-      this.setDraft('');
+      this.textBox.setDraft('');
       this.onNativeReset(event);
     },
   });
@@ -318,7 +317,7 @@ export class CckChipList<T extends ChipListEntry = string>
     input: computed(() => this.parts().input),
     anchor: computed(() => this.fieldAnchor() ?? this.element),
     max: this.limit,
-    setDraft: this.setDraft.bind(this),
+    setDraft: this.textBox.setDraft,
     commit: this.commit.bind(this),
   });
 
@@ -371,7 +370,7 @@ export class CckChipList<T extends ChipListEntry = string>
   }
 
   /**
-   * Clears the touched, dirty and submitted state that the control keeps itself. It does not change the value. Signal Forms calls it when the field resets.
+   * Clears the touched, dirty and submitted state that the control keeps itself, and empties the text box. It does not change the value. Signal Forms calls it when the field resets.
    * @example
    * // control = viewChild.required(<your form control class>)
    * this.control().reset();
@@ -383,6 +382,10 @@ export class CckChipList<T extends ChipListEntry = string>
 
   protected controlElement(): HTMLElement | null {
     return this.textBox.home();
+  }
+
+  protected override showValueAgain(): void {
+    this.textBox.setDraft('');
   }
 
   protected restoreMount(event: Event): void {
@@ -401,7 +404,7 @@ export class CckChipList<T extends ChipListEntry = string>
     const pieces = splitChipListText(text, delimiter);
     const last = pieces.length - 1;
     const next = addPieces(this.items(), pieces.slice(0, last), this.limit());
-    this.setDraft(pieces[last] ?? '');
+    this.textBox.setDraft(pieces[last] ?? '');
     if (next !== this.items()) this.commit(next, 'add', event);
   }
 
@@ -480,15 +483,8 @@ export class CckChipList<T extends ChipListEntry = string>
     const value = this.items();
     if (isChipListFull(value, this.limit())) return;
     const next = addChipListValue(value, this.draft());
-    this.setDraft('');
+    this.textBox.setDraft('');
     if (next !== value) this.commit(next, 'add', event);
-  }
-
-  /** Sets the text of the text box; the element too, as the signal may not change. */
-  private setDraft(text: string): void {
-    this.draft.set(text);
-    const input = this.textBox.input();
-    if (input) input.value = text;
   }
 
   private commit(value: ChipListValue<T>, reason: ChipListChangeReason, event: Event | null): void {

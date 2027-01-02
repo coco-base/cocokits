@@ -7,11 +7,16 @@ import {
   untracked,
   type ElementRef,
   type Signal,
+  type WritableSignal,
 } from '@angular/core';
 import { moveFocusInFrame } from '@cocokits/cdk/focus';
 
 /** The place of the text box in a Chip list, which a full list does not render. */
 export interface ChipListTextBox {
+  /** The text the user types, which is no chip yet. */
+  readonly draft: WritableSignal<string>;
+  /** Sets the draft; the element too, as the signal may not change. */
+  readonly setDraft: (text: string) => void;
   /** Whether to render the text box. */
   readonly shown: Signal<boolean>;
   /** The `role` and the `tabindex` the author wrote on the list. A full list has its own. */
@@ -38,6 +43,7 @@ export function createTextBox(
   input: Signal<ElementRef<HTMLInputElement> | undefined>,
   isFull: () => boolean,
 ): ChipListTextBox {
+  const draft = signal('');
   const held = signal(false);
   const element = (): HTMLInputElement | undefined => untracked(input)?.nativeElement;
   const root = (): HTMLElement | null => (host.hasAttribute('data-disabled') ? null : host);
@@ -51,6 +57,12 @@ export function createTextBox(
     },
   });
   return {
+    draft,
+    setDraft: (text) => {
+      draft.set(text);
+      const box = element();
+      if (box) box.value = text;
+    },
     shown: computed(() => !isFull() || held()),
     own: {
       role: inject(new HostAttributeToken('role'), { optional: true }),

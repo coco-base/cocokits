@@ -4,6 +4,7 @@ import {
   afterEveryRender,
   booleanAttribute,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
@@ -186,6 +187,7 @@ export abstract class CckFormControlBase {
 
   /**
    * Whether the user has left the control. Signal Forms sets this member. When not set, the control becomes touched after the first blur.
+   * @remarks Set it back to `false` when you reset the form from code: a typed text that is not in the value then goes.
    * @cckGroup forms
    */
   readonly touched = input(false, { transform: booleanAttribute });
@@ -283,6 +285,7 @@ export abstract class CckFormControlBase {
         this.watchControl();
       },
     });
+    this.watchTouchedReset();
   }
 
   /**
@@ -317,11 +320,31 @@ export abstract class CckFormControlBase {
   protected abstract restoreMount(event: Event): void;
 
   /**
-   * Called by `reset`, and on a reset while a forms library is bound. A control that can show something else than its value, such as
-   * a half-typed date, shows the value again. It changes no value and reports nothing.
+   * Called by `reset`, on a reset while a forms library is bound, and when `touched` goes back to `false`. A control that
+   * can show something else than its value, such as a half-typed date, shows the value again. It changes no value and reports nothing.
    */
   protected showValueAgain(): void {
     // Most controls always show their value.
+  }
+
+  /** Whether the user is in the control. A reset through `touched` then leaves what the user types. */
+  protected readonly isVisited: () => boolean = () => this.focused();
+
+  /**
+   * The app resets its form from code: `touched` goes from `true` back to `false`. What the user typed may not be in
+   * the value, so the value may not change then, and the control shows it again. Signal Forms also takes `touched` back
+   * from a control that it disables, makes read-only or hides, and that is no reset.
+   */
+  private watchTouchedReset(): void {
+    let before = false;
+    effect(() => {
+      const now = this.touched();
+      untracked(() => {
+        const isReset = before && !now && !this.disabled() && !this.readonly() && !this.hidden();
+        before = now;
+        if (isReset && !this.isVisited()) this.showValueAgain();
+      });
+    });
   }
 
   protected onBlur(): void {

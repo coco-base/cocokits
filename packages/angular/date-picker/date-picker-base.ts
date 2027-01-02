@@ -27,7 +27,7 @@ import {
 } from '@cocokits/angular-core';
 import { CCK_CALENDAR_HOST, injectCalendarConfig, type CalendarChangeReason } from '@cocokits/angular/calendar';
 import { injectDateFieldConfig } from '@cocokits/angular/date-field';
-import { handleHiddenInputInvalid } from '@cocokits/angular/form-control';
+import { handleHiddenInputInvalid, holdsFocus } from '@cocokits/angular/form-control';
 import { CckPopover } from '@cocokits/angular/popover';
 import type { DateRange } from '@cocokits/cdk/date';
 import { createFocusVisit, deepActiveElement, focusOnPress } from '@cocokits/cdk/focus';
@@ -481,6 +481,8 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
       field.reset();
     });
   }
+
+  protected override readonly isVisited = () => this.openState() || holdsFocus(this.element);
 
   private focusSegment(position: DatePickerPosition, which: 'first' | 'last'): void {
     focusFieldSegment(this.element, this.range ? position : undefined, which);
