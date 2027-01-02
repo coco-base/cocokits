@@ -42,6 +42,8 @@ export interface AccordionRootProps<K extends AccordionType = AccordionType> {
    *
    * If you listen for changes and do not accept one, the change still shows.
    *
+   * To change the list from outside, replace the array, do not change it in place.
+   *
    * @cckSemantic accordion.value
    * @defaultValue []
    * @cckParity Bound with `v-model`.

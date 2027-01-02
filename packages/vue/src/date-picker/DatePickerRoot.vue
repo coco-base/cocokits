@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Primitive } from '@cocokits/vue-core';
 import { Nodes } from '../internal/own-content';
-import DatePickerPopover from './DatePickerPopover.vue';
+import DatePickerPopover from './internal/DatePickerPopover.vue';
 import { DatePickerDefaultLayout } from './default-layout';
 import type { DatePickerRootEmits, DatePickerRootProps } from './date-picker-root.types';
 import { useDatePickerRoot } from './use-date-picker-root';

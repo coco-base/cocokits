@@ -50,6 +50,8 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    *
    * When not set, the Autocomplete keeps its own value, which starts as `defaultValue`. When the value changes from outside, the text of the input follows its label.
    *
+   * To change the list from outside, replace the array, do not change it in place.
+   *
    * @example
    * <AutocompleteRoot v-model="fruit">
    *   ...
@@ -272,10 +274,10 @@ export interface AutocompleteRootEmits<T = string, M extends boolean = false, R 
    */
   'update:modelValue': [value: AutocompleteValueOf<T, M, R>];
   /**
-   * Emits with the new open state after the user opens or closes the list, and `false` when the Autocomplete becomes disabled or read-only and closes it. `v-model:open` listens to it.
+   * Emits with the new open state after the user opens or closes the list. It also emits `false` when the Autocomplete becomes disabled or read-only and closes the list. `v-model:open` listens to it.
    *
    * @remarks
-   * It is not emitted when you change `open` yourself, with one exception: when you set `open` to `true` while the Autocomplete is disabled or read-only, it is answered with one `false`, at the latest when that state ends. An `open` of `true` in the first render of such an Autocomplete is not reported.
+   * It is not emitted when you change `open` yourself, with one exception. When you set `open` to `true` while the Autocomplete is disabled or read-only, it is answered with one `false`. The answer comes at the latest when that state ends. An `open` of `true` in the first render of such an Autocomplete is not reported.
    *
    * @cckSemantic autocomplete.openChange
    * @cckParity The `update:open` event is the only change event; it carries no reason.

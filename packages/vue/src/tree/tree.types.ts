@@ -55,6 +55,8 @@ export interface TreeRootProps<T> {
    * The keys of the selected nodes, in both selection modes, bound with `v-model`. When not set, the tree keeps its
    * own list, which starts as `defaultValue`.
    *
+   * To change the list from outside, replace the array, do not change it in place.
+   *
    * @cckSemantic tree.value
    * @cckParity Bound with `v-model`.
    * @defaultValue []
@@ -98,6 +100,8 @@ export interface TreeRootProps<T> {
   /**
    * The keys of the open nodes, bound with `v-model:expandedKeys`. A key no node has is kept as it is. When not
    * set, the tree keeps its own list, which starts as `defaultExpandedKeys`.
+   *
+   * To change the list from outside, replace the array, do not change it in place.
    *
    * @cckSemantic tree.expandedKeys
    * @cckParity Bound with `v-model:expandedKeys`.

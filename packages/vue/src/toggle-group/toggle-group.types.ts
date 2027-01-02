@@ -51,6 +51,8 @@ export interface ToggleGroupProps<T extends string = string, M extends boolean =
    * A value of the wrong shape (a list while single, a text while `multiple`) presses nothing. It logs a `CocoKits:`
    * error in development, and the group never rewrites it.
    *
+   * To change the list from outside, replace the array, do not change it in place.
+   *
    * @cckSemantic toggle-group.value
    * @cckParity Bound with `v-model`.
    * @defaultValue null

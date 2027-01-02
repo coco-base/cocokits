@@ -7,6 +7,7 @@ import {
   defineComponent,
   h,
   nextTick,
+  reactive,
   ref,
   shallowRef,
   type App,
@@ -19,6 +20,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CalendarRoot, RangeCalendarRoot } from '../../calendar';
 import { day, selectedDays } from '../../calendar/tests/fixtures';
 import { Checkbox } from '../../checkbox';
+import { CheckboxGroup } from '../../checkbox-group';
 import { DateFieldRoot } from '../../date-field';
 import { DatePickerRoot, DateRangePickerRoot } from '../../date-picker';
 import { stubTopLayer } from '../../date-picker/tests/fixtures';
@@ -326,6 +328,98 @@ describe('a date range, bound one-way', () => {
     await write(range());
     expect(selectedDays()).toEqual(['2026-12-15', '2026-12-16']);
     expect(reports).toHaveLength(1);
+  });
+});
+
+describe('a date range that the parent changes in place', () => {
+  const rows: readonly {
+    readonly name: string;
+    readonly component: unknown;
+    readonly shown: () => unknown;
+    readonly before: unknown;
+    readonly after: unknown;
+  }[] = [
+    {
+      name: 'DateRangePicker',
+      component: DateRangePickerRoot,
+      shown: segments,
+      before: '1/5/2026/1/8/2026',
+      after: '1/2/2026/1/8/2026',
+    },
+    { name: 'RangeCalendar', component: RangeCalendarRoot, shown: () => selectedDays().length, before: 4, after: 7 },
+  ];
+
+  /** A parent that holds one reactive range, and the values it was told. */
+  function mountRange(component: unknown) {
+    const range = ref({ start: new Date(2026, 0, 5), end: new Date(2026, 0, 8) });
+    const reports: unknown[] = [];
+    mountView(() =>
+      h(component as Component, {
+        ...names,
+        modelValue: range.value,
+        'onUpdate:modelValue': (next: unknown) => reports.push(next),
+      }),
+    );
+    return { range, reports };
+  }
+
+  it.each(rows)('$name follows the new range after an equal copy', async ({ component, shown, before, after }) => {
+    const { range, reports } = mountRange(component);
+    range.value = { start: new Date(2026, 0, 5), end: new Date(2026, 0, 8) };
+    await nextTick();
+    expect(shown()).toBe(before);
+    range.value.start = new Date(2026, 0, 2);
+    await nextTick();
+    expect(shown()).toBe(after);
+    expect(reports).toEqual([]);
+  });
+});
+
+describe('a list that the parent changes in place', () => {
+  // The docs of the list models say: replace the array, do not change it in place.
+  it('known limit: a CheckboxGroup follows it only until the first change of the user', async () => {
+    const list = reactive<string[]>([]);
+    mountView(() =>
+      h(
+        CheckboxGroup,
+        {
+          'aria-label': 'Toppings',
+          modelValue: list,
+          'onUpdate:modelValue': (next: string[]) => list.splice(0, list.length, ...next),
+        },
+        () => ['a', 'b', 'c'].map((value) => h(Checkbox, { value }, () => value)),
+      ),
+    );
+    const checked = (): boolean[] => screen.getAllByRole<HTMLInputElement>('checkbox').map((box) => box.checked);
+    list.push('b');
+    await nextTick();
+    expect(checked()).toEqual([false, true, false]);
+    await userEvent.click(must(screen.getAllByRole('checkbox')[0]));
+    expect([...list].sort()).toEqual(['a', 'b']);
+    list.push('c');
+    await nextTick();
+    expect(checked()).toEqual([true, true, false]);
+  });
+
+  it('follows a new array after a change of the user', async () => {
+    const list = shallowRef<readonly string[]>([]);
+    mountView(() =>
+      h(
+        CheckboxGroup,
+        {
+          'aria-label': 'Toppings',
+          modelValue: list.value,
+          'onUpdate:modelValue': (next: readonly string[]) => {
+            list.value = next;
+          },
+        },
+        () => ['a', 'b'].map((value) => h(Checkbox, { value }, () => value)),
+      ),
+    );
+    await userEvent.click(must(screen.getAllByRole('checkbox')[0]));
+    list.value = [...list.value, 'b'];
+    await nextTick();
+    expect(screen.getAllByRole<HTMLInputElement>('checkbox').map((box) => box.checked)).toEqual([true, true]);
   });
 });
 

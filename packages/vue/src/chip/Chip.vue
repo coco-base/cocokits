@@ -171,7 +171,7 @@ function onToggle(): void {
   if (listed.value === undefined) own.value = next;
   else emit('update:selected', next);
   const element = rootElementOf(root.value);
-  if (element) link?.toggle(element as HTMLElement);
+  if (element) link?.select(element as HTMLElement, next);
 }
 
 /** The check, the text wrapper (a toggle button on a selectable chip) and the remove button, written once for both renderings. */

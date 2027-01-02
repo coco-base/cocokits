@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, provide } from 'vue';
-import { POPOVER_OWNER_KEY } from '../internal/popover-context';
-import { PopoverRoot } from '../popover';
-import type { DatePickerRoot } from './use-date-picker-root';
+import { POPOVER_OWNER_KEY } from '../../internal/popover-context';
+import { PopoverRoot } from '../../popover';
+import type { DatePickerRoot } from '../use-date-picker-root';
 
 /** The popover of both picker roots. The picker keeps the open state, and the popover shows it. */
 defineOptions({ name: 'CckDatePickerPopover' });

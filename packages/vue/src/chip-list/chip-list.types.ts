@@ -210,6 +210,8 @@ export interface ChipListProps<T extends ChipListEntry = string> {
    * If you listen for changes and do not accept one, the change still shows. A value you set that holds duplicates or
    * empty texts is shown as given; only what the user types is checked.
    *
+   * To change the list from outside, replace the array, do not change it in place.
+   *
    * @cckSemantic chip-list.value
    * @cckParity Bound with `v-model`.
    * @defaultValue []

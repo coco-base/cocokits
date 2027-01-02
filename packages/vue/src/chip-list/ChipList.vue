@@ -311,9 +311,11 @@ const link: ChipListLink = {
   remove: (chip) => {
     removeAt(getChipPosition(chip));
   },
-  toggle: (chip) => {
-    const next = toggleChipListItem(current.value, getChipPosition(chip));
-    if (next !== current.value) write(next);
+  select: (chip, selected) => {
+    const index = getChipPosition(chip);
+    const next = toggleChipListItem(current.value, index);
+    if (next === current.value) return;
+    write(next.map((entry, at) => (at === index && typeof entry === 'object' ? { ...entry, selected } : entry)));
   },
   getSelected: (chip) => getChipSelected(current.value, chip),
   takeFocus,

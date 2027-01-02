@@ -101,6 +101,8 @@ export interface SelectRootProps<T = string, M extends boolean = false> {
    *
    * `''` and an empty list also mean nothing is selected. If you listen for changes and do not accept one, the change still shows.
    *
+   * To change the list from outside, replace the array, do not change it in place.
+   *
    * @example
    * <SelectRoot v-model="dish">
    *   ...
@@ -338,7 +340,7 @@ export interface SelectRootEmits<T = string, M extends boolean = false> {
   /**
    * Emits with the new open state after the Select accepts a change of it. `v-model:open` listens to it.
    *
-   * It carries the new state only, and no reason. It also emits `false` when the Select becomes disabled or read-only and closes the list. It is not emitted when you change `open` yourself, with one exception: when you set `open` to `true` while the Select is disabled or read-only, it is answered with one `false`, at the latest when that state ends. An `open` of `true` in the first render of such a Select is not reported.
+   * It carries the new state only, and no reason. It also emits `false` when the Select becomes disabled or read-only and closes the list. It is not emitted when you change `open` yourself, with one exception. When you set `open` to `true` while the Select is disabled or read-only, it is answered with one `false`. The answer comes at the latest when that state ends. An `open` of `true` in the first render of such a Select is not reported.
    *
    * @cckSemantic select.openChange
    * @cckParity The `update:open` event is the only change event; it carries no reason.

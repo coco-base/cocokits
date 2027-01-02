@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import userEvent from '@testing-library/user-event';
 import { cleanup, screen, waitFor } from '@testing-library/vue';
-import { h } from 'vue';
+import { h, ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Chip } from '../../chip';
 import { mountView } from '../../internal/tests/mount-helpers';
-import { ChipList, type ChipListEntry } from '../index';
+import { ChipList, type ChipListEntry, type ChipListItem } from '../index';
 import { box, chipTexts } from './fixtures';
 import { Written, chipElements, last, removeOf } from './written-fixtures';
 
@@ -197,6 +197,50 @@ describe('ChipList written chips: toggle and disabled', () => {
     await user.click(screen.getByRole('button', { name: 'Pizza' }));
     expect(last.current?.changes).toEqual([[{ value: 'Pizza', selected: true }]]);
     expect(screen.getByRole('button', { name: 'Pizza' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('toggles a chip whose v-model:selected is bound to its item', async () => {
+    const events: string[] = [];
+    const items = ref<{ value: string; selected?: boolean | undefined }[]>([
+      { value: 'A', selected: false },
+      { value: 'B', selected: true },
+    ]);
+    mountView(() =>
+      h(
+        ChipList,
+        {
+          'aria-label': 'T',
+          modelValue: items.value,
+          'onUpdate:modelValue': (next) => {
+            events.push('list');
+            items.value = next as readonly ChipListItem[] as typeof items.value;
+          },
+        },
+        () =>
+          items.value.map((item) =>
+            h(
+              Chip,
+              {
+                key: item.value,
+                selected: item.selected,
+                'onUpdate:selected': (next: boolean | undefined) => {
+                  events.push(`chip:${String(next)}`);
+                  item.selected = next;
+                },
+              },
+              () => item.value,
+            ),
+          ),
+      ),
+    );
+    const pressed = (): (string | null)[] =>
+      screen.getAllByRole('button').map((button) => button.getAttribute('aria-pressed'));
+    await userEvent.click(screen.getByRole('button', { name: 'A' }));
+    expect(pressed()).toEqual(['true', 'true']);
+    expect(items.value.map((item) => item.selected)).toEqual([true, true]);
+    await userEvent.click(screen.getByRole('button', { name: 'A' }));
+    expect(pressed()).toEqual(['false', 'true']);
+    expect(events).toEqual(['chip:true', 'list', 'chip:false', 'list']);
   });
 
   it('leaves a string entry as it is when its chip is pressed', async () => {
