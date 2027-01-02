@@ -166,12 +166,19 @@ function TabsRootImpl({
     latest.current = { machineState, setValue, getTrigger };
   });
 
+  // A change that the parent refuses renders nothing. This render then brings `latest` back to the value it keeps.
+  const [, renderAgain] = useState({});
   const dispatch = useCallback((event: TabsEvent): void => {
     const state = latest.current;
     const result = transitionTabs(state.machineState, event);
     const select = textOf(result.select);
     const focus = textOf(result.focus);
-    if (select !== undefined) state.setValue(select, { reason: 'user', event: event.event });
+    if (select !== undefined) {
+      // Before the report: a second event before the next render starts from this value.
+      latest.current = { ...state, machineState: { ...state.machineState, value: select } };
+      state.setValue(select, { reason: 'user', event: event.event });
+      renderAgain({});
+    }
     if (focus !== undefined) state.getTrigger(focus)?.focus();
   }, []);
 
