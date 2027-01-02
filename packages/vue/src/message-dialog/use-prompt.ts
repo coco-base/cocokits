@@ -11,6 +11,8 @@ import {
 export interface PromptChipsHandle {
   /** The value for the confirm press, with the text of the text box. */
   readonly complete: () => MessageDialogFieldState;
+  /** Whether a confirm press would now give another value than the last one did. */
+  readonly isEdited: () => boolean;
   /** Moves the focus to the text box and scrolls the dialog to it. */
   readonly focus: () => void;
   /** The dialog opens again while its field is still there: a text in the text box is gone. */
@@ -21,6 +23,8 @@ export interface PromptChipsHandle {
 export interface PromptControlHandle {
   /** The value for the confirm press, from the value the dialog holds. */
   readonly complete: (value: MessageDialogFieldState) => MessageDialogFieldState;
+  /** Whether a confirm press would now give another value than the last one did; `undefined` for a field without chips. */
+  readonly isEdited: () => boolean | undefined;
   /** Moves the focus to the text box after the chips, else to the first control the user can reach in the form. */
   readonly focus: (form: HTMLElement) => void;
   /** The dialog opens again while its field is still there: a text in the text box after the chips is gone. */
@@ -136,7 +140,8 @@ export function usePrompt(
         if (!alive || press !== asked) return;
         running = false;
         pending.value = false;
-        if (edited || answered()) return;
+        // A text in the text box is part of the value, so only the chips know whether it differs.
+        if ((controlRef.value?.isEdited() ?? edited) || answered()) return;
         if (text) fail(text);
         else give(answer);
       },

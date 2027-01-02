@@ -187,11 +187,10 @@ export class CckMessageDialogView {
     const verdict = validateField(field, answer as never, this.labels().required);
     if (verdict instanceof Promise) {
       this.pending.set(true);
-      const asked = this.value();
       void verdict.then(
         (text) => {
           this.pending.set(false);
-          if (this.ref.getState() !== 'open' || ![asked, answer].includes(this.value())) return;
+          if (this.ref.getState() !== 'open' || this.control()?._isEdited(answer, this.value()) === true) return;
           this.decide(text ?? null, answer);
         },
         (reason: unknown) => {

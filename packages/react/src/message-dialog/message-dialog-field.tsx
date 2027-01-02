@@ -243,6 +243,7 @@ function ChipsField({ field, value, onValueChange, error, chipsRef }: PromptCont
 
   useImperativeHandle(chipsRef, () => ({
     complete: () => (asked.current = complete()),
+    isEdited: () => isFieldEdited(asked.current, complete()),
     focus,
     reset: () => {
       asked.current = null;

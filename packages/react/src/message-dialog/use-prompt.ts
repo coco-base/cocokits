@@ -14,6 +14,8 @@ import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-eff
 export interface PromptChips {
   /** The value for the confirm press, with the text of the text box. */
   readonly complete: () => MessageDialogFieldState;
+  /** Whether a confirm press would now give another value than the last one did. */
+  readonly isEdited: () => boolean;
   /** Moves the focus to the text box and scrolls the dialog to it. */
   readonly focus: () => void;
   /** The dialog opens again while its field is still there: a text in the text box is gone. */
@@ -141,7 +143,8 @@ export function usePrompt(
         if (!alive.current || press !== asked.current) return;
         running.current = false;
         setPending(false);
-        if (edited.current || latest.current.answered()) return;
+        // A text in the text box is part of the value, so only the chips know whether it differs.
+        if ((chipsRef.current?.isEdited() ?? edited.current) || latest.current.answered()) return;
         if (text) fail(text);
         else latest.current.give(answer);
       },

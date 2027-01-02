@@ -110,6 +110,7 @@ const round = shallowRef(0);
 
 defineExpose<PromptChipsHandle>({
   complete: () => (asked = complete()),
+  isEdited: () => isFieldEdited(asked, complete()),
   focus,
   reset: () => {
     asked = null;

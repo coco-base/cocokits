@@ -282,6 +282,20 @@ export class CckMessageDialogField {
   }
 
   /**
+   * Whether a confirm press would now give another value: with chips, the text in the text box is part of it.
+   *
+   * @param answer - The value of the last confirm press, from {@link _complete}.
+   * @param value - The value the dialog holds now.
+   * @returns `true` when the two differ.
+   * @internal
+   */
+  _isEdited(answer: unknown, value: unknown): boolean {
+    return this.textBox()
+      ? isFieldEdited(answer as readonly unknown[], this.withText(value as readonly unknown[]))
+      : value !== answer;
+  }
+
+  /**
    * With chips, scrolls the body of the dialog, when needed, to the message and then to the text box, which wins
    * without room.
    *

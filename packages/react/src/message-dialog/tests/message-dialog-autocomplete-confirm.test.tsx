@@ -158,6 +158,23 @@ describe('A text in the box of a Prompt with a multiple Autocomplete', () => {
     expect(validate.mock.calls).toEqual([[[ada, 'Zoe']]]);
   });
 
+  it.each([
+    { title: 'an edit of the text', keys: ['k{Backspace}'] },
+    { title: 'a chip whose text is typed again', keys: ['{Enter}', '{Backspace}{Backspace}', 'Zoe'] },
+  ])('$title, and the box holds the checked text again: the answer of validate counts', async ({ keys }) => {
+    let settle: (text: null) => void = () => undefined;
+    const validate = vi.fn(() => new Promise<null>((resolve) => (settle = resolve)));
+    const answer = await open({ defaultValue: [ada], validate });
+    await userEvent.type(input(), 'Zoe');
+    await confirm();
+    for (const key of keys) await userEvent.type(input(), key);
+    expect(chips()).toEqual(['Ada']);
+    expect(input().value).toBe('Zoe');
+    settle(null);
+    expect(await answered(answer)).toEqual([ada, 'Zoe']);
+    expect(validate.mock.calls).toEqual([[[ada, 'Zoe']]]);
+  });
+
   it('a text in the box is part of the value, also when the chips are the checked ones again', async () => {
     let settle: (text: null) => void = () => undefined;
     const validate = vi.fn(() => new Promise<null>((resolve) => (settle = resolve)));

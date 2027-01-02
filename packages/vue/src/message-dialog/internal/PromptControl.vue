@@ -111,6 +111,7 @@ function enterConfirms(event: KeyboardEvent): void {
 const chips = useTemplateRef<PromptChipsHandle>('chips');
 defineExpose<PromptControlHandle>({
   complete: (value) => (chips.value ? chips.value.complete() : value),
+  isEdited: () => chips.value?.isEdited(),
   focus: (form) => {
     if (chips.value) chips.value.focus();
     else focusFirst(form);
