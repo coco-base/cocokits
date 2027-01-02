@@ -125,7 +125,8 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
    * Called after the user opens or closes the popup. It receives the new state and a details object with the
    * `reason`, the `event` and `cancel()`. It is also called once when the picker becomes disabled or read-only and
    * closes the popup. That close has the reason `'disabled'` and no event, and cannot be refused. It is not called when
-   * you change `open` yourself, except for `true` while the picker is locked: the answer is `false`.
+   * you change `open` yourself, with one exception: an `open` of `true` while the picker is disabled or read-only is
+   * answered with one `false`, at the latest when that state ends.
    *
    * @example
    * <DatePicker.Root aria-label="Birthday" open={open} onOpenChange={(next) => setOpen(next)} />

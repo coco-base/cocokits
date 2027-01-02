@@ -109,6 +109,11 @@ function ChipImpl({
     const listed = getSelected?.(rootElement.current);
     if (listed !== undefined) setSelectedQuietly(listed);
   });
+  const onChipsChange = link?.onChipsChange;
+  useIsomorphicLayoutEffect(() => {
+    onChipsChange?.();
+    return onChipsChange;
+  }, [onChipsChange]);
   const parts = getChipProps({
     id: id ?? generatedId,
     removable,

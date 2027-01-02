@@ -50,7 +50,7 @@ describe.each(modes)(
               </Fruits>
             </FormField>
           </fieldset>
-          <BlurInCommit when={isLocked && lock === 'a disabled fieldset'} />
+          <BlurInCommit when={isLocked} />
         </StrictMode>
       );
       const { rerender, container } = render(view(false));

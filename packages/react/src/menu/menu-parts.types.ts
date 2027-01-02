@@ -214,12 +214,20 @@ export interface MenuSubProps {
    * Whether the submenu is open. Setting it makes the open state controlled. If you do not update it after
    * `onOpenChange`, the change still shows. When the menu around it closes, an open submenu closes too.
    *
+   * @remarks
+   * With a fixed `true`, the submenu opens with each opening of its menu. A bound `open` that follows `onOpenChange`
+   * keeps it closed.
+   *
    * @cckSemantic menu.sub.open
    * @defaultValue false
    */
   readonly open?: boolean | undefined;
   /**
    * The start open state of a submenu that you do not control with `open`.
+   *
+   * @remarks
+   * With `true`, the submenu opens with each opening of its menu. A bound `open` that follows `onOpenChange` keeps it
+   * closed.
    *
    * @cckSemantic none
    * @cckParity The uncontrolled start value.

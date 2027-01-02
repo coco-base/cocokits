@@ -18,6 +18,11 @@ export interface ChipListLink {
    * a new function only when the list has a new value.
    */
   readonly getSelected: (chip: HTMLElement) => boolean | undefined;
+  /**
+   * Called when a chip comes or goes, because each chip after it then has another entry. It makes the chips render, so
+   * that they read their entries again. `undefined` when the list draws the chips itself.
+   */
+  readonly onChipsChange: (() => void) | undefined;
   /** Handles Backspace and Delete on a button of this chip. */
   readonly keyDown: (chip: HTMLElement, event: KeyboardEvent<HTMLElement>) => void;
 }

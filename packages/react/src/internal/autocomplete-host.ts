@@ -27,6 +27,8 @@ export interface AutocompleteHost {
   readonly text: string;
   /** The facts of the text box. */
   readonly input: AutocompleteHostInput;
+  /** Whether the host is disabled or read-only by itself or by its FormField. A `fieldset` does not count. */
+  readonly isLocked: boolean;
   /** The element the list lines up with. */
   readonly anchor: HTMLElement | null;
   /** The user chose an option: the host toggles it by its text and empties the text. */

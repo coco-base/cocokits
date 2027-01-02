@@ -14,6 +14,8 @@ import { toReactProps, useFormParticipation, useLocale, useThemeAttrs } from '@c
 import { useFormFieldContext } from '../internal/form-field-context';
 import { FormHiddenInputs } from '../internal/form-hidden-inputs';
 import { hasContent } from '../internal/has-content';
+import { isFieldsetDisabled } from '../internal/is-fieldset-disabled';
+import { isLocked } from '../internal/is-locked';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { OwnedStateContext } from '../internal/owned-state';
 import { renderContainerRoot } from '../internal/render-container-root';
@@ -110,7 +112,7 @@ function DatePickerRootBody({
   const [open, setOpen] = useLockableOpen(props, {
     name: componentName,
     locked: cannotOpen,
-    isLockedAtMount: () => firstInput.current?.matches(':disabled') === true,
+    isLockedNow: () => isLocked(props.disabled, props.readOnly, field) || isFieldsetDisabled(firstInput.current),
   });
   const openMachine = { ...machine, open };
   const focusSegment = (position: DatePickerPosition, which: 'first' | 'last', options?: FocusOptions): void => {

@@ -39,6 +39,7 @@ import { isDevelopment } from '../internal/dev';
 import { useFormFieldContext } from '../internal/form-field-context';
 import { FormHiddenInputs } from '../internal/form-hidden-inputs';
 import { hasContent } from '../internal/has-content';
+import { isLocked } from '../internal/is-locked';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
 import { useControllableState } from '../internal/use-controllable-state';
@@ -59,6 +60,7 @@ import type {
 import { ChipListTextBox } from './chip-list-text-box';
 import { useChipListFocus, useTextBoxPresence } from './use-chip-list-focus';
 import { useChipListSuggestions } from './use-chip-list-suggestions';
+import { useChipsChange } from './use-chips-change';
 
 /** The attributes the machine owns; a consumer value can never replace them. */
 const RESERVED = [...formFieldStateAttrs];
@@ -265,12 +267,21 @@ function ChipListImpl<T extends ChipListEntry = string>({
     commit(next, event.nativeEvent, 'remove');
   };
 
-  const link: ChipListLink = { disabled: parts.chipDisabled, remove, toggle, getSelected, keyDown: onChipKeyDown };
+  const onChipsChange = useChipsChange(written);
+  const link: ChipListLink = {
+    disabled: parts.chipDisabled,
+    remove,
+    toggle,
+    getSelected,
+    onChipsChange,
+    keyDown: onChipKeyDown,
+  };
 
   const suggestions = useChipListSuggestions<T>({
     list,
     draft,
     input: hostedInput,
+    isLocked: isLocked(disabled, readOnly, field),
     root: rootElement,
     field,
     max,

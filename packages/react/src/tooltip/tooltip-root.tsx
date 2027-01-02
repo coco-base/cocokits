@@ -37,7 +37,7 @@ function TooltipRootImpl({
   const locked = disabled || isEmpty;
   const [shown, setOpen] = useLockableOpen<TooltipChangeDetails>(
     { open: openProp, defaultOpen, onOpenChange },
-    { name: 'Tooltip', locked, isLockedAtMount: () => emptyRef.current },
+    { name: 'Tooltip', locked, isLockedNow: () => disabled || emptyRef.current },
   );
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
   const [mounted, setMounted] = useState(false);

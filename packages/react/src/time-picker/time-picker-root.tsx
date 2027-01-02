@@ -17,7 +17,9 @@ import {
 import { useLocale, useThemeAttrs } from '@cocokits/react-core';
 import { uncancelable } from '../internal/cancelable-change-details';
 import { isDevelopment } from '../internal/dev';
+import { useFormFieldContext } from '../internal/form-field-context';
 import { isFieldsetDisabled } from '../internal/is-fieldset-disabled';
+import { isLocked } from '../internal/is-locked';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderContainerRoot } from '../internal/render-container-root';
 import { SEGMENTED_FIELD_RESERVED, useSegmentedField } from '../internal/segmented-field';
@@ -89,6 +91,7 @@ function TimePickerRootImpl({
   ...rest
 }: TimePickerRootProps): ReactElement {
   const theme = useThemeAttrs(timePickerAnatomy);
+  const field = useFormFieldContext();
   const timeConfig = useTimeFieldConfig({ hourCycle, granularity });
   const config = useTimePickerConfig({ labels, optionConfig });
   const resolvedLocale = useLocale(locale);
@@ -173,7 +176,7 @@ function TimePickerRootImpl({
     {
       name: 'TimePicker',
       locked: !interactive || noOption,
-      isLockedAtMount: () => isFieldsetDisabled(rootRef.current),
+      isLockedNow: () => noOption || isLocked(disabled, readOnly, field) || isFieldsetDisabled(rootRef.current),
     },
   );
   const presence = useTimePickerPresence(isOpen);

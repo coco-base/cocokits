@@ -9,7 +9,6 @@ import {
   type AutocompleteHostSlot,
 } from '../internal/autocomplete-host';
 import { isDevelopment } from '../internal/dev';
-import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import type { AutocompleteModel } from './use-autocomplete-model';
 
 /** What {@link useAutocompleteHost} returns. */
@@ -18,8 +17,8 @@ export interface AutocompleteHostLink {
   readonly host: AutocompleteHost | null;
   /** What the Root gives the host. */
   readonly slot: AutocompleteHostSlot;
-  /** Whether a host is attached, readable from effects and timers that run later. */
-  readonly hostedRef: RefObject<boolean>;
+  /** The host, readable before the next render and from effects and timers that run later. */
+  readonly hostRef: RefObject<AutocompleteHost | null>;
   /** Whether the list is open with a highlighted option; the Root keeps it up to date. */
   readonly highlightRef: RefObject<boolean>;
 }
@@ -37,19 +36,25 @@ export function useAutocompleteHost(props: {
 }): AutocompleteHostLink {
   const bound = props.value !== undefined || props.inputValue !== undefined;
   const [host, setHost] = useState<AutocompleteHost | null>(null);
-  const hostedRef = useRef(false);
+  const hostRef = useRef<AutocompleteHost | null>(null);
   const highlightRef = useRef(false);
-  useIsomorphicLayoutEffect(() => {
-    hostedRef.current = host !== null;
-  }, [host]);
-  const slot = useMemo<AutocompleteHostSlot>(() => ({ set: setHost, hasHighlight: () => highlightRef.current }), []);
+  const slot = useMemo<AutocompleteHostSlot>(
+    () => ({
+      set: (next) => {
+        hostRef.current = next;
+        setHost(next);
+      },
+      hasHighlight: () => highlightRef.current,
+    }),
+    [],
+  );
   const warned = useRef(false);
   useEffect(() => {
     if (!host || !bound || warned.current || !isDevelopment()) return;
     warned.current = true;
     console.warn(HOSTED_BINDING_WARNING);
   });
-  return { host, slot, hostedRef, highlightRef };
+  return { host, slot, hostRef, highlightRef };
 }
 
 /** What a host takes over from the Root: the value, the text, the text on close, the equality, `name`, `required`. */

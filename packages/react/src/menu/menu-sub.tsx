@@ -17,11 +17,14 @@ function MenuSubImpl({ open: openProp, defaultOpen = false, onOpenChange, childr
   const parent = useMenuContext('Menu.Sub');
   const id = useId();
   const triggerKey = useId();
+  const toldRef = useRef(false);
   const [open, setOpen, setOpenQuietly] = useControllableState<boolean, MenuSubChangeDetails>({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: (next, details) => {
-      onOpenChange?.(next, details.reason === 'parent' ? uncancelable(details) : details);
+      const isByParent = details.reason === 'parent';
+      if (isByParent) toldRef.current = true;
+      onOpenChange?.(next, isByParent ? uncancelable(details) : details);
     },
     name: '<Menu.Sub open>',
     cancelable: true,
@@ -110,18 +113,30 @@ function MenuSubImpl({ open: openProp, defaultOpen = false, onOpenChange, childr
   // A close of any menu around it closes the submenu in the same commit, because the submenu can leave the page with
   // the next one. A waiting open ends too.
   const { shown: isParentShown } = parent;
+  useLockClose(
+    {
+      open,
+      toldRef,
+      closeByLock: () => {
+        setOpen(false, { reason: 'parent', event: null });
+      },
+      closeQuietly: () => {
+        setOpenQuietly(false, true);
+      },
+    },
+    { locked: !isParentShown },
+  );
+  // Each opening of the menu starts with the `open` or `defaultOpen` of the author. A menu that left the page mounts the
+  // submenu anew; one that opens again during its exit animation finds it here.
+  const hasClosedWithMenu = useRef(false);
   useIsomorphicLayoutEffect(() => {
-    if (!isParentShown) cancelPending();
-  }, [isParentShown, cancelPending]);
-  useLockClose({
-    open,
-    locked: !isParentShown,
-    close: () => {
-      setOpen(false, { reason: 'parent', event: null });
-    },
-    closeQuietly: () => {
-      setOpenQuietly(false, true);
-    },
+    if (!isParentShown) {
+      cancelPending();
+      hasClosedWithMenu.current = true;
+    } else if (hasClosedWithMenu.current) {
+      hasClosedWithMenu.current = false;
+      setOpenQuietly(openProp ?? defaultOpen, true);
+    }
   });
   useEffect(() => cancelPending, [cancelPending]);
 

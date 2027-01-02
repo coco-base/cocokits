@@ -84,7 +84,8 @@ export interface TooltipRootProps {
    *
    * It is also called once when the tooltip closes because it becomes disabled or its Content becomes empty. The
    * reason is then `'disabled'`, the event is `null` and `cancel()` has no effect. It is not called when you change
-   * `open` yourself, except for `true` while the tooltip cannot open: the answer is `false`.
+   * `open` yourself, with one exception: an `open` of `true` while the tooltip is disabled or its Content is empty is
+   * answered with one `false`, at the latest when that state ends.
    *
    * @example
    * <Tooltip.Root onOpenChange={(open, details) => console.log(open, details.reason)}>

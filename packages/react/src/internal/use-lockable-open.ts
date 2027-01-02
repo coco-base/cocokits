@@ -1,45 +1,84 @@
 'use client';
 
-import { useRef } from 'react';
-import { uncancelable, type CancelableChangeDetails, type PlainDetails } from './cancelable-change-details';
+import { useRef, type RefObject } from 'react';
+import {
+  forcedClose,
+  uncancelable,
+  type CancelableChangeDetails,
+  type PlainDetails,
+} from './cancelable-change-details';
 import { useControllableState } from './use-controllable-state';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 
-/** What {@link useLockClose} needs. */
-export interface LockCloseOptions {
+/** An open state that a lock can close. */
+export interface LockableState {
   /** The open state, before the lock hides it. */
   readonly open: boolean;
-  /** The overlay cannot be open now. */
-  readonly locked: boolean;
-  /**
-   * Whether the overlay is locked in the document already at mount. A control hears of its `fieldset` only after the
-   * first render.
-   */
-  readonly isLockedAtMount?: (() => boolean) | undefined;
-  /** Closes and reports it. */
-  readonly close: () => void;
+  /** The `open` that the parent passes; `undefined` when it passes none. */
+  readonly givenOpen?: boolean | undefined;
+  /** Whether the parent has heard of the current lock. The state sets it with each report of a close by the lock. */
+  readonly toldRef: RefObject<boolean>;
+  /** Closes as the lock does, and reports it. It does nothing when the overlay is closed. */
+  readonly closeByLock: () => void;
   /** Closes without a report, also an `open` that the parent passes. */
   readonly closeQuietly: () => void;
+  /** Reports a close by the lock, and changes no state. Without it nothing is reported at the end of a lock. */
+  readonly reportClosed?: (() => void) | undefined;
+}
+
+/** The lock that {@link useLockClose} watches. */
+export interface LockFacts {
+  /** The overlay cannot be open, as far as this render knows. */
+  readonly locked: boolean;
+  /**
+   * Whether the overlay is locked now, read in a layout effect. A control hears one render late that its `fieldset`, or
+   * a part inside it, starts or ends a lock. Without it, `locked` counts.
+   */
+  readonly isLockedNow?: (() => boolean) | undefined;
 }
 
 /**
- * Closes an overlay that is locked while its state is open. It reports this once: when the lock comes, or when the
- * parent opens the overlay during the lock. A lock that is there at mount closes without a report. The state is closed
- * then, so nothing opens by itself when the lock ends.
+ * Closes an overlay that is locked while its state is open. The state is closed then, so nothing opens by itself when
+ * the lock ends. A lock that is there at mount closes without a report.
+ *
+ * Each lock reports once: when it closes the overlay, or when the parent opens the overlay during the lock. Later
+ * openings in the same lock are refused without a report, because a parent that opens again after each report would
+ * loop. When the parent still passes such an `open` at the end of the lock, the close is reported then. An opening that
+ * comes in one render with the end of the lock is not refused.
  *
  * Call it after the effects that keep the latest state for the handlers.
  *
- * @param options - The state, the lock and how to close.
+ * @param state - The open state and how to close it.
+ * @param lock - The lock.
  */
-export function useLockClose({ open, locked, isLockedAtMount, close, closeQuietly }: LockCloseOptions): void {
-  // StrictMode runs the effect of the first render twice: without a change the second run does nothing.
-  const seen = useRef<{ readonly open: boolean; readonly locked: boolean } | null>(null);
+export function useLockClose(state: LockableState, { locked, isLockedNow = () => locked }: LockFacts): void {
+  const { open, givenOpen, toldRef, closeByLock, closeQuietly, reportClosed } = state;
+  // One object per render. StrictMode runs the effect of the first render twice, and the second run does nothing.
+  const facts = { open, locked };
+  const seen = useRef<typeof facts | null>(null);
+  const hasUntold = useRef(false);
+  const refuse = (): void => {
+    if (toldRef.current) {
+      hasUntold.current = true;
+      closeQuietly();
+    } else closeByLock();
+  };
+  const endLock = (wasLocked: boolean): void => {
+    const isLate = hasUntold.current && !open && givenOpen === true;
+    hasUntold.current = false;
+    // A blur can report the close before the lock is known here, so a closed overlay without a lock forgets nothing.
+    if (wasLocked || open) toldRef.current = false;
+    if (isLate) reportClosed?.();
+  };
   useIsomorphicLayoutEffect(() => {
     const last = seen.current;
-    seen.current = { open, locked };
+    if (last === facts) return;
+    seen.current = facts;
     if (last === null) {
-      if (open && (locked || isLockedAtMount?.() === true)) closeQuietly();
-    } else if (open && locked && !(last.open && last.locked)) close();
+      if (open && (locked || isLockedNow())) closeQuietly();
+    } else if (!locked) endLock(last.locked);
+    // A lock that has ended already refuses nothing: the next render knows of its end.
+    else if (open && (!last.locked || isLockedNow())) refuse();
   });
 }
 
@@ -51,7 +90,7 @@ interface OpenProps<D> {
 }
 
 /** What {@link useLockableOpen} needs besides the open props. */
-export interface LockableOpenOptions extends Pick<LockCloseOptions, 'locked' | 'isLockedAtMount'> {
+export interface LockableOpenOptions extends LockFacts {
   /** The name of the component, for the development warning. */
   readonly name: string;
 }
@@ -70,28 +109,37 @@ export type SetLockableOpen<D> = (open: boolean, details: PlainDetails<D>) => bo
  */
 export function useLockableOpen<D extends CancelableChangeDetails<string>>(
   { open: openProp, defaultOpen = false, onOpenChange }: OpenProps<D>,
-  { name, locked, isLockedAtMount }: LockableOpenOptions,
+  { name, locked, isLockedNow }: LockableOpenOptions,
 ): readonly [open: boolean, setOpen: SetLockableOpen<D>] {
+  const toldRef = useRef(false);
   const [open, setOpen, setOpenQuietly] = useControllableState<boolean, D>({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: (next, details) => {
-      onOpenChange?.(next, details.reason === 'disabled' ? uncancelable(details) : details);
+      const isByLock = details.reason === 'disabled';
+      if (isByLock) toldRef.current = true;
+      onOpenChange?.(next, isByLock ? uncancelable(details) : details);
     },
     name: `${name} open`,
     cancelable: true,
   });
-  useLockClose({
-    open,
-    locked,
-    isLockedAtMount,
-    close: () => {
-      setOpen(false, { reason: 'disabled', event: null } as unknown as PlainDetails<D>);
+  useLockClose(
+    {
+      open,
+      givenOpen: openProp,
+      toldRef,
+      closeByLock: () => {
+        setOpen(false, { reason: 'disabled', event: null } as unknown as PlainDetails<D>);
+      },
+      closeQuietly: () => {
+        setOpenQuietly(false, true);
+      },
+      reportClosed: () => {
+        onOpenChange?.(false, forcedClose('disabled') as unknown as D);
+      },
     },
-    closeQuietly: () => {
-      setOpenQuietly(false, true);
-    },
-  });
+    { locked, isLockedNow },
+  );
   // Masked, so an `open` of the parent shows nothing, not even in the first render.
   return [open && !locked, setOpen];
 }

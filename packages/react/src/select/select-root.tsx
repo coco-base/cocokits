@@ -33,6 +33,7 @@ import {
 } from '@cocokits/react-core';
 import { useFormFieldContext } from '../internal/form-field-context';
 import { FormHiddenInputs } from '../internal/form-hidden-inputs';
+import { isLocked } from '../internal/is-locked';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
@@ -100,15 +101,6 @@ function fieldContextOf(
   primary: boolean,
 ): Parameters<typeof getSelectProps>[2] {
   return field ? { ids: primary ? field.ids : undefined, state: field.own } : undefined;
-}
-
-/** Whether the Select reacts to the user: not disabled and not read-only, by itself or by its field. */
-function isInteractive(
-  disabled: boolean,
-  readOnly: boolean | undefined,
-  field: ReturnType<typeof useFormFieldContext>,
-): boolean {
-  return ![disabled, readOnly, field?.own.disabled, field?.own.readOnly].some(Boolean);
 }
 
 const NO_ARIA: SelectTriggerAria = { label: undefined, labelledby: undefined, describedby: undefined };
@@ -182,7 +174,8 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
 
   const isDisabled = disabled === true || participation.fieldsetDisabled;
   const [focused, setFocused] = useFocusedFact(field, isDisabled, triggerRef);
-  const interactive = isInteractive(isDisabled, readOnly, field);
+  const isOwnLocked = isLocked(disabled, readOnly, field);
+  const interactive = !isLocked(isDisabled, readOnly, field);
   const isOpen = model.open && interactive;
   const same = (a: T | null, b: T | null): boolean =>
     isItemEqualToValue && a !== null && b !== null ? isItemEqualToValue(a, b) : Object.is(a, b);
@@ -325,6 +318,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     elementRef: triggerRef,
     isOpen,
     interactive,
+    isLocked: isOwnLocked,
     itemCount: registry.items.length,
     typeahead,
     dispatch,

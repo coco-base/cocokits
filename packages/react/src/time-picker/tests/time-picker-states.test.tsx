@@ -208,6 +208,10 @@ describe('TimePicker closed by a lock', () => {
     expect(reports()).toEqual([true, false]);
     rerender(view(null, { options: [], open: true }));
     expect(list()).toBeNull();
+    // The lock has reported its close already, so this opening is answered when the options are back.
+    expect(reports()).toEqual([true, false]);
+    rerender(view(null, { open: true }));
+    expect(list()).toBeNull();
     expect(reports()).toEqual([true, false, false]);
   });
 

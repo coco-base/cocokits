@@ -123,7 +123,8 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
    * @remarks
    * A picker that is disabled, read-only or without an option never opens, and an open list closes and calls
    * `onOpenChange` with the reason `'disabled'`. It stays closed after that, also when you still pass `true`. The user
-   * opens it again, or you pass `false` and then `true`.
+   * opens it again, or you pass `false` and then `true`. With a fixed `true`, the list also stays closed when its
+   * options arrive after the first render.
    *
    * @cckSemantic time-picker.open
    * @defaultValue false
@@ -145,8 +146,8 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
    * It receives the new state and a details object with the `reason`, the `event` and `cancel()`. Call
    * `details.cancel()` to keep the list as it is. A close with the reason `'blur'` or `'disabled'` cannot be refused.
    * When you refuse the close after a choice (`'select'`), the value still changes and `onOptionSelected` is still
-   * called. It is not called when you change `open` yourself, except for `true` while the picker cannot open: the
-   * answer is `false`.
+   * called. It is not called when you change `open` yourself, with one exception: an `open` of `true` while the
+   * picker is disabled, read-only or without an option is answered with one `false`, at the latest when that state ends.
    *
    * @example
    * <TimePicker.Root

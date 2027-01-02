@@ -6,7 +6,7 @@ import type { Typeahead } from '@cocokits/cdk/roving-focus';
 import type { SelectEvent, SelectTriggerProps } from '@cocokits/machines/select';
 import { isFieldsetDisabled } from '../internal/is-fieldset-disabled';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
-import { useLockClose } from '../internal/use-lockable-open';
+import { useLockClose, type LockableState } from '../internal/use-lockable-open';
 import type { SelectHighlight } from './use-select-highlight';
 import type { SelectLeave } from './use-select-leave';
 
@@ -22,6 +22,8 @@ export interface SelectTriggerOptions {
   readonly isOpen: boolean;
   /** Whether the Select reacts to the user. */
   readonly interactive: boolean;
+  /** Whether the Select is locked by itself or by its FormField. A `fieldset` does not count. */
+  readonly isLocked: boolean;
   /** How many options have mounted; they mount with the list. */
   readonly itemCount: number;
   /** The type-to-find buffer. */
@@ -38,8 +40,8 @@ export interface SelectTriggerOptions {
   readonly onFocusChange: (focused: boolean) => void;
   /** Whether the list has a search, which takes the focus while it is open. */
   readonly hasSearch: boolean;
-  /** The open state before a lock hides it, and the two ways a lock closes it. */
-  readonly model: { readonly open: boolean; readonly closeByLock: () => void; readonly closeQuietly: () => void };
+  /** The open state before a lock hides it, and how a lock closes it. */
+  readonly model: LockableState;
   /** Called when the focus leaves the Select. */
   readonly onTouched: () => void;
 }
@@ -68,12 +70,9 @@ const isPrintable = (event: globalThis.KeyboardEvent): boolean =>
  */
 export function useSelectTrigger(options: SelectTriggerOptions): SelectTriggerHandlers {
   const { trigger, element, elementRef, isOpen, interactive, itemCount, typeahead, dispatch, begin, model } = options;
-  useLockClose({
-    open: model.open,
+  useLockClose(model, {
     locked: !interactive,
-    isLockedAtMount: () => isFieldsetDisabled(elementRef.current),
-    close: model.closeByLock,
-    closeQuietly: model.closeQuietly,
+    isLockedNow: () => options.isLocked || isFieldsetDisabled(elementRef.current),
   });
   const labelActivation = useRef<LabelActivation | null>(null);
   useIsomorphicLayoutEffect(() => {

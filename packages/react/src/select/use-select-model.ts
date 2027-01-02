@@ -1,17 +1,18 @@
 'use client';
 
-import { useContext, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import type { SelectOpenReason, SelectValueReason } from '@cocokits/machines/select';
-import { uncancelable } from '../internal/cancelable-change-details';
+import { forcedClose, uncancelable } from '../internal/cancelable-change-details';
 import { OwnedStateContext } from '../internal/owned-state';
 import { useControllableState } from '../internal/use-controllable-state';
+import type { LockableState } from '../internal/use-lockable-open';
 import type { SelectChangeDetails, SelectOpenChangeDetails, SelectRootProps } from './select.types';
 
 /** The value of a Select as the model holds it: a `T`, a list of `T` with `multiple`, or `null` (nothing selected). */
 export type SelectModelValue<T> = T | readonly T[] | null;
 
 /** What {@link useSelectModel} returns. */
-export interface SelectModel<T> {
+export interface SelectModel<T> extends LockableState {
   /** The current value. */
   readonly value: SelectModelValue<T>;
   /** Changes the value and reports it through `onValueChange`; `false` when `onValueChange` canceled it. */
@@ -25,10 +26,6 @@ export interface SelectModel<T> {
   readonly open: boolean;
   /** Changes the open state and reports it through `onOpenChange`; `false` when `onOpenChange` canceled it. */
   readonly setOpen: (next: boolean, details: { reason: SelectOpenReason; event: Event | null }) => boolean;
-  /** Closes the list as a lock does, and reports it. */
-  readonly closeByLock: () => void;
-  /** Closes the list without a call of `onOpenChange`, also over an `open` of the parent. */
-  readonly closeQuietly: () => void;
 }
 
 /**
@@ -59,15 +56,15 @@ export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M
     cancelable: true,
     owned: useContext(OwnedStateContext),
   });
+  const toldRef = useRef(false);
   const [open, setOpen, setOpenQuietly] = useControllableState<boolean, SelectOpenChangeDetails>({
     value: openProp,
     defaultValue: defaultOpen,
-    onChange: onOpenChange
-      ? (next, details) => {
-          const isForced = details.reason === 'blur' || details.reason === 'disabled';
-          onOpenChange(next, isForced ? uncancelable(details) : details);
-        }
-      : undefined,
+    onChange: (next, details) => {
+      const isByLock = details.reason === 'disabled';
+      if (isByLock) toldRef.current = true;
+      onOpenChange?.(next, isByLock || details.reason === 'blur' ? uncancelable(details) : details);
+    },
     name: '<Select.Root open>',
     cancelable: true,
   });
@@ -76,10 +73,15 @@ export function useSelectModel<T, M extends boolean>(props: SelectRootProps<T, M
     setValue,
     mountValue,
     open,
+    givenOpen: openProp,
+    toldRef,
     setOpen,
     closeByLock: () => void setOpen(false, { reason: 'disabled', event: null }),
     closeQuietly: () => {
       setOpenQuietly(false, true);
+    },
+    reportClosed: () => {
+      onOpenChange?.(false, forcedClose('disabled'));
     },
   };
 }

@@ -1,14 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useControllableState } from '../internal/use-controllable-state';
+import type { LockableState } from '../internal/use-lockable-open';
 import type { AutocompleteChangeDetails, AutocompleteRootProps } from './autocomplete.types';
 
 /** The value as the model holds it: a `T`, a list of `T` with `multiple`, or `null` (nothing chosen). */
 export type AutocompleteModelValue<T> = T | readonly T[] | null;
 
 /** What {@link useAutocompleteModel} returns. */
-export interface AutocompleteModel<T> {
+export interface AutocompleteModel<T> extends LockableState {
   /** The current value. */
   readonly value: AutocompleteModelValue<T>;
   /** Changes the value and reports it through `onValueChange`. */
@@ -27,8 +28,6 @@ export interface AutocompleteModel<T> {
   readonly open: boolean;
   /** Changes the open state and reports it through `onOpenChange`. */
   readonly setOpen: (next: boolean) => void;
-  /** Closes the list without a report, also over an `open` of the parent. */
-  readonly closeQuietly: () => void;
 }
 
 /**
@@ -73,6 +72,7 @@ export function useAutocompleteModel<T, M extends boolean, R extends boolean>(
     },
     name: '<Autocomplete.Root inputValue>',
   });
+  const toldRef = useRef(false);
   const [open, setOpen, setOpenQuietly] = useControllableState<boolean, undefined>({
     value: openProp,
     defaultValue: defaultOpen,
@@ -91,8 +91,18 @@ export function useAutocompleteModel<T, M extends boolean, R extends boolean>(
     mountText,
     open,
     setOpen: (next) => void setOpen(next, undefined),
+    givenOpen: openProp,
+    toldRef,
+    // A close changes nothing else: the text and the value stay.
+    closeByLock: () => {
+      if (open) toldRef.current = true;
+      setOpen(false, undefined);
+    },
     closeQuietly: () => {
       setOpenQuietly(false, true);
+    },
+    reportClosed: () => {
+      onOpenChange?.(false);
     },
   };
 }

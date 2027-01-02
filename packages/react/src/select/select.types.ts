@@ -149,7 +149,7 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
    *
    * The details hold the `reason`, the `event` and `cancel()`. Call `details.cancel()` to keep the list as it is. A close with the reason `'blur'` or `'disabled'` cannot be refused. A choice that closes the list is told to `onValueChange` first, so a refused close keeps the new value.
    *
-   * It is also called once when the Select becomes disabled or read-only and closes the list. The reason is then `'disabled'` and the event is `null`. It is not called when you change `open` yourself, except for `true` while the Select is disabled or read-only: the answer is `false`.
+   * It is also called once when the Select becomes disabled or read-only and closes the list. The reason is then `'disabled'` and the event is `null`. It is not called when you change `open` yourself, with one exception: an `open` of `true` while the Select is disabled or read-only is answered with one `false`, at the latest when that state ends.
    *
    * @example
    * <Select.Root

@@ -19,6 +19,8 @@ import { AutocompleteHostContext } from '../internal/autocomplete-host';
 import { isDevelopment } from '../internal/dev';
 import { useFormFieldContext } from '../internal/form-field-context';
 import { FormHiddenInputs } from '../internal/form-hidden-inputs';
+import { isFieldsetDisabled } from '../internal/is-fieldset-disabled';
+import { isLocked } from '../internal/is-locked';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
 import { useFocusedFact } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
@@ -64,11 +66,11 @@ function fieldContextOf(
 }
 
 /** Warns in development about an Autocomplete that has no accessible name, after the Label's `for` has committed. */
-function useNameWarning(inputRef: RefObject<HTMLElement | null>, inField: boolean, hosted: RefObject<boolean>): void {
+function useNameWarning(inputRef: RefObject<HTMLElement | null>, inField: boolean, hostRef: RefObject<unknown>): void {
   useEffect(() => {
     if (!isDevelopment()) return undefined;
     const frame = requestAnimationFrame(() => {
-      if (inputRef.current && !hosted.current && !hasAccessibleName(inputRef.current)) {
+      if (inputRef.current && !hostRef.current && !hasAccessibleName(inputRef.current)) {
         console.warn(
           `CocoKits: an Autocomplete ${inField ? 'in a FormField ' : ''}has no accessible name. Add a Label with text to its FormField, or an aria-label, or an aria-labelledby that points to an element with text, to the Autocomplete.Input.`,
         );
@@ -77,7 +79,7 @@ function useNameWarning(inputRef: RefObject<HTMLElement | null>, inField: boolea
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [inputRef, inField, hosted]);
+  }, [inputRef, inField, hostRef]);
 }
 
 function AutocompleteRootImpl<T = string, M extends boolean = false, R extends boolean = boolean>(
@@ -89,10 +91,10 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
   const itemToStringValue = props.itemToStringValue as ((value: T) => string) | undefined;
   const isItemEqualToValue = props.isItemEqualToValue as ((itemValue: T, value: T) => boolean) | undefined;
   const { disabled, readOnly, required, invalid, touched, dirty, submitted, name, form } = props;
-  const { host, slot: hostSlot, hostedRef, highlightRef } = useAutocompleteHost(props);
+  const { host, slot: hostSlot, hostRef, highlightRef } = useAutocompleteHost(props);
   const isMultiple = multiple === true;
   const id = useId();
-  const { field, reportInputField } = useAutocompleteField();
+  const { field, getField, reportInputField } = useAutocompleteField();
   const theme = useThemeAttrs(autocompleteAnatomy);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const clearRef = useRef<HTMLElement | null>(null);
@@ -137,7 +139,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
       setTyped([]);
       setBlockedMessage(null);
       // The list restores its own value and text; the suggestions close.
-      if (hostedRef.current) {
+      if (hostRef.current) {
         setOpen(false);
         return;
       }
@@ -151,7 +153,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
   const isDisabled = disabled === true || participation.fieldsetDisabled || own.disabled;
   const [focused, setFocused] = useFocusedFact(field, isDisabled, inputRef);
   const isReadOnly = readOnly === true || own.readOnly;
-  const interactive = ![isDisabled, isReadOnly, field?.own.disabled, field?.own.readOnly].some(Boolean);
+  const interactive = !isLocked(isDisabled, isReadOnly, field);
   const isOpen = model.open && interactive;
   const same = (a: T, b: T): boolean => (isItemEqualToValue ? isItemEqualToValue(a, b) : Object.is(a, b));
   const registry = useAutocompleteRegistry<T>(isOpen);
@@ -199,17 +201,12 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
     latest.current = { state, model, host };
     highlightRef.current = state.open && state.highlighted !== undefined;
   });
-  // A lock closes the list and changes nothing else: the text and the value stay.
-  const closeByLock = (): void => {
-    setOpen(false);
-  };
-  useLockClose({
-    open: model.open,
+  useLockClose(model, {
     locked: !interactive,
-    // The Root also hears of a Chip list or a FormField around its input only after the first render.
-    isLockedAtMount: () => inputRef.current?.matches(':disabled') === true || inputRef.current?.readOnly === true,
-    close: closeByLock,
-    closeQuietly: model.closeQuietly,
+    isLockedNow: () =>
+      isLocked(disabled, readOnly, getField()) ||
+      hostRef.current?.isLocked === true ||
+      isFieldsetDisabled(inputRef.current),
   });
   const { begin, set: setHighlight, reveal } = highlight;
   // While a close is told, and until React has rendered it, a focus that leaves belongs to that close.
@@ -304,7 +301,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
       setEmpties((count) => count - 1);
     };
   }, []);
-  useNameWarning(inputRef, field !== null, hostedRef);
+  useNameWarning(inputRef, field !== null, hostRef);
 
   const onInvalid = (message: string): void => {
     setBlockedMessage(message);
@@ -334,7 +331,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
     setInputAria,
     reportInputField,
     setFocused,
-    closeByLock,
+    closeByLock: model.closeByLock,
     setTouched: setTouchedTrue,
     holdFocusOut,
     isFocusOutHeld,

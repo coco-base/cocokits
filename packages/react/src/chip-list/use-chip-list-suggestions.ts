@@ -19,6 +19,8 @@ export interface ChipListSuggestionsOptions<T extends ChipListEntry> {
   readonly draft: string;
   /** The facts of the text box. */
   readonly input: AutocompleteHostInput;
+  /** Whether the list is disabled or read-only by itself or by its FormField. A `fieldset` does not count. */
+  readonly isLocked: boolean;
   /** The root of the list. */
   readonly root: { readonly current: HTMLElement | null };
   /** The field the list is in, if any: the suggestions line up with its input wrapper. */
@@ -55,7 +57,7 @@ export function useChipListSuggestions<T extends ChipListEntry>(
   options: ChipListSuggestionsOptions<T>,
 ): ChipListSuggestions {
   const slot = useContext(AutocompleteHostContext);
-  const { list, draft, input, root } = options;
+  const { list, draft, input, isLocked, root } = options;
   const wrapper = options.field?.inputWrapper;
   const latest = useRef(options);
   useIsomorphicLayoutEffect(() => {
@@ -79,6 +81,7 @@ export function useChipListSuggestions<T extends ChipListEntry>(
         disabled,
         readOnly,
       },
+      isLocked,
       anchor: wrapper ?? root.current,
       choose: (choice, event) => {
         const { list: current, max, setDraft, commit } = latest.current;
@@ -87,7 +90,7 @@ export function useChipListSuggestions<T extends ChipListEntry>(
         if (next.value !== current) commit(next.value, event, next.reason);
       },
     });
-  }, [slot, list, draft, id, required, invalid, describedby, disabled, readOnly, wrapper, root]);
+  }, [slot, list, draft, id, required, invalid, describedby, disabled, readOnly, isLocked, wrapper, root]);
   useIsomorphicLayoutEffect(
     () => () => {
       slot?.set(null);

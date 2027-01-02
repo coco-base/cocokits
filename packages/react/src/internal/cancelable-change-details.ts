@@ -24,6 +24,18 @@ export function uncancelable<D extends CancelableChangeDetails<string>>(details:
   return { ...details, cancel: () => undefined, isCanceled: false };
 }
 
+/**
+ * The details of a close that no user made and nobody can refuse, for a report without a change of the state.
+ *
+ * @param reason - Why the overlay is closed.
+ * @returns The details, without an event.
+ */
+export function forcedClose<Reason extends string>(
+  reason: Reason,
+): CancelableChangeDetails<Reason> & { readonly value: false } {
+  return { reason, event: null, value: false, cancel: () => undefined, isCanceled: false };
+}
+
 /** The details a caller passes: the same without the members the state adds. */
 export type PlainDetails<D> = D extends object ? Omit<D, 'value' | 'cancel' | 'isCanceled'> : D;
 
