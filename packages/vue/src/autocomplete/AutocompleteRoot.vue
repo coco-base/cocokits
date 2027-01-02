@@ -37,7 +37,7 @@ import { useFieldControl } from '../internal/use-field-control';
 import { useFocusedFact } from '../internal/use-focused-fact';
 import { useLockableOpen } from '../internal/use-lockable-open';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
-import { useAutocompleteConfig } from './autocomplete.config';
+import { useAutocompleteConfig } from '../internal/autocomplete-config';
 import {
   provideAutocomplete,
   type AutocompleteInputAria,

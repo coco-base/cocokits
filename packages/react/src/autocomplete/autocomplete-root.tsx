@@ -15,6 +15,7 @@ import {
 } from '@cocokits/machines/autocomplete';
 import { useFormParticipation, useThemeAttrs } from '@cocokits/react-core';
 import { hasAccessibleName, visuallyHiddenStyle } from '@cocokits/utils';
+import { useAutocompleteConfig } from '../internal/autocomplete-config';
 import { AutocompleteHostContext } from '../internal/autocomplete-host';
 import { isDevelopment } from '../internal/dev';
 import { useFormFieldContext } from '../internal/form-field-context';
@@ -22,7 +23,6 @@ import { FormHiddenInputs } from '../internal/form-hidden-inputs';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
 import { useFocusedFact } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
-import { useAutocompleteConfig } from './autocomplete-config';
 import { AutocompleteContext, type AutocompleteContextValue, type AutocompleteInputAria } from './autocomplete-context';
 import { applyAutocompleteTransition } from './autocomplete-dispatch';
 import type { AutocompleteRootComponent, AutocompleteRootProps } from './autocomplete.types';

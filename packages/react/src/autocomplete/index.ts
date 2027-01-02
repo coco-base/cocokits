@@ -1,6 +1,6 @@
 export { Autocomplete } from './autocomplete';
 export { AutocompleteRoot } from './autocomplete-root';
-export { AutocompleteConfigProvider } from './autocomplete-config';
+export { AutocompleteConfigProvider } from '../internal/autocomplete-config';
 export { AutocompleteInput } from './autocomplete-input';
 export { AutocompleteClear } from './autocomplete-clear';
 export { AutocompleteContent } from './autocomplete-content';

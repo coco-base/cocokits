@@ -2,7 +2,7 @@
 
 import { DEFAULT_AUTOCOMPLETE_LABELS } from '@cocokits/machines/autocomplete';
 import { createComponentConfig, type ComponentConfigProvider, type ComponentConfigTools } from '@cocokits/react-core';
-import type { AutocompleteConfig } from './autocomplete-config.types';
+import type { AutocompleteConfig } from '../autocomplete/autocomplete-config.types';
 
 /** The built-in config of an Autocomplete. */
 const AUTOCOMPLETE_DEFAULTS = {
