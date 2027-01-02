@@ -98,7 +98,7 @@ function TimePickerRootImpl({
   // A fieldset disables the trigger. The picker hears of it later, and not at all from a shadow root.
   const [refused, setRefused] = useState(false);
   const [highlighted, setHighlighted] = useState<string | undefined>(undefined);
-  const [reveal, setReveal] = useState(0);
+  const [revealTick, setRevealTick] = useState(0);
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
   const partsRef = useRef<TimePickerParts | null>(null);
@@ -219,7 +219,7 @@ function TimePickerRootImpl({
   /** The highlight, the scroll to it and the focus that an event asks for. */
   const applyView = useCallback(({ highlight, reveal: isRevealed, focus }: TimePickerTransition): void => {
     if (highlight !== undefined) setHighlighted(highlight ?? undefined);
-    if (isRevealed === true) setReveal((tick) => tick + 1);
+    if (isRevealed === true) setRevealTick((tick) => tick + 1);
     if (focus === 'trigger') latest.current.trigger?.focus();
   }, []);
 
@@ -280,13 +280,6 @@ function TimePickerRootImpl({
     }
   }, [interactive, trigger, root, rootProps]);
 
-  // The highlighted option scrolls into view at the nearest edge after a key move or an open.
-  const { mounted, contentRef } = presence;
-  useIsomorphicLayoutEffect(() => {
-    if (reveal === 0 || !mounted) return;
-    contentRef.current?.querySelector('[data-highlighted]')?.scrollIntoView({ block: 'nearest' });
-  }, [reveal, mounted, contentRef]);
-
   const logged = useRef(new Set<string>());
   const { diagnostics } = state;
   useEffect(() => {
@@ -320,8 +313,9 @@ function TimePickerRootImpl({
     root,
     trigger,
     anchor: handle.anchor ?? root,
-    contentRef,
+    contentRef: presence.contentRef,
     setMounted: presence.setMounted,
+    revealTick,
     setTrigger,
     send,
     holdFocusOut,

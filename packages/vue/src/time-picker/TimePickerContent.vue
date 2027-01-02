@@ -12,6 +12,7 @@ import { toVueListeners } from '../internal/listeners';
 import { omit } from '../internal/record';
 import { rootElementOf } from '../internal/root-element';
 import { useScopeAttrs } from '../internal/scope-attrs';
+import { useRevealHighlighted } from '../internal/use-reveal-highlighted';
 import { useTimePickerContext } from './time-picker.context';
 import { TimePickerOptions } from './TimePickerOptions';
 import type { TimePickerContentEmits, TimePickerContentProps } from './time-picker.types';
@@ -151,18 +152,7 @@ watch(
   { flush: 'post' },
 );
 
-// The highlighted option scrolls into view at the nearest edge after an open or a key move. An open waits until the
-// list is placed: before that it has no final width and no height limit, so there is nothing to scroll.
-let revealed = 0;
-watch(
-  [ctx.reveal, ctx.contentElement, placement],
-  ([tick, content, placed]) => {
-    if (tick === revealed || !content || !placed) return;
-    revealed = tick;
-    content.querySelector('[data-highlighted]')?.scrollIntoView({ block: 'nearest' });
-  },
-  { flush: 'post' },
-);
+useRevealHighlighted(ctx.contentElement, ctx.reveal, placement);
 
 // Positioning restarts when the wanted side or alignment or the anchor changes.
 watch(

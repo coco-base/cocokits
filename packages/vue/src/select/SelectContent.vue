@@ -19,6 +19,7 @@ import { DISMISS_LAYER_KEY } from '../internal/dismiss-layer';
 import { toVueListeners } from '../internal/listeners';
 import { rootElementOf } from '../internal/root-element';
 import { useScopeAttrs } from '../internal/scope-attrs';
+import { useRevealHighlighted } from '../internal/use-reveal-highlighted';
 import { SelectClosedList } from './select-closed-list';
 import { useSelectContext } from './select.context';
 import type { SelectContentEmits, SelectContentProps } from './select-list.types';
@@ -201,6 +202,8 @@ watch(
 const positioning = useOverlayPositioning(props, (hidden) => {
   anchorHidden.value = hidden;
 });
+
+useRevealHighlighted(ctx.contentElement, ctx.reveal, placement);
 
 // Positioning restarts when the wanted side or alignment, the anchor or a positioning option changes. An unset
 // option is not passed, so the positioning defaults apply.

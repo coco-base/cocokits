@@ -128,8 +128,7 @@ const { model, mountValue, restore, multiple, current, single, stateValue, write
 const hostSource = shallowRef<(() => AutocompleteHost) | null>(null);
 const host = computed(() => hostSource.value?.() ?? null);
 
-const input = liveElementRef();
-const inputElement = input.element;
+const { element: inputElement, follow: followInput } = liveElementRef();
 const clearElement = shallowRef<HTMLElement | null>(null);
 const contentElement = shallowRef<HTMLElement | null>(null);
 const mounted = shallowRef(false);
@@ -324,7 +323,7 @@ function applyView(next: AutocompleteTransition<T>, event: AutocompleteEvent): v
     setOpen(next.open.open);
   }
   if (next.highlight !== undefined) highlighted.value = next.highlight ?? undefined;
-  if (next.reveal) reveal();
+  if (next.reveal) reveal.value += 1;
   if (next.query !== undefined) query.value = next.query;
   if (next.focus === 'input') inputElement.value?.focus();
 }
@@ -409,13 +408,14 @@ provideAutocomplete({
   open: isOpen,
   mounted,
   inputElement,
-  followInput: input.follow,
+  followInput,
   anchorElement: computed(
     () => host.value?.anchor ?? (primary.value ? field.value?.inputWrapper.value : null) ?? inputElement.value,
   ),
   hostedInput: computed(() => host.value?.input ?? null),
   clearElement,
   contentElement,
+  reveal,
   layerActive,
   send,
   setInputAria: (aria: AutocompleteInputAria) => {

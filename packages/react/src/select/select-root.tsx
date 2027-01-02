@@ -233,7 +233,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     filter,
     query: isOpen ? query : '',
   };
-  const highlight = useSelectHighlight({ isOpen, registry: registry.registry, state: baseState });
+  const highlight = useSelectHighlight({ isOpen, state: baseState });
   const state: SelectState<T | null> = { ...baseState, highlighted: isOpen ? highlight.highlighted : undefined };
 
   // Read by `dispatch`, which the dismissal listeners created once call.
@@ -389,6 +389,7 @@ function SelectRootImpl<T = string, M extends boolean = false>(props: SelectRoot
     anchor: (primary ? field?.inputWrapper : null) ?? trigger,
     contentRef,
     setMounted: presence.setMounted,
+    revealTick: highlight.revealTick,
     dispatch,
     setTriggerRef,
     handlers,

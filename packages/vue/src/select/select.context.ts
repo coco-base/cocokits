@@ -4,6 +4,7 @@ import {
   type ComponentPublicInstance,
   type ComputedRef,
   type InjectionKey,
+  type Ref,
   type ShallowRef,
 } from 'vue';
 import type { SelectEvent, SelectParts } from '@cocokits/machines/select';
@@ -89,6 +90,8 @@ export interface SelectContextValue<T = unknown> {
   readonly selectedLabels: ComputedRef<readonly string[]>;
   /** The trigger text: the label of the first selected value; the others are the count. */
   readonly valueText: ComputedRef<string>;
+  /** Goes up for each request to scroll the highlighted option into view; the list answers once it is placed. */
+  readonly reveal: Readonly<Ref<number>>;
   /** Hands an event of a part to the machine and applies the changes it accepts. */
   readonly send: (event: SelectEvent) => void;
   /** Tells the Root which `aria-*` the trigger was given. */

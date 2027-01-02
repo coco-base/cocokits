@@ -10,8 +10,8 @@ import type { AutocompleteItemRegistration } from './autocomplete.context';
 export interface AutocompleteHighlight {
   /** The key of the highlighted option while the list is open. */
   readonly highlighted: Ref<string | undefined>;
-  /** Scrolls the highlighted option into view after the next update. */
-  readonly reveal: () => void;
+  /** Goes up for each request to scroll the highlighted option into view. */
+  readonly reveal: Ref<number>;
   /** The event that opened the list: the highlight it asks for starts when the options have mounted. */
   readonly begin: (event: AutocompleteEvent) => void;
 }
@@ -42,7 +42,7 @@ export function useAutocompleteHighlight<T>({
   state,
 }: AutocompleteHighlightOptions<T>): AutocompleteHighlight {
   const highlighted = ref<string | undefined>(undefined);
-  const revealTick = ref(0);
+  const reveal = ref(0);
   let pending: AutocompleteEvent | null = null;
 
   watch(
@@ -61,7 +61,7 @@ export function useAutocompleteHighlight<T>({
       if (request) {
         const next = transitionAutocomplete(closed, request);
         highlighted.value = next?.highlight ?? undefined;
-        if (next?.reveal) revealTick.value += 1;
+        if (next?.reveal) reveal.value += 1;
         return;
       }
       if (highlighted.value !== undefined && options.some((option) => option.key === highlighted.value)) return;
@@ -79,20 +79,9 @@ export function useAutocompleteHighlight<T>({
     { flush: 'post' },
   );
 
-  watch(
-    revealTick,
-    () => {
-      const key = highlighted.value;
-      registry.value.find((option) => option.key === key)?.element.scrollIntoView({ block: 'nearest' });
-    },
-    { flush: 'post' },
-  );
-
   return {
     highlighted,
-    reveal: () => {
-      revealTick.value += 1;
-    },
+    reveal,
     begin: (event) => {
       pending = event;
     },

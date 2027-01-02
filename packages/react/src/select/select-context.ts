@@ -43,6 +43,8 @@ export interface SelectContextValue<T = unknown> {
   readonly contentRef: RefObject<HTMLDivElement | null>;
   /** Reports whether the list is in the document. */
   readonly setMounted: (mounted: boolean) => void;
+  /** Goes up for each request to scroll the highlighted option into view; the list answers once it is placed. */
+  readonly revealTick: number;
   /** Sends a machine event; the Root decides the changes and reports them. `false` when a change was refused. */
   readonly dispatch: (event: SelectEvent) => boolean;
   /** The ref callback that attaches the trigger to the Root. */

@@ -4,6 +4,7 @@ import {
   type ComponentPublicInstance,
   type ComputedRef,
   type InjectionKey,
+  type Ref,
   type ShallowRef,
 } from 'vue';
 import type { AutocompleteEvent, AutocompleteParts, AutocompleteState } from '@cocokits/machines/autocomplete';
@@ -76,6 +77,8 @@ export interface AutocompleteContextValue<T = unknown> {
   readonly contentElement: ShallowRef<HTMLElement | null>;
   /** Whether a dismiss layer of the list is active, so Escape reaches the list's layer. */
   readonly layerActive: ShallowRef<boolean>;
+  /** Goes up for each request to scroll the highlighted option into view; the list answers once it is placed. */
+  readonly reveal: Readonly<Ref<number>>;
   /** Hands an event of a part to the machine and applies the changes it accepts. */
   readonly send: (event: AutocompleteEvent) => void;
   /** Tells the Root which `aria-*` the input was given. */

@@ -8,7 +8,6 @@ import {
   type SelectState,
 } from '@cocokits/machines/select';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
-import type { SelectItemRegistration } from './select-item-registration';
 
 /** What an opening key asks for once the options have mounted. */
 interface PendingOpen {
@@ -23,7 +22,9 @@ export interface SelectHighlight {
   readonly highlighted: string | undefined;
   /** Sets the highlight (`undefined` clears it). */
   readonly set: (key: string | undefined) => void;
-  /** Scrolls the highlighted option into view after the next commit. */
+  /** Goes up for each request to scroll the highlighted option into view. */
+  readonly revealTick: number;
+  /** Asks the list to scroll the highlighted option into view. */
   readonly reveal: () => void;
   /** An opening key: the highlight starts when the options have mounted, on `initial` or on the typed `char`. */
   readonly begin: (initial: SelectInitialHighlight, char?: string) => void;
@@ -33,8 +34,6 @@ export interface SelectHighlight {
 export interface SelectHighlightOptions<T> {
   /** Whether the Select is open. */
   readonly isOpen: boolean;
-  /** The registered options. */
-  readonly registry: readonly SelectItemRegistration<T>[];
   /** The machine state, without the highlight. */
   readonly state: SelectState<T>;
 }
@@ -45,17 +44,13 @@ export interface SelectHighlightOptions<T> {
  * finds its option then. An open that came from outside starts the same way. The highlighted option scrolls into
  * view at the nearest edge after a keyboard move or an open.
  *
- * @param options - Whether it is open, the registry and the state.
+ * @param options - Whether it is open and the state.
  * @returns The highlight and how to move, reveal and start it.
  */
-export function useSelectHighlight<T>({ isOpen, registry, state }: SelectHighlightOptions<T>): SelectHighlight {
+export function useSelectHighlight<T>({ isOpen, state }: SelectHighlightOptions<T>): SelectHighlight {
   const pending = useRef<PendingOpen | null>(null);
   const [highlighted, setHighlighted] = useState<string | undefined>(undefined);
   const [revealTick, setRevealTick] = useState(0);
-  const latest = useRef({ highlighted, registry });
-  useIsomorphicLayoutEffect(() => {
-    latest.current = { highlighted, registry };
-  });
   const items = state.items;
 
   useIsomorphicLayoutEffect(() => {
@@ -74,17 +69,11 @@ export function useSelectHighlight<T>({ isOpen, registry, state }: SelectHighlig
     // The effect follows the open state and the items; the rest is read from the render that scheduled it.
   }, [isOpen, items]);
 
-  useIsomorphicLayoutEffect(() => {
-    if (revealTick === 0) return;
-    const { highlighted: key, registry: options } = latest.current;
-    options.find((option) => option.key === key)?.element.scrollIntoView({ block: 'nearest' });
-  }, [revealTick]);
-
   const reveal = useCallback(() => {
     setRevealTick((tick) => tick + 1);
   }, []);
   const begin = useCallback((initial: SelectInitialHighlight, char?: string) => {
     pending.current = char === undefined ? { initial } : { initial, char };
   }, []);
-  return { highlighted, set: setHighlighted, reveal, begin };
+  return { highlighted, set: setHighlighted, revealTick, reveal, begin };
 }

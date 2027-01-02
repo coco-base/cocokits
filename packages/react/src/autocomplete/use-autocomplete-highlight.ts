@@ -7,7 +7,6 @@ import {
   type AutocompleteState,
 } from '@cocokits/machines/autocomplete';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
-import type { AutocompleteItemRegistration } from './autocomplete-registry.types';
 
 /** What {@link useAutocompleteHighlight} returns. */
 export interface AutocompleteHighlight {
@@ -15,7 +14,9 @@ export interface AutocompleteHighlight {
   readonly highlighted: string | undefined;
   /** Sets the highlight (`undefined` clears it). */
   readonly set: (key: string | undefined) => void;
-  /** Scrolls the highlighted option into view after the next commit. */
+  /** Goes up for each request to scroll the highlighted option into view. */
+  readonly revealTick: number;
+  /** Asks the list to scroll the highlighted option into view. */
   readonly reveal: () => void;
   /** The event that opened the list: the highlight it asks for starts when the options have mounted. */
   readonly begin: (event: AutocompleteEvent) => void;
@@ -25,8 +26,6 @@ export interface AutocompleteHighlight {
 export interface AutocompleteHighlightOptions<T> {
   /** Whether the Autocomplete is open. */
   readonly isOpen: boolean;
-  /** The registered options. */
-  readonly registry: readonly AutocompleteItemRegistration<T>[];
   /** The machine state, without the highlight. */
   readonly state: AutocompleteState<T>;
 }
@@ -38,21 +37,13 @@ export interface AutocompleteHighlightOptions<T> {
  * gone loses the highlight. The highlighted option scrolls into view at the nearest edge after a keyboard move or
  * an open.
  *
- * @param options - Whether it is open, the registry and the state.
+ * @param options - Whether it is open and the state.
  * @returns The highlight and how to move, reveal and start it.
  */
-export function useAutocompleteHighlight<T>({
-  isOpen,
-  registry,
-  state,
-}: AutocompleteHighlightOptions<T>): AutocompleteHighlight {
+export function useAutocompleteHighlight<T>({ isOpen, state }: AutocompleteHighlightOptions<T>): AutocompleteHighlight {
   const pending = useRef<AutocompleteEvent | null>(null);
   const [highlighted, setHighlighted] = useState<string | undefined>(undefined);
   const [revealTick, setRevealTick] = useState(0);
-  const latest = useRef({ highlighted, registry });
-  useIsomorphicLayoutEffect(() => {
-    latest.current = { highlighted, registry };
-  });
   const { items } = state;
 
   useIsomorphicLayoutEffect(() => {
@@ -81,17 +72,11 @@ export function useAutocompleteHighlight<T>({
     // The effect follows the open state and the options; the rest is read from the render that scheduled it.
   }, [isOpen, items]);
 
-  useIsomorphicLayoutEffect(() => {
-    if (revealTick === 0) return;
-    const { highlighted: key, registry: options } = latest.current;
-    options.find((option) => option.key === key)?.element.scrollIntoView({ block: 'nearest' });
-  }, [revealTick]);
-
   const reveal = useCallback(() => {
     setRevealTick((tick) => tick + 1);
   }, []);
   const begin = useCallback((event: AutocompleteEvent) => {
     pending.current = event;
   }, []);
-  return { highlighted, set: setHighlighted, reveal, begin };
+  return { highlighted, set: setHighlighted, revealTick, reveal, begin };
 }

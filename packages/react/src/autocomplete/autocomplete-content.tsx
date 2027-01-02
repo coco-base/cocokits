@@ -9,6 +9,7 @@ import { DismissLayerContext } from '../internal/dismiss-layer-context';
 import { withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useRevealHighlighted } from '../internal/use-reveal-highlighted';
 import { useAutocompleteContext, type AutocompleteContextValue } from './autocomplete-context';
 import type { AutocompleteContentProps } from './autocomplete-parts.types';
 import type { AutocompletePart, AutocompleteRenderProps } from './autocomplete.types';
@@ -74,7 +75,7 @@ function AutocompleteContentLayer({
   ...rest
 }: AutocompleteContentProps): ReactElement {
   const context = useAutocompleteContext<unknown>('Autocomplete.Content');
-  const { open, input, anchor, contentRef, setMounted, state, dispatch, field } = context;
+  const { open, input, anchor, contentRef, setMounted, revealTick, state, dispatch, field } = context;
   const direction = useDirection();
   const parentLayer = useContext(DismissLayerContext);
   const layerRef = useRef<DismissLayer | null>(null);
@@ -105,6 +106,7 @@ function AutocompleteContentLayer({
       onPlacementChange: setPlacement,
     });
   }, [open, input, anchor, side, align, direction, contentRef]);
+  useRevealHighlighted(contentRef, revealTick, placement !== null);
 
   // The list is named by its own `aria-label` or `aria-labelledby`, else like the input.
   const { content } = getAutocompleteProps(

@@ -12,6 +12,7 @@ import { DismissLayerContext } from '../internal/dismiss-layer-context';
 import { renderElement } from '../internal/render-element';
 import { usePositioningOptions } from '../internal/use-positioning-options';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useRevealHighlighted } from '../internal/use-reveal-highlighted';
 import { SelectClosedContext, useSelectContext, type SelectContextValue } from './select-context';
 import type { SelectPart, SelectRenderProps } from './select.types';
 import type { SelectContentProps } from './select-parts.types';
@@ -91,7 +92,7 @@ function SelectContentLayer({
   ...rest
 }: SelectContentProps): ReactElement {
   const context = useSelectContext<unknown>('Select.Content');
-  const { open, trigger, anchor, contentRef, setMounted, contentHandlersRef } = context;
+  const { open, trigger, anchor, contentRef, setMounted, revealTick, contentHandlersRef } = context;
   const { options: positioning, anchorHidden } = usePositioningOptions({
     sideOffset,
     alignOffset,
@@ -139,8 +140,13 @@ function SelectContentLayer({
     });
   }, [open, trigger, anchor, side, align, positioning, direction, contentRef]);
 
-  // The Root builds the machine state, so the closed force-mounted list is hidden here, as the machine would.
+  // The Root builds the machine state, so the closed force-mounted list is hidden here, as the machine would. It has
+  // no place until it opens again.
   const keptClosed = forceMount && !context.keepMounted;
+  useIsomorphicLayoutEffect(() => {
+    if (keptClosed) setPlacement(null);
+  }, [keptClosed]);
+  useRevealHighlighted(contentRef, revealTick, placement !== null);
   const machine = toReactProps({
     ...context.parts.content,
     ...(keptClosed || anchorHidden ? { hidden: true as const } : {}),

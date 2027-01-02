@@ -36,6 +36,8 @@ export interface TimePickerContextValue {
   readonly setMounted: (mounted: boolean) => void;
   /** The ref callback that attaches the trigger to the Root. */
   readonly setTrigger: (node: HTMLElement | null) => void;
+  /** Goes up for each request to scroll the highlighted option into view; the list answers once it is placed. */
+  readonly revealTick: number;
   /** Sends a machine event; `false` when `onOpenChange` refused the open or the close. */
   readonly send: (event: TimePickerEvent) => boolean;
   /**
