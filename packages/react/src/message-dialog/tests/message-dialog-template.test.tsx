@@ -197,6 +197,26 @@ describe('The template form', () => {
     },
   );
 
+  it('reports the answer of each open period, also when it opens again while the exit animation runs', async () => {
+    const onClose = vi.fn();
+    render(<Controlled onClose={onClose} />);
+    const ask = screen.getByRole('button', { name: 'ask' });
+    await userEvent.click(ask);
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete?' });
+    dialog.getAnimations = () => [cssAnimation(new Promise(() => undefined))];
+    await userEvent.click(must('confirm'));
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.click(ask);
+    expect(onClose.mock.calls).toEqual([[true]]);
+    expect(await screen.findByRole('alertdialog', { name: 'Delete?' })).toBe(dialog);
+    dialog.getAnimations = () => [];
+    await userEvent.click(must('cancel'));
+    await gone();
+    await waitFor(() => {
+      expect(onClose.mock.calls).toEqual([[true], [false]]);
+    });
+  });
+
   it('an old answer of validate changes nothing after the dialog opened again', async () => {
     const settle: ((text: string | null) => void)[] = [];
     const validate = vi.fn(() => new Promise<string | null>((resolve) => settle.push(resolve)));

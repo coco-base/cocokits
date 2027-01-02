@@ -13,7 +13,7 @@ export interface Answer {
 
 /**
  * The answer of one open period: given once by the user, or none (a navigation, or the dialog leaves the tree), and
- * reported once with `onClosed`, after the dialog has closed.
+ * reported once with `onClosed`, after the dialog has closed, or when it opens again during the exit animation.
  *
  * @internal
  * @param type - Which dialog it is: it says what a close without an answer reports.
@@ -37,6 +37,8 @@ export function useAnswer(
     open,
     (isOpen) => {
       if (!isOpen) return;
+      // Opened again during the exit animation: the dialog never closes for the last period, so its answer comes now.
+      finish();
       answer = null;
       active = true;
       emitted = false;

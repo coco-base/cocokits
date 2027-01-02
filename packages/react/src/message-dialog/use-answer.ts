@@ -16,7 +16,7 @@ export interface Answer {
 
 /**
  * The answer of one open period: given once by the user, or none (a navigation, or the dialog leaves the tree), and
- * reported once with `onClosed`, after the dialog has closed.
+ * reported once with `onClosed`, after the dialog has closed, or when it opens again during the exit animation.
  *
  * @param type - Which dialog it is: it says what a close without an answer reports.
  * @param open - Whether the dialog is open.
@@ -34,18 +34,12 @@ export function useAnswer(
   const answer = useRef<{ readonly value: unknown } | null>(null);
   const active = useRef(false);
   const emitted = useRef(false);
+  const closing = useRef(false);
   const mounted = useRef(true);
   const latest = useRef({ onOpenChange, onClosed, type });
   useIsomorphicLayoutEffect(() => {
     latest.current = { onOpenChange, onClosed, type };
   });
-  useIsomorphicLayoutEffect(() => {
-    if (!open) return;
-    answer.current = null;
-    active.current = true;
-    emitted.current = false;
-  }, [open]);
-
   const give = useCallback((value: unknown) => {
     if (answer.current) return;
     answer.current = { value };
@@ -60,6 +54,18 @@ export function useAnswer(
       answer.current ? answer.current.value : getMessageDialogAnswer(latest.current.type, 'unanswered'),
     );
   }, []);
+  useIsomorphicLayoutEffect(() => {
+    if (!open) {
+      closing.current = true;
+      return;
+    }
+    // Opened again during the exit animation: the dialog never closes for the last period, so its answer comes now.
+    if (closing.current) finish();
+    closing.current = false;
+    answer.current = null;
+    active.current = true;
+    emitted.current = false;
+  }, [open, finish]);
   // A dialog that leaves the tree while open (the provider or the template form goes) closes without an answer.
   // StrictMode runs the cleanup and the effect again at once, so the report waits a microtask to see which one stands.
   useEffect(() => {
