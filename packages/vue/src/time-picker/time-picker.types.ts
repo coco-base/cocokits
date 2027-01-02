@@ -68,7 +68,7 @@ export interface TimePickerRootProps extends SegmentedFieldBaseProps {
    * @remarks
    * A picker that is disabled, read-only or without an option never opens, and an open list closes and emits `false`. It
    * stays closed after that, also when you still pass `true`. The user opens it again, or you pass `false` and then
-   * `true`.
+   * `true`. With a fixed `true`, the list also stays closed when its options arrive after the first render.
    *
    * @cckSemantic time-picker.open
    * @cckParity Bound with `v-model:open`.
@@ -188,8 +188,11 @@ export interface TimePickerRootEmits extends SegmentedFieldEmits {
   optionSelected: [details: TimePickerOptionSelectedDetails];
   /**
    * Emits the new open state for `v-model:open` after the user opens or closes the list, and `false`
-   * when the picker becomes disabled or read-only, or loses its last option, and closes it. A change of `open` by your
-   * code does not emit, except `true` while the picker cannot open: it answers with `false`.
+   * when the picker becomes disabled or read-only, or loses its last option, and closes it.
+   *
+   * @remarks
+   * It is not emitted when you change `open` yourself, with one exception: an `open` of `true` while the picker is
+   * disabled, read-only or without an option is answered with one `false`, at the latest when that state ends.
    *
    * @example
    * <TimePickerRoot v-model:open="open" aria-label="Start" />

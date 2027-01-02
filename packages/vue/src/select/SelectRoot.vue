@@ -33,7 +33,7 @@ import { liveElementRef } from '../internal/live-element';
 import { omit } from '../internal/record';
 import { useFieldControl } from '../internal/use-field-control';
 import { useFocusedFact } from '../internal/use-focused-fact';
-import { useLockableOpen } from '../internal/use-lockable-open';
+import { fieldsetLock, useLockableOpen } from '../internal/use-lockable-open';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import {
   provideSelect,
@@ -161,10 +161,12 @@ const participation = useFormParticipation({
 
 const isDisabled = computed(() => props.disabled === true || participation.fieldsetDisabled.value);
 const focused = useFocusedFact(triggerElement, () => isDisabled.value, field);
-const interactive = computed(
-  () => ![isDisabled.value, props.readonly, field?.own.value.disabled, field?.own.value.readOnly].some(Boolean),
+const isLocked = computed(() =>
+  [props.disabled, props.readonly, field?.own.value.disabled, field?.own.value.readOnly].some(Boolean),
 );
-const { open: isOpen, setOpen } = useLockableOpen(props, () => !interactive.value);
+const interactive = computed(() => !isLocked.value && !isDisabled.value);
+const fieldset = fieldsetLock(participation.fieldsetDisabled, triggerElement);
+const { open: isOpen, setOpen } = useLockableOpen(props, () => isLocked.value, { late: fieldset });
 const { registry, items, registerItem, closed, registerClosedItem } = useSelectRegistry<T>(isOpen);
 // A closed list holds no items; a Select that can select a nullish option still needs the one it shows.
 const nullableClosed = useClosedNullableItems(() => config.value.canSelectNullableOptions === true, closed, entries);
@@ -347,7 +349,7 @@ const triggerHandlers: SelectTriggerHandlers = {
   },
   onBlur(event) {
     // Chromium can take the focus before the Select knows that its `fieldset` is disabled: the lock closes the list.
-    if (triggerElement.value?.matches(':disabled')) setOpen(false);
+    if (fieldset.now() || triggerElement.value?.matches(':disabled')) setOpen(false);
     // A press outside is being decided: the focus move it causes must not close the list on its own.
     else if (!leave.isFocusOutHeld()) parts.value.trigger.onBlur(event);
     typeahead.value.reset();

@@ -32,7 +32,7 @@ import { provideSegmentedField, useSegmentedField } from '../internal/segmented-
 import type { SegmentedFieldHandle } from '../internal/segmented-field.types';
 import { useTimeFieldConfig } from '../internal/time-field-config';
 import { useDefaultModel } from '../internal/use-default-model';
-import { useLockableOpen } from '../internal/use-lockable-open';
+import { fieldsetLock, useLockableOpen } from '../internal/use-lockable-open';
 import { useTimePickerConfig } from './time-picker.config';
 import { provideTimePicker } from './time-picker.context';
 import TimePickerContent from './TimePickerContent.vue';
@@ -163,13 +163,14 @@ const handle: SegmentedFieldHandle<'option'> = useSegmentedField<'option'>({
 provideSegmentedField(handle);
 
 // By the picker itself, its FormField or a fieldset. The state of the machine holds the open state, so it is not asked.
-const locked = computed(() => {
+const ownLocked = computed(() => {
   const { disabled, readOnly } = resolveFormFieldState(field?.own.value, {
-    disabled: props.disabled === true || handle.fieldsetDisabled.value,
+    disabled: props.disabled,
     readOnly: props.readonly,
   });
   return disabled || readOnly;
 });
+const locked = computed(() => ownLocked.value || handle.fieldsetDisabled.value);
 // The machine lists the options, because it drops one whose value is no time. A generated list is never empty.
 const noOption = computed(
   () =>
@@ -183,8 +184,9 @@ const noOption = computed(
     }).listItems().length === 0,
 );
 // A list without an option closes like a locked one.
-const cannotOpen = computed(() => locked.value || noOption.value);
-const { open: isOpen, setOpen } = useLockableOpen(props, () => cannotOpen.value);
+const { open: isOpen, setOpen } = useLockableOpen(props, () => ownLocked.value || noOption.value, {
+  late: fieldsetLock(handle.fieldsetDisabled, rootElement),
+});
 
 const state: ComputedRef<TimePickerState> = computed(() =>
   createTimePickerState(

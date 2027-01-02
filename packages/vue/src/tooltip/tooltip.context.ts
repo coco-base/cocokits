@@ -28,6 +28,10 @@ export interface TooltipContextValue {
   readonly description: ShallowRef<TooltipDescription>;
   /** The text the content reports as the description of the trigger; `null` when it has none. */
   readonly descriptionText: ShallowRef<string | null>;
+  /** Whether the content has nothing to show. A content that is not rendered says nothing, so it is `false` then. */
+  readonly contentEmpty: ShallowRef<boolean>;
+  /** Gives the root the function that reads the slot of the content now; `null` on unmount. */
+  readonly followContent: (isEmptyNow: (() => boolean) | null) => void;
   /** The `aria-label` the trigger reports, so a description equal to it is suppressed. */
   readonly triggerLabel: ShallowRef<string | undefined>;
   /** Whether the last input was the keyboard; `false` until the root mounted. */

@@ -2,7 +2,6 @@ import { computed, ref, shallowRef, watch, type ComputedRef, type Ref, type Shal
 import { isSameDateValue } from '@cocokits/cdk/date';
 import { createRangeDraft, type DatePickerValue, type RangeDraft } from '@cocokits/machines/date-picker';
 import { useDefaultModel } from '../internal/use-default-model';
-import { useLockableOpen, type LockableOpen } from '../internal/use-lockable-open';
 import { coerceValue, keyOf, type DatePickerRootInput } from './date-picker-values';
 
 /** Why a value was set: the user typed or picked, or the form was reset. */
@@ -97,16 +96,4 @@ export function useDatePickerValue(
       model.value = next;
     },
   };
-}
-
-/**
- * The open state of the popup, bound or not. The popup closes when the picker becomes disabled or read-only, and stays
- * closed after that.
- *
- * @param props - The open props.
- * @param cannotOpen - Whether the picker is disabled or read-only. It must not read the open state.
- * @returns The open state and its setter.
- */
-export function useDatePickerOpen(props: DatePickerRootInput, cannotOpen: ComputedRef<boolean>): LockableOpen {
-  return useLockableOpen(props, () => cannotOpen.value);
 }

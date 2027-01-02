@@ -338,7 +338,7 @@ export interface SelectRootEmits<T = string, M extends boolean = false> {
   /**
    * Emits with the new open state after the Select accepts a change of it. `v-model:open` listens to it.
    *
-   * It carries the new state only, and no reason. It also emits `false` when the Select becomes disabled or read-only and closes the list.
+   * It carries the new state only, and no reason. It also emits `false` when the Select becomes disabled or read-only and closes the list. It is not emitted when you change `open` yourself, with one exception: an `open` of `true` while the Select is disabled or read-only is answered with one `false`, at the latest when that state ends.
    *
    * @cckSemantic select.openChange
    * @cckParity The `update:open` event is the only change event; it carries no reason.

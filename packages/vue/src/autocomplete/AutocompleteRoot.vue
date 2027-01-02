@@ -32,6 +32,7 @@ import {
 import { createCloseHold } from '../internal/close-hold';
 import { useFormFieldContext, type FormFieldContextValue } from '../internal/form-field-context';
 import { formHiddenEntries, formHiddenInputs } from '../internal/form-hidden-inputs';
+import { isFieldsetDisabled } from '../internal/is-fieldset-disabled';
 import { liveElementRef } from '../internal/live-element';
 import { useFieldControl } from '../internal/use-field-control';
 import { useFocusedFact } from '../internal/use-focused-fact';
@@ -205,15 +206,10 @@ const participation = useFormParticipation({
   },
 });
 
-const isDisabled = computed(
-  () => props.disabled === true || participation.fieldsetDisabled.value || host.value?.input.disabled === true,
-);
+const isOwnDisabled = (): boolean => props.disabled === true || participation.fieldsetDisabled.value;
+const isDisabled = computed(() => isOwnDisabled() || host.value?.input.disabled === true);
 // A Chip list that hosts the input watches the focus itself.
-const focused = useFocusedFact(
-  inputElement,
-  () => props.disabled === true || participation.fieldsetDisabled.value,
-  field,
-);
+const focused = useFocusedFact(inputElement, isOwnDisabled, field);
 const isReadOnly = computed(() => props.readonly === true || host.value?.input.readonly === true);
 const fieldLocked = computed(
   () => field.value?.own.value.disabled === true || field.value?.own.value.readOnly === true,
@@ -221,9 +217,10 @@ const fieldLocked = computed(
 const interactive = computed(() => !isDisabled.value && !isReadOnly.value && !fieldLocked.value);
 // The lock of the open state is read at once, also in the setup of a part. The facts of the host read the hint slot
 // of its FormField, which must run in a render only, so the lock follows the host after the render.
+const isHostLocked = (): boolean => host.value?.input.disabled === true || host.value?.input.readonly === true;
 const hostLocked = shallowRef(false);
 watch(
-  () => host.value?.input.disabled === true || host.value?.input.readonly === true,
+  isHostLocked,
   (locked) => {
     hostLocked.value = locked;
   },
@@ -231,12 +228,13 @@ watch(
 );
 const { open: openState, setOpen } = useLockableOpen(
   props,
-  () =>
-    props.disabled === true ||
-    props.readonly === true ||
-    participation.fieldsetDisabled.value ||
-    fieldLocked.value ||
-    hostLocked.value,
+  () => props.disabled === true || props.readonly === true || fieldLocked.value,
+  {
+    late: {
+      known: () => participation.fieldsetDisabled.value || hostLocked.value,
+      now: () => isFieldsetDisabled(inputElement.value) || isHostLocked(),
+    },
+  },
 );
 const isOpen = computed(() => openState.value && interactive.value);
 const { registry, items, registerItem } = useAutocompleteRegistry<T>(isOpen);

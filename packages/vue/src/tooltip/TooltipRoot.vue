@@ -36,7 +36,7 @@ defineSlots<{
    */
   default?(props: {
     /**
-     * Whether the tooltip is open. It is `false` while the tooltip is disabled.
+     * Whether the tooltip is open. It is `false` while the tooltip is disabled or its content is empty.
      *
      * @cckSemantic none
      * @cckParity Slot prop: the state of the root.
@@ -56,7 +56,16 @@ const closingTriggerOff = computed(() => props.disableClosingTrigger ?? provider
 const disabled = computed(() => props.disabled ?? provider?.disabled.value ?? false);
 const group = computed(() => provider?.group.value);
 
-const { open, setOpen } = useLockableOpen(props, () => disabled.value);
+// What the content says. A content that is not rendered says nothing: an author may render it only while open.
+const contentEmpty = shallowRef(false);
+let isContentEmptyNow: (() => boolean) | null = null;
+const { open, setOpen } = useLockableOpen(props, () => disabled.value, {
+  late: {
+    known: () => contentEmpty.value,
+    now: () => isContentEmptyNow?.() === true,
+  },
+});
+const locked = computed(() => disabled.value || contentEmpty.value);
 const id = useId();
 
 const trigger = liveElementRef();
@@ -75,7 +84,7 @@ function send(event: TooltipEvent): void {
     {
       id,
       open: open.value,
-      disabled: disabled.value,
+      disabled: locked.value,
       delay: delay.value,
       disableHoverableContent: hoverableOff.value,
       disableClosingTrigger: closingTriggerOff.value,
@@ -166,9 +175,9 @@ onBeforeUnmount(() => {
   tracker?.destroy();
   tracker = null;
 });
-// Turning `disabled` on also drops a pending show.
-watch(disabled, (value) => {
-  if (value) cancel();
+// A lock also drops a pending show.
+watch(locked, (isLocked) => {
+  if (isLocked) cancel();
 });
 
 provide(TOOLTIP_KEY, {
@@ -179,6 +188,10 @@ provide(TOOLTIP_KEY, {
   mounted: shallowRef(false),
   description,
   descriptionText,
+  contentEmpty,
+  followContent: (isEmptyNow) => {
+    isContentEmptyNow = isEmptyNow;
+  },
   triggerLabel,
   triggerElement: trigger.element,
   followTrigger: trigger.follow,

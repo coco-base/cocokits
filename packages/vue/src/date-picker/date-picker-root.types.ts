@@ -431,8 +431,11 @@ export interface DatePickerRootEmits {
   'update:modelValue': [value: Date | null];
   /**
    * Emits the new open state for `v-model:open` after the user opens or closes the popup, and
-   * `false` when the picker becomes disabled or read-only and closes it. A change of `open` by your code does not emit,
-   * except `true` while the picker is disabled or read-only: it answers with `false`.
+   * `false` when the picker becomes disabled or read-only and closes it.
+   *
+   * @remarks
+   * It is not emitted when you change `open` yourself, with one exception: an `open` of `true` while the picker is
+   * disabled or read-only is answered with one `false`, at the latest when that state ends.
    *
    * @example
    * <DatePickerRoot aria-label="Birthday" :open="open" @update:open="(next) => (open = next)" />

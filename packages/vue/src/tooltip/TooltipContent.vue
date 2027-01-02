@@ -4,6 +4,7 @@ import {
   inject,
   mergeProps,
   onBeforeUnmount,
+  onBeforeUpdate,
   onMounted,
   provide,
   shallowRef,
@@ -26,6 +27,7 @@ import { dismissRefused } from '../internal/dismiss-handlers';
 import { DISMISS_LAYER_KEY } from '../internal/dismiss-layer';
 import { toVueListeners } from '../internal/listeners';
 import { useOverlayPositioning } from '../internal/overlay-positioning';
+import { isEmptyContent } from '../internal/own-content';
 import { rootElementOf } from '../internal/root-element';
 import { useScopeAttrs } from '../internal/scope-attrs';
 import { warnWithoutTrigger } from '../internal/trigger-warning';
@@ -67,7 +69,7 @@ const emit = defineEmits<TooltipContentEmits>();
 defineSlots<{
   /**
    * The text of the tooltip. Keep it free of interactive content, because it never takes the focus. When not set,
-   * the tooltip is empty.
+   * the tooltip is empty and does not open.
    *
    * While the tooltip is closed, its text also describes the trigger, unless `ariaLabel` is set. Text written beside
    * the title and description parts does not count.
@@ -136,13 +138,27 @@ const scopeAttrs = useScopeAttrs();
 const slots = useSlots();
 
 // The description outlives the content: this part is set up while the tooltip is closed, its layer is not rendered.
-// The slot is read after the first render (a post effect), never during setup, and again when its content changes.
-watchPostEffect((onCleanup) => {
-  const { default: content } = slots;
-  ctx.descriptionText.value = props.ariaLabel ?? textOf(content?.());
-  onCleanup(() => {
-    ctx.descriptionText.value = null;
-  });
+// The slot is read after the first render (a post effect), never during setup, and again when its content changes. A
+// slot that the parent replaced comes with an update of this part.
+const slot = shallowRef(slots.default);
+onBeforeUpdate(() => {
+  slot.value = slots.default;
+});
+/** Whether the tooltip would show an empty box. An own component or HTML of the author counts as something to show. */
+function isEmpty(nodes: readonly VNode[] | undefined): boolean {
+  if (typeof props.as !== 'string' || attrs.innerHTML !== undefined || attrs.textContent !== undefined) return false;
+  return isEmptyContent(nodes);
+}
+ctx.followContent(() => isEmpty(slots.default?.()));
+watchPostEffect(() => {
+  const nodes = slot.value?.();
+  ctx.descriptionText.value = props.ariaLabel ?? textOf(nodes);
+  ctx.contentEmpty.value = isEmpty(nodes);
+});
+onBeforeUnmount(() => {
+  ctx.followContent(null);
+  ctx.descriptionText.value = null;
+  ctx.contentEmpty.value = false;
 });
 
 // Whether the anchor is fully hidden by its clipping ancestors; only reported with `hideWhenDetached`.

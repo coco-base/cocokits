@@ -10,7 +10,7 @@ import {
 } from '@cocokits/machines/menu';
 import { useDirection } from '@cocokits/vue-core';
 import { liveElementRef } from '../internal/live-element';
-import { useDefaultModel } from '../internal/use-default-model';
+import { useLockableOpen } from '../internal/use-lockable-open';
 import { MENU_SUB_KEY, useMenuContext, type MenuContextValue } from './menu.context';
 import type { MenuSubEmits, MenuSubProps } from './menu-sub.types';
 import { useMenuItems } from './use-menu-items';
@@ -35,8 +35,9 @@ defineSlots<{
 }>();
 
 const parent = useMenuContext('MenuSub');
-const model = useDefaultModel(props, 'open', props.defaultOpen);
-const open = computed(() => model.value === true);
+// The submenu closes with the menu around it, whatever closed that one, and each opening of that menu starts it anew. A
+// menu that left the page creates the submenu again; one that opens again during its exit finds it here.
+const { open, setOpen } = useLockableOpen(props, () => !parent.open.value, { isNewAfterLock: true });
 const id = useId();
 const direction = useDirection();
 const menu = useMenuItems();
@@ -74,7 +75,7 @@ function apply(next: MenuSubTransition): void {
     // The menu around it closed during the wait, or plays its exit.
     if (next.open && !parent.open.value) return;
     if (next.open) focusRequest.value = next.initial ?? null;
-    if (next.open !== open.value) model.value = next.open; // emits update:open
+    setOpen(next.open); // emits update:open
     if (next.focus === 'trigger') {
       void nextTick(() => {
         // Only a key gives it back.
@@ -106,7 +107,7 @@ function send(event: MenuEvent): void {
 
 function closeAll(event: Event): void {
   clearTimeout(timer);
-  if (open.value) model.value = false;
+  setOpen(false);
   parent.closeAll(event);
 }
 
@@ -120,11 +121,9 @@ onBeforeUnmount(() => {
   menu.typeahead.reset();
 });
 
-// The submenu closes with the menu around it, whatever closed that one. An item of the submenu has closed both already.
+// A waiting opening ends with the menu around it.
 watch(parent.open, (isParentOpen) => {
-  if (isParentOpen) return;
-  clearTimeout(timer);
-  if (open.value) model.value = false; // emits update:open
+  if (!isParentOpen) clearTimeout(timer);
 });
 
 // A closed submenu starts the next search and the next tab stop afresh.

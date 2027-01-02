@@ -49,8 +49,8 @@ export interface TooltipRootProps {
    * If you listen for changes and do not accept one, the change still shows. A tooltip that is open on the server
    * renders its content after hydration.
    *
-   * A disabled tooltip never opens, and an open one closes and emits `false`. It stays closed after that, also when you
-   * still pass `true`. The user opens it again, or you pass `false` and then `true`.
+   * A tooltip that is disabled, or whose content is empty, never opens. An open one closes and emits `false`. It stays
+   * closed after that, also when you still pass `true`. The user opens it again, or you pass `false` and then `true`.
    *
    * @cckSemantic tooltip.open
    * @cckParity Bound with `v-model:open`.
@@ -189,7 +189,10 @@ export interface TooltipProviderProps {
 export interface TooltipRootEmits {
   /**
    * Emits the new open state for `v-model:open` after every change the tooltip accepts, and `false` when it
-   * becomes disabled and closes. It carries no reason.
+   * becomes disabled or its content becomes empty, and it closes. It carries no reason.
+   *
+   * It is not emitted when you change `open` yourself, with one exception: an `open` of `true` while the tooltip is
+   * disabled or its content is empty is answered with one `false`, at the latest when that state ends.
    *
    * The change shows at once, also when the parent keeps its own value. To refuse a close, prevent an event of the
    * content.
@@ -283,6 +286,9 @@ export interface TooltipContentEmits {
 /**
  * The bubble of the tooltip, with `role="tooltip"`, placed next to the trigger. It renders in the overlay container,
  * not next to the trigger. It renders only while the tooltip is shown and while its exit animation runs.
+ *
+ * Without content, or with only an empty text, there is nothing to show: the tooltip does not open, and an open one
+ * closes. An element or a component always counts as something to show.
  *
  * It never takes the focus, and it stays open while the pointer is over it, unless `disableHoverableContent` is set.
  * So keep it free of interactive content. The theme sets the gap from the trigger with `--side-offset`, and

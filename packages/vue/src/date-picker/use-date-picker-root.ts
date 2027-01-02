@@ -34,11 +34,12 @@ import { liveElementRef } from '../internal/live-element';
 import { omit } from '../internal/record';
 import type { SegmentedFieldHandle } from '../internal/segmented-field.types';
 import { FIELD_ZONE_KEY, firstSegment, useFieldControl } from '../internal/use-field-control';
+import { fieldsetLock, useLockableOpen } from '../internal/use-lockable-open';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { useDatePickerConfig } from './date-picker.config';
 import { DATE_PICKER_KEY, type DatePickerContextValue } from './date-picker.context';
 import { NO_FIELD_FACTS, keyOf, type DatePickerRootInput } from './date-picker-values';
-import { useDatePickerOpen, useDatePickerTracked, useDatePickerValue } from './use-date-picker-state';
+import { useDatePickerTracked, useDatePickerValue } from './use-date-picker-state';
 
 const NAME_FIX =
   'Put the picker in a FormField with a Label, or add an aria-label, or an aria-labelledby that points to an element with text.';
@@ -136,8 +137,16 @@ export function useDatePickerRoot(
   const access = computed(() =>
     resolveFormFieldState(field?.own.value, { disabled: disabled.value, readOnly: props.readonly }),
   );
-  const cannotOpen = computed(() => access.value.disabled || access.value.readOnly);
-  const { open, setOpen } = useDatePickerOpen(props, cannotOpen);
+  const { open, setOpen } = useLockableOpen(
+    props,
+    () => {
+      const own = resolveFormFieldState(field?.own.value, { disabled: props.disabled, readOnly: props.readonly });
+      return own.disabled || own.readOnly;
+    },
+    {
+      late: fieldsetLock(participation.fieldsetDisabled, hiddenInput),
+    },
+  );
 
   const machine = computed<DatePickerMachineContext>(() => ({
     range,

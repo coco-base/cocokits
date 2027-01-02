@@ -272,7 +272,10 @@ export interface AutocompleteRootEmits<T = string, M extends boolean = false, R 
    */
   'update:modelValue': [value: AutocompleteValueOf<T, M, R>];
   /**
-   * Emits with the new open state after the user opens or closes the list, and `false` when the Autocomplete becomes disabled or read-only and closes it. `v-model:open` listens to it. A change of `open` by your code does not emit, except `true` while the Autocomplete is disabled or read-only: it answers with `false`.
+   * Emits with the new open state after the user opens or closes the list, and `false` when the Autocomplete becomes disabled or read-only and closes it. `v-model:open` listens to it.
+   *
+   * @remarks
+   * It is not emitted when you change `open` yourself, with one exception: an `open` of `true` while the Autocomplete is disabled or read-only is answered with one `false`, at the latest when that state ends.
    *
    * @cckSemantic autocomplete.openChange
    * @cckParity The `update:open` event is the only change event; it carries no reason.
