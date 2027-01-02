@@ -11,8 +11,8 @@ export { default as AutocompleteGroup } from './AutocompleteGroup.vue';
 export { default as AutocompleteLabel } from './AutocompleteLabel.vue';
 export { default as AutocompleteSeparator } from './AutocompleteSeparator.vue';
 export { default as AutocompleteEmpty } from './AutocompleteEmpty.vue';
-export { provideAutocompleteConfig } from './autocomplete.config';
-export type { AutocompleteConfig } from './autocomplete.config';
+export { provideAutocompleteConfig } from '../internal/autocomplete-config';
+export type { AutocompleteConfig } from '../internal/autocomplete-config';
 export type {
   AutocompleteLabels,
   AutocompleteOptionConfig,

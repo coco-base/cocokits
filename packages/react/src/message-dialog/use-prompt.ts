@@ -10,15 +10,24 @@ import {
 } from '@cocokits/machines/message-dialog';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 
+/** What a field with chips gives its dialog: its text box stands after the chips and can hold a text that is no value yet. */
+export interface PromptChips {
+  /** The value for the confirm press, with the text of the text box. */
+  readonly complete: () => MessageDialogFieldState;
+  /** Moves the focus to the text box and scrolls the dialog to it. */
+  readonly focus: () => void;
+  /** The dialog opens again while its field is still there: a text in the text box is gone. */
+  readonly reset: () => void;
+}
+
 /**
- * Moves the focus to the control of the field: the text box of an Autocomplete, which chips can stand before, else the
- * first control the user can reach.
+ * Moves the focus to the control of the field: the text box after the chips, else the first control the user can reach.
  *
  * @param form - The `form` of the field.
+ * @param chips - The handle of a field with chips.
  */
-export function focusField(form: HTMLElement): void {
-  const textBox = form.querySelector<HTMLElement>('input[role="combobox"]');
-  if (textBox) textBox.focus({ preventScroll: true });
+export function focusField(form: HTMLElement, chips: PromptChips | null): void {
+  if (chips) chips.focus();
   else focusFirst(form);
 }
 
@@ -31,7 +40,9 @@ export interface PromptModel {
   readonly pending: boolean;
   /** The `form` of the field, for the focus. */
   readonly formRef: RefObject<HTMLFormElement | null>;
-  /** The user changed the value: the error leaves. */
+  /** The handle of a field with chips, which sets it; `null` for every other field. */
+  readonly chipsRef: RefObject<PromptChips | null>;
+  /** The user changed the value: the error leaves, unless it is the very value that the confirm press checked. */
   readonly change: (next: MessageDialogFieldState) => void;
   /** The confirm press: the rules of the confirm table. */
   readonly submit: () => void;
@@ -59,8 +70,10 @@ export function usePrompt(
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);
-  // The version counts value changes: a verdict for an older value is ignored.
-  const version = useRef(0);
+  const chipsRef = useRef<PromptChips | null>(null);
+  // The last confirm press of this opening, and whether the value differs from its one: then its verdict is ignored.
+  const asked = useRef<{ readonly answer: MessageDialogFieldState } | null>(null);
+  const edited = useRef(false);
   const running = useRef(false);
   const alive = useRef(true);
   const latest = useRef({ field, requiredText, give, answered });
@@ -83,15 +96,16 @@ export function usePrompt(
       setError(null);
       setPending(false);
       running.current = false;
-      version.current += 1;
+      asked.current = null;
+      chipsRef.current?.reset();
     }
     opened.current = true;
   }, [open]);
 
   const change = useCallback((next: MessageDialogFieldState) => {
-    version.current += 1;
     setValue(next);
-    setError(null);
+    edited.current = next !== asked.current?.answer;
+    if (edited.current) setError(null);
   }, []);
 
   const fail = useCallback((text: string) => {
@@ -100,42 +114,46 @@ export function usePrompt(
     // The answer of `validate` can come when the user is somewhere else.
     if (form)
       moveFocusInFrame(form, () => {
-        focusField(form);
+        focusField(form, chipsRef.current);
       });
   }, []);
 
   const submit = useCallback(() => {
     const current = latest.current;
     if (!current.field || running.current || current.answered()) return;
-    const verdict = validateField(current.field, value, current.requiredText);
+    const answer = chipsRef.current ? chipsRef.current.complete() : value;
+    const press = (asked.current = { answer });
+    edited.current = false;
+    const verdict = validateField(current.field, answer, current.requiredText);
     if (typeof verdict === 'string') {
       fail(verdict);
       return;
     }
     if (verdict === null) {
-      current.give(value);
+      current.give(answer);
       return;
     }
     running.current = true;
     setPending(true);
-    const started = version.current;
     // The rejection is not caught: it reaches the page as an unhandled rejection, with the dialog still open.
     void verdict.then(
       (text) => {
+        if (!alive.current || press !== asked.current) return;
         running.current = false;
-        if (!alive.current) return;
         setPending(false);
-        if (started !== version.current || latest.current.answered()) return;
+        if (edited.current || latest.current.answered()) return;
         if (text) fail(text);
-        else latest.current.give(value);
+        else latest.current.give(answer);
       },
       (reason: unknown) => {
-        running.current = false;
-        if (alive.current) setPending(false);
+        if (alive.current && press === asked.current) {
+          running.current = false;
+          setPending(false);
+        }
         throw reason;
       },
     );
   }, [value, fail]);
 
-  return { value, error, pending, formRef, change, submit };
+  return { value, error, pending, formRef, chipsRef, change, submit };
 }

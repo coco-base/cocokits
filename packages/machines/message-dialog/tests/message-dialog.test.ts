@@ -1,10 +1,13 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
+  addFieldText,
+  getChipOptions,
   getFieldChips,
   getInitialFieldValue,
   getMessageDialogAnswer,
   getMessageDialogProps,
   getOptionKey,
+  isFieldEdited,
   isFieldEmpty,
   messageDialogAnatomy,
   messageDialogLabels,
@@ -355,5 +358,74 @@ describe('the chips of a multiple autocomplete', () => {
 
   it('keeps a value that is no option and no text', () => {
     expect(readFieldChips(options, [7], [...keys([7]), 'Zoe'])).toEqual([7, 'Zoe']);
+  });
+
+  it('keeps values apart that are no option and have the same text', () => {
+    const [first, second] = [{ id: 7 }, { id: 8 }];
+    const held = [first, second, 1, '1'];
+    const [, ...rest] = keys(held);
+    expect(new Set(keys(held)).size).toBe(4);
+    expect(getFieldChips(options, held).map((chip) => chip.label)).toEqual([
+      '[object Object]',
+      '[object Object]',
+      '1',
+      '1',
+    ]);
+    expect(readFieldChips(options, held, rest)).toEqual([second, 1, '1']);
+    expect(readFieldChips(options, held, rest)[0]).toBe(second);
+    expect(readFieldChips(options, held, [...keys(held), 'Zoe'])).toEqual([...held, 'Zoe']);
+  });
+
+  it('never takes a typed text for the key of a value', () => {
+    const held = [{ id: 7 }, 1];
+    const typed = held.map(String);
+    expect(keys(held)).not.toEqual(expect.arrayContaining([typed[0]]));
+    expect(readFieldChips(options, held, [...keys(held), ...typed])).toEqual([...held, ...typed]);
+  });
+
+  it('gives the same array back when nothing changed', () => {
+    const held = [ada, 'Zoe'];
+    expect(readFieldChips(options, held, keys(held))).toBe(held);
+    expect(readFieldChips(options, held, [...keys(held), 'ada', 'Zoe', '  '])).toBe(held);
+    expect(readFieldChips(options, held, [...keys(held), 'Kim'], true)).toBe(held);
+  });
+
+  it('with requireSelection, takes no text that names no option and keeps what it holds', () => {
+    expect(readFieldChips(options, ['Zoe'], [...keys(['Zoe']), 'Kim', 'ada'], true)).toEqual(['Zoe', ada]);
+    expect(addFieldText(options, ['Zoe'], 'Kim', true)).toEqual(['Zoe']);
+    expect(addFieldText(options, [], 'Xenia', true)).toEqual([]);
+  });
+
+  it('adds the text of the text box as the single field takes it, once', () => {
+    const held = [grace, 'Zoe'];
+    expect(addFieldText(options, held, ' ada ', false)).toEqual([grace, 'Zoe', ada]);
+    expect(addFieldText(options, held, 'Kim', false)).toEqual([grace, 'Zoe', 'Kim']);
+    expect(addFieldText(options, held, 'Xenia', false)).toEqual([grace, 'Zoe', 'Xenia']);
+    expect(addFieldText(options, held, 'Zoe', false)).toBe(held);
+    expect(addFieldText(options, held, '  ', false)).toBe(held);
+  });
+
+  it('never takes an option without a value for a text, as the Autocomplete', () => {
+    expect(addFieldText([{ value: null, label: 'None' }], [], 'none', false)).toEqual(['none']);
+  });
+
+  it('asks optionConfig with the value and the label only, and not for a disabled option', () => {
+    const optionConfig = vi.fn(({ value }: { readonly value: unknown }) => ({ disabled: value === grace }));
+    const merged = getChipOptions(options, optionConfig);
+    expect(optionConfig.mock.calls).toEqual([[{ value: ada, label: 'Ada' }], [{ value: grace, label: 'Ada' }]]);
+    expect(merged.map((option) => option.disabled === true)).toEqual([false, true, true]);
+    expect(getChipOptions(options, undefined)).toEqual(options);
+  });
+
+  it('tells whether the values changed since the confirm press', () => {
+    expect(isFieldEdited(null, [ada])).toBe(false);
+    expect(isFieldEdited([ada, 'Zoe'], [ada, 'Zoe'])).toBe(false);
+    expect(isFieldEdited([ada, 'Zoe'], [ada, 'Zoey'])).toBe(true);
+    expect(isFieldEdited([ada, 'Zoe'], [ada])).toBe(true);
+  });
+
+  it('gives a text that stands twice in the start value two keys', () => {
+    expect(new Set(keys(['Zoe', 'Zoe'])).size).toBe(2);
+    expect(readFieldChips(options, ['Zoe', 'Zoe'], keys(['Zoe', 'Zoe']).slice(1))).toEqual(['Zoe']);
   });
 });

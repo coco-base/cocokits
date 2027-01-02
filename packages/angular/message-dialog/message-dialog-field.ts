@@ -1,6 +1,25 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+  type Signal,
+} from '@angular/core';
+import { injectComponentConfig } from '@cocokits/angular-core';
 import { CckCheckbox } from '@cocokits/angular/checkbox';
-import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
+import {
+  CCK_AUTOCOMPLETE_CONFIG,
+  CckAutocompleteImports,
+  type CckAutocompleteConfig,
+} from '@cocokits/angular/autocomplete';
 import { CckCheckboxGroup } from '@cocokits/angular/checkbox-group';
 import { CckChip } from '@cocokits/angular/chip';
 import { CckChipList } from '@cocokits/angular/chip-list';
@@ -13,13 +32,19 @@ import { CckRadioGroup } from '@cocokits/angular/radio-group';
 import { CckSelect } from '@cocokits/angular/select';
 import { CckSelectOption } from '@cocokits/angular/select';
 import { CckTextarea } from '@cocokits/angular/textarea';
+import { fieldErrorAnatomy } from '@cocokits/machines/field-error';
 import {
+  addFieldText,
+  getChipOptions,
   getFieldChips,
   getOptionKey,
+  isFieldEdited,
   readFieldChips,
   type MessageDialogField,
   type MessageDialogOption,
 } from '@cocokits/machines/message-dialog';
+
+const AUTOCOMPLETE_DEFAULTS: CckAutocompleteConfig = { requireSelection: false };
 
 /** The members of every field type, all optional: the template reads the ones its `type` has. */
 interface FieldView {
@@ -95,20 +120,34 @@ interface FieldView {
         }
         @case ('autocomplete') {
           @if (f().multiple) {
-            <!-- One chip per chosen value. addOnBlur: a press on Confirm takes the typed text too. -->
+            <!--
+              One chip per chosen value. Leaving the text box adds no chip: the dialog would grow between the press and
+              the release on a button, and the click would be lost. The confirm press takes the text that is still in the
+              box. The app-wide config of the Chip list does not change what a Prompt takes.
+            -->
             <cck-chip-list
-              addOnBlur
+              [addOnBlur]="false"
+              [addOnPaste]="false"
+              delimiter=""
+              [max]="noLimit"
               [cckAutocomplete]="suggestions"
               [placeholder]="f().placeholder ?? ''"
               [value]="chipKeys()"
-              (valueChange)="changed.emit(fromChips($event))"
+              (valueChange)="chipsChanged($event)"
+              (input)="textEdited()"
+              (focusin)="textFocused()"
             >
               @for (chip of chips(); track chip.key) {
                 <cck-chip removable>{{ chip.label }}</cck-chip>
               }
             </cck-chip-list>
-            <cck-autocomplete #suggestions="cckAutocomplete" multiple [displayWith]="keyLabel">
-              @for (option of options(); track $index) {
+            <cck-autocomplete
+              #suggestions="cckAutocomplete"
+              multiple
+              [displayWith]="keyLabel"
+              [optionConfig]="noOptionConfig"
+            >
+              @for (option of chipOptions(); track $index) {
                 <cck-autocomplete-option [value]="optionKey($index)" [disabled]="!!option.disabled">{{
                   option.label
                 }}</cck-autocomplete-option>
@@ -176,8 +215,34 @@ export class CckMessageDialogField {
     this.options().find((option) => Object.is(option.value, value))?.label ?? String(value);
   /** The value of a field with several values. */
   private readonly values = computed(() => (Array.isArray(this.value()) ? (this.value() as readonly unknown[]) : []));
-  protected readonly chips = computed(() => getFieldChips(this.options(), this.values()));
-  protected readonly chipKeys = computed(() => this.chips().map((chip) => chip.key));
+  private readonly form = inject<ElementRef<HTMLFormElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+  /**
+   * The config of the Autocomplete, merged as the Autocomplete does it. The package build does not see the key that
+   * another entry adds to the app-wide config, so the key and its token are not typed here.
+   */
+  private readonly autocompleteConfig: Signal<CckAutocompleteConfig> = injectComponentConfig(
+    'autocomplete' as never,
+    CCK_AUTOCOMPLETE_CONFIG as never,
+    AUTOCOMPLETE_DEFAULTS as never,
+  );
+  private readonly requireSelection = computed(() => this.autocompleteConfig().requireSelection === true);
+  /** The options of the chips, with the `optionConfig` of the app in them: the panel knows only keys. */
+  protected readonly chipOptions = computed(() =>
+    getChipOptions(this.options(), this.autocompleteConfig().optionConfig),
+  );
+  protected readonly noOptionConfig = (): { readonly disabled?: boolean } => ({});
+  protected readonly noLimit = Infinity;
+  protected readonly chips = computed(() => getFieldChips(this.chipOptions(), this.values()));
+  /** Counts the changes that were refused: the Chip list then gets a new array and drops its own. */
+  private readonly refused = signal(0);
+  protected readonly chipKeys = computed(() => {
+    this.refused();
+    return this.chips().map((chip) => chip.key);
+  });
+  /** The values of the last confirm press. */
+  private asked: readonly unknown[] | null = null;
+  private wasFocused = false;
   protected readonly optionKey = getOptionKey;
   protected readonly keyLabel = (key: string): string =>
     this.options().find((_, index) => getOptionKey(index) === key)?.label ?? key;
@@ -193,8 +258,80 @@ export class CckMessageDialogField {
     ),
   );
 
-  protected fromChips(keys: readonly string[]): unknown {
-    return readFieldChips(this.options(), this.values(), keys);
+  constructor() {
+    // A new message is in the document only after the render.
+    afterRenderEffect(() => {
+      if (this.error() !== null)
+        untracked(() => {
+          this._reveal();
+        });
+    });
+  }
+
+  /**
+   * The value for a confirm press: with chips, the text that is still in the text box is part of it.
+   *
+   * @param value - The value the dialog holds.
+   * @returns The value to check and to answer.
+   * @internal
+   */
+  _complete(value: unknown): unknown {
+    if (!this.textBox()) return value;
+    this.asked = this.withText(value as readonly unknown[]);
+    return this.asked;
+  }
+
+  /**
+   * With chips, scrolls the body of the dialog, when needed, to the message and then to the text box, which wins
+   * without room.
+   *
+   * @internal
+   */
+  _reveal(): void {
+    const textBox = this.textBox();
+    if (!textBox) return;
+    for (const element of [this.form.querySelector(`.${fieldErrorAnatomy.classes.root}`), textBox])
+      // A test environment may not have the function.
+      (element as Partial<Element> | null)?.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  protected chipsChanged(keys: readonly string[]): void {
+    const held = this.values();
+    const next = readFieldChips(this.chipOptions(), held, keys, this.requireSelection());
+    // The value the confirm press asked about, for one because its text is a chip now. A new chip takes the text of the
+    // box with it; when a chip leaves, a text that stays in the box is part of the value.
+    const taken = next.length > held.length || this.withText(next) === next;
+    const same = taken && !isFieldEdited(this.asked, next);
+    if (next === held) this.refused.update((count) => count + 1);
+    else this.changed.emit(same ? (this.asked ?? next) : next);
+  }
+
+  /** The text is part of the value, so an edit is a change: a new array tells the dialog. */
+  protected textEdited(): void {
+    if (isFieldEdited(this.asked, this.withText(this.values()))) this.changed.emit([...this.values()]);
+  }
+
+  /** The dialog gives the first focus without a scroll, and before the chips are in the document. */
+  protected textFocused(): void {
+    if (this.wasFocused) return;
+    this.wasFocused = true;
+    afterNextRender(
+      () => {
+        this._reveal();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** The text box after the chips; `null` for every other field. */
+  private textBox(): HTMLInputElement | null {
+    return this.f().type === 'autocomplete' && this.f().multiple
+      ? this.form.querySelector<HTMLInputElement>('input[role="combobox"]')
+      : null;
+  }
+
+  private withText(value: readonly unknown[]): readonly unknown[] {
+    return addFieldText(this.chipOptions(), value, this.textBox()?.value ?? '', this.requireSelection());
   }
 
   protected fromKey(key: string | null): unknown {

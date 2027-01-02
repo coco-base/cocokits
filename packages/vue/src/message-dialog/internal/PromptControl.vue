@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import type {
-  MessageDialogField as Field,
-  MessageDialogFieldState,
-  MessageDialogOption,
+import { computed, useTemplateRef } from 'vue';
+import { focusFirst } from '@cocokits/cdk/focus';
+import {
+  getChipOptions,
+  type MessageDialogField as Field,
+  type MessageDialogFieldState,
+  type MessageDialogOption,
 } from '@cocokits/machines/message-dialog';
 import {
   AutocompleteContent,
@@ -18,6 +20,7 @@ import { CheckboxGroup } from '../../checkbox-group';
 import { FieldError } from '../../field-error';
 import { FormField } from '../../form-field';
 import { Input } from '../../input';
+import { useAutocompleteConfig } from '../../internal/autocomplete-config';
 import { Label } from '../../label';
 import { Radio } from '../../radio';
 import { RadioGroup } from '../../radio-group';
@@ -32,6 +35,7 @@ import {
   SelectValue,
 } from '../../select';
 import { Textarea } from '../../textarea';
+import type { PromptChipsHandle, PromptControlHandle } from '../use-prompt';
 import PromptChips from './PromptChips.vue';
 
 defineOptions({ name: 'CckPromptControl' });
@@ -64,6 +68,9 @@ const emit = defineEmits<{
 const invalid = computed(() => props.error !== null);
 const choice = computed(() => props.field as unknown as ChoiceField);
 const options = computed<Options>(() => choice.value.options);
+const autocompleteConfig = useAutocompleteConfig(() => ({}));
+// The Autocomplete asks the app-wide `optionConfig` only for an item without `disabled`, so it is asked here.
+const suggestions = computed(() => getChipOptions(options.value, autocompleteConfig.value.optionConfig));
 // A Radio and a Checkbox value is a string, an option value is any: the controls are keyed by position.
 const keys = computed(() => options.value.map((_, index) => String(index)));
 const indexOf = (item: unknown): string | null => {
@@ -100,11 +107,22 @@ function enterConfirms(event: KeyboardEvent): void {
 }
 // The Autocomplete takes no such listener. It chooses the highlighted option or takes the typed text first, and stops
 // the submit when the list took the key; else the browser submits the form.
+
+const chips = useTemplateRef<PromptChipsHandle>('chips');
+defineExpose<PromptControlHandle>({
+  complete: (value) => (chips.value ? chips.value.complete() : value),
+  focus: (form) => {
+    if (chips.value) chips.value.focus();
+    else focusFirst(form);
+  },
+  reset: () => chips.value?.reset(),
+});
 </script>
 
 <template>
   <PromptChips
     v-if="field.type === 'autocomplete' && choice.multiple === true"
+    ref="chips"
     :field="field"
     :value="value as readonly unknown[]"
     :error="error"
@@ -207,7 +225,7 @@ function enterConfirms(event: KeyboardEvent): void {
       <AutocompleteInput :placeholder="choice.placeholder" :display-value="labelOf" />
       <AutocompleteContent>
         <AutocompleteItem
-          v-for="(option, index) in options"
+          v-for="(option, index) in suggestions"
           :key="keys[index]"
           :value="option.value"
           :disabled="option.disabled === true"

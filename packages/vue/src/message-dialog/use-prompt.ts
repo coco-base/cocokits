@@ -1,5 +1,5 @@
 import { onBeforeUnmount, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
-import { focusFirst, moveFocusInFrame } from '@cocokits/cdk/focus';
+import { moveFocusInFrame } from '@cocokits/cdk/focus';
 import {
   getInitialFieldValue,
   validateField,
@@ -7,17 +7,24 @@ import {
   type MessageDialogFieldState,
 } from '@cocokits/machines/message-dialog';
 
-/**
- * Moves the focus to the control of the field: the text box of an Autocomplete, which chips can stand before, else the
- * first control the user can reach.
- *
- * @internal
- * @param form - The `form` of the field.
- */
-export function focusField(form: HTMLElement): void {
-  const textBox = form.querySelector<HTMLElement>('input[role="combobox"]');
-  if (textBox) textBox.focus({ preventScroll: true });
-  else focusFirst(form);
+/** What a field with chips gives its dialog: its text box stands after the chips and can hold a text that is no value yet. */
+export interface PromptChipsHandle {
+  /** The value for the confirm press, with the text of the text box. */
+  readonly complete: () => MessageDialogFieldState;
+  /** Moves the focus to the text box and scrolls the dialog to it. */
+  readonly focus: () => void;
+  /** The dialog opens again while its field is still there: a text in the text box is gone. */
+  readonly reset: () => void;
+}
+
+/** What the control of a Prompt gives its dialog, for every field type. */
+export interface PromptControlHandle {
+  /** The value for the confirm press, from the value the dialog holds. */
+  readonly complete: (value: MessageDialogFieldState) => MessageDialogFieldState;
+  /** Moves the focus to the text box after the chips, else to the first control the user can reach in the form. */
+  readonly focus: (form: HTMLElement) => void;
+  /** The dialog opens again while its field is still there: a text in the text box after the chips is gone. */
+  readonly reset: () => void;
 }
 
 /** What the Prompt keeps while it is open. */
@@ -29,7 +36,9 @@ export interface PromptModel {
   readonly pending: Ref<boolean>;
   /** The `form` of the field, for the focus. */
   readonly formRef: ShallowRef<HTMLFormElement | null>;
-  /** The user changed the value: the error leaves. */
+  /** The control of the field. */
+  readonly controlRef: ShallowRef<PromptControlHandle | null>;
+  /** The user changed the value: the error leaves, unless it is the very value that the confirm press checked. */
   readonly change: (next: MessageDialogFieldState) => void;
   /** The confirm press: the rules of the confirm table. */
   readonly submit: () => void;
@@ -62,8 +71,10 @@ export function usePrompt(
   const error = shallowRef<string | null>(null);
   const pending = shallowRef(false);
   const formRef = shallowRef<HTMLFormElement | null>(null);
-  // The version counts value changes: a verdict for an older value is ignored.
-  let version = 0;
+  const controlRef = shallowRef<PromptControlHandle | null>(null);
+  // The last confirm press of this opening, and whether the value differs from its one: then its verdict is ignored.
+  let asked: { readonly answer: MessageDialogFieldState } | null = null;
+  let edited = false;
   let running = false;
   let alive = true;
   onBeforeUnmount(() => {
@@ -81,7 +92,8 @@ export function usePrompt(
         error.value = null;
         pending.value = false;
         running = false;
-        version += 1;
+        asked = null;
+        controlRef.value?.reset();
       }
       opened = true;
     },
@@ -89,54 +101,54 @@ export function usePrompt(
   );
 
   function change(next: MessageDialogFieldState): void {
-    version += 1;
     value.value = next;
-    error.value = null;
+    edited = next !== asked?.answer;
+    if (edited) error.value = null;
   }
 
   function fail(text: string): void {
     error.value = text;
     const form = formRef.value;
     // The answer of `validate` can come when the user is somewhere else.
-    if (form)
-      moveFocusInFrame(form, () => {
-        focusField(form);
-      });
+    if (form) moveFocusInFrame(form, () => controlRef.value?.focus(form));
   }
 
   function submit(): void {
     const current = field();
     if (!current || running || answered()) return;
-    const verdict = validateField(current, value.value, requiredText());
+    const answer = controlRef.value?.complete(value.value) ?? value.value;
+    const press = (asked = { answer });
+    edited = false;
+    const verdict = validateField(current, answer, requiredText());
     if (typeof verdict === 'string') {
       fail(verdict);
       return;
     }
     if (verdict === null) {
-      give(value.value);
+      give(answer);
       return;
     }
     running = true;
     pending.value = true;
-    const started = version;
-    const checked = value.value;
     // The rejection is not caught: it reaches the page as an unhandled rejection, with the dialog still open.
     void verdict.then(
       (text) => {
+        if (!alive || press !== asked) return;
         running = false;
-        if (!alive) return;
         pending.value = false;
-        if (started !== version || answered()) return;
+        if (edited || answered()) return;
         if (text) fail(text);
-        else give(checked);
+        else give(answer);
       },
       (reason: unknown) => {
-        running = false;
-        if (alive) pending.value = false;
+        if (alive && press === asked) {
+          running = false;
+          pending.value = false;
+        }
         throw reason;
       },
     );
   }
 
-  return { value, error, pending, formRef, change, submit };
+  return { value, error, pending, formRef, controlRef, change, submit };
 }

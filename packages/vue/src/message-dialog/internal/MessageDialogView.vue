@@ -22,7 +22,7 @@ import type { DialogCloseDetails } from '../../dialog';
 import { SvgIcon } from '../../svg-icon';
 import { useMessageDialogConfig } from '../message-dialog.config';
 import { useAnswer } from '../use-answer';
-import { focusField, usePrompt } from '../use-prompt';
+import { usePrompt } from '../use-prompt';
 import type { MessageDialogViewOptions } from '../message-dialog-view.types';
 
 defineOptions({ name: 'CckMessageDialogView', inheritAttrs: false });
@@ -73,7 +73,7 @@ const { give, answered, finish } = useAnswer(
     emit('closed', result);
   },
 );
-const { value, error, pending, formRef, change, submit } = usePrompt(
+const { value, error, pending, formRef, controlRef, change, submit } = usePrompt(
   () => props.options.field,
   openRef,
   () => labels.value.required,
@@ -104,7 +104,7 @@ function onConfirm(): void {
 function onOpenAutoFocus(event: Event): void {
   if (!prompt.value || props.options.autoFocus !== undefined || !formRef.value) return;
   event.preventDefault();
-  focusField(formRef.value);
+  controlRef.value?.focus(formRef.value);
 }
 function onCloseAutoFocus(): void {
   // After the Dialog has moved the focus back.
@@ -140,6 +140,7 @@ function onCloseAutoFocus(): void {
           >
             <component
               :is="fieldView"
+              ref="controlRef"
               :field="options.field"
               :value="value"
               :error="error"

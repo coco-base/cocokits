@@ -100,4 +100,18 @@ describe('The multiple Autocomplete field of a Prompt', () => {
     });
     expect(input().getAttribute('aria-invalid')).toBe('true');
   });
+
+  it('removes the right one of two start values that are no option and have the same text', async () => {
+    const [first, second] = [{ id: 7 }, { id: 8 }];
+    const answer = await open({ ...field, defaultValue: [first, second] });
+    expect(chips()).toEqual(['[object Object]', '[object Object]']);
+    await userEvent.click(removeButtons()[0]);
+    expect(chips()).toEqual(['[object Object]']);
+    await userEvent.type(input(), 'ada{Enter}');
+    await confirm();
+    const values = (await answered(answer)) as unknown[];
+    expect(values).toHaveLength(2);
+    expect(values[0]).toBe(second);
+    expect(values[1]).toBe(ada);
+  });
 });

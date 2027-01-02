@@ -6,6 +6,15 @@ import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'v
 import { AlertDialog, ConfirmDialog, PromptDialog, type MessageDialogApi } from '../index';
 import { flush, must, openDialog, stubTopLayer } from './fixtures';
 
+/** A running CSS animation as `getAnimations()` returns it: the exit animation presence waits for. */
+const cssAnimation = (finished: Promise<unknown>): Animation =>
+  ({
+    finished,
+    animationName: 'exit',
+    playState: 'running',
+    effect: { getComputedTiming: () => ({ endTime: 300 }) },
+  }) as unknown as Animation;
+
 beforeEach(stubTopLayer);
 afterEach(() => {
   cleanup();
@@ -176,6 +185,90 @@ describe('The template form', () => {
     open.value = true;
     await screen.findByRole('dialog', { name: 'Rename' });
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Name' }).value).toBe('a');
+  });
+
+  it.each(['Cancel', 'Escape'])(
+    'opens again with an empty text box after %s, also while the exit animation runs',
+    async (how) => {
+      const validate = vi.fn((): string | null => 'No.');
+      const open = ref(true);
+      render(
+        defineComponent({
+          setup: () => () =>
+            h(PromptDialog as Component, {
+              title: 'Ask',
+              field: {
+                type: 'autocomplete',
+                label: 'People',
+                multiple: true,
+                options: [{ value: 'a', label: 'Ada' }],
+                defaultValue: ['a'],
+                validate,
+              },
+              open: open.value,
+              'onUpdate:open': (next: boolean) => (open.value = next),
+            }),
+        }),
+      );
+      const box = (): HTMLInputElement => screen.getByRole('combobox');
+      const dialog = await screen.findByRole('dialog', { name: 'Ask' });
+      dialog.getAnimations = () => [cssAnimation(new Promise(() => undefined))];
+      await userEvent.type(box(), 'Zoe');
+      await userEvent.click(must('confirm'));
+      await screen.findByText('No.');
+      if (how === 'Cancel') await userEvent.click(must('cancel'));
+      else await userEvent.keyboard('{Escape}{Escape}');
+      expect(open.value).toBe(false);
+      await flush();
+      expect(dialog.isConnected).toBe(true);
+      const focused = document.activeElement === box();
+      expect(focused).toBe(how === 'Escape');
+      open.value = true;
+      await flush();
+      expect(await screen.findByRole('dialog', { name: 'Ask' })).toBe(dialog);
+      expect(box().value).toBe('');
+      expect(document.activeElement === box()).toBe(focused);
+      expect(screen.queryByText('No.')).toBeNull();
+      validate.mockReturnValue(null);
+      await userEvent.click(must('confirm'));
+      expect(validate).toHaveBeenLastCalledWith(['a']);
+    },
+  );
+
+  it('an old answer of validate changes nothing after the dialog opened again', async () => {
+    const settle: ((text: string | null) => void)[] = [];
+    const validate = vi.fn(() => new Promise<string | null>((resolve) => settle.push(resolve)));
+    const open = ref(true);
+    render(
+      defineComponent({
+        setup: () => () =>
+          h(PromptDialog as Component, {
+            title: 'Ask',
+            field: { type: 'input', label: 'Name', validate },
+            open: open.value,
+            'onUpdate:open': (next: boolean) => (open.value = next),
+          }),
+      }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Ask' });
+    dialog.getAnimations = () => [cssAnimation(new Promise(() => undefined))];
+    await userEvent.click(must('confirm'));
+    await userEvent.click(must('cancel'));
+    await flush();
+    expect(dialog.isConnected).toBe(true);
+    open.value = true;
+    await flush();
+    await userEvent.click(must('confirm'));
+    expect(validate).toHaveBeenCalledTimes(2);
+    settle[0]?.('Old.');
+    await flush();
+    await flush();
+    expect(screen.queryByText('Old.')).toBeNull();
+    expect(must('confirm').getAttribute('aria-busy')).toBe('true');
+    await userEvent.click(must('confirm'));
+    expect(validate).toHaveBeenCalledTimes(2);
+    settle[1]?.('New.');
+    await screen.findByText('New.');
   });
 });
 
