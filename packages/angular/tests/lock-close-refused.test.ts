@@ -77,10 +77,10 @@ describe.each(bound)('an opening by the parent during the lock: $name, $lock', (
     expect(reports).toEqual([false]);
   });
 
-  it.each([{ isLocked: false }, { isLocked: true }])(
-    'opens when it is the first one and comes with the end of the lock, locked from the start: $isLocked',
-    async ({ isLocked }) => {
-      const { reports, isShown, set, angularErrors } = await setup(row, { open: false, isLocked, answer: takesIt });
+  it.each([{ isLocked: false }, { isLocked: true }, { isLocked: true, isInLegend: true }])(
+    'opens when it is the first one and comes with the end of the lock: %o',
+    async (start) => {
+      const { reports, isShown, set, angularErrors } = await setup(row, { ...start, open: false, answer: takesIt });
       await set({ locked: true });
       await set({ locked: false, open: true });
       expect(isShown()).toBe(true);

@@ -1,12 +1,26 @@
-import { afterRenderEffect, Directive, effect, inject, input, Renderer2, signal, type DoCheck } from '@angular/core';
+import {
+  afterRenderEffect,
+  Directive,
+  effect,
+  inject,
+  input,
+  Renderer2,
+  signal,
+  type DebugElement,
+  type DoCheck,
+  type Type,
+} from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, vi, type Mock } from 'vitest';
-import { CckAutocompleteImports } from '@cocokits/angular/autocomplete';
+import { CckAutocompleteImports, CckAutocompleteTrigger } from '@cocokits/angular/autocomplete';
 import { CckChipListImports } from '@cocokits/angular/chip-list';
+import { CckDatePicker, CckDateRangePicker } from '@cocokits/angular/date-picker';
 import { CckFormFieldImports } from '@cocokits/angular/form-field';
-import { CckSelectImports } from '@cocokits/angular/select';
-import { CckTooltipImports } from '@cocokits/angular/tooltip';
+import { CckSelect, CckSelectImports } from '@cocokits/angular/select';
+import { CckTimePicker } from '@cocokits/angular/time-picker';
+import { CckTooltip, CckTooltipImports } from '@cocokits/angular/tooltip';
 import { dateTimeImports } from './date-time-controls';
 import { stubOverlayApis } from './overlay-stubs';
 
@@ -36,6 +50,8 @@ interface Row {
   /** The input and the output of the open state; none when only methods open the overlay. */
   readonly open?: readonly [input: string, output: string];
   readonly opener: () => HTMLElement;
+  /** Calls the public method that opens the overlay. */
+  readonly openByMethod: (page: DebugElement) => void;
   /** The overlay. */
   readonly content: string;
   /** Opens with the focus of the keyboard, not with a click. */
@@ -46,6 +62,16 @@ interface Row {
   readonly choose?: string;
   readonly locks: readonly Lock[];
 }
+
+/** The call of a method on the one control of its class in the page. */
+const call =
+  <T>(type: Type<T>, open: (control: T) => void): Row['openByMethod'] =>
+  (page) => {
+    open(page.query(By.directive(type)).injector.get(type));
+  };
+const openPanel = call(CckAutocompleteTrigger, (input) => {
+  input.openPanel();
+});
 
 const LOCKS = ['disabled', 'readonly', 'field disabled', 'field readonly', 'fieldset'] as const;
 const OWN = `[disabled]="lock() === 'disabled'" [readonly]="lock() === 'readonly'"`;
@@ -63,6 +89,9 @@ const rows: readonly Row[] = [
       (valueChange)="changed($event)" (selectionChange)="changed($event)">
       <cck-select-option value="a">a</cck-select-option></cck-select>`,
     opener: combobox,
+    openByMethod: call(CckSelect, (select) => {
+      select.open();
+    }),
     content: '[role="listbox"]',
     refusal: REFUSE,
     choose: '{Enter}',
@@ -73,6 +102,7 @@ const rows: readonly Row[] = [
     template: () =>
       `<input aria-label="When" ${OWN} (valueChange)="changed($event)" [cckAutocomplete]="panel" />${PANEL}`,
     opener: combobox,
+    openByMethod: openPanel,
     content: '[role="listbox"]',
     choose: '{Enter}',
     locks: LOCKS,
@@ -85,6 +115,7 @@ const rows: readonly Row[] = [
         <input aria-label="When" ${OWN} (valueChange)="changed($event)" [cckAutocomplete]="panel" />
       </cck-form-field>${PANEL}`,
     opener: combobox,
+    openByMethod: openPanel,
     content: '[role="listbox"]',
     choose: '{Enter}',
     locks: ['disabled', 'readonly', 'own field disabled', 'own field readonly', 'fieldset'],
@@ -93,6 +124,7 @@ const rows: readonly Row[] = [
     name: 'Autocomplete in a Chip list',
     template: () => `<cck-chip-list aria-label="When" ${OWN} ${VALUE} [cckAutocomplete]="panel" />${PANEL}`,
     opener: combobox,
+    openByMethod: openPanel,
     content: '[role="listbox"]',
     choose: '{Enter}',
     locks: LOCKS,
@@ -102,6 +134,9 @@ const rows: readonly Row[] = [
     template: (attrs) => `<cck-date-picker aria-label="When" ${OWN} ${VALUE} ${attrs} />`,
     open: ['opened', 'openedChange'],
     opener: button('Open calendar'),
+    openByMethod: call(CckDatePicker, (picker) => {
+      picker.open();
+    }),
     content: '.cck-date-picker__content',
     refusal: REFUSE,
     choose: '{Enter}',
@@ -112,6 +147,9 @@ const rows: readonly Row[] = [
     template: (attrs) => `<cck-date-range-picker aria-label="When" ${OWN} ${VALUE} ${attrs} />`,
     open: ['opened', 'openedChange'],
     opener: button('Open calendar'),
+    openByMethod: call(CckDateRangePicker, (picker) => {
+      picker.open();
+    }),
     content: '.cck-date-picker__content',
     refusal: REFUSE,
     choose: '{Enter}{ArrowRight}{Enter}',
@@ -124,6 +162,9 @@ const rows: readonly Row[] = [
         (valueChange)="changed($event)" (optionSelected)="changed($event)" ${attrs} />`,
     open: ['opened', 'openedChange'],
     opener: combobox,
+    openByMethod: call(CckTimePicker, (picker) => {
+      picker.open();
+    }),
     content: '[role="listbox"]',
     refusal: REFUSE,
     choose: '{Enter}',
@@ -137,6 +178,9 @@ const rows: readonly Row[] = [
     open: ['cckTooltipOpen', 'cckTooltipOpenChange'],
     refusal: 'cckTooltipDisableClose',
     opener: button('Copy'),
+    openByMethod: call(CckTooltip, (tip) => {
+      tip.show(0);
+    }),
     content: '.cck-tooltip__content',
     byFocus: true,
     locks: ['disabled', 'nothing to show'],
@@ -167,10 +211,16 @@ export interface Options {
   readonly attrs?: string;
   /** What the parent does with a report. When not set, it ignores the report. */
   readonly answer?: Answer | undefined;
+  /** The parent opens the overlay again with its method when it hears a close. */
+  readonly reopensByMethod?: boolean;
   /** The parent opens the overlay again in an effect, before or after its render. */
   readonly reopens?: 'before its render' | 'after its render';
   /** The browser takes the focus while the lock is rendered, before the control follows it. */
   readonly hasBlurInRender?: boolean;
+  /** Everything is in the first `legend` of a disabled `fieldset`, which does not disable it. */
+  readonly isInLegend?: boolean;
+  /** The method opens the overlay in the render that ends the lock: the control has its inputs, its elements wait. */
+  readonly opensInUnlockRender?: boolean;
 }
 
 /** What the parent passes next, in one render. */
@@ -191,6 +241,8 @@ export interface Rendered {
   readonly set: (next: Next) => Promise<void>;
   readonly isShown: () => boolean;
   readonly openByUser: () => Promise<void>;
+  /** Calls the method that opens the overlay, and waits for nothing. */
+  readonly openByMethod: () => void;
   /** Presses keys where the focus is. */
   readonly press: (keys: string) => Promise<void>;
   readonly loseFocus: () => Promise<void>;
@@ -233,7 +285,8 @@ function blurToPage(renderer: Renderer2): void {
 
 /** Renders the control in a Form field and a fieldset, and writes each report of the open state into a list. */
 export async function setup(row: Case, options: Options = {}): Promise<Rendered> {
-  const { isLocked = false, open, answer, attrs = '', reopens, hasBlurInRender = false } = options;
+  const { isLocked = false, open, answer, attrs = '', reopens, reopensByMethod, hasBlurInRender = false } = options;
+  const { isInLegend = false, opensInUnlockRender = false } = options;
   const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   const reports: boolean[] = [];
   const changes: unknown[] = [];
@@ -244,6 +297,8 @@ export async function setup(row: Case, options: Options = {}): Promise<Rendered>
   const isOpen = signal(open === true);
   const report = (next: boolean): void => {
     reports.push(next);
+    // The cap ends a loop, so a test fails and does not hang.
+    if (reopensByMethod && !next && reports.length < 50) openByMethod();
     answer?.(next, (value) => {
       isOpen.set(value);
     });
@@ -255,18 +310,24 @@ export async function setup(row: Case, options: Options = {}): Promise<Rendered>
     openInput !== undefined && open !== undefined && `[${openInput}]="isOpen()"`,
     openOutput !== undefined && `(${openOutput})="report($event)"`,
   ];
+  const openByMethod = (): void => {
+    row.openByMethod(fixture.debugElement);
+  };
   let wasLocked = isLocked;
   const onRender = (renderer: Renderer2): void => {
     const isLockedNow = lock() !== '';
     if (hasBlurInRender && isLockedNow && !wasLocked) blurToPage(renderer);
+    const isUnlocked = wasLocked && !isLockedNow;
     wasLocked = isLockedNow;
+    if (opensInUnlockRender && isUnlocked) openByMethod();
   };
+  const [before, after] = isInLegend ? ['<fieldset disabled><legend>', '</legend></fieldset>'] : ['', ''];
   const { fixture } = await render(
-    `<fieldset [disabled]="lock() === 'fieldset'">
+    `${before}<fieldset [disabled]="lock() === 'fieldset'">
       <cck-form-field [disabled]="lock() === 'field disabled'" [readonly]="lock() === 'field readonly'">
         ${row.template(bindings.filter(Boolean).join(' '))}
       </cck-form-field>
-    </fieldset>
+    </fieldset>${after}
     <i cckTestOnRender [onRender]="onRender"></i>
     <button type="button">Outside</button>`,
     {
@@ -318,6 +379,7 @@ export async function setup(row: Case, options: Options = {}): Promise<Rendered>
       } else await user.click(row.opener());
       await settle();
     },
+    openByMethod,
     press: async (keys) => {
       await userEvent.setup().keyboard(keys);
       await settle();

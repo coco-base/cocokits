@@ -95,7 +95,7 @@ export abstract class CckSegmentedFieldBase<R extends string = never>
 
   /**
    * The value: a `Date`, or `null` for an empty field. Use `[(value)]` to read and change it.
-   * @remarks Changing the value from code never emits `valueChangeDetails`. A half-filled field keeps the last value, or holds `null` when it had none. Clearing every segment gives `null`.
+   * @remarks Keep the same `Date` object while the value is the same: a new one counts as a new value. Changing the value from code never emits `valueChangeDetails`. A half-filled field keeps the last value, or holds `null` when it had none. Clearing every segment gives `null`.
    * @defaultValue null
    * @cckSemantic *.value
    */

@@ -51,7 +51,7 @@ import { DATE_PICKER_LAYOUT_IMPORTS } from './date-picker-layout';
 export class CckDateRangePicker extends CckDatePickerBase<DateRange> {
   /**
    * The range: `{ start, end }`, or `null` for an empty picker. Use `[(value)]` to read and change it, `[value]` to only set it, or no binding.
-   * @remarks Changing the value from code never emits `valueChangeDetails`. A pick in the calendar keeps the time of the old start and end; from `null` the time is 00:00.
+   * @remarks Keep the same range object while the value is the same: a new one counts as a new value. Changing the value from code never emits `valueChangeDetails`. A pick in the calendar keeps the time of the old start and end; from `null` the time is 00:00.
    * @example
    * <cck-date-range-picker [(value)]="trip" aria-label="Trip dates" />
    * <!-- In the class: readonly trip = signal<DateRange | null>(null); -->

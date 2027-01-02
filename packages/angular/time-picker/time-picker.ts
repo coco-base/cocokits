@@ -147,7 +147,7 @@ export interface TimePickerOptionSelectedDetails {
 export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   /**
    * Whether the list is open. Use `[(opened)]` to read and change it. Setting it from code moves no focus.
-   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the list could not open, it would not report what the user does.
+   * @remarks It holds the value you pass, not the current state. `[(opened)]` follows the user and a lock, but not `open()` and `close()`. It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the list could not open, it would not report what the user does.
    * @remarks A picker that is disabled or read-only, or that has no option, never shows its list. An open list then closes, `openedChange` emits `false` once, and the list stays closed after that, also when `opened` still says `true`. The user opens it again, or `opened` changes to `false` and then to `true`. With a fixed `true`, the list also stays closed when its options arrive after the first render.
    * @example
    * <cck-time-picker [(opened)]="isOpen" aria-label="Start" />
@@ -160,7 +160,7 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
   /**
    * Emits `true` or `false` when the user opens or closes the list. It also emits `false` once when the list closes because the picker becomes disabled or read-only, or loses its last option.
    * @remarks It is its own `output()`, not part of a `model()`. A model reports only when its own value changes. After `open()`, `close()` or a time in which the list could not open, it would not report what the user does.
-   * @remarks It does not emit for `open()` and `close()`. It is not emitted when you change `opened` yourself, with one exception: when you set `opened` to `true` while the picker is disabled, read-only or without an option, it is answered with one `false`, at the latest when that state ends. An `opened` of `true` in the first render of such a picker is not reported.
+   * @remarks It does not emit for `open()` and `close()`. It is not emitted when you change `opened` yourself, with one exception. When you set `opened` to `true` while the picker is disabled, read-only or without an option, it is answered with one `false`. The answer comes at the latest when that state ends. An `opened` of `true` in the first render of such a picker is not reported.
    * @cckSemantic time-picker.openChange
    * @cckParity Emits a `boolean`; it carries no reason.
    */
@@ -424,7 +424,7 @@ export class CckTimePicker extends CckSegmentedFieldBase<'option'> {
    * @cckSemantic none
    */
   open(): void {
-    if (!this.cannotOpen() && this.state().listItems().length > 0) this.openState.set(true);
+    if (!this.lock.refusesOpen() && this.state().listItems().length > 0) this.openState.set(true);
   }
 
   /**

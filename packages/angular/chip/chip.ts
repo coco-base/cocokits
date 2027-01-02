@@ -41,8 +41,11 @@ export interface CckChipListLink {
   readonly disabled: Signal<boolean>;
   /** The remove button of a chip was activated; the chip has emitted `removed` already. */
   remove(chip: HTMLElement): void;
-  /** The toggle of a selectable chip was pressed; the chip has emitted `selectedChange` already. */
-  toggle(chip: HTMLElement): void;
+  /**
+   * The toggle of a selectable chip was pressed; the chip has emitted `selectedChange` already. The new state is given
+   * and not flipped, because the parent may have written it to the same entry when the chip emitted it.
+   */
+  select(chip: HTMLElement, selected: boolean): void;
   /** The selected state of the entry of a chip, or `undefined` when the entry has none. */
   selectedOf(chip: HTMLElement): boolean | undefined;
   /** The focused button of a chip is about to be removed or disabled. The list moves the focus to its text box. */
@@ -160,6 +163,7 @@ export class CckChip {
 
   /**
    * Whether the chip is selected. A chip is selectable while this is `true` or `false`; with no value it is a plain chip. When not set, the chip has no toggle and no check.
+   * @remarks It holds the value you pass, not the current state. To read the current state, bind `[(selected)]`. In a `cck-chip-list`, read the `selected` of the entry.
    * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After a `cck-chip-list` kept the old state of its entry, it would not report the next press.
    * @remarks Use `[(selected)]` to read and change it. The chip shows a press at once, also when you keep your own value.
    * @remarks In a `cck-chip-list`, the chip shows the `selected` of its entry instead, when the entry has one.
@@ -306,6 +310,6 @@ export class CckChip {
     const next = !this.isSelected();
     this.ownSelected.set(next);
     this.selectedChange.emit(next);
-    this.list?.toggle(this.element);
+    this.list?.select(this.element, next);
   }
 }

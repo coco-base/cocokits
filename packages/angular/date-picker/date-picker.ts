@@ -49,7 +49,7 @@ import { DATE_PICKER_LAYOUT_IMPORTS } from './date-picker-layout';
 export class CckDatePicker extends CckDatePickerBase<Date> implements FormValueControl<Date | null> {
   /**
    * The date: a `Date`, or `null` for an empty picker. Use `[(value)]` to read and change it, `[value]` to only set it, or no binding.
-   * @remarks Changing the value from code never emits `valueChangeDetails`. A pick in the calendar keeps the time of the old value; from `null` the time is 00:00.
+   * @remarks Keep the same `Date` object while the value is the same: a new one counts as a new value. Changing the value from code never emits `valueChangeDetails`. A pick in the calendar keeps the time of the old value; from `null` the time is 00:00.
    * @example
    * <cck-date-picker [(value)]="birthday" aria-label="Date of birth" />
    * <!-- In the class: readonly birthday = signal<Date | null>(null); -->

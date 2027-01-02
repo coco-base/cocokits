@@ -377,7 +377,7 @@ export class CckAutocompleteTrigger<V = string>
    * @cckParity The methods own the open state; there is no open input.
    */
   openPanel(): void {
-    this.send({ type: 'INPUT.PRESS', event: new Event('click') });
+    if (!this.model.refusesOpen()) this.send({ type: 'INPUT.PRESS', event: new Event('click') });
   }
 
   /**

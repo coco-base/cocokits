@@ -62,7 +62,7 @@ import type { CalendarChangeReason } from './calendar-types';
 export class CckCalendar extends CckCalendarBase<Date> {
   /**
    * The selected day, or `null`. Use `[(value)]` to read and change it, `[value]` to only set it, or no binding. The user's pick keeps the time of the old value.
-   * @remarks Writing the value from code never emits `valueChange`. Selecting the selected day again changes nothing.
+   * @remarks Keep the same `Date` object while the value is the same: a new one counts as a new value. Writing the value from code never emits `valueChange`. Selecting the selected day again changes nothing.
    * @example
    * <cck-calendar [(value)]="date" aria-label="Appointment date" />
    * <!-- In the class: readonly date = signal<Date | null>(new Date(2026, 11, 5)); -->

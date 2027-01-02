@@ -50,6 +50,8 @@ export interface AutocompleteStateSignals {
   readonly parts: Signal<AutocompleteParts<unknown>>;
   /** Whether the input reacts to the user: not disabled and not read-only, by itself or by its field. */
   readonly interactive: Signal<boolean>;
+  /** Whether a method must not open the list now. */
+  readonly refusesOpen: () => boolean;
   /** Closes the list and takes nothing over: the typed text and the value stay. */
   readonly closeByLock: () => void;
 }
@@ -78,13 +80,19 @@ export function createAutocompleteStateSignals(o: AutocompleteStateInputs): Auto
     }));
   });
 
+  // The template of a host hands its locks to the input late in the render, so the input asks the host itself.
+  const facts = computed(() => {
+    const own = o.host?.input();
+    return own ? { ...o.facts(), disabled: own.disabled, readOnly: own.readonly } : o.facts();
+  });
+
   const state = computed<AutocompleteState<unknown>>(() => {
     const panel = o.panel();
     const config = panel._config();
     const placement = o.placement();
     const host = o.host ?? null;
     return createAutocompleteState<unknown>({
-      ...o.facts(),
+      ...facts(),
       id: o.id,
       open: o.isOpen(),
       mounted: o.mounted(),
@@ -117,19 +125,19 @@ export function createAutocompleteStateSignals(o: AutocompleteStateInputs): Auto
   const parts = computed(() => getAutocompleteProps(state(), o.send, o.fieldContext()));
   const interactive = computed(() => {
     const field = o.fieldContext()?.state;
-    const facts = o.facts();
-    return ![facts.disabled, facts.readOnly, field?.disabled, field?.readOnly].some(Boolean);
+    const { disabled, readOnly } = facts();
+    return ![disabled, readOnly, field?.disabled, field?.readOnly].some(Boolean);
   });
   const closeByLock = (): void => {
     o.send({ type: 'LIST.DISMISS', reason: 'disabled', event: null });
   };
-  closeOnLock({
+  const { refusesOpen } = closeOnLock({
     open: o.isOpen,
     locked: computed(() => !interactive()),
     trigger: () => o.element,
     close: closeByLock,
   });
-  return { state, parts, interactive, closeByLock };
+  return { state, parts, interactive, refusesOpen, closeByLock };
 }
 
 /**

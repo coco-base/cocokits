@@ -106,7 +106,7 @@ export class CckTooltip {
 
   /**
    * Whether the tooltip is shown. Set it to show or hide the tooltip at once. Use `[(cckTooltipOpen)]` to also hear when it opens or closes itself.
-   * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After a time in which the tooltip was disabled or empty, it could still hold `true`, and it would not report that the user opens the tooltip.
+   * @remarks It holds the value you pass, not the current state. To read the current state, bind `[(cckTooltipOpen)]`. It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. After a time in which the tooltip was disabled or empty, it could still hold `true`. It would then not report that the user opens the tooltip.
    * @remarks A tooltip that is disabled or has nothing to show never shows. A shown tooltip then hides and `cckTooltipOpenChange` emits `false` once. It stays hidden after that, also when the value you pass is still `true`. The user shows it again, or your value changes to `false` and then to `true`.
    * @remarks The name has the `cckTooltip` prefix, so the `[(open)]` of a popover or menu trigger on the same element never sets it.
    * @example
@@ -120,9 +120,9 @@ export class CckTooltip {
   readonly open = input(false, { alias: 'cckTooltipOpen' });
 
   /**
-   * Emits `true` or `false` when the tooltip opens or closes itself: on hover, focus, Escape, a press, a scroll or a lock, and for `show()`, `hide()` and `toggle()`.
-   * @remarks It is its own `output()`, not part of a `model()`. A model reports only when its own value changes. After a time in which the tooltip was disabled or empty, it could still hold `true`, and it would not report that the user opens the tooltip.
-   * @remarks It is not emitted when you change `cckTooltipOpen` yourself, with one exception: when you set `cckTooltipOpen` to `true` while the tooltip is disabled or has nothing to show, it is answered with one `false`, at the latest when that state ends. A `cckTooltipOpen` of `true` in the first render of such a tooltip is not reported.
+   * Emits `true` or `false` when the tooltip opens or closes itself. Hover, focus, Escape, a press, a scroll and a lock do that, and so do `show()`, `hide()` and `toggle()`.
+   * @remarks It is its own `output()`, not part of a `model()`. A model reports only when its own value changes. After a time in which the tooltip was disabled or empty, it could still hold `true`. It would then not report that the user opens the tooltip.
+   * @remarks It is not emitted when you change `cckTooltipOpen` yourself, with one exception. When you set `cckTooltipOpen` to `true` while the tooltip is disabled or has nothing to show, it is answered with one `false`. The answer comes at the latest when that state ends. A `cckTooltipOpen` of `true` in the first render of such a tooltip is not reported.
    * @cckSemantic tooltip.openChange
    * @cckParity Emits a `boolean`; it carries no reason.
    */
@@ -404,7 +404,7 @@ export class CckTooltip {
    * @param origin - The point where the tooltip shows, with `cckTooltipPositionAtOrigin`. When not set, the tooltip shows at the trigger.
    * @example
    * <button cckTooltip="Copy link" #tip="cckTooltip" type="button" (focus)="tip.show(0)">Copy</button>
-   * @cckParity Opens the tooltip with `show()`; there is no open state to bind.
+   * @cckParity Only this framework has this method. `[(cckTooltipOpen)]` binds the same state.
    * @cckSemantic none
    */
   show(delay: number = this.config().showDelay, origin?: TooltipOrigin): void {
@@ -420,7 +420,7 @@ export class CckTooltip {
    * @param delay - How long to wait, in milliseconds. When not set, it waits the hide delay.
    * @example
    * <button cckTooltip="Copy link" #tip="cckTooltip" type="button" (click)="tip.hide(0)">Copy</button>
-   * @cckParity Closes the tooltip with `hide()`; there is no open state to bind.
+   * @cckParity Only this framework has this method. `[(cckTooltipOpen)]` binds the same state.
    * @cckSemantic none
    */
   hide(delay: number = this.config().hideDelay): void {
@@ -433,7 +433,7 @@ export class CckTooltip {
    * @param origin - The point that `show()` takes, when the tooltip shows.
    * @example
    * <button cckTooltip="Copy link" #tip="cckTooltip" type="button" (click)="tip.toggle()">Copy</button>
-   * @cckParity Switches the tooltip with `toggle()`; there is no open state to bind.
+   * @cckParity Only this framework has this method. `[(cckTooltipOpen)]` binds the same state.
    * @cckSemantic none
    */
   toggle(origin?: TooltipOrigin): void {

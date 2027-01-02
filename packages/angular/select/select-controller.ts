@@ -142,7 +142,7 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
   });
 
   // Before the leave: the close is told first, as for every other close.
-  closeOnLock({
+  const lock = closeOnLock({
     open: model.openState,
     locked: computed(() => !model.interactive()),
     trigger: () => o.trigger()?.nativeElement,
@@ -335,7 +335,7 @@ export function createSelectController<V>(o: SelectControllerOptions<V>): Select
   }
 
   function open(): void {
-    if (model.openState() || !model.interactive()) return;
+    if (model.openState() || lock.refusesOpen()) return;
     setOpen(true);
   }
 

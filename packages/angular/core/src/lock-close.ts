@@ -1,4 +1,5 @@
 import { afterNextRender, afterRenderEffect, effect, untracked, type Signal } from '@angular/core';
+import { isDisabledByFieldset } from '@cocokits/cdk/form-control';
 
 /** What {@link closeOnLock} needs. @internal */
 export interface LockCloseOptions {
@@ -23,6 +24,11 @@ export interface LockClose {
    * blur closes the overlay then. That report counts as the one of the lock.
    */
   readonly beforeClose: () => void;
+  /**
+   * Whether an opening is refused now. Ask it in each method that opens the overlay: a `fieldset` can be disabled before
+   * the control follows it, and a parent that opens again when it hears the close would loop.
+   */
+  readonly refusesOpen: () => boolean;
 }
 
 /**
@@ -31,8 +37,10 @@ export interface LockClose {
  *
  * Each lock reports once: when it closes the overlay, or when the parent opens the overlay during the lock. Later
  * openings in the same lock are refused without a report, because a parent that opens again after each report would
- * loop. When the parent still passes such an `open` at the end of the lock, the close is reported then. An opening that
- * comes in one render with the end of the lock is not refused.
+ * loop. When the parent still passes such an `open` at the end of the lock, the close is reported then.
+ *
+ * An `open` that the parent passes in one render with the end of the lock is not refused. A method is refused until the
+ * control has heard of the end. For a `fieldset` that is in the next microtask.
  *
  * Call it in an injection context, before the effects that follow the open state.
  *
@@ -48,9 +56,13 @@ export function closeOnLock(o: LockCloseOptions): LockClose {
   let hasUntold = false;
 
   const isDisabledInDocument = (): boolean => o.trigger?.()?.matches(':disabled') === true;
+  /** A `fieldset` disables the trigger. Its own `disabled` does not count: after a lock it stays until the next render. */
+  const isInDisabledFieldset = (): boolean => {
+    const trigger = o.trigger?.();
+    return !!trigger && isDisabledByFieldset(trigger);
+  };
   /** The `fieldset` is enabled again and the control has not heard of it. It does in the next microtask. */
-  const isFieldsetEnding = (): boolean =>
-    o.fieldsetDisabled?.() === true && o.trigger?.()?.closest('fieldset:disabled') === null;
+  const isFieldsetEnding = (): boolean => o.fieldsetDisabled?.() === true && !!o.trigger?.() && !isInDisabledFieldset();
 
   const refuse = (): void => {
     const isReported = hasRendered && !isTold;
@@ -90,5 +102,6 @@ export function closeOnLock(o: LockCloseOptions): LockClose {
     beforeClose: () => {
       if (untracked(o.locked) || untracked(isDisabledInDocument)) isTold = true;
     },
+    refusesOpen: () => o.locked() || untracked(isInDisabledFieldset),
   };
 }

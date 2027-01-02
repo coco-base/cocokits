@@ -276,6 +276,38 @@ describe('Chip list written chips: toggle (4)', () => {
     expect(screen.getByRole('button', { name: 'A' }).getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('toggles a chip whose [(selected)] is bound to its item', async () => {
+    @Component({
+      imports,
+      template: `<cck-chip-list aria-label="T" [value]="items()" (valueChange)="order.push('list'); items.set($event)">
+        @for (item of items(); track item.value) {
+          <cck-chip [(selected)]="item.selected" (selectedChange)="order.push('chip:' + $event)">{{
+            item.value
+          }}</cck-chip>
+        }
+      </cck-chip-list>`,
+    })
+    class Bound {
+      readonly items = signal<readonly { value: string; selected?: boolean | undefined }[]>([
+        { value: 'A', selected: false },
+        { value: 'B', selected: true },
+      ]);
+      readonly order: string[] = [];
+    }
+    const { fixture } = await render(Bound, { imports });
+    const { items, order } = fixture.componentInstance;
+    const user = userEvent.setup();
+    const press = async (): Promise<(string | null)[]> => {
+      await user.click(screen.getByRole('button', { name: 'A' }));
+      await fixture.whenStable();
+      return screen.getAllByRole('button').map((button) => button.getAttribute('aria-pressed'));
+    };
+    expect(await press()).toEqual(['true', 'true']);
+    expect(items().map((item) => item.selected)).toEqual([true, true]);
+    expect(await press()).toEqual(['false', 'true']);
+    expect(order).toEqual(['chip:true', 'list', 'chip:false', 'list']);
+  });
+
   it('keeps the value of a string entry when its chip is pressed', async () => {
     @Component({
       imports,

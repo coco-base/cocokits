@@ -318,7 +318,7 @@ export abstract class CckDatePickerBase<V extends Date | DateRange>
    * @cckParity The methods follow the open state; there is no open event for them.
    */
   open(): void {
-    if (!this.cannotOpen()) this.openState.set(true);
+    if (!this.lock.refusesOpen()) this.openState.set(true);
   }
 
   /**

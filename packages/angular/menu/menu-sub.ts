@@ -47,6 +47,7 @@ import { CckMenuBase, type MenuChangeDetails, type MenuContentRegistration, type
 export class CckMenuSub extends CckMenuBase implements MenuSubHandle {
   /**
    * Whether the submenu is open. Use `[(open)]` to read and change it.
+   * @remarks It holds the value you pass, not the current state. To read the current state, bind `[(open)]`.
    * @remarks It is an `input()` with its own output, not a `model()`. A model reports only when its own value changes. The submenu starts with your `open` at each opening of its menu, and a model would report that.
    * @remarks The sub-trigger, a key, the pointer and the parent menu change the state too. When the menu around it closes, an open submenu closes too and `openChange` emits `false`.
    * @remarks With a fixed `true`, the submenu opens with each opening of its menu. A bound `open` that follows `openChange` keeps it closed.
@@ -58,7 +59,7 @@ export class CckMenuSub extends CckMenuBase implements MenuSubHandle {
   /**
    * Emits `true` or `false` when the submenu opens or closes itself, and `false` once when the menu around it closes.
    * @remarks It is its own `output()`, not part of a `model()`. A model reports only when its own value changes. The submenu starts with your `open` at each opening of its menu, and a model would report that.
-   * @remarks It does not emit when you change `open` yourself, with one exception: an `open` of `true` while the menu around it closes is answered with one `false`.
+   * @remarks It is not emitted when you change `open` yourself, with one exception. An `open` of `true` while the menu around it closes is answered with one `false`.
    * @cckSemantic menu.sub.openChange
    * @cckParity Emits a `boolean`; it carries no reason.
    */

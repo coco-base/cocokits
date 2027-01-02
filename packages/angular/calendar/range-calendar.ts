@@ -43,7 +43,7 @@ import type { CalendarChangeReason } from './calendar-types';
 export class CckRangeCalendar extends CckCalendarBase<DateRange> {
   /**
    * The selected range, or `null`. Use `[(value)]` to read and change it. The user's picks keep the time of the old start and end.
-   * @remarks Writing the value from code never emits `valueChange`. The change is reported once, when the second day is picked.
+   * @remarks Keep the same range object while the value is the same: a new one counts as a new value. Writing the value from code never emits `valueChange`. The change is reported once, when the second day is picked.
    * @example
    * <cck-range-calendar [(value)]="trip" aria-label="Trip dates" />
    * <!-- In the class: readonly trip = signal<DateRange | null>(null); -->

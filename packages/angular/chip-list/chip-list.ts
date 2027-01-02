@@ -37,7 +37,6 @@ import {
   isSameChipListValue,
   removeChipListValue,
   splitChipListText,
-  toggleChipListItem,
   type ChipListChangeReason,
   type ChipListEntry,
   type ChipListValue,
@@ -55,6 +54,7 @@ import {
   pastedPieces,
   renderNow,
   selectedEntryOf,
+  selectEntry,
   warnWithoutName,
   warnWrittenCount,
   watchChipFocus,
@@ -278,7 +278,7 @@ export class CckChipList<T extends ChipListEntry = string>
   );
   protected readonly written = contentChildren(CckChip, { descendants: false });
   private mountValue: ChipListValue<T> = [];
-  private chipAction: { readonly kind: 'remove' | 'toggle'; readonly index: number } | null = null;
+  private chipAction: { readonly index: number; readonly selected: boolean | null } | null = null;
 
   /** Whether a submit was blocked because the list is required and empty. The next value change clears it. */
   private readonly blockedSubmit = linkedSignal<unknown, boolean>({ source: this.value, computation: () => false });
@@ -331,8 +331,8 @@ export class CckChipList<T extends ChipListEntry = string>
   /** What the chips in the list report to. @internal */
   readonly _link: CckChipListLink = {
     disabled: computed(() => this.parts().chipDisabled),
-    remove: this.onChipAction.bind(this, 'remove'),
-    toggle: this.onChipAction.bind(this, 'toggle'),
+    remove: this.onChipAction.bind(this),
+    select: this.onChipAction.bind(this),
     selectedOf: (chip) => selectedEntryOf(this.element, this.items, this.written, chip),
     takeFocus: () => {
       if (!this.parts().control.disabled) this.textBox.takeFocus();
@@ -432,25 +432,25 @@ export class CckChipList<T extends ChipListEntry = string>
   }
 
   /** A button of a chip was used, and the chip emitted its event. The same click then reaches `onChipClick`. */
-  private onChipAction(kind: 'remove' | 'toggle', chip: HTMLElement): void {
+  private onChipAction(chip: HTMLElement, selected: boolean | null = null): void {
     const index = chipElements(this.element).indexOf(chip);
     if (index < 0) return;
     // The focus moves first: the button is still in the document and the focus never leaves the list.
-    if (kind === 'remove') this.textBox.home()?.focus();
-    this.chipAction = { kind, index };
+    if (selected === null) this.textBox.home()?.focus();
+    this.chipAction = { index, selected };
   }
 
   protected onChipClick(event: Event): void {
     const action = this.chipAction;
     this.chipAction = null;
     if (action === null) return;
+    const { index, selected } = action;
     const value = this.items();
-    const next =
-      action.kind === 'remove' ? removeChipListValue(value, action.index) : toggleChipListItem(value, action.index);
+    const next = selected === null ? removeChipListValue(value, index) : selectEntry(value, index, selected);
     if (next === value) return;
-    this.commit(next, action.kind, event);
+    this.commit(next, selected === null ? 'remove' : 'toggle', event);
     // A full list gets its text box back with the render.
-    if (action.kind === 'toggle' || this.textBox.input()) return;
+    if (selected !== null || this.textBox.input()) return;
     focusAfterRender(this.injector, this.element, this.textBox.home, 'input');
   }
 

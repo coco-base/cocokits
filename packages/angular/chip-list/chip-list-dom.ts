@@ -13,6 +13,7 @@ import {
   addChipListValue,
   getChipListBackspaceTarget,
   splitChipListText,
+  toggleChipListItem,
   type ChipListEntry,
   type ChipListFocusTarget,
   type ChipListValue,
@@ -70,6 +71,17 @@ export function focusLastChip(
   event.preventDefault();
   chipStopOf(host, last)?.focus();
   return true;
+}
+
+/** The list with the `selected` of one entry written; the same list when that entry cannot be toggled. */
+export function selectEntry<T extends ChipListEntry>(
+  value: readonly T[],
+  index: number,
+  selected: boolean,
+): readonly T[] {
+  const next = toggleChipListItem(value, index);
+  if (next === value) return value;
+  return next.map((entry, at) => (at === index && typeof entry === 'object' ? { ...entry, selected } : entry));
 }
 
 /** The facts of the written chips as rendered, in the shape of entries, for the keys. */
