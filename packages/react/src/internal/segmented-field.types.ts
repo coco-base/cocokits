@@ -208,6 +208,9 @@ export interface SegmentedFieldBaseProps extends Omit<ComponentPropsWithRef<'div
   /**
    * Whether the user has left the field. A value you pass wins. When not set, the field sets it after focus first
    * leaves it, and not when focus moves between its segments.
+   *
+   * @remarks
+   * Set it back to `false` when you reset the form from code: a half-typed value then goes.
    */
   readonly touched?: boolean | undefined;
   /**

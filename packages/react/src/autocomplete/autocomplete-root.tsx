@@ -22,6 +22,7 @@ import { FormHiddenInputs } from '../internal/form-hidden-inputs';
 import { useControlClaim, useControlReport } from '../internal/use-field-control';
 import { useFocusedFact } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useTouchedReset } from '../internal/use-touched-reset';
 import { useAutocompleteConfig } from '../internal/autocomplete-config';
 import { AutocompleteContext, type AutocompleteContextValue, type AutocompleteInputAria } from './autocomplete-context';
 import { applyAutocompleteTransition } from './autocomplete-dispatch';
@@ -251,22 +252,23 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
     if (!isOpen && !mounted) setQuery('');
   }, [isOpen, mounted]);
 
-  // A value that changes from outside (a controlled `value`) moves the text to its label; nobody is told. A value the
-  // user set has moved the text already.
+  // The text of the value; nobody is told.
+  const showValue = (): void => {
+    if (!isMultiple) model.setTextQuietly(model.value === null ? '' : labelOf(model.value as T));
+  };
+  // A value that changes from outside (a controlled `value`) moves the text to its label. A value the user
+  // set has moved the text already.
   const lastValue = useRef(model.value);
-  // The app resets its form from code: `touched` goes back to `false`. A typed text that is no option is not in the
-  // value, so the value may not change then, and the text still follows it. Never while the user is in the field.
-  const lastTouched = useRef(touched);
   useIsomorphicLayoutEffect(() => {
     const user = userValue.current;
-    const isReset = lastTouched.current === true && touched === false && !focused;
     userValue.current = null;
-    lastTouched.current = touched;
-    if (!isReset && Object.is(lastValue.current, model.value)) return;
+    if (Object.is(lastValue.current, model.value)) return;
     lastValue.current = model.value;
-    if (!isReset && isUserValue(user, model.value)) return;
-    if (!isMultiple) model.setTextQuietly(model.value === null ? '' : labelOf(model.value as T));
+    if (isUserValue(user, model.value)) return;
+    showValue();
   });
+  // A typed text that is no option is not in the value.
+  useTouchedReset(touched, () => focused, showValue);
 
   const parts = useAutocompleteParts(state, dispatch, fieldContextOf(field, primary));
   useControlReport(field, inputRef, primary, parts.control);

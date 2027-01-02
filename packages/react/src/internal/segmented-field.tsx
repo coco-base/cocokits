@@ -35,6 +35,7 @@ import type { ChangeDetails } from '@cocokits/shared';
 import { useFormFieldContext } from './form-field-context';
 import { FormHiddenInputs } from './form-hidden-inputs';
 import { mergeProps, withoutReserved } from './merge-props';
+import { useBlockedSubmit } from './use-blocked-submit';
 import { useControlHandle } from './use-control-handle';
 import { useControllableState } from './use-controllable-state';
 import { firstSegment, useControlClaim, useControlReport } from './use-field-control';
@@ -43,6 +44,7 @@ import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 import { useMergedRef } from './use-merged-ref';
 import { useSegmentBlurRule, useLostFocus, useSegmentVisits, useUntoldLeave } from './use-segment-focus';
 import { useSegmentPress } from './use-segment-press';
+import { useTouchedReset } from './use-touched-reset';
 import { FIELD_NAME_FIX, useUnnamedWarning } from './use-unnamed-warning';
 
 /** The attributes the machine owns on the root; a consumer value can never replace them. */
@@ -168,20 +170,6 @@ function useLatest<T>(value: T): readonly [() => T, (next: T) => void] {
 /** The element a list lines up with: the Form field's input wrapper while this control is its primary one. */
 const anchorOf = (field: ReturnType<typeof useFormFieldContext>, primary: boolean): HTMLElement | null =>
   primary ? (field?.inputWrapper ?? null) : null;
-
-/**
- * A blocked submit: the browser found the hidden input invalid. The field then counts as invalid and submitted, until
- * the time of its value changes. An equal date in another object is no change.
- */
-function useBlockedSubmit(time: number | undefined): readonly [boolean, (blocked: boolean) => void] {
-  const [blocked, setBlocked] = useState(false);
-  const [seenTime, setSeenTime] = useState(time);
-  if (seenTime !== time) {
-    setSeenTime(time);
-    setBlocked(false);
-  }
-  return [blocked, setBlocked];
-}
 
 /** The engine keeps the focused segment until the blur. A disabled field shows no focus, also when the blur comes later. */
 const withFocus = (state: SegmentedFieldState, focused: boolean): SegmentedFieldState =>
@@ -347,6 +335,17 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
     (node) => isInside(node) || field?.inputWrapper?.contains(node) === true,
   );
 
+  // The segments show the value again: a half-typed one is not in it.
+  const showValue = (): void => {
+    const current = getLatest();
+    const event = { type: 'VALUE.SYNC', value: current.context.value } as const;
+    const next = segmentedFieldReducer<R>(current.state, event, current.context).state;
+    setLatest({ ...current, state: next });
+    setHeld({ layout: current.layout, state: next });
+  };
+  // The field of a picker is left alone: the user can be in another part, and the picker resets its fields itself.
+  useTouchedReset(engine.touched, () => focused || checkName === false, showValue);
+
   const handleRef = useControlHandle({
     focus: focusFirst,
     reset: () => {
@@ -354,14 +353,7 @@ export function useSegmentedField<R extends string = never>(args: SegmentedField
       setDirtyState(false);
       setBlocked(false);
       participation.clearSubmitted();
-      const current = getLatest();
-      const next = segmentedFieldReducer<R>(
-        current.state,
-        { type: 'VALUE.SYNC', value: current.context.value },
-        current.context,
-      ).state;
-      setLatest({ ...current, state: next });
-      setHeld({ layout: current.layout, state: next });
+      showValue();
     },
   });
   const attachRoot = useMergedRef<HTMLElement>(rootElement, handleRef, undefined);

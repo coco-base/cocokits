@@ -19,10 +19,11 @@ import { renderContainerRoot } from '../internal/render-container-root';
 import { SEGMENTED_FIELD_RESERVED } from '../internal/segmented-field';
 import { useControlHandle } from '../internal/use-control-handle';
 import { FieldZoneContext, firstSegment, useControlClaim, useControlReport } from '../internal/use-field-control';
-import { heardBlurProps } from '../internal/use-focused-fact';
+import { hasFocusWithin, heardBlurProps } from '../internal/use-focused-fact';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
 import { useLockableOpen } from '../internal/use-lockable-open';
 import { useMergedRef } from '../internal/use-merged-ref';
+import { useTouchedReset } from '../internal/use-touched-reset';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { PopoverAnchor, PopoverRoot } from '../popover';
 import { useDatePickerConfig } from './date-picker-config';
@@ -157,6 +158,15 @@ function DatePickerRootBody({
     onBlur,
   });
 
+  // The fields show the value again: what the user typed may not be in it.
+  const showValue = (): void => {
+    state.setDraft(createRangeDraft(state.live.current.value));
+    resetFields(rootRef.current);
+  };
+  // The popup is a part of the picker.
+  const isInside = (): boolean => open || (rootRef.current !== null && hasFocusWithin(rootRef.current));
+  useTouchedReset(props.touched, isInside, showValue);
+
   const handleRef = useControlHandle<HTMLElement>({
     focus: (options) => {
       focusSegment('start', 'first', options);
@@ -164,8 +174,7 @@ function DatePickerRootBody({
     reset: () => {
       tracked.clear();
       participation.clearSubmitted();
-      state.setDraft(createRangeDraft(state.live.current.value));
-      resetFields(rootRef.current);
+      showValue();
     },
   });
   const elementRef = isValidElement<{ ref?: Ref<HTMLElement> }>(render) ? render.props.ref : undefined;

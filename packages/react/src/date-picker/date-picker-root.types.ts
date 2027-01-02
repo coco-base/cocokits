@@ -299,6 +299,9 @@ export interface DatePickerBaseRootProps extends Omit<ComponentPropsWithRef<'div
   /**
    * Whether the user has left the picker. A value you pass wins. When not set, the picker sets it after focus first
    * leaves the segments, the trigger and the popup.
+   *
+   * @remarks
+   * Set it back to `false` when you reset the form from code: a half-typed date then goes.
    */
   readonly touched?: boolean | undefined;
   /**

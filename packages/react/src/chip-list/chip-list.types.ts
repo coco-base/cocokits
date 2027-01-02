@@ -238,6 +238,9 @@ export interface ChipListProps<T extends ChipListEntry = string> extends Omit<
   /**
    * Whether the user has left the list. A value you pass wins. When not set, the list sets it after focus first
    * leaves it.
+   *
+   * @remarks
+   * Set it back to `false` when you reset the form from code: a typed text that is no chip then goes.
    */
   readonly touched?: boolean | undefined;
   /**

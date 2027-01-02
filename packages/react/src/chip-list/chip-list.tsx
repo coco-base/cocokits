@@ -47,6 +47,7 @@ import { useControlClaim, useControlReport } from '../internal/use-field-control
 import { heardBlurProps, useFocusedFact } from '../internal/use-focused-fact';
 import { useControlHandle } from '../internal/use-control-handle';
 import { useMergedRef } from '../internal/use-merged-ref';
+import { useTouchedReset } from '../internal/use-touched-reset';
 import { useUnnamedWarning } from '../internal/use-unnamed-warning';
 import { addChipListPieces, getPastedPieces, isTypedDelimiter } from './chip-list-add';
 import { useChipListConfig } from './chip-list-config';
@@ -163,6 +164,13 @@ function ChipListImpl<T extends ChipListEntry = string>({
   const isDisabled = disabled === true || participation.fieldsetDisabled;
   // A removed chip can hold the focus. The text box takes it, or the visit ends when the text box cannot.
   const [focused, setFocused] = useFocusedFact(field, isDisabled, rootElement, undefined, true);
+  useTouchedReset(
+    touched,
+    () => focused,
+    () => {
+      updateDraft('');
+    },
+  );
 
   const parts = getChipListProps(
     {
