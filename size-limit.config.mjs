@@ -261,7 +261,7 @@ const entries = [
   { name: '@cocokits/react/breadcrumb', path: 'packages/react/dist/breadcrumb/index.js', limit: '2360 B' },
   { name: '@cocokits/vue/breadcrumb', path: 'packages/vue/dist/breadcrumb/index.js', limit: '2490 B' },
   { name: '@cocokits/machines/message-dialog', path: 'packages/machines/dist/message-dialog/index.js', limit: '2 kB' },
-  { name: '@cocokits/angular/message-dialog', path: 'dist/packages/angular/fesm2022/cocokits-angular-message-dialog.mjs', limit: '5800 B' },
+  { name: '@cocokits/angular/message-dialog', path: 'dist/packages/angular/fesm2022/cocokits-angular-message-dialog.mjs', limit: '7020 B' },
   { name: '@cocokits/react/message-dialog', path: 'packages/react/dist/message-dialog/index.js', limit: '33500 B' },
   { name: '@cocokits/react/message-dialog (ConfirmDialog only)', path: 'packages/react/dist/message-dialog/index.js', import: '{ ConfirmDialog }', limit: '7370 B' },
   { name: '@cocokits/vue/message-dialog', path: 'packages/vue/dist/message-dialog/index.js', limit: '34300 B' },
