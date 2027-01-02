@@ -156,6 +156,8 @@ export interface AccordionMultipleRootProps extends AccordionRootBaseProps {
    *
    * When not set, the accordion keeps its own value, which starts as `defaultValue`.
    *
+   * To change the list from outside, replace the array, do not change it in place.
+   *
    * @cckSemantic accordion.value
    * @cckParity The controlled value.
    */

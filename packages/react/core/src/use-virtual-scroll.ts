@@ -79,6 +79,10 @@ function start(latest: RefObject<UseVirtualScrollOptions>, onWindowChange: (next
  *
  * Use one virtual list per scroll element, because two would correct the same offset.
  *
+ * With `getKey`, the first visible item keeps its place when items are added above it. A list that fits its box has
+ * nothing to keep and stays at its top when it gets longer. In a chat with few messages, go to the last message when
+ * older ones load: call `scrollToIndex(messages.length - 1, 'end')` in a `useEffect` after that render.
+ *
  * While the scroll element has no box (`display: none`), nothing is measured and the place is kept. A test without a
  * layout, such as jsdom, sees the same: the window of `initialViewportSize`. Give the element a `clientHeight` in such
  * a test to scroll it.

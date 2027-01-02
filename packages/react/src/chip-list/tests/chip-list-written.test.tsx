@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { StrictMode } from 'react';
+import { StrictMode, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Chip } from '../../chip';
-import { ChipList, type ChipListEntry } from '../index';
+import { ChipList, type ChipListEntry, type ChipListItem } from '../index';
 import { chipTexts, chips, removeOf, textbox } from './fixtures';
 import { Written } from './written-fixtures';
 
@@ -215,6 +215,45 @@ describe('ChipList written chips: toggle and disabled', () => {
       expect.objectContaining({ reason: 'toggle' }),
     );
     expect(screen.getByRole('button', { name: 'Pizza' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('toggles a chip whose onSelectedChange updates the same list state', async () => {
+    function Host() {
+      const [items, setItems] = useState<readonly ChipListItem[]>([
+        { value: 'A', selected: false },
+        { value: 'B', selected: true },
+      ]);
+      const select = (value: string, selected: boolean): void => {
+        setItems((all) => all.map((item) => (item.value === value ? { ...item, selected } : item)));
+      };
+      return (
+        <ChipList
+          aria-label="T"
+          value={items}
+          onValueChange={(next) => {
+            setItems(next as readonly ChipListItem[]);
+          }}
+        >
+          {items.map(({ value, selected }) => (
+            <Chip
+              key={value}
+              selected={selected}
+              onSelectedChange={(next) => {
+                select(value, next);
+              }}
+            >
+              {value}
+            </Chip>
+          ))}
+        </ChipList>
+      );
+    }
+    render(<Host />);
+    const pressed = () => screen.getAllByRole('button').map((button) => button.getAttribute('aria-pressed'));
+    await userEvent.click(screen.getByRole('button', { name: 'A' }));
+    expect(pressed()).toEqual(['true', 'true']);
+    await userEvent.click(screen.getByRole('button', { name: 'A' }));
+    expect(pressed()).toEqual(['false', 'true']);
   });
 
   it('leaves a string entry as it is when its chip is pressed', async () => {

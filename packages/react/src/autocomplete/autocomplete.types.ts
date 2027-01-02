@@ -83,6 +83,8 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    *
    * Setting it makes the Autocomplete controlled: if you do not update it after `onValueChange`, the change still shows. When not set, it keeps its own value, which starts as `defaultValue`. When the value changes from outside, the text of the input follows its label.
    *
+   * To change the list from outside, replace the array, do not change it in place.
+   *
    * @example
    * const [fruit, setFruit] = useState<string | null>('Apple');
    * <Autocomplete.Root value={fruit} onValueChange={setFruit}>
@@ -168,7 +170,7 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    * Called after the user opens or closes the list, and once when the Autocomplete becomes disabled or read-only and closes it.
    *
    * @remarks
-   * The user opens the list by a press, by typing or with the arrow keys. The user closes it with Escape, by a press outside, by choosing an option, or by moving the focus away. It is not called when you change `open` yourself, with one exception: when you set `open` to `true` while the Autocomplete is disabled or read-only, it is answered with one `false`, at the latest when that state ends. An `open` of `true` in the first render of such an Autocomplete is not reported.
+   * The user opens the list by a press, by typing or with the arrow keys. The user closes it with Escape, by a press outside, by choosing an option, or by moving the focus away. It is not called when you change `open` yourself, with one exception. When you set `open` to `true` while the Autocomplete is disabled or read-only, it is answered with one `false`. The answer comes at the latest when that state ends. An `open` of `true` in the first render of such an Autocomplete is not reported.
    *
    * @example
    * <Autocomplete.Root onOpenChange={(open) => console.log(open)}>

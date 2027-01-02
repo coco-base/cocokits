@@ -146,9 +146,9 @@ export interface TimePickerRootProps extends Omit<SegmentedFieldBaseProps, 'chil
    * It receives the new state and a details object with the `reason`, the `event` and `cancel()`. Call
    * `details.cancel()` to keep the list as it is. A close with the reason `'blur'` or `'disabled'` cannot be refused.
    * When you refuse the close after a choice (`'select'`), the value still changes and `onOptionSelected` is still
-   * called. It is not called when you change `open` yourself, with one exception: when you set `open` to `true` while
-   * the picker is disabled, read-only or without an option, it is answered with one `false`, at the latest when that
-   * state ends. An `open` of `true` in the first render of such a picker is not reported.
+   * called. It is not called when you change `open` yourself, with one exception. When you set `open` to `true` while
+   * the picker is disabled, read-only or without an option, it is answered with one `false`. The answer comes at the
+   * latest when that state ends. An `open` of `true` in the first render of such a picker is not reported.
    *
    * @example
    * <TimePicker.Root

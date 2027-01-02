@@ -53,6 +53,8 @@ export interface CheckboxGroupProps extends Omit<ComponentPropsWithRef<'div'>, '
    * @remarks
    * If you do not update it after `onValueChange`, the change still shows.
    *
+   * To change the list from outside, replace the array, do not change it in place.
+   *
    * @cckSemantic checkbox-group.value
    * @defaultValue []
    */

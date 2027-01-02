@@ -11,6 +11,12 @@ import { useValueBeforeReset } from './use-value-before-reset';
 /** Reads the DOM state of every mounted radio that is not in a RadioGroup. Filled by effects only. */
 const radioReaders = new Set<() => void>();
 
+/**
+ * Gives every mounted radio of the same group as the given one its own value again. Filled by effects only. Known limit:
+ * a choice written through the ref is not restored when no render came between the write and the new input.
+ */
+const radioRestorers = new Set<(thief: HTMLInputElement) => void>();
+
 /** What {@link useCheckedState} needs from the control. */
 export interface CheckedStateOptions {
   /** The `checked` prop: `undefined` when the parent passes none, and `null` is the unchecked value. */
@@ -53,7 +59,8 @@ export interface CheckedState {
  * from the checked state at mount (so a form reset restores it and the server HTML carries the `checked`
  * attribute). The DOM is the source and is read after every commit, so a state written through the ref
  * (react-hook-form `register()`) survives re-renders. A `checked` of the parent is written into the DOM only when it
- * changed since the last one the parent passed, so a change of the user stays until then.
+ * changed since the last one the parent passed, so a change of the user stays until then. When React replaces the input,
+ * the new one takes over what the old one held.
  *
  * Inside a group the group is the source: the DOM is written from `checked` also after every reported change, so a
  * value the group did not take is restored.
@@ -119,6 +126,22 @@ export function useCheckedState(options: CheckedStateOptions): CheckedState {
 
   // The prop, written when it changed. The ref survives a second run of the effects of the same commit.
   const written = useRef<boolean | undefined>(undefined);
+  // A changed `render` element makes React replace the input, and the new one starts from the state at mount.
+  const lastElement = useRef<HTMLInputElement | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    const element = elementRef.current;
+    const previous = lastElement.current;
+    if (element === null || element === previous) return;
+    lastElement.current = element;
+    if (previous === null) return;
+    const isGiven = ownedByGroup || (given !== undefined && given !== written.current);
+    const wanted = isGiven ? current : previous.checked;
+    if (element.checked === wanted) return;
+    element.checked = wanted;
+    // A radio that started checked took the check from another one of its group when it came into the page.
+    if (followGroup && !wanted) for (const restoreRadio of radioRestorers) restoreRadio(element);
+  });
+
   useIsomorphicLayoutEffect(() => {
     if (written.current === given) return;
     written.current = given;
@@ -130,6 +153,31 @@ export function useCheckedState(options: CheckedStateOptions): CheckedState {
 
   // The DOM can change without an event (a ref write, the browser restoring a state), so read it after every commit.
   useIsomorphicLayoutEffect(readFromDom);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!followGroup) return undefined;
+    const restoreRadio = (thief: HTMLInputElement): void => {
+      // Without an element this radio is replaced in the same commit: its new input then reads the old one.
+      const element = elementRef.current ?? lastElement.current;
+      if (element === null || element === thief || !latest.current.current) return;
+      // Radios without a name are no group.
+      if (thief.name === '') return;
+      if (element.name !== thief.name || (element.isConnected && element.form !== thief.form)) return;
+      element.checked = true;
+      // It can have read the lost check in this commit already.
+      setDomChecked(true);
+    };
+    radioRestorers.add(restoreRadio);
+    return () => {
+      radioRestorers.delete(restoreRadio);
+    };
+  }, [followGroup, elementRef]);
+
+  /** Takes a change that the browser reported. The next commit can replace a radio, so the others must know it before. */
+  const follow = (next: boolean): void => {
+    setDomChecked(next);
+    if (!latest.current.ownedByGroup) latest.current.current = next;
+  };
 
   // Inside a group: gives the input the value of the group again after a reported change.
   const restore = useCallback((): void => {
@@ -155,7 +203,7 @@ export function useCheckedState(options: CheckedStateOptions): CheckedState {
     onUncheckedByGroup: followGroup
       ? (event) => {
           if (!model.current && !justUnchecked.current) return;
-          setDomChecked(false);
+          follow(false);
           options.onUserChange?.();
           options.onCheckedChange?.(false, { value: false, reason: 'user', event });
           // Not a microtask: the browser runs microtasks between the listeners of one `change` event, so this radio
@@ -173,7 +221,7 @@ export function useCheckedState(options: CheckedStateOptions): CheckedState {
     const onChange = (event: Event): void => {
       const { onCheckedChange, onUserChange, onChangeReported } = latest.current;
       const next = element.checked;
-      setDomChecked(next);
+      follow(next);
       onUserChange?.();
       onCheckedChange?.(next, { value: next, reason: 'user', event });
       onChangeReported?.(element);

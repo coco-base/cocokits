@@ -14,13 +14,16 @@ interface ProbeProps {
   readonly onReset?: (event: Event) => void;
   /** Whether the component that owns the input is rendered; the form stays either way. */
   readonly input?: boolean;
+  /** Another key gives the same component a new input. */
+  readonly inputKey?: string | undefined;
 }
 
 /** The input and its hook; unmounting it leaves the surrounding form in the document. */
 function Control({
   model,
   onReset,
-}: Pick<ProbeProps, 'model'> & { readonly onReset?: ((event: Event) => void) | undefined }): ReactElement {
+  inputKey,
+}: Pick<ProbeProps, 'model' | 'inputKey'> & { readonly onReset?: ((event: Event) => void) | undefined }): ReactElement {
   const ref = useRef<HTMLInputElement>(null);
   const state = useFormParticipation({ elementRef: ref, getValue: () => model, onReset });
   useEffect(() => {
@@ -28,6 +31,7 @@ function Control({
   });
   return (
     <input
+      key={inputKey}
       ref={ref}
       defaultValue="start"
       data-fieldset-disabled={String(state.fieldsetDisabled)}
@@ -36,10 +40,12 @@ function Control({
   );
 }
 
-function Probe({ model, onReset, disabled, input = true }: ProbeProps): ReactElement {
+function Probe({ model, onReset, disabled, input = true, inputKey }: ProbeProps): ReactElement {
   return (
     <form>
-      <fieldset disabled={disabled}>{input ? <Control model={model} onReset={onReset} /> : null}</fieldset>
+      <fieldset disabled={disabled}>
+        {input ? <Control model={model} onReset={onReset} inputKey={inputKey} /> : null}
+      </fieldset>
     </form>
   );
 }
@@ -118,6 +124,40 @@ describe.each(wrappers)('useFormParticipation ($name)', ({ wrap }) => {
       form.requestSubmit();
     });
     expect(latest?.submitted).toBe(true);
+  });
+
+  it('follows a new input of the same component, and creates nothing when the input stays', async () => {
+    const onReset = vi.fn();
+    const view = render(wrap(<Probe model="m" disabled={false} onReset={onReset} />));
+    const old = must(view.container.querySelector('input'));
+    const added = vi.spyOn(document, 'addEventListener');
+    view.rerender(wrap(<Probe model="n" disabled={false} onReset={onReset} />));
+    expect(added).not.toHaveBeenCalled();
+    view.rerender(wrap(<Probe model="n" disabled={false} onReset={onReset} inputKey="new" />));
+    const input = must(view.container.querySelector('input'));
+    expect(input).not.toBe(old);
+    const form = must(input.form);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+    });
+    act(() => {
+      form.requestSubmit();
+    });
+    expect(latest?.submitted).toBe(true);
+    input.value = 'typed';
+    await act(async () => {
+      form.reset();
+      await nextTask();
+    });
+    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(latest?.submitted).toBe(false);
+    expect(input.value).toBe('n');
+    view.rerender(wrap(<Probe model="n" disabled onReset={onReset} inputKey="new" />));
+    await act(nextTask);
+    expect(latest?.fieldsetDisabled).toBe(true);
+    const removed = vi.spyOn(document, 'removeEventListener');
+    view.unmount();
+    expect(removed.mock.calls.map(([type]) => type)).toEqual(expect.arrayContaining(['reset', 'submit']));
   });
 
   it('removes its listeners when the input unmounts while the form stays in the document', async () => {

@@ -98,6 +98,8 @@ export interface TreeRootProps<T = unknown> extends Omit<
    *
    * When not set, the tree keeps its own selection, which starts as `defaultValue`.
    *
+   * To change the list from outside, replace the array, do not change it in place.
+   *
    * @cckSemantic tree.value
    */
   readonly value?: readonly string[] | undefined;
@@ -144,6 +146,8 @@ export interface TreeRootProps<T = unknown> extends Omit<
    * `onExpandedKeysChange`, the change still shows.
    *
    * When not set, the tree keeps its own open nodes, which start as `defaultExpandedKeys`.
+   *
+   * To change the list from outside, replace the array, do not change it in place.
    *
    * @cckDefaultDiffers When not set, the tree keeps its own open nodes, which start as `defaultExpandedKeys`.
    * @cckSemantic tree.expandedKeys

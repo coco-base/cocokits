@@ -84,6 +84,8 @@ export interface ChipListProps<T extends ChipListEntry = string> extends Omit<
    * @remarks
    * If you do not update it after `onValueChange`, the change still shows.
    *
+   * To change the list from outside, replace the array, do not change it in place.
+   *
    * @cckSemantic chip-list.value
    * @defaultValue []
    */

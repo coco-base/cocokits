@@ -142,6 +142,37 @@ describe('useVirtualScroll', () => {
     });
   }
 
+  for (const { kind, measured, size } of kinds) {
+    it(`keeps the place near the end when items are added above (${kind})`, async () => {
+      useSize(size);
+      const old = itemsOf(100, 'Old');
+      const items = [...itemsOf(20, 'New'), ...old];
+      const keyOf = (list: typeof old) => ({ getKey: (index: number) => must(list[index]).name });
+      const { container, rerender } = render(<List measured={measured} items={old} extra={keyOf(old)} />);
+      const box = find(container, '.box');
+      await userScroll(box, box.scrollHeight);
+      await userScroll(box, box.scrollHeight - VIEWPORT - 30);
+      const { top } = rowAt(container, 97).getBoundingClientRect();
+      rerender(<List measured={measured} items={items} extra={keyOf(items)} />);
+      expect(rowAt(container, 117).textContent).toBe('Old 97');
+      expect(rowAt(container, 117).getBoundingClientRect().top).toBe(top);
+    });
+  }
+
+  for (const { kind, measured, size } of kinds) {
+    it(`stays at the top when a list that fits its box gets longer, and can go to the end (${kind})`, () => {
+      useSize(size);
+      const { container, rerender } = render(<List measured={measured} items={itemsOf(2)} />);
+      const box = find(container, '.box');
+      rerender(<List measured={measured} items={itemsOf(22)} />);
+      expect(box.scrollTop).toBe(0);
+      act(() => {
+        seen.binding?.scrollToIndex(21, 'end');
+      });
+      expect(rowAt(container, 21).getBoundingClientRect().bottom).toBe(VIEWPORT);
+    });
+  }
+
   it('keeps a kept index rendered', async () => {
     const { container } = render(<List extra={{ getKeptIndexes: () => [2] }} />);
     await userScroll(find(container, '.box'), 6400);

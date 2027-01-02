@@ -72,6 +72,8 @@ export interface ToggleGroupProps<T extends string = string, M extends boolean =
    * presses nothing. A value of the wrong shape (a list without `multiple`, a text with it) presses nothing, and
    * development logs an error. The group never rewrites it. The text `''` reads as none without `multiple`.
    *
+   * To change the list from outside, replace the array, do not change it in place.
+   *
    * @cckSemantic toggle-group.value
    */
   readonly value?: ToggleGroupValueOf<T, M> | undefined;

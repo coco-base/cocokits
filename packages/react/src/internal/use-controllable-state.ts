@@ -39,6 +39,11 @@ export interface ControllableStateOptions<T, D> {
   readonly owned?: boolean | undefined;
 }
 
+/** Whether the parent gave a value; `null` is one. */
+function isGiven<V>(value: V): value is Exclude<V, undefined> {
+  return value !== undefined;
+}
+
 /**
  * Warns in development when a prop switches between controlled and uncontrolled.
  *
@@ -73,7 +78,7 @@ export function useControllableState<T, D>(
 ): readonly [T, (next: T, details: PlainDetails<D>) => boolean, (next: T, replacesGiven?: boolean) => void] {
   const { value: given, onChange, name, cancelable, isSameValue = Object.is, owned = false } = options;
   const isSame = (a: T | undefined, b: T | undefined): boolean =>
-    a === undefined || b === undefined ? a === b : isSameValue(a, b);
+    isGiven(a) && isGiven(b) ? isSameValue(a, b) : a === b;
 
   const controlled = given !== undefined;
   // `null` is a value of the parent too, so it does not give way to the default.

@@ -95,11 +95,12 @@ function toCdkOptions(
 
 /**
  * Binds a native text, checkbox or radio control to its owner form with the cdk form-control module. The cdk instance
- * is created in an effect after mount and destroyed on cleanup, so StrictMode's second effect run
- * gets a fresh one. `getValue`, `getChecked`, `onReset` and `onUncheckedByGroup` are read through a latest-callbacks ref assigned in a
- * layout effect (the supported floor is React 19.0, which has no `useEffectEvent`), so the latest
- * committed render's closures run. The element is read when the effect runs (the ref is expected to
- * hold the same element for the component's life).
+ * is created in an effect after mount and destroyed on unmount. StrictMode's second effect run gets a fresh one.
+ *
+ * The element is read after every render of the component. When the ref holds another element, the hook follows that one.
+ *
+ * `getValue`, `getChecked`, `onReset` and `onUncheckedByGroup` are read through a ref that a layout effect assigns. So
+ * the functions of the latest committed render run. React 19.0 is supported, and it has no `useEffectEvent`.
  *
  * @param options - The element ref, the value or checked state to show and the callbacks.
  * @returns The fieldset and submit facts, and the sync action.
@@ -108,27 +109,34 @@ export function useFormParticipation(options: UseFormParticipationOptions): Form
   const [fieldsetDisabled, setFieldsetDisabled] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const instance = useRef<FormParticipation | null>(null);
+  const bound = useRef<HTMLElement | null>(null);
   const latest = useRef(options);
 
   useLayoutEffect(() => {
     latest.current = options;
   });
 
-  useEffect(() => {
-    const element = options.elementRef.current;
-    if (element === null) return undefined;
+  /** Follows the element in place of the last one; `null` only leaves the last one. */
+  const bind = useCallback((element: HTMLElement | null): void => {
+    instance.current?.destroy();
+    bound.current = element;
     const callbacks = {
       onReset: (event: Event) => latest.current.onReset?.(event),
       onFieldsetDisabledChange: setFieldsetDisabled,
       onSubmittedChange: setSubmitted,
     };
-    const participation = createFormParticipation(toCdkOptions(latest, element, callbacks));
-    instance.current = participation;
-    return () => {
-      participation.destroy();
-      instance.current = null;
-    };
-  }, [options.elementRef]);
+    instance.current = element && createFormParticipation(toCdkOptions(latest, element, callbacks));
+  }, []);
+  // Runs after every commit: React can replace the element while the component stays.
+  useEffect(() => {
+    if (options.elementRef.current !== bound.current) bind(options.elementRef.current);
+  });
+  useEffect(
+    () => () => {
+      bind(null);
+    },
+    [bind],
+  );
 
   const syncValue = useCallback(() => instance.current?.syncValue(), []);
   const clearSubmitted = useCallback(() => {

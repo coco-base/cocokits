@@ -97,6 +97,8 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
    *
    * Setting it makes the Select controlled. If you do not update it after `onValueChange`, the change still shows. When not set, the Select keeps its own value, which starts as `defaultValue`. `''` and an empty list also mean nothing is selected.
    *
+   * To change the list from outside, replace the array, do not change it in place.
+   *
    * @example
    * const [dish, setDish] = useState<string | null>('Pizza');
    * <Select.Root value={dish} onValueChange={setDish}>
@@ -149,7 +151,7 @@ export interface SelectRootProps<T = string, M extends boolean = false> extends 
    *
    * The details hold the `reason`, the `event` and `cancel()`. Call `details.cancel()` to keep the list as it is. A close with the reason `'blur'` or `'disabled'` cannot be refused. A choice that closes the list is told to `onValueChange` first, so a refused close keeps the new value.
    *
-   * It is also called once when the Select becomes disabled or read-only and closes the list. The reason is then `'disabled'` and the event is `null`. It is not called when you change `open` yourself, with one exception: when you set `open` to `true` while the Select is disabled or read-only, it is answered with one `false`, at the latest when that state ends. An `open` of `true` in the first render of such a Select is not reported.
+   * It is also called once when the Select becomes disabled or read-only and closes the list. The reason is then `'disabled'` and the event is `null`. It is not called when you change `open` yourself, with one exception. When you set `open` to `true` while the Select is disabled or read-only, it is answered with one `false`. The answer comes at the latest when that state ends. An `open` of `true` in the first render of such a Select is not reported.
    *
    * @example
    * <Select.Root
