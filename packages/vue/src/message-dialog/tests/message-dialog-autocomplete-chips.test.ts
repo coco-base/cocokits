@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, screen, waitFor } from '@testing-library/vue';
+import { cleanup, render, screen, waitFor } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent } from 'vue';
+import { provideAutocompleteConfig, type AutocompleteConfig } from '../../autocomplete';
 import type { PromptDialogOptions } from '../index';
-import { api, mountProvider, must, stubTopLayer, track } from './fixtures';
+import { api, must, providerView, stubTopLayer, track } from './fixtures';
 
 beforeEach(() => {
   stubTopLayer();
@@ -35,8 +37,18 @@ const removeButtons = (): HTMLElement[] => [
 const confirm = (): Promise<void> => userEvent.click(must('confirm'));
 const input = (): HTMLInputElement => screen.getByRole<HTMLInputElement>('combobox', { name: 'Person' });
 
-async function open(field: PromptDialogOptions['field']): Promise<ReturnType<typeof track>> {
-  mountProvider();
+async function open(
+  field: PromptDialogOptions['field'],
+  config: AutocompleteConfig = {},
+): Promise<ReturnType<typeof track>> {
+  render(
+    defineComponent({
+      setup() {
+        provideAutocompleteConfig(config);
+        return providerView();
+      },
+    }),
+  );
   const answer = track(api().prompt({ title: 'Ask', field }));
   await screen.findByRole('dialog', { name: 'Ask' });
   return answer;
@@ -105,5 +117,25 @@ describe('The multiple Autocomplete field of a Prompt', () => {
     expect(values).toHaveLength(2);
     expect(values[0]).toBe(second);
     expect(values[1]).toBe(ada);
+  });
+
+  it('keeps one chip per value when the start value has a value twice', async () => {
+    const warned = [vi.spyOn(console, 'error'), vi.spyOn(console, 'warn')];
+    const answer = await open({ ...field, defaultValue: [ada, ada, 'Zoe'] });
+    expect(chips()).toEqual(['Ada', 'Ada', 'Zoe']);
+    await userEvent.click(removeButtons()[2]);
+    expect(chips()).toEqual(['Ada', 'Ada']);
+    for (const spy of warned) expect(spy).not.toHaveBeenCalled();
+    await confirm();
+    expect(await answered(answer)).toEqual([ada, ada]);
+  });
+
+  it('takes no typed text that names no option when the config asks for a selection', async () => {
+    const answer = await open({ ...field, defaultValue: ['Start'] }, { requireSelection: true });
+    await userEvent.type(input(), 'Zoe{Enter}');
+    await userEvent.type(input(), 'ada{Enter}');
+    await userEvent.type(input(), 'Max');
+    await confirm();
+    expect(await answered(answer)).toEqual(['Start', ada]);
   });
 });

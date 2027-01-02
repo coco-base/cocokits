@@ -1,3 +1,5 @@
+import type { Provider } from '@angular/core';
+import { provideCckAutocompleteConfig } from '@cocokits/angular/autocomplete';
 import { screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -39,8 +41,8 @@ interface Answer {
   readonly seen: unknown[];
 }
 
-async function open(field: MessageDialogField<unknown>): Promise<Answer> {
-  const host = await setup();
+async function open(field: MessageDialogField<unknown>, providers: Provider[] = []): Promise<Answer> {
+  const host = await setup(providers);
   const ref = host.dialogs.prompt({ title: 'Ask', field });
   const seen: unknown[] = [];
   ref.afterClosed().subscribe((value) => seen.push(value));
@@ -113,5 +115,27 @@ describe('The multiple Autocomplete field of a Prompt', () => {
     expect(values).toHaveLength(2);
     expect(values[0]).toBe(second);
     expect(values[1]).toBe(ada);
+  });
+
+  it('keeps one chip per value when the start value has a value twice', async () => {
+    const warned = [vi.spyOn(console, 'error'), vi.spyOn(console, 'warn')];
+    const answer = await open({ ...field, defaultValue: [ada, ada, 'Zoe'] });
+    expect(chips()).toEqual(['Ada', 'Ada', 'Zoe']);
+    await userEvent.click(removeButtons()[2]);
+    expect(chips()).toEqual(['Ada', 'Ada']);
+    for (const spy of warned) expect(spy).not.toHaveBeenCalled();
+    await confirm();
+    expect(await answered(answer)).toEqual([ada, ada]);
+  });
+
+  it('takes no typed text that names no option when the config asks for a selection', async () => {
+    const answer = await open({ ...field, defaultValue: ['Start'] }, [
+      provideCckAutocompleteConfig({ requireSelection: true }),
+    ]);
+    await userEvent.type(input(), 'Zoe{Enter}');
+    await userEvent.type(input(), 'ada{Enter}');
+    await userEvent.type(input(), 'Max');
+    await confirm();
+    expect(await answered(answer)).toEqual(['Start', ada]);
   });
 });

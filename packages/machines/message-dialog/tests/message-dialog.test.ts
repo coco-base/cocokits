@@ -356,6 +356,15 @@ describe('the chips of a multiple autocomplete', () => {
     expect(readFieldChips(options, [], ['Xenia'])).toEqual(['Xenia']);
   });
 
+  it('takes no new typed text with requireSelection, but keeps one it held', () => {
+    expect(readFieldChips(options, ['Zoe'], ['Zoe', 'Max', 'ada'], true)).toEqual(['Zoe', ada]);
+    expect(readFieldChips(options, [], ['Xenia', getOptionKey(1)], true)).toEqual([grace]);
+  });
+
+  it('keeps a value the field held twice', () => {
+    expect(readFieldChips(options, [ada, ada, 'Zoe'], keys([ada, ada]))).toEqual([ada, ada]);
+  });
+
   it('keeps a value that is no option and no text', () => {
     expect(readFieldChips(options, [7], [...keys([7]), 'Zoe'])).toEqual([7, 'Zoe']);
   });
