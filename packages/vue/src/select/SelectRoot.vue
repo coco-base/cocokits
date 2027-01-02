@@ -274,7 +274,7 @@ function send(event: SelectEvent): void {
   const value = refused ? undefined : next.value;
   if (next.open?.open) begin(event.type === 'TRIGGER.OPEN' ? event.initial : 'selected');
   if (next.highlight !== undefined) highlighted.value = next.highlight ?? undefined;
-  if (next.reveal) reveal();
+  if (next.reveal) reveal.value += 1;
   hold.run(next.open?.open === false, () => {
     if (value !== undefined) {
       dirty.value = true;
@@ -402,6 +402,7 @@ provideSelect({
   followTrigger: trigger.follow,
   anchorElement: computed(() => (primary.value ? field?.inputWrapper.value : null) ?? triggerElement.value),
   contentElement,
+  reveal,
   keptClosed,
   layerActive,
   multiple,

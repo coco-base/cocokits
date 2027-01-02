@@ -20,6 +20,7 @@ import { DISMISS_LAYER_KEY } from '../internal/dismiss-layer';
 import { toVueListeners } from '../internal/listeners';
 import { rootElementOf } from '../internal/root-element';
 import { useScopeAttrs } from '../internal/scope-attrs';
+import { useRevealHighlighted } from '../internal/use-reveal-highlighted';
 import { useAutocompleteContext } from './autocomplete.context';
 import type { AutocompleteContentProps } from './autocomplete-parts.types';
 
@@ -161,6 +162,8 @@ watch(
   },
   { flush: 'post' },
 );
+
+useRevealHighlighted(ctx.contentElement, ctx.reveal, placement);
 
 // Positioning restarts when the wanted side or alignment or the anchor changes.
 watch(
