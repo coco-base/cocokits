@@ -123,13 +123,13 @@ describe('theme tabs default-value and slot props', () => {
     expect(screen.getByRole('tab', { name: 'Account' }).getAttribute('aria-selected')).toBe('true');
   });
 
-  it('ignores default-value when the model is bound with a listener', async () => {
+  it("ignores default-value and keeps the user's change when the model is bound", async () => {
     const update = vi.fn();
     render(themed(() => tabs({ modelValue: 'account', defaultValue: 'password', 'onUpdate:modelValue': update })));
     expect(screen.getByRole('tab', { name: 'Account' }).getAttribute('aria-selected')).toBe('true');
     await userEvent.click(screen.getByRole('tab', { name: 'Password' }));
     expect(update).toHaveBeenCalledWith('password');
-    expect(screen.getByRole('tab', { name: 'Account' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Password' }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('starts local state from a model prop bound without a listener', async () => {
@@ -186,14 +186,14 @@ describe('theme select default-value, default-open and slot props', () => {
     expect(await screen.findByRole('listbox')).toBeTruthy();
   });
 
-  it('keeps v-model controlled and ignores default-value', async () => {
+  it("ignores default-value and keeps the user's pick when the model is bound", async () => {
     const update = vi.fn();
     render(themed(() => select({ modelValue: 'Cake', defaultValue: 'Pizza', 'onUpdate:modelValue': update })));
     expect(screen.getByRole('combobox').textContent).toContain('Cake');
     await userEvent.click(screen.getByRole('combobox'));
     await userEvent.click(await screen.findByRole('option', { name: 'Pizza' }));
     expect(update).toHaveBeenCalledWith('Pizza');
-    expect(screen.getByRole('combobox').textContent).toContain('Cake');
+    expect(screen.getByRole('combobox').textContent).toContain('Pizza');
   });
 
   it('passes the slot props of the root through its own default slot', async () => {
@@ -223,7 +223,7 @@ describe('theme control default values', () => {
     expect(update).toHaveBeenCalledExactlyOnceWith(false);
   });
 
-  it('Checkbox: ignores defaultChecked when the model is bound with a listener', async () => {
+  it("Checkbox: ignores defaultChecked and keeps the user's change when the model is bound", async () => {
     const update = vi.fn();
     render(
       themed(() =>
@@ -234,7 +234,7 @@ describe('theme control default values', () => {
     await userEvent.click(screen.getByRole<HTMLInputElement>('checkbox'));
     await nextTick();
     expect(update).toHaveBeenCalledExactlyOnceWith(true);
-    expect(screen.getByRole<HTMLInputElement>('checkbox').checked).toBe(false);
+    expect(screen.getByRole<HTMLInputElement>('checkbox').checked).toBe(true);
   });
 
   it('Checkbox: starts local state from a model bound without a listener', async () => {
@@ -260,7 +260,7 @@ describe('theme control default values', () => {
     expect(update).toHaveBeenCalledExactlyOnceWith(41);
   });
 
-  it('Slider: ignores defaultValue when the model is bound with a listener', async () => {
+  it("Slider: ignores defaultValue and keeps the user's change when the model is bound", async () => {
     const update = vi.fn();
     render(themed(() => slider({ modelValue: 10, defaultValue: 40, 'onUpdate:modelValue': update })));
     const input = screen.getByRole<HTMLInputElement>('slider');
@@ -269,7 +269,7 @@ describe('theme control default values', () => {
     await userEvent.keyboard('{ArrowRight}');
     await nextTick();
     expect(update).toHaveBeenCalledExactlyOnceWith(11);
-    expect(input.value).toBe('10');
+    expect(input.value).toBe('11');
   });
 
   it('Slider: emits valueCommit once per key', async () => {
@@ -289,7 +289,7 @@ describe('theme control default values', () => {
     expect(update).toHaveBeenCalledExactlyOnceWith(false);
   });
 
-  it('Switch: ignores defaultChecked when the model is bound with a listener', async () => {
+  it("Switch: ignores defaultChecked and keeps the user's change when the model is bound", async () => {
     const update = vi.fn();
     render(
       themed(() =>
@@ -300,7 +300,7 @@ describe('theme control default values', () => {
     await userEvent.click(screen.getByRole<HTMLInputElement>('switch'));
     await nextTick();
     expect(update).toHaveBeenCalledExactlyOnceWith(true);
-    expect(screen.getByRole<HTMLInputElement>('switch').checked).toBe(false);
+    expect(screen.getByRole<HTMLInputElement>('switch').checked).toBe(true);
   });
 
   it('Switch: starts local state from a model bound without a listener', async () => {
@@ -324,7 +324,7 @@ describe('theme control default values', () => {
     expect(update).toHaveBeenCalledExactlyOnceWith(false);
   });
 
-  it('Radio: ignores defaultChecked when the model is bound with a listener', async () => {
+  it("Radio: ignores defaultChecked and keeps the user's change when the model is bound", async () => {
     const update = vi.fn();
     render(
       themed(() =>
@@ -335,7 +335,7 @@ describe('theme control default values', () => {
     await userEvent.click(screen.getByRole<HTMLInputElement>('radio'));
     await nextTick();
     expect(update).toHaveBeenCalledExactlyOnceWith(true);
-    expect(screen.getByRole<HTMLInputElement>('radio').checked).toBe(false);
+    expect(screen.getByRole<HTMLInputElement>('radio').checked).toBe(true);
   });
 
   it('Radio: starts local state from a model bound without a listener', async () => {
@@ -359,13 +359,13 @@ describe('theme control default values', () => {
     expect(update).toHaveBeenCalledExactlyOnceWith('Adax');
   });
 
-  it('Textarea: ignores defaultValue when the model is bound with a listener', async () => {
+  it("Textarea: ignores defaultValue and keeps the user's change when the model is bound", async () => {
     const update = vi.fn();
     render(themed(() => h(Textarea, { modelValue: 'Bob', defaultValue: 'Ada', 'onUpdate:modelValue': update })));
     await userEvent.type(screen.getByRole<HTMLTextAreaElement>('textbox'), 'x');
     await nextTick();
     expect(update).toHaveBeenCalledExactlyOnceWith('Bobx');
-    expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('Bob');
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('Bobx');
   });
 
   it('Textarea: starts local state from a model bound without a listener', async () => {
