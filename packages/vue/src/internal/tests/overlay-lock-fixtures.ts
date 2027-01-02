@@ -1,4 +1,4 @@
-import type { UserEvent } from '@testing-library/user-event';
+import { PointerEventsCheckLevel, userEvent, type UserEvent } from '@testing-library/user-event';
 import { cleanup, screen } from '@testing-library/vue';
 import { h, ref, shallowRef, watch, type Component, type VNode } from 'vue';
 import { afterEach, beforeEach, vi, type Mock } from 'vitest';
@@ -28,6 +28,9 @@ export function stubLockEnvironment(): void {
     document.body.innerHTML = '';
   });
 }
+
+/** A user whose clicks skip the check of `pointer-events`, which reads the style of every parent and is slow. */
+export const newUser = (): UserEvent => userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
 
 type Facts = Readonly<Record<string, unknown>>;
 
@@ -171,10 +174,24 @@ export const overlays: readonly Overlay[] = [
   },
 ];
 
+/** One overlay with one of its locks. */
+export interface Case extends Lock {
+  readonly name: string;
+  readonly overlay: Overlay;
+}
+
 /** Every overlay with each of its locks. */
-export const table = overlays.flatMap((overlay) =>
+export const table: readonly Case[] = overlays.flatMap((overlay) =>
   overlay.locks.map((lock) => ({ ...lock, name: overlay.name, overlay })),
 );
+const isList = ({ name }: Case): boolean => /^(Select|Autocomplete)/.test(name);
+/** The Select and the Autocomplete. */
+export const lists: readonly Case[] = table.filter(isList);
+/** The pickers and the Tooltip. */
+export const pickers: readonly Case[] = table.filter((row) => !isList(row));
+/** Each overlay with one lock, for a case that is the same with every lock. */
+export const withOneLock = (cases: readonly Case[]): readonly Case[] =>
+  cases.filter((row, index) => cases.findIndex(({ name }) => name === row.name) === index);
 
 /**
  * What the parent does with a report: takes it over, ignores it, always answers `true`, answers `true` to a close only,

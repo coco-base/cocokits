@@ -191,8 +191,9 @@ export interface TimePickerRootEmits extends SegmentedFieldEmits {
    * when the picker becomes disabled or read-only, or loses its last option, and closes it.
    *
    * @remarks
-   * It is not emitted when you change `open` yourself, with one exception: an `open` of `true` while the picker is
-   * disabled, read-only or without an option is answered with one `false`, at the latest when that state ends.
+   * It is not emitted when you change `open` yourself, with one exception: when you set `open` to `true` while the
+   * picker is disabled, read-only or without an option, it is answered with one `false`, at the latest when that state
+   * ends. An `open` of `true` in the first render of such a picker is not reported.
    *
    * @example
    * <TimePickerRoot v-model:open="open" aria-label="Start" />

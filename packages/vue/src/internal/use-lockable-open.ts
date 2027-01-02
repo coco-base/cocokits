@@ -36,7 +36,8 @@ export interface LockableOpenOptions {
   readonly late?: LateLock | undefined;
   /**
    * Whether the overlay starts again with the `open` or `defaultOpen` of the parent when the lock ends, without an
-   * emit. A submenu does, because each opening of its menu starts it anew.
+   * emit. A submenu does, because each opening of its menu starts it anew. An item or a press outside closes it just
+   * before its menu, so that close counts as the one that the lock emits.
    */
   readonly isNewAfterLock?: boolean | undefined;
 }
@@ -78,6 +79,8 @@ export function useLockableOpen(
   // Whether the parent has heard of the current lock, and whether the lock refused an opening after that.
   let isTold = false;
   let hasUntold = false;
+  // Whether the overlay closed by itself just before its lock, and nothing was rendered since.
+  let hasJustClosed = false;
   const closings = shallowRef(0);
   const model = useDefaultModel(props, 'open', props.defaultOpen, { isSilent: () => isSilent });
   // A bound `open` of `undefined` is closed too, so a write of `false` over it is no change.
@@ -105,8 +108,14 @@ export function useLockableOpen(
   const setOpen = (next: boolean): void => {
     if (next === isOpen.value || (next && isLocked())) return;
     // A blur can come before the overlay knows of its lock: this close is the one that the lock emits.
-    if (!next && isLockedNow()) closeByLock();
-    else model.value = next;
+    if (!next && isLockedNow()) {
+      closeByLock();
+      return;
+    }
+    hasJustClosed = isNewAfterLock && !next;
+    // The watcher must hear of it, also when the parent answers with its first `true`.
+    if (hasJustClosed) closings.value += 1;
+    model.value = next;
   };
   const endLock = (wasLocked: boolean): void => {
     const isLate = hasUntold && !isOpen.value && props.open === true;
@@ -128,6 +137,8 @@ export function useLockableOpen(
     // A parent that answers a close with its first `true` opens before this runs again. The count shows the change.
     [isLocked, isOpen, closings],
     ([isLockedNext, isOpenNext], [wasLocked]) => {
+      if (hasJustClosed && isLockedNext && !wasLocked) isTold = true;
+      hasJustClosed = false;
       if (!isLockedNext) endLock(wasLocked);
       // A late lock that has ended already refuses nothing: its end is heard of next.
       else if (isOpenNext && (!wasLocked || isLockedNow())) {

@@ -191,8 +191,9 @@ export interface TooltipRootEmits {
    * Emits the new open state for `v-model:open` after every change the tooltip accepts, and `false` when it
    * becomes disabled or its content becomes empty, and it closes. It carries no reason.
    *
-   * It is not emitted when you change `open` yourself, with one exception: an `open` of `true` while the tooltip is
-   * disabled or its content is empty is answered with one `false`, at the latest when that state ends.
+   * It is not emitted when you change `open` yourself, with one exception: when you set `open` to `true` while the
+   * tooltip is disabled or its content is empty, it is answered with one `false`, at the latest when that state ends.
+   * An `open` of `true` in the first render of such a tooltip is not reported.
    *
    * The change shows at once, also when the parent keeps its own value. To refuse a close, prevent an event of the
    * content.

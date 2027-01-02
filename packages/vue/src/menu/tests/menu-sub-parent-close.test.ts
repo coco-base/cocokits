@@ -5,6 +5,7 @@ import { h, ref, watch, type Ref, type VNode } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MENU_SUB_OPEN_DELAY_MS } from '@cocokits/machines/menu';
 import { MenuItem, MenuSub, MenuSubContent, MenuSubTrigger } from '../index';
+import { exitCount, removeExit, stubExit } from './exit-stub';
 import { byId, item, menuView, mountView, open, press, settle, stubOverlayBrowser, trigger } from './fixtures';
 
 beforeEach(stubOverlayBrowser);
@@ -13,7 +14,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  Reflect.deleteProperty(Element.prototype, 'getAnimations');
+  removeExit();
   document.body.innerHTML = '';
 });
 
@@ -21,20 +22,6 @@ afterEach(() => {
 const menus = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('[role="menu"]')];
 
 const openMenus = (): number => document.querySelectorAll('[role="menu"][data-state="open"]').length;
-
-/** How often the exit of a closed element was waited for. */
-let exits = 0;
-/** Every closed element plays an exit animation of 10 ms, or until `end` is done. */
-function stubExit(end?: Promise<void>): void {
-  exits = 0;
-  Element.prototype.getAnimations = function (this: Element) {
-    if (this.getAttribute('data-state') !== 'closed') return [];
-    exits += 1;
-    const finished = end ?? new Promise((resolve) => setTimeout(resolve, 10));
-    const effect = { getComputedTiming: () => ({ endTime: 10 }) };
-    return [{ animationName: 'exit', playState: 'running', effect, finished } as unknown as Animation];
-  };
-}
 
 /** How the page binds the `open` of each submenu. */
 type Binding = 'two-way' | 'unbound' | 'undefined';
@@ -114,7 +101,7 @@ describe('a submenu whose parent menu closes', () => {
       await openAll();
       await act(menuOpen);
       await settle();
-      if (hasExit) expect(exits).toBeGreaterThan(0);
+      if (hasExit) expect(exitCount()).toBeGreaterThan(0);
       expect(menus()).toHaveLength(0);
       expect(share.reports).toEqual([true, false]);
       expect(more.reports).toEqual([true, false]);

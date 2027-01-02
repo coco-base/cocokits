@@ -65,6 +65,10 @@ export interface MenuSubEmits {
    * Emits the new open state for `v-model:open` after every change the submenu accepts, and `false` when
    * the menu around it closes. It carries no reason.
    *
+   * @remarks
+   * It is not emitted when you change `open` yourself, with one exception: an `open` of `true` while the menu around it
+   * closes is answered with one `false`.
+   *
    * @cckSemantic menu.sub.openChange
    * @cckParity The `update:open` event is the only change event; it carries no reason.
    */
