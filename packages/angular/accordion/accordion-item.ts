@@ -13,8 +13,10 @@ import {
   linkedSignal,
   model,
   output,
+  signal,
   untracked,
   viewChild,
+  type OnInit,
   type Signal,
 } from '@angular/core';
 import { CckAttrs, IdGenerator, bindAttrs, injectPartIconName } from '@cocokits/angular-core';
@@ -196,10 +198,10 @@ export type AccordionHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
     </div>
   `,
 })
-export class CckAccordionItem implements CckAccordionItemRegistration {
+export class CckAccordionItem implements CckAccordionItemRegistration, OnInit {
   /**
    * Whether the item is open. Use `[(expanded)]` to read and change it.
-   * @remarks Each item holds its own open state, and the `[(value)]` of the accordion follows it. A change from the parent emits nothing. A click, a key and the methods emit `expandedChange`.
+   * @remarks The `[(value)]` of the accordion and the `expanded` of each item stay in step: when you change one, the other follows. `expandedChange` emits on every change that does not come from your own `[expanded]`: a click, a key, a method, another item that opens, and a new `value` of the accordion.
    * @defaultValue false
    * @cckSemantic none
    * @cckParity The open state lives on each item.
@@ -238,7 +240,7 @@ export class CckAccordionItem implements CckAccordionItemRegistration {
   });
 
   /**
-   * Emits when the item opens by a click, a key or a method. It never emits when the parent changes `expanded`.
+   * Emits when the item opens by a click, a key or a method. It never emits when the parent changes `expanded` or the `value` of the accordion.
    * @remarks The accordion reports the open items with `(valueChange)`; these two tell which item changed.
    * @cckSemantic none
    * @cckParity The open state lives on each item.
@@ -246,7 +248,7 @@ export class CckAccordionItem implements CckAccordionItemRegistration {
   readonly opened = output();
 
   /**
-   * Emits when the item closes by a click, a key or a method, or because another item opened. It never emits when the parent changes `expanded`.
+   * Emits when the item closes by a click, a key or a method, or because another item opened. It never emits when the parent changes the `expanded` of this item or the `value` of the accordion.
    * @remarks The accordion reports the open items with `(valueChange)`; these two tell which item changed.
    * @cckSemantic none
    * @cckParity The open state lives on each item.
@@ -258,6 +260,9 @@ export class CckAccordionItem implements CckAccordionItemRegistration {
 
   /** The key of the item in the open value: its `value`, else its generated id. @internal */
   readonly _key = computed(() => this.value() ?? this._id);
+
+  /** @internal */
+  readonly _ready = signal(false);
 
   /** The item element. @internal */
   readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -319,6 +324,11 @@ export class CckAccordionItem implements CckAccordionItemRegistration {
         });
       },
     });
+  }
+
+  /** @internal */
+  ngOnInit(): void {
+    this._ready.set(true);
   }
 
   /**

@@ -1,4 +1,4 @@
-import { Component, destroyPlatform, provideZonelessChangeDetection } from '@angular/core';
+import { Component, destroyPlatform, provideZonelessChangeDetection, type Type } from '@angular/core';
 import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { CckAccordionImports } from '../index';
@@ -29,10 +29,10 @@ export class Root {
 const document = '<html><head></head><body><app-root></app-root></body></html>';
 
 /**
- * Renders `Root` on the server and returns the full HTML. The dev-mode renderer reads `document`, so
+ * Renders `Root`, or another app, on the server and returns the full HTML. The dev-mode renderer reads `document`, so
  * `ngDevMode` is off during the render, and the DOM globals the server platform overwrites are restored.
  */
-export async function renderOnServer(): Promise<string> {
+export async function renderOnServer(root: Type<unknown> = Root): Promise<string> {
   destroyPlatform();
   const flags = globalThis as { ngDevMode?: unknown };
   const devMode = flags.ngDevMode;
@@ -42,7 +42,7 @@ export async function renderOnServer(): Promise<string> {
     return await renderApplication(
       (context) =>
         bootstrapApplication(
-          Root,
+          root,
           { providers: [provideZonelessChangeDetection(), provideClientHydration(), provideServerRendering()] },
           context,
         ),
@@ -58,10 +58,13 @@ export async function renderOnServer(): Promise<string> {
   }
 }
 
-/** Bootstraps `Root` on the client over the current document; `hydrate` reuses server markup. */
-export function bootstrapOnClient(hydrate: boolean): ReturnType<typeof bootstrapApplication> {
+/** Bootstraps `Root`, or another app, on the client over the current document; `hydrate` reuses server markup. */
+export function bootstrapOnClient(
+  hydrate: boolean,
+  root: Type<unknown> = Root,
+): ReturnType<typeof bootstrapApplication> {
   destroyPlatform();
-  return bootstrapApplication(Root, {
+  return bootstrapApplication(root, {
     providers: [provideZonelessChangeDetection(), ...(hydrate ? [provideClientHydration()] : [])],
   });
 }

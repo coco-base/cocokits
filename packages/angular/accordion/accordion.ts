@@ -37,8 +37,10 @@ export interface CckAccordionItemRegistration {
   readonly _key: Signal<string>;
   /** Whether the item is disabled. */
   readonly disabled: Signal<boolean>;
-  /** The value the item or its parent wrote, before single mode picks one item. */
+  /** Whether the item is open, as the accordion or the parent of the item wrote it last. */
   readonly expanded: Signal<boolean>;
+  /** Whether the inputs of the item have their first values: before that, nothing it says counts. */
+  readonly _ready: Signal<boolean>;
   /** Writes the open state as the component's own change: it emits `expandedChange`, `opened` or `closed`. */
   _commit(open: boolean): void;
   /** Writes the open state for the parent: it emits `expandedChange` but not `opened` or `closed`. */
@@ -116,7 +118,7 @@ export class CckAccordion {
 
   /**
    * The `value` of every open item. Use `[(value)]` to read and change it. An item without a `value` has a generated one, so it cannot be written from here.
-   * @remarks Each item keeps its own `[(expanded)]`, and the two stay in step. In single mode only one value is kept: the last one written.
+   * @remarks Each item has its own `[(expanded)]`, and the two stay in step. An item that you add later opens when its `value` is in the list. In single mode only one item is open. `valueChange` emits when the user or a method opens or closes an item, and when you change the `expanded` of an item after the first render. It never emits for a list that you write, or at the start.
    * @defaultValue []
    * @cckSemantic accordion.value
    */
@@ -142,18 +144,33 @@ export class CckAccordion {
   private readonly doc = inject(DOCUMENT);
   private readonly direction = inject(CckDirection);
   private focusTracker: FocusVisibleTracker | undefined;
-  private previousOpen: ReadonlySet<string> = new Set();
 
-  private readonly requestedOpen = computed(() =>
-    this.ordered()
-      .filter((item) => item.expanded())
-      .map((item) => item._key()),
-  );
+  /** The keys of the open items, also of items that are not there. It is `value` and the items that start open. */
+  private readonly openList = linkedSignal(() => this.value());
 
-  /** The ids of the open items. In single mode only one stays open: the last in document order. @internal */
-  readonly _openKeys = computed(() => {
-    const requested = this.requestedOpen();
-    return this.multi() || requested.length < 2 ? requested : requested.slice(-1);
+  /** The items whose start state is in `openList`. */
+  private readonly known = signal<ReadonlySet<CckAccordionItemRegistration>>(new Set());
+
+  /** What the accordion last saw or wrote as `expanded` of an item: another value was written by its parent. */
+  private readonly lastExpanded = new WeakMap<CckAccordionItemRegistration, boolean>();
+
+  /** The `value` the items were last compared with. */
+  private lastValue: readonly string[] | undefined;
+
+  /**
+   * The keys of the open items, in document order. In single mode only one is open: a new item that starts open, else
+   * the last in document order.
+   * @internal
+   */
+  readonly _openKeys = computed<readonly string[]>(() => {
+    const list = new Set(this.openList());
+    const known = this.known();
+    const items = this.ordered();
+    const starting = items.filter((item) => !known.has(item) && item.expanded());
+    const open = items.filter((item) => list.has(item._key()) || starting.includes(item)).map((item) => item._key());
+    if (this.multi() || open.length < 2) return open;
+    const start = starting.at(-1);
+    return start ? [start._key()] : open.slice(-1);
   });
 
   /** The machine state of the accordion. @internal */
@@ -185,41 +202,13 @@ export class CckAccordion {
       this.focusTracker = trackFocusVisible(this.doc);
     });
 
-    // Single mode: when a write leaves several items open, the one opened last stays; at the start, the last in
-    // document order. The others close as the component's own change.
+    // Brings `value` and the `expanded` of each item in step after a parent wrote one of them.
     effect(() => {
-      const requested = this.requestedOpen();
-      const multi = this.multi();
+      this.value();
+      this._openKeys();
+      for (const item of this.ordered()) if (item._ready()) item.expanded();
       untracked(() => {
-        const opened = requested.filter((key) => !this.previousOpen.has(key));
-        this.previousOpen = new Set(requested);
-        if (multi || requested.length < 2) return;
-        const keep = opened.at(-1) ?? requested.at(-1);
-        for (const item of this.ordered()) if (item._key() !== keep && item.expanded()) item._commit(false);
-      });
-    });
-
-    // `value` to the items. The first run keeps what the items say when `value` is still empty.
-    let first = true;
-    effect(() => {
-      const written = this.value();
-      untracked(() => {
-        const skip = first && written.length === 0;
-        first = false;
-        if (skip) return;
-        const open = new Set(written);
-        for (const item of this.ordered()) {
-          if (item.expanded() !== open.has(item._key())) item._write(open.has(item._key()));
-        }
-      });
-    });
-
-    // The items to `value`.
-    effect(() => {
-      const open = this._openKeys();
-      untracked(() => {
-        const current = this.value();
-        if (current.length !== open.length || open.some((key, index) => key !== current[index])) this.value.set(open);
+        this.sync();
       });
     });
 
@@ -273,6 +262,8 @@ export class CckAccordion {
         next.delete(item);
         return next;
       });
+      // A generated key never comes back.
+      if (item._key() === item._id) this.openList.update((keys) => keys.filter((key) => key !== item._id));
     };
   }
 
@@ -285,12 +276,65 @@ export class CckAccordion {
   _send(event: AccordionEvent): void {
     const result = transitionAccordion(this._state(), event);
     if (result.value !== undefined) {
-      const open = new Set(result.value);
-      for (const item of this.ordered()) {
-        if (item.expanded() !== open.has(item._key())) item._commit(open.has(item._key()));
-      }
+      this.report(result.value);
+      // Read again for each item: a handler of the change can change the items too.
+      for (const item of this.ordered()) this.follow(item, true);
     }
     if (result.focus !== undefined) this._focusTrigger(result.focus);
+  }
+
+  /** Writes the open items to `value` and reports them, in document order; with `multi` the keys of absent items stay. */
+  private report(open: readonly string[]): void {
+    const keys = this.ordered().map((item) => item._key());
+    const absent = this.multi() ? this.openList().filter((key) => !keys.includes(key)) : [];
+    const next = [...keys.filter((key) => open.includes(key)), ...absent];
+    this.lastValue = next;
+    this.value.set(next);
+  }
+
+  /** Writes the open state to an item that has another one; `isOwn` when the accordion itself changed it. */
+  private follow(item: CckAccordionItemRegistration, isOwn: boolean): void {
+    const open = this._openKeys().includes(item._key());
+    this.lastExpanded.set(item, open);
+    if (item.expanded() === open) return;
+    if (isOwn) item._commit(open);
+    else item._write(open);
+  }
+
+  /** Takes over what a parent wrote: another `value` wins, else the items whose `expanded` it changed. */
+  private sync(): void {
+    const items = this.ordered().filter((item) => item._ready());
+    const known = this.known();
+    const hasNewValue = this.value() !== this.lastValue;
+    this.lastValue = this.value();
+    const written = hasNewValue
+      ? []
+      : items.filter((item) => known.has(item) && item.expanded() !== this.lastExpanded.get(item));
+    const added = items.filter((item) => !known.has(item));
+    const isStart = known.size === 0;
+    const isOpenedByItem = written.concat(added).some((item) => item.expanded());
+
+    const open = this._openKeys();
+    if (added.length > 0 || items.length !== known.size) {
+      // The start state of an item is no change, so it is not reported.
+      const keys = items.map((item) => item._key());
+      const absent = this.openList().filter((key) => !keys.includes(key));
+      this.openList.set([...open, ...absent]);
+      this.known.set(new Set(items));
+    }
+    if (written.length > 0) {
+      const opened = written.filter((item) => item.expanded()).map((item) => item._key());
+      const closed = new Set(written.filter((item) => !item.expanded()).map((item) => item._key()));
+      const kept = open.filter((key) => !closed.has(key));
+      if (this.multi()) this.report([...kept, ...opened]);
+      else this.report(opened.length > 0 ? opened.slice(-1) : kept);
+    }
+    for (const item of items) {
+      // The accordion closes the open item of single mode when the parent opens another one.
+      const isOwn =
+        !isStart && !hasNewValue && isOpenedByItem && this.lastExpanded.get(item) === true && !written.includes(item);
+      this.follow(item, isOwn);
+    }
   }
 
   /**
