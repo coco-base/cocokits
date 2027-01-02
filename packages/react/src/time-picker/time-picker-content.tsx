@@ -9,6 +9,7 @@ import { DismissLayerContext } from '../internal/dismiss-layer-context';
 import { mergeProps, withoutReserved } from '../internal/merge-props';
 import { renderElement } from '../internal/render-element';
 import { useIsomorphicLayoutEffect } from '../internal/use-isomorphic-layout-effect';
+import { useRevealHighlighted } from '../internal/use-reveal-highlighted';
 import { useMergedRef } from '../internal/use-merged-ref';
 import { usePartIcon } from '../internal/use-part-icon';
 import { useTimePickerContext } from './time-picker-context';
@@ -36,7 +37,7 @@ function TimePickerContentLayer({
   ref,
   ...rest
 }: TimePickerContentProps): ReactElement {
-  const { open, trigger, root, anchor, contentRef, setMounted, send, holdFocusOut, parts, theme } =
+  const { open, trigger, root, anchor, contentRef, setMounted, revealTick, send, holdFocusOut, parts, theme } =
     useTimePickerContext('TimePicker.Content');
   const direction = useDirection();
   const parentLayer = useContext(DismissLayerContext);
@@ -83,6 +84,7 @@ function TimePickerContentLayer({
       onPlacementChange: setPlacement,
     });
   }, [open, anchor, root, side, align, direction, contentRef]);
+  useRevealHighlighted(contentRef, revealTick, placement !== null);
 
   const elementRef = isValidElement<{ ref?: Ref<HTMLElement> }>(render) ? render.props.ref : undefined;
   const merged = useMergedRef<HTMLElement>(ref, elementRef, contentRef);

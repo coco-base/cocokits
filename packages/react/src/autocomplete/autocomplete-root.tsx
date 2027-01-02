@@ -193,7 +193,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
     query: hostedQuery(isOpen, query, host),
     ...hostedState<T>(host),
   });
-  const highlight = useAutocompleteHighlight({ isOpen, registry: registry.registry, state: baseState });
+  const highlight = useAutocompleteHighlight({ isOpen, state: baseState });
   const state: AutocompleteState<T> = { ...baseState, highlighted: isOpen ? highlight.highlighted : undefined };
 
   // Read by `dispatch`, which the dismissal listeners created once call.
@@ -320,6 +320,7 @@ function AutocompleteRootImpl<T = string, M extends boolean = false, R extends b
     clearRef,
     contentRef: presence.contentRef,
     setMounted: presence.setMounted,
+    revealTick: highlight.revealTick,
     dispatch,
     setInputRef,
     setInputAria,
