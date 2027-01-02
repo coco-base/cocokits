@@ -34,7 +34,7 @@ export type CheckboxChangeDetails = CheckControlChangeDetails;
  *
  * Inside a `cck-form-field`, the input gets the id `<fieldId>-control`, and the label of the field points at it. The input is described by the hints and errors of the field. `aria-invalid` shows only after the user has left the control or has tried to submit the form.
  *
- * Inside a `cck-checkbox-group`, the group owns the value. The checkbox is checked while its `submitValue` is in the `value` of the group. It takes the `name` and `disabled` of the group.
+ * Inside a `cck-checkbox-group`, the group owns the value. The checkbox is checked while its `submitValue` is in the `value` of the group. It takes the `name` and `disabled` of the group. The group reports the change with its `valueChange`; `checkedChange` and `checkedChangeDetails` of the checkbox do not emit there.
  *
  * The component never changes `indeterminate`. When you own the mixed state, set it again in your `checkedChangeDetails` handler.
  *
@@ -167,11 +167,15 @@ export class CckCheckbox extends CckCheckControlBase {
     return this.indeterminate();
   }
 
-  protected override onChange(event: Event): void {
-    super.onChange(event);
+  protected override applyUserChange(checked: boolean, event: Event): void {
     const key = this.submitValue();
-    if (this.group && key !== undefined)
-      this.group._userChanged(key, (event.target as HTMLInputElement).checked, event);
+    if (!this.group || key === undefined) {
+      super.applyUserChange(checked, event);
+      return;
+    }
+    // The group owns the value, so only the group reports the change.
+    this.dirtyState.set(true);
+    this.group._userChanged(key, checked, event);
   }
 
   protected override restoreMount(event: Event): void {

@@ -172,10 +172,15 @@ export abstract class CckCheckControlBase extends CckFormControlBase implements 
 
   protected onChange(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.checked.set(input.checked);
-    this.dirtyState.set(true);
-    this.checkedChangeDetails.emit({ value: input.checked, reason: 'user', event });
+    this.applyUserChange(input.checked, event);
     input.indeterminate = this.isMixed(); // the browser clears the mixed state on a click; the prop owns it
+  }
+
+  /** Takes the state the user chose and reports it. */
+  protected applyUserChange(checked: boolean, event: Event): void {
+    this.checked.set(checked);
+    this.dirtyState.set(true);
+    this.checkedChangeDetails.emit({ value: checked, reason: 'user', event });
   }
 
   protected controlElement(): HTMLElement | undefined {
