@@ -7,5 +7,6 @@ export type {
   FormParticipationOptions,
   FormParticipationTextOptions,
 } from './form-participation';
+export { isDisabledByFieldset } from './fieldset-disabled';
 export { trackLabelActivation } from './label-activation';
 export type { LabelActivation } from './label-activation';

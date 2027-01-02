@@ -5,6 +5,11 @@ describe('@cocokits/cdk/form-control import safety', () => {
     expect(typeof window).toBe('undefined');
     expect(typeof document).toBe('undefined');
     const entry = await import('../index');
-    expect(Object.keys(entry)).toEqual(['createFormParticipation', 'findFormOwner', 'trackLabelActivation']);
+    expect(Object.keys(entry)).toEqual([
+      'createFormParticipation',
+      'findFormOwner',
+      'isDisabledByFieldset',
+      'trackLabelActivation',
+    ]);
   });
 });

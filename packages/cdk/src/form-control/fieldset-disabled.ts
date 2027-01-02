@@ -24,6 +24,7 @@ function fieldsetDisables(fieldset: Element, element: Element): boolean {
  * @example
  * const input = document.querySelector<HTMLInputElement>('input')!;
  * console.log(isDisabledByFieldset(input));
+ * @internal
  */
 export function isDisabledByFieldset(element: Element): boolean {
   let fieldset = element.parentElement?.closest('fieldset[disabled]') ?? null;
