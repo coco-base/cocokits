@@ -163,6 +163,17 @@ describe.each(BRANDS)('%s brand', (brand) => {
     });
   });
 
+  describe('message dialog icon of each tone on the dialog (WCAG 1.4.11, 3:1)', () => {
+    it.each(families)('%s in %s mode', (family, mode) => {
+      const icon = readTokens('message-dialog.tokens.json')
+        .collections.flatMap((c) => c.tokens)
+        .find((t) => t.name === 'icon-color');
+      const key = /^\{Theme \/ Active Color#(.+)\}$/.exec(String(icon?.valuesByMode.Default))?.[1] ?? '';
+      const measured = contrast(active(key, family, mode), color('surface/1', mode));
+      pair(`message dialog icon: ${family} ${mode}`, measured, 3);
+    });
+  });
+
   describe('avatar text (WCAG 1.4.3, 4.5:1)', () => {
     it.each(MODES)('the fallback text on the fallback background in %s mode', (mode) => {
       pair(

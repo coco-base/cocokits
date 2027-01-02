@@ -41,7 +41,7 @@
       "prefix": "message-dialog",
       "defaultMode": "Default",
       "modes": ["Default"],
-      "tokens": [{ "name": "icon-color", "type": "color", "valuesByMode": { "Default": "{Theme / Active Color#color}" } }]
+      "tokens": [{ "name": "icon-color", "type": "color", "valuesByMode": { "Default": "{Theme / Active Color#on-container}" } }]
     },
     {
       "name": "Message Dialog__confirm / Structure",

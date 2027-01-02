@@ -73,7 +73,11 @@ describe('message dialog tokens', () => {
     const confirm = 'Message Dialog__confirm / Structure';
     expect(own('confirm-bg', confirm)).toBe(valueOf(button, 'Button / Structure', 'solid-bg'));
     expect(own('confirm-label-color', confirm)).toBe(valueOf(button, 'Button / Structure', 'solid-label-color'));
-    expect(own('icon-color', 'Message Dialog__icon / Structure')).toBe('{Theme / Active Color#color}');
+  });
+
+  it('gives the icon the color of an SvgIcon on the plain surface', () => {
+    const color = valueOf(svgIcon, 'Svg Icon / Structure', 'color');
+    expect(own('icon-color', 'Message Dialog__icon / Structure')).toBe(color);
   });
 
   it('gives the cancel action the outline look of the Button in the brand family', () => {
@@ -94,7 +98,7 @@ describe('message dialog tokens', () => {
   it('emits the size tokens on the Dialog content that holds it, the tone tokens on the icon and the confirm part', () => {
     expect(structureTokenOf('.cck-message-dialog', 'message-dialog-gap')).toBe('var(--cck-spacing-5)');
     expect(structureTokenOf('.cck-dialog__content', 'message-dialog-padding')).toBe('var(--cck-spacing-6)');
-    expect(structureTokenOf('.cck-message-dialog__icon', 'message-dialog-icon-color')).toBe('var(--cck-color)');
+    expect(structureTokenOf('.cck-message-dialog__icon', 'message-dialog-icon-color')).toBe('var(--cck-on-container)');
     expect(structureTokenOf('.cck-message-dialog__confirm', 'message-dialog-confirm-bg')).toBe('var(--cck-color)');
     expect(tokensCss).not.toMatch(/:root[^{}]*\{[^}]*--cck-message-dialog-/);
   });
