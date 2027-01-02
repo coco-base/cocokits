@@ -15,6 +15,7 @@ import {
   AutocompleteItemText,
   AutocompleteRoot,
 } from '../../autocomplete';
+import { useAutocompleteConfig } from '../../internal/autocomplete-config';
 import { Chip } from '../../chip';
 import { ChipList } from '../../chip-list';
 import { FieldError } from '../../field-error';
@@ -47,12 +48,13 @@ const view = computed(
       readonly placeholder?: string;
     },
 );
+const config = useAutocompleteConfig(() => ({}));
 const invalid = computed(() => props.error !== null);
 const chips = computed(() => getFieldChips(view.value.options, props.value));
 const keys = computed(() => chips.value.map((chip) => chip.key));
 
 function change(next: readonly string[]): void {
-  emit('valueChange', readFieldChips(view.value.options, props.value, next));
+  emit('valueChange', readFieldChips(view.value.options, props.value, next, config.value.requireSelection));
 }
 </script>
 
@@ -71,7 +73,8 @@ function change(next: readonly string[]): void {
         :submitted="invalid"
         @update:model-value="change"
       >
-        <Chip v-for="chip in chips" :key="chip.key" removable>{{ chip.label }}</Chip>
+        <!-- By position: a start value can hold a value twice. -->
+        <Chip v-for="(chip, index) in chips" :key="index" removable>{{ chip.label }}</Chip>
       </ChipList>
       <template v-if="error !== null" #error>
         <FieldError force>{{ error }}</FieldError>

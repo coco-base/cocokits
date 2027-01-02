@@ -101,9 +101,9 @@ interface FieldView {
               [cckAutocomplete]="suggestions"
               [placeholder]="f().placeholder ?? ''"
               [value]="chipKeys()"
-              (valueChange)="changed.emit(fromChips($event))"
+              (valueChange)="changed.emit(fromChips($event, suggestions._config().requireSelection))"
             >
-              @for (chip of chips(); track chip.key) {
+              @for (chip of chips(); track $index) {
                 <cck-chip removable>{{ chip.label }}</cck-chip>
               }
             </cck-chip-list>
@@ -193,8 +193,8 @@ export class CckMessageDialogField {
     ),
   );
 
-  protected fromChips(keys: readonly string[]): unknown {
-    return readFieldChips(this.options(), this.values(), keys);
+  protected fromChips(keys: readonly string[], requireSelection: boolean): unknown {
+    return readFieldChips(this.options(), this.values(), keys, requireSelection);
   }
 
   protected fromKey(key: string | null): unknown {

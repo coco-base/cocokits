@@ -10,6 +10,7 @@ import {
   type MessageDialogOption,
 } from '@cocokits/machines/message-dialog';
 import { Autocomplete } from '../autocomplete';
+import { useAutocompleteConfig } from '../internal/autocomplete-config';
 import { Checkbox } from '../checkbox';
 import { CheckboxGroup } from '../checkbox-group';
 import { Chip } from '../chip';
@@ -190,13 +191,14 @@ function AutocompleteControl({ field, value, onValueChange, error }: PromptContr
 /** The chosen values of a `multiple` Autocomplete field, one chip each; its text box is the input of the Autocomplete. */
 function ChipsControl({ field, value, onValueChange, error }: PromptControlProps): ReactElement {
   const { options, placeholder } = field as unknown as SuggestField;
+  const { requireSelection } = useAutocompleteConfig({});
   const held = value as readonly unknown[];
   const chips = getFieldChips(options, held);
   return (
     <ChipList
       value={chips.map((chip) => chip.key)}
       onValueChange={(keys) => {
-        onValueChange(readFieldChips(options, held, keys));
+        onValueChange(readFieldChips(options, held, keys, requireSelection));
       }}
       // A press on Confirm takes the typed text too.
       addOnBlur
@@ -204,8 +206,9 @@ function ChipsControl({ field, value, onValueChange, error }: PromptControlProps
       invalid={error !== null}
       submitted={error !== null}
     >
-      {chips.map((chip) => (
-        <Chip key={chip.key} removable>
+      {chips.map((chip, index) => (
+        // By position, as the list keys its own chips: a start value can hold a value twice.
+        <Chip key={index} removable>
           {chip.label}
         </Chip>
       ))}

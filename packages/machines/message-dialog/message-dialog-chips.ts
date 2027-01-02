@@ -44,22 +44,36 @@ export function getFieldChips(options: Options, value: readonly unknown[]): read
 
 /**
  * The values of the entries the Chip list reports: the other way round of {@link getFieldChips}. A new text that names
- * an enabled option, without regard to case, gives that option, as the single autocomplete field does; a value is taken once.
+ * an enabled option, without regard to case, gives that option, as the single autocomplete field does. A new value
+ * that the field has already is left out.
  *
  * @param options - The options of the field.
  * @param value - The values the field held before the change.
  * @param keys - The entries of the Chip list.
+ * @param requireSelection - Whether the config of the Autocomplete takes options only: a new text that names none is
+ * left out.
  * @returns The values, in the order of the entries.
  */
-export function readFieldChips(options: Options, value: readonly unknown[], keys: readonly string[]): unknown[] {
+export function readFieldChips(
+  options: Options,
+  value: readonly unknown[],
+  keys: readonly string[],
+  requireSelection = false,
+): unknown[] {
   const before = getFieldChips(options, value);
-  const values = keys.map((key) => {
+  const values: unknown[] = [];
+  for (const key of keys) {
     const held = before.findIndex((chip) => chip.key === key);
-    if (held >= 0) return value[held];
+    if (held >= 0) {
+      values.push(value[held]);
+      continue;
+    }
     const option =
       options.find((_, index) => getOptionKey(index) === key) ??
       options.find(({ label, disabled }) => disabled !== true && sameText(label, key));
-    return option ? option.value : key;
-  });
-  return values.filter((item, index) => values.findIndex((other) => Object.is(other, item)) === index);
+    if (!option && requireSelection) continue;
+    const next = option ? option.value : key;
+    if (!values.some((other) => Object.is(other, next))) values.push(next);
+  }
+  return values;
 }
