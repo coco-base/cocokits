@@ -227,7 +227,10 @@ export interface AutocompleteRootProps<T = string, M extends boolean = false, R 
    */
   readonly invalid?: boolean | undefined;
   /**
-   * Whether the user has left the input. A value you pass wins. When not set, the Autocomplete sets it after the first blur. Set it back to `false` when you reset the form from code: a typed text that is no option then goes.
+   * Whether the user has left the input. A value you pass wins. When not set, the Autocomplete sets it after the first blur.
+   *
+   * @remarks
+   * Set it back to `false` when you reset the form from code: a typed text that is no option then goes.
    */
   readonly touched?: boolean | undefined;
   /** Whether the user has changed the value. A value you pass wins. When not set, the Autocomplete sets it after the first change. */
