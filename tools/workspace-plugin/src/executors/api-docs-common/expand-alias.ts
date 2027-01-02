@@ -146,7 +146,7 @@ export function sharedTypeProblems(program: ts.Program): string[] {
 
 /**
  * The resolver for the names visible at `location` (kept per node); a name not in scope is looked up among the aliases
- * of the program.
+ * of the program. A type parameter in scope is no alias, also when another file declares an alias with its name.
  */
 export function aliasResolverAt(program: ts.Program, location: ts.Node): AliasResolver {
   const known = RESOLVERS.get(location);
@@ -168,7 +168,7 @@ function buildResolver(program: ts.Program, location: ts.Node): AliasResolver {
   const checker = program.getTypeChecker();
   const scope = new Map(
     checker
-      .getSymbolsInScope(location, ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Alias)
+      .getSymbolsInScope(location, ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Alias | ts.SymbolFlags.TypeParameter)
       .map((symbol) => [symbol.name, symbol] as const),
   );
   const cache = new Map<string, LiteralAlias | undefined>();
