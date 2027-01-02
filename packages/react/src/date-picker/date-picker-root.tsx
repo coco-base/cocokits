@@ -163,9 +163,12 @@ function DatePickerRootBody({
     state.setDraft(createRangeDraft(state.live.current.value));
     resetFields(rootRef.current);
   };
-  // The popup is a part of the picker.
-  const isInside = (): boolean => open || (rootRef.current !== null && hasFocusWithin(rootRef.current));
-  useTouchedReset(props.touched, isInside, showValue);
+  // The popup is a part of the picker. In a window without the focus the user is in no field.
+  const isVisited = (): boolean => {
+    const root = rootRef.current;
+    return open || (root !== null && hasFocusWithin(root) && root.ownerDocument.hasFocus());
+  };
+  useTouchedReset(props.touched, isVisited, showValue);
 
   const handleRef = useControlHandle<HTMLElement>({
     focus: (options) => {

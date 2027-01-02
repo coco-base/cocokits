@@ -233,6 +233,16 @@ describe('DatePicker when the app resets its form from code', () => {
     host.write({ open: false });
     expect(row.texts()).toEqual(typed);
   });
+
+  it('drops what the user typed when the window has lost the focus', async () => {
+    const row = must(rows.find(({ name }) => name === 'DatePicker'));
+    const host = mount(row.control, { value: null, touched: true });
+    const before = row.texts();
+    await type(row.stops()[0], row.half);
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    host.write({ touched: false });
+    expect(row.texts()).toEqual(before);
+  });
 });
 
 describe('a control that shows only its value', () => {

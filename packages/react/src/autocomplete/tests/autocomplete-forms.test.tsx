@@ -255,6 +255,28 @@ describe('Autocomplete native participation', () => {
     expect(input().value).toBe('Applex');
   });
 
+  it('leaves the error of a blocked submit when the app resets the form from code', async () => {
+    const user = userEvent.setup();
+    const field = (touched: boolean) => (
+      <form>
+        <Example requireSelection required name="fruit" value="" touched={touched} onValueChange={vi.fn()} />
+        <button>Go</button>
+      </form>
+    );
+    const { rerender } = render(field(true));
+    await user.click(input());
+    await user.keyboard('xyz');
+    await user.click(screen.getByText('Go'));
+    await waitFor(() => {
+      expect(input().getAttribute('aria-invalid')).toBe('true');
+    });
+    await user.tab();
+    await gone();
+    rerender(field(false));
+    expect(input().value).toBe('');
+    expect(input().getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('keeps the text while the user is in the field and touched becomes false', async () => {
     const user = userEvent.setup();
     const field = (touched: boolean) => <Example requireSelection value="" touched={touched} onValueChange={vi.fn()} />;
