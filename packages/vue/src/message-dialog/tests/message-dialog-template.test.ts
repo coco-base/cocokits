@@ -234,6 +234,42 @@ describe('The template form', () => {
       expect(validate).toHaveBeenLastCalledWith(['a']);
     },
   );
+
+  it('an old answer of validate changes nothing after the dialog opened again', async () => {
+    const settle: ((text: string | null) => void)[] = [];
+    const validate = vi.fn(() => new Promise<string | null>((resolve) => settle.push(resolve)));
+    const open = ref(true);
+    render(
+      defineComponent({
+        setup: () => () =>
+          h(PromptDialog as Component, {
+            title: 'Ask',
+            field: { type: 'input', label: 'Name', validate },
+            open: open.value,
+            'onUpdate:open': (next: boolean) => (open.value = next),
+          }),
+      }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Ask' });
+    dialog.getAnimations = () => [cssAnimation(new Promise(() => undefined))];
+    await userEvent.click(must('confirm'));
+    await userEvent.click(must('cancel'));
+    await flush();
+    expect(dialog.isConnected).toBe(true);
+    open.value = true;
+    await flush();
+    await userEvent.click(must('confirm'));
+    expect(validate).toHaveBeenCalledTimes(2);
+    settle[0]?.('Old.');
+    await flush();
+    await flush();
+    expect(screen.queryByText('Old.')).toBeNull();
+    expect(must('confirm').getAttribute('aria-busy')).toBe('true');
+    await userEvent.click(must('confirm'));
+    expect(validate).toHaveBeenCalledTimes(2);
+    settle[1]?.('New.');
+    await screen.findByText('New.');
+  });
 });
 
 describe('The types of the dialogs', () => {

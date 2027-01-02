@@ -71,8 +71,9 @@ export function usePrompt(
   const [pending, setPending] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);
   const chipsRef = useRef<PromptChips | null>(null);
-  // The value of the last confirm press, until the user changes it: a verdict for an older value is ignored.
+  // The last confirm press of this opening, and whether the value differs from its one: then its verdict is ignored.
   const asked = useRef<{ readonly answer: MessageDialogFieldState } | null>(null);
+  const edited = useRef(false);
   const running = useRef(false);
   const alive = useRef(true);
   const latest = useRef({ field, requiredText, give, answered });
@@ -103,9 +104,8 @@ export function usePrompt(
 
   const change = useCallback((next: MessageDialogFieldState) => {
     setValue(next);
-    if (next === asked.current?.answer) return;
-    asked.current = null;
-    setError(null);
+    edited.current = next !== asked.current?.answer;
+    if (edited.current) setError(null);
   }, []);
 
   const fail = useCallback((text: string) => {
@@ -123,6 +123,7 @@ export function usePrompt(
     if (!current.field || running.current || current.answered()) return;
     const answer = chipsRef.current ? chipsRef.current.complete() : value;
     const press = (asked.current = { answer });
+    edited.current = false;
     const verdict = validateField(current.field, answer, current.requiredText);
     if (typeof verdict === 'string') {
       fail(verdict);
@@ -137,16 +138,18 @@ export function usePrompt(
     // The rejection is not caught: it reaches the page as an unhandled rejection, with the dialog still open.
     void verdict.then(
       (text) => {
+        if (!alive.current || press !== asked.current) return;
         running.current = false;
-        if (!alive.current) return;
         setPending(false);
-        if (press !== asked.current || latest.current.answered()) return;
+        if (edited.current || latest.current.answered()) return;
         if (text) fail(text);
         else latest.current.give(answer);
       },
       (reason: unknown) => {
-        running.current = false;
-        if (alive.current) setPending(false);
+        if (alive.current && press === asked.current) {
+          running.current = false;
+          setPending(false);
+        }
         throw reason;
       },
     );

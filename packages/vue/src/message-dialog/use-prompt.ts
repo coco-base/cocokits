@@ -72,8 +72,9 @@ export function usePrompt(
   const pending = shallowRef(false);
   const formRef = shallowRef<HTMLFormElement | null>(null);
   const controlRef = shallowRef<PromptControlHandle | null>(null);
-  // The value of the last confirm press, until the user changes it: a verdict for an older value is ignored.
+  // The last confirm press of this opening, and whether the value differs from its one: then its verdict is ignored.
   let asked: { readonly answer: MessageDialogFieldState } | null = null;
+  let edited = false;
   let running = false;
   let alive = true;
   onBeforeUnmount(() => {
@@ -101,9 +102,8 @@ export function usePrompt(
 
   function change(next: MessageDialogFieldState): void {
     value.value = next;
-    if (next === asked?.answer) return;
-    asked = null;
-    error.value = null;
+    edited = next !== asked?.answer;
+    if (edited) error.value = null;
   }
 
   function fail(text: string): void {
@@ -118,6 +118,7 @@ export function usePrompt(
     if (!current || running || answered()) return;
     const answer = controlRef.value?.complete(value.value) ?? value.value;
     const press = (asked = { answer });
+    edited = false;
     const verdict = validateField(current, answer, requiredText());
     if (typeof verdict === 'string') {
       fail(verdict);
@@ -132,16 +133,18 @@ export function usePrompt(
     // The rejection is not caught: it reaches the page as an unhandled rejection, with the dialog still open.
     void verdict.then(
       (text) => {
+        if (!alive || press !== asked) return;
         running = false;
-        if (!alive) return;
         pending.value = false;
-        if (press !== asked || answered()) return;
+        if (edited || answered()) return;
         if (text) fail(text);
         else give(answer);
       },
       (reason: unknown) => {
-        running = false;
-        if (alive) pending.value = false;
+        if (alive && press === asked) {
+          running = false;
+          pending.value = false;
+        }
         throw reason;
       },
     );
