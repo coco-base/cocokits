@@ -41,7 +41,7 @@ import { applyAutoFocus, deepActiveOrBody, restoreTarget } from './dialog-focus'
 import { DialogModal } from './dialog-modal';
 import { CckDialogOptions } from './dialog-options';
 import { dialogThemeAttrs } from './dialog-theme-options';
-import { watchNavigation } from './dialog-navigation';
+import { closeOnNavigation } from './dialog-navigation';
 import type { DialogChangeDetails } from './dialog-types';
 
 export type { DialogChangeDetails, DialogOpenChangeReason } from './dialog-types';
@@ -127,7 +127,7 @@ export class CckDialogRoot extends CckDialogOptions {
 
   /**
    * Emits after the dialog closes itself. It sends the `reason` and the `event`.
-   * @remarks The close button, a `<form method="dialog">`, Escape and a press on the backdrop close it. It never emits when the parent changes `open`.
+   * @remarks The close button, a `<form method="dialog">`, Escape and a press on the backdrop close it. A step in the history of the browser closes it too: the reason is then `close` and the event is `null`. It never emits when the parent changes `open`.
    * @example
    * <button type="button" [cckDialogTriggerFor]="edit" (closed)="onClose($event)">Edit</button>
    * <ng-template #edit>
@@ -262,11 +262,7 @@ export class CckDialogRoot extends CckDialogOptions {
       const mode = this.config().closeOnNavigation ?? true;
       if (!this.open() || this._hooks || !this.browser) return;
       untracked(() => {
-        onCleanup(
-          watchNavigation(this.injector, mode, () => {
-            this.open.set(false);
-          }),
-        );
+        onCleanup(closeOnNavigation(this.injector, mode, this));
       });
     });
 

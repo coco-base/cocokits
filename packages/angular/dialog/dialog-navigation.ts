@@ -1,5 +1,6 @@
 import { Location } from '@angular/common';
-import type { Injector } from '@angular/core';
+import type { Injector, ModelSignal, OutputEmitterRef } from '@angular/core';
+import type { DialogChangeDetails } from './dialog-types';
 
 /**
  * Calls `onNavigate` when the location changes, for the `closeOnNavigation` of a dialog.
@@ -22,4 +23,26 @@ export function watchNavigation(
   return () => {
     subscription.unsubscribe();
   };
+}
+
+/**
+ * Closes a declarative dialog when the location changes, and reports it once with the reason `close`.
+ *
+ * @param injector - Gives the `Location`.
+ * @param mode - The `closeOnNavigation` of the dialog, as in {@link watchNavigation}.
+ * @param dialog - The open state and the `closed` output of the dialog.
+ * @returns The function that stops watching.
+ * @internal
+ */
+export function closeOnNavigation(
+  injector: Injector,
+  mode: boolean | 'pop-state' | 'url-change' | undefined,
+  dialog: { readonly open: ModelSignal<boolean>; readonly closed: OutputEmitterRef<DialogChangeDetails> },
+): () => void {
+  return watchNavigation(injector, mode, () => {
+    // The history and the hash can both change in one step: the first one closes the dialog.
+    if (!dialog.open()) return;
+    dialog.open.set(false);
+    dialog.closed.emit({ reason: 'close', event: null });
+  });
 }
